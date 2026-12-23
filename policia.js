@@ -127,19 +127,35 @@ function copGo(p, tx, tz, sp, dt) {   // corre hacia un punto esquivando; true a
 }
 function copFace(p, x, z, dt) { p.h += clamp(angDiff(p.h, Math.atan2(z - p.z, x - p.x)), -6 * dt, 6 * dt); p.sp = lerp(p.sp, 0, clamp(dt * 8, 0, 1)); }
 function polSay(u, txt, voz) {   // grita el agente que tengas más cerca
-  if (u.shout > 0) return; u.shout = 5; u.bub = { t: 2.6, txt }; const at = c => c.s === 'seat' ? c.car : c, d = c => Math.hypot(at(c).x - R.x, at(c).z - R.z), p = u.cops.reduce((a, b) => d(b) < d(a) ? b : a); VOZ.di('pol-' + 'ab'[p.look % 2] + '-' + voz, at(p).x, at(p).z);
+  if (u.shout > 0) return; u.shout = 5; u.bub = { t: 2.6, txt }; const at = c => c.s === 'seat' ? c.car : c, d = c => Math.hypot(at(c).x - R.x, at(c).z - R.z), p = u.cops.reduce((a, b) => d(b) < d(a) ? b : a); VOZ.di('pol-' + 'ab'[p.look % 2] + '-' + voz, at(p));
 }
 // quien va a pie llega a la puerta: se los roba (true) o, si está vacío, se sube sin más
 function polRob(c) {
   const u = c.pol; if (!u) return false; if (!polOcc(c)) { if (u.m === 'chase') u.c = c; return false; }
-  u.m = 'rob'; u.c = c; u.t = 0; u.v = 0; c.used = true; for (const k of u.cars) k.v = 0; WK.mix = 1; WK.sp = 0; for (const p of u.cops) if (p.s !== 'seat') setCop(p, 'run'); setPh('steal'); polSay(u, '¡EH! ¡QUIETO!', 'quieto'); return true;
+  u.m = 'rob'; u.c = c; u.t = 0; u.pull = null; u.v = 0; c.used = true; for (const k of u.cars) k.v = 0; WK.mix = 1; WK.sp = 0; for (const p of u.cops) if (p.s !== 'seat') setCop(p, 'run'); setPh('steal'); polSay(u, '¡EH! ¡QUIETO!', 'quieto'); return true;
 }
-function copOut(p, side) { const c = p.car, h = Math.cos(c.h), s = Math.sin(c.h), pt = (a, b) => [c.x + h * a - s * b, c.z + s * a + h * b]; p.side = side; p.f = pt(c.K.seat[0], (p.seat || 0) * 0.34); [p.tx, p.tz] = pt(p.quick ? -0.3 : -1.7, side * (p.quick ? 1.3 : 2.0)); p.h = c.h - side * 0.4 + (p.quick ? 0 : Math.PI); p.x = p.f[0]; p.z = p.f[1]; }
+function copOut(p, side) {   // de dónde sale, dónde pisa y hasta dónde llega dando traspiés
+  const c = p.car, h = Math.cos(c.h), s = Math.sin(c.h), pt = (a, b) => [c.x + h * a - s * b, c.z + s * a + h * b], w = c.K.door[1]; p.side = side; p.f = pt(c.K.seat[0], (p.seat || 0) * 0.34); p.m = p.quick ? pt(-0.3, side * w) : pt(-1.05, side * (w + 0.1));
+  [p.tx, p.tz] = p.quick ? p.m : pt(-2.75, side * (w + 0.75)); p.h = p.quick ? c.h : Math.atan2(p.m[1] - p.tz, p.m[0] - p.tx); p.x = p.f[0]; p.z = p.f[1];
+}
+function copPull(p) {   // lo sacan de un tirón: cae de pie y se va hacia atrás frenando con los pies
+  const q = ease(p.t / 0.5), w = clamp((p.t - 0.42) / 1.0, 0, 1), k = p.quick ? 0 : 1 - (1 - w) ** 2; p.x = lerp(lerp(p.f[0], p.m[0], q), p.tx, k); p.z = lerp(lerp(p.f[1], p.m[1], q), p.tz, k); p.sp = 0; p.bk = p.quick ? 0 : 3.6 * (1 - w) * q;
+}
+const OUT_T = p => p.s === 'step' ? 0.8 : 2.15;
+// el coche se le viene encima: se quita de un salto, de pie, y sigue corriendo
+function copDodge(p, dt) {
+  p.jig = Math.max(0, (p.jig || 0) - dt); const c = CAR, h = Math.cos(c.h), s = Math.sin(c.h), g = c.v < 0 ? -1 : 1, v = Math.abs(c.v); let [a, b] = carLocal(p.x, p.z), hit = false; const f = a * g, W = c.K.w + 0.45, L = c.K.l + 0.35;
+  if (!p.jig) p.js = b < 0 ? -1 : 1;
+  if (v > 2.5 && f > -c.K.l && f < c.K.l + 1.5 + v * 0.8 && Math.abs(b) < W + 0.7) { b += p.js * 5.2 * dt; if (!p.jig) p.jig = 0.55; hit = true; }
+  if (Math.abs(a) < L && Math.abs(b) < W) { b = p.js * Math.min(W, Math.abs(b) + 9 * dt); hit = true; if (v > 2.5 && !p.jig) p.jig = 0.55; }
+  if (!hit) return false; const x = c.x + h * a - s * b, z = c.z + s * a + h * b; if (polWalk(x, z) || Math.abs(a) < L) { p.x = x; p.z = z; }
+  p.h += clamp(angDiff(p.h, Math.atan2(h * p.js, -s * p.js)), -11 * dt, 11 * dt); p.sp = lerp(p.sp, v > 2.5 ? 4.6 : 0.8, clamp(dt * 9, 0, 1)); p.stuck = 0; return v > 2.5;
+}
 function updateRobo(dt) {   // el jugador, mientras saca a los agentes o lo detienen
   WK.t += dt; const t = WK.t, c = CAR, u = c.pol || UNITS[0]; WK.cr = 0; WK.near = WK.car = false; WK.item = null; Object.assign(R, { v: 0, turn: 0, yr: 0, kiteIn: 0, foil: 0, surge: 0, yaw: Math.PI / 2 }); RIDER.pos.set(R.x, 0, R.z); RIDER.vel.set(0, 0, 0); RIDER.edge = 0; RIDER.state = 'walk'; WK.press = true;
   const k = IN.kb, cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0); WK.cy += cx * 2.4 * dt; WK.cp = clamp(WK.cp - IN.R.y * 1.4 * dt, 0, 1.1); WK.sp = lerp(WK.sp, 0, clamp(dt * 8, 0, 1));
   if (WK.ph === 'steal') {
-    const m = Math.atan2(c.z - R.z, c.x - R.x); R.h += clamp(angDiff(R.h, m), -7 * dt, 7 * dt); R.y = groundH(R.x, R.z); WK.cy += angDiff(WK.cy, m + 0.7) * clamp(dt * 1.4, 0, 1); WK.pu = 0;
+    const pu = u.pull, on = pu && t > 0.62 && t < 1.35 && pu.car === c, m = on ? Math.atan2(pu.z - R.z, pu.x - R.x) : Math.atan2(c.z - R.z, c.x - R.x); R.h += clamp(angDiff(R.h, m), -7 * dt, 7 * dt); R.y = groundH(R.x, R.z); WK.cy += angDiff(WK.cy, Math.atan2(c.z - R.z, c.x - R.x) + 0.7) * clamp(dt * 1.4, 0, 1); WK.pu = 0;
     if (t > 2.2) { c.p0 = [R.x, R.z]; WK.pu = 0; u.m = 'chase'; u.imm = 6; setPh('sit'); say('¡ES TUYO, CORRE!<small>si te paras y te cogen, te detienen</small>', 'clean', 2.8); }
   } else {
     if (c.seat > 0) { c.v = 0; c.seat = Math.max(0, c.seat - dt / 0.9); if (c.seat === 0) { [R.x, R.z] = c.p0; WK.mix = 1; } else { const [x, z] = carPt(c.K.seat[0], c.K.seat[2]); R.x = x; R.z = z; } }
@@ -159,7 +175,7 @@ function updateUnit(u, dt) {
   const H = polHost(u), was = u.hid; u.hid = H; for (const c of u.cars) c.hid = !!H;
   if (H) {
     const q = H.st.pc, k = clamp(dt * 7, 0, 1), k0 = was ? k : 1; u.cars.forEach((c, i) => { const d = q[1][i]; if (Math.hypot(d[0] - c.x, d[1] - c.z) > 25) { c.x = d[0]; c.z = d[1]; } c.x = lerp(c.x, d[0], k0); c.z = lerp(c.z, d[1], k0); c.h += angDiff(c.h, d[2]) * k0; c.v = 0; });
-    u.cops.forEach((p, i) => { const d = q[2][i], st = ['seat', 'out', 'step', 'run', 'board', 'hold'][d[3]]; if (p.s !== st) { setCop(p, st); if (st === 'out' || st === 'step') { p.quick = st === 'step'; copOut(p, d[4]); p.tx = d[0]; p.tz = d[1]; } if (st === 'board') p.f0 = [p.x, p.z]; } if (st === 'run' || st === 'hold') { if (Math.hypot(d[0] - p.x, d[1] - p.z) > 12) { p.x = d[0]; p.z = d[1]; } p.x = lerp(p.x, d[0], k); p.z = lerp(p.z, d[1], k); p.h += angDiff(p.h, d[2]) * k; p.sp = d[5]; } }); return;
+    u.cops.forEach((p, i) => { const d = q[2][i], st = ['seat', 'out', 'step', 'run', 'board', 'hold'][d[3]]; if (p.s !== st) { setCop(p, st); if (st === 'out' || st === 'step') { p.quick = st === 'step'; copOut(p, d[4]); } if (st === 'board') p.f0 = [p.x, p.z]; } if (st === 'run' || st === 'hold') { if (Math.hypot(d[0] - p.x, d[1] - p.z) > 12) { p.x = d[0]; p.z = d[1]; } p.x = lerp(p.x, d[0], k); p.z = lerp(p.z, d[1], k); p.h += angDiff(p.h, d[2]) * k; p.sp = d[5]; } else if (st === 'out' || st === 'step') copPull(p); }); return;
   }
   if (was) { polSnap(u); return; }
   const c0 = u.cars[0], dist = Math.min(...u.cars.map(c => Math.hypot(R.x - c.x, R.z - c.z)));
@@ -184,10 +200,10 @@ function updateUnit(u, dt) {
   const T0 = u.t, th = thief(u), c = u.c; for (const k of u.cars) if (!(k === CAR && th)) k.v = 0;
   if (u.m === 'rob') {
     if (WK.ph !== 'steal') { u.m = 'chase'; }
-    for (const p of u.cops) if (p.s === 'seat') { const mine = p.car === c, first = p.seat === 0 || p.seat === CAR.side; if (T0 > (mine ? first ? 0.55 : 1.05 : 0.5)) { p.quick = !mine; setCop(p, mine ? 'out' : 'step'); copOut(p, p.seat || (mine ? -CAR.side : 1)); if (mine) { sfxThump(90, 0.35, 0.18); sfxBurst(0.2, 900, 200, 0.2); } } }
+    for (const p of u.cops) if (p.s === 'seat') { const mine = p.car === c, first = p.seat === 0 || p.seat === CAR.side; if (T0 > (mine ? first ? 0.55 : 1.05 : 0.5)) { const pull = mine && first; p.quick = !pull; setCop(p, pull ? 'out' : 'step'); copOut(p, p.seat || (mine ? CAR.side || 1 : 1)); if (pull) { u.pull = p; sfxThump(90, 0.35, 0.18); sfxBurst(0.2, 900, 200, 0.2); } } }
   }
   for (const p of u.cops) {
-    if (p.s === 'out' || p.s === 'step') { const q = ease(p.t / 0.6); p.x = lerp(p.f[0], p.tx, q); p.z = lerp(p.f[1], p.tz, q); if (p.t > (p.s === 'step' ? 0.7 : 2.3)) { p.stuck = 0; setCop(p, 'run'); } continue; }
+    if (p.s === 'out' || p.s === 'step') { copPull(p); if (p.bk > 1.2 && Math.random() < dt * 14) emit(p.x, groundH(p.x, p.z) + 0.05, p.z, Math.random() - 0.5, 0.5 + Math.random() * 0.5, Math.random() - 0.5, 0.2, 0.4); if (p.t > OUT_T(p)) { p.stuck = 0; p.bk = 0; setCop(p, 'run'); } continue; }
     if (p.s === 'board') { if (p.t > 1) setCop(p, 'seat'); continue; }
     if (p.s === 'hold') { const [ax, az] = p.at, a = Math.atan2(p.z - az, p.x - ax); if (copGo(p, ax + Math.cos(a) * 0.62, az + Math.sin(a) * 0.62, 3, dt) || p.t > 1.6) copFace(p, R.x, R.z, dt); continue; }
     if (p.s !== 'run') continue;
@@ -195,7 +211,7 @@ function updateUnit(u, dt) {
     const dp = Math.hypot(R.x - p.x, R.z - p.z), far = Math.min(dp, Math.hypot(camera.position.x - p.x, camera.position.z - p.z)), vel = 4.7 + (far > 75 ? Math.min(34, (far - 75) * 0.3) : 0);   // si te vas lejísimos, atajan sin que se vea
     if (th) {
       if (dp < 40 && u.shout <= 0) { u.k = !u.k; if (u.k) polSay(u, '¡ALTO, POLICÍA!', 'alto'); else polSay(u, '¡QUE TE PARES!', 'baja'); }
-      if (CAR.v * CAR.v > 12 && dp < 1.7) { p.quick = false; p.f = [p.x, p.z]; const q = carLocal(p.x, p.z)[1] < 0 ? -1 : 1; [p.tx, p.tz] = carPt(0.8, q * 2.6); p.h = Math.atan2(CAR.z - p.z, CAR.x - p.x); setCop(p, 'out'); sfxThump(70, 0.5, 0.2); continue; }   // se tira a un lado
+      if (copDodge(p, dt)) continue;
       if (dp < 2.4 && Math.abs(CAR.v) < 2.6 && WK.ph === 'drive' && u.imm === 0 && u.t > 3.5) { polArrest(u, p); return; }
       if (dp > 1.7) copGo(p, R.x, R.z, vel, dt); else copFace(p, R.x, R.z, dt);
     } else if (WK.ph === 'arrest' && CAR.pol === u && !u.free) copFace(p, R.x, R.z, dt);
@@ -251,14 +267,19 @@ function copShow(p, u, dt, t) {
   const CS = CAR, seat = () => { CAR = c; poseSeat(c.st, t, quad); CAR = CS; if (!quad && p.seat > 0) { J.aF.set(0.16, 0.66, 0.34); J.aB.set(-0.16, 0.66, 0.34); J.eF.set(0.3, 0.8, 0.08); J.eB.set(-0.3, 0.8, 0.08); J.gF = J.gB = 0.3; } };
   if (st === 'seat') { I.position.copy(pS.p); I.quaternion.copy(c.q); seat(); }
   else if (st === 'out' || st === 'step') {
-    const q = ease(p.t / 0.6), g = groundH(p.x, p.z), fall = st === 'out' ? ease(p.t / 0.55) * (1 - ease((p.t - 1.45) / 0.8)) : 0; pS.b.set(p.x, g + 0.14 * fall, p.z); I.position.copy(pS.p).lerp(pS.b, q); if (q >= 1) I.position.copy(pS.b); I.position.y += 0.35 * Math.sin(Math.PI * q);
-    pS.y.setFromAxisAngle(UP, -p.h).multiply(pS.z.setFromAxisAngle(pS.Z, fall * 1.42)); I.quaternion.copy(c.q).slerp(pS.y, q); seat(); saveJ(); poseWalk({ ...STILL, cr: st === 'out' ? 0.75 * (1 - fall * 0.8) * (1 - ease((p.t - 1.8) / 0.5)) : 0 }, p.fig.h, 'kite', t);
-    if (fall > 0) { const w = Math.sin(t * 9) * 0.12 * fall; J.aF.lerp(pS.a.set(0.5, 1.5 + w, 0.25), fall); J.aB.lerp(pS.a.set(-0.5, 1.5 - w, 0.25), fall); J.eF.lerpVectors(J.sF, J.aF, 0.5); J.eB.lerpVectors(J.sB, J.aB, 0.5); J.kF.z += 0.15 * fall; } mixJ(q);
+    // sale a tirones, da traspiés de espaldas con los brazos abiertos, se apoya en la rodilla y se rehace
+    const pull = st === 'out', q = ease(p.t / 0.5), w = pull ? ease((p.t - 0.3) / 0.25) * (1 - ease((p.t - 1.05) / 0.35)) : 0, dn = pull ? ease((p.t - 1.0) / 0.35) * (1 - ease((p.t - 1.55) / 0.55)) : 0, bk = p.bk || 0; p.gait -= gaitRate(bk) * dt * (bk > 0.05 ? 1 : 0);
+    pS.b.set(p.x, groundH(p.x, p.z), p.z); I.position.set(p.x, lerp(pS.p.y, pS.b.y, q) + 0.22 * Math.sin(Math.PI * q), p.z); if (q >= 1) I.position.copy(pS.b);
+    pS.y.setFromAxisAngle(UP, -p.h).multiply(pS.z.setFromAxisAngle(pS.Z, 0.3 * w + 0.05 * w * Math.sin(p.t * 13) - 0.3 * dn)); I.quaternion.copy(c.q).slerp(pS.y, q); seat(); saveJ(); poseWalk({ ...STILL, sp: bk, gait: p.gait, cr: 0.12 * w + 0.5 * dn }, p.fig.h, 'kite', t);
+    if (w > 0) { const y = Math.sin(p.t * 11) * 0.13; J.aF.lerp(pS.a.set(0.56, 1.28 + y, 0.2), w); J.aB.lerp(pS.a.set(-0.56, 1.34 - y, 0.16), w); }
+    if (dn > 0) { J.aF.lerp(pS.a.set(J.kF.x, J.kF.y + 0.09, J.kF.z + 0.03), dn); J.aB.lerp(pS.a.set(-0.4, J.ch.y - 0.42, 0.26), dn); }
+    if (w + dn > 0) { const k2 = Math.min(1, w + dn); J.eF.lerp(pS.a.lerpVectors(J.sF, J.aF, 0.5).add(pS.p.set(0.07, -0.05, -0.05)), k2); J.eB.lerp(pS.a.lerpVectors(J.sB, J.aB, 0.5).add(pS.p.set(-0.07, -0.05, -0.05)), k2); }
+    if (!pull) { const g = Math.sin(Math.PI * clamp(p.t / 0.8, 0, 1)) * q; J.ch.z += 0.05 * g; } mixJ(q);
   } else {
     pS.b.set(p.x, Math.max(groundH(p.x, p.z), -0.8), p.z); pS.y.setFromAxisAngle(UP, -p.h);
     if (st === 'board') { I.position.copy(pS.b).lerp(pS.p, k); I.position.y += 0.35 * Math.sin(Math.PI * k); I.quaternion.copy(pS.y).slerp(c.q, k); poseWalk(STILL, p.fig.h, 'kite', t); saveJ(); seat(); mixJ(k); }
     else {
-      I.position.copy(pS.b); I.quaternion.copy(pS.y); poseWalk({ ...STILL, sp: p.sp, gait: p.gait }, p.fig.h, 'kite', t); const near = st === 'hold' && p.t > 0.8 ? 1 : 0, pt = !near && u.bub && u.bub.t > 0 && st === 'run' ? 1 : 0;
+      const jg = st === 'run' && p.jig > 0 ? Math.sin(Math.PI * (1 - p.jig / 0.55)) : 0; I.position.copy(pS.b); I.position.y += 0.2 * jg; I.quaternion.copy(pS.y).multiply(pS.z.setFromAxisAngle(pS.Z, -0.16 * jg)); poseWalk({ ...STILL, sp: p.sp, gait: p.gait }, p.fig.h, 'kite', t); if (jg) { J.aF.lerp(pS.a.set(0.42, 1.35, 0.3), jg); J.aB.lerp(pS.a.set(-0.42, 1.35, 0.3), jg); J.eF.lerpVectors(J.sF, J.aF, 0.5); J.eB.lerpVectors(J.sB, J.aB, 0.5); } const near = st === 'hold' && p.t > 0.8 ? 1 : 0, pt = !near && u.bub && u.bub.t > 0 && st === 'run' ? 1 : 0;
       if (near) { J.aF.set(0.12, 1.3, 0.5); J.aB.set(-0.1, 1.0, 0.46); } else if (pt) J.aB.set(-0.2, 1.42 + 0.03 * Math.sin(t * 12), 0.58);   // lo sujeta, o señala mientras grita
       if (near) { J.eF.lerpVectors(J.sF, J.aF, 0.5); J.eF.y -= 0.08; J.gF = 0.8; } if (near || pt) { J.eB.lerpVectors(J.sB, J.aB, 0.5); J.eB.y -= 0.06; }
     }
@@ -283,7 +304,11 @@ function showPolicia(dt, t) {
 const carSideOf = c => { const h = Math.cos(c.h), s = Math.sin(c.h), p = c.p0 || [c.x, c.z]; return -s * (p[0] - c.x) + h * (p[1] - c.z); };
 // el jugador: tira de los agentes, o manos arriba
 function poseRobo(t) {
-  const w = WK.t; if (WK.ph === 'steal') { const k = ease((w - 0.3) / 0.3) * (1 - ease((w - 1.6) / 0.4)), y = 0.12 * Math.sin(w * 9); for (const [A, E, S, s] of [[J.aF, J.eF, J.sF, 1], [J.aB, J.eB, J.sB, -1]]) { A.lerp(pS.a.set(s * 0.16, 1.22 + s * y * 0.4, 0.52 + y), k); E.lerp(pS.b.lerpVectors(S, A, 0.5).add(pS.a.set(s * 0.1, -0.08, -0.04)), k); } J.gF = J.gB = lerp(0.35, 1, k); J.ch.z += 0.05 * k * Math.sin(w * 9); return; }
+  const w = WK.t; if (WK.ph === 'steal') {   // agarra, tira echando el cuerpo atrás y lo aparta de un empujón
+    const k = ease(w / 0.4) * (1 - ease((w - 1.2) / 0.4)), pl = ease((w - 0.5) / 0.3) * (1 - ease((w - 0.82) / 0.16)), ps = ease((w - 0.82) / 0.16) * (1 - ease((w - 1.12) / 0.3)), z = 0.5 - 0.24 * pl + 0.12 * ps, y = 1.24 - 0.1 * pl + 0.06 * ps;
+    J.ch.z += -0.1 * pl + 0.1 * ps; J.hd.z += -0.1 * pl + 0.09 * ps; for (const S of [J.sF, J.sB]) S.z += -0.1 * pl + 0.1 * ps;
+    for (const [A, E, S, s] of [[J.aF, J.eF, J.sF, 1], [J.aB, J.eB, J.sB, -1]]) { A.lerp(pS.a.set(s * 0.15, y, z), k); E.lerp(pS.b.lerpVectors(S, A, 0.5).add(pS.a.set(s * 0.11, -0.08, -0.05)), k); } J.gF = J.gB = lerp(0.35, 1, k * (1 - ps)); return;
+  }
   const k = ease((w - 0.9) / 0.35); for (const [A, E, S, s] of [[J.aF, J.eF, J.sF, 1], [J.aB, J.eB, J.sB, -1]]) { A.lerp(pS.a.set(s * 0.3, 1.82, 0.08), k); E.lerp(pS.b.set(s * 0.4, 1.52, 0.04), k); } J.gF = J.gB = lerp(0.35, 0.05, k);
 }
 // ---- mapa y marcador

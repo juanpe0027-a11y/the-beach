@@ -36,7 +36,7 @@ function grdBuild() {
 }
 const GRD_FIT = { ey: 0.041, ez: 0.112, hy: 0.1, my: -0.034, mz: 0.105, cy: 0.0, cz: 0.03 };
 // la voz, grabada (voces.js)
-function grdVoice() { VOZ.di('soc', GRD.inn.position.x, GRD.inn.position.z); return 'soc'; }
+function grdVoice() { VOZ.di('soc', GRD.inn.position); return 'soc'; }
 function updateTorre(dt, t) {
   const g = GRD, W = TOWER1; if (!W) return; const dx = R.x - W.x, dz = R.z - W.z, d = Math.hypot(dx, dz);
   if (!g.h) { if (d < 260) grdBuild(); if (!g.h) return; }

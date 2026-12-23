@@ -394,7 +394,7 @@ function zoneName(x, z) {
   if (x < -330) return 'PUERTO SILES · CANET';
   if (x < 345) return 'DESEMBOCADURA DEL PALANCIA';
   if (x < 520) return 'EL ESPIGÓN';
-  if (x < 1640) return on ? 'PASEO MARÍTIMO · PUERTO DE SAGUNTO' : 'PLAYA DEL PUERTO DE SAGUNTO';
+  if (x < 1640) return on ? 'PASEO MARÍTIMO · PUERTO' : 'PLAYA DEL PUERTO';
   if (x < 2350) return 'EL PANTALÁN';
   return 'PUERTO COMERCIAL';
 }
@@ -1551,7 +1551,7 @@ function frame() {
     updateSpray(dt);
     updateTrail(dt, t);
     if (GAME.running) { hud(); drawSticks(); drawMap(); }
-    sfxUpdate();
+    sfxUpdate(); VOZ.sigue();
   }
   if (!window.__freeCam) updateCamera(dt);
   const rp = riderRoot.position;
