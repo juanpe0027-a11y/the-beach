@@ -8,8 +8,8 @@ const world = new T.Group(); scene.add(world);
 const BASE_AT = { x: 456.7, z: 146.2, out: [488, 104], lane: 505 };   // la base: 39.6652013, -0.2076546 (lo pidió el usuario). out: por dónde se entra al agua
 const QUAD_HOME = { x: 494, z: 163, h: -0.35 };   // el quad de socorrismo, al lado del jeep
 const JEEP_HOME = { x: 483, z: 156, h: -0.35 };   // el jeep, aparcado en la arena junto al espigón (jeep.js)
-// torres de vigilancia [x, z]. Puerto: las que da el usuario con Google Maps (39.6647646, -0.2078269 · 39.6612301, -0.2090011 · 39.6561899, -0.2094721)
-const TOWERS = [[507.0, 151.8], [911.4, 178.6], [1469.1, 115.2], ...[-1580, -1260, -940].map(x => [x, shoreZ(x) + 17])];
+// torres de vigilancia [x, z]. Puerto: las que da el usuario con Google Maps (39.6647646, -0.2078269 · 39.6612301, -0.2090011 · 39.6561899, -0.2094721). Canet: 39.6766694, -0.2022593 · 39.6805162, -0.2019029 · 39.6844999, -0.2015187
+const TOWERS = [[507.0, 151.8], [911.4, 178.6], [1469.1, 115.2], [-880.5, -74.2], [-1306.1, -25.5], [-1747.0, 23.6]];
 const inLane = x => x > 415 && x < 525 || ((x - 30) % 180 + 180) % 180 < 60, laneX = x => 60 + Math.round((x - 60) / 180) * 180;   // canales para el kite: x = 60 + 180·n
 const OBST = [];   // cosas de la playa con las que se choca andando: [x, z, radio]
 const PIER = { x: 1841, z: -241, ax: 0.3537, az: -0.9353, h0: 852, h1: 1112 };   // el Pantalán: base, dirección y plataforma del final
