@@ -2,7 +2,7 @@
 // =====================================================================================
 //  LA CALLE: calzadas, aceras, los dos paseos marítimos, tapias, piscinas, coches aparcados y terrazas, con sus medidas
 //  reales (urbe.js). Va antes de tierra.js: el suelo sube en las aceras y las tapias y los coches paran a quien anda y conduce.
-//  cuadrícula de 1 m: 1 calzada · 2 acera o paseo · 3 tapia · 4 piscina · 5 pasarela · 6 coche aparcado
+//  cuadrícula de 1 m: 1 calzada · 2 acera o paseo · 3 tapia · 4 piscina · 5 pasarela · 6 coche aparcado · 7 la pista de grava del Puerto a Canet
 // =====================================================================================
 const URB = (() => {
   const D = URBE_DATA, W = 5120, HH = 1024, by = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return a; };
@@ -15,7 +15,8 @@ const URB = (() => {
   const len = l => { let L = 0; for (let i = 1; i < l.length; i++) L += Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); return L; };
   return { near: [], D, i16, u32, cls, inCell, roof, pc: D.pc, pp: D.pp, acc: D.acc.filter(l => len(l) < 215 && (l[0][0] < -700 || l[0][0] > 380)) };
 })();
-const PAVE = [0, 0.04, 0.12, 0, 0, 0.05, 0.04], gH0 = groundH; groundH = (x, z) => gH0(x, z) + (z > -120 ? PAVE[URB.cls(x, z)] : 0);
+for (let i = 0; i < URBE_DATA.pista.length; i++) { const q = URBE_DATA.pista[i]; for (const f of [-0.2, 0, 0.25, 0.5, 0.75, 1, 1.2]) for (const d of [-2, 0, 2]) { const k = Math.floor((q[1] + (q[3] - q[1]) * f + d - TERR.z0) / 2) * TERR.CX + Math.floor((q[0] + (q[2] - q[0]) * f + d - TERR.x0) / 2); if (TERR.C[k] === G_.LAG) TERR.C[k] = G_.SCRUB; } }   // la pista pasa por la orilla de la laguna: firme
+const PAVE = [0, 0.04, 0.12, 0, 0, 0.05, 0.04, 0.03], gH0 = groundH; groundH = (x, z) => gH0(x, z) + (z > -120 ? PAVE[URB.cls(x, z)] : 0);
 const urbSolid = (x, z) => { const c = URB.cls(x, z); return c === 3 || c === 6; };
 const nearAcc = (x, z, r) => URB.acc.some(l => { for (let i = 1; i < l.length; i++) { const [a, b] = l[i - 1], [c, d] = l[i], u = c - a, v = d - b, k = clamp(((x - a) * u + (z - b) * v) / (u * u + v * v), 0, 1); if (Math.hypot(a + u * k - x, b + v * k - z) < r) return true; } return false; });
 
@@ -33,7 +34,10 @@ function buildCalles() {
     // Puerto: losa clara con las franjas grises que cruzan el paseo cada seis metros
     puerto: canvasTex(1024, 512, c => { for (let i = 0; i < 12; i++) for (let j = 0; j < 6; j++) { const k = 0.96 + Math.random() * 0.06, b = i === 0 || i === 2, p = i > 5 && i < 9; const [r, g, l] = b ? [150, 146, 142] : p ? [214, 184, 164] : [220, 204, 182]; c.fillStyle = `rgb(${r * k | 0},${g * k | 0},${l * k | 0})`; c.fillRect(i * 85.33, j * 85.33, 86, 86); c.strokeStyle = 'rgba(96,82,66,.42)'; c.lineWidth = 2; c.strokeRect(i * 85.33, j * 85.33, 85.33, 85.33); } shade(c, 12000, 0.07); }, RP),
   };
-  const lift = { asfalto: 0.04, acera: 0.12, carril: 0.115, canet: 0.12, puerto: 0.12 };
+  tex.cesped = canvasTex(512, 512, c => { c.fillStyle = '#5f7d3c'; c.fillRect(0, 0, 512, 512); for (let i = 0; i < 26000; i++) { const g = Math.random(); c.strokeStyle = `rgba(${70 + g * 70 | 0},${105 + g * 65 | 0},${40 + g * 34 | 0},.55)`; const x = Math.random() * 512, y = Math.random() * 512; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (Math.random() - 0.5) * 5, y - 3 - Math.random() * 6); c.stroke(); } }, RP);
+  tex.albero = canvasTex(512, 512, c => { c.fillStyle = '#cdb995'; c.fillRect(0, 0, 512, 512); for (let i = 0; i < 9000; i++) { const g = Math.random(); c.fillStyle = `rgba(${165 + g * 70 | 0},${142 + g * 66 | 0},${105 + g * 60 | 0},.5)`; c.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 3, 1 + Math.random() * 3); } }, RP);
+  tex.azul = canvasTex(256, 256, c => { c.fillStyle = '#4a86b8'; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 2600; i++) { const g = Math.random(); c.fillStyle = `rgba(${40 + g * 90 | 0},${95 + g * 80 | 0},${140 + g * 70 | 0},.4)`; c.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 3, 1 + Math.random() * 3); } }, RP);
+  const lift = { albero: 0.03, azul: 0.05, cesped: 0.03, asfalto: 0.04, acera: 0.12, carril: 0.115, canet: 0.12, puerto: 0.12 };
   for (const L of D.cap) {
     const v = i16(L.v), ix = u32(L.i), uv = L.u && i16(L.u), y = lift[L.n], Gs = new Map(), m = MAT(0xffffff, L.n === 'asfalto' ? 0.95 : 0.88, 0, { map: tex[L.n], envMapIntensity: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     for (let t = 0; t < ix.length; t += 3) {   // en trozos de medio kilómetro
@@ -45,6 +49,22 @@ function buildCalles() {
       }
     }
     for (const g of Gs.values()) { const o = new T.Mesh(g.G.build(), m); o.receiveShadow = true; world.add(o); }
+  }
+  {   // ---- la pista de grava blanca, pegada a la playa: seis metros, con las rodadas de los coches y los bordes comidos por la arena
+    const tp = canvasTex(1024, 1024, (c, w, h) => {
+      c.clearRect(0, 0, w, h); for (let y = 0; y < h; y += 2) { const e = 70 + 16 * Math.sin(y / h * TAU * 2) + 9 * Math.sin(y / h * TAU * 5 + 1), g = c.createLinearGradient(0, 0, w, 0); for (const [p, a] of [[0, 0], [e * 0.4 / w, 0.12], [e * 1.5 / w, 1], [1 - e * 1.4 / w, 1], [1 - e * 0.35 / w, 0.12], [1, 0]]) g.addColorStop(p, `rgba(222,214,198,${a})`); c.fillStyle = g; c.fillRect(0, y, w, 2); }
+      c.globalCompositeOperation = 'source-atop'; for (const [x, d] of [[0.3, 0.1], [0.43, 0.1], [0.58, 0.1], [0.71, 0.1]]) { const g = c.createLinearGradient((x - d / 2) * w, 0, (x + d / 2) * w, 0); g.addColorStop(0, 'rgba(255,250,238,0)'); g.addColorStop(0.5, 'rgba(255,250,238,.55)'); g.addColorStop(1, 'rgba(255,250,238,0)'); c.fillStyle = g; c.fillRect((x - d / 2) * w, 0, d * w, h); }
+      for (let i = 0; i < 90; i++) { const x = Math.random() * w, y = Math.random() * h, r = 20 + Math.random() * 60, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(165,148,122,${0.08 + Math.random() * 0.12})`); g.addColorStop(1, 'rgba(165,148,122,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+      for (let i = 0; i < 34000; i++) { const g = 120 + Math.random() * 130 | 0, s = 1 + Math.random() * 3.2; c.fillStyle = `rgba(${g},${g * 0.95 | 0},${g * 0.86 | 0},${0.25 + Math.random() * 0.5})`; c.fillRect(Math.random() * w, Math.random() * h, s, s); }
+    }, RP), n = 8, Gs = new Map(); let u = 0, last = null;
+    D.pista.forEach(([a, b, c, d], i) => {   // [borde del mar, borde de tierra] cada 4 m; se afina a 2 m para pegarse al suelo
+      const nx = D.pista[i + 1], S = nx ? 2 : 1; for (let q = 0; q < S; q++) {
+        const f = q / 2, L = nx ? [a + (nx[0] - a) * f, b + (nx[1] - b) * f, c + (nx[2] - c) * f, d + (nx[3] - d) * f] : [a, b, c, d], w = Math.hypot(L[2] - L[0], L[3] - L[1]), o = 0.7 / w, k = K(L[0]), P = []; if (last) u += Math.hypot(L[0] - last[0], L[1] - last[1]); 
+        for (let j = 0; j <= n; j++) { const v = -o + (1 + 2 * o) * j / n, x = L[0] + (L[2] - L[0]) * v, z = L[1] + (L[3] - L[1]) * v; P.push([x, gH0(x, z) + 0.03, z, j / n, u / 7]); }
+        if (last) { let G = Gs.get(k); if (!G) Gs.set(k, G = new Geo()); const s = G.p.length / 3; for (const p of [...last[2], ...P]) G.v(p[0], p[1], p[2], 0, 1, 0, p[3], p[4]); for (let j = 0; j < n; j++) G.quad(s + j, s + j + 1, s + n + 2 + j, s + n + 1 + j); } last = [L[0], L[1], P];
+      }
+    });
+    const m = MAT(0xffffff, 0.96, 0, { map: tp, transparent: true, depthWrite: false, side: T.DoubleSide, envMapIntensity: 0.5, polygonOffset: true, polygonOffsetFactor: -0.5, polygonOffsetUnits: -1 }); for (const G of Gs.values()) { const o = new T.Mesh(G.build(), m); o.receiveShadow = true; world.add(o); }
   }
   const parts = new Map(), part = (n, x) => { const id = n + K(x); let g = parts.get(id); if (!g) parts.set(id, g = Object.assign(new Geo(), { tipo: n })); return g; };
   // ---- bordillos
