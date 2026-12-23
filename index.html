@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="kite-ver" content="26">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
+<meta name="kite-ver" content="27">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -26,6 +26,7 @@
   #hud[hidden] { display: none; }
   .tl { position: absolute; left: max(14px, env(safe-area-inset-left)); top: calc(10px + env(safe-area-inset-top)); text-shadow: 0 1px 3px rgba(0,0,0,.6); }
   .tl b { display: block; font-size: 13px; letter-spacing: .08em; font-weight: 800; }
+  #place { max-width: calc(100vw - 172px); }   /* que no se meta debajo del mapa */
   .tl small { display: block; font-size: 11px; letter-spacing: .06em; margin-top: 2px; opacity: .95; }
   #spd { font-size: 24px; font-weight: 900; letter-spacing: .02em; line-height: 1.05; margin-top: 4px; }
   #spd em { font-style: normal; font-size: 11px; letter-spacing: .1em; font-weight: 700; margin-left: 4px; }
@@ -71,10 +72,14 @@
   #tricks button { height: 40px; border-radius: 20px; border: 1.5px solid #58dfff; background: rgba(23,106,186,.35); color: #fff; font: 800 11px Arial, sans-serif; touch-action: none; }
   .cards.locked { opacity: .45; pointer-events: none; filter: grayscale(.5); }
   #stR.surf text { fill: #ffe26b; font-weight: 900; }
+  /* a pie por la playa: el círculo de andar en vez de la barra */
+  #stL .wkS { display: none; } #hud.walk #stL > svg:not(.wkS) { display: none; } #hud.walk #stL .wkS { display: block; } .wkS #wkKnob { fill: rgba(216,239,155,.25); stroke: var(--lima); stroke-width: 2; }
+  #hud.walk .meter { display: none; } #hud.walk #bJump { font-size: 11px; border-color: #fff; } #hud.walk #bJump.take { width: 96px; height: 96px; border-color: var(--sun); background: rgba(255,157,46,.75); font-size: 13px; }
+  #hud.auto #stL, #hud.auto #stR, #hud.auto #bJump { opacity: .25; }
   #tricks button.on { background: rgba(88,223,255,.6); }
   #hud.inAir #tricks { display: grid; } #hud.inAir #bJump { display: none; }
-  @media (orientation: landscape) and (max-height: 520px) { #bJump { right: calc(max(18px, env(safe-area-inset-right)) + 150px); bottom: calc(30px + env(safe-area-inset-bottom)); } #tricks { right: calc(max(18px, env(safe-area-inset-right)) + 150px); bottom: calc(62px + env(safe-area-inset-bottom)); } }
-  @media (max-width: 520px) and (orientation: portrait) { .stick { width: 124px; height: 124px; } #stL { width: 190px; height: 108px; } #bJump { bottom: calc(205px + env(safe-area-inset-bottom)); right: 30px; } #tricks { bottom: calc(205px + env(safe-area-inset-bottom)); } #map { width: 120px; height: 90px; } .bb { bottom: calc(160px + env(safe-area-inset-bottom)); } }
+  @media (orientation: landscape) and (max-height: 520px) { .bb { gap: 7px; } .bb button { width: 30px; height: 30px; font-size: 13px; } #bJump { right: calc(max(18px, env(safe-area-inset-right)) + 150px); bottom: calc(30px + env(safe-area-inset-bottom)); } #tricks { right: calc(max(18px, env(safe-area-inset-right)) + 150px); bottom: calc(62px + env(safe-area-inset-bottom)); } }
+  @media (max-width: 520px) and (orientation: portrait) { .bb { gap: 8px; } .stick { width: 124px; height: 124px; } #stL { width: 190px; height: 108px; } #bJump { bottom: calc(205px + env(safe-area-inset-bottom)); right: 30px; } #tricks { bottom: calc(205px + env(safe-area-inset-bottom)); } #map { width: 120px; height: 90px; } .bb { bottom: calc(160px + env(safe-area-inset-bottom)); } }
 
   /* menú: pegatinas sobre la escena, abajo a la izquierda (estilo del wake) */
   #menu { position: fixed; inset: 0; z-index: 5; display: flex; align-items: flex-end; justify-content: flex-start;
@@ -170,12 +175,12 @@
     <button data-t="grab">GRAB</button><button data-t="loop">KITELOOP</button>
   </div>
   <div class="stick" id="stR"></div>
-  <div class="bb"><button id="bPause" aria-label="Pausa">❚❚</button><button id="bCam" aria-label="Cambiar cámara">👁</button><button id="bSnd" aria-label="Sonido">🔊</button><button id="bSea" aria-label="Mar adentro">🌊</button><button id="bWaves" aria-label="A las olas">🏄</button><button id="bCrew" aria-label="Ir con los demás">👥</button><button id="bMenu" aria-label="Menú">☰</button></div>
+  <div class="bb"><button id="bPause" aria-label="Pausa">❚❚</button><button id="bCam" aria-label="Cambiar cámara">👁</button><button id="bSnd" aria-label="Sonido">🔊</button><button id="bSea" aria-label="Mar adentro">🌊</button><button id="bWaves" aria-label="A las olas">🏄</button><button id="bBeach" aria-label="A la playa">🏖️</button><button id="bCrew" aria-label="Ir con los demás">👥</button><button id="bMenu" aria-label="Menú">☰</button></div>
 </div>
 
 <div id="menu">
   <div class="panel" id="pMain">
-    <div class="logo"><div class="a">KITE &amp; WING</div><div class="b">Mundo libre · Puerto de Sagunto</div></div>
+    <div class="logo"><div class="a">KITE &amp; WING</div><div class="b">Mundo libre · Puerto de Sagunto y Canet</div></div>
     <div class="who"><span class="av" id="avatar" style="background-image:url(avatar-juanp.jpg)"></span><span>Navegas con <b id="riderName">JuanP</b><br><small id="riderSub">Tabla negra · cometa Tatanka</small></span></div>
     <label class="nickrow" for="nick"><span>Tu nombre</span><input id="nick" maxlength="16" placeholder="Escribe tu nombre" autocomplete="off" enterkeyhint="done"></label>
     <div class="mpmenu" id="roomLine"></div>
@@ -202,6 +207,7 @@
       <button class="mbtn" id="toControls">Controles</button>
       <button class="mbtn" id="fsBtn">Pantalla completa</button>
     </nav>
+    <div class="mpmenu" style="opacity:.75;font-size:10px">Mapa real: PNOA cedido por © Instituto Geográfico Nacional · © Dirección General del Catastro · © colaboradores de OpenStreetMap</div>
   </div>
   <div class="panel wide" id="pGear" hidden>
     <div class="ptitle">Elige rider</div>
@@ -238,6 +244,7 @@
       <b>Notas de voz</b><span>Mantén pulsado 🎤, habla y suelta (8 s como mucho): las oyen todos los de la sala</span><span></span>
       <b>Récords</b><span>Tus puntos se guardan solos en este móvil; en Récords ves tu mejor sesión y el ranking de todos</span><span></span>
       <b>Olas en Puerto Siles</b><span>Botón 🏄 (o la O): te lleva al pico, justo delante de la ola que viene. En el menú, «Series en Puerto Siles» las activa y sales ahí. Llegan series de 4 olas que no rompen. Ponte delante y navega hacia la playa: la ola te coge y te lleva. En el círculo derecho salen ◀ SURF y SURF ▶: tócalos para surfear hacia ese lado de la pantalla (en el teclado, ← →); con CEÑIR (arriba y abajo) subes por la pared hacia la cresta (arriba) o bajas hacia la playa (abajo); en wing el ala va plana en la mano de atrás. Gira hacia mar adentro para salirte por detrás. Cuanto más rato, más puntos</span><span></span>
+      <b>Salir a la arena</b><span>Navega hacia la playa (o toca 🏖️ y vas solo): el rider se baja, sube andando, posa la cometa o el ala y deja la tabla. Luego andas tú con el círculo izquierdo, miras con el derecho y corres con CORRER. Para volver, acércate a tu material (cuadrado naranja en el mapa) y toca COGER MATERIAL</span><span><kbd>B</kbd> <kbd>WASD</kbd></span>
       <b>Mar adentro</b><span>Botón de la ola: te lleva en medio del mar, lo más lejos de la costa</span><span><kbd>M</kbd></span>
       <b>Cámara, pausa</b><span>Botones de abajo. La cámara VIENTO (la primera) va con el viento a la espalda: cometa a la izquierda = navegas hacia la izquierda</span><span><kbd>C</kbd> <kbd>P</kbd></span>
     </div>
@@ -250,6 +257,6 @@
   window.addEventListener('error', e => { const el = document.getElementById('err'); el.style.display = 'block'; el.textContent += (e.message || e) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '') + '\n'; });
 </script>
 <script src="vendor.js"></script>
-<script>const V_ = Date.now(); for (const s of ['escenario.js', 'humano.js', 'juego.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
+<script>const V_ = Date.now(); for (const s of ['mapa.js', 'escenario.js', 'tierra.js', 'humano.js', 'andar.js', 'juego.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
 </body>
 </html>

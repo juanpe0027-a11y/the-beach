@@ -1,7 +1,7 @@
 'use strict';
 // =====================================================================================
 //  TATANKA KITE & WING — kitesurf y wing foil en mundo libre por la bahía del Puerto de Sagunto.
-//  El escenario (escenario.js) es el del juego del wake, con las mismas posiciones. Orilla en z = 80, mar en -Z.
+//  El escenario es el real a escala 1:1 (mapa.js, escenario.js y tierra.js); andar por la arena está en andar.js. Mar en -Z.
 //  Rumbos: +X = sur (Pantalán), -X = norte (Puerto Siles, Canet), -Z = este (mar abierto), +Z = oeste (tierra).
 // =====================================================================================
 SC.left = -34; SC.right = 34; SC.top = 34; SC.bottom = -34; SC.far = 220; SC.updateProjectionMatrix();
@@ -268,6 +268,7 @@ const KITE = (() => {
     for (let k = 0; k < n; k++) for (const s of [k / n, (k + 1) / n]) {
       const bow = 4 * s * (1 - s), vib = 0.03 * Math.sin(ph + s * 9) * bow;
       pt.lerpVectors(a, b, s); pt.y -= sag * bow; pt.addScaledVector(WIND.D, sag * 0.25 * bow); pt.x += vib; pt.z += vib;
+      if (WK.kg > 0) pt.y = Math.max(pt.y, groundH(pt.x, pt.z) + 0.03);   // en la playa, las líneas quedan por la arena
       const i = KITE.ln++; P.setXYZ(i, pt.x, pt.y, pt.z); C.setXYZ(i, cc[0], cc[1], cc[2]);
     }
   }
@@ -278,7 +279,7 @@ const KITE = (() => {
 // por si el móvil trae un index.html viejo: los botones nuevos se crean aquí y lo que falte no para el juego
 const DUMMY = {};
 const $el = id => $(id) || DUMMY[id] || (DUMMY[id] = document.createElement('div'));
-for (const [id, txt, lbl] of [['bCrew', '👥', 'Ir con los demás'], ['bWaves', '🏄', 'A las olas']]) {
+for (const [id, txt, lbl] of [['bCrew', '👥', 'Ir con los demás'], ['bWaves', '🏄', 'A las olas'], ['bBeach', '🏖️', 'A la playa']]) {
   if (!$(id) && $('bSea')) { const b = document.createElement('button'); b.id = id; b.textContent = txt; b.setAttribute('aria-label', lbl); $('bSea').after(b); }
 }
 let HUMAN = null;   // el rider elegido (JuanP o David) cuando ha cargado
@@ -291,7 +292,7 @@ try { const r = localStorage.getItem('kite-rider'); if (r === 'juanp' || r === '
 const GAME = { running: false, paused: false, t: 0, mode: 'kite' };
 try { const m = localStorage.getItem('kite-mode'); if (MODES[m]) GAME.mode = m; } catch (e) {}
 const R = {
-  x: 60, z: -70, y: 0, vy: 0, h: 0, v: 5, s: 1, yaw: 0, state: 'ride', fallT: 0, charge: 0, power: 0.6, turn: 0, yr: 0,
+  x: 900, z: -40, y: 0, vy: 0, h: 0, v: 5, s: 1, yaw: 0, state: 'ride', fallT: 0, charge: 0, power: 0.6, turn: 0, yr: 0,
   foil: 0, foilOn: false, air: null, score: 0, twa: 90, lift: 0,
 };
 function setMode(m) {
@@ -311,7 +312,7 @@ function setMode(m) {
 
 // ---- OLAS EN PUERTO SILES: series de 4 olas de mar de fondo (sin romper) que entran hacia la playa junto a la escollera,
 //      una cada 7,5 s y luego una calma. Van con la hora (Date.now): todos los de la sala ven las mismas olas a la vez
-const SPOT = { x: 30, z0: SHORE_Z - 345, c: 6, life: 17, half: 150, w: 9 };
+const SPOT = { x: 0, z0: -205, c: 6, life: 17, half: 150, w: 9 };
 const WAVES = { on: true, list: [], cyc: 36, offs: [0, 7.5, 15, 22.5], lastSet: -1 };   // series seguidas: casi sin calma
 try { WAVES.on = localStorage.getItem('kite-waves') !== 'off'; } catch (e) {}
 function updateWaves() {
@@ -345,30 +346,30 @@ document.querySelectorAll('#waves .opt').forEach(b => b.onclick = () => wavesBtn
 wavesBtn(WAVES.on ? 'on' : 'off');
 
 // ---- costa y obstáculos (fuera de eso, todo el mar es navegable)
-const GROIN_PTS = (() => { const c = new T.QuadraticBezierCurve3(V3(GROIN_X, 0, SHORE_Z + 10), V3(GROIN_X - 10, 0, SHORE_Z - 85), V3(GROIN_X + 45, 0, SHORE_Z - 105)); return c.getPoints(40); })();
+// lo que hay en un punto, si no es mar navegable: la arena («playa»), una escollera, un muelle, el Pantalán…
 function solidAt(x, z, mode) {
-  if (z > SHORE_Z - 3 || (x > GROIN_X - 42 && x < GROIN_X + 122 && z > SHORE_Z - 30)) return 'playa';   // y la arena de la bahía del espigón
-  if (x > MARINA_X - 295 && x < MARINA_X + 90 && z > SHORE_Z - 225) return 'la escollera de Puerto Siles';
-  for (const p of GROIN_PTS) if ((x - p.x) ** 2 + (z - p.z) ** 2 < 70) return 'el espigón';
-  if (z < SHORE_Z + 5 && z > SHORE_Z - 1342) {
-    const dx = Math.abs(x - PIER_X), head = z < SHORE_Z - 1140;
-    if (dx < (head && z > SHORE_Z - 1225 ? 12 : 6)) {
-      if (mode === 'kite' || head || z > SHORE_Z - 100) return 'el Pantalán';
-      const dz = (((SHORE_Z + 20 - z) % 30) + 30) % 30;   // con foil se pasa por debajo, entre los pilotes
-      if (dz < 2.2 || dz > 27.8) return 'un pilote del Pantalán';
-    }
-  }
-  if (x > PIER_X + 385 && x < PIER_X + 1295 && z > -475) return 'el puerto industrial';
+  const c = groundC(x, z);
+  if (c === G_.ROCK) return x < -300 ? 'la escollera de Puerto Siles' : x < 700 ? 'el espigón' : 'la escollera del puerto';
+  if (c === G_.QUAY || c === G_.BUILD || c === G_.BASIN) return x < 0 ? 'el muelle de Puerto Siles' : 'el muelle del puerto';
+  if (groundH(x, z) > (mode === 'wing' ? -0.4 : -0.25)) return 'playa';
+  if ((x + 143) ** 2 + (z + 239) ** 2 < 30 || (x + 128) ** 2 + (z + 276) ** 2 < 30) return 'las rocas';
+  const dx = x - PIER.x, dz = z - PIER.z, u = dx * PIER.ax + dz * PIER.az, v = Math.abs(dx * PIER.az - dz * PIER.ax);   // a lo largo y a lo ancho del Pantalán
+  if (u > PIER.h0 - 1 && u < PIER.h1 + 1 && v < 11.5) return 'el Pantalán';
+  if (v < 5 && u > 20 && u < 840) for (const q of PIER.bents) if (Math.abs(u - q) < 1.4) return 'un pilote del Pantalán';
   return null;
 }
 function zoneName(x, z) {
-  if (z < SHORE_Z - 1400 || x < MARINA_X - 900 || x > PIER_X + 1400) return 'MAR ABIERTO';
-  if (z < SHORE_Z - 480) return 'EN MEDIO DE LA BAHÍA';
-  if (x < MARINA_X + 100) return 'PUERTO SILES · CANET';
-  if (x < GROIN_X + 120) return 'PLAYA DEL ESPIGÓN';
-  if (x < PIER_X - 100) return 'PLAYA DEL PUERTO';
-  if (x < PIER_X + 150) return 'EL PANTALÁN';
-  return 'PUERTO INDUSTRIAL';
+  const on = R.state === 'walk' && groundC(x, z) >= G_.QUAY, off = Math.min(shoreZ(clamp(x, -2500, 1650)), 300) - z;
+  if (off > 1500 || x < -3600 || x > 3000) return 'MAR ABIERTO';
+  if (off > 560) return 'EN MEDIO DE LA BAHÍA';
+  if (x < -1840) return 'PLAYA DE ALMARDÀ';
+  if (x < -790) return on ? 'PASEO MARÍTIMO · CANET' : 'PLAYA DE CANET';
+  if (x < -330) return 'PUERTO SILES · CANET';
+  if (x < 345) return 'DESEMBOCADURA DEL PALANCIA';
+  if (x < 520) return 'EL ESPIGÓN';
+  if (x < 1640) return on ? 'PASEO MARÍTIMO · PUERTO DE SAGUNTO' : 'PLAYA DEL PUERTO DE SAGUNTO';
+  if (x < 2350) return 'EL PANTALÁN';
+  return 'PUERTO COMERCIAL';
 }
 
 // ---- mensajes
@@ -390,6 +391,7 @@ function trackCircle(s) {
   } else if (r < 0.3) { s.ang = null; s.turn = 0; }
 }
 function moveStick(t, e) {
+  if (R.state === 'walk') { const q = V3((e.clientX - t.x0) / 52, -(e.clientY - t.y0) / 52, 0); if (q.length() > 1) q.normalize(); if (q.length() < 0.15) q.set(0, 0, 0); IN[t.side].x = q.x; IN[t.side].y = q.y; return; }   // andando: círculos normales
   if (t.side === 'L') {   // barra: horizontal = girar (sensible), vertical = potencia (más recorrido)
     const dz = v => Math.sign(v) * Math.max(0, Math.abs(v) - 0.1) / 0.9;
     if (t.end) {   // cogida por un extremo (rojo o azul): tirar de él hacia abajo gira hacia ese lado, como en la barra de verdad
@@ -411,10 +413,10 @@ addEventListener('pointerdown', e => {
   for (const [id, t] of touches) if (t.side === side) touches.delete(id);
   // el dedo va por posición sobre el círculo; si se toca lejos, cuenta desde donde se puso
   const b = $(side === 'L' ? 'stL' : 'stR').getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, rad = b.width * 0.47;
-  const abs = side === 'R' && Math.hypot(e.clientX - cx, e.clientY - cy) < rad * 1.5;
+  const abs = side === 'R' && R.state !== 'walk' && Math.hypot(e.clientX - cx, e.clientY - cy) < rad * 1.5;
   const t = abs ? { side, x0: cx, y0: cy, rad } : { side, x0: e.clientX, y0: e.clientY, rad: 56 };
   // en la barra, tocar en el extremo rojo (izquierda) o azul (derecha) es coger ese lado de la barra
-  if (side === 'L' && e.clientY > b.top - 20 && e.clientY < b.bottom + 20) { const rel = (e.clientX - b.left) / b.width; if (rel < 0.33) t.end = -1; else if (rel > 0.67) t.end = 1; }
+  if (side === 'L' && R.state !== 'walk' && e.clientY > b.top - 20 && e.clientY < b.bottom + 20) { const rel = (e.clientX - b.left) / b.width; if (rel < 0.33) t.end = -1; else if (rel > 0.67) t.end = 1; }
   touches.set(e.pointerId, t);
   const s = IN[side]; s.on = true; s.x = s.y = 0; s.ang = null; s.turn = 0;
   $(side === 'L' ? 'stL' : 'stR').classList.add('on');
@@ -433,6 +435,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyC') nextCam();
   if (e.code === 'KeyP') togglePause();
   if (e.code === 'KeyM') toOpenSea();
+  if (e.code === 'KeyB') toBeach();
   if (e.code === 'KeyL') IN.kbLoop = true;
   if (e.code === 'Enter' && R.state === 'fallen') getUp();
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
@@ -461,10 +464,11 @@ function autopilot() {
   if (R.state === 'fallen') { if (R.fallT > 2) getUp(); return { L: { x: 0, y: 0 }, C: 0, R: { x: 0, y: 0 } }; }
   let s = R.s;
   const want = sd => { const h = phi + sd * 100 * DEG; return Math.sin(h); };   // componente z del rumbo
-  if (R.z > SHORE_Z - 140 && want(s) > -0.2) s = -s;                          // hacia el mar
-  if (R.z < SHORE_Z - 700 && want(s) < 0.2) s = -s;                            // hacia la costa
-  if (R.x > PIER_X - 200 && Math.cos(phi + s * 100 * DEG) > 0) s = -s;
-  if (R.x < MARINA_X + 150 && Math.cos(phi + s * 100 * DEG) < 0) s = -s;
+  if (R.x < 560 || R.x > 1600 || R.z < -900 || groundH(R.x, R.z) > -1) { R.x = 900; R.z = -40; }   // siempre frente a la playa del Puerto
+  if (R.x > 1350 && Math.cos(phi + s * 100 * DEG) > 0) s = -s;
+  if (R.x < 760 && Math.cos(phi + s * 100 * DEG) < 0) s = -s;
+  if (R.z > shoreZ(R.x) - 130 && want(s) > 0 && want(-s) < want(s)) s = -s;      // hacia el mar
+  if (R.z < shoreZ(R.x) - 520 && want(s) < 0 && want(-s) > want(s)) s = -s;      // hacia la costa
   return { L: { x: 0, y: 0.1 }, C: 0, want: s, R: { x: 0, y: 0 } };
 }
 // dibujo de los sticks
@@ -478,7 +482,8 @@ $('stL').innerHTML = `<svg viewBox="-110 -62 220 124" aria-hidden="true"><rect c
   <text x="0" y="-44">SOLTAR</text><text x="84" y="-26">COMETA ▶</text><text x="0" y="52">TIRAR · POTENCIA</text><text x="-84" y="-26">◀ COMETA</text>
   <g id="barG"><path class="ln" d="M-74,0 L-14,-60 M74,0 L14,-60 M-5,0 L-3,-60 M5,0 L3,-60"/>
   <rect class="bar" x="-80" y="-5" width="160" height="10" rx="5"/><rect x="-80" y="-5" width="30" height="10" rx="5" fill="#ff5a4e"/>
-  <rect x="50" y="-5" width="30" height="10" rx="5" fill="#2a8bff"/><circle cx="0" cy="13" r="7" class="loop"/></g></svg><i class="knob"></i>`;
+  <rect x="50" y="-5" width="30" height="10" rx="5" fill="#2a8bff"/><circle cx="0" cy="13" r="7" class="loop"/></g></svg><i class="knob"></i>
+  <svg class="wkS" viewBox="-70 -70 140 140" aria-hidden="true"><circle r="62" class="rim"/><path d="M-7,-46 L0,-53 L7,-46 M-7,46 L0,53 L7,46 M-46,-7 L-53,0 L-46,7 M46,-7 L53,0 L46,7"/><text y="-28">ANDAR</text><circle id="wkKnob" r="20"/></svg>`;
 $('stR').innerHTML = stickSVG(['CEÑIR −', '', 'CEÑIR +', ''], '');
 // botones: salto (o pump) y, en el aire, los trucos; se mantienen pulsados
 for (const el of document.querySelectorAll('#bJump, #tricks button')) {
@@ -487,6 +492,15 @@ for (const el of document.querySelectorAll('#bJump, #tricks button')) {
   el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
 }
 function drawSticks() {
+  const wk = R.state === 'walk'; if (wk !== drawSticks.wk) {
+    drawSticks.wk = wk; $('hud').classList.toggle('walk', wk); const tx = $('stR').querySelectorAll('text'); ['CEÑIR −', '', 'CEÑIR +', ''].forEach((w, i) => { tx[i].textContent = wk ? ['', '', 'MIRAR', ''][i] : w; });
+  }
+  if (wk) {
+    $('stR').querySelector('.knob').style.transform = `translate(${(IN.R.x * 40).toFixed(1)}px, ${(-IN.R.y * 40).toFixed(1)}px)`;
+    $('wkKnob').setAttribute('transform', `translate(${(IN.L.x * 34).toFixed(1)} ${(-IN.L.y * 34).toFixed(1)})`); $('hud').classList.toggle('auto', WK.ph !== 'free');
+    $('bJump').style.setProperty('--c', 0); const w = WK.near ? 'COGER MATERIAL' : 'CORRER'; if ($('bJump').textContent !== w) $('bJump').textContent = w; $('bJump').classList.toggle('take', !!WK.near); return;
+  }
+  $('hud').classList.remove('auto'); $('bJump').classList.remove('take');
   $('stR').querySelector('.knob').style.transform = `translate(${(IN.R.x * 40).toFixed(1)}px, ${(-IN.R.y * 40).toFixed(1)}px)`;
   const bx = IN.L.on ? IN.L.x : IN.kb.KeyA ? -1 : IN.kb.KeyD ? 1 : 0, by = IN.L.on ? IN.L.y : 0;
   $('barG').setAttribute('transform', `translate(0 ${(-by * 22).toFixed(1)}) rotate(${(bx * 26).toFixed(1)})`);
@@ -526,11 +540,12 @@ function maneuver(twa) {
   if (GAME.running) R.score += gybe ? 20 : 40;
 }
 function updateRider(dt, S) {
+  if (R.state === 'walk') { updateWalk(dt, S); return; }
   const M = MODES[GAME.mode], D = WIND.D, F = WIND.F;
   const H = tmp.H.set(Math.cos(R.h), 0, Math.sin(R.h));
   R.twa = Math.acos(clamp(H.dot(F), -1, 1)) / DEG;
   const cr = H.x * D.z - H.z * D.x;
-  if (Math.abs(cr) > 0.06) { const ns = Math.sign(cr); if (ns !== R.s) { R.s = ns; if (R.state !== 'fallen') maneuver(R.twa); stickWords(); } }
+  if (Math.abs(cr) > 0.06) { const ns = Math.sign(cr); if (ns !== R.s) { R.s = ns; if (R.state !== 'fallen' && !R.toShore && !(R.leave > 0)) maneuver(R.twa); stickWords(); } }
   // la barra de la cometa tarda más en notarse que el ala, que va en las manos
   R.power = lerp(R.power, clamp(0.6 + 0.4 * S.L.y, 0.15, 1), clamp(dt * (GAME.mode === 'kite' ? 2.2 : 3.5), 0, 1));
   R.kiteIn = GAME.mode === 'kite' && R.state !== 'fallen' ? S.L.x : 0;
@@ -542,7 +557,7 @@ function updateRider(dt, S) {
     R.v += (GAME.mode === 'kite' ? 0.9 : 0.8) * (1 - 0.5 * smooth(6, 14, R.v)); sfxThump(80, 0.2, 0.15);
   }
   R.surge = Math.max(0, (R.surge || 0) - dt * 2.2);
-  const surf = surfaceH(R.x, R.z, GAME.t);
+  const surf = Math.max(surfaceH(R.x, R.z, GAME.t), groundH(R.x, R.z) + 0.03);   // sobre la arena también se puede caer
 
   if (R.state === 'fallen') {
     R.fallT += dt; R.y = surf;
@@ -554,9 +569,10 @@ function updateRider(dt, S) {
     const kite = GAME.mode === 'kite';
     const phi = Math.atan2(F.z, F.x);
     // con la cometa manda ella: si pasa al otro lado de la ventana, trasluchada y sales hacia ese lado
-    if (kite && !R.gybe && !((R.surf || 0) > 0.5) && Math.abs(KITE.kx) > 0.15 && Math.sign(KITE.kx) !== sideOfS(R.s)) R.gybe = -R.s;
+    const led = !!(R.toShore || R.leave > 0);   // a la playa o saliendo de ella: va solo
+    if (kite && !led && !R.gybe && !((R.surf || 0) > 0.5) && Math.abs(KITE.kx) > 0.15 && Math.sign(KITE.kx) !== sideOfS(R.s)) R.gybe = -R.s;
     // con el wing, la barra mantenida hacia el otro lado de la pantalla hace la trasluchada
-    if (!kite && !((R.surf || 0) > 0.5)) { const rdir = H.dot(WIND.E0) >= 0 ? 1 : -1; R.gyT = Math.abs(S.L.x) > 0.5 && Math.sign(S.L.x) !== rdir ? (R.gyT || 0) + dt : 0; if (R.gyT > 0.35 && !R.gybe) R.gybe = -R.s; }
+    if (!kite && !led && !((R.surf || 0) > 0.5)) { const rdir = H.dot(WIND.E0) >= 0 ? 1 : -1; R.gyT = Math.abs(S.L.x) > 0.5 && Math.sign(S.L.x) !== rdir ? (R.gyT || 0) + dt : 0; if (R.gyT > 0.35 && !R.gybe) R.gybe = -R.s; }
     if (S.want && S.want !== R.s && !R.gybe) R.gybe = S.want;   // el piloto del menú
     // ceñir: el mando derecho fija el rumbo respecto al viento (abajo ceñir más, arriba ceñir menos; suelto, al través)
     const C0 = clamp(S.C || 0, -1, 1), twaT = 100 + (C0 < 0 ? 76 : 45) * C0;   // ceñir a tope: a 24° del viento
@@ -577,6 +593,7 @@ function updateRider(dt, S) {
       const goal = Math.cos(R.h) * sx < 0.3 ? Math.atan2(0.9, sx * 0.45) : Math.atan2(-C * 0.32, sx);
       st = clamp(angDiff(R.h, goal) * 2.6, -1, 1);
     }
+    if (led) { if (R.leave > 0) { R.leave = Math.max(0, R.leave - dt); if (!R.leave) CAM.h = R.h; } R.gybe = 0; R.surf = 0; st = clamp(angDiff(R.h, R.toShore ? R.toShore.a : WK.leaveH) * 2.6, -1, 1); }
     const inp = st;
     const maxRate = kite ? 0.52 + 0.07 * Math.min(R.v, 10) : 0.6 + (R.foilOn ? 0.07 : 0.04) * Math.min(R.v, 10);
     R.turn = lerp(R.turn, inp, clamp(dt * 5, 0, 1));
@@ -593,14 +610,15 @@ function updateRider(dt, S) {
     // inercia: acelera más despacio que frena; volando en el foil se planea y frena poco
     const acc = 0.6, dec = kite ? 0.9 : R.foilOn ? 0.45 : 1.1;
     R.v += (vt - R.v) * (vt > R.v ? acc : dec) * dt;
-    if (R.twa < 12 && !((R.surf || 0) > 0.5)) { R.v = Math.max(0, R.v - 1.4 * dt); if (R.v < 1.5) R.h += R.s * 0.7 * dt; }   // proa al viento: te para y te hace caer
+    if (led) R.v = lerp(R.v, R.toShore ? 8 : 6, clamp(dt * 1.5, 0, 1));
+    if (R.twa < 12 && !led && !((R.surf || 0) > 0.5)) { R.v = Math.max(0, R.v - 1.4 * dt); if (R.v < 1.5) R.h += R.s * 0.7 * dt; }   // proa al viento: te para y te hace caer
     if (M.foil) {
       if (!R.foilOn && R.v > M.takeoff + 0.3) { R.foilOn = true; say('¡VOLANDO!', 'clean', 1.2); }
       if (R.foilOn && R.v < M.takeoff - 0.9) { R.foilOn = false; say('AL AGUA', 'info', 1); sfxSplash(0.4); }
     }
     // surfear las olas de Puerto Siles: en su cara la ola te lleva hacia la playa (y te sujeta ahí, para que sea fácil);
     // tú vas de lado a lado con la dirección. Si giras hacia mar adentro, te sales por detrás de la ola
-    const wu = waveUnder(R.x, R.z), can = !!wu && H.z > ((R.surf || 0) > 0.5 ? -0.5 : -0.97) && (GAME.mode === 'kite' || R.foilOn || R.v > 4);   // te coge salvo que vayas directo mar adentro
+    const wu = waveUnder(R.x, R.z), can = !!wu && !led && H.z > ((R.surf || 0) > 0.5 ? -0.5 : -0.97) && (GAME.mode === 'kite' || R.foilOn || R.v > 4);   // te coge salvo que vayas directo mar adentro
     R.surf = lerp(R.surf || 0, can ? 1 : 0, clamp(dt * (can ? 2.5 : 3), 0, 1));
     if (wu && R.surf > 0.02) {
       R.z += SPOT.c * R.surf * dt;                                                   // la ola te lleva
@@ -661,9 +679,10 @@ function updateRider(dt, S) {
   }
   // choques con la costa y los obstáculos
   const hit = R.state !== 'fallen' && solidAt(R.x, R.z, GAME.mode);
+  WK.grace = groundH(R.x, R.z) < -0.9 ? 0 : Math.max(0, WK.grace - dt);
   if (hit === 'playa') {
-    R.x -= H.x * 2; R.z -= Math.max(H.z * 2, 0) + 1; R.h = Math.atan2(-Math.abs(Math.sin(R.h)), Math.cos(R.h)); R.v *= 0.3;
-    if (R.state === 'air') land(surf); msg('¡PLAYA! VUELVE AL AGUA', 1.5);
+    if (GAME.running && WK.grace === 0) { if (R.state === 'air') land(surf); if (R.state !== 'fallen') { beginBeach(); return; } }
+    else if (!GAME.running || H.x * Math.cos(inland(R.x, R.z)) + H.z * Math.sin(inland(R.x, R.z)) > 0) { const a = inland(R.x, R.z); R.x -= Math.cos(a) * 1.5 * dt; R.z -= Math.sin(a) * 1.5 * dt; if (R.state === 'air') land(surf); }
   } else if (hit) {
     R.x -= H.x * 8; R.z -= H.z * 8; R.h += Math.PI;
     fall('¡CONTRA ' + hit.toUpperCase() + '!');
@@ -712,6 +731,8 @@ function land(surf) {
 const J = {}; for (const k of ['hB', 'hF', 'kB', 'kF', 'fB', 'fF', 'ch', 'hd', 'sB', 'sF', 'eB', 'eF', 'aB', 'aF', 'fw', 'toeB', 'toeF']) J[k] = V3();
 const WP = { C: V3(), X: V3(), Y: V3(), Z: V3(), m: new T.Matrix4() };
 function computePose(t) {
+  if (R.state === 'walk') { poseShore(t); return; }
+  J.gF = J.gB = 1;
   const m = GAME.mode, sb = Math.cos(R.yaw) >= 0 ? 1 : -1, pw = R.power;
   const air = R.state === 'air', fallen = R.state === 'fallen';
   const pull = fallen ? 0 : clamp(R.v / 10, 0, 1) * (0.4 + 0.6 * pw);
@@ -768,6 +789,7 @@ function computePose(t) {
   J.eF.lerpVectors(J.sF, J.aF, 0.5).add(V3(0.04, -0.07, 0.03)); J.eB.lerpVectors(J.sB, J.aB, 0.5).add(V3(-0.04, -0.07, 0.03));
 }
 function placeRider(t) {
+  if (R.state === 'walk') { placeWalk(t); return; }
   const surfY = R.state === 'air' ? R.y : surfaceH(R.x, R.z, t);
   riderRoot.position.set(R.x, R.state === 'fallen' ? surfY - 0.75 : surfY, R.z);
   riderRoot.rotation.set(0, -R.h, 0);
@@ -810,7 +832,8 @@ function kiteSteer(tx, tel) {   // piloto automático: gira el morro hacia un pu
 }
 function updateKite(dt) {
   if (GAME.mode !== 'kite') return;
-  const D = WIND.D, E0 = WIND.E0, t = GAME.t;
+  const D = WIND.D, E0 = WIND.E0, t = GAME.t, wk = R.state === 'walk';
+  if (KITE.qSave) { KITE.g.quaternion.copy(KITE.qSave); KITE.qSave = null; }
   // ¿quién lleva la cometa? el jugador con la barra; al cargar el salto, en el aire, caído o en el menú, el piloto automático
   const sd = sideOfS(R.gybe || R.s);
   let tilt = clamp(R.kiteIn || 0, -1, 1);
@@ -818,6 +841,8 @@ function updateKite(dt) {
   if (R.state === 'ride' && R.charge > 0.05) tilt = lerp(tilt, kiteSteer(KITE.kx * 0.3, 1.3), R.charge);
   if (R.state === 'air') tilt = R.air && R.air.t < 1.1 ? kiteSteer(sd * 0.2, 1.3) : kiteSteer(sd * 0.6, 0.7);
   if (R.state === 'fallen') tilt = kiteSteer(Math.sign(KITE.kx || 1) * 0.95, 0);
+  if (wk) tilt = kiteSteer(WK.side ? sideOfS(WK.side) * 0.3 : KITE.kx * 0.4, 1.25);   // andando, arriba y quieta
+  else if (R.leave > 0) tilt = kiteSteer(sideOfS(R.s) * 0.65, 0.6);           // al salir de la playa, a su lado
   KITE.tilt = lerp(KITE.tilt || 0, tilt, clamp(dt * 3, 0, 1));   // la barra entra poco a poco: sin tirones
   // giro del morro: progresivo con la barra; en el kiteloop da la vuelta entera
   KITE.psi += KITE.tilt * (1.8 + 0.5 * R.power) * dt;
@@ -854,7 +879,9 @@ function updateKite(dt) {
   const gust = WIND.knNow - WIND.kn;
   az += 0.012 * Math.sin(t * 1.7 + 1); el = clamp(el + 0.015 * Math.sin(t * 0.9) + 0.006 * gust, 0, 1.56);
   // la barra: entre los nudillos del rider
-  if (HUMAN && HUMAN.knuckL) { const a = HUMAN.knuckL.getWorldPosition(tmp.a), b = HUMAN.knuckR.getWorldPosition(tmp.b); KITE.barC.addVectors(a, b).multiplyScalar(0.5); KITE.barDir = (KITE.barDir || V3()).subVectors(b, a).normalize(); }
+  if (wk && WK.bar === 'ground') { const G = WK.gear; KITE.barC.set(G.bx, groundH(G.bx, G.bz) + 0.05, G.bz); KITE.barDir = (KITE.barDir || V3()).set(Math.sin(G.a), 0, -Math.cos(G.a)); }
+  else if (wk && WK.mix > 0.5 && HUMAN && HUMAN.knuckR) { HUMAN.knuckR.getWorldPosition(KITE.barC); KITE.barDir = (KITE.barDir || V3()).set(-Math.sin(R.h), 0, Math.cos(R.h)); }
+  else if (HUMAN && HUMAN.knuckL) { const a = HUMAN.knuckL.getWorldPosition(tmp.a), b = HUMAN.knuckR.getWorldPosition(tmp.b); KITE.barC.addVectors(a, b).multiplyScalar(0.5); KITE.barDir = (KITE.barDir || V3()).subVectors(b, a).normalize(); }
   else { body.localToWorld(KITE.barC.copy(J.aF).add(J.aB).multiplyScalar(0.5)); KITE.barDir = (KITE.barDir || V3()).set(-Math.sin(R.h), 0, Math.cos(R.h)); }
   const a = az * (camera.aspect < 1 ? Math.PI / 4.5 : Math.PI / 3), dir = tmp.c.copy(D).multiplyScalar(Math.cos(a)).addScaledVector(E0, Math.sin(a));
   KITE.pos.copy(KITE.barC).addScaledVector(dir, LINE * Math.cos(el)); KITE.pos.y += LINE * Math.sin(el);
@@ -872,19 +899,20 @@ function updateKite(dt) {
   for (let i = 0; i < b0k.length; i += 3) low = Math.min(low, tmp.a.set(b0k[i], b0k[i + 1], b0k[i + 2]).applyQuaternion(q).y);
   // navegando, a un metro del agua; si el rider se cae, la cometa cae y toca el agua (y luego vuelve a subir despacio)
   KITE.clr = lerp(KITE.clr ?? 1, R.state === 'fallen' ? -0.7 : 1, clamp(dt * (R.state === 'fallen' ? 3 : 0.7), 0, 1));
-  const elReq = Math.asin(clamp((KITE.clr - low - KITE.barC.y) / LINE, -1, 1));
+  const elReq = Math.asin(clamp((KITE.clr + Math.max(0, groundH(KITE.pos.x, KITE.pos.z)) - low - KITE.barC.y) / LINE, -1, 1));
   KITE.elMin = elReq - (el - KITE.el);
   if (el < elReq) { el = elReq; KITE.pos.copy(KITE.barC).addScaledVector(dir, LINE * Math.cos(el)); KITE.pos.y += LINE * Math.sin(el); Z.subVectors(KITE.pos, KITE.barC).normalize(); }
   KITE.g.position.copy(KITE.pos);
   KITE.g.updateMatrixWorld(true);
+  if (wk) { kiteToGround(); Z.subVectors(KITE.pos, KITE.barC).normalize(); }
   // barra y líneas: las delanteras salen del centro, las traseras de los extremos
   const bd = KITE.barDir, c = KITE.barC;
   // tensión: tiran más con potencia, velocidad y en el aire; si no, las líneas cuelgan
-  const tens = R.state === 'fallen' ? 0.15 : clamp(0.3 + 0.4 * R.power + 0.03 * R.v + 0.2 * KITE.vk + (R.state === 'air' ? 0.3 : 0), 0, 1);
+  const tens = wk ? 0.35 - 0.5 * WK.kg : R.state === 'fallen' ? 0.15 : clamp(0.3 + 0.4 * R.power + 0.03 * R.v + 0.2 * KITE.vk + (R.state === 'air' ? 0.3 : 0), 0, 1);
   const sag = lerp(1.6, 0.18, tens), split = V3().copy(c).addScaledVector(Z, 1.6);
   KITE.ln = 0;
   KITE.line(c, split, 0, 0, 0);
-  KITE.line(body.localToWorld(V3().addVectors(J.hF, J.hB).multiplyScalar(0.5).add(V3(0, 0.08, 0.12))), c, 0, 0, 0);   // arnés: le tira de la cintura
+  if (!wk || WK.bar === 'hand') KITE.line(body.localToWorld(V3().addVectors(J.hF, J.hB).multiplyScalar(0.5).add(V3(0, 0.08, 0.12))), c, 0, 0, 0);   // arnés: le tira de la cintura
   KITE.line(split, KITE.g.localToWorld(V3().copy(KITE.at.fl)), sag, t * 23, 0);
   KITE.line(split, KITE.g.localToWorld(V3().copy(KITE.at.fr)), sag, t * 23 + 2, 0);
   KITE.line(V3().copy(c).addScaledVector(bd, -0.26), KITE.g.localToWorld(V3().copy(KITE.at.bl)), sag * 1.1, t * 19 + 4, 1);
@@ -895,7 +923,7 @@ function updateKite(dt) {
   const fp = KITE.cgeo.attributes.position, b0 = KITE.base, NSv = KITE.NS + 1;
   for (let i = 0; i < fp.count; i++) {
     const v = Math.floor(i / NSv) / KITE.NC, u = (i % NSv) / KITE.NS;
-    const f = v * v * (0.05 + 0.1 * (1 - tens)) * Math.sin(t * 13 + u * 18 + v * 3);
+    const f = v * v * (0.05 + 0.1 * (1 - tens)) * (1 - 0.75 * (wk ? WK.kg : 0)) * Math.sin(t * 13 + u * 18 + v * 3);
     fp.setXYZ(i, b0[i * 3], b0[i * 3 + 1], b0[i * 3 + 2] + f);
   }
   fp.needsUpdate = true;
@@ -921,6 +949,7 @@ function updateCamera(dt) {
     if (GAME.mode === 'kite') look.lerp(KITE.pos, 0.18);
     camera.position.copy(want); camera.lookAt(look); CAM.off = null; return;
   }
+  if (R.state === 'walk') { camWalk(dt); return; }
   const m = CAM.mode;
   // VIENTO: con el viento a la espalda, como se ve el kite desde la playa: la cometa delante y el rider cruzando a izquierda o derecha
   if (m === 0) { want.copy(rp).addScaledVector(D, -16 * far).addScaledVector(Hc, 1).add(V3(0, 5.5 * far, 0)); look.copy(rp).addScaledVector(D, 10).add(V3(0, portrait ? 3.5 : 2.2, 0)); }
@@ -943,38 +972,41 @@ function updateCamera(dt) {
   CAM.off = (CAM.off || want.clone().sub(rp)).lerp(want.sub(rp), k);
   CAM.lookOff = (CAM.lookOff || look.clone().sub(rp)).lerp(look.sub(rp), clamp(dt * 6, 0, 1));
   CAM.pos.copy(rp).add(CAM.off); CAM.look.copy(rp).add(CAM.lookOff);
-  CAM.pos.y = Math.max(CAM.pos.y, surfaceH(CAM.pos.x, CAM.pos.z, GAME.t) + 0.6, rp.y + 2.5 * sk);
+  CAM.pos.y = Math.max(CAM.pos.y, surfaceH(CAM.pos.x, CAM.pos.z, GAME.t) + 0.6, groundH(CAM.pos.x, CAM.pos.z) + 0.8, rp.y + 2.5 * sk);
   camera.position.copy(CAM.pos); camera.lookAt(CAM.look);
 }
 
 // =====================================================================================
 //  MINIMAPA: el norte arriba (Canet), la tierra a la izquierda y el mar a la derecha
 // =====================================================================================
-const MAP = { x0: -1700, x1: 2300, z0: -2700, z1: 300 };
 const mapCv = $('map'), mapCtx = mapCv.getContext('2d');
-const mp = (x, z) => [(MAP.z1 - z) / (MAP.z1 - MAP.z0) * mapCv.width, (x - MAP.x0) / (MAP.x1 - MAP.x0) * mapCv.height];
+const MAP = { m: 6.4, x0: -3400, z1: 640, W: 640, H: 1060 };   // metros por punto; el dibujo va de x -3400 a 3384 y de z 640 (tierra) a -3456 (mar)
 const mapBg = (() => {
-  const c = document.createElement('canvas'); c.width = mapCv.width; c.height = mapCv.height; const g = c.getContext('2d');
-  g.fillStyle = '#0e4a63'; g.fillRect(0, 0, c.width, c.height);
-  const [lx] = mp(0, SHORE_Z); g.fillStyle = '#c9b48a'; g.fillRect(0, 0, lx, c.height);
-  g.fillStyle = '#7d8a5d'; g.fillRect(0, 0, lx - 6, c.height);
-  const rect = (x0, z0, x1, z1, col) => { const [a, b] = mp(x0, z1), [cc, d] = mp(x1, z0); g.fillStyle = col; g.fillRect(Math.min(a, cc), Math.min(b, d), Math.abs(cc - a), Math.abs(d - b)); };
-  rect(MARINA_X - 295, SHORE_Z - 225, MARINA_X + 90, SHORE_Z, '#9a8f80');
-  rect(MARINA_X - 270, SHORE_Z - 200, MARINA_X - 10, SHORE_Z - 10, '#1b5f7a');
-  rect(PIER_X + 385, -475, PIER_X + 1295, 230, '#b9b2a6');
-  g.strokeStyle = '#efe7d6'; g.lineWidth = 3; g.beginPath(); g.moveTo(...mp(PIER_X, SHORE_Z)); g.lineTo(...mp(PIER_X, SHORE_Z - 1340)); g.stroke();
-  g.strokeStyle = '#8f7f69'; g.lineWidth = 4; g.beginPath(); GROIN_PTS.forEach((p, i) => i ? g.lineTo(...mp(p.x, p.z)) : g.moveTo(...mp(p.x, p.z))); g.stroke();
-  g.fillStyle = '#fff'; g.font = 'bold 15px Arial'; g.fillText('N', 6, 18);
+  const c = document.createElement('canvas'); c.width = MAP.W; c.height = MAP.H; const g = c.getContext('2d'), im = g.createImageData(c.width, c.height), d = im.data;
+  const col = [[14, 74, 99], [226, 205, 160], [120, 110, 98], [178, 173, 164], [150, 140, 126], [116, 138, 88], [196, 120, 92], [40, 92, 96], [30, 104, 130]];
+  for (let v = 0; v < c.height; v++) for (let u = 0; u < c.width; u++) {
+    const x = MAP.x0 + (v + 0.5) * MAP.m, z = MAP.z1 - (u + 0.5) * MAP.m, h = groundH(x, z), q = groundC(x, z), k = (v * c.width + u) * 4; let p = col[q];
+    if (q === G_.SEA && h > -2.9) p = [34, 124, 140];
+    d[k] = p[0]; d[k + 1] = p[1]; d[k + 2] = p[2]; d[k + 3] = 255;
+  }
+  g.putImageData(im, 0, 0); g.fillStyle = '#e9e2d0';
+  for (const s2 of PIER.bents) g.fillRect((MAP.z1 - PIER.z - PIER.az * s2) / MAP.m, (PIER.x + PIER.ax * s2 - MAP.x0) / MAP.m, 1.5, 1.5);
+  g.strokeStyle = '#e9e2d0'; g.lineWidth = 3; g.beginPath(); for (const s2 of [PIER.h0, PIER.h1]) g.lineTo((MAP.z1 - PIER.z - PIER.az * s2) / MAP.m, (PIER.x + PIER.ax * s2 - MAP.x0) / MAP.m); g.stroke();
   return c;
 })();
+const mp = (x, z) => [mapCv.width * 0.5 + (R.z - z) / MAP.m + MAP.ox, mapCv.height * 0.5 + (x - R.x) / MAP.m];
 function drawMap() {
   const g = mapCtx, W = mapCv.width;
-  g.drawImage(mapBg, 0, 0);
+  // cerca de la costa el mapa se corre para que se vea más tierra; mar adentro, el rider en el centro
+  MAP.ox = 0; const z0 = (MAP.z1 - R.z) / MAP.m - W / 2; if (z0 < 0) MAP.ox = z0;
+  g.fillStyle = '#0e4a63'; g.fillRect(0, 0, W, mapCv.height); g.drawImage(mapBg, Math.round(-z0 + MAP.ox), Math.round(-((R.x - MAP.x0) / MAP.m - mapCv.height / 2)));
   let [u, v] = mp(R.x, R.z); u = clamp(u, 6, W - 6); v = clamp(v, 6, mapCv.height - 6);
   // el rumbo en el mapa: u = -z, v = +x
   const hu = -Math.sin(R.h), hv = Math.cos(R.h);
   g.save(); g.translate(u, v); g.rotate(Math.atan2(hv, hu));
   g.fillStyle = '#c6f432'; g.strokeStyle = '#0d1620'; g.lineWidth = 2; g.beginPath(); g.moveTo(11, 0); g.lineTo(-7, 6); g.lineTo(-4, 0); g.lineTo(-7, -6); g.closePath(); g.fill(); g.stroke(); g.restore();
+  g.fillStyle = '#fff'; g.font = 'bold 15px Arial'; g.fillText('N', 6, 18);
+  if (R.state === 'walk' && WK.gear) { const [a, b] = mp(WK.gear.x, WK.gear.z); g.fillStyle = '#ffc56b'; g.strokeStyle = '#0d1620'; g.lineWidth = 2; g.beginPath(); g.rect(clamp(a, 6, W - 6) - 5, clamp(b, 6, mapCv.height - 6) - 5, 10, 10); g.fill(); g.stroke(); }   // tu material
   // los demás de la sala: puntos naranjas con la inicial
   for (const id in NET.peers) {
     const P = NET.peers[id]; if (!P.st || !P.st.p || performance.now() - P.seen > 6000) continue;
@@ -1089,7 +1121,7 @@ $el('bPause').onclick = togglePause; $el('bCam').onclick = nextCam;
 // mar adentro: te lleva al punto del mapa más lejos de la costa, navegando al través
 function toOpenSea() {
   if (!GAME.running) return;
-  const phi = Math.atan2(WIND.F.z, WIND.F.x);
+  walkOff(); const phi = Math.atan2(WIND.F.z, WIND.F.x);
   R.x = 400; R.z = -2350; R.y = 0; R.vy = 0; R.air = null; R.state = 'ride'; R.v = 6; R.charge = 0; R.gybe = 0; R.foil = 0; R.foilOn = false;
   R.h = phi + R.s * 100 * DEG; R.yr = 0; R.turn = 0; trick.rotation.set(0, 0, 0);
   trail.pts.length = 0; CAM.off = CAM.lookOff = null; CAM.h = R.h; snapKite(); KITE.prev = null;
@@ -1098,11 +1130,12 @@ function toOpenSea() {
 $el('bSea').onclick = toOpenSea;
 // ---- A LAS OLAS: te pone en el pico de Puerto Siles, justo delante de la ola que viene (o donde nacen, si hay calma)
 function toWaves(quiet) {
-  if (!WAVES.on) wavesBtn('on');
+  walkOff(); if (!WAVES.on) wavesBtn('on');
   updateWaves();
   const w = WAVES.list.filter(v => v.t > 1.2 && v.t < 11).sort((a, b) => a.t - b.t)[0];   // una ola ya formada
   const phi = Math.atan2(WIND.F.z, WIND.F.x);
-  R.x = SPOT.x + 40; R.z = w ? w.s + 0.6 * SPOT.w : SPOT.z0 + 6;   // ya en su cara: la coges al momento R.y = 0; R.vy = 0; R.air = null; R.state = 'ride'; R.v = 8; R.charge = 0; R.gybe = 0;
+  R.x = SPOT.x + 40; R.z = w ? w.s + 0.6 * SPOT.w : SPOT.z0 + 6;   // ya en su cara: la coges al momento
+  R.y = 0; R.vy = 0; R.air = null; R.state = 'ride'; R.v = 8; R.charge = 0; R.gybe = 0;
   if (GAME.mode === 'wing') { R.foilOn = true; R.foil = 1; }   // ya volando: así la coges a la primera
   R.h = phi + R.s * 100 * DEG; R.yr = 0; R.turn = 0; trick.rotation.set(0, 0, 0);
   trail.pts.length = 0; CAM.off = CAM.lookOff = null; CAM.h = R.h; snapKite(); KITE.prev = null;
@@ -1112,7 +1145,8 @@ function toWaves(quiet) {
 }
 $el('bWaves').onclick = () => { if (GAME.running) toWaves(false); };
 addEventListener('keydown', e => { if (e.code === 'KeyO' && GAME.running) toWaves(false); });
-$el('bMenu').onclick = () => { try { recSave(); } catch (e) {} GAME.running = false; GAME.paused = false; $('hud').hidden = true; $('menu').hidden = false; showPanel('pMain'); msg(''); };
+$el('bBeach').onclick = toBeach;
+$el('bMenu').onclick = () => { try { recSave(); } catch (e) {} if (R.state === 'walk') { walkOff(); R.x = 900; R.z = -40; R.v = 5; snapKite(); } GAME.running = false; GAME.paused = false; $('hud').hidden = true; $('menu').hidden = false; showPanel('pMain'); msg(''); };
 $el('go').onclick = () => {
   sfxInit(); if (SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume();
   $('menu').hidden = true; $('hud').hidden = false; GAME.running = true; GAME.paused = false;
@@ -1240,8 +1274,12 @@ function netSend(dt) {
     n: myName(), m: GAME.mode, kb: GEAR.kb, fb: GEAR.fb, w: WING.design, p: GAME.running ? 1 : 0, sc: R.score,
     x: r2(nt.p.x), y: r2(nt.p.y), z: r2(nt.p.z), vx: r2(nt.v.x), vy: r2(nt.v.y), vz: r2(nt.v.z), q: [r3(nt.q.x), r3(nt.q.y), r3(nt.q.z), r3(nt.q.w)],
     t: Math.round(Date.now() / 500), rc: { w: WIND.id, kn: WIND.kn, o: WAVES.on ? 1 : 0, t: NET.myStart || Date.now() },   // cambia siempre: así los demás saben que sigues ahí aunque estés quieto
-    yw: r2(R.yaw), sf: r2(R.surf || 0), pw: r2(R.power), v: r2(R.v), c: r2(R.charge), s: R.state === 'air' ? 1 : R.state === 'fallen' ? 2 : 0,
+    yw: r2(R.yaw), sf: r2(R.surf || 0), pw: r2(R.power), v: r2(R.v), c: r2(R.charge), s: R.state === 'air' ? 1 : R.state === 'fallen' ? 2 : R.state === 'walk' ? 3 : 0,
   };
+  if (R.state === 'walk') {   // a pie: el paso, lo que lleva en las manos y dónde está la tabla
+    const w3 = o => { const p = o.getWorldPosition(V3()), q = o.getWorldQuaternion(new T.Quaternion()); return [r2(p.x), r2(p.y), r2(p.z), r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; };
+    st.wk = [r2(WK.sp), r2(WK.gait % (2 * TAU)), r2(WK.cr), r2(WK.carry), r2(WK.right), r2(WK.mix), r2(WK.kg)]; st.b = w3(boardGroup); if (GAME.mode === 'wing') st.g = w3(WING.g);
+  }
   if (GAME.mode === 'kite') { const k = KITE.pos, q = KITE.g.quaternion; st.k = [r2(k.x), r2(k.y), r2(k.z)]; st.kq = [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; }
   else { const p = WING.g.position, q = WING.g.quaternion; st.wl = [r3(p.x), r3(p.y), r3(p.z)]; st.wq = [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; }
   NET.me.set({ ch: RIDER_NAME, st }).catch(() => {});
@@ -1273,16 +1311,16 @@ function buildPeer(P) {
     lines = new T.LineSegments(lg, new T.LineBasicMaterial({ color: 0xe9e9e2, transparent: true, opacity: 0.85 })); lines.frustumCulled = false; scene.add(lines);
   } else { wing = makeWingFor(st.w); bodyG.add(wing); }
   const label = makeLabel(st.n || 'Rider'); scene.add(label);
-  return { inn, bodyG, h, kite, lines, wing, label, key: [P.ch, st.m, st.kb, st.fb, st.w, st.n].join('|') };
+  return { board, inn, bodyG, h, kite, lines, wing, label, key: [P.ch, st.m, st.kb, st.fb, st.w, st.n].join('|') };
 }
 function dropPeerVis(P) { const V = P.vis; if (!V) return; scene.remove(V.inn, V.label); if (V.kite) scene.remove(V.kite, V.lines); P.vis = null; }
 // la postura de otro jugador: la misma que la nuestra, calculada con sus datos (y dejando la nuestra como estaba)
 function posePeer(V, st, t) {
-  const sv = { yaw: R.yaw, power: R.power, v: R.v, charge: R.charge, state: R.state, air: R.air, surge: R.surge, surf: R.surf }, sm = GAME.mode;
+  const sv = { yaw: R.yaw, power: R.power, v: R.v, charge: R.charge, state: R.state, air: R.air, surge: R.surge, surf: R.surf }, sm = GAME.mode, sw = WK.mix;
   const wp = WING.g.position.clone(), wq = WING.g.quaternion.clone(), hz = WING.handles.map(o => o.position.z);
   R.yaw = st.yw; R.surf = st.sf || 0; R.power = st.pw; R.v = st.v; R.charge = st.c; R.state = ['ride', 'air', 'fallen'][st.s] || 'ride'; R.air = st.s === 1 ? { grab: 0 } : null; R.surge = 0; GAME.mode = st.m;
-  try { computePose(t); poseHuman(V.h, J); }
-  finally { Object.assign(R, sv); GAME.mode = sm; WING.g.position.copy(wp); WING.g.quaternion.copy(wq); WING.handles.forEach((o, i) => o.position.z = hz[i]); }
+  try { if (st.s === 3 && st.wk) { const w = st.wk; J.gF = J.gB = 1; poseWalk({ sp: w[0], gait: V.gait || 0, cr: w[2], carry: w[3], right: w[4], kg: w[6] }, V.h, st.m, t); } else computePose(t); poseHuman(V.h, J); }
+  finally { WK.mix = sw; Object.assign(R, sv); GAME.mode = sm; WING.g.position.copy(wp); WING.g.quaternion.copy(wq); WING.handles.forEach((o, i) => o.position.z = hz[i]); }
 }
 const pt2 = { a: V3(), b: V3(), c: V3(), v: V3(), q: new T.Quaternion() };
 function updatePeers(dt, t) {
@@ -1303,13 +1341,17 @@ function updatePeers(dt, t) {
     P.first = false;
     V.inn.position.copy(P.pos); V.inn.quaternion.copy(P.q); V.bodyG.rotation.y = st.yw;
     V.inn.updateMatrixWorld(true);
+    if (st.s === 3 && st.wk) V.gait = (V.gait || 0) + (st.wk[0] > 0.05 ? gaitRate(st.wk[0]) * dt : 0);
     posePeer(V, st, t);
-    if (V.wing && st.wl) { P.wl.lerp(pt2.b.fromArray(st.wl), k); P.wq.slerp(pt2.q.set(st.wq[0], st.wq[1], st.wq[2], st.wq[3]).normalize(), k); V.wing.position.copy(P.wl); V.wing.quaternion.copy(P.wq); }
+    if (st.s === 3 && st.b) { setWorld(V.board, pt2.b.fromArray(st.b), pt2.q.set(st.b[3], st.b[4], st.b[5], st.b[6]).normalize()); } else { V.board.position.set(0, 0, 0); V.board.quaternion.identity(); }
+    if (V.wing && st.s === 3 && st.g) setWorld(V.wing, pt2.b.fromArray(st.g), pt2.q.set(st.g[3], st.g[4], st.g[5], st.g[6]).normalize());
+    else if (V.wing && st.wl) { P.wl.lerp(pt2.b.fromArray(st.wl), k); P.wq.slerp(pt2.q.set(st.wq[0], st.wq[1], st.wq[2], st.wq[3]).normalize(), k); V.wing.position.copy(P.wl); V.wing.quaternion.copy(P.wq); }
     if (V.kite && st.k) {
       pt2.b.fromArray(st.k).sub(pt2.c.set(st.x, st.y, st.z));
       if (P.ko.lengthSq() === 0) P.ko.copy(pt2.b); else P.ko.lerp(pt2.b, clamp(dt * 5, 0, 1));
       P.kq.slerp(pt2.q.set(st.kq[0], st.kq[1], st.kq[2], st.kq[3]).normalize(), clamp(dt * 6, 0, 1));
-      V.kite.position.copy(P.pos).add(P.ko); V.kite.quaternion.copy(P.kq); V.kite.updateMatrixWorld(true);
+      const down = st.s === 3 && st.wk && st.wk[6] > 0.95; V.lines.visible = !down;
+      V.kite.position.copy(P.pos).add(P.ko); if (down) V.kite.position.fromArray(st.k); V.kite.quaternion.copy(P.kq); V.kite.updateMatrixWorld(true);
       const hand = pt2.c; if (V.h.knuckL) { V.h.knuckL.getWorldPosition(hand); hand.add(V.h.knuckR.getWorldPosition(pt2.b)).multiplyScalar(0.5); } else hand.copy(P.pos).y += 1.2;
       const arr = V.lines.geometry.attributes.position; let i = 0;
       for (const a of ['fl', 'fr', 'bl', 'br']) { arr.setXYZ(i++, hand.x, hand.y, hand.z); const e = V.kite.localToWorld(pt2.b.copy(KITE.at[a])); arr.setXYZ(i++, e.x, e.y, e.z); }
@@ -1326,9 +1368,9 @@ function toCrew(quiet) {
   const l = crewList();
   if (!l.length) { if (!quiet) say('NO HAY NADIE MÁS<small>pasa el enlace y entrad a la vez</small>', 'info', 2); return; }
   NET.crewI = ((NET.crewI || 0) + 1) % l.length;
-  const P = l[NET.crewI], F = WIND.F, phi = Math.atan2(F.z, F.x);
+  walkOff(); const P = l[NET.crewI], F = WIND.F, phi = Math.atan2(F.z, F.x);
   R.x = P.st.x + WIND.D.x * -25 + WIND.E0.x * 12; R.z = P.st.z + WIND.D.z * -25 + WIND.E0.z * 12;
-  if (solidAt(R.x, R.z, GAME.mode)) { R.x = P.st.x; R.z = P.st.z - 20; }
+  for (let k = 0; k < 12 && (solidAt(R.x, R.z, GAME.mode) || groundH(R.x, R.z) > -1.2); k++) { R.x = P.st.x; R.z = P.st.z - 25 - k * 15; }
   R.y = 0; R.vy = 0; R.air = null; R.state = 'ride'; R.v = Math.max(R.v, 5); R.charge = 0; R.gybe = 0;
   R.h = phi + R.s * 100 * DEG; R.yr = 0; R.turn = 0; trick.rotation.set(0, 0, 0);
   trail.pts.length = 0; CAM.off = CAM.lookOff = null; CAM.h = R.h; snapKite(); KITE.prev = null;
@@ -1435,13 +1477,25 @@ const clock = new T.Clock();
 function hud() {
   $('spd').innerHTML = `${(R.v / 0.5144).toFixed(0)}<em>NUDOS · ${(R.v * 3.6).toFixed(0)} KM/H</em>`;
   $('windLbl').textContent = `VIENTO ${WIND.name.toUpperCase()} ${WIND.knNow.toFixed(0)} KN`;
+  if (R.state === 'walk') {
+    const d = WK.gear ? Math.hypot(R.x - WK.gear.x, R.z - WK.gear.z) : 0; $('spd').innerHTML = WK.gear ? `${d.toFixed(0)}<em>M HASTA TU MATERIAL</em>` : 'A PIE'; $('sail').textContent = WK.sp > 2.6 ? 'CORRIENDO' : WK.sp > 0.1 ? 'ANDANDO' : groundC(R.x, R.z) === G_.SAND ? 'EN LA ARENA' : 'A PIE'; $('sail').className = '';
+    $('place').textContent = zoneName(R.x, R.z); $('score').textContent = R.score.toLocaleString('es-ES'); return;
+  }
   const sn = sailName(R.twa), el = $('sail'); el.textContent = R.state === 'fallen' ? 'EN EL AGUA' : MODES[GAME.mode].foil && R.state === 'ride' ? sn + (R.foilOn ? ' · VOLANDO' : '') : sn; el.className = R.twa < 12 ? 'nogo' : '';
   $('place').textContent = zoneName(R.x, R.z);
   $('powM').style.width = (R.power * 100).toFixed(0) + '%';
   $('score').textContent = R.score.toLocaleString('es-ES');
 }
+// si el móvil o el ordenador no llega, baja un poco la resolución hasta que vaya fluido
+const QUAL = { t: 0, n: 0, pr: renderer.getPixelRatio() };
+function quality(dt) {
+  if (document.hidden || dt > 0.25) { QUAL.t = QUAL.n = 0; return; }
+  QUAL.t += dt; QUAL.n++; if (QUAL.t < 2.5) return;
+  const fps = QUAL.n / QUAL.t; QUAL.t = QUAL.n = 0;
+  if (fps < 40 && QUAL.pr > 0.8) { QUAL.pr = Math.max(0.8, QUAL.pr - (fps < 25 ? 0.4 : 0.2)); renderer.setPixelRatio(QUAL.pr); }
+}
 function frame() {
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const rawDt = clock.getDelta(), dt = Math.min(rawDt, 0.05); quality(rawDt);
   if (!GAME.paused) {
     GAME.t += dt;
     const t = GAME.t;
@@ -1462,6 +1516,7 @@ function frame() {
   const rp = riderRoot.position;
   waterNear.position.set(Math.round(rp.x / 2) * 2, 0, Math.round(rp.z / 2) * 2);
   waterFar.position.set(Math.round(rp.x / 100) * 100, 0, Math.round(rp.z / 100) * 100);
+  U.uNear.value.set(waterNear.position.x, waterNear.position.z);
   sun.position.copy(rp).addScaledVector(SUN_DIR, 90); sun.target.position.copy(rp); sun.target.updateMatrixWorld();
   sky.position.copy(camera.position);
   renderer.render(scene, camera);
@@ -1472,4 +1527,4 @@ updateWind(0);
 R.h = Math.atan2(WIND.F.z, WIND.F.x) + 100 * DEG * R.s; snapKite();
 loadModels();
 frame();
-window.__game = { R, WIND, KITE, CAM, GAME, setMode, setCam, scene, camera, J, solidAt, getUp };
+window.__game = { WK, R, WIND, KITE, CAM, GAME, setMode, setCam, scene, camera, J, solidAt, getUp };

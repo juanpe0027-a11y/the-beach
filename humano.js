@@ -181,6 +181,7 @@ function setupHuman(gltf) {
   for (const k in b) h.rest[k] = b[k].quaternion.clone();
   // dedos (para cerrar la mano sobre la maneta)
   sc.traverse(o => { const m = o.isBone && /^(index|middle|ring|pinky|thumb)_0([123])_([lr])$/.exec(o.name); if (m) h.fingers.push({ bone: o, rest: o.quaternion.clone(), thumb: m[1] === 'thumb', k: +m[2] }); });
+  { root.updateMatrixWorld(true); const w = n => b[n].getWorldPosition(V3()); h.thigh = w('LeftUpLeg').distanceTo(w('LeftLeg')); h.shin = w('LeftLeg').distanceTo(w('LeftFoot')); }   // para doblar bien las rodillas al andar
   h.knuckL = sc.getObjectByName('middle_01_l'); h.knuckR = sc.getObjectByName('middle_01_r');
   return h;
 }
@@ -218,6 +219,7 @@ function poseHuman(h, j) {
   aimBone(b.RightUpLeg, b.RightLeg, j['k' + R]); aimBone(b.RightLeg, b.RightFoot, j['f' + R]);
   aimBone(b.LeftFoot, b.LeftToeBase, j['toe' + L]); aimBone(b.RightFoot, b.RightToeBase, j['toe' + R]);
   // puño cerrado: cada falange se dobla sobre su eje X local
-  for (const f of h.fingers) { f.bone.quaternion.copy(f.rest).multiply(hq.a.setFromAxisAngle(FINGER_AXIS, (f.thumb ? 0.5 : [0, 1.25, 1.35, 0.9][f.k]) * FINGER_SIGN)); }
+  const gL = (L === 'F' ? j.gF : j.gB) ?? 1, gR = (L === 'F' ? j.gB : j.gF) ?? 1;   // andando con las manos vacías, medio abiertas
+  for (const f of h.fingers) { f.bone.quaternion.copy(f.rest).multiply(hq.a.setFromAxisAngle(FINGER_AXIS, (f.thumb ? 0.5 : [0, 1.25, 1.35, 0.9][f.k]) * FINGER_SIGN * (f.bone.name.endsWith('_l') ? gL : gR))); }
 }
 const FINGER_AXIS = V3(1, 0, 0); let FINGER_SIGN = 1;

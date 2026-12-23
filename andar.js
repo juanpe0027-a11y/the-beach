@@ -1,0 +1,260 @@
+'use strict';
+// =====================================================================================
+//  A LA ARENA: al llegar a la playa el rider se baja de la tabla, sube andando con el material, posa la cometa
+//  (o el ala), deja la tabla en la arena y pasea a pie. Al volver, lo recoge todo, levanta la cometa y entra al agua.
+//  Se carga antes que juego.js: aquí solo hay funciones que usan R, KITE, WING… cuando ya existen.
+//  Fases (WK.ph): glide → up → kite → drop → free (andar libre) → go → pick → launch → in → mount
+// =====================================================================================
+const WK = { ph: null, t: 0, mix: 0, sp: 0, gait: 0, cr: 0, carry: 0, right: 0, kg: 0, bar: 'hand', grace: 0, gear: null, ks: null, bd: null, wg: null, cy: 0, cp: 0.2, cd: 6, camT: 9, stuck: 0 };
+const ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const AUTO = () => WK.ph && WK.ph !== 'free';
+// hacia dónde está la tierra desde un punto de la orilla (ángulo)
+function inland(x, z) {
+  let sx = 0, sz = 0;
+  for (let k = 0; k < 16; k++) { const a = k / 16 * TAU, h = clamp(groundH(x + Math.cos(a) * 14, z + Math.sin(a) * 14), -2, 1.5); sx += Math.cos(a) * h; sz += Math.sin(a) * h; }
+  return Math.abs(sx) + Math.abs(sz) < 1e-3 ? Math.PI / 2 : Math.atan2(sz, sx);
+}
+function canWalk(x, z) {
+  const c = groundC(x, z); if (c === G_.BUILD || c === G_.ROCK || c === G_.BASIN || groundH(x, z) < -0.8) return false;
+  for (const o of OBST) { const dx = o[0] - x, dz = o[1] - z; if (Math.abs(dx) < 5 && dx * dx + dz * dz < (o[2] + 0.28) ** 2) return false; }
+  return true;
+}
+// un paso en la dirección a: si hay algo delante, resbala por el lado
+function stepTo(a, d) {
+  for (const k of [0, 0.5, -0.5, 1.0, -1.0, 1.45, -1.45]) { const x = R.x + Math.cos(a + k) * d, z = R.z + Math.sin(a + k) * d; if (canWalk(x, z) || !canWalk(R.x, R.z)) { R.x = x; R.z = z; WK.stuck = 0; return a + k; } }
+  WK.stuck += 1; return a;
+}
+// hacia qué lado sale: la amura que más se aleja de la playa
+function leaveSide(s) { const phi = Math.atan2(WIND.F.z, WIND.F.x), sc = sd => Math.cos(angDiff(phi + sd * 100 * DEG, s + Math.PI)); return sc(1) > sc(-1) ? 1 : -1; }
+const setPh = p => { WK.ph = p; WK.t = 0; };
+
+// ---- llegar a la arena
+function beginBeach() {
+  if (R.air) { R.air = null; R.vy = 0; } trick.rotation.set(0, 0, 0);
+  Object.assign(WK, { mix: 0, sp: 0, cr: 0, carry: 0, right: 0, kg: 0, side: 0, bar: 'hand', gear: null, ks: null, bd: { to: 'feet' }, wg: { to: 'ride' }, v: Math.min(R.v, 7), in: inland(R.x, R.z), x0: R.x, z0: R.z, camT: 9, stuck: 0, y0: riderRoot.position.y });
+  WK.cy = WK.in + 0.75; WK.cp = 0.16; WK.cd = 9;
+  R.state = 'walk'; R.toShore = false; R.gybe = 0; R.charge = 0; R.surf = 0; R.surfOn = false; R.foilOn = false; R.wave = 0;
+  setPh('glide'); sfxSplash(0.35); say('A LA ARENA', 'info', 1.4);
+}
+// ---- volver al agua: ir hasta el material y recogerlo
+function beginBack() { if (WK.ph !== 'free') return; setPh('go'); WK.stuck = 0; say('A NAVEGAR', 'info', 1.2); }
+// dejarlo todo como navegando (al irse al menú, a las olas, mar adentro…)
+function walkOff() { if (!WK.ph && R.state !== 'walk') return; R.state = 'ride'; WK.ph = null; WK.kg = 0; WK.mix = 0; WK.bar = 'hand'; WK.grace = 0; boardGroup.position.set(0, 0, 0); boardGroup.quaternion.identity(); R.toShore = false; KITE.qSave = null; CAM.off = CAM.lookOff = null; }
+
+// el botón 🏖️: te acerca a la playa más próxima y sales solo a la arena; andando, te lleva a tu material
+const SANDS = [[-2480, -810], [-300, 320], [540, 1600]];
+function toBeach() {
+  if (!GAME.running) return;
+  if (R.state === 'walk') { if (WK.ph === 'free' && WK.gear) { R.x = WK.gear.x + 1.6; R.z = WK.gear.z + 1.6; say('TU MATERIAL', 'info', 1.2); } return; }
+  let bx = 0, bd = 1e9; for (const [a, b] of SANDS) { const x = clamp(laneX(clamp(R.x, a, b)), a, b), d = Math.abs(x - R.x); if (d < bd) { bd = d; bx = x; } }
+  const sz = shoreZ(bx), off = sz - R.z, a = inland(bx, sz);
+  if (bd > 95 || off > 90 || off < 8 || solidAt(R.x, R.z, GAME.mode)) { R.x = bx - Math.cos(a) * 60; R.z = sz - Math.sin(a) * 60; trail.pts.length = 0; CAM.off = CAM.lookOff = null; }
+  R.state = 'ride'; R.air = null; R.vy = 0; trick.rotation.set(0, 0, 0); R.v = Math.max(R.v, 7); R.h = a; R.yr = 0; R.turn = 0; R.gybe = 0; R.charge = 0; R.surf = 0; CAM.h = R.h; R.toShore = { a }; snapKite();
+  say('A LA PLAYA<small>sales solo a la arena</small>', 'info', 1.8);
+}
+
+// ---- dónde se posa la cometa: a un lado del rider, dentro de la ventana de viento, sobre arena y sin sombrillas
+function kiteSpot() {
+  const D = WIND.D, E = WIND.E0; let best = null;
+  for (const [a, pen] of [[1.45, 0], [-1.45, 0], [1.15, 1], [-1.15, 1], [0.8, 2], [-0.8, 2], [0.4, 3], [-0.4, 3], [1.9, 3], [-1.9, 3], [2.5, 5], [-2.5, 5]]) for (const L of [20.5, 15]) {
+    const x = R.x + (D.x * Math.cos(a) + E.x * Math.sin(a)) * L, z = R.z + (D.z * Math.cos(a) + E.z * Math.sin(a)) * L; let s = pen + (L < 20 ? 2 : 0);
+    for (const [u, v] of [[0, 0], [4, 0], [-4, 0], [0, 3], [0, -3]]) { const h = groundH(x + u, z + v), c = groundC(x + u, z + v); if (h < 0.35 || c === G_.BUILD || c === G_.ROCK) s += 20; }
+    for (const o of OBST) if ((o[0] - x) ** 2 + (o[1] - z) ** 2 < (o[2] + 4.6) ** 2) s += 3;
+    if (!best || s < best.s) best = { s, x, z };
+  }
+  const F = WIND.F, Y = V3(F.x, 0, F.z).normalize(), Z = V3(0, -1, 0), X = V3().crossVectors(Y, Z);   // apoyada en el borde de ataque, con las puntas hacia arriba
+  return { p: V3(best.x, groundH(best.x, best.z) + 0.34, best.z), q: new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, Z)) };
+}
+
+// =====================================================================================
+//  EL MATERIAL: la tabla y el ala pasan de los pies (o las manos) a la mano, a la arena y al revés, sin saltos
+// =====================================================================================
+const wkT = { p: V3(), q: new T.Quaternion(), m: new T.Matrix4(), a: V3(), b: V3(), q2: new T.Quaternion() };
+function setWorld(o, p, q) { const pa = o.parent; pa.updateWorldMatrix(true, false); o.position.copy(pa.worldToLocal(wkT.a.copy(p))); o.quaternion.copy(pa.getWorldQuaternion(wkT.q2).invert()).multiply(q); o.updateMatrixWorld(true); }
+function moveGear(key, o, to, d) { WK[key] = { to, t: 0, d, p: o.getWorldPosition(V3()), q: o.getWorldQuaternion(new T.Quaternion()) }; }
+const basisQ = (X, Y, Z) => new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, Z));
+const Q_KHAND = basisQ(V3(0, 0, 1), V3(1, 0, 0), V3(0, 1, 0)), Q_FHAND = basisQ(V3(0, 0, 1), V3(-1, 0, 0), V3(0, -1, 0)), Q_WHAND = basisQ(V3(-1, 0, 0), V3(0, 0, 1), V3(0, 1, 0));
+function boardTarget(to, P, Q) {
+  const kite = GAME.mode === 'kite', G = WK.gear;
+  if (to === 'hand') { body.localToWorld(P.set(kite ? 0.36 : 0.37, (kite ? 0.66 : 0.8) - WK.cr * 0.3, 0.05 + 0.05 * Math.sin(WK.gait))); body.getWorldQuaternion(Q).multiply(kite ? Q_KHAND : Q_FHAND); }
+  else if (to === 'ground') { const c = Math.cos(G.a), s = Math.sin(G.a); P.set(G.x, groundH(G.x, G.z) + (kite ? 0.05 : 0.13), G.z); Q.copy(kite ? basisQ(V3(c, 0, s), V3(0, 1, 0), V3(-s, 0, c)) : basisQ(V3(c, 0, s), V3(0, -1, 0), V3(s, 0, -c))); }
+  else { inner.getWorldPosition(P); inner.getWorldQuaternion(Q); }
+}
+function wingTarget(to, P, Q) {
+  if (to === 'hand') { body.localToWorld(P.set(-0.34, 1.98 - WK.cr * 0.4, -0.12)); body.getWorldQuaternion(Q).multiply(Q_WHAND); }
+  else { const G = WK.gear, F = WIND.F, Y = V3(F.x, 0, F.z).normalize(), Z = V3(0, 1, 0); P.set(G.wx, groundH(G.wx, G.wz) + 0.6, G.wz); Q.copy(basisQ(V3().crossVectors(Y, Z), Y, Z)); }
+}
+function placeGear(dt) {
+  for (const [key, o, tgt] of [['bd', boardGroup, boardTarget], ['wg', WING.g, wingTarget]]) {
+    const M = WK[key]; if (!M || key === 'wg' && (GAME.mode !== 'wing' || M.to === 'ride')) continue;
+    if (M.to === 'feet' && !M.d) { o.position.set(0, 0, 0); o.quaternion.identity(); continue; }
+    tgt(M.to, wkT.p, wkT.q);
+    if (M.d) { M.t += dt; const k = ease(M.t / M.d); wkT.p.lerpVectors(M.p, wkT.b.copy(wkT.p), k); wkT.p.y += 0.12 * Math.sin(Math.PI * k); wkT.q.copy(M.q.clone().slerp(wkT.q, k)); if (M.t >= M.d) M.d = 0; }
+    setWorld(o, wkT.p, wkT.q);
+  }
+}
+
+// =====================================================================================
+//  EL PASO: se mueve solo en las transiciones y con el círculo izquierdo cuando vas libre
+// =====================================================================================
+function updateWalk(dt, S) {
+  WK.t += dt; const t = WK.t, kite = GAME.mode === 'kite', H = tmp.H.set(Math.cos(R.h), 0, Math.sin(R.h));
+  let want = 0, dir = R.h, turn = 6;
+  R.power = lerp(R.power, 0.35, clamp(dt * 2, 0, 1)); R.foil = lerp(R.foil, 0, clamp(dt * 4, 0, 1)); R.surge = 0; R.kiteIn = 0; R.turn = 0; R.yr = 0;
+  if (WK.ph === 'glide') {   // la tabla se frena en la arena mojada
+    WK.v = Math.max(0, WK.v - (4 + 6 * smooth(-0.2, 0.15, groundH(R.x, R.z))) * dt); const nx = R.x + H.x * WK.v * dt, nz = R.z + H.z * WK.v * dt;
+    if (groundC(nx, nz) !== G_.ROCK && groundC(nx, nz) !== G_.BUILD) { R.x = nx; R.z = nz; } R.v = WK.v;
+    if (WK.v > 1 && Math.random() < dt * 30) emit(R.x, 0.1, R.z, (Math.random() - 0.5) * 2, 1 + Math.random(), (Math.random() - 0.5) * 2, 0.25, 0.7);
+    if (WK.v < 0.5 || t > 1.3) { R.v = 0; setPh('up'); WK.x0 = R.x; WK.z0 = R.z; moveGear('bd', boardGroup, 'hand', 0.9); if (!kite) moveGear('wg', WING.g, 'hand', 0.9); }
+  } else if (WK.ph === 'up') {   // coge la tabla y sube por la playa
+    WK.mix = ease(t / 0.8); WK.carry = ease((t - 0.2) / 0.6); WK.right = WK.carry; WK.cr = 0.75 * Math.sin(Math.PI * clamp(t / 0.95, 0, 1));
+    dir = WK.in; if (t > 0.8) want = 2.0; const far = Math.hypot(R.x - WK.x0, R.z - WK.z0);
+    if (t > 2 && (groundH(R.x, R.z) > 0.85 && far > 5 || far > 24 || WK.stuck > 20 || t > 14)) { if (kite) { WK.ks = kiteSpot(); setPh('kite'); } else { setPh('drop'); } }
+  } else if (WK.ph === 'kite') {   // baja la cometa a la arena
+    dir = Math.atan2(WK.ks.p.z - R.z, WK.ks.p.x - R.x); turn = 3; WK.kg = ease((t - 0.3) / 2.6); WK.cr = 0.12 * WK.kg;
+    if (WK.kg > 0.93 && !WK.dust) { WK.dust = true; for (let i = 0; i < 26; i++) emit(WK.ks.p.x + (Math.random() - 0.5) * 6, WK.ks.p.y, WK.ks.p.z + (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, 0.6 + Math.random() * 1.2, (Math.random() - 0.5) * 2, 0.3, 0.8); sfxBurst(0.4, 900, 200, 0.18); }
+    if (t > 3.1) { WK.dust = false; setPh('drop'); }
+  } else if (WK.ph === 'drop') {   // se agacha y lo deja todo en el suelo
+    if (!WK.gear) {
+      const s = Math.sin(R.h), c = Math.cos(R.h), x = R.x + c * 0.55 + s * 0.35, z = R.z + s * 0.55 - c * 0.35;
+      WK.gear = { x, z, a: R.h + 0.5, wx: R.x - s * 1.9 + c * 0.6, wz: R.z + c * 1.9 + s * 0.6, bx: x + c * 0.75, bz: z + s * 0.75 };
+    }
+    WK.cr = Math.sin(Math.PI * clamp(t / 1.7, 0, 1));
+    if (t > 0.55 && WK.bd.to === 'hand') { moveGear('bd', boardGroup, 'ground', 0.4); if (!kite) moveGear('wg', WING.g, 'ground', 0.6); WK.bar = 'ground'; sfxBurst(0.2, 700, 200, 0.12); }
+    if (t > 0.8) { WK.carry = Math.max(0, WK.carry - dt * 3); WK.right = Math.max(0, WK.right - dt * 3); }
+    if (t > 1.75) { WK.cr = 0; WK.carry = WK.right = 0; setPh('free'); WK.camT = 9; say('MATERIAL EN LA ARENA<small>círculo izquierdo para andar · derecho para mirar</small>', 'clean', 2.6); }
+  } else if (WK.ph === 'free') {
+    const k = IN.kb, ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), iy = clamp(IN.L.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1), m = Math.min(1, Math.hypot(ix, iy));
+    const cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0), cy = IN.R.y; WK.cy += cx * 2.4 * dt; WK.cp = clamp(WK.cp - cy * 1.4 * dt, -0.12, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
+    const near = WK.gear && Math.hypot(R.x - WK.gear.x, R.z - WK.gear.z) < 3.2; WK.near = near;
+    if (m > 0.12) { dir = WK.cy + Math.atan2(ix, iy); const run = k.ShiftLeft || k.ShiftRight || IN.btn.jump && !near || m > 0.97 && IN.L.on && WK.push > 1.2; want = run ? 4.3 : 0.5 + 1.25 * m; WK.push = m > 0.97 ? (WK.push || 0) + dt : 0; if (WK.camT > 1.2) WK.cy += angDiff(WK.cy, dir) * clamp(dt * 0.9, 0, 1) * (Math.abs(angDiff(WK.cy, dir)) < 2.2 ? smooth(0.22, 0.6, Math.abs(ix)) : 0); }
+    const deep = groundH(R.x, R.z); if (deep < -0.15) want *= 0.62;   // por el agua se anda más despacio
+    if (near && (IN.btn.jump && !WK.press || k.Enter)) beginBack(); WK.press = IN.btn.jump;
+  } else if (WK.ph === 'go') {
+    const G = WK.gear, c = Math.cos(G.a - 0.5), s = Math.sin(G.a - 0.5), gx = G.x - c * 0.55 - s * 0.35, gz = G.z - s * 0.55 + c * 0.35, d = Math.hypot(gx - R.x, gz - R.z);
+    if (d < 0.2 || t > 7) WK.arr = true;
+    if (WK.arr) { dir = Math.atan2(G.z - R.z, G.x - R.x); if (Math.abs(angDiff(R.h, dir)) < 0.25 || t > 9) { WK.arr = false; setPh('pick'); } }
+    else { dir = Math.atan2(gz - R.z, gx - R.x); want = Math.min(1.9, d * 2.5 + 0.25); turn = 9; }
+  } else if (WK.ph === 'pick') {
+    WK.cr = Math.sin(Math.PI * clamp(t / 1.6, 0, 1)); if (t > 0.6 && WK.bd.to === 'ground') { moveGear('bd', boardGroup, 'hand', 0.7); if (!kite) moveGear('wg', WING.g, 'hand', 0.8); WK.bar = 'hand'; }
+    if (t > 0.6) WK.carry = WK.right = ease((t - 0.6) / 0.6);
+    if (t > 1.65) { WK.cr = 0; WK.in = inland(R.x, R.z); if (Math.abs(groundH(R.x, R.z)) > 1.3) { const z = shoreZ(R.x); WK.in = z < 400 ? Math.PI / 2 : WK.in; } if (kite) { setPh('launch'); snapKite(); KITE.el = 0.9; } else setPh('in'); }
+  } else if (WK.ph === 'launch') {   // la cometa se levanta de la arena
+    dir = Math.atan2(WK.ks.p.z - R.z, WK.ks.p.x - R.x); turn = 3; WK.kg = 1 - ease((t - 0.2) / 2.4); if (t > 0.3 && !WK.dust) { WK.dust = true; for (let i = 0; i < 22; i++) emit(WK.ks.p.x + (Math.random() - 0.5) * 6, WK.ks.p.y, WK.ks.p.z + (Math.random() - 0.5) * 2, WIND.D.x * 2, 0.8 + Math.random() * 1.4, WIND.D.z * 2, 0.3, 0.9); sfxBurst(0.7, 1400, 300, 0.2); }
+    if (t > 2.7) { WK.kg = 0; WK.dust = false; KITE.qSave = null; setPh('in'); }
+  } else if (WK.ph === 'in') {   // baja hasta el agua
+    if (!WK.side) WK.side = leaveSide(WK.in);
+    const s = inland(R.x, R.z), a = groundH(R.x, R.z) > 1.1 ? WK.in : s; dir = a + Math.PI; want = groundH(R.x, R.z) < -0.1 ? 1.6 : 2.55;
+    if (groundH(R.x, R.z) < -0.42 || t > 60) {
+      const F = WIND.F, phi = Math.atan2(F.z, F.x), sea = s + Math.PI, sd = WK.side;
+      R.s = sd; WK.leaveH = sea + clamp(angDiff(sea, phi + sd * 100 * DEG), -0.75, 0.75); setPh('mount'); moveGear('bd', boardGroup, 'feet', 0.75); if (!kite) WK.wg = { to: 'ride' }; WK.yg = R.y;
+    }
+  } else if (WK.ph === 'mount') {   // tabla al agua, se sube y sale navegando
+    dir = WK.leaveH; turn = 5; WK.mix = 1 - ease(t / 0.8); WK.carry = WK.right = 1 - ease(t / 0.5); WK.cr = 0.6 * Math.sin(Math.PI * clamp(t / 0.9, 0, 1));
+    if (t > 0.95) {
+      walkOff(); R.v = 3.6; R.h = WK.leaveH; R.leave = 7; WK.grace = 14; if (sideOfS(R.s) !== Math.sign(KITE.kx)) KITE.kx *= -0.3; R.yr = R.turn = 0; R.lowT = -9; CAM.h = R.h; const rp = V3(R.x, riderRoot.position.y, R.z);
+      CAM.off = camera.position.clone().sub(rp); CAM.lookOff = WK.look ? WK.look.clone().sub(rp) : null; sfxSplash(0.5); say('¡AL AGUA!', 'clean', 1.4); return;
+    }
+  }
+  // giro del cuerpo y avance
+  R.h += clamp(angDiff(R.h, dir), -turn * dt, turn * dt); WK.sp = lerp(WK.sp, want, clamp(dt * 6, 0, 1)); if (WK.sp < 0.03) WK.sp = 0;
+  if (WK.sp > 0.05) {
+    const a = stepTo(AUTO() ? dir : R.h, WK.sp * dt); if (WK.stuck > 0) WK.sp *= 0.6; else if (AUTO()) R.h += angDiff(R.h, a) * clamp(dt * 4, 0, 1);
+    const g0 = WK.gait; WK.gait += gaitRate(WK.sp) * dt; if (Math.floor(g0 / Math.PI) !== Math.floor(WK.gait / Math.PI)) footfall(Math.floor(WK.gait / Math.PI) % 2 ? 1 : -1);
+  }
+  const g = groundH(R.x, R.z), sy = surfaceH(R.x, R.z, GAME.t);
+  R.y = WK.ph === 'glide' ? Math.max(sy, g + 0.03) : lerp(Math.max(sy, g + 0.03), g, WK.mix);
+  R.yaw += clamp(Math.PI / 2 * (WK.ph === 'glide' ? 0 : 1) + (WK.ph === 'glide' ? R.yaw : 0) - R.yaw, -dt * 4, dt * 4);
+  if (WK.ph === 'mount') R.yaw = lerp(R.s > 0 ? 0 : Math.PI, Math.PI / 2, WK.mix);
+  RIDER.pos.set(R.x, 0, R.z); RIDER.vel.set(0, 0, 0); RIDER.edge = 0; RIDER.state = 'walk';
+}
+const gaitRate = sp => sp > 2.6 ? 8.6 + sp * 0.35 : 3.2 + sp * 2.1;   // radianes por segundo (un ciclo son dos pasos)
+
+// ---- huellas en la arena, chapoteo en el agua y el sonido de cada paso
+const PRINTS = (() => {
+  const N = 160, s = new T.Shape(); s.absellipse(0, 0.07, 0.048, 0.075, 0, TAU); const g = new T.ShapeGeometry(s, 10), s2 = new T.Shape(); s2.absellipse(0, -0.075, 0.036, 0.055, 0, TAU);
+  const G = mergeParts([[g, 0xffffff], [new T.ShapeGeometry(s2, 8), 0xffffff]]); G.rotateX(-Math.PI / 2);
+  const m = new T.InstancedMesh(G, new T.MeshBasicMaterial({ color: 0x3a2c18, transparent: true, opacity: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), N); m.count = 0; m.frustumCulled = false; scene.add(m); return { m, N, i: 0 };
+})();
+function footfall(side) {
+  const x = R.x + Math.sin(R.h) * 0.1 * side, z = R.z - Math.cos(R.h) * 0.1 * side, h = groundH(x, z), c = groundC(x, z);
+  if (h < 0.04) { for (let i = 0; i < 5; i++) emit(x, 0.06, z, (Math.random() - 0.5) * 1.6 + Math.cos(R.h) * 0.6, 0.8 + Math.random() * 1.2, (Math.random() - 0.5) * 1.6 + Math.sin(R.h) * 0.6, 0.12, 0.5); sfxBurst(0.16, 1800, 500, 0.06 + 0.02 * WK.sp); return; }
+  sfxBurst(0.09, c === G_.SAND ? 900 : 1500, 250, 0.035 + 0.012 * WK.sp);
+  if (c !== G_.SAND) return;
+  Obj.position.set(x, h + 0.012, z); Obj.rotation.set(0, -R.h - Math.PI / 2 - 0.12 * side, 0); Obj.scale.set(1, 1, 1); Obj.updateMatrix(); const P = PRINTS; P.m.setMatrixAt(P.i, Obj.matrix); P.i = (P.i + 1) % P.N; P.m.count = Math.max(P.m.count, P.i || P.N); P.m.instanceMatrix.needsUpdate = true;
+}
+
+// =====================================================================================
+//  POSTURA A PIE (en el espacio del cuerpo: mira a +Z, su izquierda es +X; F = lado izquierdo, B = derecho)
+// =====================================================================================
+function kneeIK(hip, foot, a, b, out) {   // rodilla hacia delante, con las longitudes de sus huesos
+  const dx = foot.x - hip.x, dy = foot.y - hip.y, dz = foot.z - hip.z, d = Math.min(Math.hypot(dx, dy, dz), a + b - 0.004), k = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - k * k)), l = Math.hypot(dx, dy, dz) || 1;
+  const ux = dx / l, uy = dy / l, uz = dz / l; let px = 0 - uz * ux, py = 0 - uz * uy, pz = 1 - uz * uz; const pl = Math.hypot(px, py, pz) || 1; px /= pl; py /= pl; pz /= pl;
+  out.set(hip.x + ux * k + px * h, hip.y + uy * k + py * h, hip.z + uz * k + pz * h);
+}
+function poseWalk(W, h, mode, t) {
+  const a = (h && h.thigh) || 0.43, b = (h && h.shin) || 0.43, sp = W.sp, run = smooth(2.4, 3.6, sp), amp = clamp(sp / 1.6, 0, 1), S = lerp(0.3, 0.42, run) * amp, cr = W.cr, ph = W.gait;
+  const hipY = 0.09 + (a + b) * lerp(0.985, 0.94, Math.max(amp * 0.5, run)) - 0.46 * cr + (0.018 + 0.03 * run) * amp * Math.cos(2 * ph + 0.6), hz = -0.16 * cr;
+  const leg = (p, sx, F, K, Hp, toe) => {
+    const s = Math.sin(p), lift = Math.max(0, -s); F.set(sx * 0.1, 0.09 + (0.13 + 0.2 * run) * amp * lift, S * Math.cos(p) + 0.03 - 0.12 * run * lift + (sx < 0 ? -0.16 : 0.1) * cr);
+    Hp.set(sx * 0.095, hipY, hz); kneeIK(Hp, F, a, b, K); toe.set(F.x + sx * 0.025, F.y - 0.03 + 0.05 * amp * Math.cos(p) * (Math.cos(p) > 0 ? 1 : 0.6) - 0.07 * amp * lift, F.z + 0.16);
+  };
+  leg(ph, 1, J.fF, J.kF, J.hF, J.toeF); leg(ph + Math.PI, -1, J.fB, J.kB, J.hB, J.toeB);
+  const sway = 0.02 * amp * Math.sin(ph), lean = 0.03 + 0.03 * amp + 0.12 * run + 0.42 * cr, br = Math.sin(t * 1.7) * 0.004;
+  J.ch.set(sway, hipY + 0.46 - 0.17 * cr + br, hz + lean); J.fw.set(-0.12 * amp * Math.cos(ph), 0, 1).normalize();
+  const tw = 0.035 * amp * Math.cos(ph); J.sF.set(J.ch.x + 0.19, J.ch.y + 0.04, J.ch.z - tw); J.sB.set(J.ch.x - 0.19, J.ch.y + 0.04, J.ch.z + tw);
+  J.hd.copy(J.ch); J.hd.y += 0.27 - 0.04 * cr; J.hd.z += 0.035 + 0.08 * cr;
+  // brazos: al compás contrario de las piernas; corriendo, doblados
+  const arm = (p, sx, A, E, Sh) => {
+    const sw = Math.cos(p + Math.PI) * amp, y = lerp(Sh.y - 0.53, Sh.y - 0.3, run), z = Sh.z + 0.03 + lerp(0.2, 0.26, run) * sw + 0.2 * run; A.set(Sh.x + sx * (0.08 - 0.04 * run), y + 0.05 * Math.abs(sw), z);
+    if (cr > 0.02) A.lerp(wkT.a.set(sx * 0.2, 0.22, hz + 0.62), Math.min(1, cr * 1.1));
+    E.lerpVectors(Sh, A, 0.5); E.x += sx * 0.035; E.z -= 0.05 + 0.1 * run; E.y -= 0.02 + 0.06 * run;
+  };
+  arm(ph, 1, J.aF, J.eF, J.sF); arm(ph + Math.PI, -1, J.aB, J.eB, J.sB);
+  J.gF = lerp(0.35, 1, W.carry); J.gB = lerp(0.35, 1, W.right);
+  if (W.carry > 0.01) { J.aF.lerp(wkT.a.set(0.36 + (mode === 'wing' ? 0.05 : 0), (mode === 'wing' ? 0.84 : 0.87) - cr * 0.3, 0.05 + 0.05 * Math.sin(ph)), W.carry); J.eF.lerp(wkT.b.copy(J.sF).lerp(J.aF, 0.5).add(wkT.a.set(0.05, 0, -0.06)), W.carry); }
+  if (W.right > 0.01) { J.aB.lerp(mode === 'wing' ? wkT.a.set(-0.34, 1.86 - cr * 0.4, 0.16) : wkT.a.set(-0.16, J.ch.y - 0.06 + 0.2 * (1 - (W.kg || 0)), J.ch.z + 0.4), W.right); J.eB.lerp(wkT.b.copy(J.sB).lerp(J.aB, 0.5).add(wkT.a.set(-0.08, mode === 'wing' ? 0.02 : -0.08, mode === 'wing' ? 0.1 : -0.02)), W.right); }
+}
+const JR = {};
+function poseShore(t) {   // la de a pie, mezclada con la de navegar al bajarse y al subirse
+  if (WK.mix < 0.999) { R.state = 'ride'; computePose(t); R.state = 'walk'; for (const k in J) if (J[k].isVector3) (JR[k] ||= V3()).copy(J[k]); }
+  poseWalk(WK, HUMAN, GAME.mode, t);
+  if (WK.mix < 0.999) for (const k in JR) J[k].lerpVectors(JR[k], wkT.b.copy(J[k]), WK.mix);
+}
+let wkLast = 0;
+function placeWalk(t) {
+  const dt = clamp(t - wkLast, 0, 0.05); wkLast = t;
+  riderRoot.position.set(R.x, R.y, R.z); riderRoot.rotation.set(0, -R.h, 0); inner.position.y = -0.9 + lerp(0.02 + FOIL_H * R.foil, 0, WK.mix); trick.rotation.set(0, 0, 0); body.rotation.y = R.yaw;
+  computePose(t); riderRoot.updateMatrixWorld(true);
+  const wr = GAME.mode === 'wing' && WK.wg && WK.wg.to === 'ride' && WK.ph === 'mount';
+  if (wr) { const k = ease(WK.t / 0.9), p = WING.g.position.clone(), q = WING.g.quaternion.clone(); body.worldToLocal(body.localToWorld(wkT.p.set(-0.34, 1.98, -0.12))); WING.g.position.lerpVectors(wkT.p, p, k); WING.g.quaternion.copy(Q_WHAND).slerp(q, k); }
+  placeGear(dt);
+  if (HUMAN) poseHuman(HUMAN, J);
+}
+
+// ---- la cometa en tierra: se llama desde updateKite cuando ya está calculada la posición de vuelo
+function kiteToGround() {
+  if (WK.kg <= 0 || !WK.ks) return;
+  const k = WK.kg, C = KITE.barC, g = KITE.g, a = wkT.a.subVectors(g.position, C), b = wkT.b.subVectors(WK.ks.p, C), L = lerp(a.length(), b.length(), k);
+  KITE.qSave = g.quaternion.clone();   // la orientación de vuelo sigue su cuenta por debajo
+  if (k >= 0.999) g.position.copy(WK.ks.p); else { a.normalize().lerp(b.normalize(), k).normalize(); g.position.copy(C).addScaledVector(a, L); }
+  g.quaternion.slerp(WK.ks.q, ease(k * 1.15 - 0.1)); KITE.pos.copy(g.position); g.updateMatrixWorld(true);
+}
+
+// =====================================================================================
+//  CÁMARA A PIE: por detrás del hombro; en las transiciones se abre para que se vea todo
+// =====================================================================================
+function camWalk(dt) {
+  const auto = AUTO(), kp = WK.ph === 'kite' || WK.ph === 'launch';
+  if (auto) {
+    const want = kp ? Math.atan2(WK.ks.p.z - R.z, WK.ks.p.x - R.x) + 0.45 : WK.ph === 'in' || WK.ph === 'mount' ? WK.in + Math.PI + 0.5 : WK.ph === 'go' || WK.ph === 'pick' ? WK.cy : WK.in + 0.75;
+    WK.cy += angDiff(WK.cy, want) * clamp(dt * 1.6, 0, 1); WK.cp = lerp(WK.cp, kp ? 0.1 : 0.2, clamp(dt * 1.6, 0, 1));
+  }
+  const port = camera.aspect < 1, dist = (kp ? 10 : auto ? 7 : 4.6) * (port ? 1.35 : 1); WK.cd = lerp(WK.cd, dist, clamp(dt * 1.8, 0, 1));
+  const tx = R.x, ty = R.y + (kp ? 2 : 1.42) - WK.cr * 0.4, tz = R.z, c = Math.cos(WK.cp), dx = -Math.cos(WK.cy) * c, dy = Math.sin(WK.cp), dz = -Math.sin(WK.cy) * c;
+  let L = WK.cd; for (let s = 0.6; s < L; s += 0.5) if (groundC(tx + dx * s, tz + dz * s) === G_.BUILD) { L = Math.max(1, s - 0.6); break; }   // no se mete en los edificios
+  const px = tx + dx * L, pz = tz + dz * L, py = Math.max(ty + dy * L, Math.max(groundH(px, pz), 0) + 0.45), k = clamp(dt * (auto ? 3 : WK.t < 1.2 ? 4 : 14), 0, 1);
+  CAM.pos.copy(camera.position).lerp(wkT.a.set(px, py, pz), k); WK.look = (WK.look || V3(tx, ty, tz)).lerp(wkT.b.set(tx, ty, tz), clamp(dt * (auto ? 5 : 16), 0, 1));
+  if (WK.look.distanceTo(wkT.b) > 30) { WK.look.copy(wkT.b); CAM.pos.set(px, py, pz); }
+  camera.position.copy(CAM.pos); camera.lookAt(WK.look);
+}
