@@ -103,19 +103,21 @@ const PS_BAD = [
   { n: 'brazo', say: ['¡Mi brazo!', '¡Vaya revolcón!'], sp: 0.95 }, { n: 'muletas', say: ['Voy, voy...', 'Vaya veranito'], sp: 0.7, leg: 1 }, { n: 'golpe', say: ['¡Qué chichón!', '¡Me dio la tabla!'], sp: 0.6 },
 ];
 const PS_MU = { g: null, m: null };
-function psBuild(w) {
-  const src = RIDERS[w.src] || RIDERS.kai || RIDERS.leo; if (!src) return null; const h = setupHuman({ scene: T.SkeletonUtils.clone(src.sc) }); if (!h) return null;
+function psViste(w) {   // el cuerpo con su ropa, su cara y su gorra: para los puestos y para elegirlo como personaje
+  const src = RIDERS[w.src] || RIDERS.kai || RIDERS.leo; if (!src) return null; const h = setupHuman({ scene: T.SkeletonUtils.clone(src.sc0 || src.sc) }); if (!h) return null;
   h.sc.traverse(o => {
     if (!o.isMesh) return; if (/^(arnes|barra_arnes|dilatacion|ceja_|cartilago|casco|mo[ñn])/.test(o.name)) o.visible = false;
-    if (/short04/.test(o.name) && w.gorra !== undefined) o.visible = false; else if (/short04/.test(o.name)) {   // sin coleta, y cada uno con su pelo
-      const m = o.material = o.material.clone(), c = (w.hair || [0.05, 0.035, 0.025]).map(n => n.toFixed(3)).join(', '); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vHp; void main() { vHp = position;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vHp; void main() {' + (w.lad ? ' if (vHp.y < 0.42 - 0.25 * smoothstep(0.1, -0.7, vHp.z) && abs(vHp.x) > 0.2 || vHp.y < 0.0) discard;' : '')).replace('#include <map_fragment>', `#include <map_fragment>\n { float l = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)); diffuseColor.rgb = vec3(${c}) * clamp(0.45 + l * 7.0, 0.45, 1.5); }`); }; m.customProgramCacheKey = () => 'pelo' + c + !!w.lad;
-    }
     if (o.name === 'neopreno') { const m = o.material = MAT(0xffffff, 0.88, 0), v = a => `vec3(${a.map(n => n.toFixed(3)).join(', ')})`; m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vHy; void main() { vHy = position.y;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vHy; void main() {').replace('#include <color_fragment>', `#include <color_fragment>\n diffuseColor.rgb = vHy > -0.1 ? ${v(w.top)} : ${v(w.bot)};`); }; m.customProgramCacheKey = () => 'pst' + w.top + w.bot; }
   });
   faceSkin(h.sc, w.face); if (w.tz) h.sc.traverse(o => { if (o.isMesh && o.material.name === 'piel') o.material.color.setRGB(...w.tz); });
-  const inn = new T.Group(), body = new T.Group(); inn.add(body); body.add(h.root); scene.add(inn); if (w.gorra !== undefined) {   // gorra de visera, colgada del hueso de la cabeza
+  if (w.gorra !== undefined) ponPelo(h, { c: w.hair || [0.04, 0.026, 0.017], top: 0.12, lad: 0.5 }); else if (w.hair) ponPelo(h, { c: w.hair, top: w.lad ? 2.8 : 2, lad: w.lad ? 0.3 : 0.8, atras: w.lad ? 0.8 : 0.3 });
+  const inn = h.root; if (w.gorra !== undefined) {   // gorra de visera, colgada del hueso de la cabeza
     inn.updateMatrixWorld(true); const g = new T.Mesh(mergeParts([[new T.SphereGeometry(0.108, 22, 12, 0, TAU, 0, Math.PI / 2), w.gorra, [0, 0.08, 0.006], [0, 0, 0], [0.95, 0.95, 1.12]], [new T.CylinderGeometry(0.108, 0.108, 0.014, 26, 1, true), w.gorra, [0, 0.075, 0.006], [0, 0, 0], [0.95, 1, 1.12]], [new T.CylinderGeometry(0.088, 0.088, 0.009, 22, 1, false, -Math.PI / 2, Math.PI), w.gorra, [0, 0.07, 0.1], [0.2, 0, 0], [1, 1, 1.05]], [new T.CylinderGeometry(0.01, 0.01, 0.01, 10), w.gorra, [0, 0.184, 0.006]]]), MAT(0xffffff, 0.85, 0, { vertexColors: true })); g.castShadow = true; g.position.copy(h.b.Head.getWorldPosition(V3())); inn.add(g); inn.updateMatrixWorld(true); h.b.Head.attach(g);
   }
+  return h;
+}
+function psBuild(w) {
+  const h = psViste(w); if (!h) return null; const inn = new T.Group(), body = new T.Group(); inn.add(body); body.add(h.root); scene.add(inn);
   body.rotation.y = Math.PI / 2; if (w.sz) body.scale.set(w.sz[0], w.sz[1], w.sz[0]);
   const f = { ...w, h, a: w.h || 0, inn, body, t: Math.random() * 9, gait: 0, sp: 0, cr: 0, hop: 0, sk: 0, label: null, lt: 0, say: 6 + Math.random() * 6 }, ex = (g, c, r = 0.6) => { const m = new T.Mesh(g, MAT(c, r)); m.castShadow = true; m.visible = false; body.add(m); return m; };
   if (w.k === 'hurt') {   // la venda, el cabestrillo y las muletas, según lo que le pase

@@ -296,7 +296,9 @@ for (const [id, txt, lbl] of [['bCrew', '👥', 'Ir con los demás'], ['bWaves',
   if (!$(id) && $('bSea')) { const b = document.createElement('button'); b.id = id; b.textContent = txt; b.setAttribute('aria-label', lbl); $('bSea').after(b); }
 }
 let HUMAN = null;   // el rider elegido cuando ha cargado
-const RIDERS = {}, RNAMES = { kai: 'Kai', leo: 'Leo', nico: 'Nico' }; let RIDER_NAME = 'kai';
+const RIDERS = {}, RNAMES = { kai: 'Kai', leo: 'Leo', nico: 'Nico' }; for (const v of VLOOK) RNAMES[v.id] = v.nm;
+const RSOCOS = { pau: ['Pau', PS_WHO[0]], nando: ['Nando', PS_WHO.find(w => w.k === 'dentro')], alex: ['Álex', SOC_WHO[1]], rafa: ['Rafa', SOC_WHO[0]], lucas: ['Lucas', SOC_WHO[4]] }; for (const k in RSOCOS) RNAMES[k] = RSOCOS[k][0];   // un par de socorristas de cada playa
+let RIDER_NAME = 'kai';
 try { const r = localStorage.getItem('kite-rider'); if (RNAMES[r]) RIDER_NAME = r; } catch (e) {}
 
 // =====================================================================================
@@ -315,7 +317,7 @@ function setMode(m) {
   WING.g.visible = m === 'wing'; supBoard.visible = PADDLE.visible = m === 'sup'; if (WK.none) nude();
   R.foil = 0; R.foilOn = false;
   document.querySelectorAll('#modes .opt').forEach(b => b.classList.toggle('sel', b.dataset.m === m));
-  $('modeLbl').textContent = (surfB() ? 'SURF' : MODES[m].name) + ' · ' + RIDER_NAME.toUpperCase();
+  $('modeLbl').textContent = (surfB() ? 'SURF' : MODES[m].name) + ' · ' + RNAMES[RIDER_NAME].toUpperCase();
   gearSum();
   $('bJump').textContent = MODES[m].knob;
   const lt = $('stL').querySelectorAll('text'), w = m === 'kite' ? 'COMETA' : 'ALA'; lt[1].textContent = w + ' ▶'; lt[3].textContent = '◀ ' + w;
@@ -1152,7 +1154,7 @@ for (const [box, kind, list] of [['kboards', 'k', KITE_BOARDS], ['fboards', 'f',
 // en el menú principal: con quién y con qué material sales
 function gearSum() {
   if (!$('riderName')) return;
-  $('avatar').style.backgroundImage = `url(rider-${RIDER_NAME}.jpg)`;
+  $('avatar').style.backgroundImage = `url(rider-${RIDER_NAME}.jpg?v=3)`;
   $('riderName').textContent = RNAMES[RIDER_NAME];
   $('riderSub').textContent = 'El material te espera en la arena'; return; GAME.mode === 'kite' ? 'Tabla ' + KITE_BOARDS[GEAR.kb].name.toLowerCase() + ' · cometa Tatanka'
     : 'Foil ' + FOIL_BOARDS[GEAR.fb].name.toLowerCase() + ' · ala ' + WING_DESIGNS[WING.design].name.toLowerCase();
@@ -1207,7 +1209,10 @@ $el('go').onclick = () => {
 };
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); sprayMat.uniforms.uScale.value = innerHeight * 0.5; });
 
-// ---- los riders: tres personajes inventados (se elige en el menú). Sin fotos ni nombres de personas reales
+// ---- los riders: tres con neopreno, ocho bañistas y cinco socorristas, todos inventados (se elige en el menú). Los bañistas se montan la primera vez que alguien los lleva. Sin
+VLOOK.forEach((v, i) => { let h = null; Object.defineProperty(RIDERS, v.id, { get: () => h ||= BANISTA && RIDERS.kai ? banBuild(i) : null }); });
+for (const k in RSOCOS) { let h = null; Object.defineProperty(RIDERS, k, { get: () => h ||= RIDERS.kai ? psViste(RSOCOS[k][1]) : null }); }
+// fotos ni nombres de personas reales
 function setRider(n) {
   RIDER_NAME = n; try { localStorage.setItem('kite-rider', n); } catch (e) {}
   document.querySelectorAll('#riders .opt').forEach(b => b.classList.toggle('sel', b.dataset.r === n));
@@ -1229,13 +1234,15 @@ function faceSkin(sc, id) {
     m.customProgramCacheKey = () => 'cara'; });
 }
 async function loadModels() {
-  const [gj, gd] = await Promise.all([loadGLB('rider1.glb?v=1', 2.8e6), loadGLB('rider2.glb?v=1', 3.5e6)]);
+  const [gj, gd] = await Promise.all([loadGLB('rider1.glb?v=1', 2.8e6), loadGLB('rider2.glb?v=1', 3.5e6), BAN_P]);
   const hj = gj && setupHuman(gj), hd = gd && setupHuman(gd);
   if (hj) { faceSkin(hj.sc, 'kai'); hj.sc.traverse(o => { if (o.isMesh && /^(dilatacion|ceja_|cartilago)/.test(o.name)) o.visible = false; }); }
+  if (hj) hj.sc0 = T.SkeletonUtils.clone(hj.sc);   // una copia sin posturas, para vestir a los demás
+  if (hj) ponPelo(hj, { c: [0.045, 0.026, 0.015], top: 2.8, lad: 0.9, atras: 0.7 });
   if (hj) RIDERS.kai = hj; if (hd) RIDERS.leo = hd;
   if (hd) {   // el tercero: el mismo cuerpo que el segundo, sin casco, más moreno y con otro neopreno
     const hn = setupHuman({ scene: T.SkeletonUtils.clone(hd.sc) }); if (hn) { hn.sc.traverse(o => { if (!o.isMesh) return; const n = o.material.name; if (n === 'casco') o.visible = false; else if (n === 'piel') { o.material = o.material.clone(); const x = new T.TextureLoader().load('rider3.jpg?v=1'); x.colorSpace = T.SRGBColorSpace; x.flipY = false; o.material.map = x; } else if (n === 'neopreno') o.material = MAT(0xc8412b, 0.6, 0); }); RIDERS.nico = hn; }
-    faceSkin(hd.sc, 'leo'); if (hn) faceSkin(hn.sc, 'nico');
+    faceSkin(hd.sc, 'leo'); hd.sc0 = T.SkeletonUtils.clone(hd.sc); if (hn) { faceSkin(hn.sc, 'nico'); ponPelo(hn, { c: [0.022, 0.016, 0.012], top: 0.9, lad: 0.4 }); }
   }
   if (!RIDERS[RIDER_NAME]) RIDER_NAME = hj ? 'kai' : 'leo';
   setRider(RIDER_NAME);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="kite-ver" content="62">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
+<meta name="kite-ver" content="63">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -133,6 +133,7 @@
   #riders .av { width: 54px; height: 54px; }
   .gearsum { border-color: rgba(255,197,107,.75); }
   .gearsum .chg { margin-left: auto; font-family: var(--stamp); font-size: 13px; color: #ffc56b; white-space: nowrap; padding-left: 8px; }
+  .rgrupo { grid-column: 1 / -1; font-family: var(--stamp); font-size: 15px; color: var(--paper); text-shadow: 0 1px 4px #000; margin-top: 4px; }
   .cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .opt .sw { display: block; height: 14px; border-radius: 7px; margin-bottom: 4px; border: 1px solid rgba(255,255,255,.4); }
   .nickrow { display: flex; align-items: center; gap: 10px; font-family: var(--stamp); font-size: 14px; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
@@ -202,7 +203,7 @@
 <div id="menu">
   <div class="panel" id="pMain">
     <div class="logo"><div class="a">THE BEACH</div><div class="b">Mundo libre · Puerto City y Canet City</div></div>
-    <div class="who"><span class="av" id="avatar" style="background-image:url(rider-kai.jpg?v=2)"></span><span>Navegas con <b id="riderName">Kai</b><br><small id="riderSub">Tabla negra · cometa Tatanka</small></span></div>
+    <div class="who"><span class="av" id="avatar" style="background-image:url(rider-kai.jpg?v=3)"></span><span>Navegas con <b id="riderName">Kai</b><br><small id="riderSub">Tabla negra · cometa Tatanka</small></span></div>
     <label class="nickrow" for="nick"><span>Tu nombre</span><input id="nick" maxlength="16" placeholder="Escribe tu nombre" autocomplete="off" enterkeyhint="done"></label>
     <div class="mpmenu" id="roomLine" hidden></div>
     <div class="mpmenu" id="mpMenu">🌊 Sala online: conectando…</div>
@@ -224,13 +225,30 @@
   <div class="panel wide" id="pGear" hidden>
     <div class="ptitle">Elige rider</div>
     <div class="psub">Los de la sala te ven así. Las tablas, cometas y alas se cogen en la arena</div>
-    <div class="cards three" id="riders">
-      <button class="opt card sel" data-r="kai"><span class="portrait" style="background-image:url(rider-kai.jpg?v=2)"></span><b>Kai</b><em>Neopreno corto · barba y moño</em></button>
-      <button class="opt card" data-r="leo"><span class="portrait" style="background-image:url(rider-leo.jpg?v=2)"></span><b>Leo</b><em>Neopreno manga larga · casco azul y arnés</em></button>
-      <button class="opt card" data-r="nico"><span class="portrait" style="background-image:url(rider-nico.jpg?v=2)"></span><b>Nico</b><em>Neopreno rojo · pelo rapado</em></button>
+    <div class="cards four" id="riders">
+      <div class="rgrupo">Con neopreno</div>
+      <button class="opt card sel" data-r="kai"><span class="portrait" style="background-image:url(rider-kai.jpg?v=3)"></span><b>Kai</b><em>Neopreno corto · barba y pelo corto</em></button>
+      <button class="opt card" data-r="leo"><span class="portrait" style="background-image:url(rider-leo.jpg?v=3)"></span><b>Leo</b><em>Neopreno manga larga · casco azul y arnés</em></button>
+      <button class="opt card" data-r="nico"><span class="portrait" style="background-image:url(rider-nico.jpg?v=3)"></span><b>Nico</b><em>Neopreno rojo · pelo rapado</em></button>
+      <div class="rgrupo">Bañistas</div>
+      <button class="opt card" data-r="sergi"><span class="portrait" style="background-image:url(rider-sergi.jpg?v=3)"></span><b>Sergi</b><em>Bañista · bermudas rojas</em></button>
+      <button class="opt card" data-r="hugo"><span class="portrait" style="background-image:url(rider-hugo.jpg?v=3)"></span><b>Hugo</b><em>Bañista · bermudas azules</em></button>
+      <button class="opt card" data-r="marc"><span class="portrait" style="background-image:url(rider-marc.jpg?v=3)"></span><b>Marc</b><em>Bañista · bermudas naranjas</em></button>
+      <button class="opt card" data-r="iker"><span class="portrait" style="background-image:url(rider-iker.jpg?v=3)"></span><b>Iker</b><em>Bañista · bermudas turquesa</em></button>
+      <button class="opt card" data-r="mateo"><span class="portrait" style="background-image:url(rider-mateo.jpg?v=3)"></span><b>Mateo</b><em>Bañista · bermudas marino</em></button>
+      <button class="opt card" data-r="samu"><span class="portrait" style="background-image:url(rider-samu.jpg?v=3)"></span><b>Samu</b><em>Bañista · bermudas amarillas</em></button>
+      <button class="opt card" data-r="ruben"><span class="portrait" style="background-image:url(rider-ruben.jpg?v=3)"></span><b>Rubén</b><em>Bañista · bermudas moradas</em></button>
+      <button class="opt card" data-r="toni"><span class="portrait" style="background-image:url(rider-toni.jpg?v=3)"></span><b>Toni</b><em>Bañista · bermudas negras</em></button>
+      <div class="rgrupo">Socorristas de Canet</div>
+      <button class="opt card" data-r="pau"><span class="portrait" style="background-image:url(rider-pau.jpg?v=3)"></span><b>Pau</b><em>De rosa</em></button>
+      <button class="opt card" data-r="nando"><span class="portrait" style="background-image:url(rider-nando.jpg?v=3)"></span><b>Nando</b><em>De amarillo · el de la moto</em></button>
+      <div class="rgrupo">Socorristas del Puerto</div>
+      <button class="opt card" data-r="alex"><span class="portrait" style="background-image:url(rider-alex.jpg?v=3)"></span><b>Álex</b><em>De lima</em></button>
+      <button class="opt card" data-r="rafa"><span class="portrait" style="background-image:url(rider-rafa.jpg?v=3)"></span><b>Rafa</b><em>De rojo</em></button>
+      <button class="opt card" data-r="lucas"><span class="portrait" style="background-image:url(rider-lucas.jpg?v=3)"></span><b>Lucas</b><em>De azul · el de la ambulancia</em></button>
     </div>
     <div hidden><div id="kboards"></div><div id="fboards"></div><div id="wings"></div></div>
-    <button class="btn" id="gearOk">Listo</button>
+    <button class="btn" id="gearOk" style="position:sticky;bottom:0;z-index:2">Listo</button>
   </div>
   <div class="panel wide" id="pStats" hidden>
     <div class="ptitle">Récords</div><div class="rec" id="recMine"></div>
@@ -278,6 +296,6 @@
   window.addEventListener('error', e => { const el = document.getElementById('err'); el.style.display = 'block'; el.textContent += (e.message || e) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '') + '\n'; });
 </script>
 <script src="vendor.js"></script>
-<script>const V_ = Date.now(); for (const s of ['mapa.js', 'escenario.js', 'urbe.js', 'calles.js', 'tierra.js', 'humano.js', 'andar.js', 'jeep.js', 'moto.js', 'surf.js', 'olas.js', 'base.js', 'rescate.js', 'voces.js', 'motores.js', 'torre.js', 'puesto.js', 'socorro.js', 'ambulancia.js', 'salvamento.js', 'pantalan.js', 'policia.js', 'juego.js', 'viaje.js', 'musica.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
+<script>const V_ = Date.now(); for (const s of ['mapa.js', 'escenario.js', 'urbe.js', 'calles.js', 'tierra.js', 'humano.js', 'pelo.js', 'andar.js', 'jeep.js', 'moto.js', 'surf.js', 'olas.js', 'base.js', 'rescate.js', 'voces.js', 'motores.js', 'torre.js', 'puesto.js', 'socorro.js', 'ambulancia.js', 'salvamento.js', 'pantalan.js', 'policia.js', 'juego.js', 'viaje.js', 'musica.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
 </body>
 </html>
