@@ -377,11 +377,10 @@ function solidAt(x, z, mode) {
   if (groundH(x, z) > (mode === 'wing' ? -0.4 : -0.25)) return 'playa';
   if ((x + 143) ** 2 + (z + 239) ** 2 < 30 || (x + 128) ** 2 + (z + 276) ** 2 < 30) return 'las rocas';
   const dx = x - PIER.x, dz = z - PIER.z, u = dx * PIER.ax + dz * PIER.az, v = Math.abs(dx * PIER.az - dz * PIER.ax);   // a lo largo y a lo ancho del Pantalán
-  if (u > PIER.h0 - 1 && u < PIER.h1 + 1 && v < 11.5) return 'el Pantalán';
+  if (u > PIER.h0 && u < PIER.h1 && v < 11 && Math.abs(((u - PIER.h0 - 5) % 12 + 18) % 12 - 6) < 1.1) return 'un pilar del Pantalán';   // por debajo se pasa, entre fila y fila de pilares
   if (v < 5.4 && u > 15 && u < 850) {
     for (const q of PIER.bents) if (Math.abs(u - q) < 1.4) return 'un pilar del Pantalán';
     if (u > PIER.slab[0] && u < PIER.slab[1]) return 'el tramo caído del Pantalán';
-    if (mode === 'kite') for (const [a, b] of PIER.decks) if (u > a - 1 && u < b + 1) return 'el Pantalán';   // con la cometa no se pasa por debajo del tablero; con lo demás, sí
   }
   return null;
 }
