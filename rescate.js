@@ -104,8 +104,8 @@ function updateRescue(dt, t) {
   for (const id in NET.peers) { const P = NET.peers[id], q = P.st && P.st.p && performance.now() - P.seen < 6000 && P.st.vi; if (!q) { P.vs = 0; continue; } seen[id] = 1; const m = motoOf(id); vicShow(id, q, m, dt, t); if (m) m.hk = clamp((m.hk || 0) + (vicBusy(q) ? dt : -dt) / 0.5, 0, 1);
     if (WK.sled === id && WK.ph === 'sled') P.rs = performance.now(); if (P.vs === 2 && q[2] === 3 && performance.now() - (P.rs || -1e9) < 4000) { R.score += 1000; say('¡LE HABÉIS SALVADO!<small>+1000</small>', 'clean', 3.4); } P.vs = q[2]; }
   MOTO.m.hk = clamp((MOTO.m.hk || 0) + (VIC.on && vicBusy(vicData()) ? dt : -dt) / 0.5, 0, 1);
-  for (const M of MOTOS) if (M !== MOTO) M.m.hk = 0;
-  for (const k in VV) if (!seen[k]) vicDrop(k);
+  for (const M of MOTOS) if (M !== MOTO && !M.npc) M.m.hk = 0;
+  for (const k in VV) if (!seen[k] && k.slice(0, 2) !== 'sv') vicDrop(k);
 }
 // ---- el círculo rojo de los mapas
 const vicAll = () => { const L = []; if (VIC.on && VIC.s === 0) L.push([VIC.x, VIC.z]); for (const id in NET.peers) { const P = NET.peers[id], q = P.st && P.st.p && performance.now() - P.seen < 6000 && P.st.vi; if (q && q[2] === 0) L.push([q[0], q[1]]); } return L; };

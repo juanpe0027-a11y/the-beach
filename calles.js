@@ -19,6 +19,7 @@ const PAVE = [0, 0.04, 0.12, 0, 0, 0.05, 0.04], gH0 = groundH; groundH = (x, z) 
 const urbSolid = (x, z) => { const c = URB.cls(x, z); return c === 3 || c === 6; };
 const nearAcc = (x, z, r) => URB.acc.some(l => { for (let i = 1; i < l.length; i++) { const [a, b] = l[i - 1], [c, d] = l[i], u = c - a, v = d - b, k = clamp(((x - a) * u + (z - b) * v) / (u * u + v * v), 0, 1); if (Math.hypot(a + u * k - x, b + v * k - z) < r) return true; } return false; });
 
+const HUECO = [-1273.9, -1265.2]; for (let x = Math.ceil(HUECO[0]) - 0.5; x < HUECO[1]; x++) for (let z = 97.5; z < 104; z++) if (URB.cls(x, z) === 3) URB.inCell(x, z, 2);
 function buildCalles() {
   const { D, i16, u32, cls } = URB, K = i => clamp(Math.floor((i + 2560) / 512), 0, 9);
   const shade = (c, a, r) => { for (let i = 0; i < a; i++) { c.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,255,255'},${(Math.random() * r).toFixed(3)})`; const s = 1 + Math.random() * 3; c.fillRect(Math.random() * 1024, Math.random() * 1024, s, s); } }, RP = { repeat: true };
@@ -66,8 +67,12 @@ function buildCalles() {
     F([[B[0], Y, B[1]], [A[0], Y, A[1]], [E[0], Y, E[1]], [C[0], Y, C[1]]], [0, 1, 0], U, 0.3); F([[A[0], y, A[1]], [E[0], y, E[1]], [E[0], Y, E[1]], [A[0], Y, A[1]]], [-ex, 0, -ez], 0.2, V); F([[C[0], y, C[1]], [B[0], y, B[1]], [B[0], Y, B[1]], [C[0], Y, C[1]]], [ex, 0, ez], 0.2, V);
   };
   const B2 = i16(D.tap);
-  for (let i = 0; i < B2.length; i += 5) {
-    const [a, b, c, d] = [B2[i] / 10, B2[i + 1] / 10, B2[i + 2] / 10, B2[i + 3] / 10], ty = B2[i + 4] & 15, k = B2[i + 4] >> 4; if (IS_MOBILE && ty === 0 && b > 300) continue;
+  const TP = []; for (let i = 0; i < B2.length; i += 5) {   // sin tapia donde aparca la ambulancia de Canet
+    const [a, b, c, d] = [B2[i] / 10, B2[i + 1] / 10, B2[i + 2] / 10, B2[i + 3] / 10], t = B2[i + 4], u0 = Math.min(a, c), u1 = Math.max(a, c), [g0, g1] = HUECO; if (b < 97 || b > 103.5 || d < 97 || d > 103.5 || u1 < g0 || u0 > g1 || u1 - u0 < 1) { TP.push([a, b, c, d, t, i]); continue; }
+    const at = x => [x, b + (d - b) * (x - a) / (c - a)], [l, r] = a < c ? [[a, b], [c, d]] : [[c, d], [a, b]]; if (u0 < g0 - 0.3) TP.push([...l, ...at(g0), t, i]); if (u1 > g1 + 0.3) TP.push([...at(g1), ...r, t, i]);
+  }
+  for (const [a, b, c, d, B24, i] of TP) {
+    const ty = B24 & 15, k = B24 >> 4; if (IS_MOBILE && ty === 0 && b > 300) continue;
     const y = Math.min(gH0(a, b), gH0(c, d)) - 0.1, M = part('muro', a), col = COL[k];
     if (ty === 2) { slab(part('puerta', a), a, b, c, d, y + 0.12, 1.85, 0.03, DOOR[k], 1.2, 1.85); const L = Math.hypot(c - a, d - b), u = (c - a) / L * 0.2, v = (d - b) / L * 0.2; slab(M, a - u, b - v, a + u, b + v, y, 2.25, 0.2, col); slab(M, c - u, d - v, c + u, d + v, y, 2.25, 0.2, col); }
     else if (ty === 0) slab(M, a, b, c, d, y, 1.75, 0.09, col);
