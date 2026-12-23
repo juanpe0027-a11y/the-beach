@@ -5,7 +5,7 @@
 //  jeep o en el quad, con él.
 // =====================================================================================
 const BIG = { on: false, z: 0, x: 0, m: 3, pts: new Map(), was: false };   // z, x: el centro; m: metros por punto
-const PLACES = [['🏁 Material Puerto', BASE.x, BASE.z + 7], ['🏁 Material Canet', BASE2.x, BASE2.z + 7], ['🟡 Moto de agua', MOTO_HOME.x + 1.2, MOTO_HOME.z + 2.4], ['🏄 Olas Pantalán', 1640, -84], ['🏄 Olas Puerto Siles', 40, -196], ['Playa del Puerto', 911, 165], ['Playa sur', 1469, 100], ['Desembocadura', 60, 40], ['Puerto Siles', -640, -8], ['Canet · torre 1', -880, -66], ['Canet · torre 2', -1306, -17], ['Canet · torre 3', -1747, 32], ['Almardà', -2300, 60], ['Pantalán', 1790, -520], ['Mar adentro', 400, -2350]];
+const PLACES = [['🏁 Material Puerto', BASE.x, BASE.z + 7], ['🏁 Material Canet', BASE2.x, BASE2.z + 7], ['🏄 Tablas de surf', BASE3.x, BASE3.z + 7], ['🟡 Moto de agua', MOTO_HOME.x + 1.2, MOTO_HOME.z + 2.4], ['🏄 Olas Pantalán', 1640, -84], ['🏄 Olas Puerto Siles', 40, -196], ['Playa del Puerto', 911, 165], ['Playa sur', 1469, 100], ['Desembocadura', 60, 40], ['Puerto Siles', -640, -8], ['Canet · torre 1', -880, -66], ['Canet · torre 2', -1306, -17], ['Canet · torre 3', -1747, 32], ['Almardà', -2300, 60], ['Pantalán', 1790, -520], ['Mar adentro', 400, -2350]];
 const bigEl = document.createElement('div'); bigEl.id = 'bigmap'; bigEl.hidden = true;
 bigEl.innerHTML = `<canvas></canvas><div class="bmT"><b>¿Adónde vas?</b><span>Pincha en el mapa y te lleva</span></div><button class="bmX" aria-label="Cerrar el mapa">✕</button><div class="bmZ"><button aria-label="Acercar">+</button><button aria-label="Alejar">−</button></div><div class="bmP">${PLACES.map((p, i) => `<button data-i="${i}">${p[0]}</button>`).join('')}</div>`;
 document.body.appendChild(bigEl);
@@ -32,9 +32,9 @@ function drawBig() {
   const dot = (x, z, r, c, txt, sq) => { const [u, v] = bigXY(x, z); if (u < -40 || v < -40 || u > W + 40 || v > H + 40) return; g.fillStyle = c; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); if (sq) g.rect(u - r, v - r * 0.75, r * 2, r * 1.5); else g.arc(u, v, r, 0, TAU); g.fill(); g.stroke(); if (txt) label(txt, u + r + 5, v + 4); };
   const label = (t, u, v) => { g.font = '700 13px system-ui, Arial'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(8,20,30,.85)'; g.strokeText(t, u, v); g.fillStyle = '#fff'; g.fillText(t, u, v); };
   g.strokeStyle = '#e9e2d0'; g.lineWidth = Math.max(2, 14 / m); g.setLineDash([3, 5]); g.beginPath(); g.moveTo(...bigXY(PIER.x, PIER.z)); g.lineTo(...bigXY(PIER.x + PIER.ax * PIER.h1, PIER.z + PIER.az * PIER.h1)); g.stroke(); g.setLineDash([]);
-  for (const [n, x, z] of PLACES.slice(3)) { const [u, v] = bigXY(x, z); g.fillStyle = '#fff'; g.beginPath(); g.arc(u, v, 3, 0, TAU); g.fill(); label(n, u + 8, v + 4); }
+  for (const [n, x, z] of PLACES.slice(4)) { const [u, v] = bigXY(x, z); g.fillStyle = '#fff'; g.beginPath(); g.arc(u, v, 3, 0, TAU); g.fill(); label(n, u + 8, v + 4); }
   for (const [x, z] of TOWERS) dot(x, z, 4, '#7a4a30');
-  for (const P of POSTS) dot(P.x, P.z, 7, '#ffc56b', m < 2.5 ? 'Material' : '');
+  for (const P of POSTS) dot(P.x, P.z, 7, '#ffc56b', m < 2.5 ? P.surf ? 'Tablas de surf' : 'Material' : '');
   dot(MOTO.x, MOTO.z, 7, '#ffd100', m < 1.6 ? 'Moto de agua' : '', true);
   dot(JEEP.x, JEEP.z, 7, '#e2582a', m < 1.2 ? 'Jeep' : '', true); dot(QUAD.x, QUAD.z, 6, '#d01c20', m < 1.2 ? 'Quad' : '', true);
   for (const id in NET.peers) { const P = NET.peers[id]; if (P.st && P.st.p && performance.now() - P.seen < 6000) dot(P.st.x, P.st.z, 7, '#ff9a3c', P.st.n || 'Rider'); }

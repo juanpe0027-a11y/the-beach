@@ -83,7 +83,7 @@ function boardTarget(to, P, Q) {
   const kite = GAME.mode !== 'wing', sup = GAME.mode === 'sup', G = WK.gear;   // la de pádel se lleva y se deja como la de kite
   if (to === 'rack') { rackTarget(P, Q); return; }
   if (to === 'hand') { body.localToWorld(P.set(sup ? 0.43 : kite ? 0.36 : 0.37, (sup ? 0.82 : kite ? 0.66 : 0.8) - WK.cr * 0.3, 0.05 + 0.05 * Math.sin(WK.gait))); body.getWorldQuaternion(Q).multiply(kite ? Q_KHAND : Q_FHAND); }
-  else if (to === 'ground') { const c = Math.cos(G.a), s = Math.sin(G.a); P.set(G.x, groundH(G.x, G.z) + (sup ? 0.12 : kite ? 0.05 : 0.13), G.z); Q.copy(kite ? basisQ(V3(c, 0, s), V3(0, 1, 0), V3(-s, 0, c)) : basisQ(V3(c, 0, s), V3(0, -1, 0), V3(s, 0, -c))); }
+  else if (to === 'ground') { const c = Math.cos(G.a), s = Math.sin(G.a); P.set(G.x, groundH(G.x, G.z) + (sup ? GEAR.sb && isSurf(WK.gear.id || GEAR.sb) ? 0.035 : 0.12 : kite ? 0.05 : 0.13), G.z); Q.copy(kite ? basisQ(V3(c, 0, s), V3(0, 1, 0), V3(-s, 0, c)) : basisQ(V3(c, 0, s), V3(0, -1, 0), V3(s, 0, -c))); }
   else { inner.getWorldPosition(P); inner.getWorldQuaternion(Q); }
 }
 function wingTarget(to, P, Q) {
@@ -242,7 +242,7 @@ function placeWalk(t) {
   if (WK.ph === 'sled') { wkLast = t; placeSled(t); return; }
   if (inCar() && WK.ph !== 'geton' && WK.ph !== 'push' && WK.ph !== 'flip') { placeDriver(t); return; }
   const dt = clamp(t - wkLast, 0, 0.05); wkLast = t;
-  riderRoot.position.set(R.x, R.y, R.z); riderRoot.rotation.set(0, -R.h, 0); inner.position.y = -0.9 + lerp(0.02 + FOIL_H * R.foil, 0, WK.mix); trick.rotation.set(0, 0, 0); body.rotation.y = R.yaw;
+  riderRoot.position.set(R.x, R.y, R.z); riderRoot.rotation.set(0, -R.h, 0); inner.position.y = -0.9 + lerp(0.02 + FOIL_H * R.foil, 0, WK.mix); trick.rotation.set(0, 0, 0); body.rotation.y = R.yaw; bodyLie(body, surfB() && WK.ph !== 'free' ? 1 - WK.mix : 0);
   computePose(t); riderRoot.updateMatrixWorld(true);
   const wr = GAME.mode !== 'kite' && WK.wg && WK.wg.to === 'ride' && WK.ph === 'mount';
   if (wr) { const k = ease(WK.t / 0.9), o = handObj(), p = o.position.clone(), q = o.quaternion.clone(), sup = GAME.mode === 'sup'; wkT.p.set(-0.34, sup ? 1.12 : 1.98, sup ? 0.16 : -0.12); o.position.lerpVectors(wkT.p, p, k); o.quaternion.copy(sup ? wkT.q2.identity() : Q_WHAND).slerp(q, k); }

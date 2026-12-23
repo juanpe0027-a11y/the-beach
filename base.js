@@ -5,7 +5,7 @@
 //  Y EL PÁDEL SURF: remar de pie, girar y surfear las olas.
 // =====================================================================================
 const BASE = { x: BASE_AT.x, z: BASE_AT.z, out: BASE_AT.out, lane: BASE_AT.lane, items: [], kite: null, w: '', mine: null };   // items: lo de todos los puestos
-const BASE2 = { ...BASE2_AT, kite: null }, POSTS = [BASE, BASE2], postNear = () => POSTS.reduce((a, b) => Math.hypot(R.x - b.x, R.z - b.z) < Math.hypot(R.x - a.x, R.z - a.z) ? b : a);
+const BASE2 = { ...BASE2_AT, kite: null }, POSTS = [BASE, BASE2, BASE3], postNear = () => POSTS.reduce((a, b) => Math.hypot(R.x - b.x, R.z - b.z) < Math.hypot(R.x - a.x, R.z - a.z) ? b : a);
 
 // ---- el remo (a lo largo de Y: empuñadura arriba, pala abajo) y las tablas de pádel surf
 const PADDLE = (() => {
@@ -17,6 +17,7 @@ const SUPS = { menta: ['Menta', '#e9f3ef', '#35b9a6', '#c99a5e'], coral: ['Coral
 if (!SUPS[GEARS()]) try { localStorage.removeItem('kite-sup'); } catch (e) {}
 function GEARS() { try { return localStorage.getItem('kite-sup') || 'menta'; } catch (e) { return 'menta'; } }
 function makeSup(id) {
+  if (isSurf(id)) return makeSurf(id);
   const [, base, c1, c2] = SUPS[id] || SUPS.menta, L = 1.6, W = 0.39, sh = new T.Shape();
   sh.moveTo(-L, -0.13); sh.bezierCurveTo(-L + 0.25, -W * 0.85, -0.7, -W, 0, -W); sh.bezierCurveTo(0.75, -W, L - 0.3, -W * 0.72, L, 0); sh.bezierCurveTo(L - 0.3, W * 0.72, 0.75, W, 0, W); sh.bezierCurveTo(-0.7, W, -L + 0.25, W * 0.85, -L, 0.13); sh.closePath();
   const g = new T.Group(), geo = new T.ExtrudeGeometry(sh, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.03, bevelSegments: 4, curveSegments: 20 }); geo.rotateX(-Math.PI / 2); geo.translate(0, -0.065, 0);
@@ -47,9 +48,10 @@ function initBase() {
     const x = P.x + dx, z = P.z + dz, g = new T.Group(); scene.add(g); const it = { post: P, m, id, id2, x, z, a, g, wx: x + (m === 'wing' ? 2.4 : 0.75), wz: z + (m === 'wing' ? 0.3 : 0.1) }, G = WK.gear, md = GAME.mode;
     // con las mismas cuentas con las que se deja el material en la arena: así al cogerlo no se mueve nada
     WK.gear = it; GAME.mode = m; const b = m === 'kite' ? makeKiteBoard(id) : m === 'wing' ? makeFoilBoard(1.4, 0.6, 0.1, id) : makeSup(id); b.visible = true; g.add(b); boardTarget('ground', b.position, b.quaternion);
-    if (m !== 'kite') { const w = m === 'wing' ? makeWingFor(id2) : PADDLE.clone(true); w.visible = true; g.add(w); wingTarget('ground', w.position, w.quaternion); it.wo = w; }
+    if (m !== 'kite' && !isSurf(id)) { const w = m === 'wing' ? makeWingFor(id2) : PADDLE.clone(true); w.visible = true; g.add(w); wingTarget('ground', w.position, w.quaternion); it.wo = w; }
     WK.gear = G; GAME.mode = md; it.bx = x + Math.cos(a) * 0.75; it.bz = z + Math.sin(a) * 0.75; BASE.items.push(it);
   };
+  if (P.surf) { Object.keys(SURFS).forEach((id, i) => add('sup', id, '', (i - 2) * 1.9, 0.25 * (i % 2), -1.5 - 0.06 * (i - 2))); flagSign('SURF', '#1d6fa8', P.x - 6, P.z + 1.5); continue; }
   add('kite', 'lima', '', -15, 0, -1.2); add('kite', 'roja', '', -12.2, 0.3, -1.35); add('kite', 'blanca', '', -9.4, 0, -1.15);
   add('wing', 'turquesa', 'roja', -4, 0, -1.4); add('wing', 'blanca', 'verde', 2.2, 0.2, -1.5);
   add('sup', 'menta', '', 9, 0, -1.5); add('sup', 'coral', '', 11.4, 0.2, -1.6); add('sup', 'sol', '', 13.8, 0, -1.45);
@@ -60,11 +62,11 @@ function initBase() {
   flagSign('MOTO', '#e0a800', MOTO_HOME.x - 2.4, MOTO_HOME.z + 3);
 }
 // la cometa del puesto, tumbada a sotavento de las tablas (cambia de sitio con el viento)
-function layKite() { const x = R.x, z = R.z; BASE.w = WIND.lay; for (const P of POSTS) { const i1 = BASE.items.filter(i => i.post === P)[1]; R.x = i1.x; R.z = i1.z; P.ks = kiteSpot(); P.kite.position.copy(P.ks.p); P.kite.quaternion.copy(P.ks.q); } R.x = x; R.z = z; for (const it of BASE.items) if (it.m === 'wing') { const G = WK.gear; WK.gear = it; const md = GAME.mode; GAME.mode = 'wing'; wingTarget('ground', it.wo.position, it.wo.quaternion); GAME.mode = md; WK.gear = G; } }
+function layKite() { const x = R.x, z = R.z; BASE.w = WIND.lay; for (const P of POSTS) { if (P.surf) continue; { const i1 = BASE.items.filter(i => i.post === P)[1]; R.x = i1.x; R.z = i1.z; P.ks = kiteSpot(); P.kite.position.copy(P.ks.p); P.kite.quaternion.copy(P.ks.q); } } R.x = x; R.z = z; for (const it of BASE.items) if (it.m === 'wing') { const G = WK.gear; WK.gear = it; const md = GAME.mode; GAME.mode = 'wing'; wingTarget('ground', it.wo.position, it.wo.quaternion); GAME.mode = md; WK.gear = G; } }
 const itemOf = () => BASE.mine && BASE.mine.m === GAME.mode ? BASE.mine : BASE.items.find(i => i.m === GAME.mode && i.id === (i.m === 'kite' ? GEAR.kb : i.m === 'wing' ? GEAR.fb : GEAR.sb)) || BASE.items[0];
 function updateBase() {
   if (BASE.w !== WIND.lay) layKite();
-  const mine = WK.none ? null : itemOf(); for (const it of BASE.items) it.g.visible = it !== mine; for (const P of POSTS) P.kite.visible = !mine || mine.m !== 'kite' || mine.post !== P;
+  const mine = WK.none ? null : itemOf(); for (const it of BASE.items) it.g.visible = it !== mine; if (surfB()) PADDLE.visible = false; for (const P of POSTS) if (P.kite) P.kite.visible = !mine || mine.m !== 'kite' || mine.post !== P;
 }
 function nearItem() { let b = null, bd = 2.6; if (Math.abs(R.x - postNear().x) < 25) for (const it of BASE.items) if (it.g.visible) { const d = Math.hypot(R.x - it.x, R.z - it.z); if (d < bd) { bd = d; b = it; } } return b && { it: b, d: bd }; }
 
@@ -105,14 +107,15 @@ function updateSup(dt, S, surf, H) {
   if (wu && R.surf > 0.02) { waveRide({ dt, w: wu.w }, 0.9); R.v = lerp(R.v, 6, clamp(dt * R.surf, 0, 1)); }
   R.wave = R.surf;
   if (R.surf > 0.5 && !R.surfOn) { R.surfOn = true; R.surfDir = 0; R.waveT = 0; say('¡OLA COGIDA!<small>izquierda y derecha para ir de lado a lado</small>', 'clean', 1.6); }
-  if (R.surf > 0.4) R.waveT = (R.waveT || 0) + dt; else if (R.surf < 0.2 && R.surfOn) { R.surfOn = false; R.surfDir = 0; const pts = Math.round((R.waveT || 0) * 100); if (R.waveT > 1 && GAME.running) { R.score += pts; say('OLA EN PÁDEL<small>' + R.waveT.toFixed(1) + ' S · +' + pts + '</small>', 'clean', 1.6); } }
-  R.h += R.yr * dt; R.turn = R.yr; const sf = R.surf > 0.5 ? 0.55 : 1;
+  if (R.surf > 0.4) R.waveT = (R.waveT || 0) + dt; else if (R.surf < 0.2 && R.surfOn) { R.surfOn = false; R.surfDir = 0; const pts = Math.round((R.waveT || 0) * 100); if (R.waveT > 1 && GAME.running) { R.score += pts; say((surfB() ? 'OLA SURFEADA' : 'OLA EN PÁDEL') + '<small>' + R.waveT.toFixed(1) + ' S · +' + pts + '</small>', 'clean', 1.6); } }
+  R.h += R.yr * dt; R.turn = R.yr; const sf = R.surf > 0.5 ? surfB() ? 0.85 : 0.55 : 1;   // en la tabla de surf se corre más la ola
   const wz = R.surf > 0.5 ? 0.8 * waveTo(H) : 0;   // en la ola, casi todo el avance es de lado
   R.x += ((H.x - wz * SPOT.dx) * R.v * sf + WIND.D.x * WIND.ms * 0.012) * dt; R.z += ((H.z - wz * SPOT.dz) * R.v * sf + WIND.D.z * WIND.ms * 0.012) * dt; R.y = surf;
 }
 // postura: de pie, pies en paralelo, y el remo entrando delante y saliendo a la altura de los pies
 const pdT = { b: V3(), d: V3(), x: V3(), z: V3(), m: new T.Matrix4() };
 function poseSup(t) {
+  if (surfB()) { poseSurf(t); return; }
   const surf = R.surf || 0, k = (R.padK || 0) * (1 - surf), p = R.pad || 0, s = R.padS || 1, c = Math.cos(p), pull = Math.max(0, Math.sin(p));
   poseWalk({ sp: 0, gait: 0, cr: 0.16 + 0.1 * pull * k + 0.18 * surf, carry: 0, right: 0, kg: 0 }, HUMAN, 'sup', t);
   for (const [F, K, Hp, To, x, z] of [[J.fF, J.kF, J.hF, J.toeF, 0.2, 0.05 + 0.25 * surf], [J.fB, J.kB, J.hB, J.toeB, -0.2, -0.05 - 0.3 * surf]]) { F.set(x, 0.1, z); kneeIK(Hp, F, 0.43, 0.43, K); K.x += x * 0.25; To.set(x * 1.12, 0.08, z + 0.16); }
