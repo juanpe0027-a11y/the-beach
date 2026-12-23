@@ -331,6 +331,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
   const HG = buildCalles(); instChunks(canopy(IS_MOBILE ? 5 : 8, 0.8), leafM, HG);   // calles, paseos, tapias, coches… (calles.js) y el seto del paseo
   const palms = []; for (const [P, off, st] of [[PROMS[0], -1.9, 12], [PROMS[0], 3.9, 12], [PROMS[1], 8, 11], [PROMS[1], 13, 11]]) for (const q of along(P, st, off)) if (URB.cls(q.x, q.z) === 2 && groundC(q.x, q.z) !== G_.BUILD && !nearAcc(q.x, q.z, 1.6) && !OBST.some(o => Math.hypot(o[0] - q.x, o[1] - q.z) < o[2] + 0.9)) palms.push({ ...q, wash: (Math.abs(q.x) * 7 | 0) % 5 === 0 });
   for (const q of along([[-690, -14], [-440, -8]], 12)) palms.push({ ...q, wash: true });
+  for (const [x, z] of [[-1333, 21], [-1335.6, 17.5], [-1338, 21.6], [-1339.4, 16.4], [-1342, 19.5], [-1336.8, 12.8], [-1341.6, 13.6]]) palms.push({ x, z, wash: true });   // el grupo de palmeras altas del Racó de Mar
   for (const q of along([[1600, 296], [1668, 215], [1690, 160]], 14, -5)) palms.push({ ...q, wash: false });
   const pt = [], pc = [];
   for (const q of palms) { const k = Math.abs((q.x * 13.7) % 1), h = q.wash ? 9 + 5 * k : 5 + 3 * k, y = groundH(q.x, q.z); pt.push({ x: q.x, y: y - 0.1, z: q.z, sx: q.wash ? 0.19 : 0.32, sy: h, sz: q.wash ? 0.19 : 0.32, rz: 0.05 * (k - 0.5) }); pc.push({ x: q.x, y: y + h - 0.1, z: q.z, ry: k * 6, s: q.wash ? 0.62 : 1.05 }); OBST.push([q.x, q.z, 0.55]); }
@@ -355,7 +356,8 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
   const woodM = MAT(0xffffff, 0.9, 0, { map: woodT, side: T.DoubleSide }), vcM = MAT(0xffffff, 0.8, 0, { vertexColors: true, side: T.DoubleSide });
   const walks = URB.acc.map(l => l[0][1] > l[l.length - 1][1] ? l[0] : l[l.length - 1]);   // las pasarelas de verdad (calles.js): su extremo de arriba
   // pasillos de 60 m cada 180 sin sombrillas, para entrar y salir con la cometa (como los canales náuticos)
-  const free = (x, z, r = 3) => groundC(x, z) === G_.SAND && !inLane(x) && Math.hypot(x - JEEP_HOME.x, z - JEEP_HOME.z) > 9 && !TOWERS.some(t => Math.hypot(x - t[0], z - t[1]) < 6) && !nearAcc(x, z, r) && OBST.every(o => (o[0] - x) ** 2 + (o[1] - z) ** 2 > (o[2] + 1.6) ** 2);
+  const inPost = (x, z) => x > -1306 && x < -1264 && z > -29 && z < 32 || x > -1300 && x < -1280 && z > -62 && z < 0;   // el puesto de Canet y el camino de su gente (puesto.js)
+  const free = (x, z, r = 3) => groundC(x, z) === G_.SAND && !inPost(x, z) && !inLane(x) && Math.hypot(x - JEEP_HOME.x, z - JEEP_HOME.z) > 9 && !TOWERS.some(t => Math.hypot(x - t[0], z - t[1]) < 6) && !nearAcc(x, z, r) && OBST.every(o => (o[0] - x) ** 2 + (o[1] - z) ** 2 > (o[2] + 1.6) ** 2);
   // sombrillas: gajos de dos colores y palo
   const umb = (a, b) => {
     const g = new T.ConeGeometry(1.15, 0.55, 12, 1, true).toNonIndexed(), n = g.attributes.position.count, A = new T.Color(a), B = new T.Color(b);

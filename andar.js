@@ -18,7 +18,7 @@ function canWalk(x, z) {
   const c = groundC(x, z); if (c === G_.BUILD || c === G_.ROCK || c === G_.BASIN || groundH(x, z) < -0.8 || urbSolid(x, z)) return false;
   if (!inCar() && inCarBox(x, z, 0.25) || WK.ph === 'geton' && inCarBox(x, z, 0.1)) return false;
   for (const o of OBST) { const dx = o[0] - x, dz = o[1] - z; if (Math.abs(dx) < 5 && dx * dx + dz * dz < (o[2] + 0.28) ** 2) return false; }
-  return true;
+  return !(WK.ph === 'free' && psSolid(x, z));
 }
 // un paso en la dirección a: si hay algo delante, resbala por el lado
 function stepTo(a, d) {
