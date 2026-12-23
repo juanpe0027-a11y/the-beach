@@ -6,7 +6,8 @@
 //  VIC.s: 0 pidiendo ayuda · 1 subiendo a la camilla · 2 en la camilla · 3 andando por la arena · 4 a salvo
 // =====================================================================================
 const VIC = { on: false, x: 0, z: 0, s: 0, t: 0, side: 1, h: 0, wait: 0, n: 0, lx: 1e9, lz: 0, cap: 0, hint: 0, x0: 0, z0: 0 }, VV = {};
-const VCOL = [[0xe8352c, 0xffffff], [0x1f7ae0, 0xffc21a], [0xf07f1c, 0x1c2f6b], [0x18a08a, 0xf04a7a]];
+const VCOL = [[0xe8352c, 0xffffff], [0x1f7ae0, 0xffc21a], [0xf07f1c, 0x1c2f6b], [0x18a08a, 0xf04a7a], [0x1c2f6b, 0xe8352c], [0xf2c21a, 0x1d1f22], [0x7a3fb0, 0xf2f1ec], [0x2b2d31, 0x9adf2a]];
+let vcLast = -1; const vicQuien = () => { let c; do c = Math.random() * VCOL.length | 0; while (c === vcLast); return vcLast = c; };   // al azar, sin repetir el último
 const rd2 = v => Math.round(v * 100) / 100;
 const vicData = () => VIC.on ? [rd2(VIC.x), rd2(VIC.z), VIC.s, rd2(VIC.t), VIC.side, rd2(VIC.h), VIC.cap, rd2(VIC.x0), rd2(VIC.z0)] : null;
 const vicOf = id => id === NET.id ? vicData() : (NET.peers[id] && NET.peers[id].st && NET.peers[id].st.vi) || null;
@@ -17,15 +18,28 @@ const vicBusy = q => !!q && (q[2] === 1 || q[2] === 2);
 function vicSpawn() {
   for (let i = 0; i < 300; i++) {
     const x = MOTO.zone[0] + Math.random() * (MOTO.zone[1] - MOTO.zone[0]), z = shoreZ(x) - 40 - Math.random() * 95; if (!seaOK(x, z) || Math.hypot(x - MOTO.x, z - MOTO.z) < 130 || Math.hypot(x - VIC.lx, z - VIC.lz) < 220) continue;
-    Object.assign(VIC, { on: true, x, z, s: 0, t: 0, lx: x, lz: z, cap: VIC.n % VCOL.length, hint: 0, h: Math.random() * TAU }); say('🆘 ALGUIEN SE AHOGA<small>ve al círculo rojo del mapa</small>', 'fall', 3.4); return;
+    Object.assign(VIC, { on: true, x, z, s: 0, t: 0, lx: x, lz: z, cap: vicQuien(), hint: 0, h: Math.random() * TAU }); say('🆘 ALGUIEN SE AHOGA<small>ve al círculo rojo del mapa</small>', 'fall', 3.4); return;
   }
 }
-// la figura: el mismo cuerpo que los riders, con otra ropa y gorro de baño
+// la figura: sin camiseta y en bermudas, con su pelo. El torso y las bermudas vienen aparte (banista.glb), porque los riders no tienen cuerpo debajo del neopreno
+const VLOOK = [   // cara, pelo y tono de piel de cada uno
+  { face: 'pol2', hair: [0.1, 0.042, 0.017] }, { face: 'leo', hair: [0.05, 0.03, 0.018], tz: [0.93, 0.87, 0.83] }, { face: 'soc', hair: [0.03, 0.026, 0.024], tz: [0.82, 0.74, 0.68] }, { face: 'pol4', hair: [0.16, 0.085, 0.035] },
+  { face: 'kai', hair: [0.3, 0.19, 0.08], sz: [0.96, 1.03] }, { face: 'pol2', hair: [0.02, 0.018, 0.017], tz: [0.62, 0.5, 0.43], sz: [1.03, 1.02] }, { face: 'soc', hair: [0.17, 0.05, 0.018], sz: [1.05, 0.97] }, { face: 'pol4', hair: [0.22, 0.21, 0.2], tz: [0.9, 0.82, 0.77], sz: [1.04, 0.99] },
+];
+let BANISTA = null; loadGLB('banista.glb?v=1', 2.3e5).then(g => { BANISTA = {}; if (g) g.scene.traverse(o => { if (o.isSkinnedMesh) BANISTA[o.name] = { g: o.geometry, n: o.skeleton.bones.map(b => b.name), i: o.skeleton.boneInverses, b: o.bindMatrix }; }); });
 function vicBuild(cap) {
-  const src = RIDERS.leo || RIDERS.kai; if (!src) return null; const h = setupHuman({ scene: T.SkeletonUtils.clone(src.sc) }); if (!h) return null; const [suit, hat] = VCOL[cap] || VCOL[0], off = [];
-  h.sc.traverse(o => { if (!o.isMesh) return; const n = o.name; if (/^(arnes|barra_arnes|dilatacion|ceja_|cartilago)/.test(n)) off.push(o); else if (n === 'neopreno') o.material = MAT(suit, 0.6, 0); else if (n === 'casco') o.material = MAT(hat, 0.45, 0); });
-  off.forEach(o => { o.visible = false; });
-  const inn = new T.Group(), body = new T.Group(); inn.add(body); body.add(h.root); body.rotation.y = Math.PI / 2; scene.add(inn); const label = makeLabel('¡SOCORRO!'); scene.add(label); return { h, inn, label, cap, gait: 0, y: 0 };
+  const src = RIDERS.kai || RIDERS.leo; if (!src || !BANISTA) return null; const h = setupHuman({ scene: T.SkeletonUtils.clone(src.sc) }); if (!h) return null; const [suit, trim] = VCOL[cap] || VCOL[0], L = VLOOK[cap] || VLOOK[0]; let skin = null, wet = null;
+  faceSkin(h.sc, L.face); h.sc.traverse(o => {
+    if (!o.isMesh) return; const n = o.name; if (/^(arnes|barra_arnes|dilatacion|ceja_|cartilago|casco|mo[ñn])/.test(n)) o.visible = false; if (n === 'neopreno') { wet = o; o.material = MAT(suit, 0.6, 0); } if (o.material.name === 'piel') { skin = o; if (L.tz) o.material.color.setRGB(...L.tz); }
+    if (/short04/.test(n)) { const m = o.material = o.material.clone(), c = L.hair.map(v => v.toFixed(3)).join(', '); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n { float l = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)); diffuseColor.rgb = vec3(${c}) * clamp(0.45 + l * 7.0, 0.45, 1.5); }`); }; m.customProgramCacheKey = () => 'vicpelo' + c; }
+  });
+  if (BANISTA.torso && BANISTA.bermudas && skin && wet) {
+    wet.visible = false; const pon = (p, m) => { const o = new T.SkinnedMesh(p.g, m); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; skin.parent.add(o); o.bind(new T.Skeleton(p.n.map(n => h.sc.getObjectByName(n)), p.i), p.b); return o; };
+    pon(BANISTA.torso, skin.material); const m = MAT(suit, 0.8, 0, { side: T.DoubleSide }), v = c => { const q = new T.Color(c); return `vec3(${q.r.toFixed(3)}, ${q.g.toFixed(3)}, ${q.b.toFixed(3)})`; }, b = BANISTA.bermudas.g; b.computeBoundingBox(); const y0 = b.boundingBox.min.y, y1 = b.boundingBox.max.y;
+    m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vBp; void main() { vBp = position;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vBp; void main() {').replace('#include <color_fragment>', `#include <color_fragment>
+      { float u = (vBp.y - ${y0.toFixed(4)}) / ${(y1 - y0).toFixed(4)}; float r = step(0.91, u) + step(0.09, u) * step(u, 0.15) + step(0.19, u) * step(u, 0.215); diffuseColor.rgb = mix(diffuseColor.rgb, ${v(trim)}, clamp(r, 0.0, 1.0)); }`); }; m.customProgramCacheKey = () => 'berm' + suit + trim; pon(BANISTA.bermudas, m);
+  }
+  const inn = new T.Group(), body = new T.Group(); inn.add(body); body.add(h.root); body.rotation.y = Math.PI / 2; if (L.sz) body.scale.set(L.sz[0], L.sz[1], L.sz[0]); scene.add(inn); const label = makeLabel('¡SOCORRO!'); scene.add(label); return { h, inn, label, cap, gait: 0, y: 0 };
 }
 function vicDrop(k) { const V = VV[k]; if (V) { scene.remove(V.inn, V.label); delete VV[k]; } }
 

@@ -59,7 +59,7 @@ const PST = { deck: [[-1299.4, -1284.1, 15, 19.9], [-1288.6, -1284.1, 19.9, 22.6
   add(-1295, Y + 0.76, 17.25, [[B(0.42, 0.13, 0.28), 0x1f8a4c, [0, 0.065, 0]], [B(0.42, 0.28, 0.03), 0x1f8a4c, [0, 0.27, 0.15]], [B(0.17, 0.05, 0.012), 0xffffff, [0, 0.27, 0.13]], [B(0.05, 0.17, 0.012), 0xffffff, [0, 0.27, 0.129]], [B(0.36, 0.02, 0.22), PLS, [0, 0.135, 0]], [C(0.03, 0.07), 0xffffff, [-0.09, 0.17, 0], [Math.PI / 2, 0, 0]], [C(0.026, 0.06), 0xffffff, [0.07, 0.17, 0.04], [0, 0, 1.2]]]);
   for (const [x, z] of [[-1294.2, 17.05], [-1294.05, 17.4], [-1293.95, 17.12]]) add(x, Y + 0.755, z, [[C(0.033, 0.2, 10), 0xbfe0ee, [0, 0.1, 0]], [C(0.016, 0.03, 8), 0x2f6fb0, [0, 0.215, 0]]]);
   // camilla apoyada en la pared, boya, flotador y nevera
-  add(-1292.4, Y, 19.86, [[B(0.44, 1.85, 0.05), 0xf0a01c, [0, 0.93, 0], [0.12, 0, 0]], [B(0.3, 0.05, 0.06), 0x1c1e20, [0, 1.45, 0.05], [0.12, 0, 0]], [B(0.3, 0.05, 0.06), 0x1c1e20, [0, 0.6, -0.05], [0.12, 0, 0]]]); OBST.push([-1292.4, 19.8, 0.2]);
+  add(-1291.32, Y, 19.86, [[B(0.44, 1.85, 0.05), 0xf0a01c, [0, 0.93, 0], [0.12, 0, 0]], [B(0.3, 0.05, 0.06), 0x1c1e20, [0, 1.45, 0.05], [0.12, 0, 0]], [B(0.3, 0.05, 0.06), 0x1c1e20, [0, 0.6, -0.05], [0.12, 0, 0]]]); OBST.push([-1291.32, 19.8, 0.2]);
   add(-1297.8, Y, 19.7, [[new T.CapsuleGeometry(0.1, 0.5, 6, 14), 0xf2641c, [0, 0.36, 0], [0.1, 0, 0.1]], [new T.TorusGeometry(0.29, 0.075, 10, 26), 0xd3222a, [0.55, 0.36, 0.05], [0.18, 0, 0]], [B(0.55, 0.36, 0.36), 0xd3222a, [1.25, 0.18, -0.05]], [B(0.57, 0.07, 0.38), PLS, [1.25, 0.39, -0.05]]]);
   // bandera roja de pluma, los cubos azules junto a la pasarela, sombrillas de brezo y los lavapiés
   { const s = new T.Shape(); s.moveTo(0, 0.9); s.lineTo(0, 3.5); s.quadraticCurveTo(0.25, 3.85, 0.6, 3.4); s.quadraticCurveTo(0.75, 2.2, 0.5, 1.1); s.closePath(); add(-1288.4, Y, 15.25, [[C(0.018, 3.9, 8), 0x2a2c2e, [0, 1.95, 0]], [C(0.2, 0.06, 16), 0x2a2c2e, [0, 0.03, 0]], [new T.ExtrudeGeometry(s, { depth: 0.012, bevelEnabled: false }), 0xd3222a]]); OBST.push([-1288.4, 15.25, 0.12]); }
@@ -94,6 +94,7 @@ const PS_WHO = [   // pelo: color [r, g, b], lad = rapado por los lados, gorra =
   { k: 'sit', x: -1271.57, z: -23.16, h: 1.3, top: PS_ROSA, bot: PS_MAR, face: 'pol4', src: 'kai', gorra: 0xff4f7d, sz: [0.96, 0.98] },   // quien atiende el punto accesible
   { k: 'sit', x: -1292.79, z: 17.05, h: Math.PI, top: [0.75, 0.75, 0.73], bot: PS_MAR, face: 'pol3', src: 'leo', gorra: 0x1d2c4c, tz: [0.8, 0.72, 0.66], phone: 1, sz: [1.05, 1.02] },
   { k: 'sit', x: -1293.9, z: 16.09, h: Math.PI / 2, top: [0.75, 0.75, 0.73], bot: [0.015, 0.025, 0.07], face: 'soc', src: 'kai', hair: [0.03, 0.026, 0.024], lad: 1, phone: 1, sz: [0.98, 0.99] },
+  { k: 'dentro', x: -1292.28, z: 20.7, h: -Math.PI / 2, top: [0.86, 0.6, 0.02], bot: [0.012, 0.017, 0.03], face: 'kai', src: 'kai', hair: [0.05, 0.03, 0.018], sz: [1.01, 1.01], pose: () => { }, ini: f => { f.oculto = true; } },   // el de amarillo, dentro de la caseta: sale para llevar la moto de agua
   { k: 'hurt', route: 1, i: 2, top: [0.6, 0.1, 0.04], bot: [0.02, 0.03, 0.09], face: 'pol2', src: 'kai', hair: [0.1, 0.042, 0.017], sz: [1.01, 1.02] },
 ];
 const PS_ROUTE = [[[-1289, 16.4], [-1286.6, 16.4], [-1283.4, 11], [-1283.3, -8], [-1283.6, -29], [-1288.6, -44], [-1296, -58]], [[-1289, 16.4], [-1286.6, 16.8], [-1283, 21], [-1281.6, 50], [-1280.9, 80]]];
@@ -217,7 +218,7 @@ function psLimp(f, h, t) {
   J.fF.z *= 0.55; J.fB.z *= 0.75; for (const v of [J.hF, J.hB]) { v.y -= 0.055 * dn + 0.02; v.x += 0.03 * dn; } for (const v of UPP) { v.y -= 0.07 * dn + 0.03; v.x += 0.085 * dn; v.z += 0.05; } J.hd.x += 0.03 * dn; psKnees(h); J.toeF.z = J.fF.z + 0.15; J.toeB.z = J.fB.z + 0.16; J.aF.copy(J.kF).lerp(J.hF, 0.45).add(PSV.a.set(0.05, 0.05, 0.09)); psElb(J.eF, J.sF, J.aF, 1, 0.12, 0, -0.08); J.gF = 0.2;
 }
 function updatePuesto(dt, t) {
-  psGroup(PST, PS_WHO, -1286, 0, IS_MOBILE ? 7 : 8, dt, t); psGroup(SOC, SOC_WHO, SOC.x, SOC.z - 20, IS_MOBILE ? 5 : 6, dt, t);
+  psGroup(PST, PS_WHO, -1286, 0, IS_MOBILE ? 8 : 9, dt, t); psGroup(SOC, SOC_WHO, SOC.x, SOC.z - 20, IS_MOBILE ? 5 : 6, dt, t);
   const d = Math.hypot(camera.position.x - SOC.x, camera.position.z - SOC.z); SOC.g.visible = d < 900; updateSalvamento(dt, t);
 }
 function psGroup(G, who, cx, cz, n, dt, t) {
