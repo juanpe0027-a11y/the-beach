@@ -10,7 +10,7 @@ T.ColorManagement.enabled = true;   // vendor.js lo apaga para el juego de surf;
 const $ = id => document.getElementById(id);
 // versión: si el móvil tiene guardado un index.html viejo (de otra versión que juego.js), se recarga sin caché
 // (como mucho dos veces seguidas, para no entrar en bucle si la web aún no se ha actualizado)
-const KITE_VER = '49';
+const KITE_VER = '50';
 (() => {
   const m = document.querySelector('meta[name="kite-ver"]');
   try {
@@ -190,7 +190,7 @@ const WATER_GLSL = /* glsl */`
   // la ola que rompe (la misma cuenta que swShape y swellH en JS): e = metros hasta la rotura
   float swU(float a, float b, float x){ return smoothstep(a, b, x); }
   float swOne(vec4 A, vec4 B, float d, float l){
-    float e = l * B.z - B.w, st = 1.0 - swU(14.0, 44.0, e), q = (1.0 - swU(6.0, 14.0, e)) * swU(-84.0, -66.0, e), hh = mix(0.3, 1.0, swU(-62.0, -18.0, e)), H = A.w * hh;   // B.z: hacia qué lado corre la rotura
+    float e = l * B.z - B.w, st = 1.0 - swU(10.0, 130.0, e), q = (1.0 - swU(23.0, 32.0, e)) * swU(-84.0, -66.0, e), hh = mix(0.3, 1.0, swU(-62.0, -18.0, e)), H = A.w * hh;   // B.z: hacia qué lado corre la rotura
     float wf = mix(B.y, max(1.6, 0.95 * A.w), st), r0 = d / (d > 0.0 ? wf : B.y), d2 = d + 1.45 * H + 0.5, r1 = d2 / (d2 > 0.0 ? 0.13 * H + 0.05 : B.y);
     return H * mix(exp(-r0 * r0), 0.8 * exp(-r1 * r1), q) * swU(-95.0, -62.0, e) * (1.0 - 0.8 * swU(6.0, 72.0, e)) * (1.0 - swU(90.0, 200.0, e));
   }
@@ -319,7 +319,7 @@ scene.add(waterNear, waterFar);
 // --- la misma ola en JS (altura del agua bajo la tabla)
 // forma de la ola a «al» metros del pico: wf = ancho de la pared, q = cuánto hay de tubo, k = altura que le queda al romper
 function swShape(H, pp, W, al) {
-  const e = al - pp, st = 1 - smooth(14, 44, e), q = (1 - smooth(6, 14, e)) * smooth(-84, -66, e), hh = lerp(0.3, 1, smooth(-62, -18, e));   // hh: detrás del tubo la ola va perdiendo altura poco a poco
+  const e = al - pp, st = 1 - smooth(10, 130, e), q = (1 - smooth(23, 32, e)) * smooth(-84, -66, e), hh = lerp(0.3, 1, smooth(-62, -18, e));   // hh: detrás del tubo la ola va perdiendo altura poco a poco
   return { e, q, hh, wf: lerp(W, Math.max(1.6, 0.95 * H), st), k: hh * smooth(-95, -62, e) * (1 - 0.8 * smooth(6, 72, e)) * (1 - smooth(90, 200, e)) };
 }
 function swellH(x, z) {

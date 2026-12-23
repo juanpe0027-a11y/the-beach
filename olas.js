@@ -8,24 +8,34 @@
 const SURF_VP = 5, SURF_TB = 2;   // a qué velocidad corre la rotura y cuánto tarda en empezar
 const W_ = [];                       // columnas del tubo
 function tubeSection(A, wf, W, e, k, NI, NO, out) {   // la sección de la ola a esa altura de la rotura: suelo, pared, techo, labio y lomo
-  const q = (1 - smooth(5, 17, e)) * smooth(-84, -66, e), fl = 1, end = lerp(100, -48, (1 - smooth(-2, 15, e)) ** 1.35) * DEG, rx = 0.55 * A, ry = 0.47 * A * fl, cx = 0.1 * A, cy = 0.5 * A * fl, th = 0.05 * A + 0.05;
+  const q = (1 - smooth(3, 28, e)) * smooth(-84, -66, e), fl = 1, end = lerp(100, -48, (1 - smooth(-2, 15, e)) ** 1.35) * DEG, rx = 0.55 * A, ry = 0.47 * A * fl, cx = 0.1 * A, cy = 0.5 * A * fl, th = 0.05 * A + 0.05;
   const h0 = d => A * k * (d > 0 ? Math.exp(-((d / wf) ** 2)) : Math.exp(-((d / W) ** 2)));
   for (let j = 0; j < NI + NO; j++) {
-    let d, y, c; if (j < NI) { const u = j / (NI - 1), a = lerp(250 * DEG, end, u); d = cx + rx * Math.cos(a); y = cy + ry * Math.sin(a); c = 2.2 * wf * (1 - u); }
+    let d, y, c; if (j < NI) {
+      const u = j / (NI - 1), a = lerp(250 * DEG, end, (j - 4) / (NI - 5)); c = 2.2 * wf * (1 - u);
+      if (j < 4) { const v = 1 - j / 4; d = lerp(cx + rx * Math.cos(250 * DEG), 2.2 * wf, v); y = 0.058 * A * (1 - v) ** 2; }   // el pie de la ola sigue recto por delante del tubo: sin esquina
+      else { d = cx + rx * Math.cos(a); y = cy + ry * Math.sin(a); }
+    }
     else if (j < NI + NO - 3) { const u = (j - NI + 1) / (NO - 3), a = lerp(end, 92 * DEG, u), r = th * Math.min(1, u * 1.6); d = cx + (rx + r) * Math.cos(a); y = cy + (ry + r) * Math.sin(a); c = -0.25 * A * u; }
     else { const b = NI + NO - 1 - j; d = c = [-2.3 * A - 0.9, -1.35 * A - 0.4, -0.55 * A][b]; y = b === 2 ? A * 0.97 : A * k * (0.8 + 0.09 * b) * Math.exp(-((Math.min(0, d + 1.45 * A + 0.5) / W) ** 2)) + 0.03; }   // el lomo baja redondo hasta el agua
-    out[j * 2] = lerp(c, d, q); out[j * 2 + 1] = lerp(h0(c) + 0.02 - 0.4 * smooth(17.5, 20, e) - 0.35 * smooth(1.3, 2.2, c / wf) * smooth(6, 14, e), y, q);   // el borde se mete bajo el agua: que no se note la costura
+    out[j * 2] = lerp(c, d, q); out[j * 2 + 1] = lerp(h0(c) + 0.02 - 0.4 * smooth(34, 38, e) - 0.3 * smooth(1.6, 2.2, c / wf), y - 0.22 * smooth(1.6, 2.2, d / wf), q);   // el borde se mete bajo el agua: que no se note la costura
   }
 }
 // altura de la pared a «d» metros de la cresta (lo que pisa la tabla)
 const secR = new Float32Array(60);
 function wallY(A, S, W, d) {
-  if (S.e > 19) return -9; tubeSection(A, S.wf, W, S.e, S.k, 20, 10, secR); let y = -9;
-  for (let j = 1; j < 13; j++) { const d0 = secR[j * 2 - 2], d1 = secR[j * 2]; if (d1 > d0 + 1e-4) break; y = secR[j * 2 + 1]; if (d >= d1) return d > d0 ? secR[j * 2 - 1] : lerp(y, secR[j * 2 - 1], (d - d1) / Math.max(1e-4, d0 - d1)); } return y;
+  if (S.e > 36) return -9; tubeSection(A, S.wf, W, S.e, S.k, 20, 10, secR); let y = -9;
+  for (let j = 1; j < 17; j++) { const d0 = secR[j * 2 - 2], d1 = secR[j * 2]; if (d1 > d0 + 1e-4) break; y = secR[j * 2 + 1]; if (d >= d1) return d > d0 ? secR[j * 2 - 1] : lerp(y, secR[j * 2 - 1], (d - d1) / Math.max(1e-4, d0 - d1)); } return y;
+}
+// el sitio de la tabla sobre la pared, siguiendo su curva: p = 0 en el labio, 1 al pie → [metros por delante de la cresta, altura]
+function wallAt(A, S, W, p) {
+  tubeSection(A, S.wf, W, S.e, S.k, 20, 10, secR); let jt = 0; for (let j = 1; j < 20; j++) if (secR[j * 2 + 1] > secR[jt * 2 + 1]) jt = j;
+  const Y = secR[jt * 2 + 1] * (1 - clamp(p, 0, 1)) ** 1.3; let j = 0; while (j < jt - 1 && secR[j * 2 + 3] < Y) j++;
+  const a = secR[j * 2 + 1], b = secR[j * 2 + 3], f = clamp((Y - a) / Math.max(1e-4, b - a), 0, 1); return [lerp(secR[j * 2], secR[j * 2 + 2], f), Y];
 }
 const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = ss(x - i), g = ss(y - j), h = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); }; return lerp(lerp(h(i, j), h(i + 1, j), f), lerp(h(i, j + 1), h(i + 1, j + 1), f), g); };   // ruido suave para los bultos de la espuma
 const TUBE = (() => {
-  const NC = IS_MOBILE ? 48 : 72, NI = IS_MOBILE ? 14 : 20, NO = 10, NP = NI + NO, S = 4, n = S * NC * NP, g = new T.BufferGeometry(), pos = new Float32Array(n * 3), col = new Float32Array(n * 3), fo = new Float32Array(n), fa = new Float32Array(n), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), idx = [];
+  const NC = IS_MOBILE ? 58 : 88, NI = IS_MOBILE ? 14 : 20, NO = 10, NP = NI + NO, S = 4, n = S * NC * NP, g = new T.BufferGeometry(), pos = new Float32Array(n * 3), col = new Float32Array(n * 3), fo = new Float32Array(n), fa = new Float32Array(n), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), idx = [];
   for (let s = 0; s < S; s++) for (let c = 0; c < NC - 1; c++) for (let j = 0; j < NP - 1; j++) { const a = (s * NC + c) * NP + j, b = a + NP; idx.push(a, b, a + 1, a + 1, b, b + 1); }
   for (const [k, a, i] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['aFo', fo, 1], ['aFa', fa, 1], ['uv', uv, 2]]) { const q = new T.BufferAttribute(a, i); q.setUsage(T.DynamicDrawUsage); g.setAttribute(k, q); } g.setIndex(idx);
   const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.2, metalness: 0, envMapIntensity: 1, side: T.DoubleSide, transparent: true, alphaTest: 0.02, forceSinglePass: true });
@@ -78,16 +88,16 @@ function updateTubes(dt, t) {
     if (ok) { const l = sd * Math.max(0, w.pp), x = P.dx * w.s + P.lx * (P.l0 + l), z = P.dz * w.s + P.lz * (P.l0 + l); ok = Math.hypot(x - R.x, z - R.z) < 185; }
     if (!ok) continue; m++;
     for (let c = 0; c < NC; c++) {
-      const l = Math.max(0, w.pp + 20 - 103.5 * (c / (NC - 1)) ** 1.6), e = l - w.pp, S = swShape(w.amp, w.pp, P.w, l), A = w.amp * S.hh, L = P.l0 + sd * l, bx = P.dx * w.s + P.lx * L, bz = P.dz * w.s + P.lz * L;
+      const l = Math.max(0, w.pp + (c < NC * 0.36 ? 5 + 33 * (1 - c / (NC * 0.36)) ** 1.25 : 5 - 88.5 * ((c - NC * 0.36) / (NC * 0.64 - 1)) ** 1.6)), e = l - w.pp, S = swShape(w.amp, w.pp, P.w, l), A = w.amp * S.hh, L = P.l0 + sd * l, bx = P.dx * w.s + P.lx * L, bz = P.dz * w.s + P.lz * L;
       const near = smooth(0, 1, (189 - Math.max(Math.abs(bx - U.uNear.value.x), Math.abs(bz - U.uNear.value.y))) / 29), dk = smooth(0.1, 1.3, -groundH(bx, bz)) * near, y0 = chopH(bx, bz, t) * near + 0.03, thr = (1 - smooth(-2, 15, e)) ** 1.35, fm = 1 - smooth(-17, -3, e), rough = 1 - smooth(-15, -4, e);
       const cerca = Math.abs(bx - camera.position.x) + Math.abs(bz - camera.position.z) < 110; tubeSection(A, S.wf, P.w, e, S.k / S.hh, NI, Q.NO, sec); let run = 0;
-      const fe = (1 - smooth(12.5, 19.5, e)) * smooth(-83, -62, e), fq = smooth(3, 12, e);
+      const fe = (1 - smooth(32.5, 37.5, e)) * smooth(-83, -62, e);
       for (let j = 0; j < NP; j++) {
         const i = o0 + c * NP + j, d = sec[j * 2], y = sec[j * 2 + 1], wob = j > NI - 5 && j < NP - 3 ? thr * 0.09 * A * Math.sin(L * 1.7 + t * 5) * Math.sin(L * 0.63 - t * 3) : 0; if (j) run += Math.hypot(d - sec[j * 2 - 2], y - sec[j * 2 - 1]);
         const lump = rough && cerca && j >= NI - 4 && j < NP - 1 ? rough * A * 0.5 * (vn(L * 0.55 + t * 0.5, j * 0.6 - t * 2.2) + 0.5 * vn(L * 1.3, j * 1.1 - t * 3.4) - 0.6) : 0;   // la espuma, a bultos que ruedan
         pos[i * 3] = bx + P.dx * (d + wob + lump); pos[i * 3 + 1] = y0 + (y + lump * 0.6) * dk; pos[i * 3 + 2] = bz + P.dz * (d + wob); uv[i * 2] = L; uv[i * 2 + 1] = run * 3;
-        const h = clamp(y / Math.max(A, 0.3), 0, 1), back = clamp((j - NI - 3) / 4, 0, 1), lite = h * h * lerp(1, 0.42, back) * lerp(0.75, 1, 1 - smooth(5, 18, e)), tip = Math.max(0, 1 - Math.abs(j - NI + 0.5) / 3.2) * thr; col[i * 3] = lerp(0.008, 0.10, lite); col[i * 3 + 1] = lerp(0.105, 0.46, lite); col[i * 3 + 2] = lerp(0.11, 0.38, lite);
-        fa[i] = fe * (1 - fq * (j < NI ? smooth(0.9, 1.9, 2.2 * (1 - j / (NI - 1))) : 0)) * smooth(0.05, 0.4, dk) * (j === NP - 1 ? 0 : 1);   // se funde con el agua por los bordes
+        const h = clamp(y / Math.max(A, 0.3), 0, 1), back = clamp((j - NI - 3) / 4, 0, 1), lite = h * h * lerp(1, 0.42, back) * lerp(0.75, 1, 1 - smooth(8, 36, e)), tip = Math.max(0, 1 - Math.abs(j - NI + 0.5) / 3.2) * thr; col[i * 3] = lerp(0.008, 0.10, lite); col[i * 3 + 1] = lerp(0.105, 0.46, lite); col[i * 3 + 2] = lerp(0.11, 0.38, lite);
+        fa[i] = fe * (j < NI ? 1 - smooth(1.7, 2.15, d / S.wf) : 1) * smooth(0.05, 0.4, dk) * (j === NP - 1 ? 0 : 1);   // se funde con el agua por los bordes
         fo[i] = clamp(Math.max(tip * 0.95, j >= NI - 3 ? fm * 1.9 - h * 0.9 : (1 - smooth(-30, -12, e)) * 0.9) * (dk > 0.1 ? 1 : 0), 0, 1);   // el blanco sube por la cortina poco a poco
       }
     }
@@ -124,7 +134,7 @@ function surfTrick(q, n, pts, spray = 0) {
 // Al bajar coges velocidad y al subir la gastas; cerca de la rotura la ola empuja y lejos te quedas sin fuerza hasta que te alcanza.
 // q.th: rumbo sobre la pared (0 = a lo largo, hacia la pared limpia · 90° = al labio · −90° = abajo · 180° = hacia la espuma) · q.V: velocidad
 function surfStart(wu) {
-  const P = SPOT; R.sw = { at: wu.w.at, D: P.sd, L: R.x * P.lx + R.z * P.lz - P.l0, d: Math.max(0.1, R.x * P.dx + R.z * P.dz - wu.w.s), V: 5.5, th: -0.5, om: 0, vl: 4, vd: 0, tt: 0, cd: 0.8, n: 0, pts: 0, lo: -9, back: 0, snap: 0, jp: true, foam: false, t: 0, tk: 0, last: '', rep: 0 }; R.surfOn = true; R.waveT = 0; R.surf = 1;
+  const P = SPOT; R.sw = { at: wu.w.at, D: P.sd, L: R.x * P.lx + R.z * P.lz - P.l0, d: Math.max(0.1, R.x * P.dx + R.z * P.dz - wu.w.s), V: 5.5, th: -0.5, om: 0, vl: 4, vd: 0, tt: 0, cd: 0.8, n: 0, pts: 0, fl: 0, sl: 0, sg: 1, lo: -9, back: 0, snap: 0, jp: true, foam: false, t: 0, tk: 0, last: '', rep: 0 }; R.surfOn = true; R.waveT = 0; R.surf = 1;
   say('¡OLA COGIDA!<small>señala con el círculo hacia dónde llevar la tabla</small>', 'clean', 1.8);
 }
 function surfRide(dt, ix, iy, jump) {
@@ -132,15 +142,15 @@ function surfRide(dt, ix, iy, jump) {
   let press = jump && !q.jp; q.jp = jump; q.t += dt; q.cd = Math.max(0, q.cd - dt); R.waveT += dt; R.surf = 1; R.padK = lerp(R.padK || 0, 0, clamp(dt * 6, 0, 1)); R.power = clamp(q.V / 10, 0.1, 1);
   const u = ix * q.D, al = q.D * q.L, e = al - w.pp, S = swShape(w.amp, w.pp, P.w, al), A = w.amp, big = A > 1.25, hand = Math.hypot(ix, iy) > 0.25;
   if (!q.foam && e < -24.5 && !q.air) { if (q.t > 1.2) { surfWipe('la ola te ha cerrado: corre un poco más'); return; } q.foam = true; say('EN LA ESPUMA<small>corre hacia la pared limpia</small>', 'info', 1.8); }   // cogida ya rota: recto con la espuma
-  const tk = q.foam || !big ? 0 : (1 - smooth(1.2, 4.2, e)) * smooth(-25, -21, e); q.tk = lerp(q.tk, q.air ? 0 : tk, clamp(dt * 5, 0, 1));
+  const tk = q.foam || !big || q.fl > 0 || q.sl > 0 ? 0 : (1 - smooth(1.2, 4.2, e)) * smooth(-25, -21, e); q.tk = lerp(q.tk, q.air ? 0 : tk, clamp(dt * 5, 0, 1));
   const inn = tk > 0.4, wall = S.wf * (1 + 0.3 * smooth(6, 20, e)), top = q.d < 0.42 * wall; q.snap = Math.max(0, q.snap - dt);
   // SALTAR desde cualquier sitio de la pared: sube él hasta el labio y despega justo allí
   if (press && !q.air && !q.foam && !inn && !top) { q.load = 1.6; press = false; } if (q.load > 0) { q.load -= dt; q.V = Math.max(q.V, 6); if (inn) q.load = 0; else if (q.d < 0.3 * wall) { press = true; q.load = 0; } }
   // --- hacia dónde gira
   let tt = 0, stall = 0; if (q.foam) tt = u > 0.3 ? 0 : -1.1; else if (inn) { tt = 0; stall = u < -0.3 ? 1 : 0; }
-  else if (q.load > 0) tt = 1.15; else if (q.snap > 0) tt = -1.05;
+  else if (q.fl > 0) tt = 0; else if (q.load > 0) tt = 1.15; else if (q.snap > 0) tt = -1.05;
   else if (!hand) tt = clamp((q.d / wall - 0.6) * 1.6, -0.5, 0.5);   // con el mando suelto, recta por media pared
-  else if (u < -0.35 && Math.abs(iy) < 0.75) { if (e < 11 && !(q.th < -1.2 || q.th > 1.9)) { tt = 0.12; stall = 1; } else tt = -2.75; }   // atrás: cerca de la rotura frena para el tubo; lejos, vuelve hacia ella
+  else if (u < -0.35 && Math.abs(iy) < 0.5) { if (e < 11 && !(q.th < -1.2 || q.th > 1.9)) { tt = 0.12; stall = 1; } else tt = -2.75; }   // atrás: cerca de la rotura frena para el tubo; lejos, vuelve hacia ella
   else tt = clamp(Math.atan2(iy, Math.max(0.28, u)), -1.15, 1.3);
   if (q.th < -1.9 && (e < 5 || u > -0.3)) tt = 0.25;   // el cutback se cierra al llegar a la espuma
   if (!q.air) { const om = clamp((tt - q.th) * 6, -1, 1) * (q.snap > 0 ? 8.5 : 2.3 + 0.32 * q.V); q.om = lerp(q.om, Math.abs(tt - q.th) < 0.16 ? (tt - q.th) * 6 : om, clamp(dt * 11, 0, 1)); q.th += q.om * dt; }
@@ -151,14 +161,22 @@ function surfRide(dt, ix, iy, jump) {
   if (q.foam && e > 1.5) { q.foam = false; q.V = 7; say('¡YA ESTÁS EN LA PARED!', 'info', 1.2); }   // corriendo se adelanta a la rotura
   // --- arriba y abajo por la pared
   const d0 = q.d; if (!q.air) { if (inn) q.d += (0.12 * A - q.d) * clamp(dt * 3, 0, 1); else if (q.foam) q.d += (S.wf * 0.8 - q.d) * clamp(dt * 2, 0, 1); else q.d -= q.V * s * 0.85 * (wall / 3) * dt; } q.d = clamp(q.d, 0.04, 1.7 * wall); q.vd = lerp(q.vd, (q.d - d0) / Math.max(dt, 1e-3), clamp(dt * 8, 0, 1));
-  const sW = w.s + q.d; R.x = P.dx * sW + P.lx * (P.l0 + q.L); R.z = P.dz * sW + P.lz * (P.l0 + q.L); const y0 = surfaceH(R.x, R.z, GAME.t), dk = smooth(0.1, 1.3, -groundH(R.x, R.z)), Y = d => wallY(A, S, P.w, d) * dk + chopH(R.x, R.z, GAME.t), y = Math.max(y0, Y(q.d));
+  const free = q.foam ? 0 : q.fl > 0 || q.sl > 0 ? 1 : 1 - smooth(0.05, 0.75, q.tk), pw = q.d / (1.7 * wall), [da, ya] = wallAt(A, S, P.w, pw), rim = 1 - smooth(0.04, 0.32, pw), pd = q.fl > 0 ? 0.15 * A : lerp(q.d, da + 0.42 * A * rim, free);   // en lo alto, por fuera del labio
+  const sW = w.s + pd; R.x = P.dx * sW + P.lx * (P.l0 + q.L); R.z = P.dz * sW + P.lz * (P.l0 + q.L); const y0 = surfaceH(R.x, R.z, GAME.t), dk = smooth(0.1, 1.3, -groundH(R.x, R.z)), Y = d => wallY(A, S, P.w, d) * dk + chopH(R.x, R.z, GAME.t), y = Math.max(y0, lerp(Y(q.d), (q.fl > 0 ? 1.08 * A * S.k : ya + 0.3 * rim) * dk + chopH(R.x, R.z, GAME.t), free));
   q.e = lerp(q.e === undefined ? e : q.e, e, clamp(dt * 4, 0, 1));
   // el tubo
   if (tk > 0.55 && !q.air) { q.tt += dt; if (q.tt > 0.3 && !q.inT) { q.inT = true; say('¡EN EL TUBO!<small>aguanta y sal hacia la pared limpia</small>', 'clean', 1.3); } }
   else if (q.inT && tk < 0.3) { q.inT = false; const s = q.tt; q.tt = 0; q.cd = 0; if (e > 0) surfTrick(q, s > 3 ? '¡TUBAZO!' : '¡TUBO!', 200 + s * 350); }
   // los giros
-  if (!q.air && !q.foam && !inn) {
-    if (q.d < 0.12 * wall && s > 0 && !press) { const hit = q.V * s; if (hit > 2.6 && q.snap <= 0) { q.snap = 0.42; surfTrick(q, e < 7 ? 'GOLPE AL LABIO' : hit > 5 ? 'REENTRY' : 'GIRO ARRIBA', Math.round((e < 7 ? 160 : 90) + hit * 14), 1.4); } else if (q.snap <= 0) q.th = Math.min(q.th, 0.1); }   // llegas al labio con velocidad: golpe y otra vez abajo
+  if (q.fl > 0 && !q.air) {   // floater: por encima del labio que rompe, y abajo con él
+    q.fl -= dt; q.d = 0.06 * wall; q.V = Math.max(q.V, 7.5); if (Math.random() < dt * 50) emit(R.x, y + 0.1, R.z, (Math.random() - 0.5) * 3, 1 + Math.random() * 2, (Math.random() - 0.5) * 3, 0.3, 0.8);
+    if (q.fl <= 0) { q.fl = 0; q.th = -0.9; q.cd = 0; surfTrick(q, 'FLOATER', 380, 1.2); }
+  }
+  q.sl = Math.max(0, q.sl - dt); if (q.sl > 0) { q.V = Math.max(q.V, 7); q.L += q.D * 4 * dt; }
+  if (!q.air && !q.foam && !inn && !q.fl) {
+    if (q.d < 0.12 * wall && s > 0 && !press) { const hit = q.V * s; if (hit > 2.6 && q.snap <= 0 && u > 0.3 && e < 14 && big) q.fl = 0.9;
+      else if (hit > 2.6 && q.snap <= 0 && u < -0.3) { q.snap = 0.6; q.sl = 0.75; surfTrick(q, 'DERRAPE DE COLA', 300 + Math.round(hit * 14), 2); }
+      else if (hit > 2.6 && q.snap <= 0) { q.snap = 0.42; surfTrick(q, e < 7 ? 'GOLPE AL LABIO' : hit > 5 ? 'REENTRY' : 'GIRO ARRIBA', Math.round((e < 7 ? 160 : 90) + hit * 14), 1.4); } else if (q.snap <= 0) q.th = Math.min(q.th, 0.1); }   // llegas al labio con velocidad: golpe y otra vez abajo
     if (q.d > 1.6 * wall && s < 0) q.th = Math.max(q.th, -0.12);
     if (q.th < -0.55 && q.V > 6) q.lo = q.t; if (q.th > 0.5 && q.t - q.lo < 0.7) { q.lo = -9; surfTrick(q, 'BOTTOM TURN', 70, 0.7); }
     if (q.th < -2) q.back = 1; else if (q.back && q.th > -0.6) { q.back = 0; surfTrick(q, 'CUTBACK', 220, 1); }
@@ -171,13 +189,13 @@ function surfRide(dt, ix, iy, jump) {
     a.t += dt; a.vy -= 8.2 * dt; a.y += a.vy * dt; a.max = Math.max(a.max, a.y - y); turn('spin', 'sv', Math.abs(ix) > 0.4 ? -Math.sign(ix) : 0, 7.4); turn('flip', 'fv', iy < -0.5 ? 1 : 0, 6.6); a.g = lerp(a.g, iy > 0.4 ? 1 : 0, clamp(dt * 7, 0, 1)); if (a.g > 0.6) a.gt += dt;
     if (a.vy < 0 && a.y <= y) {
       const n = Math.round(a.spin / TAU), f = Math.round(a.flip / TAU); q.air = null; R.spin = R.flip = 0; if (Math.abs(a.spin - n * TAU) > 0.75 || Math.abs(a.flip - f * TAU) > 0.75) { surfWipe('acaba el giro antes de caer'); return; }
-      sfxSplash(0.35); q.th = -0.6; q.om = 0; q.d = Math.max(q.d, 0.3 * wall); const N = [f ? 'BACKFLIP' : '', n ? 360 * Math.abs(n) + '' : '', a.gt > 0.25 ? 'GRAB' : ''].filter(Boolean); q.cd = 0; if (a.top || N.length) surfTrick(q, (a.top ? 'AÉREO ' : 'SALTO ') + N.join(' + '), (a.top ? 150 : 40) + a.max * 90 + Math.abs(n) * 350 + f * 450 + (a.gt > 0.25 ? 150 : 0));
+      sfxSplash(0.35); q.th = -0.6; q.om = 0; q.d = Math.max(q.d, 0.3 * wall); const N = [f && n ? 'RODEO ' + 360 * Math.abs(n) : f ? 'BACKFLIP' : '', n && !f ? 360 * Math.abs(n) + '' : '', a.gt > 0.25 ? 'GRAB' : ''].filter(Boolean); q.cd = 0; if (a.top || N.length) surfTrick(q, (a.top ? 'AÉREO ' : 'SALTO ') + N.join(' + '), (a.top ? 150 : 40) + a.max * 90 + Math.abs(n) * 350 + f * 450 + (a.gt > 0.25 ? 150 : 0));
     } else { R.spin = a.spin; R.flip = a.flip; }
   }
   R.y = q.air ? q.air.y : y; R.hop = R.y - y0; R.v = Math.hypot(q.vl, P.c + q.vd);
   // hacia dónde apunta la tabla y cómo se apoya en la pared
-  const la = q.D * c0 * 5, sh = q.foam ? 3 : lerp(1.1 - s * 5.4, 0.3, tk), h = Math.atan2(la * P.lz + sh * P.dz, la * P.lx + sh * P.dx), dh = angDiff(R.h, h) * clamp(dt * 12, 0, 1); R.h += dh; R.yr = lerp(R.yr, clamp(dh / Math.max(dt, 1e-3), -3, 3), clamp(dt * 8, 0, 1)); R.turn = R.yr;
-  const hd = d => Math.max(swellH(R.x + P.dx * (d - q.d), R.z + P.dz * (d - q.d)), wallY(A, S, P.w, d)), gd = clamp((hd(q.d + 0.35) - hd(q.d - 0.35)) / 0.7, -1.1, 1.1), gx = gd * P.dx, gz = gd * P.dz, c = Math.cos(R.h), sn = Math.sin(R.h), k = clamp(dt * 7, 0, 1), on = q.air ? 0.15 : 1;
+  const la = q.D * c0 * 5, sh = q.foam ? 3 : lerp(1.1 - s * 5.4, 0.3, tk), h = Math.atan2(la * P.lz + sh * P.dz, la * P.lx + sh * P.dx), dh = angDiff(R.h, h + (q.sl > 0 ? q.D * 2 * Math.sin(Math.PI * q.sl / 0.75) : 0)) * clamp(dt * 12, 0, 1); R.h += dh; R.yr = lerp(R.yr, clamp(dh / Math.max(dt, 1e-3), -3, 3), clamp(dt * 8, 0, 1)); R.turn = R.yr;
+  const hd = d => Math.max(swellH(R.x + P.dx * (d - q.d), R.z + P.dz * (d - q.d)), wallY(A, S, P.w, d)), [d1, y1] = wallAt(A, S, P.w, pw - 0.09), [d2, y2] = wallAt(A, S, P.w, pw + 0.09), gd = lerp(clamp((hd(q.d + 0.35) - hd(q.d - 0.35)) / 0.7, -1.1, 1.1), -Math.min(1.1, (y1 - y2) / Math.max(0.05, d2 - d1)), free), gx = gd * P.dx, gz = gd * P.dz, c = Math.cos(R.h), sn = Math.sin(R.h), k = clamp(dt * 7, 0, 1), on = q.air ? 0.15 : 1;
   R.tiltP = lerp(R.tiltP || 0, Math.atan(gx * c + gz * sn) * on + (q.air ? clamp(q.air.vy * 0.07, -0.35, 0.5) : 0), k); R.tiltR = lerp(R.tiltR || 0, -Math.atan(-gx * sn + gz * c) * on * 0.8, k);
   // el rastro de la tabla en la pared
   if (!q.air && Math.random() < dt * (18 + 26 * Math.min(1.5, Math.abs(R.yr)))) emit(R.x - c * 0.8, y + 0.06, R.z - sn * 0.8, -P.dx * 1.2 + (Math.random() - 0.5), 0.8 + Math.random() * 1.4 * (1 + Math.abs(R.yr)), -P.dz * 1.2 + (Math.random() - 0.5), 0.22, 0.6);
