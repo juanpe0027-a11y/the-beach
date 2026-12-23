@@ -70,5 +70,5 @@ function sfxJeep(dt = 1 / 60) {
   let b = null, bd = 70; const add = (K, x, z, v, gas) => { const d = Math.hypot(x - camera.position.x, z - camera.position.z); if (d < bd) { bd = d; b = { K, x, z, v, gas, d }; } };
   for (const u of UNITS) for (const c of u.cars) if (!(dr && c === CAR) && !u.hid && polOcc(c)) add(c.K, c.x, c.z, c.v, u.v > 0.5 ? 0.45 : 0);
   for (const id in NET.peers) { const P = NET.peers[id], j = P.st && P.st.p && performance.now() - P.seen < 4000 && P.st.j; if (j && j[10] > 0.5 && CARS[j[11]]) add(CARS[j[11]].K, j[0], j[2], j[8] || 0, Math.abs(j[8] || 0) > 1 ? 0.6 : 0); }
-  if (b && GAME.running) { const e = camera.matrixWorld.elements, dx = b.x - camera.position.x, dz = b.z - camera.position.z; M.otro.fin = undefined; M.otro.go(engKind(b.K), b.v, b.K.vm[0], b.gas, false, true, dt, 0.8 / (1 + (b.d / 9) ** 1.6), clamp((dx * e[0] + dz * e[2]) / Math.max(5, b.d), -1, 1) * 0.7); } else M.otro.off();
+  if (b && GAME.running) { const e = camera.matrixWorld.elements, dx = b.x - camera.position.x, dz = b.z - camera.position.z; M.otro.fin = undefined; M.otro.go(engKind(b.K), b.v, b.K.vm[0], b.gas, false, true, dt, (Math.abs(b.v) > 0.5 ? 0.8 : 0.8 * clamp((14 - b.d) / 10, 0, 0.5)) / (1 + (b.d / 9) ** 1.6), clamp((dx * e[0] + dz * e[2]) / Math.max(5, b.d), -1, 1) * 0.7); } else M.otro.off();
 }
