@@ -93,7 +93,7 @@ function equip() { if (WK.none) { WK.none = false; boardGroup.visible = true; } 
 // =====================================================================================
 const supIn = () => { const k = IN.kb; return [clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), clamp(IN.L.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1)]; };
 function updateSup(dt, S, surf, H) {
-  const led = !!(R.toShore || R.leave > 0); let [ix, iy] = GAME.running ? supIn() : [0, 0.5]; const fast = IN.btn.jump || IN.kb.Space || IN.kb.ShiftLeft;
+  const led = !!(R.toShore || R.leave > 0); let [ix, iy] = GAME.running ? supIn() : [0, 0.5]; const fast = IN.btn.jump || IN.kb.Space || IN.kb.ShiftLeft || IN.kb.KeyT;
   if (led) { R.leave = Math.max(0, (R.leave || 0) - dt); ix = clamp(angDiff(R.h, R.toShore ? R.toShore.a : WK.leaveH) * 2, -1, 1); iy = 1; }
   R.noW = Math.max(0, (R.noW || 0) - dt);
   if (R.wipe > 0) { R.wipe = Math.max(0, R.wipe - dt); R.x += SPOT.dx * 1.6 * dt; R.z += SPOT.dz * 1.6 * dt; R.padK = 0; R.yr = 0; R.surf = 0; R.y = surf; if (!R.wipe) R.noW = 0.5; return; }

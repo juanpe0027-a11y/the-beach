@@ -324,13 +324,12 @@ function setMode(m) {
 }
 
 // ---- LAS OLAS: rompen por un solo lado, en paralelo a la playa, como en un point break. En el Pantalán las crestas salen de la
-//      escollera, casi paralelas a la playa, y entran en serie desde fuera; el tubo corre hacia el norte (lo dibujó el usuario en el mapa); en Canet también hacia el norte; en Puerto Siles, desde el puerto hacia el sur.
+//      escollera, casi paralelas a la playa, y entran en serie desde fuera; el tubo corre hacia el norte (lo dibujó el usuario en el mapa); en Canet no hay olas (lo pidió el usuario); en Puerto Siles, desde el puerto hacia el sur.
 //      Cuántas, cuándo y de qué altura lo pone el azar, pero sale de la hora (Date.now): todos los de la sala ven las mismas a la vez.
 //      (x0, z0): donde empieza a romper · (x1, z1): hacia dónde corre · c: velocidad de la ola · life: segundos que dura
 const SPOTS = [
   { n: 'PUERTO SILES', x0: -90, z0: -78, x1: 290, z1: 18, c: 7, life: 46, w: 9 },
   { n: 'EL PANTALÁN', x0: 1768, z0: -175, x1: 1509, z1: 23, c: 4.6, life: 49, w: 9 },
-  { n: 'CANET', x0: -880, z0: -172, x1: -1280, z1: -134, c: 7, life: 50, w: 9 },
 ];
 SPOTS.forEach((P, i) => {
   const n = Math.hypot(P.x1 - P.x0, P.z1 - P.z0), v = Math.hypot(P.c, SURF_VP), a = P.c / v, b = SURF_VP / v; P.i = i; P.ux = (P.x1 - P.x0) / n; P.uz = (P.z1 - P.z0) / n; P.len = v * P.life;
@@ -525,7 +524,7 @@ for (const el of document.querySelectorAll('#bJump, #tricks button')) {
   el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
 }
 function drawSticks() {
-  const wk = R.state === 'walk', sup = !wk && GAME.mode === 'sup'; $('hud').classList.toggle('sup', sup); if (sup) { $('wkKnob').setAttribute('transform', `translate(${(IN.L.x * 34).toFixed(1)} ${(-IN.L.y * 34).toFixed(1)})`); { const a = R.sw ? 'SURFEAR' : 'REMAR', b = R.sw ? 'SALTAR' : 'SPRINT'; if ($('wkTxt').textContent !== a) $('wkTxt').textContent = a; if ($('bJump').textContent !== b) $('bJump').textContent = b; } $('bJump').classList.remove('take'); $('hud').classList.remove('walk', 'auto', 'inAir'); drawSticks.wk = false; return; }
+  const wk = R.state === 'walk', sup = !wk && GAME.mode === 'sup'; $('hud').classList.toggle('sup', sup); if (sup) { $('wkKnob').setAttribute('transform', `translate(${(IN.L.x * 34).toFixed(1)} ${(-IN.L.y * 34).toFixed(1)})`); { const a = R.sw ? 'SURFEAR' : 'REMAR', b = R.sw ? 'TRUCO' : 'SPRINT'; if ($('wkTxt').textContent !== a) $('wkTxt').textContent = a; if ($('bJump').textContent !== b) $('bJump').textContent = b; } $('bJump').classList.remove('take'); $('hud').classList.remove('walk', 'auto', 'inAir'); drawSticks.wk = false; return; }
   if (wk !== drawSticks.wk) {
     drawSticks.wk = wk; $('hud').classList.toggle('walk', wk); const tx = $('stR').querySelectorAll('text'); ['CEÑIR −', '', 'CEÑIR +', ''].forEach((w, i) => { tx[i].textContent = wk ? ['', '', 'MIRAR', ''][i] : w; });
   }
@@ -836,11 +835,11 @@ function placeRider(t) {
   riderRoot.rotation.set(0, -R.h, 0);
   inner.position.y = -0.9 + (R.state === 'air' ? (R.foil > 0.5 ? 0 : 0) : FOIL_H * R.foil) + 0.02;
   if (R.state === 'air') inner.position.y = -0.88;
-  if (GAME.mode === 'sup') inner.position.y += R.wipe > 0 ? -0.75 * Math.sin(Math.PI * clamp(R.wipe / 2, 0, 1)) : R.hop || 0;
+  if (GAME.mode === 'sup') { if (R.wipe > 0) inner.position.y -= 0.75 * Math.sin(Math.PI * clamp(R.wipe / 2, 0, 1)); else riderRoot.position.y += R.hop || 0; } { const pv = GAME.mode === 'sup' && R.sw ? R.pv : 0.9; trick.position.y = pv; inner.position.y += 0.9 - pv; }   // la altura va en la raíz: así los mortales giran sobre la tabla. R.pv: en la pared se inclina desde los pies y en el aire gira por la cintura
   if (R.state === 'fallen') { trick.rotation.set(0, 0, -0.5 * R.s * Math.min(1, R.fallT * 2), 'YXZ'); }
   else if (R.state === 'ride') {   // la tabla se inclina con el canto en los giros y con la tracción
     const ang = GAME.mode === 'sup' ? R.yr * 0.09 + 0.012 * Math.sin(t * 1.3) : -R.s * 0.12 * clamp(R.v / 10, 0, 1) * (GAME.mode === 'kite' ? 1 : 0.5) + R.yr * 0.22;   // se tumba con el giro
-    if (GAME.mode === 'sup' && (R.sw || R.wipe > 0)) trick.rotation.set((R.tiltR || 0) + clamp((R.yr || 0) * 0.24, -0.62, 0.62) + (R.flip || 0) + (R.wipe > 0 ? 3 * R.wipe : 0), R.spin || 0, R.tiltP || 0, 'YXZ'); else trick.rotation.set(ang, 0, 0);
+    if (GAME.mode === 'sup' && (R.sw || R.wipe > 0)) trick.rotation.set((R.tiltR || 0) + clamp((R.yr || 0) * 0.24, -0.62, 0.62) + (R.wipe > 0 ? 3 * R.wipe : 0), R.spin || 0, (R.tiltP || 0) + (R.flip || 0), 'YXZ'); else trick.rotation.set(ang, 0, 0);
   }
   body.rotation.y = R.yaw; bodyLie(body, surfB() ? surfLie(R.surf) : 0);
   computePose(t);
@@ -1007,11 +1006,11 @@ function updateCamera(dt) {
   // así la cresta no tapa al rider y se ve la pared de la ola detrás
   const sk = R.surf || 0;
   if (R.sw && m < 3) {   // surf: por delante y desde la playa; en el tubo, baja y mirando hacia dentro
-    const q = R.sw, tk = q.tk, f = q.D * lerp(3.4, clamp(6.4 - 1.25 * (q.e || 0), 2.8, 32), tk), b = lerp(7.4, clamp(3 + 0.6 * (q.e || 0), 1.9, 5.4), tk) * (portrait ? 1.2 : 1); want.set(rp.x + SPOT.lx * f + SPOT.dx * b, lerp(Math.max(1.9, rp.y * 0.7 + 1.3), rp.y + 1.0, tk), rp.z + SPOT.lz * f + SPOT.dz * b); { const g = q.D * lerp(1.6, 0.4, tk); look.set(rp.x - SPOT.dx * 0.6 - SPOT.lx * g, rp.y + 0.7, rp.z - SPOT.dz * 0.6 - SPOT.lz * g); }
+    const q = R.sw, tk = q.tk, f = q.D * lerp(3.4, clamp(6.4 - 1.25 * (q.e || 0), 2.8, 32), tk), b = lerp(7.4, clamp(3 + 0.6 * (q.e || 0), 1.9, 5.4), tk) * (portrait ? 1.2 : 1) + (q.air ? Math.min(4.5, (R.hop || 0) * 1.1) : 0); want.set(rp.x + SPOT.lx * f + SPOT.dx * b, lerp(Math.max(1.9, rp.y * 0.7 + 1.3), rp.y + 1.0, tk), rp.z + SPOT.lz * f + SPOT.dz * b); { const g = q.D * lerp(1.6, 0.4, tk); look.set(rp.x - SPOT.dx * 0.6 - SPOT.lx * g, rp.y + 0.7, rp.z - SPOT.dz * 0.6 - SPOT.lz * g); }
   } else if (sk > 0.01 && m < 3) {
     want.lerp(V3(rp.x + 11 * SPOT.dx, rp.y + 3.6, rp.z + 11 * SPOT.dz), sk); look.lerp(V3(rp.x - 3 * SPOT.dx, rp.y + 1.3, rp.z - 3 * SPOT.dz), sk);   // siempre desde la playa: izquierda y derecha no cambian
   }
-  const k = clamp(dt * (m === 2 ? 7 : R.sw ? 3 : 4), 0, 1);
+  const k = clamp(dt * (m === 2 ? 7 : R.sw ? (R.sw.air ? 8 : 3) : 4), 0, 1);
   CAM.off = (CAM.off || want.clone().sub(rp)).lerp(want.sub(rp), k);
   CAM.lookOff = (CAM.lookOff || look.clone().sub(rp)).lerp(look.sub(rp), clamp(dt * 6, 0, 1));
   CAM.pos.copy(rp).add(CAM.off); CAM.look.copy(rp).add(CAM.lookOff);
@@ -1107,7 +1106,7 @@ $('bSnd').textContent = SFX.on ? '🔊' : '🔇';
 //  MENÚ
 // =====================================================================================
 function applyWind(id, kn) { WCH.off = true; const p = WINDS.find(x => x[0] === id); if (p) [WIND.id, WIND.name, WIND.dir] = p; if (kn) WIND.kn = kn; WIND.lay = id; }   // viento fijo: solo para las pruebas
-const windLine = () => { const el = $('windNow'), h = `🌬️ Viento ahora: <b>${WIND.name} · ${WIND.kn.toFixed(0)} nudos</b><br>Olas de ${Math.max(0, ...SPOTS.flatMap(P => waveSet(P, Math.floor(Date.now() / 1000 / WAVES.cyc)).map(v => v.amp))).toFixed(1).replace('.', ',')} m en Puerto Siles, el Pantalán y Canet<br>Cambia todo solo y es lo mismo para todos`; if (windLine.h !== h) el.innerHTML = windLine.h = h; }; setInterval(() => { if (!GAME.running) windLine(); }, 1000);
+const windLine = () => { const el = $('windNow'), h = `🌬️ Viento ahora: <b>${WIND.name} · ${WIND.kn.toFixed(0)} nudos</b><br>Olas de ${Math.max(0, ...SPOTS.flatMap(P => waveSet(P, Math.floor(Date.now() / 1000 / WAVES.cyc)).map(v => v.amp))).toFixed(1).replace('.', ',')} m en Puerto Siles y el Pantalán<br>Cambia todo solo y es lo mismo para todos`; if (windLine.h !== h) el.innerHTML = windLine.h = h; }; setInterval(() => { if (!GAME.running) windLine(); }, 1000);
 document.querySelectorAll('#modes .opt').forEach(b => b.onclick = () => setMode(b.dataset.m));
 function showPanel(id) { for (const p of ['pMain', 'pControls', 'pGear', 'pStats']) if ($(p)) $(p).hidden = p !== id; }
 // material: diseñador del ala (como el de las caras del wake), con una vista de cada diseño
