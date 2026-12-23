@@ -37,7 +37,7 @@ function drawBig() {
   { const now = Date.now() / 1000, cy = Math.floor(now / WAVES.cyc); g.lineCap = 'round'; for (const P of SPOTS) for (const v of [...waveSet(P, cy - 2), ...waveSet(P, cy - 1), ...waveSet(P, cy)]) { const t = now - v.at; if (t < 0.5 || t > P.life - 3) continue; const s = P.s0 + P.c * t, pp = SURF_VP * (t - SURF_TB), ln = (a, b, c, k) => { let on = false; g.strokeStyle = c; g.lineWidth = k; g.beginPath(); for (let al = a; al <= b; al += 5) { const L = P.l0 + P.sd * al, x = P.dx * s + P.lx * L, z = P.dz * s + P.lz * L; if (groundC(x, z) !== G_.SEA) { on = false; continue; } const p = bigXY(x, z); on ? g.lineTo(...p) : g.moveTo(...p); on = true; } g.stroke(); }; ln(pp, pp + 130, 'rgba(120,235,225,.8)', Math.max(1.5, 4 / m)); ln(pp - 60, pp, '#fff', Math.max(2.5, 7 / m)); } g.lineCap = 'butt'; }
   for (const [n, x, z] of PLACES.slice(6)) { const [u, v] = bigXY(x, z); g.fillStyle = '#fff'; g.beginPath(); g.arc(u, v, 3, 0, TAU); g.fill(); label(n, u + 8, v + 4); }
   for (const [x, z] of TOWERS) dot(x, z, 4, '#7a4a30');
-  dot(-1291, 18, 7, '#d3222a', m < 2.5 ? 'Socorristas' : '', true); dot(-1279, -20, 7, '#1c57a5', m < 1.6 ? 'Punto accesible' : '', true);
+  for (const [x, z] of [[-1291, 18], [907, 247]]) dot(x, z, 7, '#d3222a', m < 2.5 ? 'Socorristas' : '', true); dot(-1279, -20, 7, '#1c57a5', m < 1.6 ? 'Punto accesible' : '', true);
   for (const P of POSTS) dot(P.x, P.z, 7, '#ffc56b', m < 2.5 ? P.surf ? 'Tablas de surf' : 'Material' : '');
   for (const M of MOTOS) dot(M.x, M.z, 7, '#ffd100', m < 1.6 ? 'Moto de agua' : '', true);
   for (const C of CARS) if (C.pol) dot(C.x, C.z, 6, '#2563ff', m < 1.6 && C.pol.cars[0] === C ? 'Policía' : '', true);

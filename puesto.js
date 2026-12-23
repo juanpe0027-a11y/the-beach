@@ -131,7 +131,7 @@ function psBuild(w) {
     f.wh = [-1, 1].map(s => { const o = new T.Group(), m = new T.Mesh(g, gm); m.castShadow = true; o.rotation.y = -Math.PI / 2; o.position.set(s * 0.27, 0.31, -0.06); o.add(m); body.add(o); return m; });
     f.st = 'go'; f.R = [[-1280.6, 86], [-1281.6, 50], [-1282.4, 20], [-1283.2, -10], [-1283.4, -21.5], [-1279.4, -22.6]]; [f.x, f.z] = f.R[2]; f.n = 3; f.d = 1; f.a = -1.6; f.roll = 0;
   }
-  return f;
+  if (w.ini) w.ini(f); return f;
 }
 function psTrip(f, i) { f.bad = PS_BAD[i % PS_BAD.length]; f.i = i; f.ok = false; f.band.visible = f.sling.visible = false; }
 function psSay(f, txt, sec = 2.6) {   // más ancho que el del nombre, que caben frases
@@ -145,6 +145,7 @@ function psGo(f, p, sp, dt) {   // anda hacia un punto; si el jugador se pone de
   const s = Math.min(d, f.sp * dt); if (d > 1e-4) { f.x += dx / d * s; f.z += dz / d * s; } return d < 0.12;
 }
 function psStep(f, dt) {
+  if (f.step) return f.step(f, dt, Math.hypot(R.x - f.x, R.z - f.z) < 24);   // los del Puerto (socorro.js)
   f.t += dt; f.lt -= dt; f.say -= dt; const near = Math.hypot(R.x - f.x, R.z - f.z) < 24;
   if (f.k === 'nurse') {
     const P = PST.busy, tr = !!P && P.st === 'sit', go = tr ? [-1287.95, 16.4] : [-1287.7, 18.1];
@@ -189,7 +190,8 @@ function psPose(f, dt, t) {
     if (f.bad.leg) { J.aF.set(0.16, 0.7, 0.24); psElb(J.eF, J.sF, J.aF, 1); if (f.t < 5) J.hd.z += 0.03 * Math.abs(Math.sin(f.t * 5)); } else if (f.bad.n === 'brazo') psArm(f, 0); else { J.aF.set(0.14, 1.22, -0.03); psElb(J.eF, J.sF, J.aF, 1, 0.16, 0, 0.06); } mixJ(k);
   } else {
     poseWalk(W, h, 'kite', t);
-    if (f.k === 'nurse') { if (f.cr > 0.1) { const lo = f.cr > 0.4 ? 0.36 : 1.02; J.aF.set(0.12 + 0.05 * Math.sin(t * 6), lo + 0.06, 0.52); J.aB.set(-0.1, lo + 0.04 * Math.sin(t * 5), 0.5); psElb(J.eF, J.sF, J.aF, 1); psElb(J.eB, J.sB, J.aB, -1); J.gF = J.gB = 0.7; } }
+    if (f.pose) f.pose(f, h, t);
+    else if (f.k === 'nurse') { if (f.cr > 0.1) { const lo = f.cr > 0.4 ? 0.36 : 1.02; J.aF.set(0.12 + 0.05 * Math.sin(t * 6), lo + 0.06, 0.52); J.aB.set(-0.1, lo + 0.04 * Math.sin(t * 5), 0.5); psElb(J.eF, J.sF, J.aF, 1); psElb(J.eB, J.sB, J.aB, -1); J.gF = J.gB = 0.7; } }
     else if (!f.ok || f.bad.n === 'muletas') psLimp(f, h, t); else if (f.sling.visible) psArm(f, 0);
   }
   if (f.k === 'hurt') {
@@ -214,13 +216,17 @@ function psLimp(f, h, t) {
   J.fF.z *= 0.55; J.fB.z *= 0.75; for (const v of [J.hF, J.hB]) { v.y -= 0.055 * dn + 0.02; v.x += 0.03 * dn; } for (const v of UPP) { v.y -= 0.07 * dn + 0.03; v.x += 0.085 * dn; v.z += 0.05; } J.hd.x += 0.03 * dn; psKnees(h); J.toeF.z = J.fF.z + 0.15; J.toeB.z = J.fB.z + 0.16; J.aF.copy(J.kF).lerp(J.hF, 0.45).add(PSV.a.set(0.05, 0.05, 0.09)); psElb(J.eF, J.sF, J.aF, 1, 0.12, 0, -0.08); J.gF = 0.2;
 }
 function updatePuesto(dt, t) {
-  const d = Math.hypot(camera.position.x + 1286, camera.position.z); if (!PST.figs) { if (d > 260 || !(RIDERS.kai || RIDERS.leo)) return; PST.figs = []; PST.todo = PS_WHO.slice(0, IS_MOBILE ? 7 : 8); }
-  if (PST.todo.length && d < 260 && --PST.wait < 0) { PST.wait = 14; const f = psBuild(PST.todo.shift()); if (f) PST.figs.push(f); }
-  for (const f of PST.figs) {
+  psGroup(PST, PS_WHO, -1286, 0, IS_MOBILE ? 7 : 8, dt, t); psGroup(SOC, SOC_WHO, SOC.x, SOC.z - 20, IS_MOBILE ? 5 : 6, dt, t);
+  const d = Math.hypot(camera.position.x - SOC.x, camera.position.z - SOC.z); SOC.g.visible = d < 900; SOC.q.visible = d < 260;
+}
+function psGroup(G, who, cx, cz, n, dt, t) {
+  const d = Math.hypot(camera.position.x - cx, camera.position.z - cz); if (!G.figs) { if (d > 260 || !(RIDERS.kai || RIDERS.leo)) return; G.figs = []; G.todo = who.slice(0, n); }
+  if (G.todo.length && d < 260 && --G.wait < 0) { G.wait = 14; const f = psBuild(G.todo.shift()); if (f) G.figs.push(f); }
+  for (const f of G.figs) {
     const q = Math.hypot(camera.position.x - f.x, camera.position.z - f.z), on = q < 200; f.inn.visible = on; if (d < 320) psStep(f, dt); if (f.label) f.label.visible = on && f.lt > 0; if (!on) continue;
     f.sk++; if (q > 70 && f.sk % 3) { f.inn.position.x = f.x; f.inn.position.z = f.z; } else psPose(f, q > 70 ? dt * 3 : dt, t);   // de lejos, la postura se calcula menos veces
-    if (f.label && f.label.visible) { const s = clamp(q / 9, 0.75, 2.4); f.label.position.set(f.x, f.inn.position.y + (f.k === 'hurt' && f.st !== 'sit' || f.k === 'nurse' ? 2.1 : 1.65), f.z); f.label.scale.set(3.6 * s, 0.45 * s, 1); }
+    if (f.label && f.label.visible) { const s = clamp(q / 9, 0.75, 2.4); f.label.position.set(f.x, f.inn.position.y + (f.k === 'hurt' && f.st !== 'sit' || f.k === 'nurse' || f.alto ? 2.1 : 1.65), f.z); f.label.scale.set(3.6 * s, 0.45 * s, 1); }
   }
 }
 // ---- no se atraviesa a la gente
-const psSolid = (x, z) => !!PST.figs && PST.figs.some(f => f.inn.visible && Math.hypot(f.x - x, f.z - z) < 0.42 && Math.hypot(f.x - R.x, f.z - R.z) > Math.hypot(f.x - x, f.z - z));
+const psSolid = (x, z) => [PST, SOC].some(G => !!G.figs && G.figs.some(f => f.inn.visible && Math.hypot(f.x - x, f.z - z) < 0.42 && Math.hypot(f.x - R.x, f.z - R.z) > Math.hypot(f.x - x, f.z - z)));
