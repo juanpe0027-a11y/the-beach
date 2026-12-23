@@ -5,7 +5,7 @@
 //  Y EL PÁDEL SURF: remar de pie, girar y surfear las olas.
 // =====================================================================================
 const BASE = { x: BASE_AT.x, z: BASE_AT.z, out: BASE_AT.out, lane: BASE_AT.lane, items: [], kite: null, w: '', mine: null };   // items: lo de todos los puestos
-const BASE2 = { ...BASE2_AT, kite: null }, POSTS = [BASE, BASE2, BASE3], postNear = () => POSTS.reduce((a, b) => Math.hypot(R.x - b.x, R.z - b.z) < Math.hypot(R.x - a.x, R.z - a.z) ? b : a);
+const BASE2 = { ...BASE2_AT, kite: null }, POSTS = [BASE, BASE2, BASE3, BASE4], postNear = () => POSTS.reduce((a, b) => Math.hypot(R.x - b.x, R.z - b.z) < Math.hypot(R.x - a.x, R.z - a.z) ? b : a);
 
 // ---- el remo (a lo largo de Y: empuñadura arriba, pala abajo) y las tablas de pádel surf
 const PADDLE = (() => {
@@ -51,7 +51,7 @@ function initBase() {
     if (m !== 'kite' && !isSurf(id)) { const w = m === 'wing' ? makeWingFor(id2) : PADDLE.clone(true); w.visible = true; g.add(w); wingTarget('ground', w.position, w.quaternion); it.wo = w; }
     WK.gear = G; GAME.mode = md; it.bx = x + Math.cos(a) * 0.75; it.bz = z + Math.sin(a) * 0.75; BASE.items.push(it);
   };
-  if (P.surf) { Object.keys(SURFS).forEach((id, i) => add('sup', id, '', (i - 2) * 1.9, 0.25 * (i % 2), -1.5 - 0.06 * (i - 2))); flagSign('SURF', '#1d6fa8', P.x - 6, P.z + 1.5); continue; }
+  if (P.surf) { P.ids.forEach((id, i) => add('sup', id, '', (i - 2) * 1.9, 0.25 * (i % 2), -1.5 - 0.06 * (i - 2))); flagSign('SURF', '#1d6fa8', P.x - 6, P.z + 1.5); continue; }
   add('kite', 'lima', '', -15, 0, -1.2); add('kite', 'roja', '', -12.2, 0.3, -1.35); add('kite', 'blanca', '', -9.4, 0, -1.15);
   add('wing', 'turquesa', 'roja', -4, 0, -1.4); add('wing', 'blanca', 'verde', 2.2, 0.2, -1.5);
   add('sup', 'menta', '', 9, 0, -1.5); add('sup', 'coral', '', 11.4, 0.2, -1.6); add('sup', 'sol', '', 13.8, 0, -1.45);
@@ -95,6 +95,9 @@ const supIn = () => { const k = IN.kb; return [clamp(IN.L.x + (k.KeyD || k.Arrow
 function updateSup(dt, S, surf, H) {
   const led = !!(R.toShore || R.leave > 0); let [ix, iy] = GAME.running ? supIn() : [0, 0.5]; const fast = IN.btn.jump || IN.kb.Space || IN.kb.ShiftLeft;
   if (led) { R.leave = Math.max(0, (R.leave || 0) - dt); ix = clamp(angDiff(R.h, R.toShore ? R.toShore.a : WK.leaveH) * 2, -1, 1); iy = 1; }
+  R.noW = Math.max(0, (R.noW || 0) - dt);
+  if (R.wipe > 0) { R.wipe = Math.max(0, R.wipe - dt); R.x += SPOT.dx * 1.6 * dt; R.z += SPOT.dz * 1.6 * dt; R.padK = 0; R.yr = 0; R.surf = 0; R.y = surf; if (!R.wipe) R.noW = 0.5; return; }
+  if (R.sw && !surfB()) surfEnd(); if (R.sw) { surfRide(dt, ix, iy, !!fast); if (R.sw || R.wipe > 0) return; }
   const go = Math.abs(iy) > 0.12 || Math.abs(ix) > 0.2, surfing = (R.surf || 0) > 0.5; R.power = clamp(Math.abs(iy) * (fast ? 1 : 0.7), 0.15, 1); R.charge = 0; R.foilOn = false; R.foil = 0;
   if (go && !surfing) { const p0 = R.pad || 0; R.pad = p0 + dt * (fast ? 6.6 : 4.6) * (iy < -0.12 ? -1 : 1); R.padK = lerp(R.padK || 0, 1, clamp(dt * 5, 0, 1)); if (Math.floor(p0 / TAU) !== Math.floor(R.pad / TAU)) { R.padS = Math.abs(ix) > 0.35 ? -Math.sign(ix) : Math.floor(R.pad / TAU) % 4 === 0 ? -(R.padS || 1) : R.padS || 1; sfxBurst(0.3, 1300, 350, 0.07); } }   // remada; para girar, rema por el lado contrario
   else R.padK = lerp(R.padK || 0, 0, clamp(dt * 3, 0, 1));
@@ -102,10 +105,10 @@ function updateSup(dt, S, surf, H) {
   if (!surfing) R.v += (vT - R.v) * dt * (vT ? 0.5 + 1.3 * push : 0.45);
   if (!surfing) { R.yr += (ix * 0.95 - R.yr) * clamp(dt * 3, 0, 1); }
   // la ola te coge si vas hacia la playa con algo de velocidad; de lado a lado con la dirección
-  const wu = waveUnder(R.x, R.z), can = !!wu && !led && waveTo(H) > (surfing ? -0.5 : -0.3) && (R.v > 1.1 || surfing); R.surf = lerp(R.surf || 0, can ? 1 : 0, clamp(dt * 2.5, 0, 1));
+  const wu = waveUnder(R.x, R.z), can = !!wu && !led && !(R.noW > 0) && waveTo(H) > (surfing ? -0.5 : -0.3) && (R.v > 1.1 || surfing); R.surf = lerp(R.surf || 0, can ? 1 : 0, clamp(dt * 2.5, 0, 1));
   if (surfing) { if (!R.surfDir) R.surfDir = waveSide(H) || 1; if (Math.abs(ix) > 0.3) { const c = tmp.d.setFromMatrixColumn(camera.matrixWorld, 0); R.surfDir = waveSide(c) * Math.sign(ix) || R.surfDir; } R.yr = clamp(angDiff(R.h, SPOT.rot + Math.atan2(0.55 - iy * 0.4, R.surfDir * (Math.abs(ix) > 0.1 ? 1 : 0.55))) * 1.8, -1.3, 1.3); }
   if (wu && R.surf > 0.02) { waveRide({ dt, w: wu.w }, 0.9); R.v = lerp(R.v, 6, clamp(dt * R.surf, 0, 1)); }
-  R.wave = R.surf;
+  R.wave = R.surf; if (surfB() && R.surf > 0.45 && wu && !R.sw && can) { surfStart(wu); return; }
   if (R.surf > 0.5 && !R.surfOn) { R.surfOn = true; R.surfDir = 0; R.waveT = 0; say('¡OLA COGIDA!<small>izquierda y derecha para ir de lado a lado</small>', 'clean', 1.6); }
   if (R.surf > 0.4) R.waveT = (R.waveT || 0) + dt; else if (R.surf < 0.2 && R.surfOn) { R.surfOn = false; R.surfDir = 0; const pts = Math.round((R.waveT || 0) * 100); if (R.waveT > 1 && GAME.running) { R.score += pts; say((surfB() ? 'OLA SURFEADA' : 'OLA EN PÁDEL') + '<small>' + R.waveT.toFixed(1) + ' S · +' + pts + '</small>', 'clean', 1.6); } }
   R.h += R.yr * dt; R.turn = R.yr; const sf = R.surf > 0.5 ? surfB() ? 0.85 : 0.55 : 1;   // en la tabla de surf se corre más la ola

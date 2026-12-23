@@ -3,11 +3,14 @@
 //  TABLAS DE SURF: el puesto de la arena junto al Pantalán. Se rema tumbado y, al coger la ola, se pone de pie de lado.
 //  Por dentro es el mismo modo que el pádel surf ('sup'), con una tabla cuyo nombre empieza por «s_» y sin remo.
 // =====================================================================================
-const BASE3 = { x: 1500, z: 104, out: [1500, 68], lane: 1500, surf: true };   // delante de la torre, con las olas del Pantalán enfrente
+const BASE3 = { x: 1500, z: 104, out: [1500, 68], lane: 1500, surf: true, ids: ['s_fina', 's_pez', 's_larga', 's_menta', 's_noche'] };   // delante de la torre, con las olas del Pantalán enfrente
+const BASE4 = { x: 1633, z: 93, out: [1633, 62], lane: 1633, surf: true, ids: ['s_rayo', 's_coral', 's_tigre', 's_retro', 's_lima', 's_hielo', 's_cana'] };   // el segundo puesto, junto a la escollera (lo marcó el usuario en el mapa)
 // [nombre, largo/2, ancho/2, punta (0 afilada, 1 redonda), base, color, raya, dibujo]
 const SURFS = {
   s_fina: ['Fina', 0.96, 0.245, 0, '#f6f4ec', '#e2473a', '#1c2b33', 'punta'], s_pez: ['Pez', 0.9, 0.27, 0.35, '#f3c33c', '#1f7f8c', '#fbf6e6', 'bandas'], s_larga: ['Larga', 1.36, 0.285, 1, '#efe2c4', '#8a5a33', '#a8322a', 'madera'],
   s_menta: ['Menta', 1.08, 0.265, 0.55, '#dff1ea', '#2a9d8a', '#f08a4b', 'punta'], s_noche: ['Noche', 1.0, 0.25, 0.1, '#20344a', '#f2b52c', '#e9eef0', 'bandas'],
+  s_rayo: ['Rayo', 0.93, 0.24, 0, '#1d2226', '#ffd21a', '#f4f4f0', 'punta'], s_coral: ['Coral', 0.98, 0.255, 0.2, '#fbf3ea', '#ff6b57', '#2f7f93', 'bandas'], s_tigre: ['Tigre', 0.9, 0.265, 0.3, '#f28a1c', '#22201e', '#fdf3dc', 'punta'],
+  s_retro: ['Retro', 1.3, 0.285, 1, '#f7ead0', '#2c7a78', '#d9622b', 'bandas'], s_lima: ['Lima', 0.95, 0.25, 0.1, '#c6f432', '#143040', '#ffffff', 'punta'], s_hielo: ['Hielo', 1.04, 0.26, 0.45, '#e3f3fa', '#3b8ec9', '#0f3557', 'punta'], s_cana: ['Caña', 1.42, 0.29, 1, '#e9d3a4', '#6e4526', '#1f5f5b', 'madera'],
 };
 const isSurf = id => typeof id === 'string' && id.startsWith('s_'), surfB = () => GAME.mode === 'sup' && isSurf(GEAR.sb);
 function makeSurf(id) {
@@ -37,9 +40,12 @@ const SJ = {}, saveS = () => { for (const k in J) if (J[k].isVector3) (SJ[k] ||=
 function poseSurf(t) {
   const lie = surfLie(R.surf), k = R.padK || 0, p = R.pad || 0, still = { sp: 0, gait: 0, carry: 0, right: 0, kg: 0 };
   // de pie: de lado, rodillas flexionadas, brazos abiertos y mirando hacia donde vas
-  const tn = clamp(R.yr || 0, -1.3, 1.3), b = 0.02 * Math.sin(t * 2.6); poseWalk({ ...still, cr: 0.6 + 0.08 * Math.abs(tn) }, HUMAN, 'sup', t);
+  const tn = clamp(R.yr || 0, -1.3, 1.3), b = 0.02 * Math.sin(t * 2.6); const q = R.sw, tk = q ? q.tk || 0 : 0, ai = q && q.air ? 1 : 0, gr = ai ? q.air.g || 0 : 0; poseWalk({ ...still, cr: 0.6 + 0.08 * Math.abs(tn) + 0.42 * tk + 0.3 * ai }, HUMAN, 'sup', t);
   for (const [F, K, Hp, To, x, z] of [[J.fF, J.kF, J.hF, J.toeF, 0.36, 0.0], [J.fB, J.kB, J.hB, J.toeB, -0.36, -0.03]]) { F.set(x, 0.12, z); kneeIK(Hp, F, 0.43, 0.43, K); To.set(x + (x > 0 ? 0.07 : 0.01), 0.07, z + 0.16); }
   for (const q of [J.ch, J.sF, J.sB, J.hd]) q.z -= 0.08; const y = J.sF.y; J.aF.set(0.66, y - 0.12 + b + 0.1 * tn, 0.3); J.aB.set(-0.6, y + 0.02 - b - 0.1 * tn, 0.12); for (const [A, E, S] of [[J.aF, J.eF, J.sF], [J.aB, J.eB, J.sB]]) { E.lerpVectors(S, A, 0.5); E.y -= 0.07; E.z -= 0.03; }
+  if (tk > 0.01) { J.aF.lerp(wkT.a.set(0.62, J.ch.y - 0.12, 0.26), tk); J.aB.lerp(wkT.a.set(-0.5, J.ch.y + 0.16, 0.34), tk); }   // en el tubo: agachado, una mano delante y la otra en la pared
+  if (ai) { J.aF.lerp(wkT.a.set(0.7, J.ch.y + 0.22, 0.16), 0.8); J.aB.lerp(wkT.a.set(-0.06, 0.16, 0.24), gr); if (gr > 0.05) { J.ch.y -= 0.12 * gr; for (const S of [J.sF, J.sB, J.hd]) S.y -= 0.12 * gr; } }   // en el aire: brazo arriba, y el de atrás coge el canto
+  if (tk > 0.01 || ai) for (const [A, E, S] of [[J.aF, J.eF, J.sF], [J.aB, J.eB, J.sB]]) { E.lerpVectors(S, A, 0.5); E.y -= 0.06; E.z -= 0.04; }
   J.fw.set(0.86, -0.05, 0.5).normalize(); J.gF = J.gB = 0.2;
   if (lie < 0.001) return;
   saveS();

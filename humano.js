@@ -81,7 +81,7 @@ const sprayMat = new T.ShaderMaterial({
     float a = smoothstep(0.5, 0.1, r) * clamp(vL, 0.0, 1.0) * 0.85; gl_FragColor = vec4(vec3(0.95,0.97,1.0), a); }`,
   transparent: true, depthWrite: false
 });
-const spray = new T.Points(sprayGeo, sprayMat); spray.frustumCulled = false; scene.add(spray);
+const spray = new T.Points(sprayGeo, sprayMat); spray.frustumCulled = false; spray.renderOrder = 3; scene.add(spray);
 let spHead = 0;
 function emit(x, y, z, vx, vy, vz, size = 0.25, life = 1) {
   const i = spHead; spHead = (spHead + 1) % SPRAY_N;
