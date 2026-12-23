@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="kite-ver" content="35">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
+<meta name="kite-ver" content="36">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -193,15 +193,10 @@
     <div class="logo"><div class="a">THE BEACH</div><div class="b">Mundo libre · Puerto de Sagunto y Canet</div></div>
     <div class="who"><span class="av" id="avatar" style="background-image:url(avatar-juanp.jpg)"></span><span>Navegas con <b id="riderName">JuanP</b><br><small id="riderSub">Tabla negra · cometa Tatanka</small></span></div>
     <label class="nickrow" for="nick"><span>Tu nombre</span><input id="nick" maxlength="16" placeholder="Escribe tu nombre" autocomplete="off" enterkeyhint="done"></label>
-    <div class="mpmenu" id="roomLine"></div>
+    <div class="mpmenu" id="roomLine" hidden></div>
     <div class="mpmenu" id="mpMenu">🌊 Sala online: conectando…</div>
     <div class="cards" id="modes" hidden></div>
     <div class="mpmenu" id="windNow"></div>
-    <div class="h2">Olas</div>
-    <div class="cards" id="waves">
-      <button class="opt sel" data-w="on"><b>Series en Puerto Siles</b><em>Olas sin romper para surfear con el foil</em></button>
-      <button class="opt" data-w="off"><b>Sin olas</b><em>Mar plano, solo el viento</em></button>
-    </div>
     <div class="loadline" id="loadLine">Cargando a JuanP y David… <span id="loadPct">0 %</span><div class="loadbar"><i id="loadBar"></i></div></div>
     <nav class="mainmenu">
       <button class="btn" id="go" disabled>A la playa</button>
@@ -241,10 +236,10 @@
       <b>Trucos</b><span>En el aire salen los botones: backroll, frontroll, spin, grab y kiteloop. Mantén pulsado para girar; suelta y acaba la vuelta</span><span><kbd>W</kbd> <kbd>S</kbd> <kbd>Q</kbd> <kbd>E</kbd> <kbd>G</kbd> <kbd>L</kbd></span>
       <b>Virar y trasluchar</b><span>Gira cruzando el viento de cara (virada, necesitas velocidad) o de popa (trasluchada): el rider cambia de lado</span><span></span>
       <b>Aterrizar</b><span>Suelta los giros a tiempo: si caes torcido, al agua</span><span></span>
-      <b>Sala online</b><span>El primero que sale a navegar elige si hay olas; los que entran después tienen las mismas. El viento no lo elige nadie: sale al azar, cambia solo cada 5 minutos y es el mismo para todos. Escribe tu nombre en el menú y sal a navegar: todos los que juegan a la vez están en la misma sala y os veis con vuestro personaje, tabla y cometa o ala. El botón 👥 te lleva junto a los demás; en el mapa salen como puntos naranjas</span><span><kbd>J</kbd></span>
+      <b>Sala online</b><span>El viento y las olas no los elige nadie: salen al azar, cambian solos y son los mismos para todos. Escribe tu nombre en el menú y sal a navegar: todos los que juegan a la vez están en la misma sala y os veis con vuestro personaje, tabla y cometa o ala. El botón 👥 te lleva junto a los demás; en el mapa salen como puntos naranjas</span><span><kbd>J</kbd></span>
       <b>Notas de voz</b><span>Mantén pulsado 🎤, habla y suelta (8 s como mucho): las oyen todos los de la sala</span><span></span>
       <b>Récords</b><span>Tus puntos se guardan solos en este móvil; en Récords ves tu mejor sesión y el ranking de todos</span><span></span>
-      <b>Olas en Puerto Siles</b><span>Botón 🏄 (o la O): te lleva al pico, justo delante de la ola que viene. En el menú, «Series en Puerto Siles» las activa y sales ahí. Llegan series de 4 olas que no rompen. Ponte delante y navega hacia la playa: la ola te coge y te lleva. En el círculo derecho salen ◀ SURF y SURF ▶: tócalos para surfear hacia ese lado de la pantalla (en el teclado, ← →); con CEÑIR (arriba y abajo) subes por la pared hacia la cresta (arriba) o bajas hacia la playa (abajo); en wing el ala va plana en la mano de atrás. Gira hacia mar adentro para salirte por detrás. Cuanto más rato, más puntos</span><span></span>
+      <b>Las olas</b><span>Hay olas en Puerto Siles y junto al Pantalán, delante de la torre. Botón 🏄 (o la O): te lleva a las que tengas más cerca, justo delante de la ola que viene; a las otras se va desde el mapa. Llegan series de 2 a 4 olas que no rompen, unas más grandes que otras; a veces hay un rato de calma. Ponte delante y navega hacia la playa: la ola te coge y te lleva. En el círculo derecho salen ◀ SURF y SURF ▶: tócalos para surfear hacia ese lado de la pantalla (en el teclado, ← →); con CEÑIR (arriba y abajo) subes por la pared hacia la cresta (arriba) o bajas hacia la playa (abajo); en wing el ala va plana en la mano de atrás. Gira hacia mar adentro para salirte por detrás. Cuanto más rato, más puntos</span><span></span>
       <b>Salir a la arena</b><span>Navega hacia la playa (o toca 🏖️ y vas solo): el rider se baja, sube andando, posa la cometa o el ala y deja la tabla. Luego andas tú con el círculo izquierdo, miras con el derecho y corres con CORRER. Para volver, acércate a tu material (cuadrado naranja en el mapa) y toca COGER MATERIAL</span><span><kbd>B</kbd> <kbd>WASD</kbd></span>
       <b>El jeep</b><span>Está en la arena, junto al espigón (rectángulo naranja del mapa). 🚙 te lleva. Acércate y toca SUBIR AL JEEP: círculo izquierdo arriba acelera, abajo frena y marcha atrás, a los lados gira; con el derecho miras. Si tu material está cerca, viaja en la baca y se descarga donde aparques en la arena. BAJAR para seguir a pie. Al lado tienes el quad rojo de socorrismo, que se conduce igual</span><span><kbd>V</kbd> <kbd>WASD</kbd> <kbd>Intro</kbd></span>
       <b>El mapa</b><span>Tócalo y se abre en grande: arrástralo, acércalo con dos dedos o con + y −, y pincha donde quieras ir. En la arena apareces andando con tu material; en el agua, navegando; y en el jeep o el quad, viajas con él</span><span><kbd>G</kbd></span>

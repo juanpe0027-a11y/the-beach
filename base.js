@@ -100,14 +100,15 @@ function updateSup(dt, S, surf, H) {
   if (!surfing) R.v += (vT - R.v) * dt * (vT ? 0.5 + 1.3 * push : 0.45);
   if (!surfing) { R.yr += (ix * 0.95 - R.yr) * clamp(dt * 3, 0, 1); }
   // la ola te coge si vas hacia la playa con algo de velocidad; de lado a lado con la dirección
-  const wu = waveUnder(R.x, R.z), can = !!wu && !led && H.z > (surfing ? -0.5 : -0.3) && (R.v > 1.1 || surfing); R.surf = lerp(R.surf || 0, can ? 1 : 0, clamp(dt * 2.5, 0, 1));
-  if (surfing) { if (!R.surfDir) R.surfDir = Math.sign(H.x) || 1; if (Math.abs(ix) > 0.3) { const c = tmp.d.setFromMatrixColumn(camera.matrixWorld, 0); R.surfDir = Math.sign(c.x * ix) || R.surfDir; } R.yr = clamp(angDiff(R.h, Math.atan2(0.55 - iy * 0.4, R.surfDir * (Math.abs(ix) > 0.1 ? 1 : 0.55))) * 1.8, -1.3, 1.3); }
-  if (wu && R.surf > 0.02) { R.z += SPOT.c * R.surf * dt; R.z += (wu.w.s + 0.9 * SPOT.w - R.z) * clamp(dt * 1.1 * R.surf, 0, 1); R.v = lerp(R.v, 6, clamp(dt * R.surf, 0, 1)); }
+  const wu = waveUnder(R.x, R.z), can = !!wu && !led && waveTo(H) > (surfing ? -0.5 : -0.3) && (R.v > 1.1 || surfing); R.surf = lerp(R.surf || 0, can ? 1 : 0, clamp(dt * 2.5, 0, 1));
+  if (surfing) { if (!R.surfDir) R.surfDir = waveSide(H) || 1; if (Math.abs(ix) > 0.3) { const c = tmp.d.setFromMatrixColumn(camera.matrixWorld, 0); R.surfDir = waveSide(c) * Math.sign(ix) || R.surfDir; } R.yr = clamp(angDiff(R.h, SPOT.rot + Math.atan2(0.55 - iy * 0.4, R.surfDir * (Math.abs(ix) > 0.1 ? 1 : 0.55))) * 1.8, -1.3, 1.3); }
+  if (wu && R.surf > 0.02) { waveRide({ dt, w: wu.w }, 0.9); R.v = lerp(R.v, 6, clamp(dt * R.surf, 0, 1)); }
   R.wave = R.surf;
   if (R.surf > 0.5 && !R.surfOn) { R.surfOn = true; R.surfDir = 0; R.waveT = 0; say('¡OLA COGIDA!<small>izquierda y derecha para ir de lado a lado</small>', 'clean', 1.6); }
   if (R.surf > 0.4) R.waveT = (R.waveT || 0) + dt; else if (R.surf < 0.2 && R.surfOn) { R.surfOn = false; R.surfDir = 0; const pts = Math.round((R.waveT || 0) * 100); if (R.waveT > 1 && GAME.running) { R.score += pts; say('OLA EN PÁDEL<small>' + R.waveT.toFixed(1) + ' S · +' + pts + '</small>', 'clean', 1.6); } }
   R.h += R.yr * dt; R.turn = R.yr; const sf = R.surf > 0.5 ? 0.55 : 1;
-  R.x += (H.x * R.v * sf + WIND.D.x * WIND.ms * 0.012) * dt; R.z += (H.z * R.v * sf * (R.surf > 0.5 ? 0.2 : 1) + WIND.D.z * WIND.ms * 0.012) * dt; R.y = surf;
+  const wz = R.surf > 0.5 ? 0.8 * waveTo(H) : 0;   // en la ola, casi todo el avance es de lado
+  R.x += ((H.x - wz * SPOT.dx) * R.v * sf + WIND.D.x * WIND.ms * 0.012) * dt; R.z += ((H.z - wz * SPOT.dz) * R.v * sf + WIND.D.z * WIND.ms * 0.012) * dt; R.y = surf;
 }
 // postura: de pie, pies en paralelo, y el remo entrando delante y saliendo a la altura de los pies
 const pdT = { b: V3(), d: V3(), x: V3(), z: V3(), m: new T.Matrix4() };
