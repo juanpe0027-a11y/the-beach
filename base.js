@@ -60,10 +60,10 @@ function initBase() {
   flagSign('MOTO', '#e0a800', MOTO_HOME.x - 2.4, MOTO_HOME.z + 3);
 }
 // la cometa del puesto, tumbada a sotavento de las tablas (cambia de sitio con el viento)
-function layKite() { const x = R.x, z = R.z; BASE.w = WIND.id; for (const P of POSTS) { const i1 = BASE.items.filter(i => i.post === P)[1]; R.x = i1.x; R.z = i1.z; P.ks = kiteSpot(); P.kite.position.copy(P.ks.p); P.kite.quaternion.copy(P.ks.q); } R.x = x; R.z = z; for (const it of BASE.items) if (it.m === 'wing') { const G = WK.gear; WK.gear = it; const md = GAME.mode; GAME.mode = 'wing'; wingTarget('ground', it.wo.position, it.wo.quaternion); GAME.mode = md; WK.gear = G; } }
+function layKite() { const x = R.x, z = R.z; BASE.w = WIND.lay; for (const P of POSTS) { const i1 = BASE.items.filter(i => i.post === P)[1]; R.x = i1.x; R.z = i1.z; P.ks = kiteSpot(); P.kite.position.copy(P.ks.p); P.kite.quaternion.copy(P.ks.q); } R.x = x; R.z = z; for (const it of BASE.items) if (it.m === 'wing') { const G = WK.gear; WK.gear = it; const md = GAME.mode; GAME.mode = 'wing'; wingTarget('ground', it.wo.position, it.wo.quaternion); GAME.mode = md; WK.gear = G; } }
 const itemOf = () => BASE.mine && BASE.mine.m === GAME.mode ? BASE.mine : BASE.items.find(i => i.m === GAME.mode && i.id === (i.m === 'kite' ? GEAR.kb : i.m === 'wing' ? GEAR.fb : GEAR.sb)) || BASE.items[0];
 function updateBase() {
-  if (BASE.w !== WIND.id) layKite();
+  if (BASE.w !== WIND.lay) layKite();
   const mine = WK.none ? null : itemOf(); for (const it of BASE.items) it.g.visible = it !== mine; for (const P of POSTS) P.kite.visible = !mine || mine.m !== 'kite' || mine.post !== P;
 }
 function nearItem() { let b = null, bd = 2.6; if (Math.abs(R.x - postNear().x) < 25) for (const it of BASE.items) if (it.g.visible) { const d = Math.hypot(R.x - it.x, R.z - it.z); if (d < bd) { bd = d; b = it; } } return b && { it: b, d: bd }; }

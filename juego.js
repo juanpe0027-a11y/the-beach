@@ -18,8 +18,20 @@ const WINDS = [
   ['gregal', 'Gregal', 45, 'NE · de Canet'], ['poniente', 'Poniente', 270, 'O · terral, saca mar adentro'],
 ];
 const WIND = { id: 'garbi', name: 'Garbí', dir: 120, kn: 16, knNow: 16, ms: 8, F: V3(), D: V3(), E0: V3() };
-try { const w = JSON.parse(localStorage.getItem('kite-wind') || '{}'); if (w.id) { const p = WINDS.find(x => x[0] === w.id); if (p) [WIND.id, WIND.name, WIND.dir] = p; } if (w.kn) WIND.kn = clamp(w.kn, 8, 32); } catch (e) {}
+// el viento lo pone el azar y cambia solo cada 5 minutos. Sale de la hora: en todos los móviles es el mismo sin tener que ponerse de acuerdo
+const WCH = { every: 300, turn: 60, b: -1, off: false };   // cada cuánto cambia y lo que tarda en rolar (segundos)
+const windRnd = (b, k) => { let h = Math.imul(b ^ 0x5bd1e995, 0x9e3779b1) ^ Math.imul(k + 1, 0x85ebca6b); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
+function windOf(b) {   // los cuatro vientos barajados de cuatro en cuatro: salen todos y en otro orden cada vez
+  const g = Math.floor(b / 4), L = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const q = Math.floor(windRnd(g, i) * (i + 1)); [L[i], L[q]] = [L[q], L[i]]; }
+  return { w: WINDS[L[b - g * 4]], kn: 11 + Math.round(windRnd(b, 9) * 14) };
+}
+function autoWind(sec) {
+  if (WCH.off) return; const b = Math.floor(sec / WCH.every), k = clamp((sec - b * WCH.every) / WCH.turn, 0, 1), e = k * k * (3 - 2 * k), N = windOf(b), P = windOf(b - 1);
+  [WIND.id, WIND.name] = N.w; WIND.dir = P.w[2] + (((N.w[2] - P.w[2]) % 360 + 540) % 360 - 180) * e; WIND.kn = P.kn + (N.kn - P.kn) * e; WIND.lay = k < 1 ? b - 0.5 : b;
+  if (WCH.b !== b) { if (WCH.b >= 0 && GAME.running) say('🌬️ CAMBIA EL VIENTO<small>entra ' + N.w[1] + ' · ' + N.kn + ' nudos</small>', 'info', 3.4); WCH.b = b; }
+}
 function updateWind(t) {
+  autoWind(Date.now() / 1000);
   const b = WIND.dir + 5 * Math.sin(t * 0.05) + 2.5 * Math.sin(t * 0.23);
   WIND.F.copy(compass(b));                 // de dónde viene
   WIND.D.copy(WIND.F).negate();            // hacia dónde sopla
@@ -1068,19 +1080,8 @@ $('bSnd').textContent = SFX.on ? '🔊' : '🔇';
 // =====================================================================================
 //  MENÚ
 // =====================================================================================
-for (const [id, nm, , sub] of WINDS) {
-  const b = document.createElement('button'); b.className = 'opt' + (id === WIND.id ? ' sel' : ''); b.dataset.w = id;
-  b.innerHTML = `<b>${nm}</b><em>${sub}</em>`; $('winds').appendChild(b);
-  b.onclick = () => { const p = WINDS.find(x => x[0] === id); [WIND.id, WIND.name, WIND.dir] = p; document.querySelectorAll('#winds .opt').forEach(x => x.classList.toggle('sel', x === b)); saveWind(); };
-}
-function applyWind(id, kn) {
-  const p = WINDS.find(x => x[0] === id); if (p) [WIND.id, WIND.name, WIND.dir] = p;
-  if (kn) { WIND.kn = kn; $('kn').value = kn; }
-  document.querySelectorAll('#winds .opt').forEach(x => x.classList.toggle('sel', x.dataset.w === WIND.id)); saveWind();
-}
-function saveWind() { $('knLbl').textContent = `Fuerza ${WIND.kn} nudos`; try { localStorage.setItem('kite-wind', JSON.stringify({ id: WIND.id, kn: WIND.kn })); } catch (e) {} }
-$('kn').value = WIND.kn; saveWind();
-$el('kn').oninput = e => { WIND.kn = +e.target.value; saveWind(); };
+function applyWind(id, kn) { WCH.off = true; const p = WINDS.find(x => x[0] === id); if (p) [WIND.id, WIND.name, WIND.dir] = p; if (kn) WIND.kn = kn; WIND.lay = id; }   // viento fijo: solo para las pruebas
+const windLine = () => { const el = $('windNow'), h = `🌬️ Viento ahora: <b>${WIND.name} · ${WIND.kn.toFixed(0)} nudos</b><br>Cambia solo cada pocos minutos y es el mismo para todos`; if (windLine.h !== h) el.innerHTML = windLine.h = h; }; setInterval(() => { if (!GAME.running) windLine(); }, 1000);
 document.querySelectorAll('#modes .opt').forEach(b => b.onclick = () => setMode(b.dataset.m));
 function showPanel(id) { for (const p of ['pMain', 'pControls', 'pGear', 'pStats']) if ($(p)) $(p).hidden = p !== id; }
 // material: diseñador del ala (como el de las caras del wake), con una vista de cada diseño
@@ -1161,7 +1162,7 @@ $el('go').onclick = () => {
   try { roomJoinOrCreate(); } catch (e) {}
   beginShore(); R.score = 0; CAM.off = null; CAM.h = R.h; setCam(CAM.mode); stickWords(); snapKite();
   REC.lastScore = 0; REC.counted = false; REC.bestTrick = ''; REC.bestTrickPts = 0; REC.saveT = 10;
-  say('COGE TU MATERIAL<small>kite · wing foil · pádel surf · jeep · quad</small>', 'clean', 3); msg('VIENTO ' + WIND.name.toUpperCase() + ' ' + WIND.kn + ' KN', 2.2);
+  say('COGE TU MATERIAL<small>kite · wing foil · pádel surf · jeep · quad</small>', 'clean', 3); msg('VIENTO ' + WIND.name.toUpperCase() + ' ' + WIND.kn.toFixed(0) + ' KN', 2.2);
   const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   if (IS_MOBILE && !IS_IOS && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
 };
@@ -1236,26 +1237,24 @@ function roomHost() {
 function roomOpen() { return !!roomHost(); }
 function adoptRoom(H) {
   const c = H.st.rc;
-  if (c.w !== WIND.id || c.kn !== WIND.kn) applyWind(c.w, c.kn);
   if (!!c.o !== WAVES.on) wavesBtn(c.o ? 'on' : 'off');
 }
 NET.lastIn = Date.now(); NET.solo = false;
 for (const e of ['pointerdown', 'pointermove', 'keydown']) addEventListener(e, () => { NET.lastIn = Date.now(); }, { passive: true });
-// «Elegir yo»: navegas en la misma sala, pero con tu viento y tus olas
+// «Elegir yo»: navegas en la misma sala, pero con tus olas
 $el('roomLine').addEventListener('click', e => { if (e.target.closest('button')) { NET.solo = !NET.solo; roomCfg(); } });
 function roomCfg() {
   let H = roomHost(); if (!H) NET.solo = false;
   if (H && NET.solo) {
-    for (const id of ['winds', 'waves']) $el(id).classList.remove('locked'); $el('kn').disabled = false;
-    const h = `🏠 Eliges tú: navegas con tu viento y tus olas <button class="lnk">Volver a la sala de ${esc(H.st.n || 'otro rider')}</button>`; if (roomCfg.h !== h) $el('roomLine').innerHTML = roomCfg.h = h; return;
+    $el('waves').classList.remove('locked');
+    const h = `🏠 Eliges tú las olas <button class="lnk">Volver a la sala de ${esc(H.st.n || 'otro rider')}</button>`; if (roomCfg.h !== h) $el('roomLine').innerHTML = roomCfg.h = h; return;
   }
   roomCfg.h = '';
-  for (const id of ['winds', 'waves']) $el(id).classList.toggle('locked', !!H);
-  $el('kn').disabled = !!H;
+  $el('waves').classList.toggle('locked', !!H);
   if (H) {
     const c = H.st.rc; adoptRoom(H);
-    $el('roomLine').innerHTML = `🏠 Sala de <b>${esc(H.st.n || 'otro rider')}</b>: ${esc((WINDS.find(x => x[0] === c.w) || [, c.w])[1])} ${c.kn} nudos · ${c.o ? 'olas en Puerto Siles' : 'sin olas'}. ${GAME.running ? 'Navegáis con su viento y sus olas' : 'Entras con su viento y sus olas'} <button class="lnk">Elegir yo</button>`;
-  } else $el('roomLine').innerHTML = !NET.connected ? '' : GAME.running ? '🏠 La sala es tuya: los que entren navegarán con tu viento y tus olas' : '🏠 Nadie navegando: al darle a «A la playa» creas tú la sala con tu viento y tus olas';
+    $el('roomLine').innerHTML = `🏠 Sala de <b>${esc(H.st.n || 'otro rider')}</b>: ${c.o ? 'olas en Puerto Siles' : 'sin olas'} <button class="lnk">Elegir yo</button>`;
+  } else $el('roomLine').innerHTML = !NET.connected ? '' : GAME.running ? '🏠 La sala es tuya: los que entren tendrán tus olas' : '🏠 Nadie navegando: al darle a «A la playa» creas tú la sala con tus olas';
 }
 // al salir a navegar: si hay sala, con su viento y sus olas; si no, la creas tú
 function roomJoinOrCreate() {
@@ -1287,7 +1286,7 @@ function netSend(dt) {
   const st = {
     n: myName(), m: GAME.mode, kb: GEAR.kb, fb: GEAR.fb, sb: GEAR.sb, w: WING.design, no: WK.none ? 1 : 0, pd: r2((R.pad || 0) % (TAU * 100)), pk: r2(R.padK || 0), ps: R.padS || 1, p: GAME.running ? 1 : 0, sc: R.score,
     x: r2(nt.p.x), y: r2(nt.p.y), z: r2(nt.p.z), vx: r2(nt.v.x), vy: r2(nt.v.y), vz: r2(nt.v.z), q: [r3(nt.q.x), r3(nt.q.y), r3(nt.q.z), r3(nt.q.w)],
-    t: Math.round(Date.now() / 500), rc: NET.solo || Date.now() - NET.lastIn > 90000 ? null : { w: WIND.id, kn: WIND.kn, o: WAVES.on ? 1 : 0, t: NET.myStart || Date.now() },   // si lleva minuto y medio sin tocar nada, deja de mandar en la sala
+    t: Math.round(Date.now() / 500), rc: NET.solo || Date.now() - NET.lastIn > 90000 ? null : { w: WIND.id, kn: Math.round(WIND.kn), o: WAVES.on ? 1 : 0, t: NET.myStart || Date.now() },   // si lleva minuto y medio sin tocar nada, deja de mandar en la sala
       // cambia siempre: así los demás saben que sigues ahí aunque estés quieto
     yw: r2(R.yaw), sf: r2(R.surf || 0), pw: r2(R.power), v: r2(R.v), c: r2(R.charge), s: R.state === 'air' ? 1 : R.state === 'fallen' ? 2 : R.state === 'walk' ? 3 : 0,
   };
