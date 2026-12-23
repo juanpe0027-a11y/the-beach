@@ -95,13 +95,13 @@ function settleMoto(dt) {
   } else { C.y = lerp(C.y, y, k); C.vy = 0; C.air = false; }
   C.ly = y; const p = (f - b) / 2.4 + C.pit + 0.05 * plane, q = (r - l) - C.lean, X = V3(c, p, s).normalize(), Z = V3(-s, q, c).normalize(), Y = V3().crossVectors(Z, X).normalize(); Z.crossVectors(X, Y);
   C.q.slerp(basisQ(X, Y, Z), C.air ? k * 0.2 : k); C.m.g.position.set(C.x, C.y, C.z); C.m.g.quaternion.copy(C.q); C.m.swm.rotation.y = -C.st; C.m.g.updateMatrixWorld(true);
-  { const on = CAR === C && (WK.ph === 'flip' && WK.t > 1 || WK.ph === 'sit' || WK.ph === 'drive' || WK.ph === 'off'); if (dt > 0) C.fold = clamp(C.fold + (on ? -dt : dt) / 1.1, 0, 1); dressSled(C.m, C.fold); }
+  { const on = CAR === C && (WK.ph === 'flip' && WK.t > 1 || WK.ph === 'sit' || WK.ph === 'drive' || WK.ph === 'off' || PL.on && PL.moto); if (dt > 0) C.fold = clamp(C.fold + (on ? -dt : dt) / 1.1, 0, 1); dressSled(C.m, C.fold); }
   const t = C.tr2; if (C.onT) { t.x = C.x; t.z = C.z; t.h = C.h; }
   const tc = Math.cos(t.h), ts = Math.sin(t.h), g0 = groundH(t.x + tc * 0.4, t.z + ts * 0.4), g1 = groundH(t.x - tc * 0.9, t.z - ts * 0.9), TX = V3(tc, (g0 - g1) / 1.3, ts).normalize(), TZ = V3(-ts, 0, tc); C.trl.position.set(t.x, groundH(t.x, t.z), t.z); C.trl.quaternion.copy(basisQ(TX, V3().crossVectors(TZ, TX), TZ));
 }
 function updateMoto(dt) {
   WK.t += dt; const t = WK.t, k = IN.kb, C = MOTO; WK.cr = 0; WK.near = false; R.kiteIn = 0; R.foil = 0; R.turn = 0; R.yr = 0; R.yaw = Math.PI / 2; R.v = 0; RIDER.state = 'walk'; RIDER.vel.set(0, 0, 0); RIDER.edge = 0; WK.pu = 0;
-  const sea = seaward(C.x, C.z), end = Math.cos(C.h - sea) > 0 ? -1 : 1;   // se empuja por el lado de tierra
+  const sea = PL.keep ? C.h : seaward(C.x, C.z), end = Math.cos(C.h - sea) > 0 ? -1 : 1;   // se empuja por el lado de tierra
   if (WK.ph === 'geton') {
     const [x, z] = carPt(end * 2.12, 0), d = Math.hypot(x - R.x, z - R.z), a = Math.atan2(z - R.z, x - R.x), look = Math.atan2(C.z - R.z, C.x - R.x);
     if (d > 0.22 && t < 7) { R.h += clamp(angDiff(R.h, a), -9 * dt, 9 * dt); WK.sp = lerp(WK.sp, Math.min(1.9, d * 2.5 + 0.3), clamp(dt * 6, 0, 1)); stepTo(a, Math.min(d, WK.sp * dt)); WK.gait += gaitRate(WK.sp) * dt; }
@@ -120,7 +120,7 @@ function updateMoto(dt) {
     R.x = x; R.z = z; R.y = Math.max(groundH(x, z), -1.05); if (t > 2.15) { C.p0 = [R.x, R.z]; setPh('sit'); }
   } else if (WK.ph === 'sit') {
     C.seat = ease(t / 1.1); C.h += clamp(angDiff(C.h, sea), -2.6 * dt, 2.6 * dt); C.vh = C.h;
-    if (t > 1.15 && Math.abs(angDiff(C.h, sea)) < 0.5 || t > 3) { C.seat = 1; C.used = true; C.off = false; C.vy = 0; WK.press = true; WK.camT = 9; setPh('drive'); sfxThump(80, 0.4, 0.3); say('¡A FONDO!<small>círculo izquierdo: arriba acelera, abajo marcha atrás, a los lados gira</small>', 'clean', 2.8); }
+    if (t > 1.15 && Math.abs(angDiff(C.h, sea)) < 0.5 || t > 3) { C.seat = 1; PL.keep = false; C.used = true; C.off = false; C.vy = 0; WK.press = true; WK.camT = 9; setPh('drive'); sfxThump(80, 0.4, 0.3); say('¡A FONDO!<small>círculo izquierdo: arriba acelera, abajo marcha atrás, a los lados gira</small>', 'clean', 2.8); }
   } else if (WK.ph === 'drive') {
     const ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1); let iy = clamp(IN.L.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1); if (Math.abs(iy) < 0.15) iy = 0;
     const cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0), cy = IN.R.y; WK.cy += cx * 2.4 * dt; WK.cp = clamp(WK.cp - cy * 1.4 * dt, -0.02, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;

@@ -241,7 +241,7 @@ const sq = { p: V3(), q: new T.Quaternion(), a: V3() };
 function placeDriver(t) {
   const dt = clamp(t - wkLast, 0, 0.05), k = CAR.seat; wkLast = t;
   sq.p.set(...CAR.K.seat).applyQuaternion(CAR.q).add(sq.a.set(CAR.x, CAR.y, CAR.z));
-  if (k < 1) { const g = groundH(CAR.p0[0], CAR.p0[1]); sq.a.set(CAR.p0[0], g, CAR.p0[1]).lerp(sq.p, k); sq.a.y += 0.42 * Math.sin(Math.PI * k); sq.p.copy(sq.a); sq.q.setFromAxisAngle(UP, -CAR.h).slerp(CAR.q, k); } else sq.q.copy(CAR.q);
+  if (k < 1) { const g = Math.max(groundH(CAR.p0[0], CAR.p0[1]), -1.05); sq.a.set(CAR.p0[0], g, CAR.p0[1]).lerp(sq.p, k); sq.a.y += 0.42 * Math.sin(Math.PI * k); sq.p.copy(sq.a); sq.q.setFromAxisAngle(UP, -CAR.h).slerp(CAR.q, k); } else sq.q.copy(CAR.q);
   riderRoot.position.copy(sq.p); riderRoot.quaternion.copy(sq.q); inner.position.y = -0.9; trick.rotation.set(0, 0, 0); body.rotation.y = Math.PI / 2; riderRoot.updateMatrixWorld(true);
   if (k < 1) { poseWalk({ sp: 0, gait: 0, cr: 0, carry: 0, right: 0, kg: 0 }, HUMAN, GAME.mode, t); for (const n in J) if (J[n].isVector3) (JR[n] ||= V3()).copy(J[n]); }
   poseSeat(CAR.st, t, CAR.K.quad); if (k < 1) for (const n in JR) J[n].lerpVectors(JR[n], sq.a.copy(J[n]), ease(k * 1.15));

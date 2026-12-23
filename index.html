@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="kite-ver" content="42">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
+<meta name="kite-ver" content="43">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -76,6 +76,8 @@
     border: 2px solid var(--lima); color: #fff; font: 900 13px Arial, sans-serif; letter-spacing: .5px; pointer-events: auto; touch-action: none;
     background: radial-gradient(circle, rgba(216,239,155,.55) calc(var(--c, 0) * 70%), rgba(10,53,65,.3) calc(var(--c, 0) * 70% + 1%)); }
   .nickrow.falta { animation: falta .5s; } .nickrow.falta input { border-color: #ff5a4e; box-shadow: 0 0 0 3px rgba(255,90,78,.45); } @keyframes falta { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+  #bLad { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(112px + env(safe-area-inset-bottom)); padding: 14px 20px; border-radius: 30px; border: 2.5px solid #fff; background: rgba(242,194,26,.92); color: #15171a; font: 900 15px/1 system-ui, sans-serif; letter-spacing: .04em; white-space: nowrap; pointer-events: auto; z-index: 3; } #bLad[hidden] { display: none; }
+  @media (max-width: 520px) and (orientation: portrait) { #bLad { bottom: calc(330px + env(safe-area-inset-bottom)); } }
   #bJump.on { transform: scale(.94); }
   #tricks { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: calc(170px + env(safe-area-inset-bottom)); display: none; grid-template-columns: repeat(2, 92px); gap: 8px; pointer-events: auto; }
   #tricks button { height: 40px; border-radius: 20px; border: 1.5px solid #58dfff; background: rgba(23,106,186,.35); color: #fff; font: 800 11px Arial, sans-serif; touch-action: none; }
@@ -180,6 +182,7 @@
   <div id="msg"></div>
   <div class="stick" id="stL"></div>
   <button id="bJump" data-t="jump">SALTO</button>
+  <button id="bLad" hidden></button>
   <div id="tricks">
     <button data-t="back">BACKROLL</button><button data-t="front">FRONTROLL</button>
     <button data-t="spinL">⟲ SPIN</button><button data-t="spinR">SPIN ⟳</button>
@@ -248,6 +251,7 @@
       <b>El mapa</b><span>Tócalo y se abre en grande: arrástralo, acércalo con dos dedos o con + y −, y pincha donde quieras ir. En la arena apareces andando con tu material; en el agua, navegando; y en el jeep o el quad, viajas con él</span><span><kbd>G</kbd></span>
       <b>La moto de agua</b><span>La de Canet, en su remolque junto a la torre del medio. COGER LA MOTO: la empujas al agua, la camilla gira hacia atrás, subes y con el círculo izquierdo aceleras y giras. Para bajarte, llévala a la arena. Otro jugador puede acercarse andando y SUBIR A LA CAMILLA, tumbado detrás. En ese puesto hay también kite, wing y pádel surf</span><span></span>
       <b>El rescate</b><span>Al coger la moto de agua sale un círculo rojo en el mapa: alguien se ahoga cerca de la orilla, cada vez en un sitio. Acércate despacio y se sube a la camilla; si llevas a otro detrás, lo sube él. Llévalo a la arena y son 1000 puntos</span><span></span>
+      <b>Escaleras del Pantalán</b><span>Hay tres, en amarillo en el mapa. Acércate con el kite, el wing, la tabla o la moto y toca SUBIR AL PANTALÁN. Arriba andas hasta el borde, te asomas y saltas al agua; vuelves nadando solo</span><span><kbd>T</kbd></span>
       <b>Mar adentro</b><span>Botón de la ola: te lleva en medio del mar, lo más lejos de la costa</span><span><kbd>M</kbd></span>
       <b>Cámara, pausa</b><span>Botones de abajo. La cámara VIENTO (la primera) va con el viento a la espalda: cometa a la izquierda = navegas hacia la izquierda</span><span><kbd>C</kbd> <kbd>P</kbd></span>
     </div>
@@ -260,6 +264,6 @@
   window.addEventListener('error', e => { const el = document.getElementById('err'); el.style.display = 'block'; el.textContent += (e.message || e) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '') + '\n'; });
 </script>
 <script src="vendor.js"></script>
-<script>const V_ = Date.now(); for (const s of ['mapa.js', 'escenario.js', 'tierra.js', 'humano.js', 'andar.js', 'jeep.js', 'moto.js', 'surf.js', 'base.js', 'rescate.js', 'torre.js', 'juego.js', 'viaje.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
+<script>const V_ = Date.now(); for (const s of ['mapa.js', 'escenario.js', 'tierra.js', 'humano.js', 'andar.js', 'jeep.js', 'moto.js', 'surf.js', 'base.js', 'rescate.js', 'torre.js', 'pantalan.js', 'juego.js', 'viaje.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
 </body>
 </html>
