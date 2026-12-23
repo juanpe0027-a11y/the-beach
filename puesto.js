@@ -85,15 +85,16 @@ const PST = { deck: [[-1299.4, -1284.1, 15, 19.9], [-1288.6, -1284.1, 19.9, 22.6
 // =====================================================================================
 const PSV = { a: V3(), W: { sp: 0, gait: 0, cr: 0, carry: 0, right: 0, kg: 0 } }, PARM = [['aF', 'eF', 'sF', 1], ['aB', 'eB', 'sB', -1]];
 // quién es quién: ropa de arriba y de abajo, cara, sitio y rumbo
-const PS_WHO = [
-  { k: 'sit', x: -1294.6, z: 18.26, h: -Math.PI / 2, top: [0.68, 0.84, 0.03], bot: [0.62, 0.02, 0.03], face: 'soc', src: 'kai' },
-  { k: 'nurse', x: -1287.7, z: 17.9, h: 0.3, top: [0.68, 0.84, 0.03], bot: [0.62, 0.02, 0.03], face: 'leo', src: 'leo', cap: 1 },
-  { k: 'hurt', route: 0, i: 0, top: [0.03, 0.19, 0.5], bot: [0.03, 0.19, 0.5], face: 'nico', src: 'leo' },
-  { k: 'wheel', top: [0.05, 0.3, 0.28], bot: [0.02, 0.03, 0.06], face: 'kai', src: 'kai' },
-  { k: 'sit', x: -1271.57, z: -23.16, h: 1.3, top: [0.03, 0.2, 0.62], bot: [0.02, 0.03, 0.08], face: 'pol4', src: 'leo' },   // quien atiende el punto accesible
-  { k: 'sit', x: -1292.79, z: 17.05, h: Math.PI, top: [0.75, 0.75, 0.73], bot: [0.02, 0.022, 0.03], face: 'pol3', src: 'kai', phone: 1 },
-  { k: 'hurt', route: 1, i: 2, top: [0.6, 0.1, 0.04], bot: [0.02, 0.03, 0.09], face: 'pol2', src: 'kai' },
-  { k: 'sit', x: -1293.9, z: 16.09, h: Math.PI / 2, top: [0.75, 0.75, 0.73], bot: [0.015, 0.025, 0.07], face: 'kai', src: 'leo', phone: 1 },
+const PS_ROSA = [1, 0.078, 0.205], PS_MAR = [0.012, 0.017, 0.03];   // la camiseta de los de Canet: la misma que la del de la silla alta
+const PS_WHO = [   // pelo: color [r, g, b], lad = rapado por los lados, gorra = su color; sin nada, la cabeza afeitada. tz = tono de piel, sz = [ancho, alto]
+  { k: 'sit', x: -1294.6, z: 18.26, h: -Math.PI / 2, top: PS_ROSA, bot: PS_MAR, face: 'leo', src: 'kai', hair: [0.075, 0.038, 0.018], sz: [1, 1] },
+  { k: 'nurse', x: -1287.7, z: 17.9, h: 0.3, top: PS_ROSA, bot: PS_MAR, face: 'pol1', src: 'leo', gorra: 0xf4f3ee, sz: [1.03, 1.03] },
+  { k: 'hurt', route: 0, i: 0, top: [0.03, 0.19, 0.5], bot: [0.03, 0.19, 0.5], face: 'nico', src: 'leo', sz: [0.97, 0.98] },
+  { k: 'wheel', top: [0.05, 0.3, 0.28], bot: [0.02, 0.03, 0.06], face: 'kai', src: 'kai', hair: [0.035, 0.025, 0.02], sz: [1.02, 1] },
+  { k: 'sit', x: -1271.57, z: -23.16, h: 1.3, top: PS_ROSA, bot: PS_MAR, face: 'pol4', src: 'kai', gorra: 0xff4f7d, sz: [0.96, 0.98] },   // quien atiende el punto accesible
+  { k: 'sit', x: -1292.79, z: 17.05, h: Math.PI, top: [0.75, 0.75, 0.73], bot: PS_MAR, face: 'pol3', src: 'leo', gorra: 0x1d2c4c, tz: [0.8, 0.72, 0.66], phone: 1, sz: [1.05, 1.02] },
+  { k: 'sit', x: -1293.9, z: 16.09, h: Math.PI / 2, top: [0.75, 0.75, 0.73], bot: [0.015, 0.025, 0.07], face: 'soc', src: 'kai', hair: [0.03, 0.026, 0.024], lad: 1, phone: 1, sz: [0.98, 0.99] },
+  { k: 'hurt', route: 1, i: 2, top: [0.6, 0.1, 0.04], bot: [0.02, 0.03, 0.09], face: 'pol2', src: 'kai', hair: [0.1, 0.042, 0.017], sz: [1.01, 1.02] },
 ];
 const PS_ROUTE = [[[-1289, 16.4], [-1286.6, 16.4], [-1283.4, 11], [-1283.3, -8], [-1283.6, -29], [-1288.6, -44], [-1296, -58]], [[-1289, 16.4], [-1286.6, 16.8], [-1283, 21], [-1281.6, 50], [-1280.9, 80]]];
 const PS_BAD = [
@@ -104,10 +105,17 @@ const PS_MU = { g: null, m: null };
 function psBuild(w) {
   const src = RIDERS[w.src] || RIDERS.kai || RIDERS.leo; if (!src) return null; const h = setupHuman({ scene: T.SkeletonUtils.clone(src.sc) }); if (!h) return null;
   h.sc.traverse(o => {
-    if (!o.isMesh) return; if (/^(arnes|barra_arnes|dilatacion|ceja_|cartilago)/.test(o.name)) o.visible = false; if (o.name === 'casco') { if (w.cap) o.material = MAT(0xc21f2c, 0.6); else o.visible = false; }
+    if (!o.isMesh) return; if (/^(arnes|barra_arnes|dilatacion|ceja_|cartilago|casco|mo[ñn])/.test(o.name)) o.visible = false;
+    if (/short04/.test(o.name) && w.gorra !== undefined) o.visible = false; else if (/short04/.test(o.name)) {   // sin coleta, y cada uno con su pelo
+      const m = o.material = o.material.clone(), c = (w.hair || [0.05, 0.035, 0.025]).map(n => n.toFixed(3)).join(', '); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vHp; void main() { vHp = position;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vHp; void main() {' + (w.lad ? ' if (vHp.y < 0.42 - 0.25 * smoothstep(0.1, -0.7, vHp.z) && abs(vHp.x) > 0.2 || vHp.y < 0.0) discard;' : '')).replace('#include <map_fragment>', `#include <map_fragment>\n { float l = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)); diffuseColor.rgb = vec3(${c}) * clamp(0.45 + l * 7.0, 0.45, 1.5); }`); }; m.customProgramCacheKey = () => 'pelo' + c + !!w.lad;
+    }
     if (o.name === 'neopreno') { const m = o.material = MAT(0xffffff, 0.88, 0), v = a => `vec3(${a.map(n => n.toFixed(3)).join(', ')})`; m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vHy; void main() { vHy = position.y;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vHy; void main() {').replace('#include <color_fragment>', `#include <color_fragment>\n diffuseColor.rgb = vHy > -0.1 ? ${v(w.top)} : ${v(w.bot)};`); }; m.customProgramCacheKey = () => 'pst' + w.top + w.bot; }
   });
-  faceSkin(h.sc, w.face); const inn = new T.Group(), body = new T.Group(); inn.add(body); body.add(h.root); body.rotation.y = Math.PI / 2; scene.add(inn);
+  faceSkin(h.sc, w.face); if (w.tz) h.sc.traverse(o => { if (o.isMesh && o.material.name === 'piel') o.material.color.setRGB(...w.tz); });
+  const inn = new T.Group(), body = new T.Group(); inn.add(body); body.add(h.root); scene.add(inn); if (w.gorra !== undefined) {   // gorra de visera, colgada del hueso de la cabeza
+    inn.updateMatrixWorld(true); const g = new T.Mesh(mergeParts([[new T.SphereGeometry(0.108, 22, 12, 0, TAU, 0, Math.PI / 2), w.gorra, [0, 0.08, 0.006], [0, 0, 0], [0.95, 0.95, 1.12]], [new T.CylinderGeometry(0.108, 0.108, 0.014, 26, 1, true), w.gorra, [0, 0.075, 0.006], [0, 0, 0], [0.95, 1, 1.12]], [new T.CylinderGeometry(0.088, 0.088, 0.009, 22, 1, false, -Math.PI / 2, Math.PI), w.gorra, [0, 0.07, 0.1], [0.2, 0, 0], [1, 1, 1.05]], [new T.CylinderGeometry(0.01, 0.01, 0.01, 10), w.gorra, [0, 0.184, 0.006]]]), MAT(0xffffff, 0.85, 0, { vertexColors: true })); g.castShadow = true; g.position.copy(h.b.Head.getWorldPosition(V3())); inn.add(g); inn.updateMatrixWorld(true); h.b.Head.attach(g);
+  }
+  body.rotation.y = Math.PI / 2; if (w.sz) body.scale.set(w.sz[0], w.sz[1], w.sz[0]);
   const f = { ...w, h, a: w.h || 0, inn, body, t: Math.random() * 9, gait: 0, sp: 0, cr: 0, hop: 0, sk: 0, label: null, lt: 0, say: 6 + Math.random() * 6 }, ex = (g, c, r = 0.6) => { const m = new T.Mesh(g, MAT(c, r)); m.castShadow = true; m.visible = false; body.add(m); return m; };
   if (w.k === 'hurt') {   // la venda, el cabestrillo y las muletas, según lo que le pase
     f.band = ex(new T.CylinderGeometry(0.066, 0.058, 0.2, 14), 0xf6f5f0, 0.95); f.sling = ex(new T.CapsuleGeometry(0.062, 0.2, 5, 12), 0xe9ecee, 0.95);
@@ -206,7 +214,7 @@ function psLimp(f, h, t) {
   J.fF.z *= 0.55; J.fB.z *= 0.75; for (const v of [J.hF, J.hB]) { v.y -= 0.055 * dn + 0.02; v.x += 0.03 * dn; } for (const v of UPP) { v.y -= 0.07 * dn + 0.03; v.x += 0.085 * dn; v.z += 0.05; } J.hd.x += 0.03 * dn; psKnees(h); J.toeF.z = J.fF.z + 0.15; J.toeB.z = J.fB.z + 0.16; J.aF.copy(J.kF).lerp(J.hF, 0.45).add(PSV.a.set(0.05, 0.05, 0.09)); psElb(J.eF, J.sF, J.aF, 1, 0.12, 0, -0.08); J.gF = 0.2;
 }
 function updatePuesto(dt, t) {
-  const d = Math.hypot(camera.position.x + 1286, camera.position.z); if (!PST.figs) { if (d > 260 || !(RIDERS.kai || RIDERS.leo)) return; PST.figs = []; PST.todo = PS_WHO.slice(0, IS_MOBILE ? 6 : 8); }
+  const d = Math.hypot(camera.position.x + 1286, camera.position.z); if (!PST.figs) { if (d > 260 || !(RIDERS.kai || RIDERS.leo)) return; PST.figs = []; PST.todo = PS_WHO.slice(0, IS_MOBILE ? 7 : 8); }
   if (PST.todo.length && d < 260 && --PST.wait < 0) { PST.wait = 14; const f = psBuild(PST.todo.shift()); if (f) PST.figs.push(f); }
   for (const f of PST.figs) {
     const q = Math.hypot(camera.position.x - f.x, camera.position.z - f.z), on = q < 200; f.inn.visible = on; if (d < 320) psStep(f, dt); if (f.label) f.label.visible = on && f.lt > 0; if (!on) continue;
