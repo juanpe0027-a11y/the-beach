@@ -1196,12 +1196,23 @@ function setRider(n) {
 }
 document.querySelectorAll('#riders .opt').forEach(b => b.onclick = () => setRider(b.dataset.r));
 setRider(RIDER_NAME);
+// la cara, en alta definición: ocupa muy poco en la textura del cuerpo, así que lleva la suya encima (cara-<id>.jpg)
+function faceSkin(sc, id) {
+  const x = new T.TextureLoader().load('cara-' + id + '.jpg?v=1'); x.colorSpace = T.SRGBColorSpace; x.anisotropy = 8;
+  sc.traverse(o => { if (!o.isMesh || o.material.name !== 'piel') return; const m = o.material = o.material.clone(); m.name = 'piel'; m.roughness = 0.62;
+    m.onBeforeCompile = s => { s.uniforms.tCara = { value: x }; s.fragmentShader = 'uniform sampler2D tCara;\n' + s.fragmentShader.replace('#include <map_fragment>', `vec3 dc0 = diffuseColor.rgb;
+      #include <map_fragment>
+      { vec2 f = vec2(1.0 - (vMapUv.y * 700.0 - 262.0) / 200.0, (vMapUv.x * 700.0 - 480.0) / 220.0), e = smoothstep(vec2(0.0), vec2(0.05), f) * smoothstep(vec2(0.0), vec2(0.05), 1.0 - f); vec3 c = texture2D(tCara, vec2(f.x, 1.0 - f.y)).rgb; diffuseColor.rgb = mix(diffuseColor.rgb, dc0 * c, e.x * e.y); }`); };
+    m.customProgramCacheKey = () => 'cara'; });
+}
 async function loadModels() {
   const [gj, gd] = await Promise.all([loadGLB('rider1.glb?v=1', 2.8e6), loadGLB('rider2.glb?v=1', 3.5e6)]);
   const hj = gj && setupHuman(gj), hd = gd && setupHuman(gd);
+  if (hj) { faceSkin(hj.sc, 'kai'); hj.sc.traverse(o => { if (o.isMesh && /^(dilatacion|ceja_|cartilago)/.test(o.name)) o.visible = false; }); }
   if (hj) RIDERS.kai = hj; if (hd) RIDERS.leo = hd;
   if (hd) {   // el tercero: el mismo cuerpo que el segundo, sin casco, más moreno y con otro neopreno
     const hn = setupHuman({ scene: T.SkeletonUtils.clone(hd.sc) }); if (hn) { hn.sc.traverse(o => { if (!o.isMesh) return; const n = o.material.name; if (n === 'casco') o.visible = false; else if (n === 'piel') { o.material = o.material.clone(); const x = new T.TextureLoader().load('rider3.jpg?v=1'); x.colorSpace = T.SRGBColorSpace; x.flipY = false; o.material.map = x; } else if (n === 'neopreno') o.material = MAT(0xc8412b, 0.6, 0); }); RIDERS.nico = hn; }
+    faceSkin(hd.sc, 'leo'); if (hn) faceSkin(hn.sc, 'nico');
   }
   if (!RIDERS[RIDER_NAME]) RIDER_NAME = hj ? 'kai' : 'leo';
   setRider(RIDER_NAME);
@@ -1534,7 +1545,7 @@ function frame() {
     placeRider(t);
     updateKite(dt);
     netSend(dt); updatePeers(dt, t);
-    settleJeep(dt); placeSleds(t); updateRescue(dt, t); sfxJeep(); updateBase();
+    settleJeep(dt); placeSleds(t); updateRescue(dt, t); updateTorre(dt, t); sfxJeep(); updateBase();
     updateSpray(dt);
     updateTrail(dt, t);
     if (GAME.running) { hud(); drawSticks(); drawMap(); }
