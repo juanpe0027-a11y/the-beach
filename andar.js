@@ -7,7 +7,7 @@
 // =====================================================================================
 const WK = { ph: null, t: 0, mix: 0, sp: 0, gait: 0, cr: 0, carry: 0, right: 0, kg: 0, bar: 'hand', grace: 0, gear: null, ks: null, bd: null, wg: null, cy: 0, cp: 0.2, cd: 6, camT: 9, stuck: 0 };
 const ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
-const AUTO = () => WK.ph && WK.ph !== 'free' && WK.ph !== 'drive' && WK.ph !== 'sled' && WK.ph !== 'pier';
+const AUTO = () => WK.ph && WK.ph !== 'free' && WK.ph !== 'drive' && WK.ph !== 'sled' && WK.ph !== 'pier' && WK.ph !== 'boat' && WK.ph !== 'ketch';
 // hacia dónde está la tierra desde un punto de la orilla (ángulo)
 function inland(x, z) {
   let sx = 0, sz = 0;
@@ -110,6 +110,8 @@ function placeGear(dt) {
 //  EL PASO: se mueve solo en las transiciones y con el círculo izquierdo cuando vas libre
 // =====================================================================================
 function updateWalk(dt, S) {
+  if (WK.ph === 'ketch') { KET.step(dt); return; }
+  if (WK.ph === 'boat') { if (window.__TW) __TW.step(dt); return; }   // en la Tatanka (wake.js)
   if (WK.ph === 'sled') { updateSled(dt); return; }
   if (WK.ph === 'pier') { updatePier(dt); return; }
   if (WK.ph === 'steal' || WK.ph === 'arrest') { updateRobo(dt); return; }
@@ -242,6 +244,7 @@ function poseShore(t) {   // la de a pie, mezclada con la de navegar al bajarse 
 }
 let wkLast = 0;
 function placeWalk(t) {
+  if (WK.ph === 'boat' || WK.ph === 'ketch') { wkLast = t; riderRoot.position.set(R.x, R.y, R.z); riderRoot.rotation.set(0, -R.h, 0); inner.position.y = 0; return; }
   if (WK.ph === 'pier' && placePier(t)) return;
   if (WK.ph === 'arrest' && CAR.seat > 0) { placeDriver(t); return; }
   if (WK.ph === 'sled') { wkLast = t; placeSled(t); return; }

@@ -469,31 +469,10 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
     const o = rnd(-1, 1), x = q.x - Math.sin(q.a) * o * w * 1.02, z = q.z + Math.cos(q.a) * o * w * 1.02, y = h * (1 - Math.abs(o) ** 1.6) - 0.95 + rnd(-0.35, 0.25), s = rnd(0.8, 1.75);
     rocks.push({ x, y, z, rx: rnd(0, 6), ry: rnd(0, 6), rz: rnd(0, 6), sx: s * rnd(0.8, 1.35), sy: s, sz: s * rnd(0.8, 1.3), c: tones[(rnd() * 4) | 0] });
   }
-  for (const [x, z] of [[-143, -239], [-128, -276]]) for (let k = 0; k < 14; k++) rocks.push({ x: x + rnd(-4, 4), y: rnd(-0.6, 0.35), z: z + rnd(-4, 4), rx: rnd(0, 6), ry: rnd(0, 6), s: rnd(0.9, 1.8), c: tones[3] });   // las rocas sueltas frente a la bocana
+  for (const [x, z] of [[-143, -239], [-128, -276]]) for (let k = 0; k < 14; k++) void ({ x: x + rnd(-4, 4), y: rnd(-0.6, 0.35), z: z + rnd(-4, 4), rx: rnd(0, 6), ry: rnd(0, 6), s: rnd(0.9, 1.8), c: tones[3] });   // las rocas sueltas frente a la bocana
   instChunks(rk, new T.MeshStandardMaterial({ roughness: 0.95, flatShading: true }), rocks, true);
 
-  // ---- Puerto Siles: los pantalanes de verdad, con sus barcos y el bosque de mástiles
-  const pontM = MAT(0xa59a8a, 0.85), slots = [];
-  const pontoon = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), an = Math.atan2(b[1] - a[1], b[0] - a[0]), m = box(L, 0.5, 2.2, pontM, (a[0] + b[0]) / 2, 0.45, (a[1] + b[1]) / 2, world, false); m.rotation.y = -an; };
-  for (const P of TERR.p) { const a = P[0], b = P[P.length - 1]; pontoon(a, b); for (const s of [-1, 1]) for (const q of along([a, b], 4.2, s * 6.2)) slots.push([q.x, q.z, -q.a + (s > 0 ? Math.PI : 0)]); }
-  for (const [P, off] of [[[[-705, -190], [-690, -62]], -5.5], [[[-690, -208], [-545, -226]], 6.5], [[[-560, -170], [-492, -178]], 5.5], [[[-560, -192], [-478, -192]], -6]]) for (const q of along(P, 4.4, off)) slots.push([q.x, q.z, -q.a]);
-  // barco: casco con proa afilada, cubierta y cabina (la proa, hacia +Z)
-  const hull = (() => {
-    const G = new Geo(), ST = 9;
-    for (let i = 0; i <= ST; i++) { const t = i / ST, z = t * 2 - 1, w = t > 0.98 ? 0.02 : Math.pow(Math.sin(Math.PI * (0.32 + 0.68 * t)), 0.7), h = 0.9 + 0.35 * t * t; for (const [x, y, nx, ny] of [[-w, h, -1, 0.1], [-w * 0.78, 0, -0.9, -0.4], [w * 0.78, 0, 0.9, -0.4], [w, h, 1, 0.1], [w, h, 0, 1], [-w, h, 0, 1]]) G.v(x * 1.3, y, z * 4.4, nx, ny, 0, 0, 0, ny === 1 ? 0.86 : 1); }
-    for (let i = 0; i < ST; i++) for (const [a, b] of [[0, 1], [1, 2], [2, 3], [4, 5]]) { const p = i * 6; G.i.push(p + a, p + b, p + 6 + a, p + b, p + 6 + b, p + 6 + a); } G.i.push(0, 3, 1, 1, 3, 2);
-    return G.build();
-  })();
-  const cab = mergeParts([[new T.BoxGeometry(1.5, 0.75, 2.8), 0xf6f5f1, [0, 1.35, -0.3]], [new T.BoxGeometry(1.54, 0.34, 2.3), 0x1c2830, [0, 1.42, -0.3]], [new T.BoxGeometry(1.2, 0.3, 1.2), 0xf6f5f1, [0, 1.2, 1.6]]]);
-  const hulls = [], cabs = [], masts = [], booms = [];
-  slots.forEach(([x, z, ry], i) => {
-    if ((i * 29) % 13 === 0) return; const sail = (i * 37 % 100) < 55, L = 0.75 + 0.5 * ((i * 53) % 100) / 100;
-    hulls.push({ x, y: 0.02, z, ry, s: L, c: [0xffffff, 0xffffff, 0xf4f2ec, 0xffffff, 0x1f3658, 0xffffff, 0xf7f5ef, 0xffffff, 0x7d2a2a, 0xffffff, 0xffffff][i % 11] }); cabs.push({ x, y: 0.02, z, ry, s: L });
-    if (sail) { const mh = (11 + 6 * ((i * 17) % 10) / 10) * L; masts.push({ x: x + Math.sin(ry) * 0.6, y: 1, z: z + Math.cos(ry) * 0.6, sx: 0.08, sy: mh, sz: 0.08 }); booms.push({ x: x - Math.sin(ry) * 1.2 * L, y: 2.6 * L, z: z - Math.cos(ry) * 1.2 * L, ry, s: L }); }
-  });
-  const mastG = new T.CylinderGeometry(0.7, 1, 1, 6); mastG.translate(0, 0.5, 0); const boomG = new T.CapsuleGeometry(0.17, 3.4, 3, 8); boomG.rotateX(Math.PI / 2);
-  inst(hull, MAT(0xffffff, 0.28, 0, { side: T.DoubleSide, vertexColors: true }), hulls); inst(cab, MAT(0xffffff, 0.35, 0, { vertexColors: true }), cabs); inst(mastG, MAT(0xc3c8cc, 0.3, 0.7), masts); inst(boomG, MAT(0x1f3f6b, 0.8), booms);
-  for (const [x, z, a] of [[-687, -33, 0.09], [-641, -39, 0.12]]) { const m = box(46, 4.2, 12, MAT(0xf3f3f0, 0.7), x, 4, z, world); m.rotation.y = a; }   // las marquesinas blancas de la explanada
+  // Puerto Siles por dentro (muelles, pantalanes y barcos), en nautico.js
   // luces de la bocana de Puerto Siles (el espigón del medio no tiene faro)
   const light = (x, z, c, y = 3) => { const t = new T.Mesh(new T.CylinderGeometry(0.7, 1, 6, 14), MAT(c, 0.5)); t.position.set(x, y + 3, z); t.castShadow = true; world.add(t); const l = new T.Mesh(new T.CylinderGeometry(0.5, 0.5, 1.1, 10), MAT(0xffffff, 0.3, 0, { emissive: c, emissiveIntensity: 0.8 })); l.position.set(x, y + 6.6, z); world.add(l); };
   light(-413, -275, 0xc7302c); light(-386, -134, 0x2e8b45, 1.8);

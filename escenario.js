@@ -10,7 +10,7 @@ T.ColorManagement.enabled = true;   // vendor.js lo apaga para el juego de surf;
 const $ = id => document.getElementById(id);
 // versión: si el móvil tiene guardado un index.html viejo (de otra versión que juego.js), se recarga sin caché
 // (como mucho dos veces seguidas, para no entrar en bucle si la web aún no se ha actualizado)
-const KITE_VER = '64';
+const KITE_VER = '65';
 (() => {
   const m = document.querySelector('meta[name="kite-ver"]');
   try {
@@ -148,6 +148,7 @@ const TERR = (() => {
   const NX = (D.x1 - D.x0) / 4 + 1, NZ = (D.z1 - D.z0) / 4 + 1, H = unrle(D.h, NX * NZ), CX = (D.x1 - D.x0) / 2, CZ = (D.z1 - D.z0) / 2, C = unrle(D.c, CX * CZ);
   for (let j = 0; j < NZ; j++) for (let i = 1; i < NX; i++) H[j * NX + i] = (H[j * NX + i] + H[j * NX + i - 1]) & 255;   // venía en diferencias
   const i16 = s => new Int16Array(bytes(s).buffer);
+  for (const k of SILES.l) H[k] = 0;   // los muelles de Puerto Siles caen a plomo (siles.js)
   const px = new Uint8Array(NX * NZ * 4); for (let i = 0; i < NX * NZ; i++) { px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = H[i]; px[i * 4 + 3] = 255; }
   const tex = new T.DataTexture(px, NX, NZ, T.RGBAFormat); tex.minFilter = tex.magFilter = T.LinearFilter; tex.needsUpdate = true;
   return { ...D, NX, NZ, H, CX, CZ, C, B: i16(D.b), T: i16(D.t), tex };
@@ -158,14 +159,34 @@ function inFar(x, z) {   // tierra de fuera del mapa detallado (Almardà al nort
   for (const P of TERR.f) for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if ((b > z) !== (d > z) && x < (c - a) * (z - b) / (d - b) + a) r = !r; }
   return r;
 }
+// ---- Puerto Siles al medio metro: 1 agua, 2 muelle, 3 pantalán, 4 barco amarrado (los barcos los apunta nautico.js)
+const MAR = { x0: -748, z0: -266, W: 600, D: 480, H: 2.26, P: 0.78, g: null, pont: [] };
+{
+  const q = SILES.q, nx = -0.131, nz = -0.9914, dk = [-574, -63.8];   // el pantalán de la Tatanka: sale recto del muelle
+  MAR.dock = [[dk[0] + nx * 17, dk[1] + nz * 17], dk]; MAR.n = [nx, nz];
+  // [punta, arranque en el muelle, ancho]
+  MAR.pont = [...TERR.p.map(P => [P[0], P[P.length - 1], 2.2]), [...MAR.dock, 2.4]];
+  for (const x of [-642, -631, -610, -599, -588]) { const z = -218.5 - (x + 642) * 0.1385; MAR.pont.push([[x + 1.2, z + 9], [x, z - 0.6], 1.2]); }   // los dedos cortos del dique
+  const g = MAR.g = new Uint8Array(MAR.W * MAR.D), inP = (P, x, z) => { let r = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if ((b > z) !== (d > z) && x < (c - a) * (z - b) / (d - b) + a) r = !r; } return r; };
+  for (let j = 0; j < MAR.D; j++) for (let i = 0; i < MAR.W; i++) { const x = MAR.x0 + (i + 0.5) / 2, z = MAR.z0 + (j + 0.5) / 2; g[j * MAR.W + i] = inP(q, x, z) ? 1 : SILES.s.some(P => inP(P, x, z)) ? 2 : 0; }
+  MAR.stamp = (x, z, ux, uz, L, w, k) => { for (let a = -L / 2; a <= L / 2; a += 0.25) for (let b = -w / 2; b <= w / 2; b += 0.25) { const i = Math.floor((x + ux * a - uz * b - MAR.x0) * 2), j = Math.floor((z + uz * a + ux * b - MAR.z0) * 2), m = j * MAR.W + i; if (i >= 0 && j >= 0 && i < MAR.W && j < MAR.D && g[m] === 1) g[m] = k; } };
+  for (const p of MAR.pont) { const [a, b, w] = p, L = Math.hypot(b[0] - a[0], b[1] - a[1]); p.L = L; p.ux = (a[0] - b[0]) / L; p.uz = (a[1] - b[1]) / L; MAR.stamp((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, p.ux, p.uz, L, w, 3); }
+}
+function marAt(x, z) { const i = Math.floor((x - MAR.x0) * 2), j = Math.floor((z - MAR.z0) * 2); return i < 0 || j < 0 || i >= MAR.W || j >= MAR.D ? 0 : MAR.g[j * MAR.W + i]; }
+function marPont(x, z) {   // la altura del pantalán: baja del muelle por la pasarela, en 6 m
+  for (const p of MAR.pont) { const dx = x - p[1][0], dz = z - p[1][1], u = dx * p.ux + dz * p.uz, v = Math.abs(dz * p.ux - dx * p.uz); if (v < p[2] / 2 + 0.6 && u > -1 && u < p.L + 0.6) return lerp(MAR.H, MAR.P, clamp(u / (p[2] < 1.5 ? 3 : 6), 0, 1)); }
+  return MAR.P;
+}
 // altura del suelo (negativa bajo el agua) y tipo de suelo en un punto
 function groundH(x, z) {
+  { const m = marAt(x, z); if (m) return m === 2 ? MAR.H : m === 3 ? marPont(x, z) : -3; }
   const u = (x - TERR.x0) / 4, v = (z - TERR.z0) / 4, i = Math.floor(u), j = Math.floor(v);
   if (i < 0 || j < 0 || i >= TERR.NX - 1 || j >= TERR.NZ - 1) return z < TERR.z0 && x > TERR.x0 && x < TERR.x1 ? -3 : inFar(x, z) ? 2.2 : -3;
   const f = u - i, g = v - j, H = TERR.H, k = j * TERR.NX + i;
   return ((H[k] * (1 - f) + H[k + 1] * f) * (1 - g) + (H[k + TERR.NX] * (1 - f) + H[k + TERR.NX + 1] * f) * g) * 0.04 - 3;
 }
 function groundC(x, z) {
+  { const m = marAt(x, z); if (m === 1 || m === 4) return G_.BASIN; if (m === 3) return G_.QUAY; if (m === 2) { const c = TERR.C[Math.floor((z - TERR.z0) / 2) * TERR.CX + Math.floor((x - TERR.x0) / 2)]; return c === G_.BUILD ? c : G_.QUAY; } }
   const i = Math.floor((x - TERR.x0) / 2), j = Math.floor((z - TERR.z0) / 2);
   if (i < 0 || j < 0 || i >= TERR.CX || j >= TERR.CZ) return groundH(x, z) > 0 ? G_.QUAY : G_.SEA;
   return TERR.C[j * TERR.CX + i];
@@ -177,6 +198,8 @@ const shoreZ = x => SHORE[clamp(Math.round((x - TERR.x0) / 4), 0, TERR.NX - 1)];
 
 // ---------------------------------------------------------------- agua: olas del viento; clara, transparente y con espuma en la orilla
 const U = { uTime: { value: 0 }, uChop: { value: 1 }, uCaps: { value: 0.2 }, tNrm: { value: NOISE.normal }, tNoise: { value: NOISE.noise }, tBed: { value: TERR.tex }, uNear: { value: new T.Vector2() },
+  // la estela de la Tatanka (wake.js): por dónde ha pasado, altura, rodillos y zona donde se calcula (centro, radio, fuerza)
+  uPath: { value: Array.from({ length: 40 }, () => new T.Vector3()) }, uAmp: { value: 0 }, uRoll: { value: new T.Vector4(-99, -99, -99, 0) }, uWk: { value: new T.Vector4(0, 0, 118, 0) }, tFoam: { value: NOISE.noise },
   // la ola grande (mar de fondo, sin romper): dirección (x, z), posición de la cresta y altura · centro, ancho y largo de la cresta
   uSwA: { value: [0, 1, 2, 3].map(() => new T.Vector4(0, 1, -9999, 0)) }, uSwB: { value: [0, 1, 2, 3].map(() => new T.Vector4(0, 8, 1, -99)) } };   // hasta 3 olas a la vez
 const WATER_GLSL = /* glsl */`
@@ -213,8 +236,9 @@ const WATER_GLSL = /* glsl */`
     }
     return h;
   }
+  float abrigo(vec2 p){ return 1.0 - smoothstep(-745.0, -715.0, p.x) * (1.0 - smoothstep(-500.0, -455.0, p.x)) * smoothstep(-252.0, -226.0, p.y) * (1.0 - smoothstep(-48.0, -20.0, p.y)); }   // 0: dentro de Puerto Siles, el agua casi quieta
   float chopH(vec2 p){
-    return uChop * (0.075*sin(dot(p, vec2(0.110, 0.046)) + uTime*0.95)
+    return (0.2 + 0.8 * abrigo(p)) * uChop * (0.075*sin(dot(p, vec2(0.110, 0.046)) + uTime*0.95)
          + 0.050*sin(dot(p, vec2(-0.060, 0.150)) + uTime*1.15)
          + 0.028*sin(dot(p, vec2(0.290, -0.210)) + uTime*1.85)
          + 0.016*sin(dot(p, vec2(-0.420, -0.350)) + uTime*2.60)
@@ -222,12 +246,48 @@ const WATER_GLSL = /* glsl */`
   }
   // cerca de la orilla las olitas bajan, y en el borde de la malla de cerca se apagan (casa con el agua de lejos)
   float wavesH(vec2 p){ float d = bedDepth(p); vec2 q = abs(p - uNear);
-    return (chopH(p) * mix(0.22, 1.0, smoothstep(0.1, 1.6, d)) + swellH(p) * smoothstep(0.1, 1.3, d)) * smoothstep(189.0, 160.0, max(q.x, q.y)); }`;
+    return (chopH(p) * mix(0.22, 1.0, smoothstep(0.1, 1.6, d)) + swellH(p) * smoothstep(0.1, 1.3, d)) * smoothstep(189.0, 160.0, max(q.x, q.y)); }
+  #ifndef WATER_FAR
+  // ---- la estela de la Tatanka: la misma cuenta que en wake.js
+  #define NPATH 40
+  uniform vec3 uPath[NPATH]; uniform float uAmp; uniform vec4 uRoll; uniform vec4 uWk;
+  // (d, s, dirx, dirz): d = metros detrás del espejo de popa, s = distancia lateral con signo
+  vec4 wakeFrame(vec2 p){
+    float best = 1e9; vec4 res = vec4(-1.0, 0.0, 0.0, 1.0);
+    for (int k = 0; k < NPATH - 1; k++) {
+      vec2 a = uPath[k].xy, b = uPath[k+1].xy, ab = b - a;
+      float l2 = max(dot(ab, ab), 1e-4), t = dot(p - a, ab) / l2;
+      float tc = k == 0 ? max(t, -6.0) : clamp(t, 0.0, 1.0);
+      vec2 q = a + ab * tc; float dd = distance(p, q);
+      if (dd < best) { best = dd; vec2 dir = ab / sqrt(l2);
+        float cr = dir.x * (p - a).y - dir.y * (p - a).x;
+        res = vec4(mix(uPath[k].z, uPath[k+1].z, tc), cr, dir); }
+    }
+    return res;
+  }
+  float wakeProfile(float d, float s, out float foam){
+    foam = 0.0;
+    if (d < 0.0) return 0.0;
+    float A = uAmp * smoothstep(0.0, 8.0, d) * exp(-max(d - 16.0, 0.0) / 42.0) * (1.0 - smoothstep(82.0, 96.0, d));
+    float r = 1.05 + d * 0.19, u = abs(s) / r;
+    float prof = u < 1.0 ? mix(0.12, 1.0, pow(smoothstep(0.5, 1.0, u), 1.7))
+                         : (u < 1.75 ? pow(1.0 - (u - 1.0) / 0.75, 2.0) : 0.0);
+    float wash = exp(-u * u * 9.0) * smoothstep(0.0, 1.5, d) * (1.0 - smoothstep(8.0, 34.0, d));
+    float lip = smoothstep(0.84, 0.99, u) * (1.0 - smoothstep(1.0, 1.14, u)) * (1.0 - smoothstep(30.0, 85.0, d));
+    // espuma: cresta fina en el labio, remolino de la hélice al principio y burbujas sueltas en la mesa
+    foam = lip * 0.8 + wash * 1.1 * (1.0 - smoothstep(4.0, 22.0, d))
+         + (1.0 - smoothstep(0.0, 0.55, u)) * (1.0 - smoothstep(6.0, 40.0, d)) * 0.35
+         + smoothstep(1.0, 1.2, u) * (1.0 - smoothstep(1.2, 1.7, u)) * (1.0 - smoothstep(8.0, 45.0, d)) * 0.2;
+    float roll = uRoll.w * (exp(-pow(d - uRoll.x, 2.0) / 3.0) + exp(-pow(d - uRoll.y, 2.0) / 3.0) + exp(-pow(d - uRoll.z, 2.0) / 3.0)) * (1.0 - smoothstep(1.3, 2.4, u));
+    foam += roll * 0.9 * smoothstep(0.7, 1.0, u);
+    return A * prof + wash * 0.06 + roll;
+  }
+  #endif`;
 const waterMat = new T.MeshStandardMaterial({ color: 0x0d4c5c, roughness: 0.13, metalness: 0.0, envMapIntensity: 1.15, transparent: true });
 waterMat.onBeforeCompile = sh => {
   Object.assign(sh.uniforms, U);
   sh.vertexShader = sh.vertexShader
-    .replace('#include <common>', '#include <common>\n' + WATER_GLSL + '\nvarying vec3 vW; varying float vFoam; varying float vSw;')
+    .replace('#include <common>', '#include <common>\n' + WATER_GLSL + '\nvarying vec3 vW; varying float vFoam; varying float vSw; varying float vWk;')
     .replace('#include <beginnormal_vertex>', `
       vec3 w0 = (modelMatrix * vec4(position, 1.0)).xyz;
       #ifdef WATER_FAR
@@ -241,6 +301,15 @@ waterMat.onBeforeCompile = sh => {
       #else
       float hX = wavesH(w0.xz + vec2(E, 0.0)), hZ = wavesH(w0.xz + vec2(0.0, E));
       #endif
+      vWk = 0.0;
+      #ifndef WATER_FAR
+      if (uWk.w > 0.01 && distance(w0.xz, uWk.xy) < uWk.z) {
+        vec4 fr = wakeFrame(w0.xz); float fo2; vec2 ox = vec2(E, 0.0), oz = vec2(0.0, E);
+        hC += wakeProfile(fr.x, fr.y, vWk); vWk *= uWk.w;
+        hX += wakeProfile(fr.x + dot(ox, fr.zw), fr.y + (fr.z*ox.y - fr.w*ox.x), fo2);
+        hZ += wakeProfile(fr.x + dot(oz, fr.zw), fr.y + (fr.z*oz.y - fr.w*oz.x), fo2);
+      }
+      #endif
       vec3 objectNormal = normalize(vec3(-(hX - hC) / E, 1.0, -(hZ - hC) / E));
       vFoam = smoothstep(0.08, 0.2, chopH(w0.xz) / max(uChop, 0.01));   // la ola grande no rompe: sin espuma
       #ifdef WATER_FAR
@@ -251,7 +320,7 @@ waterMat.onBeforeCompile = sh => {
       vW = w0 + vec3(0.0, hC, 0.0);`)
     .replace('#include <begin_vertex>', 'vec3 transformed = position + vec3(0.0, hC, 0.0);');
   sh.fragmentShader = sh.fragmentShader
-    .replace('#include <common>', '#include <common>\n' + WATER_GLSL + '\nuniform float uCaps; uniform sampler2D tNrm; uniform sampler2D tNoise;\nvarying vec3 vW; varying float vFoam; varying float vSw;')
+    .replace('#include <common>', '#include <common>\n' + WATER_GLSL + '\nuniform float uCaps; uniform sampler2D tNrm; uniform sampler2D tNoise; uniform sampler2D tFoam;\nvarying vec3 vW; varying float vFoam; varying float vSw; varying float vWk;')
     .replace('#include <color_fragment>', `#include <color_fragment>
       vec2 qn = abs(vW.xz - uNear);
       #ifdef WATER_FAR
@@ -262,7 +331,7 @@ waterMat.onBeforeCompile = sh => {
       float n1 = texture2D(tNoise, vW.xz * 0.045 + uTime * vec2(0.008, 0.003)).r;
       float n2 = texture2D(tNoise, vW.xz * 0.23 - uTime * vec2(0.05, 0.035)).r;
       // borreguitos: más espuma en las crestas cuanto más viento
-      float fo = smoothstep(0.66, 0.86, n1 * 0.55 + n2 * 0.5 + vFoam * 0.25) * uCaps;
+      float fo = smoothstep(0.66, 0.86, n1 * 0.55 + n2 * 0.5 + vFoam * 0.25) * uCaps * abrigo(vW.xz);
       vec3 base = diffuseColor.rgb * (0.85 + 0.3 * n1);
       base = mix(base, mix(vec3(0.010, 0.13, 0.13), vec3(0.035, 0.30, 0.25), clamp(vSw * 0.45, 0.0, 1.0)), clamp(vSw * 0.8, 0.0, 0.88));   // la ola grande, verde y transparente en su cara
       // el color según el fondo: arena clara y agua turquesa en la orilla, azul verdoso hacia dentro
@@ -283,6 +352,16 @@ waterMat.onBeforeCompile = sh => {
         float lace = 1.0 - smoothstep(0.02, 0.17, abs(l1 - 0.5) * 0.6 + abs(l2 - 0.5) * 0.55);
         fo = max(fo, max(smoothstep(0.25, 0.7, sf.x * 1.05 + (n4 - 0.5) * 0.7), lace * sf.y * 0.9 + smoothstep(0.55, 1.1, sf.y + (l1 - 0.5) * 0.9) * 0.75));
       }
+      #ifndef WATER_FAR
+      if (vWk > 0.004) {   // la espuma de la estela: hilos y burbujas, y maciza en la cresta
+        float n5 = texture2D(tNoise, vW.xz * 0.9 + uTime * vec2(0.11, -0.07)).r; vec2 fw = (vec2(n2, n5) - 0.5) * 0.22;
+        vec2 fA = texture2D(tFoam, vW.xz * 0.34 + fw + uTime * vec2(0.006, -0.004)).rg, fB = texture2D(tFoam, vW.zx * 0.93 - fw * 1.7 - uTime * vec2(0.01, 0.007)).rg;
+        float web = (fA.r * 0.55 + fB.r * 0.5) * (0.55 + 0.9 * n2) + fA.g * fB.g * 0.45;
+        float wf = smoothstep(0.40, 0.78, clamp(vWk * (0.26 + web * 0.95 + n2 * 0.55 + n5 * 0.3) - 0.42 * n1, 0.0, 1.0));
+        base = mix(base, vec3(0.08, 0.34, 0.40), clamp(vWk * 0.9, 0.0, 1.0) * (1.0 - wf) * 0.5); fo = max(fo, wf);
+      }
+      base = mix(base, vec3(0.04, 0.33, 0.40), smoothstep(0.06, 0.55, vW.y) * uWk.w * 0.3);
+      #endif
       diffuseColor.rgb = mix(base, vec3(0.93, 0.96, 0.97), fo);
       diffuseColor.a = max(mix(0.12, 1.0, smoothstep(0.0, 1.25, dep)), fo * 0.95);`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -291,7 +370,7 @@ waterMat.onBeforeCompile = sh => {
         vec3 b = texture2D(tNrm, vW.xz * 0.29 - uTime * vec2(0.025, 0.045)).xyz * 2.0 - 1.0;
         vec3 c = texture2D(tNrm, vW.xz * 1.1 + uTime * vec2(0.06, -0.05)).xyz * 2.0 - 1.0;
         float dist = length(vW - cameraPosition);
-        float k = mix(0.72, 0.3, smoothstep(40.0, 600.0, dist)) * (1.0 - 0.45 * clamp(vSw, 0.0, 1.0));   // más lisa: con tanto rizo salían rayas de cebra
+        float k = mix(0.72, 0.3, smoothstep(40.0, 600.0, dist)) * (1.0 - 0.45 * clamp(vSw, 0.0, 1.0)) * (0.4 + 0.6 * abrigo(vW.xz));   // más lisa: con tanto rizo salían rayas de cebra
         vec3 pert = vec3(a.x * 0.55 + b.x * 0.35 + c.x * 0.22, 0.0, a.y * 0.55 + b.y * 0.35 + c.y * 0.22) * k;
         normal = normalize(normal + (viewMatrix * vec4(pert, 0.0)).xyz);
       }`);
@@ -334,8 +413,8 @@ function swellH(x, z) {
 }
 function wavesH(x, z, t) { return swellH(x, z) * smooth(0.1, 1.3, -groundH(x, z)) + chopH(x, z, t); }
 function chopH(x, z, t) {
-  const d = -groundH(x, z);
-  return U.uChop.value * lerp(0.22, 1, smooth(0.1, 1.6, d)) * (0.075 * Math.sin(x * 0.110 + z * 0.046 + t * 0.95) + 0.050 * Math.sin(-x * 0.060 + z * 0.150 + t * 1.15)
+  const d = -groundH(x, z), abr = 1 - 0.8 * smooth(-745, -715, x) * (1 - smooth(-500, -455, x)) * smooth(-252, -226, z) * (1 - smooth(-48, -20, z));
+  return abr * U.uChop.value * lerp(0.22, 1, smooth(0.1, 1.6, d)) * (0.075 * Math.sin(x * 0.110 + z * 0.046 + t * 0.95) + 0.050 * Math.sin(-x * 0.060 + z * 0.150 + t * 1.15)
     + 0.028 * Math.sin(x * 0.290 - z * 0.210 + t * 1.85) + 0.016 * Math.sin(-x * 0.420 - z * 0.350 + t * 2.60)
     + 0.010 * Math.sin(x * 0.700 + z * 0.520 + t * 3.40));
 }

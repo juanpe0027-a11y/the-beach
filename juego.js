@@ -381,7 +381,7 @@ function solidAt(x, z, mode) {
   if (c === G_.ROCK) return x < -300 ? 'la escollera de Puerto Siles' : x < 700 ? 'el espigón' : 'la escollera del puerto';
   if (c === G_.QUAY || c === G_.BUILD || c === G_.BASIN) return x < 0 ? 'el muelle de Puerto Siles' : 'el muelle del puerto';
   if (groundH(x, z) > (mode === 'wing' ? -0.4 : -0.25)) return 'playa';
-  if ((x + 143) ** 2 + (z + 239) ** 2 < 30 || (x + 128) ** 2 + (z + 276) ** 2 < 30) return 'las rocas';
+  if (window.__mov) { const m = __mov(x, z); if (m) return m; }   // el velero y las piraguas (velero.js)
   const dx = x - PIER.x, dz = z - PIER.z, u = dx * PIER.ax + dz * PIER.az, v = Math.abs(dx * PIER.az - dz * PIER.ax);   // a lo largo y a lo ancho del Pantalán
   if (u > PIER.h0 && u < PIER.h1 && v < 11 && Math.abs(((u - PIER.h0 - 5) % 12 + 18) % 12 - 6) < 1.1) return 'un pilar del Pantalán';   // por debajo se pasa, entre fila y fila de pilares
   if (u > PIER.h1 && u < PIER.h1 + 115) for (const [s, w, r] of PIER.tip) if (Math.hypot(u - s, dz * PIER.ax - dx * PIER.az - w) < r) return s > PIER.h1 + 60 ? 'el faro del Pantalán' : 'la pasarela del Pantalán';
@@ -536,7 +536,7 @@ function drawSticks() {
   }
   if (wk) {
     $('stR').querySelector('.knob').style.transform = `translate(${(IN.R.x * 40).toFixed(1)}px, ${(-IN.R.y * 40).toFixed(1)}px)`;
-    $('wkKnob').setAttribute('transform', `translate(${(IN.L.x * 34).toFixed(1)} ${(-IN.L.y * 34).toFixed(1)})`); $('hud').classList.toggle('auto', AUTO() || PL.on && PL.s !== 'top'); const lb = WK.ph === 'drive' ? 'GIRAR' : 'ANDAR'; if ($('wkTxt').textContent !== lb) $('wkTxt').textContent = lb;
+    $('wkKnob').setAttribute('transform', `translate(${(IN.L.x * 34).toFixed(1)} ${(-IN.L.y * 34).toFixed(1)})`); $('hud').classList.toggle('auto', AUTO() || PL.on && PL.s !== 'top'); const lb = WK.ph === 'ketch' ? 'TIMÓN' : WK.ph === 'drive' ? 'GIRAR' : 'ANDAR'; { const kt = WK.ph === 'ketch'; if (kt !== !!drawSticks.kt) { drawSticks.kt = kt; $('stR').querySelector('.knob').textContent = kt ? 'MOTOR' : ''; const tx = $('stR').querySelectorAll('text'); tx[0].textContent = kt ? 'MÁS' : ''; tx[2].textContent = kt ? 'MENOS' : 'MIRAR'; } } if ($('wkTxt').textContent !== lb) $('wkTxt').textContent = lb;
     $('bJump').style.setProperty('--c', 0); const drv = WK.ph === 'drive' || WK.ph === 'sled', w = PL.on ? PL.edge !== null ? 'SALTAR AL AGUA' : 'CORRER' : dv ? 'FRENAR' : drv ? 'BAJAR' : WK.ns ? 'SUBIR A LA CAMILLA' : WK.near ? 'COGER MATERIAL' : WK.car ? CAR.K.ski ? 'COGER LA MOTO' : (polOcc(CAR) ? 'ROBAR EL ' : 'SUBIR AL ') + CAR.K.n : WK.item ? { kite: 'COGER KITE', wing: 'COGER WING', sup: isSurf(WK.item.id) ? 'COGER TABLA' : 'COGER PÁDEL' }[WK.item.m] : 'CORRER'; if ($('bJump').textContent !== w) $('bJump').textContent = w; $('bJump').classList.toggle('take', !drv && !!(PL.on && PL.edge !== null || WK.ns || WK.near || WK.car || WK.item)); return;
   }
   $('hud').classList.remove('auto'); $('bJump').classList.remove('take');
@@ -985,6 +985,8 @@ try { CAM.mode = +(localStorage.getItem('kite-cam2') || 0) % CAM.names.length; }
 function setCam(i) { CAM.mode = i; $('camBtn').textContent = 'Cámara: ' + CAM.names[i].toLowerCase(); try { localStorage.setItem('kite-cam2', i); } catch (e) {} }
 function nextCam() { setCam((CAM.mode + 1) % CAM.names.length); msg('CÁMARA: ' + CAM.names[CAM.mode], 1.2); }
 function updateCamera(dt) {
+  if (window.__TW && __TW.on.v) { __TW.cam(dt); return; }
+  if (window.__KET && KET.on.v) { KET.cam(dt); return; }
   const portrait = camera.aspect < 1, far = portrait ? 1.4 : 1;
   const fov = portrait ? 72 : 58; if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   const rp = tmp.a.set(R.x, R.state === 'air' ? R.y : riderRoot.position.y, R.z), D = WIND.D;
@@ -1064,6 +1066,7 @@ function drawMap() {
     g.fillStyle = '#fff'; g.font = '700 10px system-ui'; g.fillText((P.st.n || '?')[0].toUpperCase(), pu + 7, pv + 4);
   }
   for (const L of LADS) { const [a, b] = mp(...pw(L.u, L.e + 3)); if (a > 0 && a < W && b > 0 && b < mapCv.height) { g.fillStyle = '#f2c21a'; g.strokeStyle = '#0d1620'; g.lineWidth = 1.5; g.beginPath(); g.arc(a, b, 4, 0, TAU); g.fill(); g.stroke(); } }   // las escaleras del Pantalán
+  if (window.__KET && !KET.on.v) KET.draw(g, mp, 7);
   vicDots(g, mp, W, mapCv.height, 7); polDots(g, mp, W, mapCv.height);
   // flecha del viento (hacia dónde sopla)
   const wu = -WIND.D.z, wv = WIND.D.x;
@@ -1332,6 +1335,8 @@ function netSend(dt) {
   if (R.state === 'walk') {   // a pie: el paso, lo que lleva en las manos y dónde está la tabla
     const w3 = o => { const p = o.getWorldPosition(V3()), q = o.getWorldQuaternion(new T.Quaternion()); return [r2(p.x), r2(p.y), r2(p.z), r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; };
     if (CAR.used || inCar()) { const q = CAR.q; st.j = [r2(CAR.x), r2(CAR.y), r2(CAR.z), r3(q.x), r3(q.y), r3(q.z), r3(q.w), r2(CAR.st), r2(CAR.v), CAR.load ? 1 : 0, r2(WK.ph === 'drive' || PL.on && PL.moto && PL.s === 'moor' ? 1 : inCar() && WK.ph !== 'geton' ? CAR.seat : 0), CARS.indexOf(CAR), r2(MOTO.fold)]; }
+    if (window.__TW) { const q = __TW.net(); if (q) st.tw = q; }
+    if (window.__KET) { const q = KET.net(); if (q) { st.vl = q; if (q[0]) st.hid = 1; } }
     if (WK.ph === 'sled' && WK.sled) st.sl = WK.sled; { const q = pierNet(); if (q) st.sw = q; } { const q = polNet(); if (q) st.pc = q; }
     if (VIC.on) st.vi = vicData();
     st.wk = [r2(WK.sp), r2(WK.gait % (2 * TAU)), r2(WK.cr), r2(WK.carry), r2(WK.right), r2(WK.mix), r2(WK.kg), r2(WK.pu || 0)]; st.b = w3(boardGroup); if (GAME.mode !== 'kite') st.g = w3(handObj());
@@ -1369,7 +1374,7 @@ function buildPeer(P) {
   const label = makeLabel(st.n || 'Rider'); scene.add(label);
   return { board, inn, bodyG, h, kite, lines, wing, label, key: [P.ch, st.m, st.kb, st.fb, st.sb, st.w, st.n].join('|') };
 }
-function dropPeerVis(P) { const V = P.vis; if (!V) return; scene.remove(V.inn, V.label); if (V.kite) scene.remove(V.kite, V.lines); if (V.jeep) scene.remove(V.jeep.g); P.vis = null; }
+function dropPeerVis(P) { const V = P.vis; if (!V) return; if (window.__TW) __TW.drop(V); scene.remove(V.inn, V.label); if (V.kite) scene.remove(V.kite, V.lines); if (V.jeep) scene.remove(V.jeep.g); P.vis = null; }
 // la postura de otro jugador: la misma que la nuestra, calculada con sus datos (y dejando la nuestra como estaba)
 function posePeer(V, st, t) {
   const sv = { yaw: R.yaw, power: R.power, v: R.v, charge: R.charge, state: R.state, air: R.air, surge: R.surge, surf: R.surf, pad: R.pad, padK: R.padK, padS: R.padS, sw: R.sw }, pp = PADDLE.position.clone(), pq = PADDLE.quaternion.clone(), sm = GAME.mode, sw = WK.mix;
@@ -1396,9 +1401,9 @@ function updatePeers(dt, t) {
     P.q.slerp(pt2.q.set(st.q[0], st.q[1], st.q[2], st.q[3]).normalize(), k);
     P.first = false;
     V.inn.position.copy(P.pos); V.inn.quaternion.copy(P.q); V.bodyG.rotation.y = st.yw; bodyLie(V.bodyG, st.m === 'sup' && st.s !== 3 && isSurf(st.sb) ? surfLie(st.sf) : 0);
-    V.inn.updateMatrixWorld(true);
+    V.inn.updateMatrixWorld(true); V.bodyG.visible = !st.hid;   // al timón del velero se le ve allí
     if (st.s === 3 && st.wk) V.gait = (V.gait || 0) + (st.wk[0] > 0.05 ? gaitRate(st.wk[0]) * dt : 0);
-    posePeer(V, st, t);
+    posePeer(V, st, t); if (window.__TW) __TW.peer(V, st, dt, t);
     if (st.s === 3 && st.b) { setWorld(V.board, pt2.b.fromArray(st.b), pt2.q.set(st.b[3], st.b[4], st.b[5], st.b[6]).normalize()); } else { V.board.position.set(0, 0, 0); V.board.quaternion.identity(); }
     if (V.wing && st.s === 3 && st.g) setWorld(V.wing, pt2.b.fromArray(st.g), pt2.q.set(st.g[3], st.g[4], st.g[5], st.g[6]).normalize());
     else if (V.wing && st.wl) { P.wl.lerp(pt2.b.fromArray(st.wl), k); P.wq.slerp(pt2.q.set(st.wq[0], st.wq[1], st.wq[2], st.wq[3]).normalize(), k); V.wing.position.copy(P.wl); V.wing.quaternion.copy(P.wq); }
@@ -1545,6 +1550,7 @@ function hud() {
   if (R.state === 'walk') {
     if (WK.ph === 'sled') { $('spd').innerHTML = `${(R.v * 3.6).toFixed(0)}<em>KM/H</em>`; $('sail').textContent = 'EN LA CAMILLA'; $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); return; }
     if (WK.ph === 'drive') { $('spd').innerHTML = `${(Math.abs(CAR.v) * 3.6).toFixed(0)}<em>KM/H</em>`; $('sail').textContent = (CAR.K.ski ? 'EN LA MOTO DE AGUA' + vicHud() : 'EN EL ' + CAR.K.n + polHud()) + (CAR.load && CAR.K.cap ? ' · CON EL MATERIAL' : ''); $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); $('score').textContent = R.score.toLocaleString('es-ES'); return; }
+    if (WK.ph === 'ketch') { $('sail').textContent = KET.hud(); $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); return; }
     if (PL.on) { $('spd').innerHTML = PL.s === 'back' ? `${PL.left.toFixed(0)}<em>M</em>` : 'A PIE'; $('sail').textContent = pierHud(); $('sail').className = ''; $('place').textContent = 'EL PANTALÁN'; return; }
     const d = WK.gear ? Math.hypot(R.x - WK.gear.x, R.z - WK.gear.z) : 0; $('spd').innerHTML = WK.gear && !CAR.load ? `${d.toFixed(0)}<em>M HASTA TU MATERIAL</em>` : 'A PIE'; $('sail').textContent = WK.sp > 2.6 ? 'CORRIENDO' : WK.sp > 0.1 ? 'ANDANDO' : groundC(R.x, R.z) === G_.SAND ? 'EN LA ARENA' : 'A PIE'; $('sail').className = '';
     $('place').textContent = zoneName(R.x, R.z); $('score').textContent = R.score.toLocaleString('es-ES'); return;
@@ -1573,7 +1579,7 @@ function frame() {
     updateWaves();
     const S = readSticks();
     updateRider(dt, S); pierWatch(dt); if (surfB()) WK.right = 0;   // la tabla de surf no lleva remo
-    placeRider(t);
+    placeRider(t); if (window.__TW) __TW.tick(dt, t); if (window.__KET) { KET.tick(dt, t); PIR.tick(dt, t); } if (NAUT.near) NAUT.near();
     updateKite(dt);
     netSend(dt); updatePeers(dt, t);
     updatePolicia(dt); settleJeep(dt); placeSleds(t); updateRescue(dt, t); updateTorre(dt, t); updatePuesto(dt, t); showPolicia(dt, t); sfxJeep(dt); updateCalles(); updateBase(); updateTubes(dt, t);

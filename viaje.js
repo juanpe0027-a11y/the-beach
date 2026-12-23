@@ -5,7 +5,7 @@
 //  jeep o en el quad, con él.
 // =====================================================================================
 const BIG = { on: false, z: 0, x: 0, m: 3, pts: new Map(), was: false };   // z, x: el centro; m: metros por punto
-const PLACES = [['🏁 Material Puerto', BASE.x, BASE.z + 7], ['🏁 Material Canet', BASE2.x, BASE2.z + 7], ['🏄 Tablas de surf', BASE3.x, BASE3.z + 7], ['🏄 Tablas Pantalán', BASE4.x, BASE4.z + 7], ['🟡 Moto de agua Canet', MOTO_HOME.x + 1.2, MOTO_HOME.z + 2.4], ['🟡 Moto de agua Puerto', MOTO2_HOME.x + 1.2, MOTO2_HOME.z + 2.4], ['🏄 Olas Pantalán', 1690, -110], ['🏄 Olas Puerto Siles', 20, -52], ['Playa del Puerto', 911, 165], ['Playa sur', 1469, 100], ['Desembocadura', 60, 40], ['Puerto Siles', -640, -8], ['Canet · torre 1', -880, -66], ['Canet · torre 2', -1306, -17], ['Canet · torre 3', -1747, 32], ['Almardà', -2300, 60], ['🪜 Escaleras Pantalán', ...pw(911, 38)], ['Mar adentro', 400, -2350]];
+const PLACES = [['🏁 Material Puerto', BASE.x, BASE.z + 7], ['🏁 Material Canet', BASE2.x, BASE2.z + 7], ['🏄 Tablas de surf', BASE3.x, BASE3.z + 7], ['🏄 Tablas Pantalán', BASE4.x, BASE4.z + 7], ['🟡 Moto de agua Canet', MOTO_HOME.x + 1.2, MOTO_HOME.z + 2.4], ['🟡 Moto de agua Puerto', MOTO2_HOME.x + 1.2, MOTO2_HOME.z + 2.4], ['🏄 Olas Pantalán', 1690, -110], ['🏄 Olas Puerto Siles', 20, -52], ['Playa del Puerto', 911, 165], ['Playa sur', 1469, 100], ['Desembocadura', 60, 40], ['Puerto Siles', -640, -8], ['🛥️ Barca Tatanka · wake', MAR.dock[1][0] + MAR.n[0] * 9, MAR.dock[1][1] + MAR.n[1] * 9, 1], ['Canet · torre 1', -880, -66], ['Canet · torre 2', -1306, -17], ['Canet · torre 3', -1747, 32], ['Almardà', -2300, 60], ['🪜 Escaleras Pantalán', ...pw(911, 38)], ['Mar adentro', 400, -2350]];
 const bigEl = document.createElement('div'); bigEl.id = 'bigmap'; bigEl.hidden = true;
 bigEl.innerHTML = `<canvas></canvas><div class="bmT"><b>¿Adónde vas?</b><span>Pincha en el mapa y te lleva</span></div><button class="bmX" aria-label="Cerrar el mapa">✕</button><div class="bmZ"><button aria-label="Acercar">+</button><button aria-label="Alejar">−</button></div><div class="bmP">${PLACES.map((p, i) => `<button data-i="${i}">${p[0]}</button>`).join('')}</div>`;
 document.body.appendChild(bigEl);
@@ -20,7 +20,7 @@ function bigTile(t, i) {
   if (BIGT[i]) return BIGT[i]; const im = t.image; if (!im || !im.width) return null;
   const n = 1024, c = document.createElement('canvas'), k = document.createElement('canvas'), q = 512; c.width = c.height = n; k.width = k.height = q;
   const g = c.getContext('2d'), h = k.getContext('2d'), d = h.createImageData(q, q); g.drawImage(im, 0, 0, n, n);
-  for (let v = 0; v < q; v++) for (let u = 0; u < q; u++) { const x = TERR.x0 + i * 1024 + (u + 0.5) * 2, z = TERR.z0 + (v + 0.5) * 2; d.data[(v * q + u) * 4 + 3] = groundC(x, z) === G_.SEA && x < TERR.x1 && z < TERR.z1 ? clamp(-groundH(x, z) * 380, 0, 255) : 0; }
+  for (let v = 0; v < q; v++) for (let u = 0; u < q; u++) { const x = TERR.x0 + i * 1024 + (u + 0.5) * 2, z = TERR.z0 + (v + 0.5) * 2; d.data[(v * q + u) * 4 + 3] = marAt(x, z) === 1 || marAt(x, z) === 4 ? 255 : groundC(x, z) === G_.SEA && x < TERR.x1 && z < TERR.z1 ? clamp(-groundH(x, z) * 380, 0, 255) : 0; }
   h.putImageData(d, 0, 0); g.globalCompositeOperation = 'destination-out'; g.drawImage(k, 0, 0, n, n); return BIGT[i] = c;
 }
 function drawBig() {
@@ -30,12 +30,13 @@ function drawBig() {
   { const [u, v] = bigXY(MAP.x0, MAP.z1); g.drawImage(mapBg, u, v, MAP.W * MAP.m / m, MAP.H * MAP.m / m); }
   // la foto aérea de verdad, solo sobre tierra y orilla
   TILES.forEach((t, i) => { const im = bigTile(t, i); if (!im) return; const s = 1024 / im.width / m, [u, v] = bigXY(TERR.x0 + i * 1024, TERR.z0); g.save(); g.transform(0, s, -s, 0, u, v); g.drawImage(im, 0, 0); g.restore(); });
+  marDibuja(g, bigXY, m);
   const dot = (x, z, r, c, txt, sq) => { const [u, v] = bigXY(x, z); if (u < -40 || v < -40 || u > W + 40 || v > H + 40) return; g.fillStyle = c; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); if (sq) g.rect(u - r, v - r * 0.75, r * 2, r * 1.5); else g.arc(u, v, r, 0, TAU); g.fill(); g.stroke(); if (txt) label(txt, u + r + 5, v + 4); };
   const label = (t, u, v) => { g.font = '700 13px system-ui, Arial'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(8,20,30,.85)'; g.strokeText(t, u, v); g.fillStyle = '#fff'; g.fillText(t, u, v); };
   g.strokeStyle = '#e9e2d0'; g.lineWidth = Math.max(2, 14 / m); { const pt = u => bigXY(PIER.x + PIER.ax * u, PIER.z + PIER.az * u), seg = (a, b) => { g.beginPath(); g.moveTo(...pt(a)); g.lineTo(...pt(b)); g.stroke(); }; for (const q of PIER.bents) seg(q - 1.5, q + 1.5); for (const d of PIER.decks) seg(...d); seg(PIER.h0, PIER.h1); const w = u => { const [x, z] = [PIER.x + PIER.ax * u - PIER.az * 7.6, PIER.z + PIER.az * u + PIER.ax * 7.6]; return bigXY(x, z); }, lw = g.lineWidth; g.lineWidth = Math.max(1.5, 3 / m); g.beginPath(); g.moveTo(...w(PIER.h1)); g.lineTo(...w(PIER.h1 + 104)); g.stroke(); g.lineWidth = lw; const [fu, fv] = w(PIER.h1 + 104); g.fillStyle = '#e2473a'; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.arc(fu, fv, 5, 0, TAU); g.fill(); g.stroke(); if (m < 2.5) label('Faro', fu + 9, fv + 4); }
   // las olas que hay ahora mismo: la cresta y, en blanco, lo que ya ha roto
   { const now = Date.now() / 1000, cy = Math.floor(now / WAVES.cyc); g.lineCap = 'round'; for (const P of SPOTS) for (const v of [...waveSet(P, cy - 2), ...waveSet(P, cy - 1), ...waveSet(P, cy)]) { const t = now - v.at; if (t < 0.5 || t > P.life - 3) continue; const s = P.s0 + P.c * t, pp = SURF_VP * (t - SURF_TB), ln = (a, b, c, k) => { let on = false; g.strokeStyle = c; g.lineWidth = k; g.beginPath(); for (let al = a; al <= b; al += 5) { const L = P.l0 + P.sd * al, x = P.dx * s + P.lx * L, z = P.dz * s + P.lz * L; if (groundC(x, z) !== G_.SEA) { on = false; continue; } const p = bigXY(x, z); on ? g.lineTo(...p) : g.moveTo(...p); on = true; } g.stroke(); }; ln(pp, pp + 130, 'rgba(120,235,225,.8)', Math.max(1.5, 4 / m)); ln(pp - 60, pp, '#fff', Math.max(2.5, 7 / m)); } g.lineCap = 'butt'; }
-  for (const [n, x, z] of PLACES.slice(6)) { const [u, v] = bigXY(x, z); g.fillStyle = '#fff'; g.beginPath(); g.arc(u, v, 3, 0, TAU); g.fill(); label(n, u + 8, v + 4); }
+  for (const [n, x, z] of PLACES.slice(6)) { if (n[0] === '⛵') continue; const [u, v] = bigXY(x, z); g.fillStyle = '#fff'; g.beginPath(); g.arc(u, v, 3, 0, TAU); g.fill(); label(n, u + 8, v + 4); }
   for (const [x, z] of TOWERS) dot(x, z, 4, '#7a4a30');
   for (const [x, z] of [[-1291, 18], [907, 247]]) dot(x, z, 7, '#d3222a', m < 2.5 ? 'Socorristas' : '', true); dot(-1279, -20, 7, '#1c57a5', m < 1.6 ? 'Punto accesible' : '', true);
   for (const P of POSTS) dot(P.x, P.z, 7, '#ffc56b', m < 2.5 ? P.surf ? 'Tablas de surf' : 'Material' : '');
@@ -44,6 +45,7 @@ function drawBig() {
   dot(JEEP.x, JEEP.z, 7, '#e2582a', m < 1.2 ? 'Jeep' : '', true); for (const C of CARS) if (C.K === QUAD.K) dot(C.x, C.z, 6, '#d01c20', m < 1.2 ? 'Quad' : '', true);
   for (const id in NET.peers) { const P = NET.peers[id]; if (P.st && P.st.p && performance.now() - P.seen < 6000) dot(P.st.x, P.st.z, 7, '#ff9a3c', P.st.n || 'Rider'); }
   for (const L of LADS) dot(...pw(L.u, L.e + 3), 5, '#f2c21a', m < 1.6 ? 'Escalera' : '');
+  if (window.__KET && !KET.on.v) KET.draw(g, bigXY, 11);
   vicDots(g, bigXY, W, H, 10, label);
   const [u, v] = bigXY(R.x, R.z); g.save(); g.translate(u, v); g.rotate(Math.atan2(Math.cos(R.h), -Math.sin(R.h))); g.fillStyle = '#c6f432'; g.strokeStyle = '#0d1620'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(17, 0); g.lineTo(-11, 10); g.lineTo(-6, 0); g.lineTo(-11, -10); g.closePath(); g.fill(); g.stroke(); g.restore(); label('Tú', u + 16, v - 10);
 }
@@ -73,7 +75,7 @@ bigCv.addEventListener('pointercancel', e => { BIG.pts.delete(e.pointerId); BIG.
 bigCv.addEventListener('wheel', e => { e.preventDefault(); bigZoom(e.deltaY > 0 ? 1.2 : 1 / 1.2, e.clientX, e.clientY); }, { passive: false });
 bigEl.querySelector('.bmX').onclick = closeMap;
 { const [a, b] = bigEl.querySelectorAll('.bmZ button'); a.onclick = () => bigZoom(1 / 1.5, innerWidth / 2, innerHeight / 2); b.onclick = () => bigZoom(1.5, innerWidth / 2, innerHeight / 2); }
-bigEl.querySelector('.bmP').onclick = e => { const b = e.target.closest('button'); if (b) travel(...PLACES[b.dataset.i].slice(1)); };
+bigEl.querySelector('.bmP').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = PLACES[b.dataset.i]; if (p[3] && GAME.running) { landAt(p[1], p[2]); WK.cy = R.h = Math.atan2(MAR.n[1], MAR.n[0]) + (p[3] - 1) * 0.5; BIG.was = false; closeMap(); say('EL NÁUTICO<small>acércate y súbete</small>', 'info', 2); } else travel(p[1], p[2]); };   // los del pantalán, directos
 
 // =====================================================================================
 //  VIAJAR
@@ -91,6 +93,8 @@ const carOK = (x, z) => { if (!inTerr(x, z, 20) || groundH(x, z) < 0.3) return f
 function travel(x, z) {
   if (!GAME.running) return; x = clamp(x, -3350, 3350); z = clamp(z, -3350, 625);
   if (WK.ph === 'drive' && CAR.K.ski) { const q = nearestSpot(x, z, seaOK, 1500); if (!q) return; Object.assign(MOTO, { x: q[0], z: q[1], v: 0, vy: 0, air: false, off: false }); MOTO.h = MOTO.vh = groundC(x, z) === G_.SEA && z < -900 ? MOTO.h : seaward(q[0], q[1]); settleMoto(-1); WK.look = null; WK.cy = MOTO.h; trail.pts.length = 0; BIG.was = false; closeMap(); say(zoneName(...q), 'info', 1.6); return; }
+  // en la Tatanka o en el velero, si pinchas en el mar vas con ellos
+  if (window.__KET && (KET.on.v && !KET.on.seat || __TW.on.v && __TW.on.mode === 'pilot') && groundC(x, z) === G_.SEA && groundH(x, z) < -0.3) { const q = nearestSpot(x, z, seaOK, 1500); if (q) { KET.on.v ? KET.put(...q) : __TW.put(...q); BIG.was = false; closeMap(); say(zoneName(...q), 'info', 2); return; } }
   const drv = WK.ph === 'drive', c = groundC(x, z), land = c !== G_.SEA || groundH(x, z) > -0.3 || drv; let p;
   if (land) { x = clamp(x, TERR.x0 + 25, TERR.x1 - 25); z = clamp(z, TERR.z0 + 25, TERR.z1 - 25); }
   if (drv) { p = nearestSpot(x, z, carOK, 1500, 4); if (p) { CAR.x = p[0]; CAR.z = p[1]; CAR.v = CAR.st = 0; CAR.vh = CAR.h; WK.look = null; WK.cy = CAR.h; const C = CAR; settleCar(-1); CAR = C; } }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="kite-ver" content="64">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
+<meta name="kite-ver" content="65">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -277,6 +277,8 @@
       <b>El jeep</b><span>Está en la arena, junto al espigón (rectángulo naranja del mapa). 🚙 te lleva. Acércate y toca SUBIR AL JEEP. El círculo izquierdo gira. El derecho acelera al pulsarlo y, arrastrando, mueve la vista. FRENAR es el freno de mano: con el volante girado se cruza el culo, y al soltar se endereza. Parado sale ATRÁS. Si tu material está cerca, viaja en la baca y se descarga donde aparques en la arena. BAJAR para seguir a pie. El quad, la moto de agua y las patrullas se conducen igual</span><span><kbd>V</kbd> <kbd>WASD</kbd> <kbd>Espacio</kbd> <kbd>Intro</kbd></span>
       <b>El mapa</b><span>Tócalo y se abre en grande: arrástralo, acércalo con dos dedos o con + y −, y pincha donde quieras ir. En la arena apareces andando con tu material; en el agua, navegando; y en el jeep o el quad, viajas con él</span><span><kbd>G</kbd></span>
       <b>La moto de agua</b><span>La de Canet, en su remolque junto a la torre del medio. COGER LA MOTO: la empujas al agua, la camilla gira hacia atrás, subes y se lleva como el jeep. Para bajarte, llévala a la arena. Otro jugador puede acercarse andando y SUBIR A LA CAMILLA, tumbado detrás. En ese puesto hay también kite, wing y pádel surf</span><span></span>
+      <b>La Tatanka y el wake</b><span>Está amarrada en el náutico, dentro de Puerto Siles (en el mapa grande, 🛥️ Barca Tatanka). Acércate por el pantalán y SUBIR A LA TATANKA: eliges llevarla tú o hacer wake detrás. Conduciendo, el círculo izquierdo es el timón y el derecho el gas. Haciendo wake, mantén y suelta el derecho para saltar la estela; el botón TRUCOS los explica todos. AL PUERTO la deja amarrada</span><span><kbd>T</kbd></span>
+      <b>El velero</b><span>Un ketch de dos palos que va y viene solo: amarra en el náutico, al otro lado del pantalán de la Tatanka, sale, sube hasta Canet y baja por la playa del Puerto. SUBIR AL VELERO desde el pantalán, o en el mar acercándote navegando o con la moto de agua. Suben hasta siete: el primero lo lleva y los demás van sentados en cubierta. Círculo izquierdo, el timón; derecho, el motor. IZAR VELAS y anda con el viento: de cara no avanza, de través es cuando más corre</span><span><kbd>T</kbd> <kbd>Espacio</kbd></span>
       <b>El rescate</b><span>Al coger la moto de agua sale un círculo rojo en el mapa: alguien se ahoga cerca de la orilla, cada vez en un sitio. Acércate despacio y se sube a la camilla; si llevas a otro detrás, lo sube él. Llévalo a la arena y son 1000 puntos</span><span></span>
       <b>Socorristas de Canet</b><span>Junto a la pasarela del Racó de Mar (cuadro rojo del mapa): casetas de franjas, toldo y gente sentada. Van llegando bañistas cojeando, con muletas o con una picadura, y los curan. Más abajo, junto al agua, está el punto accesible para gente con discapacidad (cuadro azul)</span><span></span>
       <b>Socorristas del Puerto</b><span>La caseta blanca de arriba de la playa, con la torre de madera enfrente (cuadro rojo del mapa). Uno avisa de las corrientes y otro va y viene de la torre con la boya. Al lado hay dos quads rojos: acércate y SUBIR AL QUAD</span><span></span>
@@ -296,6 +298,6 @@
   window.addEventListener('error', e => { const el = document.getElementById('err'); el.style.display = 'block'; el.textContent += (e.message || e) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '') + '\n'; });
 </script>
 <script src="vendor.js"></script>
-<script>const V_ = Date.now(); for (const s of ['mapa.js', 'escenario.js', 'urbe.js', 'calles.js', 'tierra.js', 'humano.js', 'pelo.js', 'andar.js', 'jeep.js', 'moto.js', 'surf.js', 'olas.js', 'base.js', 'rescate.js', 'voces.js', 'motores.js', 'torre.js', 'puesto.js', 'socorro.js', 'ambulancia.js', 'salvamento.js', 'pantalan.js', 'policia.js', 'apoyo.js', 'juego.js', 'viaje.js', 'musica.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
+<script>const V_ = Date.now(); for (const s of ['mapa.js', 'siles.js', 'escenario.js', 'urbe.js', 'calles.js', 'tierra.js', 'nautico.js', 'humano.js', 'pelo.js', 'andar.js', 'jeep.js', 'moto.js', 'surf.js', 'olas.js', 'base.js', 'rescate.js', 'voces.js', 'motores.js', 'torre.js', 'puesto.js', 'socorro.js', 'ambulancia.js', 'salvamento.js', 'pantalan.js', 'policia.js', 'apoyo.js', 'juego.js', 'viaje.js', 'wake.js', 'velero.js', 'musica.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
 </body>
 </html>
