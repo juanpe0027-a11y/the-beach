@@ -136,23 +136,24 @@ function updateMoto(dt) {
     R.x = x; R.z = z; R.y = Math.max(groundH(x, z), -1.05); if (t > 2.15) { C.p0 = [R.x, R.z]; setPh('sit'); }
   } else if (WK.ph === 'sit') {
     C.seat = ease(t / 1.1); C.h += clamp(angDiff(C.h, sea), -2.6 * dt, 2.6 * dt); C.vh = C.h;
-    if (t > 1.15 && Math.abs(angDiff(C.h, sea)) < 0.5 || t > 3) { C.seat = 1; PL.keep = false; C.used = true; C.off = false; C.vy = 0; WK.press = true; WK.camT = 9; setPh('drive'); sfxThump(80, 0.4, 0.3); say('¡A FONDO!<small>círculo izquierdo: arriba acelera, abajo marcha atrás, a los lados gira</small>', 'clean', 2.8); }
+    if (t > 1.15 && Math.abs(angDiff(C.h, sea)) < 0.5 || t > 3) { C.seat = 1; PL.keep = false; C.used = true; C.off = false; C.vy = 0; WK.press = true; WK.camT = 9; setPh('drive'); sfxThump(80, 0.4, 0.3); say('¡A FONDO!<small>derecha: pulsa para acelerar y arrastra para mirar · izquierda: gira</small>', 'clean', 2.8); }
   } else if (WK.ph === 'drive') {
-    const ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1); let iy = clamp(IN.L.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1); if (Math.abs(iy) < 0.15) iy = 0;
+    const P = pedals(C, dt), ix = P.ix; let iy = P.iy; const bk = P.brake && !C.air && !C.off;
     const cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0), cy = IN.R.y; WK.cy += cx * 2.4 * dt; WK.cp = clamp(WK.cp - cy * 1.4 * dt, -0.02, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
     if (WK.camT > 1.2) { WK.cy += angDiff(WK.cy, C.h) * clamp(dt * (0.8 + Math.min(2.4, Math.abs(C.v) * 0.3)), 0, 1); WK.cp = lerp(WK.cp, 0.2, clamp(dt * 0.8, 0, 1)); }
-    const act = IN.btn.jump || k.Enter, depth = groundH(C.x, C.z); C.say = Math.max(0, C.say - dt);
+    const act = P.exit, depth = groundH(C.x, C.z); C.say = Math.max(0, C.say - dt);
     if (act && !WK.press) { if (depth > -1.15) C.off = true; else if (!C.say) { C.say = 2.5; say('AQUÍ CUBRE<small>llévala hasta la arena para bajarte</small>', 'info', 2.2); } } WK.press = act;
     if (C.off) iy = 0; C.gas = C.air ? 0.4 * iy : iy;
     const v0 = C.v, av = Math.abs(C.v);
-    if (!C.air) { if (iy > 0) C.v += (C.v < 0 ? 9 : 8.5 * (1 - (C.v / 24) ** 2)) * iy * dt; else if (iy < 0) C.v += (C.v > 0.3 ? 8 : 2.6 * Math.max(0, 1 + C.v / 3.5)) * iy * dt; C.v -= Math.sign(C.v) * Math.min(av, ((iy ? 0.1 : 0.7) + 0.10 * av * (iy ? 0 : 1) + (C.off ? 6 : 0) + Math.abs(ix) * av * 0.05) * dt); }
-    C.st = lerp(C.st, ix * 0.45, clamp(dt * 6, 0, 1)); const yr = C.st / 0.45 * (0.25 + 1.25 * smooth(0, 7, av)) * (1 - 0.35 * av / 24) * (iy > 0.1 ? 1 : 0.7) * (C.air ? 0.3 : 1) * (C.v < -0.2 ? -1 : 1);
-    C.h += yr * dt; C.vh += angDiff(C.vh, C.h) * clamp(dt * (C.air ? 0 : 3.2), 0, 1); C.lean = lerp(C.lean, C.st / 0.45 * 0.34 * smooth(2, 12, av), clamp(dt * 4, 0, 1)); C.pit = lerp(C.pit, clamp((C.v - v0) / dt * 0.012, -0.05, 0.065), clamp(dt * 4, 0, 1));
+    if (!C.air) { if (bk) C.v -= Math.sign(C.v) * Math.min(av, 7.5 * dt); if (iy > 0) C.v += (C.v < 0 ? 9 : 8.5 * (1 - (C.v / 24) ** 2)) * iy * dt; else if (iy < 0) C.v += (C.v > 0.3 ? 8 : 2.6 * Math.max(0, 1 + C.v / 3.5)) * iy * dt; C.v -= Math.sign(C.v) * Math.min(av, ((iy ? 0.1 : 0.7) + 0.10 * av * (iy ? 0 : 1) + (C.off ? 6 : 0) + Math.abs(ix) * av * 0.05) * dt); }
+    C.st = lerp(C.st, ix * 0.45, clamp(dt * 6, 0, 1)); const yr = C.st / 0.45 * (0.25 + 1.25 * smooth(0, 7, av)) * (1 - 0.35 * av / 24) * (iy > 0.1 ? 1 : 0.7) * (C.air ? 0.3 : 1) * (C.v < -0.2 ? -1 : 1) * (bk ? 1.7 : 1);
+    C.h += yr * dt; C.vh += angDiff(C.vh, C.h) * clamp(dt * (C.air ? 0 : bk ? 1 : 3.2), 0, 1); C.lean = lerp(C.lean, C.st / 0.45 * 0.34 * smooth(2, 12, av), clamp(dt * 4, 0, 1)); C.pit = lerp(C.pit, clamp((C.v - v0) / dt * 0.012, -0.05, 0.065), clamp(dt * 4, 0, 1));
     const vx = Math.cos(C.vh) * C.v, vz = Math.sin(C.vh) * C.v, nx = clamp(C.x + vx * dt, -3350, 3350), nz = Math.max(C.z + vz * dt, -3350), nose = (C.v < 0 ? -1 : 1) * 1.5; let hit = null;
     for (const [a, b] of [[nose, 0], [nose * 0.6, 0.5], [nose * 0.6, -0.5], [0, 0]]) { const h = solidAt(nx + Math.cos(C.h) * a - Math.sin(C.h) * b, nz + Math.sin(C.h) * a + Math.cos(C.h) * b, 'sup'); if (h && h !== 'playa') { hit = h; break; } if (h) hit = h; }
     if (hit && hit !== 'playa') { if (av > 2.5) { sfxThump(60, 0.5, 0.25); sfxSplash(0.5); say('¡CUIDADO!<small>' + hit + '</small>', 'fall', 1.1); } if (solidAt(C.x, C.z, 'sup')) { C.x = nx; C.z = nz; } C.v *= -0.3; }
     else { C.x = nx; C.z = nz; if (hit) { C.off = true; C.v *= Math.exp(-3.5 * dt); if (groundH(C.x, C.z) > 0.05) C.v = 0; } }   // vara en la arena
     R.v = Math.abs(C.v);
+    if (bk && C.v > 3 && Math.random() < dt * 40) for (const s of [-1, 1]) { const [x, z] = carPt(-1.2, s * 0.6); emit(x, C.y + 0.2, z, vx * 0.6 + (Math.random() - 0.5) * 3, 1.5 + Math.random() * 2, vz * 0.6 + (Math.random() - 0.5) * 3, 0.36, 0.8); }   // clavada: levanta una cortina de agua
     if (av > 3 && !C.air && Math.random() < dt * (10 + av * 4)) { const [x, z] = carPt(-1.8, 0), f = av * 0.12, j = iy > 0 ? 1.6 : 0.7; emit(x, surfaceH(x, z, GAME.t) + 0.15, z, -Math.cos(C.h) * f + (Math.random() - 0.5) * 2, (1 + Math.random() * 1.6) * j, -Math.sin(C.h) * f + (Math.random() - 0.5) * 2, 0.32, 0.8); for (const s of [-1, 1]) { const [u, w] = carPt(0.5, s * 0.65); emit(u, C.y + 0.3, w, vx * 0.4 - Math.sin(C.h) * s * (1.5 + av * 0.12), 0.8 + Math.random(), vz * 0.4 + Math.cos(C.h) * s * (1.5 + av * 0.12), 0.24, 0.6); } }
     if (C.off && Math.abs(C.v) < 0.35) {
       C.v = 0; C.gas = 0; const o = [[-0.2, -1.15], [-0.2, 1.15], [2.2, 0], [-2.2, 0], [0.8, -1.3], [0.8, 1.3]].map(p => carPt(...p)).filter(p => canWalk(...p)).sort((a, b) => groundH(...b) - groundH(...a))[0];

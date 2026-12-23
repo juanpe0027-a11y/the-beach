@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="kite-ver" content="53">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
+<meta name="kite-ver" content="54">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -78,7 +78,13 @@
   .nickrow.falta { animation: falta .5s; } .nickrow.falta input { border-color: #ff5a4e; box-shadow: 0 0 0 3px rgba(255,90,78,.45); } @keyframes falta { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
   #bLad { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(112px + env(safe-area-inset-bottom)); padding: 14px 20px; border-radius: 30px; border: 2.5px solid #fff; background: rgba(242,194,26,.92); color: #15171a; font: 900 15px/1 system-ui, sans-serif; letter-spacing: .04em; white-space: nowrap; pointer-events: auto; z-index: 3; } #bLad[hidden] { display: none; }
   @media (max-width: 520px) and (orientation: portrait) { #bLad { bottom: calc(330px + env(safe-area-inset-bottom)); } }
-  #bJump.on { transform: scale(.94); }
+  #bJump.on, #bExit.on, #bRev.on { transform: scale(.94); }
+  /* al volante: girar a la izquierda, gas y vista a la derecha, freno al lado, y atrás solo cuando está parado */
+  #bExit, #bRev { display: none; position: absolute; width: 64px; height: 64px; border-radius: 50%; border: 2px solid #fff; background: rgba(10,53,65,.3); color: #fff; font: 900 11px Arial, sans-serif; letter-spacing: .5px; pointer-events: auto; touch-action: none; padding: 0; }
+  #hud.drive #bExit, #hud.drive #bRev:not([hidden]) { display: block; } #bRev { border-color: var(--sun); background: rgba(255,157,46,.55); }
+  #bExit { right: max(53px, env(safe-area-inset-right)); bottom: calc(272px + env(safe-area-inset-bottom)); } #bRev { right: calc(max(46px, env(safe-area-inset-right)) + 90px); bottom: calc(187px + env(safe-area-inset-bottom)); }
+  #hud.drive #bJump { border-color: #ff5a4e; font-size: 13px; } #hud.drive #bJump.on { background: rgba(255,90,78,.6); }
+  #hud.drive #stR .knob { width: 62px; height: 62px; left: calc(50% - 31px); top: calc(50% - 31px); font-size: 14px; } #stR.gas .knob { background: rgba(163,216,60,.65); border-color: var(--lima); }
   #tricks { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: calc(170px + env(safe-area-inset-bottom)); display: none; grid-template-columns: repeat(2, 92px); gap: 8px; pointer-events: auto; }
   #tricks button { height: 40px; border-radius: 20px; border: 1.5px solid #58dfff; background: rgba(23,106,186,.35); color: #fff; font: 800 11px Arial, sans-serif; touch-action: none; }
   .cards.locked { opacity: .45; pointer-events: none; filter: grayscale(.5); }
@@ -89,8 +95,8 @@
   #hud.auto #stL, #hud.auto #stR, #hud.auto #bJump { opacity: .25; }
   #tricks button.on { background: rgba(88,223,255,.6); }
   #hud.inAir #tricks { display: grid; } #hud.inAir #bJump { display: none; }
-  @media (orientation: landscape) and (max-height: 520px) { .bb { gap: 7px; } .bb button { width: 30px; height: 30px; font-size: 13px; } #bJump { right: calc(max(18px, env(safe-area-inset-right)) + 150px); bottom: calc(30px + env(safe-area-inset-bottom)); } #tricks { right: calc(max(18px, env(safe-area-inset-right)) + 150px); bottom: calc(62px + env(safe-area-inset-bottom)); } }
-  @media (max-width: 520px) and (orientation: portrait) { .bb { gap: 4px; } .bb button { width: 30px; height: 30px; font-size: 13px; } .stick { width: 124px; height: 124px; } #stL { width: 190px; height: 108px; } #bJump { bottom: calc(205px + env(safe-area-inset-bottom)); right: 30px; } #tricks { bottom: calc(205px + env(safe-area-inset-bottom)); } #map { width: 120px; height: 90px; } .bb { bottom: calc(160px + env(safe-area-inset-bottom)); } }
+  @media (orientation: landscape) and (max-height: 520px) { .bb { gap: 7px; } .bb button { width: 30px; height: 30px; font-size: 13px; } #bJump { right: calc(max(18px, env(safe-area-inset-right)) + 150px); bottom: calc(30px + env(safe-area-inset-bottom)); } #tricks { right: calc(max(18px, env(safe-area-inset-right)) + 150px); bottom: calc(62px + env(safe-area-inset-bottom)); } #hud.drive #bJump { right: calc(max(18px, env(safe-area-inset-right)) + 144px); } #bExit { right: calc(max(18px, env(safe-area-inset-right)) + 38px); bottom: calc(172px + env(safe-area-inset-bottom)); } #bRev { right: calc(max(18px, env(safe-area-inset-right)) + 151px); bottom: calc(118px + env(safe-area-inset-bottom)); } }
+  @media (max-width: 520px) and (orientation: portrait) { .bb { gap: 4px; } .bb button { width: 30px; height: 30px; font-size: 13px; } .stick { width: 124px; height: 124px; } #stL { width: 190px; height: 108px; } #bJump { bottom: calc(205px + env(safe-area-inset-bottom)); right: 30px; } #bExit { bottom: calc(294px + env(safe-area-inset-bottom)); right: 37px; } #bRev { bottom: calc(212px + env(safe-area-inset-bottom)); right: 120px; } #tricks { bottom: calc(205px + env(safe-area-inset-bottom)); } #map { width: 120px; height: 90px; } .bb { bottom: calc(160px + env(safe-area-inset-bottom)); } }
 
   /* menú: pegatinas sobre la escena, abajo a la izquierda (estilo del wake) */
   #menu { position: fixed; inset: 0; z-index: 5; display: flex; align-items: flex-end; justify-content: flex-start;
@@ -182,6 +188,7 @@
   <div id="msg"></div>
   <div class="stick" id="stL"></div>
   <button id="bJump" data-t="jump">SALTO</button>
+  <button id="bExit" data-t="exit">BAJAR</button><button id="bRev" data-t="rev" hidden>ATRÁS</button>
   <button id="bLad" hidden></button>
   <div id="tricks">
     <button data-t="back">BACKROLL</button><button data-t="front">FRONTROLL</button>
@@ -249,9 +256,9 @@
       <b>Récords</b><span>Tus puntos se guardan solos en este móvil; en Récords ves tu mejor sesión y el ranking de todos</span><span></span>
       <b>Las olas</b><span>Hay olas en el Pantalán (nacen en las rocas y corren hacia el norte) y en Puerto Siles. Entra una cada trece segundos, corren en paralelo a la playa y se pueden surfear casi un minuto. Con cometa, wing o moto de agua, si vas rápido contra la ola la saltas. En el mapa grande se ven venir. Botón 🏄 (o la O): te lleva a las que tengas más cerca, justo delante de la que viene</span><span></span>
       <b>Salir a la arena</b><span>Navega hacia la playa (o toca 🏖️ y vas solo): el rider se baja, sube andando, posa la cometa o el ala y deja la tabla. Luego andas tú con el círculo izquierdo, miras con el derecho y corres con CORRER. Para volver, acércate a tu material (cuadrado naranja en el mapa) y toca COGER MATERIAL</span><span><kbd>B</kbd> <kbd>WASD</kbd></span>
-      <b>El jeep</b><span>Está en la arena, junto al espigón (rectángulo naranja del mapa). 🚙 te lleva. Acércate y toca SUBIR AL JEEP: círculo izquierdo arriba acelera, abajo frena y marcha atrás, a los lados gira; con el derecho miras. Si tu material está cerca, viaja en la baca y se descarga donde aparques en la arena. BAJAR para seguir a pie. Al lado tienes el quad rojo de socorrismo, que se conduce igual</span><span><kbd>V</kbd> <kbd>WASD</kbd> <kbd>Intro</kbd></span>
+      <b>El jeep</b><span>Está en la arena, junto al espigón (rectángulo naranja del mapa). 🚙 te lleva. Acércate y toca SUBIR AL JEEP. El círculo izquierdo gira. El derecho acelera al pulsarlo y, arrastrando, mueve la vista. FRENAR es el freno de mano: con el volante girado se cruza el culo, y al soltar se endereza. Parado sale ATRÁS. Si tu material está cerca, viaja en la baca y se descarga donde aparques en la arena. BAJAR para seguir a pie. El quad, la moto de agua y las patrullas se conducen igual</span><span><kbd>V</kbd> <kbd>WASD</kbd> <kbd>Espacio</kbd> <kbd>Intro</kbd></span>
       <b>El mapa</b><span>Tócalo y se abre en grande: arrástralo, acércalo con dos dedos o con + y −, y pincha donde quieras ir. En la arena apareces andando con tu material; en el agua, navegando; y en el jeep o el quad, viajas con él</span><span><kbd>G</kbd></span>
-      <b>La moto de agua</b><span>La de Canet, en su remolque junto a la torre del medio. COGER LA MOTO: la empujas al agua, la camilla gira hacia atrás, subes y con el círculo izquierdo aceleras y giras. Para bajarte, llévala a la arena. Otro jugador puede acercarse andando y SUBIR A LA CAMILLA, tumbado detrás. En ese puesto hay también kite, wing y pádel surf</span><span></span>
+      <b>La moto de agua</b><span>La de Canet, en su remolque junto a la torre del medio. COGER LA MOTO: la empujas al agua, la camilla gira hacia atrás, subes y se lleva como el jeep. Para bajarte, llévala a la arena. Otro jugador puede acercarse andando y SUBIR A LA CAMILLA, tumbado detrás. En ese puesto hay también kite, wing y pádel surf</span><span></span>
       <b>El rescate</b><span>Al coger la moto de agua sale un círculo rojo en el mapa: alguien se ahoga cerca de la orilla, cada vez en un sitio. Acércate despacio y se sube a la camilla; si llevas a otro detrás, lo sube él. Llévalo a la arena y son 1000 puntos</span><span></span>
       <b>Música</b><span>Cambia sola según lo que cojas: kite, wing, surf, pádel, coche, moto de agua o patrulla robada. 🎵 la quita y la pone; en el menú tienes el volumen y ⏭ para pasar de canción</span><span></span>
       <b>La policía</b><span>En Canet patrulla un buggy y en el Puerto dos quads. Ponte cerca y frenan: ROBAR y te lo llevas. Te persiguen corriendo; si te paras y te alcanzan, te detienen. Si lo dejas, lo recogen y siguen patrullando</span><span></span>

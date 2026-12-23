@@ -153,6 +153,16 @@ function toJeep() {
   } else if (R.state !== 'walk') { toBeach(JEEP.x); say('A POR EL JEEP<small>sales a la arena y vuelve a tocar 🚙</small>', 'info', 2.4); }
 }
 
+// los mandos de todo lo que se conduce: izquierda gira · círculo derecho pulsado, gas (y arrastrando, la vista) · FRENAR, freno de mano · ATRÁS, solo parado · BAJAR
+// en el teclado: flechas o WASD (S frena y, parado, marcha atrás), espacio freno de mano, Intro bajar
+const PED = { gas: 0, stop: false, rev: false };
+function pedals(C, dt) {
+  const k = IN.kb, b = IN.btn, ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), dn = k.KeyS || k.ArrowDown, slow = Math.abs(C.v) < 0.7 || C.v < 0;
+  PED.gas = IN.R.gas || k.KeyW || k.ArrowUp ? Math.min(1, PED.gas + dt * 4) : 0;
+  const brake = !!(b.jump || k.Space || dn && C.v > 0.7 && !PED.kr); PED.kr = !!dn && (PED.kr || slow);
+  PED.stop = slow; const rev = !brake && !PED.gas && slow && !!(b.rev || PED.kr);
+  return { ix, brake, iy: brake ? 0 : PED.gas ? PED.gas : rev ? -1 : 0, exit: !!(b.exit || k.Enter) };
+}
 function updateJeep(dt) {
   if (CAR.K.ski) { updateMoto(dt); return; }
   WK.t += dt; const t = WK.t, k = IN.kb; WK.cr = 0; WK.near = false;
@@ -163,23 +173,29 @@ function updateJeep(dt) {
     else { WK.sp = 0; R.h += clamp(angDiff(R.h, CAR.h), -7 * dt, 7 * dt); if (Math.abs(angDiff(R.h, CAR.h)) < 0.1 || t > 5) { if (CAR.K.cap && WK.gear && !CAR.load && Math.hypot(WK.gear.x - CAR.x, WK.gear.z - CAR.z) < 12) loadGear(); CAR.p0 = [R.x, R.z]; if (!polRob(CAR)) setPh('sit'); } }
     R.y = groundH(R.x, R.z);
   } else if (WK.ph === 'sit') {
-    CAR.seat = ease(t / 1.0); if (t > 1.05) { CAR.seat = 1; setPh('drive'); CAR.used = true; WK.camT = 9; CAR.off = false; WK.press = true; sfxThump(70, 0.35, 0.3); say('AL VOLANTE<small>círculo izquierdo: arriba acelera, abajo frena, a los lados gira</small>', 'clean', 2.8); }
+    CAR.seat = ease(t / 1.0); if (t > 1.05) { CAR.seat = 1; setPh('drive'); CAR.used = true; WK.camT = 9; CAR.off = false; CAR.hb = 0; WK.press = true; sfxThump(70, 0.35, 0.3); say('AL VOLANTE<small>derecha: pulsa para acelerar y arrastra para mirar · izquierda: gira</small>', 'clean', 3.2); }
   } else if (WK.ph === 'drive') {
-    const ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1); let iy = clamp(IN.L.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1); if (Math.abs(iy) < 0.18) iy = 0;
+    const P = pedals(CAR, dt), ix = P.ix; let iy = P.iy, bk = P.brake;
     const cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0), cy = IN.R.y; WK.cy += cx * 2.4 * dt; WK.cp = clamp(WK.cp - cy * 1.4 * dt, -0.02, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
     if (WK.camT > 1.2) { WK.cy += angDiff(WK.cy, CAR.h) * clamp(dt * (0.8 + Math.min(2.2, Math.abs(CAR.v) * 0.4)), 0, 1); WK.cp = lerp(WK.cp, 0.2, clamp(dt * 0.8, 0, 1)); }
-    if ((IN.btn.jump || k.Enter) && !WK.press) CAR.off = true; WK.press = IN.btn.jump || k.Enter; if (iy > 0.4 && Math.abs(CAR.v) < 0.3 && !IN.btn.jump) CAR.off = false;
-    if (CAR.off) iy = 0;
+    if (P.exit && !WK.press) CAR.off = true; WK.press = P.exit; if (iy > 0.4 && Math.abs(CAR.v) < 0.3 && !P.exit) CAR.off = false;
+    if (CAR.off) { iy = 0; bk = false; }
     // motor, freno y rozamiento: por la arena corre menos que por la calle; por el agua, casi nada
     const c = groundC(CAR.x, CAR.z), hard = c === G_.TOWN || c === G_.QUAY, wet = groundH(CAR.x, CAR.z) < 0.05, vm = CAR.K.vm[hard ? 0 : wet ? 1 : 2], v0 = CAR.v; CAR.gas = iy;
     if (CAR.off) CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), 9 * dt);
+    else if (bk) CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), (CAR.v > 0 ? hard ? 7.2 : 6.4 : 9) * dt);
     else if (iy > 0) CAR.v += (CAR.v < 0 ? 9 : (CAR.K.quad ? 6 : 4.6) * (1 - CAR.v / vm)) * iy * dt;
     else if (iy < 0) CAR.v += (CAR.v > 0.2 ? 9.5 : 3.2 * (1 + CAR.v / 4.5)) * iy * dt;
     else CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), (hard ? 1 : 2.2) * dt);
     if (Math.abs(CAR.v) > vm) CAR.v -= Math.sign(CAR.v) * 6 * dt;
     const stT = ix * 0.6 / (1 + Math.abs(CAR.v) * 0.09); CAR.st = lerp(CAR.st, stT, clamp(dt * 5, 0, 1));
-    const yr = CAR.v * Math.tan(CAR.st) / (CAR.K.quad ? 1.7 : 2.5), ym = 7 / Math.max(1, Math.abs(CAR.v)), nh = CAR.h + clamp(yr, -ym, ym) * dt;
-    CAR.vh = CAR.vh + angDiff(CAR.vh, nh) * clamp(dt * (hard ? 12 : 5), 0, 1);   // en la arena derrapa un poco
+    const yr = CAR.v * Math.tan(CAR.st) / (CAR.K.quad ? 1.7 : 2.5), ym = 7 / Math.max(1, Math.abs(CAR.v));
+    // freno de mano: se bloquean las ruedas de atrás y el culo se cruza hacia fuera hasta un ángulo que manda el volante; al soltar, agarra y se endereza solo
+    const dr = bk && CAR.v > 1.5; if (dr && !CAR.dr) CAR.ds = Math.abs(ix) > 0.12 ? Math.sign(ix) : Math.sign(CAR.st) || (Math.random() < 0.5 ? -1 : 1); CAR.dr = dr; if (Math.abs(ix) > 0.12) CAR.ds = Math.sign(ix);
+    CAR.hb = clamp((CAR.hb || 0) + dt * (dr ? 6 : -2.4), 0, 1); const sl = Math.max(0.3, Math.abs(ix)) * CAR.ds * 0.95 * smooth(1, 8, CAR.v), yd = clamp(angDiff(CAR.h, CAR.vh + sl) * 4.5, -2.6, 2.6), yn = clamp(yr, -ym, ym), hb = CAR.hb;
+    const nh = CAR.h + (hb > 0 && CAR.v > 0 ? dr ? lerp(yn, yd, hb) : yn : yn) * dt;
+    CAR.vh = CAR.vh + angDiff(CAR.vh, nh) * clamp(dt * lerp(hard ? 12 : 5, 0.95, Math.sqrt(hb)), 0, 1); if (Math.abs(CAR.v) < 0.15) CAR.vh = nh;   // en la arena derrapa un poco
+    CAR.slip = Math.abs(CAR.v) > 1.5 ? angDiff(CAR.vh, nh) : 0; if (CAR.v < 0) CAR.slip = 0;
     CAR.pit = lerp(CAR.pit, clamp((CAR.v - v0) / dt * 0.004, -0.045, 0.03), clamp(dt * 5, 0, 1));
     CAR.near = OBST.filter(o => Math.abs(o[0] - CAR.x) < 7 && Math.abs(o[1] - CAR.z) < 7); if (WK.gear && !CAR.load) CAR.near.push([WK.gear.x, WK.gear.z, 0.7]); for (const it of BASE.items) if (it.g.visible) CAR.near.push([it.x, it.z, 0.8]); for (const o of CARS) if (o !== CAR) CAR.near.push([o.x, o.z, o.K.w + 0.5]); for (const P of POSTS) if (P.ks && P.kite.visible) CAR.near.push([P.ks.p.x, P.ks.p.z, 2.6]);
     const nx = CAR.x + Math.cos(CAR.vh) * CAR.v * dt, nz = CAR.z + Math.sin(CAR.vh) * CAR.v * dt, now = carHit(CAR.x, CAR.z, CAR.h);
@@ -209,9 +225,13 @@ const TRACKS = (() => {
   const m = new T.InstancedMesh(g, new T.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), N); m.count = 0; m.frustumCulled = false; scene.add(m); return { m, N, i: 0 };
 })();
 function tracks(dt, c, wet) {
-  CAR.tr += Math.abs(CAR.v) * dt; const sand = c === G_.SAND || c === G_.SCRUB;
+  CAR.tr += Math.abs(CAR.v) * dt; const sand = c === G_.SAND || c === G_.SCRUB, sk = Math.abs(CAR.slip || 0) > 0.16 || CAR.dr && CAR.v > 2;
+  if (sk && !wet) {   // derrapando: polvo en la arena, humo en el asfalto, y se oye
+    if (Math.random() < dt * CAR.v * 5) for (const s of [-CAR.K.tk, CAR.K.tk]) { const [x, z] = carPt(-CAR.K.ax, s); emit(x, groundH(x, z) + 0.12, z, Math.cos(CAR.vh) * CAR.v * 0.35 + (Math.random() - 0.5) * 1.6, 0.8 + Math.random() * 1.1, Math.sin(CAR.vh) * CAR.v * 0.35 + (Math.random() - 0.5) * 1.6, 0.5, 0.75); }
+    CAR.sq = (CAR.sq || 0) - dt; if (CAR.sq <= 0) { CAR.sq = 0.11; const f = clamp(CAR.v / 14, 0.2, 1); if (sand) sfxBurst(0.2, 1500, 500, 0.2 * f); else sfxSkid(0.2, 0.12 * f); }
+  }
   while (CAR.tr > 0.5) {
-    CAR.tr -= 0.5; if (sand && !wet) for (const s of [-CAR.K.tk, CAR.K.tk]) { const [x, z] = carPt(-CAR.K.ax - Math.sign(CAR.v) * CAR.tr, s); Obj.position.set(x, groundH(x, z) + 0.014, z); Obj.rotation.set(0, -CAR.h, 0); Obj.scale.set(1, 1, 1); Obj.updateMatrix(); TRACKS.m.setMatrixAt(TRACKS.i, Obj.matrix); TRACKS.i = (TRACKS.i + 1) % TRACKS.N; TRACKS.m.count = Math.min(TRACKS.N, TRACKS.m.count + 1); TRACKS.m.instanceMatrix.needsUpdate = true; }
+    CAR.tr -= 0.5; if ((sand || sk) && !wet) for (const s of [-CAR.K.tk, CAR.K.tk]) { const [x, z] = carPt(-CAR.K.ax - Math.sign(CAR.v) * CAR.tr, s); Obj.position.set(x, groundH(x, z) + 0.014, z); Obj.rotation.set(0, -CAR.h, 0); Obj.scale.set(1, 1, 1); Obj.updateMatrix(); TRACKS.m.setMatrixAt(TRACKS.i, Obj.matrix); TRACKS.i = (TRACKS.i + 1) % TRACKS.N; TRACKS.m.count = Math.min(TRACKS.N, TRACKS.m.count + 1); TRACKS.m.instanceMatrix.needsUpdate = true; }
   }
   if (Math.abs(CAR.v) > 3 && (wet || sand) && Math.random() < dt * Math.abs(CAR.v) * (wet ? 5 : 1.6)) for (const s of [-CAR.K.tk, CAR.K.tk]) { const [x, z] = carPt(-CAR.K.ax - 0.1, s), b = -Math.sign(CAR.v) * (wet ? 2.5 : 1.2); emit(x, groundH(x, z) + 0.08 + (wet ? 0.1 : 0), z, Math.cos(CAR.h) * b + (Math.random() - 0.5) * 2, (wet ? 2 : 0.7) + Math.random(), Math.sin(CAR.h) * b + (Math.random() - 0.5) * 2, wet ? 0.3 : 0.35, wet ? 0.7 : 0.5); }
 }

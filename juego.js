@@ -449,14 +449,14 @@ addEventListener('pointerdown', e => {
   // en la barra, tocar en el extremo rojo (izquierda) o azul (derecha) es coger ese lado de la barra
   if (side === 'L' && R.state !== 'walk' && GAME.mode !== 'sup' && e.clientY > b.top - 20 && e.clientY < b.bottom + 20) { const rel = (e.clientX - b.left) / b.width; if (rel < 0.33) t.end = -1; else if (rel > 0.67) t.end = 1; }
   touches.set(e.pointerId, t);
-  const s = IN[side]; s.on = true; s.x = s.y = 0; s.ang = null; s.turn = 0;
+  const s = IN[side]; s.on = true; if (side === 'R') s.gas = R.state === 'walk' && WK.ph === 'drive' && Math.hypot(e.clientX - cx, e.clientY - cy) < rad * 1.25;   // al volante, pulsar el círculo es el gas; fuera de él, solo mirar s.x = s.y = 0; s.ang = null; s.turn = 0;
   $(side === 'L' ? 'stL' : 'stR').classList.add('on');
   if (abs || t.end) moveStick(t, e);
 });
 addEventListener('pointermove', e => { const t = touches.get(e.pointerId); if (t) moveStick(t, e); });
 const endTouch = e => {
   const t = touches.get(e.pointerId); if (!t) return; touches.delete(e.pointerId);
-  const s = IN[t.side]; s.on = false; s.x = s.y = 0; s.relEv = true;
+  const s = IN[t.side]; s.on = false; s.x = s.y = 0; s.relEv = true; s.gas = false;
   $(t.side === 'L' ? 'stL' : 'stR').classList.remove('on');
 };
 addEventListener('pointerup', endTouch); addEventListener('pointercancel', endTouch);
@@ -518,20 +518,24 @@ $('stL').innerHTML = `<svg viewBox="-110 -62 220 124" aria-hidden="true"><rect c
   <svg class="wkS" viewBox="-70 -70 140 140" aria-hidden="true"><circle r="62" class="rim"/><path d="M-7,-46 L0,-53 L7,-46 M-7,46 L0,53 L7,46 M-46,-7 L-53,0 L-46,7 M46,-7 L53,0 L46,7"/><text id="wkTxt" y="-28">ANDAR</text><circle id="wkKnob" r="20"/></svg>`;
 $('stR').innerHTML = stickSVG(['CEÑIR −', '', 'CEÑIR +', ''], '');
 // botones: salto (o pump) y, en el aire, los trucos; se mantienen pulsados
-for (const el of document.querySelectorAll('#bJump, #tricks button')) {
+for (const el of document.querySelectorAll('#bJump, #bExit, #bRev, #tricks button')) {
   const t = el.dataset.t, on = e => { e.preventDefault(); IN.btn[t] = true; if (t === 'loop') IN.btn.loopEv = true; el.classList.add('on'); };
   const off = () => { if (IN.btn[t] && t === 'jump') IN.btn.jumpRel = true; IN.btn[t] = false; el.classList.remove('on'); };
   el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
 }
 function drawSticks() {
+  const dv = R.state === 'walk' && WK.ph === 'drive'; if (dv !== drawSticks.dv) {
+    drawSticks.dv = dv; $('hud').classList.toggle('drive', dv); IN.btn.exit = IN.btn.rev = false; if (!dv) IN.R.gas = false; $('stR').querySelector('.knob').textContent = dv ? 'GAS' : ''; $('stR').querySelectorAll('text')[0].textContent = dv ? 'ACELERAR' : R.state === 'walk' ? '' : 'CEÑIR −';
+  }
+  if (dv) { const h = !(PED.stop || IN.btn.rev); if ($('bRev').hidden !== h) $('bRev').hidden = h; $('stR').classList.toggle('gas', PED.gas > 0); }
   const wk = R.state === 'walk', sup = !wk && GAME.mode === 'sup'; $('hud').classList.toggle('sup', sup); if (sup) { $('wkKnob').setAttribute('transform', `translate(${(IN.L.x * 34).toFixed(1)} ${(-IN.L.y * 34).toFixed(1)})`); { const a = R.sw ? 'SURFEAR' : 'REMAR', b = R.sw ? 'TRUCO' : 'SPRINT'; if ($('wkTxt').textContent !== a) $('wkTxt').textContent = a; if ($('bJump').textContent !== b) $('bJump').textContent = b; } $('bJump').classList.remove('take'); $('hud').classList.remove('walk', 'auto', 'inAir'); drawSticks.wk = false; return; }
   if (wk !== drawSticks.wk) {
-    drawSticks.wk = wk; $('hud').classList.toggle('walk', wk); const tx = $('stR').querySelectorAll('text'); ['CEÑIR −', '', 'CEÑIR +', ''].forEach((w, i) => { tx[i].textContent = wk ? ['', '', 'MIRAR', ''][i] : w; });
+    drawSticks.wk = wk; $('hud').classList.toggle('walk', wk); const tx = $('stR').querySelectorAll('text'); ['CEÑIR −', '', 'CEÑIR +', ''].forEach((w, i) => { tx[i].textContent = wk ? [dv ? 'ACELERAR' : '', '', 'MIRAR', ''][i] : w; });
   }
   if (wk) {
     $('stR').querySelector('.knob').style.transform = `translate(${(IN.R.x * 40).toFixed(1)}px, ${(-IN.R.y * 40).toFixed(1)}px)`;
-    $('wkKnob').setAttribute('transform', `translate(${(IN.L.x * 34).toFixed(1)} ${(-IN.L.y * 34).toFixed(1)})`); $('hud').classList.toggle('auto', AUTO() || PL.on && PL.s !== 'top'); const lb = WK.ph === 'drive' ? 'CONDUCIR' : 'ANDAR'; if ($('wkTxt').textContent !== lb) $('wkTxt').textContent = lb;
-    $('bJump').style.setProperty('--c', 0); const drv = WK.ph === 'drive' || WK.ph === 'sled', w = PL.on ? PL.edge !== null ? 'SALTAR AL AGUA' : 'CORRER' : drv ? 'BAJAR' : WK.ns ? 'SUBIR A LA CAMILLA' : WK.near ? 'COGER MATERIAL' : WK.car ? CAR.K.ski ? 'COGER LA MOTO' : (polOcc(CAR) ? 'ROBAR EL ' : 'SUBIR AL ') + CAR.K.n : WK.item ? { kite: 'COGER KITE', wing: 'COGER WING', sup: isSurf(WK.item.id) ? 'COGER TABLA' : 'COGER PÁDEL' }[WK.item.m] : 'CORRER'; if ($('bJump').textContent !== w) $('bJump').textContent = w; $('bJump').classList.toggle('take', !drv && !!(PL.on && PL.edge !== null || WK.ns || WK.near || WK.car || WK.item)); return;
+    $('wkKnob').setAttribute('transform', `translate(${(IN.L.x * 34).toFixed(1)} ${(-IN.L.y * 34).toFixed(1)})`); $('hud').classList.toggle('auto', AUTO() || PL.on && PL.s !== 'top'); const lb = WK.ph === 'drive' ? 'GIRAR' : 'ANDAR'; if ($('wkTxt').textContent !== lb) $('wkTxt').textContent = lb;
+    $('bJump').style.setProperty('--c', 0); const drv = WK.ph === 'drive' || WK.ph === 'sled', w = PL.on ? PL.edge !== null ? 'SALTAR AL AGUA' : 'CORRER' : dv ? 'FRENAR' : drv ? 'BAJAR' : WK.ns ? 'SUBIR A LA CAMILLA' : WK.near ? 'COGER MATERIAL' : WK.car ? CAR.K.ski ? 'COGER LA MOTO' : (polOcc(CAR) ? 'ROBAR EL ' : 'SUBIR AL ') + CAR.K.n : WK.item ? { kite: 'COGER KITE', wing: 'COGER WING', sup: isSurf(WK.item.id) ? 'COGER TABLA' : 'COGER PÁDEL' }[WK.item.m] : 'CORRER'; if ($('bJump').textContent !== w) $('bJump').textContent = w; $('bJump').classList.toggle('take', !drv && !!(PL.on && PL.edge !== null || WK.ns || WK.near || WK.car || WK.item)); return;
   }
   $('hud').classList.remove('auto'); $('bJump').classList.remove('take');
   $('stR').querySelector('.knob').style.transform = `translate(${(IN.R.x * 40).toFixed(1)}px, ${(-IN.R.y * 40).toFixed(1)}px)`;
@@ -1093,6 +1097,10 @@ function sfxBurst(dur, f0, f1, gain) {
   const ctx = SFX.ctx, s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime;
   s.buffer = SFX.buf; fl.type = 'lowpass'; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(f1, t + dur);
   g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(fl).connect(g).connect(SFX.master); s.start(t); s.stop(t + dur);
+}
+function sfxSkid(dur, gain) {   // goma contra el asfalto
+  if (!SFX.ctx || !SFX.on) return; const c = SFX.ctx, t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = SFX.buf; f.type = 'bandpass'; f.frequency.value = 950 + Math.random() * 180; f.Q.value = 9; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain * 3, t + 0.05); g.gain.linearRampToValueAtTime(0.0001, t + dur); s.connect(f).connect(g).connect(SFX.master); s.start(t, Math.random() * 5); s.stop(t + dur);
 }
 function sfxThump(f, gain, dur) {
   if (!SFX.ctx || !SFX.on) return;
