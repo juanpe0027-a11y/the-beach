@@ -139,7 +139,7 @@ function updateMoto(dt) {
     if (t > 1.15 && Math.abs(angDiff(C.h, sea)) < 0.5 || t > 3) { C.seat = 1; PL.keep = false; C.used = true; C.off = false; C.vy = 0; WK.press = true; WK.camT = 9; setPh('drive'); sfxThump(80, 0.4, 0.3); say('¡A FONDO!<small>derecha: pulsa para acelerar y arrastra para mirar · izquierda: gira</small>', 'clean', 2.8); }
   } else if (WK.ph === 'drive') {
     const P = pedals(C, dt), ix = P.ix; let iy = P.iy; const bk = P.brake && !C.air && !C.off;
-    const cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0), cy = IN.R.y; WK.cy += cx * 2.4 * dt; WK.cp = clamp(WK.cp - cy * 1.4 * dt, -0.02, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
+    const [cx, cy] = carLook(dt); WK.cy += cx * 1.25 * dt; WK.cp = clamp(WK.cp - cy * 0.6 * dt, -0.02, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
     if (WK.camT > 1.2) { WK.cy += angDiff(WK.cy, C.h) * clamp(dt * (0.8 + Math.min(2.4, Math.abs(C.v) * 0.3)), 0, 1); WK.cp = lerp(WK.cp, 0.2, clamp(dt * 0.8, 0, 1)); }
     const act = P.exit, depth = groundH(C.x, C.z); C.say = Math.max(0, C.say - dt);
     if (act && !WK.press) { if (depth > -1.15) C.off = true; else if (!C.say) { C.say = 2.5; say('AQUÍ CUBRE<small>llévala hasta la arena para bajarte</small>', 'info', 2.2); } } WK.press = act;

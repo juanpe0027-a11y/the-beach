@@ -155,6 +155,13 @@ function toJeep() {
 
 // los mandos de todo lo que se conduce: izquierda gira · círculo derecho pulsado, gas (y arrastrando, la vista) · FRENAR, freno de mano · ATRÁS, solo parado · BAJAR
 // en el teclado: flechas o WASD (S frena y, parado, marcha atrás), espacio freno de mano, Intro bajar
+// la vista al conducir: el dedo está pisando el gas, así que los movimientos pequeños no cuentan, y arranca y para con suavidad
+const LOOK = { x: 0, y: 0 };
+function carLook(dt) {
+  const k = IN.kb, f = (v, d) => Math.sign(v) * (Math.max(0, Math.abs(v) - d) / (1 - d)) ** 1.7, q = clamp(dt * 6, 0, 1);
+  LOOK.x = lerp(LOOK.x, clamp(f(IN.R.x, 0.35) + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0), -1, 1), q); LOOK.y = lerp(LOOK.y, f(IN.R.y, 0.5), q);
+  return [Math.abs(LOOK.x) < 0.02 ? 0 : LOOK.x, Math.abs(LOOK.y) < 0.02 ? 0 : LOOK.y];
+}
 const PED = { gas: 0, stop: false, rev: false };
 function pedals(C, dt) {
   const k = IN.kb, b = IN.btn, ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), dn = k.KeyS || k.ArrowDown, slow = Math.abs(C.v) < 0.7 || C.v < 0;
@@ -176,7 +183,7 @@ function updateJeep(dt) {
     CAR.seat = ease(t / 1.0); if (t > 1.05) { CAR.seat = 1; setPh('drive'); CAR.used = true; WK.camT = 9; CAR.off = false; CAR.hb = 0; WK.press = true; sfxThump(70, 0.35, 0.3); say('AL VOLANTE<small>derecha: pulsa para acelerar y arrastra para mirar · izquierda: gira</small>', 'clean', 3.2); }
   } else if (WK.ph === 'drive') {
     const P = pedals(CAR, dt), ix = P.ix; let iy = P.iy, bk = P.brake;
-    const cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0), cy = IN.R.y; WK.cy += cx * 2.4 * dt; WK.cp = clamp(WK.cp - cy * 1.4 * dt, -0.02, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
+    const [cx, cy] = carLook(dt); WK.cy += cx * 1.25 * dt; WK.cp = clamp(WK.cp - cy * 0.6 * dt, -0.02, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
     if (WK.camT > 1.2) { WK.cy += angDiff(WK.cy, CAR.h) * clamp(dt * (0.8 + Math.min(2.2, Math.abs(CAR.v) * 0.4)), 0, 1); WK.cp = lerp(WK.cp, 0.2, clamp(dt * 0.8, 0, 1)); }
     if (P.exit && !WK.press) CAR.off = true; WK.press = P.exit; if (iy > 0.4 && Math.abs(CAR.v) < 0.3 && !P.exit) CAR.off = false;
     if (CAR.off) { iy = 0; bk = false; }
