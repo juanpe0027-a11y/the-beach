@@ -1,0 +1,114 @@
+'use strict';
+// =====================================================================================
+//  EL RESCATE: al coger la moto de agua aparece un círculo rojo en el mapa, cerca de la orilla de Canet y cada vez en un
+//  sitio. Es alguien que se ahoga: te acercas despacio, nada hasta la camilla y se sube (si llevas a otro detrás, él lo
+//  agarra y lo sube). Lo llevas a la arena y está a salvo. Lo lleva quien conduce; los demás lo ven por la sala.
+//  VIC.s: 0 pidiendo ayuda · 1 subiendo a la camilla · 2 en la camilla · 3 andando por la arena · 4 a salvo
+// =====================================================================================
+const VIC = { on: false, x: 0, z: 0, s: 0, t: 0, side: 1, h: 0, wait: 0, n: 0, lx: 1e9, lz: 0, cap: 0, hint: 0, x0: 0, z0: 0 }, VV = {};
+const VCOL = [[0xe8352c, 0xffffff], [0x1f7ae0, 0xffc21a], [0xf07f1c, 0x1c2f6b], [0x18a08a, 0xf04a7a]];
+const rd2 = v => Math.round(v * 100) / 100;
+const vicData = () => VIC.on ? [rd2(VIC.x), rd2(VIC.z), VIC.s, rd2(VIC.t), VIC.side, rd2(VIC.h), VIC.cap, rd2(VIC.x0), rd2(VIC.z0)] : null;
+const vicOf = id => id === NET.id ? vicData() : (NET.peers[id] && NET.peers[id].st && NET.peers[id].st.vi) || null;
+const motoOf = id => id === NET.id ? MOTO.m : (sledHost(id) || {}).m;
+const helperOf = id => (WK.ph === 'sled' && WK.sled === id) || Object.values(NET.peers).some(q => q.st && q.st.sl === id && performance.now() - q.seen < 6000);
+const vicBusy = q => !!q && (q[2] === 1 || q[2] === 2);
+
+function vicSpawn() {
+  for (let i = 0; i < 300; i++) {
+    const x = -1740 + Math.random() * 920, z = shoreZ(x) - 40 - Math.random() * 95; if (!seaOK(x, z) || Math.hypot(x - MOTO.x, z - MOTO.z) < 130 || Math.hypot(x - VIC.lx, z - VIC.lz) < 220) continue;
+    Object.assign(VIC, { on: true, x, z, s: 0, t: 0, lx: x, lz: z, cap: VIC.n % VCOL.length, hint: 0, h: Math.random() * TAU }); say('🆘 ALGUIEN SE AHOGA<small>ve al círculo rojo del mapa</small>', 'fall', 3.4); return;
+  }
+}
+// la figura: el mismo cuerpo que los riders, con otra ropa y gorro de baño
+function vicBuild(cap) {
+  const src = RIDERS.david || RIDERS.juanp; if (!src) return null; const h = setupHuman({ scene: T.SkeletonUtils.clone(src.sc) }); if (!h) return null; const [suit, hat] = VCOL[cap] || VCOL[0], off = [];
+  h.sc.traverse(o => { if (!o.isMesh) return; const n = o.name; if (/^(arnes|barra_arnes|dilatacion|ceja_|cartilago)/.test(n)) off.push(o); else if (n === 'neopreno') o.material = MAT(suit, 0.6, 0); else if (n === 'casco') o.material = MAT(hat, 0.45, 0); });
+  off.forEach(o => { o.visible = false; });
+  const inn = new T.Group(), body = new T.Group(); inn.add(body); body.add(h.root); body.rotation.y = Math.PI / 2; scene.add(inn); const label = makeLabel('¡SOCORRO!'); scene.add(label); return { h, inn, label, cap, gait: 0, y: 0 };
+}
+function vicDrop(k) { const V = VV[k]; if (V) { scene.remove(V.inn, V.label); delete VV[k]; } }
+
+// ---- lo que pasa: solo lo decide quien lleva la moto
+function vicStep(dt) {
+  const V = VIC, M = MOTO, drv = CAR === M && WK.ph === 'drive', at = CAR === M && (drv || WK.ph === 'push' || WK.ph === 'flip' || WK.ph === 'sit');
+  if (!V.on) { V.wait = Math.max(0, V.wait - dt); if (at && GAME.running && V.wait === 0) vicSpawn(); return; }
+  if (!GAME.running || V.s < 3 && M.onT && !at) { V.on = false; V.wait = 0; return; }   // la moto ha vuelto a su sitio
+  V.t += dt;
+  if (V.s === 0) {
+    const [sx, sz] = (() => { const c = Math.cos(M.h), s = Math.sin(M.h); return [M.x - c * 2.6, M.z - s * 2.6]; })(), dm = Math.hypot(V.x - M.x, V.z - M.z), d = Math.min(dm, Math.hypot(V.x - sx, V.z - sz)), av = Math.abs(M.v);
+    if (dm < 1.7) { const a = Math.atan2(V.z - M.z, V.x - M.x); V.x = M.x + Math.cos(a) * 1.75; V.z = M.z + Math.sin(a) * 1.75; }   // no se le pasa por encima
+    if (drv && d < 7.5 && av < 5.5) { const dx = V.x - M.x, dz = V.z - M.z; V.side = -Math.sin(M.h) * dx + Math.cos(M.h) * dz < 0 ? -1 : 1; V.s = 1; V.t = 0; V.x0 = V.x; V.z0 = V.z; say(helperOf(NET.id) ? 'LO TIENE<small>tu compañero lo sube a la camilla</small>' : '¡YA SUBE!<small>espera a que se agarre a la camilla</small>', 'info', 2.4); }
+    else if (drv && d < 28 && av > 7 && V.t > V.hint) { V.hint = V.t + 5; say('FRENA<small>acércate despacio</small>', 'info', 1.6); }
+  } else if (V.s === 1) {
+    M.v *= Math.exp(-2.2 * dt); if (V.t > 3.4) { V.s = 2; V.t = 0; sfxSplash(0.3); say('¡LO TENÉIS!<small>llévalo a la arena</small>'.replace('TENÉIS', helperOf(NET.id) ? 'TENÉIS' : 'TIENES'), 'clean', 2.6); }
+  } else if (V.s === 2) {
+    V.x = M.x; V.z = M.z;
+    if (CAR === M && WK.ph === 'off' || WK.ph === 'free' && !M.onT) { const c = Math.cos(M.h), s = Math.sin(M.h), o = [[0.8, 1.5], [0.8, -1.5], [2.6, 0], [-0.4, 1.6], [-0.4, -1.6]].map(([a, b]) => [M.x + c * a - s * b, M.z + s * a + c * b]).filter(p => Math.hypot(p[0] - (M.p0 || [0, 0])[0], p[1] - (M.p0 || [0, 0])[1]) > 0.9).sort((a, b) => groundH(...b) - groundH(...a))[0]; [V.x, V.z] = o; V.s = 3; V.t = 0; V.h = inland(V.x, V.z); V.x0 = V.x; V.z0 = V.z; V.n++; R.score += 1000; say('¡LE HAS SALVADO!<small>rescate nº ' + V.n + ' · +1000</small>', 'clean', 3.6); }
+  } else if (V.s === 3) {
+    if (V.t > 0.7) { const a = groundH(V.x, V.z) > 0.6 ? V.h : inland(V.x, V.z); V.h += clamp(angDiff(V.h, a), -2 * dt, 2 * dt); const nx = V.x + Math.cos(V.h) * 1.35 * dt, nz = V.z + Math.sin(V.h) * 1.35 * dt; if (canWalk(nx, nz) || !canWalk(V.x, V.z)) { V.x = nx; V.z = nz; } else V.h += 1.6 * dt; }
+    if (groundH(V.x, V.z) > 0.75 && V.t > 5 || V.t > 14) { V.s = 4; V.t = 0; }
+  } else { V.h += clamp(angDiff(V.h, Math.atan2(R.z - V.z, R.x - V.x)), -3 * dt, 3 * dt); if (V.t > 9) { V.on = false; V.wait = 4; } }
+}
+
+// ---- posturas
+const J2 = {}, saveJ = () => { for (const n in J) if (J[n].isVector3) (J2[n] ||= V3()).copy(J[n]); }, mixJ = k => { for (const n in J2) J[n].lerpVectors(J2[n], wkT.b.copy(J[n]), k); };
+const STILL = { sp: 0, gait: 0, cr: 0, carry: 0, right: 0, kg: 0 };
+function poseDrown(h, t) {   // de pie en el agua, manoteando
+  poseWalk(STILL, h, 'kite', t); J.hd.z -= 0.05; J.fw.set(0, 0.1, 1).normalize();
+  for (const [A, E, S, F, K, s] of [[J.aF, J.eF, J.sF, J.fF, J.kF, 1], [J.aB, J.eB, J.sB, J.fB, J.kB, -1]]) { const w = t * 6.5 + (s > 0 ? 0 : 2.2), u = Math.sin(w); A.set(s * (0.42 + 0.12 * Math.cos(w)), 1.62 + 0.3 * u, 0.16 + 0.12 * Math.cos(w * 0.7)); E.lerpVectors(S, A, 0.5); E.x += s * 0.1; E.z -= 0.04; F.z = 0.22 * Math.sin(t * 4 + (s > 0 ? 0 : Math.PI)); F.y += 0.12; K.z = F.z * 0.5 + 0.14; }
+  J.gF = J.gB = 0.2;
+}
+function poseSwim(h, t) { poseProne(t); const s2 = [[J.aF, J.eF, J.sF, 1, 0], [J.aB, J.eB, J.sB, -1, Math.PI]]; for (const [A, E, S, s, o] of s2) { const w = t * 5.5 + o; A.set(s * 0.26, 1.5 + 0.42 * Math.cos(w), -0.12 + 0.4 * -Math.sin(w)); E.lerpVectors(S, A, 0.5); E.x += s * 0.1; } J.fF.z = 0.14 * Math.sin(t * 11); J.fB.z = -J.fF.z; J.gF = J.gB = 0.2; }
+function poseCheer(h, t) { poseWalk(STILL, h, 'kite', t); for (const [A, E, S, s] of [[J.aF, J.eF, J.sF, 1], [J.aB, J.eB, J.sB, -1]]) { A.set(s * (0.34 + 0.12 * Math.sin(t * 7)), 1.92, 0.1); E.lerpVectors(S, A, 0.5); E.x += s * 0.06; } J.gF = J.gB = 0.2; }
+// el segundo, de rodillas detrás: primero lo agarra por el lado y luego lo sujeta
+function poseHelp(q, t) {
+  poseWalk(STILL, HUMAN, 'kite', t); const k = q[2] === 1 ? ease(q[3] / 0.7) * (1 - ease((q[3] - 1.9) / 1.3)) : 0, sx = -q[4], b = 0.01 * Math.sin(t * 13);
+  for (const [H, K, F, To, A, E, S, s] of [[J.hF, J.kF, J.fF, J.toeF, J.aF, J.eF, J.sF, 1], [J.hB, J.kB, J.fB, J.toeB, J.aB, J.eB, J.sB, -1]]) {
+    H.set(s * 0.1 + sx * 0.05 * k, 0.44 + b, -0.02); K.set(s * 0.27, 0.08, 0.16); F.set(s * 0.22, 0.09, -0.26); To.set(s * 0.22, 0.02, -0.42);
+    S.set(s * 0.19 + sx * 0.3 * k, 0.9 - 0.14 * k, 0.26 + b); A.set(s * 0.17, 0.4, 0.56).lerp(wkT.a.set(sx * 0.78 + s * 0.12, 0, 0.5), k); E.lerpVectors(S, A, 0.5); E.x += s * 0.08; E.z -= 0.05;
+  }
+  J.ch.set(sx * 0.3 * k, 0.88 - 0.14 * k, 0.24); J.hd.set(sx * 0.4 * k, 1.13 - 0.16 * k, 0.4); J.fw.set(sx * 0.4 * k, -0.1, 1).normalize(); J.gF = J.gB = 1;
+}
+function poseSled(id, t) { const m = motoOf(id), q = vicOf(id), k = m ? m.hk || 0 : 0; poseProne(t); if (k > 0.001 && q) { saveJ(); poseHelp(q, t); mixJ(ease(k)); } }
+const vs = { p: V3(), q: new T.Quaternion(), a: V3(), y: new T.Quaternion(), l: new T.Quaternion() };
+// dónde va el segundo: tumbado o, con el rescatado delante, de rodillas en la parte de atrás
+function sledSeat(m) { const s = sledPose(m), k = ease(m.hk || 0); if (k > 0) { m.sled.localToWorld(vs.p.set(-1.62, -0.25, 0)); m.sled.getWorldQuaternion(vs.q); s.p.lerp(vs.p, k); s.q.slerp(vs.q, k); } return s; }
+
+// ---- dibujarlo: el mío y los de los demás
+function vicShow(key, q, m, dt, t) {
+  const far = Math.hypot(q[0] - R.x, q[1] - R.z) > 700; if (far) { vicDrop(key); return; }
+  if (VV[key] && VV[key].cap !== q[6]) vicDrop(key); const V = VV[key] ||= vicBuild(q[6]); if (!V) { delete VV[key]; return; }
+  const st = q[2], k = V.s === undefined ? 1 : clamp(dt * 8, 0, 1); if (V.s !== st) { V.s = st; V.lt = q[3]; } V.lt = Math.abs(V.lt + dt - q[3]) > 0.6 ? q[3] : V.lt + dt; const T0 = V.lt, I = V.inn;
+  V.label.visible = st === 0 || st === 4; if (st === 0) {
+    const w = surfaceH(q[0], q[1], t), y = w - 1.42 + 0.13 * Math.sin(t * 2.3); I.position.set(q[0], y, q[1]); I.quaternion.setFromAxisAngle(UP, -(key === 'me' || !m ? Math.atan2(R.z - q[1], R.x - q[0]) : q[5])); poseDrown(V.h, t);
+    if (Math.random() < dt * 14) { const a = Math.random() * TAU; emit(q[0] + Math.cos(a) * 0.5, w + 0.1, q[1] + Math.sin(a) * 0.5, Math.cos(a) * 1.2, 1.2 + Math.random() * 1.6, Math.sin(a) * 1.2, 0.2, 0.6); }
+  } else if ((st === 1 || st === 2) && m) {
+    const s = sledPose(m); vs.a.copy(s.p); vs.q.copy(s.q);   // al final, tumbado en la camilla
+    if (st === 1) {
+      m.sled.localToWorld(vs.p.set(-1.9, 0, q[4] * 0.72)); const w = surfaceH(vs.p.x, vs.p.z, t) + 0.03; vs.p.y = w; const e = ease(T0 / 1.7), g = ease((T0 - 1.9) / 1.4), hx = vs.p.x - q[7], hz = vs.p.z - q[8], mh = (vs.l.copy(m.g.quaternion), slT.v.set(1, 0, 0).applyQuaternion(vs.l), Math.atan2(slT.v.z, slT.v.x)), a1 = mh - q[4] * 0.55, a0 = Math.hypot(hx, hz) > 3 ? Math.atan2(hz, hx) : a1, a = a0 + angDiff(a0, a1) * ease(T0 / 1.1);
+      vs.y.setFromAxisAngle(UP, -a).multiply(slT.r); I.position.set(lerp(q[7], vs.p.x, e), w, lerp(q[8], vs.p.z, e)); I.quaternion.copy(vs.y).slerp(vs.q, ease((T0 - 0.9) / 0.9)); I.position.lerp(vs.a, g); I.position.y += 0.22 * Math.sin(Math.PI * g);
+      poseSwim(V.h, t); saveJ(); poseProne(t); mixJ(ease((T0 - 1.5) / 0.6)); if (T0 < 2 && Math.random() < dt * 26) emit(I.position.x, w + 0.2, I.position.z, (Math.random() - 0.5) * 2, 1 + Math.random() * 1.5, (Math.random() - 0.5) * 2, 0.22, 0.6);
+    } else { I.position.copy(vs.a); I.quaternion.copy(vs.q); poseProne(t); }
+  } else if (st >= 3) {
+    const g = Math.max(groundH(q[0], q[1]), -0.9); if (I.position.distanceTo(vs.a.set(q[0], g, q[1])) > 6) I.position.copy(vs.a); else I.position.lerp(vs.a, k); vs.y.setFromAxisAngle(UP, -q[5]); I.quaternion.slerp(vs.y, k);
+    if (st === 3) { const sp = T0 > 0.7 ? 1.35 : 0; V.gait += gaitRate(sp) * dt; poseWalk({ ...STILL, sp, gait: V.gait, cr: 0.35 * (1 - ease(T0 / 1.4)) }, V.h, 'kite', t); } else poseCheer(V.h, t);
+  }
+  V.label.position.set(q[0], I.position.y + (st === 0 ? 2.5 : 2.3), q[1]); const ds = clamp(Math.hypot(q[0] - camera.position.x, q[1] - camera.position.z) / 14, 1, 9); V.label.scale.set(2.4 * ds, 0.6 * ds, 1);
+  if (st === 4 && !V.ok) { V.ok = true; scene.remove(V.label); V.label = makeLabel('¡GRACIAS!'); scene.add(V.label); }
+  I.updateMatrixWorld(true); poseHuman(V.h, J);
+}
+function updateRescue(dt, t) {
+  vicStep(dt); const seen = {};
+  { const q = vicData(); if (q) { seen.me = 1; vicShow('me', q, MOTO.m, dt, t); } }
+  for (const id in NET.peers) { const P = NET.peers[id], q = P.st && P.st.p && performance.now() - P.seen < 6000 && P.st.vi; if (!q) { P.vs = 0; continue; } seen[id] = 1; const m = motoOf(id); vicShow(id, q, m, dt, t); if (m) m.hk = clamp((m.hk || 0) + (vicBusy(q) ? dt : -dt) / 0.5, 0, 1);
+    if (WK.sled === id && WK.ph === 'sled') P.rs = performance.now(); if (P.vs === 2 && q[2] === 3 && performance.now() - (P.rs || -1e9) < 4000) { R.score += 1000; say('¡LE HABÉIS SALVADO!<small>+1000</small>', 'clean', 3.4); } P.vs = q[2]; }
+  MOTO.m.hk = clamp((MOTO.m.hk || 0) + (VIC.on && vicBusy(vicData()) ? dt : -dt) / 0.5, 0, 1);
+  for (const k in VV) if (!seen[k]) vicDrop(k);
+}
+// ---- el círculo rojo de los mapas
+const vicAll = () => { const L = []; if (VIC.on && VIC.s === 0) L.push([VIC.x, VIC.z]); for (const id in NET.peers) { const P = NET.peers[id], q = P.st && P.st.p && performance.now() - P.seen < 6000 && P.st.vi; if (q && q[2] === 0) L.push([q[0], q[1]]); } return L; };
+function vicDots(g, xy, W, H, r, txt) {
+  const k = (performance.now() / 1100) % 1; for (const [x, z] of vicAll()) { let [u, v] = xy(x, z); u = clamp(u, r + 3, W - r - 3); v = clamp(v, r + 3, H - r - 3); g.lineWidth = 3; g.strokeStyle = `rgba(255,40,30,${1 - k})`; g.beginPath(); g.arc(u, v, r + k * r * 1.8, 0, TAU); g.stroke(); g.fillStyle = '#ff2318'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(u, v, r, 0, TAU); g.fill(); g.stroke(); if (txt) txt('🆘 Socorro', u + r + 6, v + 5); }
+}
+const vicHud = () => !VIC.on ? '' : VIC.s === 0 ? ' · 🆘 A ' + Math.hypot(VIC.x - MOTO.x, VIC.z - MOTO.z).toFixed(0) + ' M' : VIC.s === 1 ? ' · SUBIENDO' : VIC.s === 2 ? ' · LLÉVALO A LA ARENA' : '';

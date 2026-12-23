@@ -38,6 +38,7 @@ function drawBig() {
   dot(MOTO.x, MOTO.z, 7, '#ffd100', m < 1.6 ? 'Moto de agua' : '', true);
   dot(JEEP.x, JEEP.z, 7, '#e2582a', m < 1.2 ? 'Jeep' : '', true); dot(QUAD.x, QUAD.z, 6, '#d01c20', m < 1.2 ? 'Quad' : '', true);
   for (const id in NET.peers) { const P = NET.peers[id]; if (P.st && P.st.p && performance.now() - P.seen < 6000) dot(P.st.x, P.st.z, 7, '#ff9a3c', P.st.n || 'Rider'); }
+  vicDots(g, bigXY, W, H, 10, label);
   const [u, v] = bigXY(R.x, R.z); g.save(); g.translate(u, v); g.rotate(Math.atan2(Math.cos(R.h), -Math.sin(R.h))); g.fillStyle = '#c6f432'; g.strokeStyle = '#0d1620'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(17, 0); g.lineTo(-11, 10); g.lineTo(-6, 0); g.lineTo(-11, -10); g.closePath(); g.fill(); g.stroke(); g.restore(); label('Tú', u + 16, v - 10);
 }
 function openMap() {

@@ -57,7 +57,7 @@ const [makeMoto, makeTrailer] = (() => {
 MOTO.m = makeMoto(); MOTO.trl = makeTrailer();
 // la camilla: fold 1 = recogida encima de la moto, 0 = remolcada detrás, a ras de agua
 const slT = { v: V3(), p: V3(), q: new T.Quaternion(), r: new T.Quaternion().setFromAxisAngle(V3(0, 0, 1), -Math.PI / 2) };
-function dressSled(m, fold) { const pit = Math.asin(clamp(slT.v.set(1, 0, 0).applyQuaternion(m.g.quaternion).y, -1, 1)); m.sled.rotation.z = -Math.PI * ease(fold) - pit * (1 - fold) * 0.85; m.sled.updateMatrixWorld(true); }
+function dressSled(m, fold) { const pit = Math.asin(clamp(slT.v.set(1, 0, 0).applyQuaternion(m.g.quaternion).y, -1, 1)); m.sled.rotation.z = -Math.PI * ease(fold) - pit * (1 - fold) * 1.05; m.sled.updateMatrixWorld(true); }
 function sledPose(m) { m.sled.updateWorldMatrix(true, false); m.sled.localToWorld(slT.p.set(-1.92, -0.12, 0)); m.sled.getWorldQuaternion(slT.q).multiply(slT.r); return slT; }   // dónde van los pies del que va tumbado
 // el segundo: se acerca andando a la moto de otro jugador y se tumba en la camilla
 function sledHost(id) { const P = NET.peers[id], V = P && P.vis; return V && P.st && P.st.j && P.st.j[11] === 2 && P.st.j[10] > 0.5 && V.jeep && V.jeep.sled ? { P, V, m: V.jeep } : null; }
@@ -71,8 +71,8 @@ function updateSled(dt) {
   const act = IN.btn.jump || k.Enter; if (act && !WK.press) { if (groundH(R.x, R.z) > -1.6) { leave(); return; } say('AQUÍ CUBRE<small>espera a estar cerca de la arena</small>', 'info', 2); } WK.press = act;
 }
 function placeSled(t) {
-  const h = sledHost(WK.sled); if (h) { const s = sledPose(h.m), k = ease(WK.t / 0.8), v = slT.v.set(1, 0, 0).applyQuaternion(h.m.g.quaternion); if (k < 1) s.p.lerp(wkT.a.set(...WK.sf), 1 - k); riderRoot.position.copy(s.p); riderRoot.quaternion.copy(s.q); R.h = Math.atan2(v.z, v.x); R.x = s.p.x; R.y = s.p.y - 0.4; R.z = s.p.z; }
-  inner.position.y = -0.9; trick.rotation.set(0, 0, 0); body.rotation.y = Math.PI / 2; riderRoot.updateMatrixWorld(true); poseProne(t); placeGear(0); if (HUMAN) poseHuman(HUMAN, J);
+  const h = sledHost(WK.sled); if (h) { const s = sledSeat(h.m), k = ease(WK.t / 0.8), v = slT.v.set(1, 0, 0).applyQuaternion(h.m.g.quaternion); if (k < 1) s.p.lerp(wkT.a.set(...WK.sf), 1 - k); riderRoot.position.copy(s.p); riderRoot.quaternion.copy(s.q); R.h = Math.atan2(v.z, v.x); R.x = s.p.x; R.y = s.p.y - 0.4; R.z = s.p.z; }
+  inner.position.y = -0.9; trick.rotation.set(0, 0, 0); body.rotation.y = Math.PI / 2; riderRoot.updateMatrixWorld(true); poseSled(WK.sled, t); placeGear(0); if (HUMAN) poseHuman(HUMAN, J);
 }
 function poseProne(t) {   // tumbado boca abajo, agarrado a las asas y con la cabeza levantada
   poseWalk({ sp: 0, gait: 0, cr: 0, carry: 0, right: 0, kg: 0 }, HUMAN, 'kite', t); const b = 0.01 * Math.sin(t * 13);
@@ -80,7 +80,7 @@ function poseProne(t) {   // tumbado boca abajo, agarrado a las asas y con la ca
   J.hd.z = -0.06 + b; J.hd.y -= 0.02; J.ch.z = -0.02; J.fw.set(0, 0.35, 1).normalize(); J.gF = J.gB = 1;
 }
 function placeSleds(t) {   // los de la camilla, pegados a su moto cuando ya se ha movido
-  for (const id in NET.peers) { const P = NET.peers[id]; if (!P.vis || !P.st || !P.st.sl) continue; const mine = P.st.sl === NET.id && WK.ph === 'drive' && CAR === MOTO, h = mine ? null : sledHost(P.st.sl), m = mine ? MOTO.m : h && h.m; if (!m) continue; const s = sledPose(m); P.pos.copy(s.p); P.q.copy(s.q); P.vis.inn.position.copy(s.p); P.vis.inn.quaternion.copy(s.q); P.vis.inn.updateMatrixWorld(true); P.vis.label.position.set(s.p.x, s.p.y + 1.6, s.p.z); }
+  for (const id in NET.peers) { const P = NET.peers[id]; if (!P.vis || !P.st || !P.st.sl) continue; const mine = P.st.sl === NET.id && WK.ph === 'drive' && CAR === MOTO, h = mine ? null : sledHost(P.st.sl), m = mine ? MOTO.m : h && h.m; if (!m) continue; const s = sledSeat(m); P.pos.copy(s.p); P.q.copy(s.q); P.vis.inn.position.copy(s.p); P.vis.inn.quaternion.copy(s.q); P.vis.inn.updateMatrixWorld(true); P.vis.label.position.set(s.p.x, s.p.y + 1.6, s.p.z); }
   if (WK.ph === 'sled') placeSled(t);
 }
 function motoHome() { Object.assign(MOTO, MOTO_HOME, { onT: true, v: 0, vh: MOTO_HOME.h, st: 0, vy: 0, air: false, lean: 0, fold: 1, used: false, y: groundH(MOTO_HOME.x, MOTO_HOME.z) + 0.38 }); }
@@ -131,7 +131,7 @@ function updateMoto(dt) {
     const v0 = C.v, av = Math.abs(C.v);
     if (!C.air) { if (iy > 0) C.v += (C.v < 0 ? 9 : 8.5 * (1 - (C.v / 24) ** 2)) * iy * dt; else if (iy < 0) C.v += (C.v > 0.3 ? 8 : 2.6 * Math.max(0, 1 + C.v / 3.5)) * iy * dt; C.v -= Math.sign(C.v) * Math.min(av, ((iy ? 0.1 : 0.7) + 0.10 * av * (iy ? 0 : 1) + (C.off ? 6 : 0) + Math.abs(ix) * av * 0.05) * dt); }
     C.st = lerp(C.st, ix * 0.45, clamp(dt * 6, 0, 1)); const yr = C.st / 0.45 * (0.25 + 1.25 * smooth(0, 7, av)) * (1 - 0.35 * av / 24) * (iy > 0.1 ? 1 : 0.7) * (C.air ? 0.3 : 1) * (C.v < -0.2 ? -1 : 1);
-    C.h += yr * dt; C.vh += angDiff(C.vh, C.h) * clamp(dt * (C.air ? 0 : 3.2), 0, 1); C.lean = lerp(C.lean, C.st / 0.45 * 0.34 * smooth(2, 12, av), clamp(dt * 4, 0, 1)); C.pit = lerp(C.pit, clamp((C.v - v0) / dt * 0.012, -0.06, 0.12), clamp(dt * 4, 0, 1));
+    C.h += yr * dt; C.vh += angDiff(C.vh, C.h) * clamp(dt * (C.air ? 0 : 3.2), 0, 1); C.lean = lerp(C.lean, C.st / 0.45 * 0.34 * smooth(2, 12, av), clamp(dt * 4, 0, 1)); C.pit = lerp(C.pit, clamp((C.v - v0) / dt * 0.012, -0.05, 0.065), clamp(dt * 4, 0, 1));
     const vx = Math.cos(C.vh) * C.v, vz = Math.sin(C.vh) * C.v, nx = clamp(C.x + vx * dt, -3350, 3350), nz = Math.max(C.z + vz * dt, -3350), nose = (C.v < 0 ? -1 : 1) * 1.5; let hit = null;
     for (const [a, b] of [[nose, 0], [nose * 0.6, 0.5], [nose * 0.6, -0.5], [0, 0]]) { const h = solidAt(nx + Math.cos(C.h) * a - Math.sin(C.h) * b, nz + Math.sin(C.h) * a + Math.cos(C.h) * b, 'sup'); if (h && h !== 'playa') { hit = h; break; } if (h) hit = h; }
     if (hit && hit !== 'playa') { if (av > 2.5) { sfxThump(60, 0.5, 0.25); sfxSplash(0.5); say('¡CUIDADO!<small>' + hit + '</small>', 'fall', 1.1); } if (solidAt(C.x, C.z, 'sup')) { C.x = nx; C.z = nz; } C.v *= -0.3; }
@@ -143,7 +143,7 @@ function updateMoto(dt) {
       if (o) { C.p0 = o; setPh('off'); } else { C.off = false; if (!C.say) { C.say = 2.5; say('AQUÍ NO PUEDES BAJAR', 'info', 1.6); } }
     }
   } else if (WK.ph === 'off') {
-    C.seat = 1 - ease(t / 0.95); if (t > 1) { C.seat = 0; C.lean = C.pit = C.st = 0; [R.x, R.z] = C.p0; R.h = sea + Math.PI; R.y = groundH(R.x, R.z); WK.sp = 0; WK.press = true; setPh('free'); say('A PIE<small>la moto te espera en la orilla</small>', 'info', 2.2); return; }
+    C.seat = 1 - ease(t / 0.95); if (t > 1) { C.seat = 0; C.lean = C.pit = C.st = 0; [R.x, R.z] = C.p0; R.h = sea + Math.PI; R.y = groundH(R.x, R.z); WK.sp = 0; WK.press = true; setPh('free'); if (!(VIC.on && VIC.s > 2)) say('A PIE<small>la moto te espera en la orilla</small>', 'info', 2.2); return; }
   }
   if (WK.ph === 'sit' || WK.ph === 'drive' || WK.ph === 'off') { const [x, z] = carPt(C.K.seat[0], 0); R.x = x; R.z = z; R.h = C.h; R.y = C.y; }
   if (CAR.load && WK.gear) { WK.gear.x = WK.gear.bx = JEEP.x; WK.gear.z = WK.gear.bz = JEEP.z; }
