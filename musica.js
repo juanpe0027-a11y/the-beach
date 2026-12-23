@@ -12,7 +12,7 @@ function mood() {
   if (R.state === 'walk') {
     if (WK.ph === 'ketch') return 'sup';
     if (WK.ph === 'boat') return window.__TW && __TW.on.mode === 'wake' ? 'kite' : 'moto';
-    if (PL.on && PL.moto || WK.ph === 'sled') return 'moto';
+    if (PL.on && PL.moto || WK.ph === 'sled') return 'moto'; if (WK.ph === 'pass') return CAR.K.ski ? 'moto' : CAR.pol ? 'poli' : 'coche';
     if (MUS_CAR.has(WK.ph) && !(WK.ph === 'push' && !CAR.used)) return CAR.K.ski ? 'moto' : UNITS.some(u => u.cars.includes(CAR)) ? 'poli' : 'coche';
     if (WK.ph === 'free' || WK.ph === 'arrest' || WK.ph === 'off') return 'pie';
   }

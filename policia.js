@@ -132,9 +132,11 @@ function polSay(u, txt, voz) {   // grita el agente que tengas más cerca
 }
 // quien va a pie llega a la puerta: se los roba (true) o, si está vacío, se sube sin más
 function polRob(c) {
-  const u = c.pol; if (!u) return false; if (!polOcc(c)) { if (u.m === 'apoyo') { apVuelve(u); u.free = false; u.imm = 6; } if (u.m === 'chase') { u.c = c; u.apo = false; } return false; }
+  const u = c.pol; if (!u) return false; if (u.hid) { polToma(c); return false; } if (!polOcc(c)) { if (u.m === 'apoyo') { apVuelve(u); u.free = false; u.imm = 6; } if (u.m === 'chase') { u.c = c; u.apo = false; } return false; }
   u.apo = false; u.ap = null; u.m = 'rob'; u.c = c; u.t = 0; u.pull = null; u.v = 0; c.used = true; for (const k of u.cars) k.v = 0; WK.mix = 1; WK.sp = 0; for (const p of u.cops) if (p.s !== 'seat') setCop(p, 'run'); setPh('steal'); polSay(u, '¡EH! ¡QUIETO!', 'quieto'); return true;
 }
+// otro de la sala lo había robado y ahora lo coges tú: los agentes van a por ti
+function polToma(c) { const u = c.pol; u.hid = null; for (const k of u.cars) k.hid = false; Object.assign(u, { m: 'chase', c, t: 0, imm: 6, free: false, apo: false, ap: null, near: false }); for (const p of u.cops) if (p.s === 'hold') { p.stuck = 0; setCop(p, 'run'); } }
 function copOut(p, side) {   // de dónde sale, dónde pisa y hasta dónde llega dando traspiés
   const c = p.car, h = Math.cos(c.h), s = Math.sin(c.h), pt = (a, b) => [c.x + h * a - s * b, c.z + s * a + h * b], w = c.K.door[1]; p.side = side; p.f = pt(c.K.seat[0], (p.seat || 0) * 0.34); p.m = p.quick ? pt(-0.3, side * w) : pt(-1.05, side * (w + 0.1));
   [p.tx, p.tz] = p.quick ? p.m : pt(-2.75, side * (w + 0.75)); p.h = p.quick ? c.h : Math.atan2(p.m[1] - p.tz, p.m[0] - p.tx); p.x = p.f[0]; p.z = p.f[1];
@@ -168,7 +170,7 @@ function polArrest(u, p) {
   const inC = thief(u); if (inC) { CAR.v = 0; CAR.gas = 0; CAR.st = 0; const s = carLocal(p.x, p.z)[1] < 0 ? -1 : 1, d = [s, -s].map(q => copDoor(CAR, q)).find(q => canWalk(...q)) || copDoor(CAR, s); CAR.p0 = d; } else { CAR = u.cars[0]; CAR.seat = 0; }
   for (const q of u.cops) if (q.s === 'run' || q.s === 'step') setCop(q, q === p ? 'hold' : 'run'); p.at = inC ? CAR.p0 : [R.x, R.z]; u.free = false; WK.mix = 1; WK.press = true; setPh('arrest'); polSay(u, '¡DETENIDO!', 'preso'); say('¡DETENIDO!<small>' + (inC ? 'te han sacado del ' + CAR.K.n.toLowerCase() : 'te han cogido') + '</small>', 'fall', 3.4); sfxThump(80, 0.4, 0.25);
 }
-function polHost(u) { if (u.m !== 'pat') return null; for (const id of Object.keys(NET.peers).sort()) { const P = NET.peers[id], q = P.st && P.st.p && performance.now() - P.seen < 4000 && P.st.pc; if (q && q[0] === u.id) return P; } return null; }
+function polHost(u) { if (u.m !== 'pat') return null; for (const id of Object.keys(NET.peers).sort((a, b) => u.cars.some(c => c.who === b) - u.cars.some(c => c.who === a) || (a < b ? -1 : 1))) { const P = NET.peers[id], q = P.st && P.st.p && performance.now() - P.seen < 4000 && P.st.pc; if (q && q[0] === u.id) return P; } return null; }
 function polMueve(u, dt, want, dist, ac = 2.4) {   // por el camino, rodeando lo que haya aparcado
     u.v += clamp(want - u.v, -7 * dt, ac * dt); u.s = (u.s + u.v * dt) % u.L;
     u.cars.forEach((c, i) => {
@@ -181,28 +183,31 @@ function polMueve(u, dt, want, dist, ac = 2.4) {   // por el camino, rodeando lo
       if (dist < 90 && c.v > 1.5 && Math.random() < dt * 5) emit(c.x - Math.cos(c.h) * 1.1, groundH(c.x, c.z) + 0.1, c.z - Math.sin(c.h) * 1.1, (Math.random() - 0.5), 0.6 + Math.random() * 0.6, (Math.random() - 0.5), 0.26, 0.45);
     });
 }
+// si se le acerca otro de la sala también frena aquí: así los dos ven la patrulla en el mismo sitio
+const polCerca = (u, d) => Object.values(NET.peers).some(P => { const s = P.st; return s && s.p && s.s === 3 && !s.sw && !s.pa && !(s.j && s.j[14]) && performance.now() - P.seen < 4000 && u.cars.some(c => Math.hypot(s.x - c.x, s.z - c.z) < d); });
 function updateUnit(u, dt) {
   if (!u.L) { if (!BASE.items.length) return; polRoute(u); polSnap(u); }
   u.t += dt; u.imm = Math.max(0, u.imm - dt); u.shout = Math.max(0, u.shout - dt); for (const p of u.cops) p.t += dt;
   // lo ha robado otro de la sala: aquí se ve lo que él manda
+  const otro = u.cars.some(c => c.who); if (otro && u.m !== 'pat' && !thief(u) && !(CAR.pol === u && (WK.ph === 'steal' || WK.ph === 'arrest'))) { if (u.m === 'apoyo') apVuelve(u); u.m = 'pat'; u.apo = false; u.ap = null; u.c = null; u.v = 0; }   // se lo ha llevado otro: ahora manda él
   const H = polHost(u), was = u.hid; u.hid = H; for (const c of u.cars) c.hid = !!H;
   if (H) {
-    const q = H.st.pc, k = clamp(dt * 7, 0, 1), k0 = was ? k : 1; u.cars.forEach((c, i) => { const d = q[1][i]; if (Math.hypot(d[0] - c.x, d[1] - c.z) > 25) { c.x = d[0]; c.z = d[1]; } c.x = lerp(c.x, d[0], k0); c.z = lerp(c.z, d[1], k0); c.h += angDiff(c.h, d[2]) * k0; c.v = 0; });
+    const q = H.st.pc, k = clamp(dt * 7, 0, 1), k0 = was ? k : 1; u.cars.forEach((c, i) => { if (c.who) return; const d = q[1][i]; if (Math.hypot(d[0] - c.x, d[1] - c.z) > 25) { c.x = d[0]; c.z = d[1]; } c.x = lerp(c.x, d[0], k0); c.z = lerp(c.z, d[1], k0); c.h += angDiff(c.h, d[2]) * k0; c.v = 0; });
     u.cops.forEach((p, i) => { const d = q[2][i], st = ['seat', 'out', 'step', 'run', 'board', 'hold'][d[3]]; if (p.s !== st) { setCop(p, st); if (st === 'out' || st === 'step') { p.quick = st === 'step'; copOut(p, d[4]); } if (st === 'board') p.f0 = [p.x, p.z]; } if (st === 'run' || st === 'hold') { if (Math.hypot(d[0] - p.x, d[1] - p.z) > 12) { p.x = d[0]; p.z = d[1]; } p.x = lerp(p.x, d[0], k); p.z = lerp(p.z, d[1], k); p.h += angDiff(p.h, d[2]) * k; p.sp = d[5]; } else if (st === 'out' || st === 'step') copPull(p); }); return;
   }
-  if (was) { polSnap(u); return; }
+  if (otro && u.m === 'pat') return; if (was && WK.ph === 'pass' && CAR.pol === u) { u.hid = was; return; } if (was) { polSnap(u); return; }
   const c0 = u.cars[0], dist = Math.min(...u.cars.map(c => Math.hypot(R.x - c.x, R.z - c.z)));
   if (!GAME.running && u.m !== 'pat') { polSnap(u); return; }
   if (u.m === 'pat') {
     if (dist > 320) { if (Math.abs(((polClock(u) - u.s + u.L * 1.5) % u.L) - u.L / 2) > 12 || u.off.some(o => o[0] || o[1])) polSnap(u); }
     const diff = ((polClock(u) - u.s + u.L * 1.5) % u.L) - u.L / 2, gt = WK.ph === 'geton' && u.cars.includes(CAR);
-    u.near = GAME.running && u.imm === 0 && R.state === 'walk' && !inPolSea() && dist < (u.near ? 14 : 11) || gt; const want = u.near ? 0 : u.speed * clamp(1 + diff * 0.02, 0.75, 1.45);
+    u.near = GAME.running && u.imm === 0 && R.state === 'walk' && !inPolSea() && dist < (u.near ? 14 : 11) || u.imm === 0 && polCerca(u, u.near ? 14 : 11) || gt; const want = u.near ? 0 : u.speed * clamp(1 + diff * 0.02, 0.75, 1.45);
     polMueve(u, dt, want, dist);
     if (u.near && !u.hey && dist < 11 && !thief(u)) { u.hey = true; polSay(u, '¡Buenas!', 'hola'); } if (dist > 40) u.hey = false; return;
   }
   if (u.m === 'apoyo') { apStep(u, dt, dist); return; }   // en un rescate (apoyo.js)
   // ---- a pie
-  const T0 = u.t, th = thief(u), c = u.c; for (const k of u.cars) if (!(k === CAR && th)) k.v = 0;
+  const T0 = u.t, th = thief(u), c = u.c; for (const k of u.cars) if (!(k === CAR && th) && !k.who) k.v = 0;
   if (u.m === 'rob') {
     if (WK.ph !== 'steal') { u.m = 'chase'; }
     for (const p of u.cops) if (p.s === 'seat') { const mine = p.car === c, first = p.seat === 0 || p.seat === CAR.side; if (T0 > (mine ? first ? 0.55 : 1.05 : 0.5)) { const pull = mine && first; p.quick = !pull; setCop(p, pull ? 'out' : 'step'); copOut(p, p.seat || (mine ? CAR.side || 1 : 1)); if (pull) { u.pull = p; sfxThump(90, 0.35, 0.18); sfxBurst(0.2, 900, 200, 0.2); } } }
@@ -296,7 +301,7 @@ function showPolicia(dt, t) {
     if (!u.L) continue; const d = Math.min(...u.cars.map(c => Math.hypot(camera.position.x - c.x, camera.position.z - c.z)), ...u.cops.map(p => p.s === 'seat' ? 1e9 : Math.hypot(camera.position.x - p.x, camera.position.z - p.z)));
     const al = u.m !== 'pat' || !!u.hid; apLetreros(u, dt); if (u.bub) { u.bub.t -= dt; }
     u.cars.forEach((c, i) => {
-      const L = c.m.lamp; L.emissiveIntensity = al ? (Math.sin(t * 17 + i * 2) > 0 ? 3.2 : 0.2) : u.near ? 1.2 + Math.sin(t * 6) : 0.15; c.m.g.visible = !(u.hid && u.hid.st.j && u.hid.st.j[11] === CARS.indexOf(c));
+      const L = c.m.lamp; L.emissiveIntensity = al ? (Math.sin(t * 17 + i * 2) > 0 ? 3.2 : 0.2) : u.near ? 1.2 + Math.sin(t * 6) : 0.15; c.m.g.visible = true;
       if (c.m.doors) { const mine = CAR === c && (WK.ph === 'steal' && WK.t > 0.15 || WK.ph === 'sit' && c.seat < 0.75 || WK.ph === 'off' || WK.ph === 'arrest' && WK.t < 1.6); c.m.doors.forEach((o, k) => { const sd = k ? 1 : -1, op = mine && (WK.ph === 'steal' || sd === (WK.ph === 'arrest' ? Math.sign(carSideOf(c)) : c.side)) || u.cops.some(p => p.car === c && p.seat === sd && (p.s === 'board' || p.s === 'out' && p.t < 0.8)); o.rotation.y = lerp(o.rotation.y, op ? -sd * 1.15 : 0, clamp(dt * 8, 0, 1)); }); }
     });
     for (const p of u.cops) {

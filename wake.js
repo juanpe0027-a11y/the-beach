@@ -4,13 +4,13 @@
 //  La física de la estela, la cuerda, los saltos y los trucos es la del juego «Tatanka Wake», tal cual (este archivo lo
 //  monta trabajo/mapa/wake.py a partir de aquel). Va todo dentro de TW para no mezclarse con el kite.
 // =====================================================================================
-const TW_OUT = { U, surfaceH, WK, R, HUMAN: () => HUMAN, SFX, sfxThump, sfxBurst, sfxSplash, nextCam, say, CAM, setPh, body };
+const TW_OUT = { U, surfaceH, WK, R, HUMAN: () => HUMAN, SFX, sfxThump, sfxBurst, sfxSplash, nextCam, say, CAM, setPh, body, NET };
 const TW = (() => {
   const U = TW_OUT.U, wavesH = TW_OUT.surfaceH, OR = TW_OUT.R, OSFX = TW_OUT.SFX;
   const sfxThump = TW_OUT.sfxThump, sfxBurst = (d, a, b, g) => TW_OUT.sfxBurst(d, a, b, g), sfxSplash = k => TW_OUT.sfxSplash(clamp(k, 0.2, 1.6) * 0.8);
   const $ = id => document.getElementById('w_' + id);
-  const on = { v: false, mode: '', idle: true };          // mode: '' | 'menu' | 'pilot' | 'wake'
-  const NET = { pendingFall: null, pushTarget: null, peers: {} }, ROPES = {}, REC = {}, SESSION = { tricks: 0, bestPts: 0, best: '' }, READY = { on: true }, doPush = () => {};
+  const on = { v: false, mode: '', idle: true, helm: null, n: 0, last: false };          // mode: '' | 'menu' | 'pilot' | 'wake' | 'pass' (sentado) · helm: quién de la sala manda en la barca (null: tú o nadie) · n: cuántas veces ha cambiado de manos
+  const SALA = TW_OUT.NET.peers, NET = { pendingFall: null, pushTarget: null, peers: {} }, ROPES = {}, REC = {}, SESSION = { tricks: 0, bestPts: 0, best: '' }, READY = { on: true }, doPush = () => {};
   const waking = () => on.v && on.mode === 'wake' && GAME.running && !GAME.paused;
 
   // ---- los mandos y los marcadores, con el mismo aspecto que en el juego de wake
@@ -24,9 +24,9 @@ const TW = (() => {
   document.getElementById('hud').after(root); const HUD = root;
   { const st = document.createElement('style'); st.textContent = `
   #wkHud { position: fixed; inset: 0; pointer-events: none; z-index: 2; } #wkHud[hidden] { display: none; }
-  body.tw #hud .tl, body.tw #hud .stick, body.tw #bJump, body.tw #bExit, body.tw #bRev, body.tw #tricks, body.tw #trick, body.tw #msg, body.tw #bLad, body.tw #bMic, body.tw #bSea, body.tw #bWaves, body.tw #bBeach, body.tw #bJeep, body.tw #bCrew, body.tw #hud .tr > div:not(.mapw), body.tw #bWake { display: none !important; }
+  body.tw #hud .tl, body.tw #hud .stick, body.tw #bJump, body.tw #bExit, body.tw #bRev, body.tw #tricks, body.tw #trick, body.tw #msg, body.tw #bLad, body.tw #bSea, body.tw #bWaves, body.tw #bBeach, body.tw #bJeep, body.tw #bCrew, body.tw #hud .tr > div:not(.mapw), body.tw #bWake { display: none !important; }
   .wtl { position: absolute; left: max(14px, env(safe-area-inset-left)); top: 12px; text-shadow: 0 1px 3px rgba(0,0,0,.55); } .wtl > b { display: block; font-size: 13px; letter-spacing: .08em; font-weight: 800; } .wtl small { display: block; font-size: 11px; letter-spacing: .06em; margin-top: 2px; }
-  .wtl em.blue { background: #47b6ff; } .wtl em.on { background: #ff9d2e; box-shadow: 0 0 8px #ff9d2e; } .wsc { margin-top: 8px; } .wsc b { font-size: 25px; font-weight: 900; line-height: 1; } #wkHud.pilot .wm { display: none; }
+  .wtl em.blue { background: #47b6ff; } .wtl em.on { background: #ff9d2e; box-shadow: 0 0 8px #ff9d2e; } .wsc { margin-top: 8px; } .wsc b { font-size: 25px; font-weight: 900; line-height: 1; } #wkHud.pilot .wm { display: none; } #wkHud.pasa .stick { display: none; }
   #w_trick { position: absolute; left: 50%; top: 21%; transform: translateX(-50%); text-align: center; white-space: nowrap; font-weight: 900; font-style: italic; font-size: clamp(20px, 4.6vw, 38px); text-shadow: 0 2px 8px rgba(0,0,0,.6); opacity: 0; transition: opacity .25s; }
   #w_trick small { display: block; font-size: .42em; font-style: normal; letter-spacing: .16em; margin-top: 4px; } #w_trick .fall { color: #ff6a5a; } #w_trick.du { color: #47b6ff; }
   #w_msg { position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%); font-weight: 800; letter-spacing: .1em; font-size: 15px; text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,.7); opacity: 0; transition: opacity .3s; }
@@ -1270,7 +1270,7 @@ function updateRider(dt, t) {
   $('stance').textContent = `${R.sw ? 'SW' : 'REG'} · ${R.edge < 0 ? 'HS' : 'TS'}`;
   updateRollers(dt);
 }
-const CAM = { mode: 5, pos: V3(0, 5, 0), look: V3(), names: ['DETRÁS', 'BAJA', 'DESDE LA BARCA', 'LATERAL', 'TODOS', 'CERCA', 'PRIMERA PERSONA'] };
+const CAM = { mode: 0, pos: V3(0, 5, 0), look: V3(), names: ['DETRÁS', 'BAJA', 'DESDE LA BARCA', 'LATERAL', 'TODOS', 'CERCA', 'PRIMERA PERSONA'] };
 function nextCam() { if (on.mode === 'pilot') { PILOT.cam ^= 1; msg(PILOT.cam ? 'CÁMARA: MIRANDO ATRÁS' : 'CÁMARA: PROA', 1.2); return; } setCam((CAM.mode + 1) % CAM.names.length); msg('CÁMARA: ' + CAM.names[CAM.mode], 1.2); }
 function setCam(i) { CAM.mode = i;  }
 function updateCamera(dt) {
@@ -1392,7 +1392,17 @@ function poseDriver(turn, t) {
     for (const a of [0, 0.25, -0.25, 0.55, -0.55, 0.9, -0.9, 1.4, -1.4, 2, -2]) { let s = Math.abs(a); for (const d of [12, 26, 42, 60]) if (shut(TRK.x + Math.sin(want + a) * d, TRK.z + Math.cos(want + a) * d)) { s += 40 / d; break; } if (s < bs) { bs = s; best = a; } }
     PILOT.vT = V_WAKE; return clamp(angDiff(TRK.h, want + best) * 2.6, -1, 1);
   }
+  // la lleva otro de la sala: va donde él diga, avanzando con su velocidad entre mensaje y mensaje
+  function remStep(dt) {
+    const q = SALA[on.helm] && SALA[on.helm].st.tw; if (!q) return; const age = Math.min(0.5, (performance.now() - SALA[on.helm].seen) / 1000), px = TRK.x, pz = TRK.z;
+    if (Math.hypot(q[1] - px, q[2] - pz) > 30) trackSet(q[1], q[2], q[3], q[4]);
+    TRK.steer = lerp(TRK.steer, q[5], clamp(dt * 6, 0, 1)); TRK.v = lerp(TRK.v, q[4], clamp(dt * 5, 0, 1)); const v = TRK.v, rate = v / lerp(7, 26, clamp(Math.abs(v) / 9, 0, 1)), k = clamp(dt * 2.2, 0, 1);
+    const h = TRK.h + TRK.steer * rate * dt + angDiff(TRK.h, q[3]) * clamp(dt * 3, 0, 1), x = lerp(TRK.x + Math.sin(h) * v * dt, q[1] + Math.sin(q[3]) * q[4] * age, k), z = lerp(TRK.z + Math.cos(h) * v * dt, q[2] + Math.cos(q[3]) * q[4] * age, k);
+    if (v < -0.05) trackSet(x, z, h, v); else { TRK.x = x; TRK.z = z; TRK.h = h; TRK.acc += Math.hypot(x - px, z - pz); while (TRK.acc >= 1) { TRK.acc -= 1; TRK.pts.unshift({ x: x - Math.sin(h) * TRK.acc, z: z - Math.cos(h) * TRK.acc }); if (TRK.pts.length > 140) TRK.pts.pop(); } }
+    PILOT.vT = v; Object.assign(boatPose, { x: TRK.x, z: TRK.z, hx: Math.sin(TRK.h), hz: Math.cos(TRK.h) }); BOAT.speed = v; BOAT.turn = Math.abs(v) > 0.5 ? clamp(Math.sin(12 * TRK.steer * rate / Math.max(3, Math.abs(v))), -0.3, 0.3) * clamp(v / 9, 0, 1) : 0;
+  }
   function boatStep(dt) {
+    if (on.helm) { remStep(dt); return; }
     let st = 0, gy = 0;
     if (on.v && on.mode === 'pilot' && GAME.running) {
       const k = IN.kb, sx = clamp(IN.L.x + (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0), -1, 1); gy = clamp(IN.R.y + (k.ArrowUp || k.KeyW ? 1 : 0) - (k.ArrowDown || k.KeyS ? 1 : 0), -1, 1);
@@ -1446,6 +1456,15 @@ function poseDriver(turn, t) {
   const CL = {}, clone = (n, k) => CL[k + n] || (CL[k + n] = copyOf(n));
   const mateOf = me => ['leo', 'kai', 'nico', ...Object.keys(RIDERS)].find(n => n !== me && RIDERS[n]) || me;
   function seat(n) { for (const k in CL) if (k[0] === 'p' && CL[k] && CL[k].root.parent === boat) boat.remove(CL[k].root); DRIVER.h = null; if (!n) return; const h = clone(n, 'p'); if (h) { h.root.position.copy(DRIVER.at); boat.add(h.root); DRIVER.h = h; } }
+  // quién va en la barca: uno al volante y hasta tres sentados (al lado y en el banco de popa)
+  const PAS = [V3(0.53, 0, -0.33), V3(-0.42, 0, -1.8), V3(0.42, 0, -1.8)]; let manK = '', manL = [];
+  function man(w, L) {
+    const key = (w || '') + '|' + L.join(); if (key === manK || !RIDERS.kai) return; manK = key; seat(w); for (const h of manL) boat.remove(h.root); manL = L.slice(0, 3).map((n, i) => { const h = clone(n, 'q' + i); if (h) { h.root.position.copy(PAS[i]); boat.add(h.root); } return h; }).filter(Boolean);
+  }
+  function poseCrew(t) {
+    if (DRIVER.h) poseDriver(TRK.steer * 0.045 * clamp(1.4 - Math.abs(TRK.v) / 20, 0.6, 1.4), t); if (!manL.length) return; const h = DRIVER.h, st = DRIVER.steer, j = DRIVER.J;
+    for (const m of manL) { DRIVER.h = m; DRIVER.steer = 0; poseDriver(0, t); j.aF.set(0.15, 0.78, 0.33); j.aB.set(-0.15, 0.78, 0.33); j.eF.set(0.28, 0.93, 0.14); j.eB.set(-0.28, 0.93, 0.14); poseHuman(m, j); } DRIVER.h = h; DRIVER.steer = st;
+  }
   function dressRider() { body.clear(); const h = clone(RIDER_NAME, 'r'); if (!h) return; body.add(h.root); SENEN = h; poseBody = j => poseHuman(h, j); }
   for (const o of [riderRoot, rope, handleMesh]) o.visible = false; boat.visible = false; trailMesh.visible = false;
   try { const b = +localStorage.getItem('kite-wkboard') || 0; if (BOARDS[b]) setBoard(b); } catch (e) {}
@@ -1471,7 +1490,7 @@ function poseDriver(turn, t) {
   function panel(k) {
     menu.hidden = !k; root.style.visibility = k ? 'hidden' : ''; for (const s of ['L', 'R']) stickTouchEnd(s); IN.L.relEv = IN.R.relEv = null; touches.clear(); if (!k) return;
     menu.innerHTML = k === 'help' ? `<div class="panel wide"><div class="ptitle">Trucos y controles</div><div class="ctl"><span class="h">Truco</span><span class="h">Cómo se hace</span><span class="h">Teclado</span>${HELP.map(q => `<b>${q[0]}</b><span>${q[1]}</span><span>${q[2] ? '<kbd>' + q[2] + '</kbd>' : ''}</span>`).join('')}<b>Llevar la barca</b><span>Izquierda, el timón. Derecha, el gas: arriba acelera, abajo frena y va atrás</span><span><kbd>Flechas</kbd></span></div><button class="btn" data-a="ok">Seguir</button></div>`
-      : `<div class="panel wide"><div class="ptitle">La Tatanka</div><div class="row"><button class="btn" data-a="wake">Hacer wake</button><button class="btn" data-a="pilot">Conducir la barca</button></div><div class="psub">Tabla de wake</div><div class="cards four">${BNAMES.map((n, i) => `<button class="opt card${i === boardIdx ? ' sel' : ''}" data-b="${i}"><canvas width="240" height="75" data-c="${i}"></canvas><b>${n}</b></button>`).join('')}</div><div class="row"><button class="mbtn" data-a="help">Trucos y controles</button><button class="mbtn" data-a="off">Bajar</button></div></div>`;
+      : `<div class="panel wide"><div class="ptitle">La Tatanka${on.helm ? ' · con ' + quien() : ''}</div><div class="row">${on.helm && !pilotada() ? '' : '<button class="btn" data-a="wake">Hacer wake</button>'}${pilotada() ? '' : `<button class="btn" data-a="pilot">${on.helm ? 'Llevar la barca' : 'Conducir la barca'}</button>`}${on.helm ? '<button class="btn" data-a="pass">Ir sentado</button>' : ''}</div><div class="psub">Tabla de wake</div><div class="cards four">${BNAMES.map((n, i) => `<button class="opt card${i === boardIdx ? ' sel' : ''}" data-b="${i}"><canvas width="240" height="75" data-c="${i}"></canvas><b>${n}</b></button>`).join('')}</div><div class="row"><button class="mbtn" data-a="help">Trucos y controles</button><button class="mbtn" data-a="off">Bajar</button></div></div>`;
     menu.querySelectorAll('canvas').forEach(c => { const im = BOARDS[+c.dataset.c].userData.topTex.image; c.getContext('2d').drawImage(im, 0, 0, 240, 75); });
   }
   menu.addEventListener('click', e => {
@@ -1479,10 +1498,11 @@ function poseDriver(turn, t) {
     if (b.dataset.b) { setBoard(+b.dataset.b); try { localStorage.setItem('kite-wkboard', b.dataset.b); } catch (q) {} menu.querySelectorAll('.opt').forEach(o => o.classList.toggle('sel', o === b)); return; }
     if (a === 'help') panel('help'); else if (a === 'ok') panel(on.mode === 'menu' ? 'main' : ''); else if (a === 'off') getOff(true); else if (a) mode(a);
   });
-  const nearBoat = () => WK.ph === 'free' && !PL.on && BOAT.ready && !on.v && GAME.running && Math.hypot(OR.x - TRK.x, OR.z - TRK.z) < 4.6;
+  const vivo = P => !!(P && P.st && P.st.p && performance.now() - P.seen < 4500), lleva = () => { const P = on.helm && SALA[on.helm]; return P && P.st && P.st.tw ? P : null; }, pilotada = () => { const P = lleva(); return !!P && P.st.tw[0] === 1; }, quien = () => { const P = lleva(); return esc(P && P.st.n || 'el otro'); };
+  const nearBoat = () => WK.ph === 'free' && !PL.on && BOAT.ready && !on.v && GAME.running && Math.hypot(OR.x - TRK.x, OR.z - TRK.z) < 5 && Math.abs(TRK.v) < 2.6;
   function getOn() {
     if (!nearBoat() || GAME.paused) return; Object.assign(WK, { near: false, car: false, item: null, ns: null, press: true, look: null, sp: 0, cr: 0 }); setPh('boat'); on.v = true; on.mode = 'menu'; IN.kb = {}; document.body.classList.add('tw'); root.hidden = true;
-    TW_OUT.body.visible = false; seat(RIDER_NAME); trackSet(TRK.x, TRK.z, TRK.h, 0); PILOT.vT = 0; CAM.pos.copy(camera.position); CAM.look.copy(boat.position); sfxThump(120, 0.2, 0.15); panel('main');
+    TW_OUT.body.visible = false; if (!on.helm) { trackSet(TRK.x, TRK.z, TRK.h, 0); PILOT.vT = 0; } CAM.pos.copy(camera.position); CAM.look.copy(boat.position); sfxThump(120, 0.2, 0.15); panel('main');
   }
   btn.addEventListener('click', getOn);
   const fade = document.createElement('div'); fade.style.cssText = 'position:fixed;inset:0;background:#06141f;opacity:0;pointer-events:none;transition:opacity .35s;z-index:6'; document.body.appendChild(fade);
@@ -1491,13 +1511,17 @@ function poseDriver(turn, t) {
     for (const [id, w, n] of [['stL', k ? ['', 'DER.', '', 'IZQ.'] : ['180', 'CARVE', 'MANUAL', 'CARVE'], k ? 'TIMÓN' : 'L'], ['stR', k ? ['MÁS GAS', 'MIRAR', 'FRENAR', 'MIRAR'] : ['SPIN', 'ROLL', 'SPIN', 'ROLL'], k ? 'GAS' : 'OLLIE']]) { $(id).querySelectorAll('text').forEach((t, i) => { t.textContent = w[i]; }); $(id).querySelector('.knob').textContent = n; $(id).classList.remove('armed', 'grind', 'grab'); }
     $('stL').querySelector('.knob').style.fontSize = k ? '9px' : '';
   }
+  const swapTxt = () => on.mode === 'pilot' ? 'HACER WAKE' : on.mode === 'pass' ? pilotada() ? 'HACER WAKE' : 'LLEVAR LA BARCA' : pilotada() ? 'SENTARME' : 'LLEVAR LA BARCA';
   function mode(m) {
-    panel(''); root.hidden = false; root.classList.toggle('pilot', m === 'pilot'); words(m === 'pilot'); $('bSwap').textContent = m === 'pilot' ? 'HACER WAKE' : 'LLEVAR LA BARCA'; $('bRaley').hidden = true; $('bOff').hidden = true; balBar.style.display = 'none'; IN.raleyBtn = false; msg('');
-    if (m === 'pilot') { on.mode = m; hide(false); headOn(); setLandRing(0, false); seat(RIDER_NAME); PILOT.vT = Math.max(0, TRK.v); PILOT.look = 0; say(inPort() ? 'LLEVAS LA TATANKA<small>sal por la bocana al mar</small>' : 'LLEVAS LA TATANKA', '', 2.4); return; }
+    if (m === 'pilot' && pilotada()) m = 'pass'; if (m === 'wake' && on.helm && inPort()) { TW_OUT.say('PRIMERO, AL MAR<small>que salga del puerto y entonces haces wake</small>', 'info', 2.6); m = 'pass'; }
+    if (m === 'pilot' || m === 'wake' && !on.helm) { on.n++; on.last = true; on.helm = null; }
+    panel(''); root.hidden = false; root.classList.toggle('pilot', m !== 'wake'); root.classList.toggle('pasa', m === 'pass'); words(m === 'pilot'); $('bRaley').hidden = true; $('bOff').hidden = true; balBar.style.display = 'none'; IN.raleyBtn = false; msg('');
+    if (m === 'pass') { on.mode = m; hide(false); headOn(); setLandRing(0, false); PILOT.look = 0; say('VAS SENTADO<small>arrastra para mirar</small>', '', 2); return; }
+    if (m === 'pilot') { on.mode = m; hide(false); headOn(); setLandRing(0, false); PILOT.vT = Math.max(0, TRK.v); PILOT.look = 0; say(inPort() ? 'LLEVAS LA TATANKA<small>sal por la bocana al mar</small>' : 'LLEVAS LA TATANKA', '', 2.4); return; }
     // a hacer wake: si aún estás en el puerto o pegado a la orilla, sales a mar abierto
-    let near = inPort(); for (let a = 0; a < 12 && !near; a++) for (const d of [15, 35, 55]) if (shut(TRK.x + Math.sin(a / 12 * TAU) * d, TRK.z + Math.cos(a / 12 * TAU) * d)) near = true;
+    let near = !on.helm && inPort(); for (let a = 0; a < 12 && !near && !on.helm; a++) for (const d of [15, 35, 55]) if (shut(TRK.x + Math.sin(a / 12 * TAU) * d, TRK.z + Math.cos(a / 12 * TAU) * d)) near = true;
     const start = () => {
-      if (near) { const q = pathAt(8, {}); trackSet(q.x, q.z, Math.atan2(q.hx, q.hz), 6); } on.mode = 'wake'; MODG.visible = true; seat(mateOf(RIDER_NAME)); dressRider(); hide(true); trail.pts.length = 0;
+      if (near) { const q = pathAt(8, {}); trackSet(q.x, q.z, Math.atan2(q.hx, q.hz), 6); } on.mode = 'wake'; MODG.visible = true; dressRider(); hide(true); trail.pts.length = 0;
       Object.assign(RIDER, { score: 0, history: {}, banger: 0, bangerOn: false, twoUp: 0, rollers: null, air: null, rail: null, grind: null, sw: false, manualT: 0, pendingRail: null, wrapped: 0, otherHand: false }); $('score').textContent = '0'; updateMeters();
       Object.assign(boatPose, { x: TRK.x, z: TRK.z, hx: Math.sin(TRK.h), hz: Math.cos(TRK.h) }); boatShow(0, GAME.t); getUp(); riderFromTheta(0.05, RIDER.pos); RIDER.prevPos.copy(RIDER.pos); CAM.off = CAM.lookOff = CAM.chest = null; say('WAKE<small>izquierda: dirección · derecha: mantén y suelta para saltar</small>', '', 3.4);
     };
@@ -1507,12 +1531,12 @@ function poseDriver(turn, t) {
     for (let r = 1.6; r <= 7.5; r += 0.7) for (let k = 0; k < 24; k++) { const a = k / 24 * TAU, x = TRK.x + Math.cos(a) * r, z = TRK.z + Math.sin(a) * r; if (groundH(x, z) > -0.35 && canWalk(x, z)) return [x, z]; } return null;
   }
   function leave() {   // deja de mandar en la barca
-    if (!on.v) return; on.v = false; on.mode = ''; OR.score += RIDER.score; RIDER.score = 0; RIDER.rollers = null; panel(''); root.hidden = true; document.body.classList.remove('tw'); hide(false); headOn(); MODG.visible = false; seat(null); TW_OUT.body.visible = true; IN.kb = {}; PILOT.vT = 0; fade.style.opacity = 0; on.t = 0;
+    if (!on.v) return; on.v = false; on.mode = ''; OR.score += RIDER.score; RIDER.score = 0; RIDER.rollers = null; panel(''); root.hidden = true; document.body.classList.remove('tw'); hide(false); headOn(); MODG.visible = false; TW_OUT.body.visible = true; IN.kb = {}; if (!on.helm) PILOT.vT = 0; fade.style.opacity = 0; on.t = 0;
   }
   function toFoot(x, z) { leave(); Object.assign(OR, { x, z, y: groundH(x, z), v: 0, h: Math.atan2(TRK.z - z, TRK.x - x), state: 'walk' }); Object.assign(WK, { press: true, look: null, camT: 9, stuck: 0, cy: OR.h, cp: 0.2 }); setPh('free'); TW_OUT.CAM.off = TW_OUT.CAM.lookOff = null; }
-  function getOff(q) { const p = footNear(); if (!p) { say('ACÉRCATE A UN PANTALÁN O A LA ARENA', '', 1.6); return; } if (Math.hypot(TRK.x - HOME.x, TRK.z - HOME.z) < 9) trackSet(HOME.x, HOME.z, HOME.h, 0); else trackSet(TRK.x, TRK.z, TRK.h, 0); toFoot(...p); if (!q) TW_OUT.say('EN TIERRA', 'info', 1.2); }
-  function toPort() { fade.style.opacity = 1; setTimeout(() => { fade.style.opacity = 0; if (!on.v) return; trackSet(HOME.x, HOME.z, HOME.h, 0); toFoot(DK[0] + HN[0] * 10.5, DK[1] + HN[1] * 10.5); TW_OUT.say('EL NÁUTICO<small>la Tatanka, amarrada en su sitio</small>', 'info', 1.8); }, 420); }
-  $('bSwap').onclick = () => { if (GAME.paused) return; if (on.mode === 'pilot') mode('wake'); else if (on.mode === 'wake') mode('pilot'); };
+  function getOff(q) { const p = footNear(); if (!p) { say('ACÉRCATE A UN PANTALÁN O A LA ARENA', '', 1.6); return; } if (on.helm || otros()) TRK.v *= 1; else if (Math.hypot(TRK.x - HOME.x, TRK.z - HOME.z) < 9) trackSet(HOME.x, HOME.z, HOME.h, 0); else trackSet(TRK.x, TRK.z, TRK.h, 0); toFoot(...p); if (!q) TW_OUT.say('EN TIERRA', 'info', 1.2); }
+  function toPort() { fade.style.opacity = 1; setTimeout(() => { fade.style.opacity = 0; if (!on.v) return; const s = on.helm || otros(); if (!s) trackSet(HOME.x, HOME.z, HOME.h, 0); toFoot(DK[0] + HN[0] * 10.5, DK[1] + HN[1] * 10.5); TW_OUT.say('EL NÁUTICO<small>' + (s ? 'la Tatanka sigue con los demás' : 'la Tatanka, amarrada en su sitio') + '</small>', 'info', 1.8); }, 420); }
+  $('bSwap').onclick = () => { if (GAME.paused) return; if (on.mode === 'pilot') mode('wake'); else if (on.mode === 'wake') mode(pilotada() ? 'pass' : 'pilot'); else if (on.mode === 'pass') mode(pilotada() ? 'wake' : 'pilot'); };
   $('bHelp').onclick = () => panel('help'); $('bPort').onclick = toPort; $('bOff').onclick = () => getOff();
   $('stance').addEventListener('click', () => { if (waking()) surface180(); });
   { const b = $('bRaley'), a = e => { e.preventDefault(); IN.raleyBtn = true; b.classList.add('on'); }, z = () => { IN.raleyBtn = false; b.classList.remove('on'); }; b.addEventListener('pointerdown', a); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, z); b.addEventListener('contextmenu', e => e.preventDefault()); }
@@ -1545,14 +1569,32 @@ function poseDriver(turn, t) {
   function step(dt) {   // en lugar de andar
     if (!menu.hidden && on.mode !== 'menu') return;   // leyendo los trucos: todo espera
     const t = GAME.t; boatStep(dt); boatShow(dt, t);
-    if (on.mode === 'wake') { updateRider(dt, t); updateTrail(dt, t); rideBtns(); OR.x = RIDER.pos.x; OR.z = RIDER.pos.z; OR.y = RIDER.y; } else { OR.x = TRK.x; OR.z = TRK.z; OR.y = 0; if (on.mode === 'pilot') drawSticks({ L: IN.L, R: IN.R }); }
-    OR.h = Math.PI / 2 - TRK.h; OR.v = Math.abs(TRK.v); if (DRIVER.h) poseDriver(TRK.steer * 0.045 * clamp(1.4 - Math.abs(TRK.v) / 20, 0.6, 1.4), t);
-    if ((step.n = (step.n || 0) + 1) % 6 === 0) { $('speed').textContent = `${(Math.abs(TRK.v) * 3.6).toFixed(0)} KM/H` + (on.mode === 'pilot' ? TRK.v < -0.2 ? ' · ATRÁS' : '' : ' · CUERDA 23 M'); $('bOff').hidden = !(on.mode === 'pilot' && Math.abs(TRK.v) < 2.6 && footNear()); if (on.mode === 'pilot') MODG.visible = !inPort(); }
+    if (on.mode === 'wake') { updateRider(dt, t); updateTrail(dt, t); rideBtns(); OR.x = RIDER.pos.x; OR.z = RIDER.pos.z; OR.y = RIDER.y; } else { OR.x = TRK.x; OR.z = TRK.z; OR.y = 0; if (on.mode === 'pilot') drawSticks({ L: IN.L, R: IN.R }); else if (on.mode === 'pass') PILOT.look = lerp(PILOT.look, IN.R.x || IN.L.x, clamp(dt * 4, 0, 1)); }
+    OR.h = Math.PI / 2 - TRK.h; OR.v = Math.abs(TRK.v);
+    if ((step.n = (step.n || 0) + 1) % 6 === 0) { $('speed').textContent = `${(Math.abs(TRK.v) * 3.6).toFixed(0)} KM/H` + (on.mode === 'pass' ? '' : on.mode === 'pilot' ? TRK.v < -0.2 ? ' · ATRÁS' : '' : ' · CUERDA 23 M'); $('bOff').hidden = !((on.mode === 'pilot' || on.mode === 'pass') && Math.abs(TRK.v) < 2.6 && footNear()); if (on.mode !== 'menu') MODG.visible = !inPort(); const w = swapTxt(); if ($('bSwap').textContent !== w) $('bSwap').textContent = w; }
   }
+  // ---- una sola barca para toda la sala: manda quien la conduce; si nadie, quien hace wake (con el patrón); si se va, el que quede a bordo
+  const otros = () => Object.values(SALA).some(P => vivo(P) && P.st.tw), papel = m => m === 1 ? 2 : m === 2 ? 1 : 0;
+  function mando(t) {
+    const yo = on.v && on.mode !== 'menu' ? papel({ pilot: 1, wake: 2, pass: 3 }[on.mode]) : -1; let b = null, br = 0, bn = 0;
+    for (const id in SALA) { const P = SALA[id]; if (!vivo(P) || !P.st.tw) continue; const r = papel(P.st.tw[0]), n = P.st.tb ? P.st.tb[0] : 0; if (!r || r < br) continue; if (!b || r > br || n > bn || n === bn && id < b) { b = id; br = r; bn = n; } }
+    if (b && (yo > br || yo === br && (on.n > bn || on.n === bn && TW_OUT.NET.id < b))) b = null; const was = on.helm; on.helm = b;
+    if (b) { on.n = Math.max(on.n, bn); on.last = false; if (on.v && on.mode === 'pilot') { mode('pass'); TW_OUT.say('LA LLEVA ' + quien().toUpperCase(), 'info', 2); } }
+    else {
+      if (was && !on.v) { TRK.v = 0; PILOT.vT = 0; }
+      if (was && on.v && on.mode === 'wake') { on.n++; on.last = true; PILOT.vT = V_WAKE; }   // el que conducía se ha ido: sigue el patrón
+      if (on.v && on.mode === 'pass' && !Object.keys(SALA).some(id => vivo(SALA[id]) && SALA[id].st.tw && id < TW_OUT.NET.id)) { const v = TRK.v; mode('pilot'); PILOT.vT = Math.max(0, v); TW_OUT.say('AHORA LA LLEVAS TÚ', 'info', 2.2); }
+      if (!on.v) { let q = null; for (const id in SALA) { const P = SALA[id], e = vivo(P) && P.st.tb; if (e && !e[1] && (!q || e[0] > q[0] || e[0] === q[0] && e[2] > q[2])) q = e; } if (q && (q[0] > on.n || q[0] === on.n && q[2] && !on.last)) { if (q[0] > on.n) on.last = false; on.n = q[0]; if (Math.hypot(q[3] - TRK.x, q[4] - TRK.z) > 0.25) trackSet(q[3], q[4], q[5], 0); } }
+    }
+    const L = [], ch = P => RIDERS[P.ch] ? P.ch : 'kai'; let w = null; if (on.helm) { const P = SALA[on.helm]; w = P.st.tw[0] === 1 ? ch(P) : mateOf(ch(P)); } else if (on.v) w = on.mode === 'wake' ? mateOf(RIDER_NAME) : RIDER_NAME;
+    if (on.v && (on.mode === 'pass' || on.mode === 'menu' && on.helm)) L.push(RIDER_NAME); for (const id of Object.keys(SALA).sort()) { const P = SALA[id]; if (vivo(P) && P.st.tw && P.st.tw[0] === 3) L.push(ch(P)); } man(w, L);
+  }
+  const base = () => on.n ? [on.n, on.v && !on.helm ? 1 : 0, on.last ? 1 : 0, Math.round(TRK.x * 100) / 100, Math.round(TRK.z * 100) / 100, Math.round(TRK.h * 1000) / 1000] : null;
   function tick(dt, t) {   // siempre: la barca amarrada, el botón de subir y recogerla si se queda lejos
-    if (on.v && (WK.ph !== 'boat' || OR.state !== 'walk' || !GAME.running)) { if (WK.ph === 'boat' && OR.state === 'walk') { trackSet(HOME.x, HOME.z, HOME.h, 0); toFoot(DK[0] + HN[0] * 10.5, DK[1] + HN[1] * 10.5); } else leave(); }
-    const d = Math.hypot(OR.x - TRK.x, OR.z - TRK.z), v = !!BOAT.ready && d < 1300; if (d < 1500 && !loaded && RIDERS.kai) load(); if (boat.visible !== v) boat.visible = v;
-    if (!on.v) { if (v) { if (TRK.v || PILOT.vT) boatStep(dt); boatShow(dt, t); } else U.uWk.value.w = 0; if ((on.t = (on.t || 0) + dt) > 45 && d > 260 && (TRK.x !== HOME.x || TRK.z !== HOME.z)) trackSet(HOME.x, HOME.z, HOME.h, 0); }
+    if (on.v && (WK.ph !== 'boat' || OR.state !== 'walk' || !GAME.running)) { if (WK.ph === 'boat' && OR.state === 'walk') { if (!on.helm && !otros()) trackSet(HOME.x, HOME.z, HOME.h, 0); toFoot(DK[0] + HN[0] * 10.5, DK[1] + HN[1] * 10.5); } else leave(); }
+    mando(t); const d = Math.hypot(OR.x - TRK.x, OR.z - TRK.z), v = !!BOAT.ready && d < 1300; if (d < 1500 && !loaded && RIDERS.kai) load(); if (boat.visible !== v) boat.visible = v;
+    if (!on.v) { MODG.visible = !!on.helm && !inPort(); if (on.helm || TRK.v || PILOT.vT) boatStep(dt); if (v) { boatShow(dt, t); } else U.uWk.value.w = 0; if ((on.t = (on.t || 0) + dt) > 45 && d > 260 && !on.helm && (TRK.x !== HOME.x || TRK.z !== HOME.z) && !Object.values(SALA).some(P => vivo(P) && (P.st.tb && P.st.tb[2] || Math.hypot(P.st.x - TRK.x, P.st.z - TRK.z) < 260))) { trackSet(HOME.x, HOME.z, HOME.h, 0); on.n++; } }
+    if (v) poseCrew(t);
     const s = !nearBoat(); if (btn.hidden !== s) btn.hidden = s; updateSheets(dt); engine();
   }
   function cam(dt) {
@@ -1571,29 +1613,23 @@ function poseDriver(turn, t) {
   const r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000, pw3 = { f: V3(), to: V3(), tw: V3(), hh: V3(), q: new T.Quaternion() };
   function net() {
     if (!on.v) return null; const q = riderRoot.quaternion, p = riderRoot.position, R = RIDER, w = on.mode === 'wake', a = R.air;
-    return [w ? 2 : 1, r2(TRK.x), r2(TRK.z), r3(TRK.h), r2(TRK.v), r2(TRK.steer), ...(w ? [r2(p.x), r2(p.y), r2(p.z), r3(q.x), r3(q.y), r3(q.z), r3(q.w), r2(R.crouch), r2(R.state === 'air' ? 0 : R.lean), R.sw ? -1 : 1, boardIdx, R.state === 'fallen' ? 1 : 0, a && a.grab || ''] : [])];
+    return [w ? 2 : on.mode === 'pilot' ? 1 : 3, r2(TRK.x), r2(TRK.z), r3(TRK.h), r2(TRK.v), r2(TRK.steer), ...(w ? [r2(p.x), r2(p.y), r2(p.z), r3(q.x), r3(q.y), r3(q.z), r3(q.w), r2(R.crouch), r2(R.state === 'air' ? 0 : R.lean), R.sw ? -1 : 1, boardIdx, R.state === 'fallen' ? 1 : 0, a && a.grab || ''] : [])];
   }
   const drop = V => { if (V.tw) { scene.remove(V.tw.b, V.tw.r, V.tw.rope); V.tw = null; V.bodyG.visible = true; } };
-  function peer(V, st, dt, t) {
+  function peer(V, st, dt, t) {   // la barca es la de todos (la mueve mando); aquí, solo el que va detrás con la cuerda
     const q = st.tw; if (!q) { drop(V); return; } if (!BOAT.ready) { load(); return; } if (V.tw && V.tw.m !== q[0]) drop(V); let g = V.tw;
     if (!g) {
-      const ch = V.key.split('|')[0], me = RIDERS[ch] ? ch : 'kai'; g = V.tw = { m: q[0], b: new T.Group(), r: new T.Group(), rope: new T.Mesh(CYL, ropeMat), p: V3(q[1], 0, q[2]), h: q[3], rp: V3(q[6] || 0, q[7] || 0, q[8] || 0) };
-      g.b.add(BOAT.model.clone(true)); g.d = copyOf(q[0] === 2 ? mateOf(me) : me); if (g.d) { g.d.root.position.copy(DRIVER.at); g.b.add(g.d.root); }
+      const ch = V.key.split('|')[0], me = RIDERS[ch] ? ch : 'kai'; g = V.tw = { m: q[0], b: new T.Group(), r: new T.Group(), rope: new T.Mesh(CYL, ropeMat), rp: V3(q[6] || 0, q[7] || 0, q[8] || 0) };
       if (q[0] === 2) { g.k = copyOf(me); const ud = BOARDS[q[16] || 0].userData; BOARDS[q[16] || 0].userData = {}; g.r.add(BOARDS[q[16] || 0].clone(true)); BOARDS[q[16] || 0].userData = ud; if (g.k) g.r.add(g.k.root); }
-      scene.add(g.b, g.r, g.rope); g.r.visible = g.rope.visible = q[0] === 2;
+      scene.add(g.r, g.rope); g.r.visible = g.rope.visible = q[0] === 2;
     }
-    V.bodyG.visible = false; const k = clamp(dt * 3, 0, 1), go = p => { p.x += Math.sin(g.h) * q[4] * dt; p.z += Math.cos(g.h) * q[4] * dt; };
-    g.h += angDiff(g.h, q[3]) * clamp(dt * 6, 0, 1); go(g.p); if (Math.hypot(g.p.x - q[1], g.p.z - q[2]) > 25) g.p.set(q[1], 0, q[2]); else { g.p.x = lerp(g.p.x, q[1], k); g.p.z = lerp(g.p.z, q[2], k); }
-    g.b.position.set(g.p.x, wavesH(g.p.x, g.p.z, t) * 0.6 + 0.02, g.p.z); g.b.rotation.set(-0.065 * smooth(3, 8, q[4]), g.h, -q[5] * 0.25 * clamp(q[4] / 9, 0, 1), 'YXZ'); g.b.updateMatrixWorld(true);
-    if (g.d) { const h = DRIVER.h; DRIVER.h = g.d; poseDriver(q[5] * 0.045, t); DRIVER.h = h; }
-    if (q[4] > 5) for (const sx of [-1, 1]) { const f = pw3.f.set(sx, 0.05, -1.5).applyMatrix4(g.b.matrixWorld); emit(f.x, 0.1, f.z, rnd(-1.5, 1.5), rnd(0.6, 1.6), rnd(-1.5, 1.5), rnd(0.2, 0.4), rnd(0.5, 1)); }
-    if (q[0] !== 2) return;
-    go(g.rp); pw3.to.set(q[6], q[7], q[8]); if (g.rp.distanceTo(pw3.to) > 25) g.rp.copy(pw3.to); else g.rp.lerp(pw3.to, clamp(dt * 5, 0, 1));
+    V.bodyG.visible = false; if (q[0] !== 2) return;
+    g.rp.x += Math.sin(q[3]) * q[4] * dt; g.rp.z += Math.cos(q[3]) * q[4] * dt; pw3.to.set(q[6], q[7], q[8]); if (g.rp.distanceTo(pw3.to) > 25) g.rp.copy(pw3.to); else g.rp.lerp(pw3.to, clamp(dt * 5, 0, 1));
     g.r.position.copy(g.rp); g.r.quaternion.slerp(pw3.q.set(q[9], q[10], q[11], q[12]).normalize(), clamp(dt * 9, 0, 1)); g.r.updateMatrixWorld(true);
     const D0 = { ...DYN }, gb = GRAB_POS[q[18]] ? q[18] : null; Object.assign(DYN, { absorb: 0, tension: 0.3, air: 0, spin: 0, raley: 0, ropeL: null, manual: 0, manualOne: 0, bAngRel: null });
     computePose(q[13], q[14], gb, gb ? 1 : 0, !q[17], 0, q[15]); Object.assign(DYN, D0); if (g.k) poseHuman(g.k, J);
-    setRod(g.rope, 0.009, pw3.tw.copy(BOAT.towLocal).applyMatrix4(g.b.matrixWorld), pw3.hh.copy(J.handle).applyMatrix4(g.r.matrixWorld));
+    setRod(g.rope, 0.009, pw3.tw.copy(BOAT.towLocal).applyMatrix4(boat.matrixWorld), pw3.hh.copy(J.handle).applyMatrix4(g.r.matrixWorld));
   }
-  return { on, step, tick, cam, net, peer, drop, mode, getOn, getOff, toPort, load, panel, leave, HOME, TRK, RIDER, IN, PILOT, BOAT, MODULES, CAM: () => CAM, boat, riderRoot, setBoard, inPort, DYN, shut, pathAt, nearBoat, copyOf, put: (x, z) => { trackSet(x, z, TRK.h, 0); PILOT.vT = 0; } };
+  return { base, on, step, tick, cam, net, peer, drop, mode, getOn, getOff, toPort, load, panel, leave, HOME, TRK, RIDER, IN, PILOT, BOAT, MODULES, CAM: () => CAM, boat, riderRoot, setBoard, inPort, DYN, shut, pathAt, nearBoat, copyOf, put: (x, z) => { trackSet(x, z, TRK.h, 0); PILOT.vT = 0; } };
 })();
 window.__TW = TW;

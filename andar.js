@@ -7,7 +7,7 @@
 // =====================================================================================
 const WK = { ph: null, t: 0, mix: 0, sp: 0, gait: 0, cr: 0, carry: 0, right: 0, kg: 0, bar: 'hand', grace: 0, gear: null, ks: null, bd: null, wg: null, cy: 0, cp: 0.2, cd: 6, camT: 9, stuck: 0 };
 const ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
-const AUTO = () => WK.ph && WK.ph !== 'free' && WK.ph !== 'drive' && WK.ph !== 'sled' && WK.ph !== 'pier' && WK.ph !== 'boat' && WK.ph !== 'ketch';
+const AUTO = () => WK.ph && WK.ph !== 'free' && WK.ph !== 'drive' && WK.ph !== 'sled' && WK.ph !== 'pass' && WK.ph !== 'pier' && WK.ph !== 'boat' && WK.ph !== 'ketch';
 // hacia dónde está la tierra desde un punto de la orilla (ángulo)
 function inland(x, z) {
   let sx = 0, sz = 0;
@@ -112,6 +112,7 @@ function placeGear(dt) {
 function updateWalk(dt, S) {
   if (WK.ph === 'ketch') { KET.step(dt); return; }
   if (WK.ph === 'boat') { if (window.__TW) __TW.step(dt); return; }   // en la Tatanka (wake.js)
+  if (WK.ph === 'pass') { SH.paso(dt); return; }   // de pasajero (compartir.js)
   if (WK.ph === 'sled') { updateSled(dt); return; }
   if (WK.ph === 'pier') { updatePier(dt); return; }
   if (WK.ph === 'steal' || WK.ph === 'arrest') { updateRobo(dt); return; }
@@ -144,11 +145,11 @@ function updateWalk(dt, S) {
   } else if (WK.ph === 'free') {
     const k = IN.kb, ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), iy = clamp(IN.L.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1), m = Math.min(1, Math.hypot(ix, iy));
     const cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0), cy = IN.R.y; WK.cy += cx * 2.4 * dt; WK.cp = clamp(WK.cp - cy * 1.4 * dt, -0.12, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
-    const nit = nearItem(), dg = WK.gear && !CAR.load ? Math.hypot(R.x - WK.gear.x, R.z - WK.gear.z) : 99, dc = carNear() ? Math.hypot(R.x - CAR.x, R.z - CAR.z) - 1 : 99, item = nit && nit.d < dg && nit.d < dc ? nit.it : null, car = !item && dc < dg; WK.car = car; WK.item = item; WK.ns = nearSled();
+    const nit = nearItem(), dg = WK.gear && !CAR.load ? Math.hypot(R.x - WK.gear.x, R.z - WK.gear.z) : 99, dc = carNear() ? Math.hypot(R.x - CAR.x, R.z - CAR.z) - 1 : 99, item = nit && nit.d < dg && nit.d < dc ? nit.it : null, car = !item && dc < dg; WK.car = car; WK.item = item; WK.ps = window.__SH ? SH.cerca() : null; WK.ns = WK.ps ? null : nearSled();
     const near = !item && !car && dg < 3.2; WK.near = near;
-    if (m > 0.12) { dir = WK.cy + Math.atan2(ix, iy); const run = k.ShiftLeft || k.ShiftRight || IN.btn.jump && !near && !car && !item || m > 0.97 && IN.L.on && WK.push > 1.2; want = run ? 4.3 : 0.5 + 1.25 * m; WK.push = m > 0.97 ? (WK.push || 0) + dt : 0; if (WK.camT > 1.2) WK.cy += angDiff(WK.cy, dir) * clamp(dt * 0.9, 0, 1) * (Math.abs(angDiff(WK.cy, dir)) < 2.2 ? smooth(0.22, 0.6, Math.abs(ix)) : 0); }
+    if (m > 0.12) { dir = WK.cy + Math.atan2(ix, iy); const run = k.ShiftLeft || k.ShiftRight || IN.btn.jump && !near && !car && !item && !WK.ps || m > 0.97 && IN.L.on && WK.push > 1.2; want = run ? 4.3 : 0.5 + 1.25 * m; WK.push = m > 0.97 ? (WK.push || 0) + dt : 0; if (WK.camT > 1.2) WK.cy += angDiff(WK.cy, dir) * clamp(dt * 0.9, 0, 1) * (Math.abs(angDiff(WK.cy, dir)) < 2.2 ? smooth(0.22, 0.6, Math.abs(ix)) : 0); }
     const deep = groundH(R.x, R.z); if (deep < -0.15) want *= 0.62;   // por el agua se anda más despacio
-    const act = IN.btn.jump || k.Enter; if (act && !WK.press) { if (WK.ns) { beginSled(WK.ns); return; } if (near) beginBack(); else if (car) beginCar(); else if (item) takeItem(item); } WK.press = act;
+    const act = IN.btn.jump || k.Enter; if (act && !WK.press) { if (WK.ps) { SH.empieza(WK.ps); return; } if (WK.ns) { beginSled(WK.ns); return; } if (near) beginBack(); else if (car) beginCar(); else if (item) takeItem(item); } WK.press = act;
   } else if (WK.ph === 'go') {
     const G = WK.gear, c = Math.cos(G.a - 0.5), s = Math.sin(G.a - 0.5), gx = G.x - c * 0.55 - s * 0.35, gz = G.z - s * 0.55 + c * 0.35, d = Math.hypot(gx - R.x, gz - R.z);
     if (d < 0.2 || t > 7) WK.arr = true;
@@ -248,6 +249,7 @@ function placeWalk(t) {
   if (WK.ph === 'pier' && placePier(t)) return;
   if (WK.ph === 'arrest' && CAR.seat > 0) { placeDriver(t); return; }
   if (WK.ph === 'sled') { wkLast = t; placeSled(t); return; }
+  if (WK.ph === 'pass') { wkLast = t; SH.yo(t); return; }
   if (inCar() && WK.ph !== 'geton' && WK.ph !== 'push' && WK.ph !== 'flip') { placeDriver(t); return; }
   const dt = clamp(t - wkLast, 0, 0.05); wkLast = t;
   riderRoot.position.set(R.x, R.y, R.z); riderRoot.rotation.set(0, -R.h, 0); inner.position.y = -0.9 + lerp(0.02 + FOIL_H * R.foil, 0, WK.mix); trick.rotation.set(0, 0, 0); body.rotation.y = R.yaw; bodyLie(body, surfB() && WK.ph !== 'free' ? 1 - WK.mix : 0);
@@ -276,7 +278,7 @@ function camWalk(dt) {
     const want = kp ? Math.atan2(WK.ks.p.z - R.z, WK.ks.p.x - R.x) + 0.45 : WK.ph === 'in' || WK.ph === 'mount' ? WK.in + Math.PI + 0.5 : WK.ph === 'go' || WK.ph === 'pick' || WK.ph === 'steal' || WK.ph === 'arrest' || inCar() ? WK.cy : WK.in + 0.75;
     WK.cy += angDiff(WK.cy, want) * clamp(dt * 1.6, 0, 1); WK.cp = lerp(WK.cp, kp ? 0.1 : 0.2, clamp(dt * 1.6, 0, 1));
   }
-  const port = camera.aspect < 1, drv = WK.ph === 'drive' || WK.ph === 'sled', dist = (kp ? 10 : drv ? (CAR.K.ski || WK.ph === 'sled' ? 6.6 : CAR.K.quad ? 5.4 : 7.4) + Math.abs(CAR.v) * 0.12 : auto ? 7 : 4.6) * (port ? 1.35 : 1); WK.cd = lerp(WK.cd, dist, clamp(dt * 1.8, 0, 1));
+  const port = camera.aspect < 1, drv = WK.ph === 'drive' || WK.ph === 'sled' || WK.ph === 'pass', dist = (kp ? 10 : drv ? (CAR.K.ski || WK.ph === 'sled' ? 6.6 : CAR.K.quad ? 5.4 : 7.4) + Math.abs(CAR.v) * 0.12 : auto ? 7 : 4.6) * (port ? 1.35 : 1); WK.cd = lerp(WK.cd, dist, clamp(dt * 1.8, 0, 1));
   const tx = R.x, ty = R.y + (kp ? 2 : drv ? 1.85 : 1.42) - WK.cr * 0.4, tz = R.z, c = Math.cos(WK.cp), dx = -Math.cos(WK.cy) * c, dy = Math.sin(WK.cp), dz = -Math.sin(WK.cy) * c;
   let L = WK.cd; for (let s = 0.6; s < L; s += 0.5) if (groundC(tx + dx * s, tz + dz * s) === G_.BUILD) { L = Math.max(1, s - 0.6); break; }   // no se mete en los edificios
   const px = tx + dx * L, pz = tz + dz * L, py = Math.max(ty + dy * L, Math.max(groundH(px, pz), (CAR.K.ski || WK.ph === 'sled') && drv ? surfaceH(px, pz, GAME.t) + 0.35 : 0) + 0.45, PL.on ? pierCamMin(px, pz) : -9), k = clamp(dt * (auto ? 3 : WK.t < 1.2 ? 4 : 14), 0, 1);

@@ -218,9 +218,10 @@ const KET = (() => {
   const fade = document.createElement('div'); fade.style.cssText = 'position:fixed;inset:0;background:#06141f;opacity:0;pointer-events:none;transition:opacity .35s;z-index:6'; document.body.appendChild(fade); const dim = f => { fade.style.opacity = 1; setTimeout(() => { fade.style.opacity = 0; f(); }, 420); };
   const driver = () => { for (const id in NET.peers) { const P = NET.peers[id]; if (P.st && P.st.p && P.st.vl && P.st.vl[0] < 2 && performance.now() - P.seen < 6000) return P; } return null; };
   const near = () => { if (on.v || !GAME.running || __TW.on.v || PL.on) return false; const w = WK.ph === 'free' && R.state === 'walk', r = R.state === 'ride' && !R.toShore, m = R.state === 'walk' && onMoto(); if (!w && !r && !m) return false; return Math.hypot(R.x - S.x, R.z - S.z) < 18 && inHull(R.x, R.z, w ? 3.3 : 6); };
+  const lleno = () => { const P = driver(); return !!(P && P.st.vl[0] === 1) && peersOn().filter(q => q.st.vl[0] === 2).length >= 3; };   // el primero conduce y caben tres más
   function getOn() {
-    if (!near() || GAME.paused) return; const was = S.k > 0.5, P = driver(), pas = !!(P && P.st.vl[0] === 1), mo = onMoto(); if (WK.ph !== 'free' || R.state !== 'walk') landAt(DOCK[0], DOCK[1]);   // la moto vuelve a su remolque y el material, a la arena
-    on.seat = pas ? [1, 2, 3, 4, 5, 6].find(s => !peersOn().some(q => q.st.vl[0] === 2 && q.st.vl[1] === s)) || 6 : 0;
+    if (!near() || GAME.paused) return; if (lleno()) { say('EL VELERO VA LLENO<small>caben 4</small>', 'info', 2); return; } const was = S.k > 0.5, P = driver(), pas = !!(P && P.st.vl[0] === 1), mo = onMoto(); if (WK.ph !== 'free' || R.state !== 'walk') landAt(DOCK[0], DOCK[1]);   // la moto vuelve a su remolque y el material, a la arena
+    on.seat = pas ? [1, 2, 3].find(s => !peersOn().some(q => q.st.vl[0] === 2 && q.st.vl[1] === s)) : 0;
     Object.assign(WK, { near: false, car: false, item: null, ns: null, press: true, look: null, sp: 0, cr: 0 }); setPh('ketch'); Object.assign(on, { v: true, park: false, sails: was, vT: was || S.v < 0 ? 0 : Math.max(0, S.v), look: 0, cam: 0 }); if (S.moor) S.v = 0; if (!pas) S.moor = false; body.visible = false; man(aboard()); document.body.classList.add('ket'); barE.hidden = false; btn.hidden = true; CAM.pos.copy(camera.position); (WK.look = V3()).copy(g.position); sfxThump(110, 0.2, 0.18); bar();
     say(pas ? 'A BORDO<small>lo lleva ' + (P.st.n || 'otro jugador') + ' · mira con el círculo derecho</small>' : 'LLEVAS EL VELERO<small>' + (mo ? 'la moto vuelve a su remolque · ' : '') + 'izquierda, el timón · derecha, el motor</small>', 'info', 3.4);
   }
@@ -234,7 +235,8 @@ const KET = (() => {
   const tg = {}; let cn = 0;
   function tick(dt, t) {
     if (on.v && (WK.ph !== 'ketch' || R.state !== 'walk' || !GAME.running)) { const w = WK.ph === 'ketch' && R.state === 'walk'; if (w) { Object.assign(S, { x: BERTH[0], z: BERTH[1], h: H0, k: 0 }); toFoot(DOCK); } else leave(); }
-    if (on.seat && !(driver() && driver().st.vl[0] === 1)) { on.seat = 0; on.sails = S.k > 0.5; on.vT = 0; say('AHORA LO LLEVAS TÚ', 'info', 2.2); }   // quien lo llevaba se ha bajado
+    if (on.v && !on.seat) { const P = driver(); if (P && P.st.vl[0] === 1 && P.id < NET.id) { on.seat = [1, 2, 3].find(s => !peersOn().some(q => q.st.vl[0] === 2 && q.st.vl[1] === s)) || 3; bar(); say('LO LLEVA ' + String(P.st.n || 'el otro').toUpperCase(), 'info', 2); } }   // dos al timón a la vez: solo uno
+    if (on.seat && !(driver() && driver().st.vl[0] === 1) && !peersOn().some(q => q.st.vl[0] === 2 && q.st.vl[1] < on.seat)) { on.seat = 0; on.sails = S.k > 0.5; on.vT = 0; say('AHORA LO LLEVAS TÚ', 'info', 2.2); }   // quien lo llevaba se ha bajado
     if (!on.v || on.seat) {
       const P = driver(); if (P && P.st.vl[0]) on.park = false;
       if (on.park) { S.k = clamp(S.k - dt / 7, 0, 1); if ((on.t += dt) > 40 && Math.hypot(R.x - S.x, R.z - S.z) > 260) on.park = false; }

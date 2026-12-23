@@ -108,7 +108,7 @@ function svMonta(S, who) { return (f, dt, t) => {
 const svMar = (M, p, vm, dt) => { const dx = p[0] - M.x, dz = p[1] - M.z, d = Math.hypot(dx, dz), e = angDiff(M.h, Math.atan2(dz, dx)), want = Math.min(vm, 1.4 + d * 0.42) / (1 + Math.abs(e) * 1.3); M.v += clamp(want - M.v, -6 * dt, 5 * dt); const w = clamp(e * 2, -1.5, 1.5); M.h += w * dt; M.vh = M.h; M.st = lerp(M.st, clamp(w * 0.3, -0.45, 0.45), clamp(dt * 6, 0, 1)); M.lean = lerp(M.lean, M.st * 0.7 * smooth(2, 10, M.v), clamp(dt * 4, 0, 1)); M.x += Math.cos(M.h) * M.v * dt; M.z += Math.sin(M.h) * M.v * dt; return d; };
 function svEspuma(M, dt) { if (M.v < 3 || Math.hypot(M.x - camera.position.x, M.z - camera.position.z) > 260) return; if (Math.random() < dt * (10 + M.v * 4)) { const c = Math.cos(M.h), s = Math.sin(M.h), x = M.x - c * 1.8, z = M.z - s * 1.8; emit(x, surfaceH(x, z, GAME.t) + 0.15, z, -c * M.v * 0.12 + (Math.random() - 0.5) * 2, 1.4 + Math.random() * 1.6, -s * M.v * 0.12 + (Math.random() - 0.5) * 2, 0.32, 0.8); } }
 function svMoto(S, dt, t) {
-  if (CAR === S.M && inCar() && !S.M.hid && !S.f.libre) { const c = S.F.cam; S.f.libre = 1; S.M.npc = 0; S.M.used = true; S.M.m.hk = 0; S.mp = 0; if (c.pu) { c.pu = 0; c.sp = 0; } psSay(c, '¡Toda tuya! Ten cuidado'); }   // la has cogido del agua: te la dejan
+  if ((CAR === S.M && inCar() || S.M.who) && !S.M.hid && !S.f.libre) { const c = S.F.cam; S.f.libre = 1; S.M.npc = 0; if (!S.M.who) S.M.used = true; S.M.m.hk = 0; S.mp = 0; if (c.pu) { c.pu = 0; c.sp = 0; } psSay(c, '¡Toda tuya! Ten cuidado'); }   // la has cogido del agua: te la dejan
   if (S.f.libre) { svEspuma(S.M, 0); return; }
   const M = S.M, G = S.f, F = S.F, V = S.V, sea = -Math.PI / 2; S.mt += dt; const T0 = S.mt, a = (u, b) => { const c = Math.cos(M.h), s = Math.sin(M.h); return [M.x + c * u - s * b, M.z + s * u + c * b]; }, fase = n => { S.mp = n; S.mt = 0; };
   if (S.mp === 0) { if (G.pil && G.ayu && !G.ida) { G.ida = 1; F.pil.pu = F.ayu.pu = 1; fase(1); } }
@@ -165,8 +165,8 @@ function updateSalvamento(dt, t) {
     const M = S.M, A = S.A, d = Math.min(Math.hypot(R.x - S.cx, R.z - S.cz), Math.hypot(R.x - M.home.x, R.z - M.home.z)), F = S.G.figs;
     if (S.on) { if (d > 750) svReset(S); else { svMoto(S, dt, t); svVictima(S, dt, t); const G = S.f; if (G.sube && !G.poli && S.vp < 5) G.poli = apPide(S) ? 1 : 0; if (G.fp && G.fa && G.fc && G.fb && (G.fd || !S.id)) { S.on = false; S.vp = 0; S.wait = 70 + Math.random() * 50; S.f = {}; } } }
     else if (GAME.running && F && !S.G.todo.length && d < 170) {
-      const libre = M.onT && !M.used && !(CAR === M && inCar()) && Math.hypot(M.x - M.home.x, M.z - M.home.z) < 1 && Math.hypot(R.x - M.x, R.z - M.z) > 5; if (libre && !VIC.on) S.wait -= dt; if (S.wait < 0 && libre) svEmpieza(S);
-    } else if (!S.on && d > 330 && M.used && Math.hypot(R.x - M.x, R.z - M.z) > 330 && !(CAR === M && WK.ph !== 'free') && !VIC.on) motoHome([M]);   // la que dejaste tirada vuelve al remolque cuando te vas lejos
+      const libre = M.onT && !M.who && !M.used && !(CAR === M && inCar()) && Math.hypot(M.x - M.home.x, M.z - M.home.z) < 1 && Math.hypot(R.x - M.x, R.z - M.z) > 5; if (libre && !VIC.on) S.wait -= dt; if (S.wait < 0 && libre) svEmpieza(S);
+    } else if (!S.on && d > 330 && M.used && Math.hypot(R.x - M.x, R.z - M.z) > 330 && !(CAR === M && WK.ph !== 'free') && !VIC.on && !M.who && SH.solo(M.x, M.z, 60)) motoHome([M]);   // la que dejaste tirada vuelve al remolque cuando te vas lejos
     ambShow(A, dt, t); svCamillaPon(S);
   }
 }

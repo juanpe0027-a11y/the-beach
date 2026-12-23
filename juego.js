@@ -536,8 +536,8 @@ function drawSticks() {
   }
   if (wk) {
     $('stR').querySelector('.knob').style.transform = `translate(${(IN.R.x * 40).toFixed(1)}px, ${(-IN.R.y * 40).toFixed(1)}px)`;
-    $('wkKnob').setAttribute('transform', `translate(${(IN.L.x * 34).toFixed(1)} ${(-IN.L.y * 34).toFixed(1)})`); $('hud').classList.toggle('auto', AUTO() || PL.on && PL.s !== 'top'); const lb = WK.ph === 'ketch' ? 'TIMÓN' : WK.ph === 'drive' ? 'GIRAR' : 'ANDAR'; { const kt = WK.ph === 'ketch'; if (kt !== !!drawSticks.kt) { drawSticks.kt = kt; $('stR').querySelector('.knob').textContent = kt ? 'MOTOR' : ''; const tx = $('stR').querySelectorAll('text'); tx[0].textContent = kt ? 'MÁS' : ''; tx[2].textContent = kt ? 'MENOS' : 'MIRAR'; } } if ($('wkTxt').textContent !== lb) $('wkTxt').textContent = lb;
-    $('bJump').style.setProperty('--c', 0); const drv = WK.ph === 'drive' || WK.ph === 'sled', w = PL.on ? PL.edge !== null ? 'SALTAR AL AGUA' : 'CORRER' : dv ? 'FRENAR' : drv ? 'BAJAR' : WK.ns ? 'SUBIR A LA CAMILLA' : WK.near ? 'COGER MATERIAL' : WK.car ? CAR.K.ski ? 'COGER LA MOTO' : (polOcc(CAR) ? 'ROBAR EL ' : 'SUBIR AL ') + CAR.K.n : WK.item ? { kite: 'COGER KITE', wing: 'COGER WING', sup: isSurf(WK.item.id) ? 'COGER TABLA' : 'COGER PÁDEL' }[WK.item.m] : 'CORRER'; if ($('bJump').textContent !== w) $('bJump').textContent = w; $('bJump').classList.toggle('take', !drv && !!(PL.on && PL.edge !== null || WK.ns || WK.near || WK.car || WK.item)); return;
+    $('wkKnob').setAttribute('transform', `translate(${(IN.L.x * 34).toFixed(1)} ${(-IN.L.y * 34).toFixed(1)})`); $('hud').classList.toggle('auto', AUTO() || PL.on && PL.s !== 'top'); const lb = WK.ph === 'ketch' ? 'TIMÓN' : WK.ph === 'drive' ? 'GIRAR' : WK.ph === 'pass' || WK.ph === 'sled' ? '' : 'ANDAR'; { const kt = WK.ph === 'ketch'; if (kt !== !!drawSticks.kt) { drawSticks.kt = kt; $('stR').querySelector('.knob').textContent = kt ? 'MOTOR' : ''; const tx = $('stR').querySelectorAll('text'); tx[0].textContent = kt ? 'MÁS' : ''; tx[2].textContent = kt ? 'MENOS' : 'MIRAR'; } } if ($('wkTxt').textContent !== lb) $('wkTxt').textContent = lb;
+    $('bJump').style.setProperty('--c', 0); const drv = WK.ph === 'drive' || WK.ph === 'sled' || WK.ph === 'pass', w = PL.on ? PL.edge !== null ? 'SALTAR AL AGUA' : 'CORRER' : dv ? 'FRENAR' : drv ? 'BAJAR' : WK.ps ? SH.letrero(WK.ps) : WK.ns ? 'SUBIR A LA CAMILLA' : WK.near ? 'COGER MATERIAL' : WK.car ? CAR.K.ski ? 'COGER LA MOTO' : (polOcc(CAR) ? 'ROBAR EL ' : 'SUBIR AL ') + CAR.K.n : WK.item ? { kite: 'COGER KITE', wing: 'COGER WING', sup: isSurf(WK.item.id) ? 'COGER TABLA' : 'COGER PÁDEL' }[WK.item.m] : 'CORRER'; if ($('bJump').textContent !== w) $('bJump').textContent = w; $('bJump').classList.toggle('take', !drv && !!(PL.on && PL.edge !== null || WK.ps || WK.ns || WK.near || WK.car || WK.item)); return;
   }
   $('hud').classList.remove('auto'); $('bJump').classList.remove('take');
   $('stR').querySelector('.knob').style.transform = `translate(${(IN.R.x * 40).toFixed(1)}px, ${(-IN.R.y * 40).toFixed(1)}px)`;
@@ -1089,7 +1089,7 @@ function sfxInit() {
 }
 function sfxUpdate() {
   if (!SFX.ctx) return;
-  SFX.master.gain.value = SFX.on && GAME.running && !GAME.paused && !document.hidden ? 0.6 : 0;   // en el menú, solo la música
+  SFX.master.gain.value = SFX.on && GAME.running && !GAME.paused && !document.hidden ? 0.6 * (MIC.duck || 1) : 0;   // en el menú, solo la música
   const tt = SFX.ctx.currentTime;
   // parado no zumba: se oye el mar que va y viene; el viento, solo al coger velocidad
   const go = clamp((R.state === 'ride' ? R.v : 0) / 14, 0, 1), sea = Math.max(0, Math.sin(tt * 0.62) * 0.6 + Math.sin(tt * 0.37 + 1) * 0.4) ** 1.6;
@@ -1272,7 +1272,8 @@ function loadScript(src) { return new Promise((res, rej) => { const e = document
     NET.base = NET.db.ref('salas/kite-wing-tatanka'); NET.me = NET.base.child('players/' + NET.id);
     NET.db.ref('.info/connected').on('value', v => { NET.connected = !!v.val(); if (NET.connected) { NET.me.onDisconnect().remove(); NET.sendT = 0; } netMenu(); });
     const pl = NET.base.child('players');
-    NET.base.child('msgs').orderByChild('at').startAt(Date.now() - 5000).on('child_added', v => onVoice(v.val()));
+    // la hora buena es la de la sala: si el reloj del móvil iba adelantado, se perdían las notas de voz
+    NET.db.ref('.info/serverTimeOffset').on('value', v => { MIC.off = +v.val() || 0; }); let oye = false; NET.db.ref('.info/connected').on('value', v => { if (!v.val() || oye) return; oye = true; setTimeout(() => NET.base.child('msgs').orderByChild('at').startAt(Date.now() + MIC.off - 8000).on('child_added', q => onVoice(q.val(), q.key)), 400); });
     recLoad();
     pl.on('child_added', v => peerData(v.key, v.val())); pl.on('child_changed', v => peerData(v.key, v.val())); pl.on('child_removed', v => peerGone(v.key));
     addEventListener('pagehide', () => { try { NET.me.remove(); } catch (e) {} });
@@ -1334,8 +1335,9 @@ function netSend(dt) {
   };
   if (R.state === 'walk') {   // a pie: el paso, lo que lleva en las manos y dónde está la tabla
     const w3 = o => { const p = o.getWorldPosition(V3()), q = o.getWorldQuaternion(new T.Quaternion()); return [r2(p.x), r2(p.y), r2(p.z), r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; };
-    if (CAR.used || inCar()) { const q = CAR.q; st.j = [r2(CAR.x), r2(CAR.y), r2(CAR.z), r3(q.x), r3(q.y), r3(q.z), r3(q.w), r2(CAR.st), r2(CAR.v), CAR.load ? 1 : 0, r2(WK.ph === 'drive' || PL.on && PL.moto && PL.s === 'moor' ? 1 : inCar() && WK.ph !== 'geton' ? CAR.seat : 0), CARS.indexOf(CAR), r2(MOTO.fold)]; }
-    if (window.__TW) { const q = __TW.net(); if (q) st.tw = q; }
+    if (window.__SH && (CAR.used || inCar()) && !CAR.who) { const q = CAR.q; st.j = [r2(CAR.x), r2(CAR.y), r2(CAR.z), r3(q.x), r3(q.y), r3(q.z), r3(q.w), r2(CAR.st), r2(CAR.v), CAR.load ? 1 : 0, r2(WK.ph === 'drive' || PL.on && PL.moto && PL.s === 'moor' ? 1 : inCar() && WK.ph !== 'geton' ? CAR.seat : 0), CARS.indexOf(CAR), r2(CAR.K.ski ? CAR.fold : 1), ...SH.j()]; }
+    if (window.__SH) SH.manda(st);
+    if (window.__TW) { const q = __TW.net(), b = __TW.base(); if (q) st.tw = q; if (b) st.tb = b; }
     if (window.__KET) { const q = KET.net(); if (q) { st.vl = q; if (q[0]) st.hid = 1; } }
     if (WK.ph === 'sled' && WK.sled) st.sl = WK.sled; { const q = pierNet(); if (q) st.sw = q; } { const q = polNet(); if (q) st.pc = q; }
     if (VIC.on) st.vi = vicData();
@@ -1374,13 +1376,13 @@ function buildPeer(P) {
   const label = makeLabel(st.n || 'Rider'); scene.add(label);
   return { board, inn, bodyG, h, kite, lines, wing, label, key: [P.ch, st.m, st.kb, st.fb, st.sb, st.w, st.n].join('|') };
 }
-function dropPeerVis(P) { const V = P.vis; if (!V) return; if (window.__TW) __TW.drop(V); scene.remove(V.inn, V.label); if (V.kite) scene.remove(V.kite, V.lines); if (V.jeep) scene.remove(V.jeep.g); P.vis = null; }
+function dropPeerVis(P) { const V = P.vis; if (!V) return; if (window.__TW) __TW.drop(V); scene.remove(V.inn, V.label); if (V.kite) scene.remove(V.kite, V.lines); P.vis = null; }
 // la postura de otro jugador: la misma que la nuestra, calculada con sus datos (y dejando la nuestra como estaba)
 function posePeer(V, st, t) {
   const sv = { yaw: R.yaw, power: R.power, v: R.v, charge: R.charge, state: R.state, air: R.air, surge: R.surge, surf: R.surf, pad: R.pad, padK: R.padK, padS: R.padS, sw: R.sw }, pp = PADDLE.position.clone(), pq = PADDLE.quaternion.clone(), sm = GAME.mode, sw = WK.mix;
   const wp = WING.g.position.clone(), wq = WING.g.quaternion.clone(), hz = WING.handles.map(o => o.position.z), gsb = GEAR.sb; GEAR.sb = st.sb;
   R.yaw = st.yw; R.surf = st.sf || 0; R.power = st.pw; R.v = st.v; R.charge = st.c; R.state = ['ride', 'air', 'fallen'][st.s] || 'ride'; R.air = st.s === 1 ? { grab: 0 } : null; R.surge = 0; R.pad = st.pd || 0; R.padK = st.pk || 0; R.padS = st.ps || 1; R.sw = st.tk || st.ai ? { tk: st.tk || 0, air: st.ai ? { g: st.ai - 1 } : null } : null; GAME.mode = st.m;
-  try { if (st.sl) poseSled(st.sl, t); else if (st.sw && st.sw[0] < 4) posePL(st.sw[0], st.sw[1], V.h, t); else if (st.s === 3 && st.j && st.j[10] > 0.5) poseSeat(st.j[7], t, (CARS[st.j[11]] || JEEP).K.quad); else if (st.s === 3 && st.wk) { const w = st.wk; J.gF = J.gB = 1; poseWalk({ sp: w[0], gait: V.gait || 0, cr: w[2], carry: w[3], right: w[4], kg: w[6], pu: w[7] || 0 }, V.h, st.m, t); if (st.sw) posePL(4, st.sw[1], V.h, t); } else computePose(t); poseHuman(V.h, J); }
+  try { if (st.pa) SH.postura(st.pa[1], t); else if (st.sl) poseSled(st.sl, t); else if (st.sw && st.sw[0] < 4) posePL(st.sw[0], st.sw[1], V.h, t); else if (st.s === 3 && st.j && st.j[10] > 0.5) poseSeat(st.j[7], t, (CARS[st.j[11]] || JEEP).K.quad); else if (st.s === 3 && st.wk) { const w = st.wk; J.gF = J.gB = 1; poseWalk({ sp: w[0], gait: V.gait || 0, cr: w[2], carry: w[3], right: w[4], kg: w[6], pu: w[7] || 0 }, V.h, st.m, t); if (st.sw) posePL(4, st.sw[1], V.h, t); } else computePose(t); poseHuman(V.h, J); }
   finally { GEAR.sb = gsb; WK.mix = sw; Object.assign(R, sv); GAME.mode = sm; PADDLE.position.copy(pp); PADDLE.quaternion.copy(pq); WING.g.position.copy(wp); WING.g.quaternion.copy(wq); WING.handles.forEach((o, i) => o.position.z = hz[i]); }
 }
 const pt2 = { a: V3(), b: V3(), c: V3(), v: V3(), q: new T.Quaternion() };
@@ -1408,12 +1410,7 @@ function updatePeers(dt, t) {
     if (V.wing && st.s === 3 && st.g) setWorld(V.wing, pt2.b.fromArray(st.g), pt2.q.set(st.g[3], st.g[4], st.g[5], st.g[6]).normalize());
     else if (V.wing && st.wl) { P.wl.lerp(pt2.b.fromArray(st.wl), k); P.wq.slerp(pt2.q.set(st.wq[0], st.wq[1], st.wq[2], st.wq[3]).normalize(), k); V.wing.position.copy(P.wl); V.wing.quaternion.copy(P.wq); }
     // el jeep de los demás, cuando lo usan
-    if (st.s === 3 && st.j) {
-      if (V.jeep && V.jeep.kind !== st.j[11]) { scene.remove(V.jeep.g); V.jeep = null; }
-      const K = (CARS[st.j[11]] || JEEP).K; if (!V.jeep) { V.jeep = MAKES[st.j[11]](); V.jeep.kind = st.j[11]; V.jeep.g.position.fromArray(st.j); } const j = st.j, m = V.jeep; m.spin = (m.spin || 0) + j[8] * dt / K.r;
-      const drv = j[10] > 0.5; if (drv) { m.g.quaternion.copy(V.inn.quaternion); m.g.position.copy(P.pos).sub(pt2.b.set(...K.seat).applyQuaternion(m.g.quaternion)); } else { m.g.position.lerp(pt2.b.fromArray(j), clamp(dt * 6, 0, 1)); m.g.quaternion.slerp(pt2.q.set(j[3], j[4], j[5], j[6]).normalize(), clamp(dt * 6, 0, 1)); }
-      dressJeep(m, j[7], m.spin, j[9] && !st.no ? st.m : ''); if (m.sled) { m.g.updateMatrixWorld(true); m.fold = lerp(m.fold ?? 1, j[12] ?? 1, clamp(dt * 6, 0, 1)); dressSled(m, m.fold); }
-    }
+    if (window.__SH) SH.sigue(P, V, dt);   // mueve el vehículo de todos con él
     { const ld = !!(st.no || st.s === 3 && st.j && st.j[9]); if (V.kite) { V.kite.visible = !ld; } if (V.wing) V.wing.visible = !ld; V.ld = ld; V.board.visible = !st.no; }
     if (V.kite && st.k) {
       pt2.b.fromArray(st.k).sub(pt2.c.set(st.x, st.y, st.z));
@@ -1491,46 +1488,80 @@ function logVoice(text) {
   while (voiceLog.children.length > 3) voiceLog.lastChild.remove();
   setTimeout(() => d.classList.add('old'), 6000); setTimeout(() => d.remove(), 7000);
 }
-let recV = null, recChunks = [], recTimer = 0, micStream = null, recMime = '';
+// El micro: MANTÉN pulsado y habla, o un TOQUE para empezar y otro para enviar (así puedes ir conduciendo). Máximo 12 s
+const MIC = { st: null, rec: null, quiere: false, toque: false, t0: 0, fin: 0, cierra: 0, off: 0, cola: [], sona: null, vistas: new Set() };   // off = lo que se desvía el reloj de este móvil del de la sala
+const RATE = 16000;
 function unlockVoice() { try { voiceEl.muted = true; const pr = voiceEl.play(); if (pr && pr.then) pr.then(() => { voiceEl.pause(); voiceEl.muted = false; }).catch(() => { voiceEl.muted = false; }); } catch (e) {} }
 addEventListener('pointerdown', unlockVoice, { once: true, capture: true });
+const micLook = k => { micBtn.classList.toggle('rec', k === 'rec'); micBtn.classList.toggle('wait', k === 'wait'); };
 async function startRec(e) {
-  e.preventDefault(); e.stopPropagation();
-  if (recV) return;
+  e.preventDefault(); e.stopPropagation(); try { micBtn.setPointerCapture(e.pointerId); } catch (q) {}   // aunque el dedo se mueva, sigue grabando
+  if (MIC.quiere) { MIC.t0 = -1e9; return; }   // segundo toque: al soltar, se envía
   if (!NET.base) { logVoice('Sin conexión a la sala'); return; }
   if (!navigator.mediaDevices || !window.MediaRecorder) { logVoice('Este navegador no deja grabar audio'); return; }
-  try { if (!micStream) micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-  catch (err) { logVoice('Sin permiso para el micrófono'); return; }
-  recMime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
-  recChunks = [];
-  recV = new MediaRecorder(micStream, recMime ? { mimeType: recMime, audioBitsPerSecond: 32000 } : undefined);
-  recV.ondataavailable = ev => { if (ev.data && ev.data.size) recChunks.push(ev.data); };
-  recV.onstop = () => {
-    const blob = new Blob(recChunks, { type: recV.mimeType || recMime || 'audio/webm' });
-    recV = null; micBtn.classList.remove('rec');
-    if (blob.size < 1500) return;
-    if (blob.size > 280000) { logVoice('Nota de voz demasiado larga'); return; }
-    const fr = new FileReader();
-    fr.onload = () => {
-      const ref = NET.base.child('msgs').push();
-      ref.set({ au: String(fr.result), id: NET.id, nm: myName(), at: firebase.database.ServerValue.TIMESTAMP })
-        .then(() => logVoice('🎤 Tu nota de voz, enviada')).catch(() => logVoice('No se ha podido enviar'));
-      setTimeout(() => ref.remove().catch(() => {}), 60000);   // se borra al minuto
-    };
-    fr.readAsDataURL(blob);
-  };
-  recV.start(); micBtn.classList.add('rec');
-  clearTimeout(recTimer); recTimer = setTimeout(stopRec, 8000);
+  MIC.quiere = true; MIC.toque = false; MIC.t0 = performance.now(); clearTimeout(MIC.cierra); micLook('wait');
+  try {
+    const vivo = MIC.st && MIC.st.getAudioTracks().some(t => t.readyState === 'live' && !t.muted);
+    if (!vivo) MIC.st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+  } catch (err) { MIC.quiere = false; micLook(''); logVoice(err && err.name === 'NotAllowedError' ? 'Da permiso al micrófono en el navegador' : 'No encuentro el micrófono'); return; }
+  if (!MIC.quiere) { micLook(''); micOff(); logVoice('Mantén pulsado 🎤 y habla'); return; }   // soltaste antes de que estuviera listo
+  const mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '', trozos = []; let rec;
+  try { rec = new MediaRecorder(MIC.st, mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : undefined); } catch (err) { rec = new MediaRecorder(MIC.st); }
+  MIC.rec = rec; const t1 = performance.now(); rec.ondataavailable = ev => { if (ev.data && ev.data.size) trozos.push(ev.data); };
+  rec.onerror = () => { MIC.quiere = false; MIC.rec = null; micLook(''); MIC.st = null; logVoice('El micro ha fallado: prueba otra vez'); };
+  rec.onstop = () => { MIC.rec = null; MIC.quiere = false; micLook(''); vozBaja(); micOff(); if (performance.now() - t1 < 450) { logVoice('Muy corto: mantén pulsado 🎤 y habla'); return; } enviaVoz(new Blob(trozos, { type: rec.mimeType || mime || 'audio/webm' })); };
+  rec.start(250); micLook('rec'); vozBaja(); if (navigator.vibrate) try { navigator.vibrate(30); } catch (q) {}
+  clearTimeout(MIC.fin); MIC.fin = setTimeout(stopRec, 12000);
 }
-function stopRec() { clearTimeout(recTimer); if (recV && recV.state === 'recording') recV.stop(); }
-micBtn.addEventListener('pointerdown', startRec);
-micBtn.addEventListener('pointerup', stopRec); micBtn.addEventListener('pointercancel', stopRec); micBtn.addEventListener('pointerleave', stopRec);
-micBtn.addEventListener('contextmenu', e => e.preventDefault());
-function onVoice(m) {
+function soltar() {
+  if (!MIC.quiere) return; if (performance.now() - MIC.t0 < 350 && !MIC.toque && MIC.t0 > 0) { MIC.toque = true; logVoice('🔴 Grabando: toca otra vez para enviar'); return; }
+  if (!MIC.rec) { MIC.quiere = false; return; } setTimeout(stopRec, 180);   // un pelín más, para no comerse la última sílaba
+}
+function stopRec() { clearTimeout(MIC.fin); if (MIC.rec && MIC.rec.state === 'recording') MIC.rec.stop(); }
+function micOff() { clearTimeout(MIC.cierra); MIC.cierra = setTimeout(() => { if (MIC.st && !MIC.quiere) { MIC.st.getTracks().forEach(t => t.stop()); MIC.st = null; } }, 6000); }   // con el micro abierto, muchos móviles bajan el volumen del juego
+micBtn.addEventListener('pointerdown', startRec); micBtn.addEventListener('pointerup', soltar); micBtn.addEventListener('pointercancel', soltar); micBtn.addEventListener('contextmenu', e => e.preventDefault());
+
+// se manda en un formato que suena igual en Android, iPhone y ordenador, sin silencios al principio y con el volumen subido
+const muOut = v => { const s = v < 0 ? 128 : 0, m = Math.min(32635, Math.abs(v) * 32768 | 0) + 132, e = Math.floor(Math.log2(m)) - 7; return ~(s | e << 4 | m >> e + 3 & 15) & 255; };
+const muIn = b => { b = ~b & 255; const m = ((b & 15) << 3) + 132 << (b >> 4 & 7); return (b & 128 ? 132 - m : m - 132) / 32768; };
+async function abre(buf) { const C = window.OfflineAudioContext || window.webkitOfflineAudioContext; let c; try { c = new C(1, 1, RATE); } catch (e) { c = new C(1, 1, 44100); } return new Promise((ok, no) => { const p = c.decodeAudioData(buf, ok, no); if (p && p.catch) p.catch(no); }); }
+async function masa(blob) {
+  const a = await abre(await blob.arrayBuffer()), n = Math.floor(a.duration * RATE), x = new Float32Array(n), k = a.sampleRate / RATE;
+  for (let c = 0; c < a.numberOfChannels; c++) { const d = a.getChannelData(c); for (let i = 0; i < n; i++) { const p = i * k, j = Math.floor(p); x[i] += ((d[j] || 0) + ((d[j + 1] || 0) - (d[j] || 0)) * (p - j)) / a.numberOfChannels; } }
+  let lp = 0; for (let i = 0; i < n; i++) { lp += (x[i] - lp) * 0.045; x[i] -= lp; }   // fuera el retumbar del viento
+  const W = 320, E = []; for (let i = 0; i + W <= n; i += W) { let s = 0; for (let j = i; j < i + W; j++) s += x[j] * x[j]; E.push(Math.sqrt(s / W)); } const top = Math.max(...E, 0); if (top < 0.0015) return null;   // no se ha oído nada
+  const hay = E.map(e => e > top * 0.06), i0 = Math.max(0, hay.indexOf(true) - 6) * W, i1 = Math.min(n, (hay.lastIndexOf(true) + 10) * W), g = Math.min(14, 0.22 / top), o = new Uint8Array(44 + i1 - i0), v = new DataView(o.buffer), tx = (p, s) => { for (let i = 0; i < s.length; i++) o[p + i] = s.charCodeAt(i); }, N = i1 - i0;
+  tx(0, 'RIFF'); v.setUint32(4, 36 + N, true); tx(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 7, true); v.setUint16(22, 1, true); v.setUint32(24, RATE, true); v.setUint32(28, RATE, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); tx(36, 'data'); v.setUint32(40, N, true);
+  for (let i = 0; i < N; i++) o[44 + i] = muOut(Math.tanh(x[i0 + i] * g * 1.1)); return new Blob([o], { type: 'audio/wav' });
+}
+async function enviaVoz(blob) {
+  try { blob = await masa(blob); if (!blob) { logVoice('No se te oye: acércate al micro'); return; } } catch (e) { if (blob.size < 1500 || blob.size > 280000) { logVoice('No se ha podido grabar'); return; } }
+  const fr = new FileReader(); fr.onload = async () => {
+    const ref = NET.base.child('msgs').push(), dato = { au: String(fr.result), id: NET.id, nm: myName(), at: firebase.database.ServerValue.TIMESTAMP }; logVoice(NET.connected ? '🎤 Enviando…' : '🎤 Sin cobertura: se enviará al volver');
+    for (let i = 0; i < 3; i++) try { await ref.set(dato); logVoice('🎤 Enviada'); setTimeout(() => ref.remove().catch(() => {}), 60000); return; } catch (e) { await new Promise(r => setTimeout(r, 700)); }   // se borra al minuto
+    logVoice('No se ha podido enviar');
+  }; fr.readAsDataURL(blob);
+}
+// las que llegan: en fila, una detrás de otra, y mientras suenan bajan la música y los ruidos
+function onVoice(m, key) {
   if (!m || m.id === NET.id || typeof m.au !== 'string' || !/^data:audio\/[a-z0-9.+;=-]+;base64,/i.test(m.au)) return;
-  if (typeof m.at === 'number' && Date.now() - m.at > 15000) return;
-  logVoice('🔊 ' + (m.nm || 'Rider'));
-  try { voiceEl.src = m.au; voiceEl.volume = 1; const pr = voiceEl.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
+  if (key) { if (MIC.vistas.has(key)) return; MIC.vistas.add(key); }
+  if (typeof m.at === 'number' && Date.now() + MIC.off - m.at > 20000) return;
+  MIC.cola.push(m); if (MIC.cola.length > 5) MIC.cola.shift(); suena();
+}
+function vozBaja() { const d = MIC.sona || MIC.rec ? 0.25 : 1; if (MIC.duck === d) return; MIC.duck = d; try { MUS.level(); } catch (e) {} }
+async function suena() {
+  if (MIC.sona || !MIC.cola.length) return; const m = MIC.sona = MIC.cola.shift(); vozBaja(); logVoice('🔊 ' + (m.nm || 'Rider'));
+  try {
+    const C = SFX.ctx; if (C && C.state !== 'running') await Promise.race([C.resume(), new Promise(r => setTimeout(r, 600))]);
+    if (!C || C.state !== 'running') throw 0; const s = atob(m.au.slice(m.au.indexOf(',') + 1)), b = Uint8Array.from(s, c => c.charCodeAt(0)); let buf;
+    if (b[0] === 82 && b[20] === 7) { buf = C.createBuffer(1, b.length - 44, new DataView(b.buffer).getUint32(24, true)); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = muIn(b[44 + i]); } else buf = await abre(b.buffer);
+    if (!MIC.sal) { MIC.sal = C.createDynamicsCompressor(); MIC.sal.threshold.value = -18; MIC.sal.ratio.value = 5; const g = C.createGain(); g.gain.value = 1.7; MIC.sal.connect(g); g.connect(C.destination); }
+    await new Promise(ok => { const o = C.createBufferSource(); o.buffer = buf; o.connect(MIC.sal); o.onended = ok; o.start(); setTimeout(ok, buf.duration * 1000 + 800); });
+  } catch (e) {
+    await new Promise(ok => { voiceEl.onended = voiceEl.onerror = ok; setTimeout(ok, 14000); try { voiceEl.src = m.au; voiceEl.volume = 1; const p = voiceEl.play(); if (p && p.catch) p.catch(ok); } catch (q) { ok(); } });
+  }
+  MIC.sona = null; vozBaja(); suena();
 }
 
 // ---- pantalla completa (en iPhone: añadir a la pantalla de inicio)
@@ -1548,6 +1579,7 @@ function hud() {
   $('spd').innerHTML = `${(R.v / 0.5144).toFixed(0)}<em>NUDOS · ${(R.v * 3.6).toFixed(0)} KM/H</em>`;
   $('windLbl').textContent = `VIENTO ${WIND.name.toUpperCase()} ${WIND.knNow.toFixed(0)} KN`;
   if (R.state === 'walk') {
+    if (WK.ph === 'pass') { $('spd').innerHTML = `${(R.v * 3.6).toFixed(0)}<em>KM/H</em>`; $('sail').textContent = 'DE PASAJERO · ' + CAR.K.n; $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); return; }
     if (WK.ph === 'sled') { $('spd').innerHTML = `${(R.v * 3.6).toFixed(0)}<em>KM/H</em>`; $('sail').textContent = 'EN LA CAMILLA'; $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); return; }
     if (WK.ph === 'drive') { $('spd').innerHTML = `${(Math.abs(CAR.v) * 3.6).toFixed(0)}<em>KM/H</em>`; $('sail').textContent = (CAR.K.ski ? 'EN LA MOTO DE AGUA' + vicHud() : 'EN EL ' + CAR.K.n + polHud()) + (CAR.load && CAR.K.cap ? ' · CON EL MATERIAL' : ''); $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); $('score').textContent = R.score.toLocaleString('es-ES'); return; }
     if (WK.ph === 'ketch') { $('sail').textContent = KET.hud(); $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); return; }
@@ -1578,6 +1610,7 @@ function frame() {
     updateWind(Date.now() / 1000 % 100000);   // las rachas van con la hora: las mismas para todos
     updateWaves();
     const S = readSticks();
+    if (window.__SH) SH.tick(dt);
     updateRider(dt, S); pierWatch(dt); if (surfB()) WK.right = 0;   // la tabla de surf no lleva remo
     placeRider(t); if (window.__TW) __TW.tick(dt, t); if (window.__KET) { KET.tick(dt, t); PIR.tick(dt, t); } if (NAUT.near) NAUT.near();
     updateKite(dt);

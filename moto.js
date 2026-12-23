@@ -79,8 +79,8 @@ function beginSled(id) { WK.sled = id; WK.sf = [R.x, R.y, R.z]; WK.press = true;
 function updateSled(dt) {
   WK.t += dt; WK.near = WK.car = false; WK.item = null; const h = sledHost(WK.sled), k = IN.kb; WK.lost = h ? 0 : (WK.lost || 0) + dt; Object.assign(R, { turn: 0, yr: 0, kiteIn: 0, foil: 0, yaw: Math.PI / 2 }); RIDER.state = 'walk'; RIDER.vel.set(0, 0, 0);
   const leave = () => { const p = nearestSpot(R.x, R.z, canWalk, 1500) || [BASE2.x, BASE2.z + 7]; WK.sled = null; [R.x, R.z] = p; R.y = groundH(...p); R.v = 0; WK.sp = 0; WK.look = null; WK.press = true; setPh('free'); say('A PIE', 'info', 1.2); };
-  if (!h) { if (WK.lost > 1.2) leave(); return; }
-  const j = h.P.st.j; R.v = Math.abs(j[8]); const cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0); WK.cy += cx * 2.4 * dt; WK.cp = clamp(lerp(WK.cp, 0.25, dt) - IN.R.y * 1.4 * dt, 0, 1.1); WK.camT = Math.abs(cx) > 0.05 ? 0 : WK.camT + dt; if (WK.camT > 1.2) WK.cy += angDiff(WK.cy, R.h) * clamp(dt * 2, 0, 1);
+  if (!h) { if (WK.lost > 0.3 && SH.hereda(WK.sc)) return; if (WK.lost > 1.2) leave(); return; }
+  const j = h.P.st.j; WK.sc = j[11]; R.v = Math.abs(j[8]); const cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0); WK.cy += cx * 2.4 * dt; WK.cp = clamp(lerp(WK.cp, 0.25, dt) - IN.R.y * 1.4 * dt, 0, 1.1); WK.camT = Math.abs(cx) > 0.05 ? 0 : WK.camT + dt; if (WK.camT > 1.2) WK.cy += angDiff(WK.cy, R.h) * clamp(dt * 2, 0, 1);
   const act = IN.btn.jump || k.Enter; if (act && !WK.press) { if (groundH(R.x, R.z) > -1.6) { leave(); return; } say('AQUÍ CUBRE<small>espera a estar cerca de la arena</small>', 'info', 2); } WK.press = act;
 }
 function placeSled(t) {
@@ -94,9 +94,9 @@ function poseProne(t) {   // tumbado boca abajo, agarrado a las asas y con la ca
 }
 function placeSleds(t) {   // los de la camilla, pegados a su moto cuando ya se ha movido
   for (const id in NET.peers) { const P = NET.peers[id]; if (!P.vis || !P.st || !P.st.sl) continue; const mine = P.st.sl === NET.id && WK.ph === 'drive' && CAR === MOTO, h = mine ? null : sledHost(P.st.sl), m = mine ? MOTO.m : h && h.m; if (!m) continue; const s = sledSeat(m); P.pos.copy(s.p); P.q.copy(s.q); P.vis.inn.position.copy(s.p); P.vis.inn.quaternion.copy(s.q); P.vis.inn.updateMatrixWorld(true); P.vis.label.position.set(s.p.x, s.p.y + 1.6, s.p.z); }
-  if (WK.ph === 'sled') placeSled(t);
+  if (WK.ph === 'sled') placeSled(t); if (window.__SH) SH.coloca(t);
 }
-function motoHome(L = MOTOS) { for (const M of L) if (!M.npc) Object.assign(M, M.home, { onT: true, v: 0, vh: M.home.h, st: 0, vy: 0, air: false, lean: 0, fold: 1, used: false, y: groundH(M.home.x, M.home.z) + 0.38 }); }
+function motoHome(L = MOTOS) { for (const M of L) if (!M.npc && !M.who && !(L.length > 1 && M.n && window.__SH && !SH.solo(M.x, M.z, 60))) Object.assign(M, M.home, { n: M.n ? M.n + 1 : 0, tgt: null, onT: true, v: 0, vh: M.home.h, st: 0, vy: 0, air: false, lean: 0, fold: 1, used: false, y: groundH(M.home.x, M.home.z) + 0.38 }); }
 const seaward = (x, z) => inland(x, z) + Math.PI;
 // apoyada en el remolque, varada en la orilla o flotando con las olas
 function settleMoto(dt, C = MOTO) {
