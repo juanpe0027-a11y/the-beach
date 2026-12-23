@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="kite-ver" content="51">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
+<meta name="kite-ver" content="52">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -90,7 +90,7 @@
   #tricks button.on { background: rgba(88,223,255,.6); }
   #hud.inAir #tricks { display: grid; } #hud.inAir #bJump { display: none; }
   @media (orientation: landscape) and (max-height: 520px) { .bb { gap: 7px; } .bb button { width: 30px; height: 30px; font-size: 13px; } #bJump { right: calc(max(18px, env(safe-area-inset-right)) + 150px); bottom: calc(30px + env(safe-area-inset-bottom)); } #tricks { right: calc(max(18px, env(safe-area-inset-right)) + 150px); bottom: calc(62px + env(safe-area-inset-bottom)); } }
-  @media (max-width: 520px) and (orientation: portrait) { .bb { gap: 5px; } .stick { width: 124px; height: 124px; } #stL { width: 190px; height: 108px; } #bJump { bottom: calc(205px + env(safe-area-inset-bottom)); right: 30px; } #tricks { bottom: calc(205px + env(safe-area-inset-bottom)); } #map { width: 120px; height: 90px; } .bb { bottom: calc(160px + env(safe-area-inset-bottom)); } }
+  @media (max-width: 520px) and (orientation: portrait) { .bb { gap: 4px; } .bb button { width: 30px; height: 30px; font-size: 13px; } .stick { width: 124px; height: 124px; } #stL { width: 190px; height: 108px; } #bJump { bottom: calc(205px + env(safe-area-inset-bottom)); right: 30px; } #tricks { bottom: calc(205px + env(safe-area-inset-bottom)); } #map { width: 120px; height: 90px; } .bb { bottom: calc(160px + env(safe-area-inset-bottom)); } }
 
   /* menú: pegatinas sobre la escena, abajo a la izquierda (estilo del wake) */
   #menu { position: fixed; inset: 0; z-index: 5; display: flex; align-items: flex-end; justify-content: flex-start;
@@ -189,7 +189,7 @@
     <button data-t="grab">GRAB</button><button data-t="loop">KITELOOP</button>
   </div>
   <div class="stick" id="stR"></div>
-  <div class="bb"><button id="bPause" aria-label="Pausa">❚❚</button><button id="bCam" aria-label="Cambiar cámara">👁</button><button id="bSnd" aria-label="Sonido">🔊</button><button id="bSea" aria-label="Mar adentro">🌊</button><button id="bWaves" aria-label="A las olas">🏄</button><button id="bBeach" aria-label="A la playa">🏖️</button><button id="bJeep" aria-label="Al jeep">🚙</button><button id="bCrew" aria-label="Ir con los demás">👥</button><button id="bMenu" aria-label="Menú">☰</button></div>
+  <div class="bb"><button id="bPause" aria-label="Pausa">❚❚</button><button id="bCam" aria-label="Cambiar cámara">👁</button><button id="bSnd" aria-label="Sonido">🔊</button><button id="bMus" aria-label="Música">🎵</button><button id="bSea" aria-label="Mar adentro">🌊</button><button id="bWaves" aria-label="A las olas">🏄</button><button id="bBeach" aria-label="A la playa">🏖️</button><button id="bJeep" aria-label="Al jeep">🚙</button><button id="bCrew" aria-label="Ir con los demás">👥</button><button id="bMenu" aria-label="Menú">☰</button></div>
 </div>
 
 <div id="menu">
@@ -209,7 +209,9 @@
       <button class="mbtn" id="toStats">Récords</button>
       <button class="mbtn" id="toControls">Controles</button>
       <button class="mbtn" id="fsBtn">Pantalla completa</button>
+      <button class="mbtn" id="musBtn">Música: sí</button>
     </nav>
+    <div class="mpmenu" style="display:flex;gap:10px;align-items:center;justify-content:center"><span id="musNow"></span><button class="mbtn" id="musNext" aria-label="Siguiente canción" style="padding:2px 12px">⏭</button><input type="range" id="musVol" min="0" max="100" step="5" aria-label="Volumen de la música" style="width:120px;accent-color:var(--lima)"></div>
     <div class="mpmenu" style="opacity:.75;font-size:10px">Mapa real: PNOA cedido por © Instituto Geográfico Nacional · © Dirección General del Catastro · © colaboradores de OpenStreetMap</div>
   </div>
   <div class="panel wide" id="pGear" hidden>
@@ -251,6 +253,7 @@
       <b>El mapa</b><span>Tócalo y se abre en grande: arrástralo, acércalo con dos dedos o con + y −, y pincha donde quieras ir. En la arena apareces andando con tu material; en el agua, navegando; y en el jeep o el quad, viajas con él</span><span><kbd>G</kbd></span>
       <b>La moto de agua</b><span>La de Canet, en su remolque junto a la torre del medio. COGER LA MOTO: la empujas al agua, la camilla gira hacia atrás, subes y con el círculo izquierdo aceleras y giras. Para bajarte, llévala a la arena. Otro jugador puede acercarse andando y SUBIR A LA CAMILLA, tumbado detrás. En ese puesto hay también kite, wing y pádel surf</span><span></span>
       <b>El rescate</b><span>Al coger la moto de agua sale un círculo rojo en el mapa: alguien se ahoga cerca de la orilla, cada vez en un sitio. Acércate despacio y se sube a la camilla; si llevas a otro detrás, lo sube él. Llévalo a la arena y son 1000 puntos</span><span></span>
+      <b>Música</b><span>Cambia sola según lo que cojas: kite, wing, surf, pádel, coche, moto de agua o patrulla robada. 🎵 la quita y la pone; en el menú tienes el volumen y ⏭ para pasar de canción</span><span></span>
       <b>La policía</b><span>En Canet patrulla un buggy y en el Puerto dos quads. Ponte cerca y frenan: ROBAR y te lo llevas. Te persiguen corriendo; si te paras y te alcanzan, te detienen. Si lo dejas, lo recogen y siguen patrullando</span><span></span>
       <b>Escaleras del Pantalán</b><span>Hay tres, en amarillo en el mapa. Acércate con el kite, el wing, la tabla o la moto y toca SUBIR AL PANTALÁN. Arriba andas hasta el borde, te asomas y saltas al agua; vuelves nadando solo</span><span><kbd>T</kbd></span>
       <b>Mar adentro</b><span>Botón de la ola: te lleva en medio del mar, lo más lejos de la costa</span><span><kbd>M</kbd></span>
@@ -265,6 +268,6 @@
   window.addEventListener('error', e => { const el = document.getElementById('err'); el.style.display = 'block'; el.textContent += (e.message || e) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '') + '\n'; });
 </script>
 <script src="vendor.js"></script>
-<script>const V_ = Date.now(); for (const s of ['mapa.js', 'escenario.js', 'urbe.js', 'calles.js', 'tierra.js', 'humano.js', 'andar.js', 'jeep.js', 'moto.js', 'surf.js', 'olas.js', 'base.js', 'rescate.js', 'voces.js', 'motores.js', 'torre.js', 'pantalan.js', 'policia.js', 'juego.js', 'viaje.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
+<script>const V_ = Date.now(); for (const s of ['mapa.js', 'escenario.js', 'urbe.js', 'calles.js', 'tierra.js', 'humano.js', 'andar.js', 'jeep.js', 'moto.js', 'surf.js', 'olas.js', 'base.js', 'rescate.js', 'voces.js', 'motores.js', 'torre.js', 'pantalan.js', 'policia.js', 'juego.js', 'viaje.js', 'musica.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
 </body>
 </html>
