@@ -323,45 +323,50 @@ function setMode(m) {
   try { localStorage.setItem('kite-mode', m); } catch (e) {}
 }
 
-// ---- LAS OLAS: mar de fondo sin romper en dos sitios. En Puerto Siles entran rectas hacia la playa, junto a la escollera; en la otra
-//      nacen donde arranca el Pantalán (39.6541259, -0.2080818, lo pidió el usuario) y entran en diagonal hasta la torre de al lado.
+// ---- LAS OLAS: rompen por un solo lado, en paralelo a la playa, como en un point break. En el Pantalán el tubo nace en las rocas y corre
+//      hacia el norte (lo pidió el usuario); en Canet también hacia el norte; en Puerto Siles, desde el puerto hacia el sur.
 //      Cuántas, cuándo y de qué altura lo pone el azar, pero sale de la hora (Date.now): todos los de la sala ven las mismas a la vez.
-//      (x0, z0): donde nace el centro de la ola · (dx, dz): hacia dónde va · c: velocidad · life: segundos que dura · half: medio ancho
+//      (x0, z0): donde empieza a romper · (x1, z1): hacia dónde corre · c: velocidad de la ola · life: segundos que dura
 const SPOTS = [
-  { n: 'PUERTO SILES', x0: 0, z0: -205, dx: 0, dz: 1, c: 6, life: 19, half: 150, w: 9, in: 40 },
-  { n: 'EL PANTALÁN', x0: 1640, z0: -95, dx: -0.55, dz: 0.8352, c: 8, life: 24, half: 130, w: 9, in: -20 },
-  { n: 'CANET', x0: -1300, z0: -212, dx: 0, dz: 1, c: 6, life: 20, half: 150, w: 9, in: 25 },
+  { n: 'PUERTO SILES', x0: -90, z0: -78, x1: 290, z1: 18, c: 7, life: 46, w: 9 },
+  { n: 'EL PANTALÁN', x0: 1688, z0: -4, x1: 1300, z1: 9, c: 7, life: 50, w: 9 },
+  { n: 'CANET', x0: -880, z0: -172, x1: -1280, z1: -134, c: 7, life: 50, w: 9 },
 ];
-SPOTS.forEach((P, i) => { P.i = i; P.s0 = P.x0 * P.dx + P.z0 * P.dz; P.l0 = P.x0 * P.dz - P.z0 * P.dx; P.rot = Math.atan2(P.dz, P.dx) - Math.PI / 2; P.lx = P.dz; P.lz = -P.dx; });   // (lx, lz): a lo largo de la cresta
+SPOTS.forEach((P, i) => {
+  const n = Math.hypot(P.x1 - P.x0, P.z1 - P.z0), v = Math.hypot(P.c, SURF_VP), a = P.c / v, b = SURF_VP / v; P.i = i; P.ux = (P.x1 - P.x0) / n; P.uz = (P.z1 - P.z0) / n; P.len = v * P.life;
+  const k = P.ux > 0 ? 1 : -1; P.dx = P.ux * a - P.uz * k * b; P.dz = P.uz * a + P.ux * k * b; P.lx = P.dz; P.lz = -P.dx; P.sd = P.lx * P.ux + P.lz * P.uz > 0 ? 1 : -1;   // la ola entra de lado: lo que avanza más lo que corre la rotura da justo la línea de la playa
+  P.s0 = P.x0 * P.dx + P.z0 * P.dz - P.c * SURF_TB; P.l0 = P.x0 * P.lx + P.z0 * P.lz; P.rot = Math.atan2(P.dz, P.dx) - Math.PI / 2;
+});   // (lx, lz): a lo largo de la cresta · sd: hacia qué lado de ella corre la rotura
 let SPOT = SPOTS[0];   // el que tienes más cerca: solo se dibujan y se surfean sus olas
 const WAVES = { on: true, list: [], cyc: 40, last: '' };
-const spotOf = (x, z) => { let b = null, bd = 1e9; for (const P of SPOTS) { const s = clamp(x * P.dx + z * P.dz - P.s0, 0, P.c * P.life), d = Math.hypot(x - P.x0 - P.dx * s, z - P.z0 - P.dz * s); if (d < bd) { bd = d; b = P; } } return [b, bd]; };
-function waveSet(P, cyc) {   // entra una ola cada diez segundos, de 1,6 a 3,2 m; en cada turno una es la buena
-  const r = k => windRnd(cyc * 3 + P.i, 20 + k), big = Math.floor(r(9) * 4); return [0, 1, 2, 3].map(k => ({ at: cyc * WAVES.cyc + k * 10 + r(k) * 1.5 + P.i * 3, amp: k === big ? 2.6 + 0.6 * r(4 + k) : 1.6 + 0.9 * r(4 + k) }));
+const spotOf = (x, z) => { let b = null, bd = 1e9; for (const P of SPOTS) { const s = clamp((x - P.x0) * P.ux + (z - P.z0) * P.uz, 0, P.len), d = Math.hypot(x - P.x0 - P.ux * s, z - P.z0 - P.uz * s); if (d < bd) { bd = d; b = P; } } return [b, bd]; };
+const waveAl = (x, z) => (x * SPOT.lx + z * SPOT.lz - SPOT.l0) * SPOT.sd;   // metros a lo largo de la ola, desde donde empieza a romper
+function waveSet(P, cyc) {   // una ola cada trece segundos, de 2,1 a 3,4 m: todas hacen tubo; de cada tres, una es la buena
+  const r = k => windRnd(cyc * 3 + P.i, 20 + k), big = Math.floor(r(9) * 3); return [0, 1, 2].map(k => ({ at: cyc * WAVES.cyc + k * 13.33 + r(k) * 1.4 + P.i * 3, amp: k === big ? 2.8 + 0.6 * r(4 + k) : 2.1 + 0.6 * r(4 + k) }));
 }
 function updateWaves() {
   const [P, far] = spotOf(R.x, R.z); SPOT = P; WAVES.list.length = 0;
   if (WAVES.on) {
     const now = Date.now() / 1000, cyc = Math.floor(now / WAVES.cyc), set = waveSet(P, cyc);
-    for (const v of [...waveSet(P, cyc - 1), ...set]) { const age = now - v.at; if (age >= 0 && age < P.life) WAVES.list.push({ at: v.at, pp: SURF_VP * (age - SURF_TB), t: age, s: P.s0 + P.c * age, amp: v.amp * smooth(0, 2, age) * (1 - smooth(P.life - 3, P.life, age)) }); }
+    for (const v of [...waveSet(P, cyc - 2), ...waveSet(P, cyc - 1), ...set]) { const age = now - v.at; if (age >= 0 && age < P.life) WAVES.list.push({ at: v.at, pp: SURF_VP * (age - SURF_TB), t: age, s: P.s0 + P.c * age, amp: v.amp * smooth(0, 1.5, age) * (1 - smooth(P.life - 9, P.life, age)) }); }
     // aviso al empezar cada serie, si estás por la zona
-    const id = P.i + '/' + cyc; if (set.length && now > set[0].at && now < set[0].at + 3 && WAVES.last !== id) { WAVES.last = id; if (GAME.running && far < 400 && R.state !== 'walk') say('¡SERIE EN ' + P.n + '!<small>' + set.length + ' olas de ' + Math.max(...set.map(v => v.amp)).toFixed(1).replace('.', ',') + ' m: ponte delante y cógelas</small>', 'info', 2); }
+    const id = P.i + '/' + cyc; if (set.length && now > set[0].at && now < set[0].at + 3 && WAVES.last !== id) { WAVES.last = id; if (GAME.running && far < 400 && R.state !== 'walk' && !R.sw) say('¡SERIE EN ' + P.n + '!<small>' + set.length + ' olas de ' + Math.max(...set.map(v => v.amp)).toFixed(1).replace('.', ',') + ' m: ponte delante y cógelas</small>', 'info', 2); }
   }
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     const w = WAVES.list[i], A = U.uSwA.value[i], B = U.uSwB.value[i];
-    if (w) { A.set(P.dx, P.dz, w.s, w.amp); B.set(-P.l0, P.w, P.half, w.pp); } else A.w = 0;
+    if (w) { A.set(P.dx, P.dz, w.s, w.amp); B.set(-P.l0, P.w, P.sd, w.pp); } else A.w = 0;
   }
 }
 function waveRide(k, f) {   // la ola te lleva y te sujeta en su cara (k: lo cogido que vas, f: a qué altura de la cara)
-  const P = SPOT, wf = swShape(k.w.amp, k.w.pp, P.w, Math.abs(R.x * P.lx + R.z * P.lz - P.l0)).wf, m = P.c * k.dt * R.surf + (k.w.s + f * wf - (R.x * P.dx + R.z * P.dz) - P.c * k.dt * R.surf) * clamp(k.dt * 1.1 * R.surf, 0, 1); R.x += P.dx * m; R.z += P.dz * m;
+  const P = SPOT, wf = swShape(k.w.amp, k.w.pp, P.w, waveAl(R.x, R.z)).wf, m = P.c * k.dt * R.surf + (k.w.s + f * wf - (R.x * P.dx + R.z * P.dz) - P.c * k.dt * R.surf) * clamp(k.dt * 1.1 * R.surf, 0, 1); R.x += P.dx * m; R.z += P.dz * m;
 }
 const waveTo = H => H.x * SPOT.dx + H.z * SPOT.dz, waveSide = H => Math.sign(H.x * SPOT.lx + H.z * SPOT.lz);   // si vas hacia la playa · hacia qué lado de la ola
 // la ola que tienes debajo (en su cara o a punto de cogerla), si la hay
 function waveUnder(x, z) {
   let best = null;
   for (const w of WAVES.list) {
-    const d = x * SPOT.dx + z * SPOT.dz - w.s, l = x * SPOT.lx + z * SPOT.lz - SPOT.l0, lat = l / SPOT.half, a = d / (d > 0 ? swShape(w.amp, w.pp, SPOT.w, Math.abs(l)).wf : SPOT.w);
-    if (w.amp < 0.6 || Math.abs(lat) > 0.95 || a < -1.3 || a > 2.2) continue;
+    const d = x * SPOT.dx + z * SPOT.dz - w.s, al = waveAl(x, z), a = d / (d > 0 ? swShape(w.amp, w.pp, SPOT.w, al).wf : SPOT.w);
+    if (w.amp < 0.6 || al - w.pp > 42 || al - w.pp < -50 || a < -1.3 || a > 2.2) continue;
     if (!best || Math.abs(a - 0.7) < Math.abs(best.a - 0.7)) best = { w, a };
   }
   return best;
@@ -830,7 +835,7 @@ function placeRider(t) {
   if (R.state === 'fallen') { trick.rotation.set(0, 0, -0.5 * R.s * Math.min(1, R.fallT * 2), 'YXZ'); }
   else if (R.state === 'ride') {   // la tabla se inclina con el canto en los giros y con la tracción
     const ang = GAME.mode === 'sup' ? R.yr * 0.09 + 0.012 * Math.sin(t * 1.3) : -R.s * 0.12 * clamp(R.v / 10, 0, 1) * (GAME.mode === 'kite' ? 1 : 0.5) + R.yr * 0.22;   // se tumba con el giro
-    if (GAME.mode === 'sup' && (R.sw || R.wipe > 0)) trick.rotation.set((R.tiltR || 0) + clamp((R.yr || 0) * 0.16, -0.4, 0.4) + (R.flip || 0) + (R.wipe > 0 ? 3 * R.wipe : 0), R.spin || 0, R.tiltP || 0, 'YXZ'); else trick.rotation.set(ang, 0, 0);
+    if (GAME.mode === 'sup' && (R.sw || R.wipe > 0)) trick.rotation.set((R.tiltR || 0) + clamp((R.yr || 0) * 0.24, -0.62, 0.62) + (R.flip || 0) + (R.wipe > 0 ? 3 * R.wipe : 0), R.spin || 0, R.tiltP || 0, 'YXZ'); else trick.rotation.set(ang, 0, 0);
   }
   body.rotation.y = R.yaw; bodyLie(body, surfB() ? surfLie(R.surf) : 0);
   computePose(t);
@@ -997,7 +1002,7 @@ function updateCamera(dt) {
   // así la cresta no tapa al rider y se ve la pared de la ola detrás
   const sk = R.surf || 0;
   if (R.sw && m < 3) {   // surf: por delante y desde la playa; en el tubo, baja y mirando hacia dentro
-    const q = R.sw, tk = q.tk, f = q.D * lerp(4.2, 8.6, tk), b = lerp(8.6, 2.5, tk) * (portrait ? 1.12 : 1); want.set(rp.x + SPOT.lx * f + SPOT.dx * b, rp.y + lerp(2.7, 0.75, tk), rp.z + SPOT.lz * f + SPOT.dz * b); look.set(rp.x - SPOT.dx * 0.6, rp.y + 0.75, rp.z - SPOT.dz * 0.6);
+    const q = R.sw, tk = q.tk, f = q.D * lerp(3.4, clamp(5.6 - 1.25 * (q.e || 0), 2.8, 15), tk), b = lerp(7.4, clamp(4.6 + 0.35 * (q.e || 0), 3.1, 5.4), tk) * (portrait ? 1.2 : 1); want.set(rp.x + SPOT.lx * f + SPOT.dx * b, lerp(Math.max(1.9, rp.y * 0.7 + 1.3), rp.y + 1.0, tk), rp.z + SPOT.lz * f + SPOT.dz * b); { const g = q.D * lerp(1.6, 0.4, tk); look.set(rp.x - SPOT.dx * 0.6 - SPOT.lx * g, rp.y + 0.7, rp.z - SPOT.dz * 0.6 - SPOT.lz * g); }
   } else if (sk > 0.01 && m < 3) {
     want.lerp(V3(rp.x + 11 * SPOT.dx, rp.y + 3.6, rp.z + 11 * SPOT.dz), sk); look.lerp(V3(rp.x - 3 * SPOT.dx, rp.y + 1.3, rp.z - 3 * SPOT.dz), sk);   // siempre desde la playa: izquierda y derecha no cambian
   }
@@ -1157,9 +1162,9 @@ $el('bSea').onclick = toOpenSea;
 function toWaves(quiet) {
   walkOff();
   updateWaves();
-  const w = WAVES.list.filter(v => v.t > 1.2 && v.t < SPOT.life - 6).sort((a, b) => a.t - b.t)[0];   // una ola ya formada
+  const w = WAVES.list.filter(v => v.t > 2 && v.t < SPOT.life - 14).sort((a, b) => a.t - b.t)[0];   // una ola ya formada
   const phi = Math.atan2(WIND.F.z, WIND.F.x);
-  { const lat = w ? Math.sign(SPOT.in) * Math.max(Math.abs(SPOT.in), w.pp + 11) : SPOT.in, m = w ? w.s + 0.75 * swShape(w.amp, w.pp, SPOT.w, Math.abs(lat)).wf - SPOT.s0 : 6; R.x = SPOT.x0 + SPOT.dx * m + SPOT.lx * lat; R.z = SPOT.z0 + SPOT.dz * m + SPOT.lz * lat; R.sw = null; R.wipe = R.noW = 0; }   // ya en su cara: la coges al momento
+  { const al = Math.max(0, w ? w.pp : 0) + 10, L = SPOT.l0 + SPOT.sd * al, S = w ? w.s + 0.75 * swShape(w.amp, w.pp, SPOT.w, al).wf : SPOT.s0 + SPOT.c * SURF_TB + 6; R.x = SPOT.dx * S + SPOT.lx * L; R.z = SPOT.dz * S + SPOT.lz * L; R.sw = null; R.wipe = R.noW = 0; }   // ya en su cara: la coges al momento
   R.leave = 0; R.y = 0; R.vy = 0; R.air = null; R.state = 'ride'; R.v = 8; R.charge = 0; R.gybe = 0;
   if (GAME.mode === 'wing') { R.foilOn = true; R.foil = 1; }   // ya volando: así la coges a la primera
   { const to = q => Math.cos(phi + q * 100 * DEG - SPOT.rot - Math.PI / 2); if (to(-R.s) > to(R.s)) R.s = -R.s; }   // de los dos rumbos, el que va hacia la playa

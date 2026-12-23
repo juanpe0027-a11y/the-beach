@@ -10,7 +10,7 @@ T.ColorManagement.enabled = true;   // vendor.js lo apaga para el juego de surf;
 const $ = id => document.getElementById(id);
 // versión: si el móvil tiene guardado un index.html viejo (de otra versión que juego.js), se recarga sin caché
 // (como mucho dos veces seguidas, para no entrar en bucle si la web aún no se ha actualizado)
-const KITE_VER = '47';
+const KITE_VER = '48';
 (() => {
   const m = document.querySelector('meta[name="kite-ver"]');
   try {
@@ -178,9 +178,9 @@ const shoreZ = x => SHORE[clamp(Math.round((x - TERR.x0) / 4), 0, TERR.NX - 1)];
 // ---------------------------------------------------------------- agua: olas del viento; clara, transparente y con espuma en la orilla
 const U = { uTime: { value: 0 }, uChop: { value: 1 }, uCaps: { value: 0.2 }, tNrm: { value: NOISE.normal }, tNoise: { value: NOISE.noise }, tBed: { value: TERR.tex }, uNear: { value: new T.Vector2() },
   // la ola grande (mar de fondo, sin romper): dirección (x, z), posición de la cresta y altura · centro, ancho y largo de la cresta
-  uSwA: { value: [0, 1, 2].map(() => new T.Vector4(0, 1, -9999, 0)) }, uSwB: { value: [0, 1, 2].map(() => new T.Vector4(0, 8, 90, -99)) } };   // hasta 3 olas a la vez
+  uSwA: { value: [0, 1, 2, 3].map(() => new T.Vector4(0, 1, -9999, 0)) }, uSwB: { value: [0, 1, 2, 3].map(() => new T.Vector4(0, 8, 1, -99)) } };   // hasta 3 olas a la vez
 const WATER_GLSL = /* glsl */`
-  uniform float uTime; uniform float uChop; uniform vec4 uSwA[3]; uniform vec4 uSwB[3];
+  uniform float uTime; uniform float uChop; uniform vec4 uSwA[4]; uniform vec4 uSwB[4];
   uniform sampler2D tBed; uniform vec2 uNear;
   float bedDepth(vec2 p){   // profundidad: 3 m como mucho; negativa en tierra
     vec2 u = (p - vec2(-2562.0, -386.0)) / vec2(5124.0, 1028.0);
@@ -190,24 +190,24 @@ const WATER_GLSL = /* glsl */`
   // la ola que rompe (la misma cuenta que swShape y swellH en JS): e = metros hasta la rotura
   float swU(float a, float b, float x){ return smoothstep(a, b, x); }
   float swOne(vec4 A, vec4 B, float d, float l){
-    float e = abs(l) - B.w, st = 1.0 - swU(8.0, 26.0, e), q = (1.0 - swU(5.0, 9.0, e)) * swU(-15.0, -9.5, e), br = 1.0 - swU(-14.0, -6.0, e), H = A.w, b = l / B.z;
+    float e = l * B.z - B.w, st = 1.0 - swU(9.0, 34.0, e), q = (1.0 - swU(4.5, 8.0, e)) * swU(-19.0, -13.0, e), br = 1.0 - swU(-18.0, -9.0, e), H = A.w;   // B.z: hacia qué lado corre la rotura
     float wf = mix(mix(B.y, max(1.6, 0.95 * H), st), 3.0, br), r0 = d / (d > 0.0 ? wf : B.y), d2 = d + 0.95 * H, r1 = d2 / (d2 > 0.0 ? 0.13 * H + 0.05 : B.y);
-    return H * (1.0 - 0.5 * br) * mix(exp(-r0 * r0), exp(-r1 * r1), q) * exp(-b * b * b * b);
+    return H * (1.0 - 0.5 * br) * mix(exp(-r0 * r0), exp(-r1 * r1), q) * swU(-75.0, -25.0, e) * (1.0 - 0.86 * swU(9.0, 62.0, e)) * (1.0 - swU(60.0, 130.0, e));
   }
   float swFoam(vec2 p){
     float f = 0.0;
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 4; i++) {
       if (uSwA[i].w < 0.3) continue;
-      float d = dot(p, uSwA[i].xy) - uSwA[i].z, l = dot(p, vec2(uSwA[i].y, -uSwA[i].x)) + uSwB[i].x, e = abs(l) - uSwB[i].w;
-      f = max(f, (1.0 - swU(-7.0, 0.5, e)) * swU(-26.0, -3.0, d) * (1.0 - swU(2.5, 8.0, d)) * min(1.0, uSwA[i].w) * (1.0 - swU(0.85, 1.05, abs(l) / uSwB[i].z)));
+      float d = dot(p, uSwA[i].xy) - uSwA[i].z, l = dot(p, vec2(uSwA[i].y, -uSwA[i].x)) + uSwB[i].x, e = l * uSwB[i].z - uSwB[i].w;
+      f = max(f, (1.0 - swU(-7.0, 0.5, e)) * swU(-26.0, -3.0, d) * (1.0 - swU(2.5, 8.0, d)) * min(1.0, uSwA[i].w) * swU(-85.0, -35.0, e));
     }
     return f;
   }
   float swellH(vec2 p){
     float h = 0.0;
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 4; i++) {
       if (uSwA[i].w < 0.001) continue;
-      h += swOne(uSwA[i], uSwB[i], dot(p, uSwA[i].xy) - uSwA[i].z, dot(p, vec2(-uSwA[i].y, uSwA[i].x)) - uSwB[i].x);
+      h += swOne(uSwA[i], uSwB[i], dot(p, uSwA[i].xy) - uSwA[i].z, dot(p, vec2(uSwA[i].y, -uSwA[i].x)) + uSwB[i].x);
     }
     return h;
   }
@@ -312,16 +312,16 @@ scene.add(waterNear, waterFar);
 // --- la misma ola en JS (altura del agua bajo la tabla)
 // forma de la ola a «al» metros del pico: wf = ancho de la pared, q = cuánto hay de tubo, k = altura que le queda al romper
 function swShape(H, pp, W, al) {
-  const e = al - pp, st = 1 - smooth(8, 26, e), q = (1 - smooth(5, 9, e)) * smooth(-15, -9.5, e), br = 1 - smooth(-14, -6, e);
-  return { e, q, br, wf: lerp(lerp(W, Math.max(1.6, 0.95 * H), st), 3, br), k: 1 - 0.5 * br };
+  const e = al - pp, st = 1 - smooth(9, 34, e), q = (1 - smooth(4.5, 8, e)) * smooth(-19, -13, e), br = 1 - smooth(-18, -9, e);
+  return { e, q, br, wf: lerp(lerp(W, Math.max(1.6, 0.95 * H), st), 3, br), k: (1 - 0.5 * br) * smooth(-75, -25, e) * (1 - 0.86 * smooth(9, 62, e)) * (1 - smooth(60, 130, e)) };
 }
 function swellH(x, z) {
   let h = 0;
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     const A = U.uSwA.value[i], B = U.uSwB.value[i]; if (A.w < 0.001) continue;
-    const d = x * A.x + z * A.y - A.z, l = -x * A.y + z * A.x - B.x, b = l / B.z; if (Math.abs(b) > 1.6) continue;
-    const S = swShape(A.w, B.w, B.y, Math.abs(l)), H = A.w, r0 = d / (d > 0 ? S.wf : B.y), d2 = d + 0.95 * H, r1 = d2 / (d2 > 0 ? 0.13 * H + 0.05 : B.y);
-    h += H * S.k * lerp(Math.exp(-r0 * r0), Math.exp(-r1 * r1), S.q) * Math.exp(-b * b * b * b);
+    const d = x * A.x + z * A.y - A.z, al = (x * A.y - z * A.x + B.x) * B.z; if (al - B.w > 130 || al - B.w < -75) continue;
+    const S = swShape(A.w, B.w, B.y, al), H = A.w, r0 = d / (d > 0 ? S.wf : B.y), d2 = d + 0.95 * H, r1 = d2 / (d2 > 0 ? 0.13 * H + 0.05 : B.y);
+    h += H * S.k * lerp(Math.exp(-r0 * r0), Math.exp(-r1 * r1), S.q);
   }
   return h;
 }
