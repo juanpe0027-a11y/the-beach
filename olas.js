@@ -8,40 +8,69 @@
 const SURF_VP = 5, SURF_TB = 2;   // a qué velocidad corre la rotura y cuánto tarda en empezar
 const W_ = [];                       // columnas del tubo
 function tubeSection(A, wf, W, e, k, NI, NO, out) {   // la sección de la ola a esa altura de la rotura: suelo, pared, techo, labio y lomo
-  const q = (1 - smooth(3.5, 8, e)) * smooth(-18, -12, e), fl = 1 - 0.55 * (1 - smooth(-16, -11, e)), end = lerp(105, -48, 1 - smooth(-0.5, 6.5, e)) * DEG, rx = 0.55 * A, ry = 0.47 * A * fl, cx = 0.1 * A, cy = 0.5 * A * fl, th = 0.05 * A + 0.05;
+  const q = (1 - smooth(5, 17, e)) * smooth(-84, -66, e), fl = 1, end = lerp(100, -48, (1 - smooth(-2, 15, e)) ** 1.35) * DEG, rx = 0.55 * A, ry = 0.47 * A * fl, cx = 0.1 * A, cy = 0.5 * A * fl, th = 0.05 * A + 0.05;
   const h0 = d => A * k * (d > 0 ? Math.exp(-((d / wf) ** 2)) : Math.exp(-((d / W) ** 2)));
   for (let j = 0; j < NI + NO; j++) {
     let d, y, c; if (j < NI) { const u = j / (NI - 1), a = lerp(250 * DEG, end, u); d = cx + rx * Math.cos(a); y = cy + ry * Math.sin(a); c = 2.2 * wf * (1 - u); }
-    else if (j < NI + NO - 2) { const u = (j - NI + 1) / (NO - 2), a = lerp(end, 92 * DEG, u), r = th * Math.min(1, u * 1.6); d = cx + (rx + r) * Math.cos(a); y = cy + (ry + r) * Math.sin(a); c = -0.25 * A * u; }
-    else { const last = j === NI + NO - 1; d = last ? -1.7 * A : -0.62 * A; y = A * k * (last ? Math.exp(-((0.75 * A / W) ** 2)) - 0.02 : 1); c = last ? -1.7 * A : -0.7 * A; }
-    out[j * 2] = lerp(c, d, q); out[j * 2 + 1] = lerp(h0(c) + 0.02 - 0.5 * smooth(8.6, 10.5, e) - 0.35 * smooth(1.3, 2.2, c / wf) * smooth(4, 8, e), y, q);   // el borde se mete bajo el agua: que no se note la costura
+    else if (j < NI + NO - 3) { const u = (j - NI + 1) / (NO - 3), a = lerp(end, 92 * DEG, u), r = th * Math.min(1, u * 1.6); d = cx + (rx + r) * Math.cos(a); y = cy + (ry + r) * Math.sin(a); c = -0.25 * A * u; }
+    else { const b = NI + NO - 1 - j; d = c = [-2.3 * A - 0.9, -1.35 * A - 0.4, -0.55 * A][b]; y = b === 2 ? A * 0.97 : A * k * (0.8 + 0.09 * b) * Math.exp(-((Math.min(0, d + 1.45 * A + 0.5) / W) ** 2)) + 0.03; }   // el lomo baja redondo hasta el agua
+    out[j * 2] = lerp(c, d, q); out[j * 2 + 1] = lerp(h0(c) + 0.02 - 0.4 * smooth(17.5, 20, e) - 0.35 * smooth(1.3, 2.2, c / wf) * smooth(6, 14, e), y, q);   // el borde se mete bajo el agua: que no se note la costura
   }
 }
 // altura de la pared a «d» metros de la cresta (lo que pisa la tabla)
 const secR = new Float32Array(60);
 function wallY(A, S, W, d) {
-  if (S.e > 10.5) return -9; tubeSection(A, S.wf, W, S.e, S.k, 20, 8, secR); let y = -9;
+  if (S.e > 19) return -9; tubeSection(A, S.wf, W, S.e, S.k, 20, 10, secR); let y = -9;
   for (let j = 1; j < 13; j++) { const d0 = secR[j * 2 - 2], d1 = secR[j * 2]; if (d1 > d0 + 1e-4) break; y = secR[j * 2 + 1]; if (d >= d1) return d > d0 ? secR[j * 2 - 1] : lerp(y, secR[j * 2 - 1], (d - d1) / Math.max(1e-4, d0 - d1)); } return y;
 }
+const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = ss(x - i), g = ss(y - j), h = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); }; return lerp(lerp(h(i, j), h(i + 1, j), f), lerp(h(i, j + 1), h(i + 1, j + 1), f), g); };   // ruido suave para los bultos de la espuma
 const TUBE = (() => {
-  const NC = IS_MOBILE ? 32 : 46, NI = IS_MOBILE ? 14 : 20, NO = 8, NP = NI + NO, S = 4, n = S * NC * NP, g = new T.BufferGeometry(), pos = new Float32Array(n * 3), col = new Float32Array(n * 3), fo = new Float32Array(n), fa = new Float32Array(n), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), idx = [];
+  const NC = IS_MOBILE ? 48 : 72, NI = IS_MOBILE ? 14 : 20, NO = 10, NP = NI + NO, S = 4, n = S * NC * NP, g = new T.BufferGeometry(), pos = new Float32Array(n * 3), col = new Float32Array(n * 3), fo = new Float32Array(n), fa = new Float32Array(n), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), idx = [];
   for (let s = 0; s < S; s++) for (let c = 0; c < NC - 1; c++) for (let j = 0; j < NP - 1; j++) { const a = (s * NC + c) * NP + j, b = a + NP; idx.push(a, b, a + 1, a + 1, b, b + 1); }
   for (const [k, a, i] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['aFo', fo, 1], ['aFa', fa, 1], ['uv', uv, 2]]) { const q = new T.BufferAttribute(a, i); q.setUsage(T.DynamicDrawUsage); g.setAttribute(k, q); } g.setIndex(idx);
-  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.1, metalness: 0, envMapIntensity: 1.1, side: T.DoubleSide, transparent: true, alphaTest: 0.02, forceSinglePass: true });
+  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.2, metalness: 0, envMapIntensity: 1, side: T.DoubleSide, transparent: true, alphaTest: 0.02, forceSinglePass: true });
   m.onBeforeCompile = sh => {
-    sh.uniforms.tNoise = U.tNoise; sh.uniforms.uTime = U.uTime;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aFo; attribute float aFa; varying float vFa; varying float vFo; varying vec2 vQ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFo = aFo; vFa = aFa; vQ = uv;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tNoise; uniform float uTime; varying float vFa; varying float vFo; varying vec2 vQ; float qF;')
+    sh.uniforms.tNoise = U.tNoise; sh.uniforms.uTime = U.uTime; sh.uniforms.tNrm = U.tNrm;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aFo; attribute float aFa; varying vec3 vWp; varying float vFa; varying float vFo; varying vec2 vQ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = position; vFo = aFo; vFa = aFa; vQ = uv;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tNoise; uniform sampler2D tNrm; uniform float uTime; varying vec3 vWp; varying float vFa; varying float vFo; varying vec2 vQ; float qF;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         // vetas de espuma que suben por la pared, y el blanco del labio
         float s1 = texture2D(tNoise, vec2(vQ.x * 0.16, vQ.y * 0.030 - uTime * 0.055)).r, s2 = texture2D(tNoise, vec2(vQ.x * 0.6, vQ.y * 0.16 - uTime * 0.21)).r;
         qF = clamp(smoothstep(0.64, 0.84, s1 * 0.65 + s2 * 0.4) * 0.42 + smoothstep(0.35, 0.8, vFo + (s2 - 0.5) * 0.9) * step(0.02, vFo), 0.0, 1.0);
         diffuseColor.rgb = mix(diffuseColor.rgb * (0.82 + 0.4 * s2), vec3(0.93, 0.97, 0.98), qF); diffuseColor.a = vFa;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.85, qF);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * mix(0.36 * smoothstep(0.06, 0.4, diffuseColor.g), 0.12, qF);');   // la luz atraviesa el agua fina
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        {   // el mismo rizo que el agua de alrededor, para que el lomo se funda con ella
+          vec3 a = texture2D(tNrm, vWp.xz * 0.075 + uTime * vec2(0.020, 0.008)).xyz * 2.0 - 1.0, b = texture2D(tNrm, vWp.xz * 0.29 - uTime * vec2(0.025, 0.045)).xyz * 2.0 - 1.0, c = texture2D(tNrm, vWp.xz * 1.1 + uTime * vec2(0.06, -0.05)).xyz * 2.0 - 1.0;
+          vec3 up = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz; float k = 0.12 + 0.36 * smoothstep(0.55, 0.95, abs(dot(normal, up)));
+          normal = normalize(normal + (viewMatrix * vec4((a.x * 0.55 + b.x * 0.35 + c.x * 0.22) * k, 0.0, (a.y * 0.55 + b.y * 0.35 + c.y * 0.22) * k, 0.0)).xyz);
+        }`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * mix(0.24 * smoothstep(0.06, 0.4, diffuseColor.g), 0.12, qF);');   // la luz atraviesa el agua fina
   };
   const o = new T.Mesh(g, m); o.frustumCulled = false; o.visible = false; o.renderOrder = 1; scene.add(o); return { NC, NI, NO, NP, S, g, o, pos, nor, col, fo, fa, uv, sec: new Float32Array(NP * 2) };
 })();
+// la bruma: el viento arranca agua de la cresta y, donde cae el labio, estalla la espuma. Dos cintas de niebla por ola
+const MIST = (() => {
+  const NC = IS_MOBILE ? 26 : 40, NR = 4, S = 8, n = S * NC * NR, pos = new Float32Array(n * 3), aA = new Float32Array(n), uv = new Float32Array(n * 2), idx = [], g = new T.BufferGeometry();
+  for (let s = 0; s < S; s++) for (let c = 0; c < NC - 1; c++) for (let j = 0; j < NR - 1; j++) { const a = (s * NC + c) * NR + j, b = a + NR; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  for (const [k, a, i] of [['position', pos, 3], ['aA', aA, 1], ['uv', uv, 2]]) { const q = new T.BufferAttribute(a, i); q.setUsage(T.DynamicDrawUsage); g.setAttribute(k, q); } g.setIndex(idx);
+  const m = new T.ShaderMaterial({ uniforms: { tNoise: U.tNoise, uTime: U.uTime }, transparent: true, depthWrite: false, side: T.DoubleSide,
+    vertexShader: 'attribute float aA; varying float vA; varying vec2 vQ; void main(){ vA = aA; vQ = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform sampler2D tNoise; uniform float uTime; varying float vA; varying vec2 vQ; void main(){
+      float a = texture2D(tNoise, vec2(vQ.x * 0.045 + uTime * 0.02, vQ.y * 0.22 - uTime * 0.16)).r, b = texture2D(tNoise, vec2(vQ.x * 0.16 - uTime * 0.03, vQ.y * 0.55 - uTime * 0.42)).r;
+      float k = vA * smoothstep(0.32 + 0.3 * vQ.y, 0.95, a * 0.62 + b * 0.5 + 0.12); if (k < 0.01) discard; gl_FragColor = vec4(vec3(0.88, 0.93, 0.95), k); 
+      #include <colorspace_fragment>
+      }` });
+  const o = new T.Mesh(g, m); o.frustumCulled = false; o.visible = false; o.renderOrder = 2; scene.add(o); return { NC, NR, g, o, pos, aA, uv };
+})();
+function mistStrip(m, w, sd, t) {   // m: hueco · la primera cinta sale de la cresta y se va hacia atrás; la segunda, del golpe del labio
+  const { NC, NR, pos, aA, uv } = MIST, P = SPOT;
+  for (let r = 0; r < 2; r++) for (let c = 0; c < NC; c++) {
+    const e = r ? 4 - 62 * (c / (NC - 1)) ** 1.4 : 24 - 74 * c / (NC - 1), l = Math.max(0, w.pp + e), S = swShape(w.amp, w.pp, P.w, l), A = w.amp * S.hh, L = P.l0 + sd * l, up = r ? (0.75 + 0.5 * vn(L * 0.3, t * 1.4)) * smooth(-58, -8, e) + 0.35 : 0.35 + 0.5 * vn(L * 0.22, t * 0.8);
+    const al = r ? 1.25 * (1 - smooth(-3, 4, e)) * smooth(-58, -30, e) : 1.05 * (1 - smooth(4, 23, e)) * smooth(-48, -22, e), wet = groundH(P.dx * w.s + P.lx * L, P.dz * w.s + P.lz * L) < -0.5 ? 1 : 0, h0 = r ? 0.1 * A : 0.93 * S.k / S.hh * A;
+    for (let j = 0; j < NR; j++) { const v = j / (NR - 1), i = (m * 2 + r) * NC * NR + c * NR + j, d = r ? 0.85 * A + 0.5 * v * (1 - v) * 2 - 0.5 * A * v * v : 0.12 * A - (0.5 * v + 0.9 * v * v) * A; pos[i * 3] = P.dx * (w.s + d) + P.lx * L; pos[i * 3 + 1] = h0 + v * up * A * (r ? 1.15 : 1); pos[i * 3 + 2] = P.dz * (w.s + d) + P.lz * L; aA[i] = al * wet * (1 - v) ** 0.8 * Math.min(1, w.amp); uv[i * 2] = L; uv[i * 2 + 1] = v; }
+  }
+}
 function updateTubes(dt, t) {
   const Q = TUBE, { NC, NP, NI, pos, nor, col, fo, fa, uv, sec } = Q, P = SPOT; let m = 0;   // m: tiras que se ven, todas al principio
   for (let s = 0; s < Q.S; s++) {
@@ -49,18 +78,20 @@ function updateTubes(dt, t) {
     if (ok) { const l = sd * Math.max(0, w.pp), x = P.dx * w.s + P.lx * (P.l0 + l), z = P.dz * w.s + P.lz * (P.l0 + l); ok = Math.hypot(x - R.x, z - R.z) < 185; }
     if (!ok) continue; m++;
     for (let c = 0; c < NC; c++) {
-      const l = Math.max(0, w.pp + lerp(10.5, -18.8, c / (NC - 1))), e = l - w.pp, S = swShape(w.amp, w.pp, P.w, l), A = w.amp, L = P.l0 + sd * l, bx = P.dx * w.s + P.lx * L, bz = P.dz * w.s + P.lz * L;
-      const near = smooth(0, 1, (189 - Math.max(Math.abs(bx - U.uNear.value.x), Math.abs(bz - U.uNear.value.y))) / 29), dk = smooth(0.1, 1.3, -groundH(bx, bz)) * near, y0 = chopH(bx, bz, t) * near + 0.03, thr = 1 - smooth(-0.5, 6.5, e), fm = 1 - smooth(-13, -5, e);
-      tubeSection(A, S.wf, P.w, e, S.k, NI, Q.NO, sec); let run = 0;
-      const fe = (1 - smooth(6.6, 10.3, e)) * smooth(-18.7, -15.5, e), fq = smooth(2, 5.5, e);
+      const l = Math.max(0, w.pp + 20 - 103.5 * (c / (NC - 1)) ** 1.6), e = l - w.pp, S = swShape(w.amp, w.pp, P.w, l), A = w.amp * S.hh, L = P.l0 + sd * l, bx = P.dx * w.s + P.lx * L, bz = P.dz * w.s + P.lz * L;
+      const near = smooth(0, 1, (189 - Math.max(Math.abs(bx - U.uNear.value.x), Math.abs(bz - U.uNear.value.y))) / 29), dk = smooth(0.1, 1.3, -groundH(bx, bz)) * near, y0 = chopH(bx, bz, t) * near + 0.03, thr = (1 - smooth(-2, 15, e)) ** 1.35, fm = 1 - smooth(-17, -3, e), rough = 1 - smooth(-15, -4, e);
+      const cerca = Math.abs(bx - camera.position.x) + Math.abs(bz - camera.position.z) < 110; tubeSection(A, S.wf, P.w, e, S.k / S.hh, NI, Q.NO, sec); let run = 0;
+      const fe = (1 - smooth(12.5, 19.5, e)) * smooth(-83, -62, e), fq = smooth(3, 12, e);
       for (let j = 0; j < NP; j++) {
         const i = o0 + c * NP + j, d = sec[j * 2], y = sec[j * 2 + 1], wob = j > NI - 5 && j < NP - 3 ? thr * 0.09 * A * Math.sin(L * 1.7 + t * 5) * Math.sin(L * 0.63 - t * 3) : 0; if (j) run += Math.hypot(d - sec[j * 2 - 2], y - sec[j * 2 - 1]);
-        pos[i * 3] = bx + P.dx * (d + wob); pos[i * 3 + 1] = y0 + y * dk; pos[i * 3 + 2] = bz + P.dz * (d + wob); uv[i * 2] = L; uv[i * 2 + 1] = run * 3;
-        const h = clamp(y / Math.max(A, 0.3), 0, 1), lite = h * h * lerp(0.45, 1, 1 - smooth(3, 9.5, e)), tip = Math.max(0, 1 - Math.abs(j - NI + 0.5) / 3.2) * thr; col[i * 3] = lerp(0.007, 0.15, lite); col[i * 3 + 1] = lerp(0.085, 0.54, lite); col[i * 3 + 2] = lerp(0.12, 0.52, lite);
-        fa[i] = fe * (1 - fq * (j < NI ? smooth(0.9, 1.9, 2.2 * (1 - j / (NI - 1))) : 0)) * smooth(0.05, 0.4, dk);   // se funde con el agua por los bordes
-        fo[i] = clamp(Math.max(tip * 0.95, fm * (j >= NI - 3 ? 1 : 0.55), e < -13 ? 1 : 0) * (dk > 0.1 ? 1 : 0), 0, 1);
+        const lump = rough && cerca && j >= NI - 4 && j < NP - 1 ? rough * A * 0.5 * (vn(L * 0.55 + t * 0.5, j * 0.6 - t * 2.2) + 0.5 * vn(L * 1.3, j * 1.1 - t * 3.4) - 0.6) : 0;   // la espuma, a bultos que ruedan
+        pos[i * 3] = bx + P.dx * (d + wob + lump); pos[i * 3 + 1] = y0 + (y + lump * 0.6) * dk; pos[i * 3 + 2] = bz + P.dz * (d + wob); uv[i * 2] = L; uv[i * 2 + 1] = run * 3;
+        const h = clamp(y / Math.max(A, 0.3), 0, 1), back = clamp((j - NI - 3) / 4, 0, 1), lite = h * h * lerp(1, 0.42, back) * lerp(0.75, 1, 1 - smooth(5, 18, e)), tip = Math.max(0, 1 - Math.abs(j - NI + 0.5) / 3.2) * thr; col[i * 3] = lerp(0.008, 0.10, lite); col[i * 3 + 1] = lerp(0.105, 0.46, lite); col[i * 3 + 2] = lerp(0.11, 0.38, lite);
+        fa[i] = fe * (1 - fq * (j < NI ? smooth(0.9, 1.9, 2.2 * (1 - j / (NI - 1))) : 0)) * smooth(0.05, 0.4, dk) * (j === NP - 1 ? 0 : 1);   // se funde con el agua por los bordes
+        fo[i] = clamp(Math.max(tip * 0.95, j >= NI - 3 ? fm * 1.9 - h * 0.9 : (1 - smooth(-30, -12, e)) * 0.9) * (dk > 0.1 ? 1 : 0), 0, 1);   // el blanco sube por la cortina poco a poco
       }
     }
+    mistStrip(m - 1, w, sd, t);
     for (let c = 0; c < NC; c++) for (let j = 0; j < NP; j++) {   // normales: con los vecinos de la rejilla, más barato que por triángulos
       const i = o0 + c * NP + j, a = (j < NP - 1 ? i + 1 : i) * 3, b = (j ? i - 1 : i) * 3, u = (c < NC - 1 ? i + NP : i) * 3, v = (c ? i - NP : i) * 3, ax = pos[u] - pos[v], ay = pos[u + 1] - pos[v + 1], az = pos[u + 2] - pos[v + 2], bx = pos[a] - pos[b], by = pos[a + 1] - pos[b + 1], bz = pos[a + 2] - pos[b + 2];
       const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, k = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1); nor[i * 3] = nx * k; nor[i * 3 + 1] = ny * k; nor[i * 3 + 2] = nz * k;
@@ -71,12 +102,12 @@ function updateTubes(dt, t) {
     const l = Math.max(0, w.pp), cx = P.dx * w.s + P.lx * (P.l0 + sd * l), cz = P.dz * w.s + P.lz * (P.l0 + sd * l), cd = Math.hypot(camera.position.x - cx, camera.position.z - cz);
     if (cd < 130 && w.pp > 0 && groundH(cx, cz) < -0.9) {
       const n = dt * (IS_MOBILE ? 26 : 60) * (cd < 60 ? 1 : 0.5), A = w.amp; for (let k = Math.floor(n + Math.random()); k > 0; k--) {
-        const hit = Math.random() < 0.6, e = hit ? -Math.random() * 13 : Math.random() * 5 - 2, L = P.l0 + sd * Math.max(0, w.pp + e), d = hit ? 0.65 * A + Math.random() * 0.8 : 0.15 * A, x = P.dx * (w.s + d) + P.lx * L, z = P.dz * (w.s + d) + P.lz * L;
+        const hit = Math.random() < 0.6, e = hit ? -40 * Math.random() ** 1.5 : Math.random() * 5 - 2, L = P.l0 + sd * Math.max(0, w.pp + e), d = hit ? 0.65 * A + Math.random() * 0.8 : 0.15 * A, x = P.dx * (w.s + d) + P.lx * L, z = P.dz * (w.s + d) + P.lz * L;
         if (hit) emit(x, 0.15, z, P.dx * (P.c + Math.random() * 2) + (Math.random() - 0.5) * 2, 1.2 + Math.random() * 1.1 * A, P.dz * (P.c + Math.random() * 2) + (Math.random() - 0.5) * 2, 0.4 + Math.random() * 0.3, 0.7); else emit(x, A * 1.02, z, P.dx * P.c * 0.45, 0.8 + Math.random(), P.dz * P.c * 0.45, 0.3, 0.8);
       }
     }
   }
-  Q.o.visible = m > 0; if (!m) return; Q.g.setDrawRange(0, m * (NC - 1) * (NP - 1) * 6); for (const k of ['position', 'normal', 'color', 'aFo', 'aFa', 'uv']) Q.g.attributes[k].needsUpdate = true;
+  Q.o.visible = MIST.o.visible = m > 0; if (!m) return; MIST.g.setDrawRange(0, m * 2 * (MIST.NC - 1) * (MIST.NR - 1) * 6); for (const k of ['position', 'aA', 'uv']) MIST.g.attributes[k].needsUpdate = true; Q.g.setDrawRange(0, m * (NC - 1) * (NP - 1) * 6); for (const k of ['position', 'normal', 'color', 'aFo', 'aFa', 'uv']) Q.g.attributes[k].needsUpdate = true;
 }
 
 // =====================================================================================
@@ -100,8 +131,8 @@ function surfRide(dt, ix, iy, jump) {
   const q = R.sw, P = SPOT, w = WAVES.list.find(v => v.at === q.at); if (!w || !q.air && (w.amp < 0.55 || groundH(R.x, R.z) > -0.55)) { const n = q.t; surfEnd(); if (n > 8) say('FIN DE LA OLA<small>' + n.toFixed(0) + ' segundos · ' + q.n + ' trucos · ' + q.pts + ' puntos</small>', 'clean', 2.6); return; }
   let press = jump && !q.jp; q.jp = jump; q.t += dt; q.cd = Math.max(0, q.cd - dt); R.waveT += dt; R.surf = 1; R.padK = lerp(R.padK || 0, 0, clamp(dt * 6, 0, 1)); R.power = clamp(q.V / 10, 0.1, 1);
   const u = ix * q.D, al = q.D * q.L, e = al - w.pp, S = swShape(w.amp, w.pp, P.w, al), A = w.amp, big = A > 1.25, hand = Math.hypot(ix, iy) > 0.25;
-  if (!q.foam && e < -12.5 && !q.air) { if (q.t > 1.2) { surfWipe('la ola te ha cerrado: corre un poco más'); return; } q.foam = true; say('EN LA ESPUMA<small>corre hacia la pared limpia</small>', 'info', 1.8); }   // cogida ya rota: recto con la espuma
-  const tk = q.foam || !big ? 0 : (1 - smooth(1.2, 4.2, e)) * smooth(-12.8, -10.8, e); q.tk = lerp(q.tk, q.air ? 0 : tk, clamp(dt * 5, 0, 1));
+  if (!q.foam && e < -24.5 && !q.air) { if (q.t > 1.2) { surfWipe('la ola te ha cerrado: corre un poco más'); return; } q.foam = true; say('EN LA ESPUMA<small>corre hacia la pared limpia</small>', 'info', 1.8); }   // cogida ya rota: recto con la espuma
+  const tk = q.foam || !big ? 0 : (1 - smooth(1.2, 4.2, e)) * smooth(-25, -21, e); q.tk = lerp(q.tk, q.air ? 0 : tk, clamp(dt * 5, 0, 1));
   const inn = tk > 0.4, wall = S.wf * (1 + 0.3 * smooth(6, 20, e)), top = q.d < 0.42 * wall; q.snap = Math.max(0, q.snap - dt);
   // SALTAR desde cualquier sitio de la pared: sube él hasta el labio y despega justo allí
   if (press && !q.air && !q.foam && !inn && !top) { q.load = 1.6; press = false; } if (q.load > 0) { q.load -= dt; q.V = Math.max(q.V, 6); if (inn) q.load = 0; else if (q.d < 0.3 * wall) { press = true; q.load = 0; } }

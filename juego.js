@@ -323,13 +323,13 @@ function setMode(m) {
   try { localStorage.setItem('kite-mode', m); } catch (e) {}
 }
 
-// ---- LAS OLAS: rompen por un solo lado, en paralelo a la playa, como en un point break. En el Pantalán el tubo nace en las rocas y corre
-//      hacia el norte (lo pidió el usuario); en Canet también hacia el norte; en Puerto Siles, desde el puerto hacia el sur.
+// ---- LAS OLAS: rompen por un solo lado, en paralelo a la playa, como en un point break. En el Pantalán las crestas salen de la
+//      escollera, casi paralelas a la playa, y entran en serie desde fuera; el tubo corre hacia el norte (lo dibujó el usuario en el mapa); en Canet también hacia el norte; en Puerto Siles, desde el puerto hacia el sur.
 //      Cuántas, cuándo y de qué altura lo pone el azar, pero sale de la hora (Date.now): todos los de la sala ven las mismas a la vez.
 //      (x0, z0): donde empieza a romper · (x1, z1): hacia dónde corre · c: velocidad de la ola · life: segundos que dura
 const SPOTS = [
   { n: 'PUERTO SILES', x0: -90, z0: -78, x1: 290, z1: 18, c: 7, life: 46, w: 9 },
-  { n: 'EL PANTALÁN', x0: 1688, z0: -4, x1: 1300, z1: 9, c: 7, life: 50, w: 9 },
+  { n: 'EL PANTALÁN', x0: 1768, z0: -175, x1: 1509, z1: 23, c: 4.6, life: 49, w: 9 },
   { n: 'CANET', x0: -880, z0: -172, x1: -1280, z1: -134, c: 7, life: 50, w: 9 },
 ];
 SPOTS.forEach((P, i) => {
@@ -348,7 +348,7 @@ function updateWaves() {
   const [P, far] = spotOf(R.x, R.z); SPOT = P; WAVES.list.length = 0;
   if (WAVES.on) {
     const now = Date.now() / 1000, cyc = Math.floor(now / WAVES.cyc), set = waveSet(P, cyc);
-    for (const v of [...waveSet(P, cyc - 2), ...waveSet(P, cyc - 1), ...set]) { const age = now - v.at; if (age >= 0 && age < P.life) WAVES.list.push({ at: v.at, pp: SURF_VP * (age - SURF_TB), t: age, s: P.s0 + P.c * age, amp: v.amp * smooth(0, 1.5, age) * (1 - smooth(P.life - 9, P.life, age)) }); }
+    for (const v of [...waveSet(P, cyc - 2), ...waveSet(P, cyc - 1), ...set]) { const age = now - v.at; if (age >= 0 && age < P.life) WAVES.list.push({ at: v.at, pp: SURF_VP * (age - SURF_TB), t: age, s: P.s0 + P.c * age, amp: v.amp * smooth(0, 1.5, age) * (1 - 0.22 * age / P.life) * (1 - smooth(P.life - 15, P.life, age)) }); }
     // aviso al empezar cada serie, si estás por la zona
     const id = P.i + '/' + cyc; if (set.length && now > set[0].at && now < set[0].at + 3 && WAVES.last !== id) { WAVES.last = id; if (GAME.running && far < 400 && R.state !== 'walk' && !R.sw) say('¡SERIE EN ' + P.n + '!<small>' + set.length + ' olas de ' + Math.max(...set.map(v => v.amp)).toFixed(1).replace('.', ',') + ' m: ponte delante y cógelas</small>', 'info', 2); }
   }
@@ -653,7 +653,7 @@ function updateRider(dt, S) {
     }
     // surfear las olas: en su cara la ola te lleva hacia la playa (y te sujeta ahí, para que sea fácil);
     // tú vas de lado a lado con la dirección. Si giras hacia mar adentro, te sales por detrás de la ola
-    const wu = waveUnder(R.x, R.z), can = !!wu && !led && waveTo(H) > ((R.surf || 0) > 0.5 ? -0.5 : -0.97) && (GAME.mode === 'kite' || R.foilOn || R.v > 4);   // te coge salvo que vayas directo mar adentro
+    const wu = waveUnder(R.x, R.z), can = !!wu && !led && waveTo(H) > ((R.surf || 0) > 0.5 ? -0.5 : -0.2) && (GAME.mode === 'kite' || R.foilOn || R.v > 4);   // te coge salvo que vayas mar adentro: entonces la pasas y, si vas rápido, la saltas
     R.surf = lerp(R.surf || 0, can ? 1 : 0, clamp(dt * (can ? 2.5 : 3), 0, 1));
     if (wu && R.surf > 0.02) {
       const aT = clamp(0.7 + 1.6 * waveTo(H), 0.15, 1.6);                                  // apuntando al mar subes hacia la cresta; a la playa, bajas
@@ -687,7 +687,12 @@ function updateRider(dt, S) {
     const drift = (1 - smooth(1, 5, R.v)) * 0.7;
     R.x += (H.x * R.v + D.x * drift) * dt; R.z += (H.z * R.v + D.z * drift) * dt;
     R.y = surf + FOIL_H * R.foil;
+    {   // contra la ola y con velocidad: la cresta te lanza al aire
+      const sw = swellH(R.x, R.z) * smooth(0.1, 1.3, -groundH(R.x, R.z)), up = clamp((sw - (R.lsw ?? sw)) / Math.max(dt, 1e-3), -20, 20); R.lsw = sw; R.upk = Math.max(up, (R.upk || 0) - 22 * dt);
+      if (!led && R.surf < 0.3 && R.v > 4.5 && R.upk > 1.6 && up < R.upk * 0.45) { startAir(clamp(R.upk * 0.75 + 0.16 * R.v + 0.6, 2.5, 8), kite ? 0.42 : 0.3); R.upk = 0; sfxBurst(0.35, 3000, 500, 0.2); for (let i = 0; i < 26; i++) emit(R.x, surf + 0.1, R.z, (Math.random() - 0.5) * 4, 1.5 + Math.random() * 3, (Math.random() - 0.5) * 4, 0.32, 0.8); say('¡SALTAS LA OLA!', 'clean', 1); }
+    }
   } else if (R.state === 'air') {
+    R.lsw = undefined; R.upk = 0;
     const A = R.air; A.t += dt;
     const lift = A.lift * Math.exp(-A.t / 1.8);
     R.vy -= 9.8 * (1 - lift) * dt; R.y += R.vy * dt; A.maxY = Math.max(A.maxY, R.y - surf);
@@ -1002,7 +1007,7 @@ function updateCamera(dt) {
   // así la cresta no tapa al rider y se ve la pared de la ola detrás
   const sk = R.surf || 0;
   if (R.sw && m < 3) {   // surf: por delante y desde la playa; en el tubo, baja y mirando hacia dentro
-    const q = R.sw, tk = q.tk, f = q.D * lerp(3.4, clamp(5.6 - 1.25 * (q.e || 0), 2.8, 15), tk), b = lerp(7.4, clamp(4.6 + 0.35 * (q.e || 0), 3.1, 5.4), tk) * (portrait ? 1.2 : 1); want.set(rp.x + SPOT.lx * f + SPOT.dx * b, lerp(Math.max(1.9, rp.y * 0.7 + 1.3), rp.y + 1.0, tk), rp.z + SPOT.lz * f + SPOT.dz * b); { const g = q.D * lerp(1.6, 0.4, tk); look.set(rp.x - SPOT.dx * 0.6 - SPOT.lx * g, rp.y + 0.7, rp.z - SPOT.dz * 0.6 - SPOT.lz * g); }
+    const q = R.sw, tk = q.tk, f = q.D * lerp(3.4, clamp(6.4 - 1.25 * (q.e || 0), 2.8, 32), tk), b = lerp(7.4, clamp(3 + 0.6 * (q.e || 0), 1.9, 5.4), tk) * (portrait ? 1.2 : 1); want.set(rp.x + SPOT.lx * f + SPOT.dx * b, lerp(Math.max(1.9, rp.y * 0.7 + 1.3), rp.y + 1.0, tk), rp.z + SPOT.lz * f + SPOT.dz * b); { const g = q.D * lerp(1.6, 0.4, tk); look.set(rp.x - SPOT.dx * 0.6 - SPOT.lx * g, rp.y + 0.7, rp.z - SPOT.dz * 0.6 - SPOT.lz * g); }
   } else if (sk > 0.01 && m < 3) {
     want.lerp(V3(rp.x + 11 * SPOT.dx, rp.y + 3.6, rp.z + 11 * SPOT.dz), sk); look.lerp(V3(rp.x - 3 * SPOT.dx, rp.y + 1.3, rp.z - 3 * SPOT.dz), sk);   // siempre desde la playa: izquierda y derecha no cambian
   }

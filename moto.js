@@ -104,7 +104,10 @@ function settleMoto(dt, C = MOTO) {
   const f = at(1.2, 0), b = at(-1.2, 0), l = at(0, -0.5), r = at(0, 0.5), k = dt < 0 ? 1 : clamp(dt * 9, 0, 1), plane = C.onT ? 0 : smooth(3, 13, Math.abs(C.v)), y = Math.max((f + b + l + r) / 4 + 0.1 * plane, C.onT ? -9 : groundH(C.x, C.z) + 0.02);
   if (dt > 0 && !C.onT && WK.ph === 'drive' && CARU === C) {   // salta en las olas si va rápida
     const up = (y - C.ly) / dt; C.vy -= 9.8 * dt; const ny = C.y + C.vy * dt;
-    if (ny > y + 0.02) { C.y = ny; C.air = C.y > y + 0.25; } else { if (C.air && C.vy < -2) { sfxSplash(0.5); for (let i = 0; i < 24; i++) emit(C.x, C.y + 0.2, C.z, (Math.random() - 0.5) * 6, 1 + Math.random() * 2.5, (Math.random() - 0.5) * 6, 0.3, 0.8); } C.air = false; C.y = lerp(C.y, y, clamp(dt * 14, 0, 1)); C.vy = clamp(up, -2, 3.2) * plane; }
+    if (ny > y + 0.02) { C.y = ny; C.air = C.y > y + 0.25; C.jt = (C.jt || 0) + dt; C.jm = Math.max(C.jm || 0, C.y - y); } else {
+      if (C.jt > 0.7 && C.jm > 0.9 && GAME.running) { const n = Math.round(C.jm * 120 + C.jt * 60); R.score += n; say('¡SALTO CON LA MOTO!<small>' + C.jm.toFixed(1).replace('.', ',') + ' m · +' + n + '</small>', 'clean', 1.6); } C.jt = C.jm = 0;
+      if (C.air && C.vy < -2) { sfxSplash(C.vy < -5 ? 1.1 : 0.5); if (C.vy < -5) sfxThump(70, 0.5, 0.25); for (let i = 0; i < (C.vy < -5 ? 60 : 24); i++) emit(C.x, C.y + 0.2, C.z, (Math.random() - 0.5) * 6, 1 + Math.random() * 2.5, (Math.random() - 0.5) * 6, 0.3, 0.8); } C.air = false; C.y = lerp(C.y, y, clamp(dt * 14, 0, 1)); C.upk = Math.max(up, (C.upk || 0) - 22 * dt);   // lo rápido que subía hace un momento: al pasar la cresta sale despedida con esa velocidad
+      const go = C.upk > 1.7 && up < C.upk * 0.45; C.vy = (go ? clamp(C.upk * 0.9 + 0.8, 2, 7.2) : clamp(up, -2, 3.2)) * plane; if (go) { C.upk = 0; if (plane > 0.5) { C.y = Math.max(C.y, y) + 0.05; sfxThump(110, 0.3, 0.2); } } }
   } else { C.y = lerp(C.y, y, k); C.vy = 0; C.air = false; }
   C.ly = y; const p = (f - b) / 2.4 + C.pit + 0.05 * plane, q = (r - l) - C.lean, X = V3(c, p, s).normalize(), Z = V3(-s, q, c).normalize(), Y = V3().crossVectors(Z, X).normalize(); Z.crossVectors(X, Y);
   C.q.slerp(basisQ(X, Y, Z), C.air ? k * 0.2 : k); C.m.g.position.set(C.x, C.y, C.z); C.m.g.quaternion.copy(C.q); C.m.swm.rotation.y = -C.st; C.m.g.updateMatrixWorld(true);
