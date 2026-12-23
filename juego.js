@@ -501,7 +501,7 @@ function drawSticks() {
   if (wk) {
     $('stR').querySelector('.knob').style.transform = `translate(${(IN.R.x * 40).toFixed(1)}px, ${(-IN.R.y * 40).toFixed(1)}px)`;
     $('wkKnob').setAttribute('transform', `translate(${(IN.L.x * 34).toFixed(1)} ${(-IN.L.y * 34).toFixed(1)})`); $('hud').classList.toggle('auto', AUTO()); const lb = WK.ph === 'drive' ? 'CONDUCIR' : 'ANDAR'; if ($('wkTxt').textContent !== lb) $('wkTxt').textContent = lb;
-    $('bJump').style.setProperty('--c', 0); const drv = WK.ph === 'drive', w = drv ? 'BAJAR' : WK.near ? 'COGER MATERIAL' : WK.car ? 'SUBIR AL JEEP' : WK.item ? { kite: 'COGER KITE', wing: 'COGER WING', sup: 'COGER PÁDEL' }[WK.item.m] : 'CORRER'; if ($('bJump').textContent !== w) $('bJump').textContent = w; $('bJump').classList.toggle('take', !drv && !!(WK.near || WK.car || WK.item)); return;
+    $('bJump').style.setProperty('--c', 0); const drv = WK.ph === 'drive', w = drv ? 'BAJAR' : WK.near ? 'COGER MATERIAL' : WK.car ? 'SUBIR AL ' + CAR.K.n : WK.item ? { kite: 'COGER KITE', wing: 'COGER WING', sup: 'COGER PÁDEL' }[WK.item.m] : 'CORRER'; if ($('bJump').textContent !== w) $('bJump').textContent = w; $('bJump').classList.toggle('take', !drv && !!(WK.near || WK.car || WK.item)); return;
   }
   $('hud').classList.remove('auto'); $('bJump').classList.remove('take');
   $('stR').querySelector('.knob').style.transform = `translate(${(IN.R.x * 40).toFixed(1)}px, ${(-IN.R.y * 40).toFixed(1)}px)`;
@@ -1012,7 +1012,7 @@ function drawMap() {
   g.save(); g.translate(u, v); g.rotate(Math.atan2(hv, hu));
   g.fillStyle = '#c6f432'; g.strokeStyle = '#0d1620'; g.lineWidth = 2; g.beginPath(); g.moveTo(11, 0); g.lineTo(-7, 6); g.lineTo(-4, 0); g.lineTo(-7, -6); g.closePath(); g.fill(); g.stroke(); g.restore();
   g.fillStyle = '#fff'; g.font = 'bold 15px Arial'; g.fillText('N', 6, 18);
-  { const [a, b] = mp(CAR.x, CAR.z); if (a > 0 && a < W && b > 0 && b < mapCv.height) { g.fillStyle = '#e2582a'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.rect(a - 7, b - 5, 14, 10); g.fill(); g.stroke(); } }   // el jeep
+  for (const C of CARS) { const [a, b] = mp(C.x, C.z); if (a > 0 && a < W && b > 0 && b < mapCv.height) { g.fillStyle = C === QUAD ? '#d01c20' : '#e2582a'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); if (C === QUAD) g.rect(a - 4, b - 4, 8, 8); else g.rect(a - 7, b - 5, 14, 10); g.fill(); g.stroke(); } }   // el jeep
   if (R.state === 'walk' && WK.gear && !CAR.load) { const [a, b] = mp(WK.gear.x, WK.gear.z); g.fillStyle = '#ffc56b'; g.strokeStyle = '#0d1620'; g.lineWidth = 2; g.beginPath(); g.rect(clamp(a, 6, W - 6) - 5, clamp(b, 6, mapCv.height - 6) - 5, 10, 10); g.fill(); g.stroke(); }   // tu material
   // los demás de la sala: puntos naranjas con la inicial
   for (const id in NET.peers) {
@@ -1160,7 +1160,7 @@ $el('go').onclick = () => {
   try { roomJoinOrCreate(); } catch (e) {}
   beginShore(); R.score = 0; CAM.off = null; CAM.h = R.h; setCam(CAM.mode); stickWords(); snapKite();
   REC.lastScore = 0; REC.counted = false; REC.bestTrick = ''; REC.bestTrickPts = 0; REC.saveT = 10;
-  say('COGE TU MATERIAL<small>kite · wing foil · pádel surf · jeep</small>', 'clean', 3); msg('VIENTO ' + WIND.name.toUpperCase() + ' ' + WIND.kn + ' KN', 2.2);
+  say('COGE TU MATERIAL<small>kite · wing foil · pádel surf · jeep · quad</small>', 'clean', 3); msg('VIENTO ' + WIND.name.toUpperCase() + ' ' + WIND.kn + ' KN', 2.2);
   const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   if (IS_MOBILE && !IS_IOS && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
 };
@@ -1292,7 +1292,7 @@ function netSend(dt) {
   };
   if (R.state === 'walk') {   // a pie: el paso, lo que lleva en las manos y dónde está la tabla
     const w3 = o => { const p = o.getWorldPosition(V3()), q = o.getWorldQuaternion(new T.Quaternion()); return [r2(p.x), r2(p.y), r2(p.z), r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; };
-    if (CAR.used || inCar()) { const q = CAR.q; st.j = [r2(CAR.x), r2(CAR.y), r2(CAR.z), r3(q.x), r3(q.y), r3(q.z), r3(q.w), r2(CAR.st), r2(CAR.v), CAR.load ? 1 : 0, r2(WK.ph === 'drive' ? 1 : inCar() && WK.ph !== 'geton' ? CAR.seat : 0)]; }
+    if (CAR.used || inCar()) { const q = CAR.q; st.j = [r2(CAR.x), r2(CAR.y), r2(CAR.z), r3(q.x), r3(q.y), r3(q.z), r3(q.w), r2(CAR.st), r2(CAR.v), CAR.load ? 1 : 0, r2(WK.ph === 'drive' ? 1 : inCar() && WK.ph !== 'geton' ? CAR.seat : 0), CAR === QUAD ? 1 : 0]; }
     st.wk = [r2(WK.sp), r2(WK.gait % (2 * TAU)), r2(WK.cr), r2(WK.carry), r2(WK.right), r2(WK.mix), r2(WK.kg)]; st.b = w3(boardGroup); if (GAME.mode !== 'kite') st.g = w3(handObj());
   }
   if (GAME.mode === 'kite') { const k = KITE.pos, q = KITE.g.quaternion; st.k = [r2(k.x), r2(k.y), r2(k.z)]; st.kq = [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; }
@@ -1334,7 +1334,7 @@ function posePeer(V, st, t) {
   const sv = { yaw: R.yaw, power: R.power, v: R.v, charge: R.charge, state: R.state, air: R.air, surge: R.surge, surf: R.surf, pad: R.pad, padK: R.padK, padS: R.padS }, pp = PADDLE.position.clone(), pq = PADDLE.quaternion.clone(), sm = GAME.mode, sw = WK.mix;
   const wp = WING.g.position.clone(), wq = WING.g.quaternion.clone(), hz = WING.handles.map(o => o.position.z);
   R.yaw = st.yw; R.surf = st.sf || 0; R.power = st.pw; R.v = st.v; R.charge = st.c; R.state = ['ride', 'air', 'fallen'][st.s] || 'ride'; R.air = st.s === 1 ? { grab: 0 } : null; R.surge = 0; R.pad = st.pd || 0; R.padK = st.pk || 0; R.padS = st.ps || 1; GAME.mode = st.m;
-  try { if (st.s === 3 && st.j && st.j[10] > 0.5) poseSeat(st.j[7], t); else if (st.s === 3 && st.wk) { const w = st.wk; J.gF = J.gB = 1; poseWalk({ sp: w[0], gait: V.gait || 0, cr: w[2], carry: w[3], right: w[4], kg: w[6] }, V.h, st.m, t); } else computePose(t); poseHuman(V.h, J); }
+  try { if (st.s === 3 && st.j && st.j[10] > 0.5) poseSeat(st.j[7], t, st.j[11]); else if (st.s === 3 && st.wk) { const w = st.wk; J.gF = J.gB = 1; poseWalk({ sp: w[0], gait: V.gait || 0, cr: w[2], carry: w[3], right: w[4], kg: w[6] }, V.h, st.m, t); } else computePose(t); poseHuman(V.h, J); }
   finally { WK.mix = sw; Object.assign(R, sv); GAME.mode = sm; PADDLE.position.copy(pp); PADDLE.quaternion.copy(pq); WING.g.position.copy(wp); WING.g.quaternion.copy(wq); WING.handles.forEach((o, i) => o.position.z = hz[i]); }
 }
 const pt2 = { a: V3(), b: V3(), c: V3(), v: V3(), q: new T.Quaternion() };
@@ -1363,8 +1363,9 @@ function updatePeers(dt, t) {
     else if (V.wing && st.wl) { P.wl.lerp(pt2.b.fromArray(st.wl), k); P.wq.slerp(pt2.q.set(st.wq[0], st.wq[1], st.wq[2], st.wq[3]).normalize(), k); V.wing.position.copy(P.wl); V.wing.quaternion.copy(P.wq); }
     // el jeep de los demás, cuando lo usan
     if (st.s === 3 && st.j) {
-      if (!V.jeep) { V.jeep = makeJeep(); V.jeep.g.position.fromArray(st.j); } const j = st.j, m = V.jeep; m.spin = (m.spin || 0) + j[8] * dt / 0.42;
-      const drv = j[10] > 0.5; if (drv) { m.g.quaternion.copy(V.inn.quaternion); m.g.position.copy(P.pos).sub(pt2.b.set(SEAT_AT.x, SEAT_AT.y, SEAT_AT.z).applyQuaternion(m.g.quaternion)); } else { m.g.position.lerp(pt2.b.fromArray(j), clamp(dt * 6, 0, 1)); m.g.quaternion.slerp(pt2.q.set(j[3], j[4], j[5], j[6]).normalize(), clamp(dt * 6, 0, 1)); }
+      if (V.jeep && !!V.jeep.quad !== !!st.j[11]) { scene.remove(V.jeep.g); V.jeep = null; }
+      const K = (st.j[11] ? QUAD : JEEP).K; if (!V.jeep) { V.jeep = st.j[11] ? makeQuad() : makeJeep(); V.jeep.g.position.fromArray(st.j); } const j = st.j, m = V.jeep; m.spin = (m.spin || 0) + j[8] * dt / K.r;
+      const drv = j[10] > 0.5; if (drv) { m.g.quaternion.copy(V.inn.quaternion); m.g.position.copy(P.pos).sub(pt2.b.set(...K.seat).applyQuaternion(m.g.quaternion)); } else { m.g.position.lerp(pt2.b.fromArray(j), clamp(dt * 6, 0, 1)); m.g.quaternion.slerp(pt2.q.set(j[3], j[4], j[5], j[6]).normalize(), clamp(dt * 6, 0, 1)); }
       dressJeep(m, j[7], m.spin, j[9] && !st.no ? st.m : '');
     }
     { const ld = !!(st.no || st.s === 3 && st.j && st.j[9]); if (V.kite) { V.kite.visible = !ld; } if (V.wing) V.wing.visible = !ld; V.ld = ld; V.board.visible = !st.no; }
@@ -1501,7 +1502,7 @@ function hud() {
   $('spd').innerHTML = `${(R.v / 0.5144).toFixed(0)}<em>NUDOS · ${(R.v * 3.6).toFixed(0)} KM/H</em>`;
   $('windLbl').textContent = `VIENTO ${WIND.name.toUpperCase()} ${WIND.knNow.toFixed(0)} KN`;
   if (R.state === 'walk') {
-    if (WK.ph === 'drive') { $('spd').innerHTML = `${(Math.abs(CAR.v) * 3.6).toFixed(0)}<em>KM/H</em>`; $('sail').textContent = CAR.load ? 'EN EL JEEP · CON EL MATERIAL' : 'EN EL JEEP'; $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); $('score').textContent = R.score.toLocaleString('es-ES'); return; }
+    if (WK.ph === 'drive') { $('spd').innerHTML = `${(Math.abs(CAR.v) * 3.6).toFixed(0)}<em>KM/H</em>`; $('sail').textContent = 'EN EL ' + CAR.K.n + (CAR.load && CAR.K.cap ? ' · CON EL MATERIAL' : ''); $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); $('score').textContent = R.score.toLocaleString('es-ES'); return; }
     const d = WK.gear ? Math.hypot(R.x - WK.gear.x, R.z - WK.gear.z) : 0; $('spd').innerHTML = WK.gear && !CAR.load ? `${d.toFixed(0)}<em>M HASTA TU MATERIAL</em>` : 'A PIE'; $('sail').textContent = WK.sp > 2.6 ? 'CORRIENDO' : WK.sp > 0.1 ? 'ANDANDO' : groundC(R.x, R.z) === G_.SAND ? 'EN LA ARENA' : 'A PIE'; $('sail').className = '';
     $('place').textContent = zoneName(R.x, R.z); $('score').textContent = R.score.toLocaleString('es-ES'); return;
   }

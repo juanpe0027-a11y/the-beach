@@ -6,6 +6,7 @@
 // =====================================================================================
 const world = new T.Group(); scene.add(world);
 const BASE_AT = { x: 456.7, z: 146.2, out: [488, 104], lane: 505 };   // la base: 39.6652013, -0.2076546 (lo pidió el usuario). out: por dónde se entra al agua
+const QUAD_HOME = { x: 494, z: 163, h: -0.35 };   // el quad de socorrismo, al lado del jeep
 const JEEP_HOME = { x: 483, z: 156, h: -0.35 };   // el jeep, aparcado en la arena junto al espigón (jeep.js)
 // torres de vigilancia [x, z]. Puerto: las que da el usuario con Google Maps (39.6647646, -0.2078269 · 39.6612301, -0.2090011 · 39.6561899, -0.2094721)
 const TOWERS = [[507.0, 151.8], [911.4, 178.6], [1469.1, 115.2], ...[-1580, -1260, -940].map(x => [x, shoreZ(x) + 17])];

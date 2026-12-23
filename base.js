@@ -51,7 +51,7 @@ function initBase() {
   add('kite', 'lima', '', -15, 0, -1.2); add('kite', 'roja', '', -12.2, 0.3, -1.35); add('kite', 'blanca', '', -9.4, 0, -1.15);
   add('wing', 'turquesa', 'roja', -4, 0, -1.4); add('wing', 'blanca', 'verde', 2.2, 0.2, -1.5);
   add('sup', 'menta', '', 9, 0, -1.5); add('sup', 'coral', '', 11.4, 0.2, -1.6); add('sup', 'sol', '', 13.8, 0, -1.45);
-  flagSign('KITE', '#7ea81a', BASE.x - 17, BASE.z + 1.5); flagSign('WING FOIL', '#c22f2b', BASE.x - 6, BASE.z + 2); flagSign('PÁDEL SURF', '#1f8f86', BASE.x + 7, BASE.z + 1.5); flagSign('JEEP', '#d8602c', JEEP_HOME.x + 2, JEEP_HOME.z + 4);
+  flagSign('KITE', '#7ea81a', BASE.x - 17, BASE.z + 1.5); flagSign('WING FOIL', '#c22f2b', BASE.x - 6, BASE.z + 2); flagSign('PÁDEL SURF', '#1f8f86', BASE.x + 7, BASE.z + 1.5); flagSign('SOCORRISMO', '#c4211f', QUAD_HOME.x + 1.5, QUAD_HOME.z + 2.6); flagSign('JEEP', '#d8602c', JEEP_HOME.x + 2, JEEP_HOME.z + 4);
   BASE.kite = KITE.g.clone(true); BASE.kite.visible = true; scene.add(BASE.kite);
 }
 // la cometa del puesto, tumbada a sotavento de las tablas (cambia de sitio con el viento)
