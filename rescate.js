@@ -16,6 +16,7 @@ const helperOf = id => (WK.ph === 'sled' && WK.sled === id) || Object.values(NET
 const vicBusy = q => !!q && (q[2] === 1 || q[2] === 2);
 
 function vicSpawn() {
+  if (!MOTO.zone) return;   // las del puerto no son de salvamento
   for (let i = 0; i < 300; i++) {
     const x = MOTO.zone[0] + Math.random() * (MOTO.zone[1] - MOTO.zone[0]), z = shoreZ(x) - 40 - Math.random() * 95; if (!seaOK(x, z) || Math.hypot(x - MOTO.x, z - MOTO.z) < 130 || Math.hypot(x - VIC.lx, z - VIC.lz) < 220) continue;
     Object.assign(VIC, { on: true, x, z, s: 0, t: 0, lx: x, lz: z, cap: vicQuien(), hint: 0, h: Math.random() * TAU }); say('🆘 ALGUIEN SE AHOGA<small>ve al círculo rojo del mapa</small>', 'fall', 3.4); return;
@@ -50,7 +51,7 @@ function vicDrop(k) { const V = VV[k]; if (V) { scene.remove(V.inn, V.label); de
 function vicStep(dt) {
   const V = VIC, M = MOTO, drv = CAR === M && WK.ph === 'drive', at = CAR === M && (drv || WK.ph === 'push' || WK.ph === 'flip' || WK.ph === 'sit');
   if (!V.on) { V.wait = Math.max(0, V.wait - dt); if (at && GAME.running && V.wait === 0) vicSpawn(); return; }
-  if (!GAME.running || V.s < 3 && M.onT && !at) { V.on = false; V.wait = 0; return; }   // la moto ha vuelto a su sitio
+  if (!GAME.running || !M.zone && V.s < 3 || V.s < 3 && M.onT && !at) { V.on = false; V.wait = 0; return; }   // la moto ha vuelto a su sitio
   V.t += dt;
   if (V.s === 0) {
     const [sx, sz] = (() => { const c = Math.cos(M.h), s = Math.sin(M.h); return [M.x - c * 2.6, M.z - s * 2.6]; })(), dm = Math.hypot(V.x - M.x, V.z - M.z), d = Math.min(dm, Math.hypot(V.x - sx, V.z - sz)), av = Math.abs(M.v);

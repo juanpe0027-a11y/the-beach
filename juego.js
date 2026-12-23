@@ -379,6 +379,7 @@ const wavesBtn = id => { WAVES.on = id === 'on'; };   // solo para las pruebas
 function solidAt(x, z, mode) {
   const c = groundC(x, z);
   if (c === G_.ROCK) return x < -300 ? 'la escollera de Puerto Siles' : x < 700 ? 'el espigón' : 'la escollera del puerto';
+  if (c === G_.BASIN && mode === 'moto') { const m = window.__mov && __mov(x, z); return m || (marAt(x, z) === 4 ? 'un barco amarrado' : null); }   // la moto de agua sí anda por dentro del puerto
   if (c === G_.QUAY || c === G_.BUILD || c === G_.BASIN) return x < 0 ? 'el muelle de Puerto Siles' : 'el muelle del puerto';
   if (groundH(x, z) > (mode === 'wing' ? -0.4 : -0.25)) return 'playa';
   if (window.__mov) { const m = __mov(x, z); if (m) return m; }   // el velero y las piraguas (velero.js)
@@ -536,8 +537,8 @@ function drawSticks() {
   }
   if (wk) {
     $('stR').querySelector('.knob').style.transform = `translate(${(IN.R.x * 40).toFixed(1)}px, ${(-IN.R.y * 40).toFixed(1)}px)`;
-    $('wkKnob').setAttribute('transform', `translate(${(IN.L.x * 34).toFixed(1)} ${(-IN.L.y * 34).toFixed(1)})`); $('hud').classList.toggle('auto', AUTO() || PL.on && PL.s !== 'top'); const lb = WK.ph === 'ketch' ? 'TIMÓN' : WK.ph === 'drive' ? 'GIRAR' : WK.ph === 'pass' || WK.ph === 'sled' ? '' : 'ANDAR'; { const kt = WK.ph === 'ketch'; if (kt !== !!drawSticks.kt) { drawSticks.kt = kt; $('stR').querySelector('.knob').textContent = kt ? 'MOTOR' : ''; const tx = $('stR').querySelectorAll('text'); tx[0].textContent = kt ? 'MÁS' : ''; tx[2].textContent = kt ? 'MENOS' : 'MIRAR'; } } if ($('wkTxt').textContent !== lb) $('wkTxt').textContent = lb;
-    $('bJump').style.setProperty('--c', 0); const drv = WK.ph === 'drive' || WK.ph === 'sled' || WK.ph === 'pass', w = PL.on ? PL.edge !== null ? 'SALTAR AL AGUA' : 'CORRER' : dv ? 'FRENAR' : drv ? 'BAJAR' : WK.ps ? SH.letrero(WK.ps) : WK.ns ? 'SUBIR A LA CAMILLA' : WK.near ? 'COGER MATERIAL' : WK.car ? CAR.K.ski ? 'COGER LA MOTO' : (polOcc(CAR) ? 'ROBAR EL ' : CAR.tra ? CAR.onT ? 'QUITAR ' + CAR.K.art + ' ' : CAR.K.art === 'LA' ? 'SUBIR A LA ' : 'SUBIR AL ' : 'SUBIR AL ') + CAR.K.n : WK.item ? { kite: 'COGER KITE', wing: 'COGER WING', sup: isSurf(WK.item.id) ? 'COGER TABLA' : 'COGER PÁDEL' }[WK.item.m] : WK.col ? 'COLLEJA' : 'CORRER'; if ($('bJump').textContent !== w) $('bJump').textContent = w; $('bJump').classList.toggle('take', !drv && !!(PL.on && PL.edge !== null || WK.ps || WK.ns || WK.near || WK.car || WK.item || WK.col)); return;
+    $('wkKnob').setAttribute('transform', `translate(${(IN.L.x * 34).toFixed(1)} ${(-IN.L.y * 34).toFixed(1)})`); $('hud').classList.toggle('auto', AUTO() || PL.on && PL.s !== 'top'); const lb = WK.ph === 'ketch' ? 'TIMÓN' : WK.ph === 'drive' ? 'GIRAR' : WK.ph === 'pass' || WK.ph === 'sled' ? '' : 'ANDAR'; { const kt = WK.ph !== 'ketch' ? 0 : KET.on.seat ? 3 : KET.on.sails ? 2 : 1; if (kt !== (drawSticks.kt || 0)) { drawSticks.kt = kt; $('stR').querySelector('.knob').textContent = ['', 'MOTOR', 'ESCOTA', ''][kt]; const tx = $('stR').querySelectorAll('text'); tx[0].textContent = ['', 'MÁS', 'CAZAR', ''][kt]; tx[2].textContent = ['MIRAR', 'MENOS', 'SOLTAR', 'MIRAR'][kt]; } } if ($('wkTxt').textContent !== lb) $('wkTxt').textContent = lb;
+    $('bJump').style.setProperty('--c', 0); const drv = WK.ph === 'drive' || WK.ph === 'sled' || WK.ph === 'pass', w = PL.on ? PL.edge !== null ? 'SALTAR AL AGUA' : 'CORRER' : dv ? 'FRENAR' : drv ? 'BAJAR' : WK.ps ? SH.letrero(WK.ps) : WK.ns ? 'SUBIR A LA CAMILLA' : WK.near ? 'COGER MATERIAL' : WK.car ? CAR.K.ski ? CAR.K.nm ? 'COGER ' + CAR.K.nm : 'COGER LA MOTO' : (polOcc(CAR) ? 'ROBAR EL ' : CAR.tra ? CAR.onT ? 'QUITAR ' + CAR.K.art + ' ' : CAR.K.art === 'LA' ? 'SUBIR A LA ' : 'SUBIR AL ' : 'SUBIR AL ') + CAR.K.n : WK.item ? { kite: 'COGER KITE', wing: 'COGER WING', sup: isSurf(WK.item.id) ? 'COGER TABLA' : 'COGER PÁDEL' }[WK.item.m] : WK.col ? 'COLLEJA' : 'CORRER'; if ($('bJump').textContent !== w) $('bJump').textContent = w; $('bJump').classList.toggle('take', !drv && !!(PL.on && PL.edge !== null || WK.ps || WK.ns || WK.near || WK.car || WK.item || WK.col)); return;
   }
   $('hud').classList.remove('auto'); $('bJump').classList.remove('take');
   $('stR').querySelector('.knob').style.transform = `translate(${(IN.R.x * 40).toFixed(1)}px, ${(-IN.R.y * 40).toFixed(1)}px)`;
@@ -1338,7 +1339,7 @@ function netSend(dt) {
     if (window.__SH && (CAR.used || inCar()) && !CAR.who) { const q = CAR.q; st.j = [r2(CAR.x), r2(CAR.y), r2(CAR.z), r3(q.x), r3(q.y), r3(q.z), r3(q.w), r2(CAR.st), r2(CAR.v), CAR.load ? 1 : 0, r2(WK.ph === 'drive' || PL.on && PL.moto && PL.s === 'moor' ? 1 : inCar() && WK.ph !== 'geton' ? CAR.seat : 0), CARS.indexOf(CAR), r2(CAR.K.ski ? CAR.fold : 1), ...SH.j()]; }
     if (window.__SH) SH.manda(st);
     if (window.__TW) { const q = __TW.net(), b = __TW.base(); if (q) st.tw = q; if (b) st.tb = b; }
-    if (window.__KET) { const q = KET.net(); if (q) { st.vl = q; if (q[0]) st.hid = 1; } }
+    if (window.__KET) { const q = KET.net(); if (q) { st.vl = q; if (q[0] || q[7]) st.hid = 1; } }
     if (WK.ph === 'sled' && WK.sled) st.sl = WK.sled; { const q = pierNet(); if (q) st.sw = q; } { const q = polNet(); if (q) st.pc = q; }
     if (VIC.on) st.vi = vicData();
     st.wk = [r2(WK.sp), r2(WK.gait % (2 * TAU)), r2(WK.cr), r2(WK.carry), r2(WK.right), r2(WK.mix), r2(WK.kg), r2(WK.pu || 0), r2(WK.sl || 0), r2(WK.gp || 0)]; { const q = TR.net(); if (q) st.tv = q; } st.b = w3(boardGroup); if (GAME.mode !== 'kite') st.g = w3(handObj());
@@ -1581,7 +1582,7 @@ function hud() {
   if (R.state === 'walk') {
     if (WK.ph === 'pass') { $('spd').innerHTML = `${(R.v * 3.6).toFixed(0)}<em>KM/H</em>`; $('sail').textContent = 'DE PASAJERO · ' + CAR.K.n; $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); return; }
     if (WK.ph === 'sled') { $('spd').innerHTML = `${(R.v * 3.6).toFixed(0)}<em>KM/H</em>`; $('sail').textContent = 'EN LA CAMILLA'; $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); return; }
-    if (WK.ph === 'drive') { $('spd').innerHTML = `${(Math.abs(CAR.v) * 3.6).toFixed(0)}<em>KM/H</em>`; $('sail').textContent = (CAR.K.ski ? 'EN LA MOTO DE AGUA' + vicHud() : 'EN EL ' + CAR.K.n + polHud()) + (CAR.load && CAR.K.cap ? ' · CON EL MATERIAL' : ''); $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); $('score').textContent = R.score.toLocaleString('es-ES'); return; }
+    if (WK.ph === 'drive') { $('spd').innerHTML = `${(Math.abs(CAR.v) * 3.6).toFixed(0)}<em>KM/H</em>`; $('sail').textContent = (CAR.K.ski ? (CAR.K.nm ? 'EN LA ' + CAR.K.nm : 'EN LA MOTO DE AGUA') + vicHud() : 'EN EL ' + CAR.K.n + polHud()) + (CAR.load && CAR.K.cap ? ' · CON EL MATERIAL' : ''); $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); $('score').textContent = R.score.toLocaleString('es-ES'); return; }
     if (WK.ph === 'ketch') { $('sail').textContent = KET.hud(); $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); return; }
     if (PL.on) { $('spd').innerHTML = PL.s === 'back' ? `${PL.left.toFixed(0)}<em>M</em>` : 'A PIE'; $('sail').textContent = pierHud(); $('sail').className = ''; $('place').textContent = 'EL PANTALÁN'; return; }
     const d = WK.gear ? Math.hypot(R.x - WK.gear.x, R.z - WK.gear.z) : 0; $('spd').innerHTML = WK.gear && !CAR.load ? `${d.toFixed(0)}<em>M HASTA TU MATERIAL</em>` : 'A PIE'; $('sail').textContent = WK.sp > 2.6 ? 'CORRIENDO' : WK.sp > 0.1 ? 'ANDANDO' : groundC(R.x, R.z) === G_.SAND ? 'EN LA ARENA' : 'A PIE'; $('sail').className = '';
@@ -1612,7 +1613,7 @@ function frame() {
     const S = readSticks();
     if (window.__SH) SH.tick(dt);
     updateRider(dt, S); pierWatch(dt); if (surfB()) WK.right = 0;   // la tabla de surf no lleva remo
-    placeRider(t); if (window.__TW) __TW.tick(dt, t); if (window.__KET) { KET.tick(dt, t); PIR.tick(dt, t); } if (NAUT.near) NAUT.near();
+    placeRider(t); if (window.__TW) __TW.tick(dt, t); SILMOT.tick(); TERRAZA.tick(dt, t); if (window.__KET) { KET.tick(dt, t); PIR.tick(dt, t); } if (NAUT.near) NAUT.near();
     updateKite(dt);
     netSend(dt); updatePeers(dt, t);
     updatePolicia(dt); TR.tick(dt, t); settleJeep(dt); TR.tras(dt, t); placeSleds(t); updateRescue(dt, t); updateTorre(dt, t); updatePuesto(dt, t); showPolicia(dt, t); sfxJeep(dt); updateCalles(); updateBase(); updateTubes(dt, t);

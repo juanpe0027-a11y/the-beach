@@ -40,6 +40,7 @@ function drawBig() {
   for (const [x, z] of TOWERS) dot(x, z, 4, '#7a4a30');
   for (const [x, z] of [[-1291, 18], [907, 247]]) dot(x, z, 7, '#d3222a', m < 2.5 ? 'Socorristas' : '', true); dot(-1279, -20, 7, '#1c57a5', m < 1.6 ? 'Punto accesible' : '', true);
   for (const P of POSTS) dot(P.x, P.z, 7, '#ffc56b', m < 2.5 ? P.surf ? 'Tablas de surf' : 'Material' : '');
+  for (const M of SILMOT.L) dot(M.x, M.z, 5, '#19c2d8', m < 0.9 ? M.K.nm : '', true);
   for (const M of MOTOS) dot(M.x, M.z, 7, '#ffd100', m < 1.6 ? 'Moto de agua' : '', true);
   for (const C of CARS) if (C.pol) dot(C.x, C.z, 6, '#2563ff', m < 1.6 && C.pol.cars[0] === C ? 'Policía' : '', true);
   dot(JEEP.x, JEEP.z, 7, '#e2582a', m < 1.2 ? 'Jeep' : '', true); for (const C of CARS) if (C.K === QUAD.K) dot(C.x, C.z, 6, '#d01c20', m < 1.2 ? 'Quad' : '', true);

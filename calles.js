@@ -148,7 +148,7 @@ function buildCalles() {
   const PC = [0xf2f3f3, 0xf2f3f3, 0xeceeee, 0xb9bdc0, 0xa3a8ac, 0x6c7277, 0x33373b, 0x1a1c1f, 0x9c1f1f, 0x243f6b, 0x3e6f8c, 0x8a7a62], cl = [[], [], []], B4 = i16(D.car);
   const RPT = Object.values(RUTAS).flatMap(r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push([r[i] / 10, r[i + 1] / 10]); return o; }), estorba = (x, z, a) => { const c = Math.cos(a), s = Math.sin(a); return RPT.some(([X, Z]) => { const dx = X - x, dz = Z - z; return Math.abs(dx) < 5 && Math.abs(dz) < 5 && Math.hypot(Math.max(0, Math.abs(c * dx + s * dz) - 2.1), Math.max(0, Math.abs(-s * dx + c * dz) - 0.88)) < 1.0; }); };   // los aparcados que pisan el carril del tráfico (rutas.js), fuera
   for (let i = 0; i < B4.length; i += 5) {
-    const x = B4[i] / 10, z = B4[i + 1] / 10, a = B4[i + 2] / 1000; if (estorba(x, z, a)) continue; if (IS_MOBILE && (z > 330 || (i / 5) % 3 === 2)) continue; cl[B4[i + 3]].push({ x, y: gH0(x, z) + 0.04, z, ry: -a, c: PC[B4[i + 4]] });
+    const x = B4[i] / 10, z = B4[i + 1] / 10, a = B4[i + 2] / 1000; if (estorba(x, z, a)) continue; { const [q, d] = BARF.inv(x, z); if (d > 0 && d < 11.5 && q > 0.5 && q < 18.5) continue; } if (IS_MOBILE && (z > 330 || (i / 5) % 3 === 2)) continue; cl[B4[i + 3]].push({ x, y: gH0(x, z) + 0.04, z, ry: -a, c: PC[B4[i + 4]] });
     const c = Math.cos(a), s = Math.sin(a); for (let u = -1.7; u <= 1.8; u += 0.85) for (const v of [-0.45, 0.45]) { const X = x + c * u - s * v, Z = z + s * u + c * v; if (cls(X, Z) === 1) URB.inCell(X, Z, 6); }
   }
   const cm = new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.15, clearcoat: 0.6, clearcoatRoughness: 0.15 }); 

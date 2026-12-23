@@ -170,6 +170,11 @@ const H_ALIAS = {   // nombres de huesos: esqueleto «game engine» de MakeHuman
   LeftUpLeg: ['thigh_l', 'mixamorigLeftUpLeg'], LeftLeg: ['calf_l', 'mixamorigLeftLeg'], LeftFoot: ['foot_l', 'mixamorigLeftFoot'], LeftToeBase: ['ball_l', 'mixamorigLeftToeBase'],
   RightUpLeg: ['thigh_r', 'mixamorigRightUpLeg'], RightLeg: ['calf_r', 'mixamorigRightLeg'], RightFoot: ['foot_r', 'mixamorigRightFoot'], RightToeBase: ['ball_r', 'mixamorigRightToeBase'],
 };
+// un cuerpo de MakeHuman suelto (patron.glb, camarera.glb), llevado a la medida de los demás para que le sirvan las mismas posturas
+function humanoDe(src) {
+  const ref = RIDERS.kai || RIDERS.leo, h = setupHuman({ scene: T.SkeletonUtils.clone(src) }); if (!h || !ref) return h; const k = (ref.thigh + ref.shin) / (h.thigh + h.shin); if (Math.abs(k - 1) > 0.01) { h.sc.scale.multiplyScalar(k); h.thigh *= k; h.shin *= k; h.root.updateMatrixWorld(true); }
+  h.sc.traverse(o => { if (o.isMesh && o.material.name === 'cejas') o.material.depthWrite = false; }); return h;
+}
 function setupHuman(gltf) {
   const sc = gltf.scene; const root = new T.Group(); root.add(sc);
   const b = {};

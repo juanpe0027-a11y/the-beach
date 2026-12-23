@@ -144,7 +144,7 @@ function landMat(map) {
 {
   const FAC = {   // color de la pared y tipo de ventanas o balcones (cada textura son 4 plantas y 3 vanos)
     crema: ['#ece0c4', 'recessed'], ocre: ['#dcbf92', 'glass'], salmon: ['#d8a283', 'shutters'], blanco: ['#f1efe9', 'recessed'],
-    ladrillo: ['#b9694a', 'recessed'], torre: ['#f4f3ef', 'bands'], gris: ['#d3cec4', 'shutters'], villa: ['#f0e9da', 'villa'], nave: ['#d9dcdc', 'nave'],
+    ladrillo: ['#b9694a', 'recessed'], torre: ['#f4f3ef', 'bands'], gris: ['#d3cec4', 'shutters'], rosa: ['#efdfc6', 'rosa'], villa: ['#f0e9da', 'villa'], nave: ['#d9dcdc', 'nave'],
   };
   function facade(kind) {
     const [wall, type] = FAC[kind], W = 512, cv = document.createElement('canvas'); cv.width = cv.height = IS_MOBILE ? 512 : 1024;
@@ -161,6 +161,10 @@ function landMat(map) {
         glass(0, y + 16, w, 86); for (let k = 0; k < 9; k++) { c.fillStyle = '#d9d6cf'; c.fillRect(k * 57, y + 16, 3, 86); }
         const g = c.createLinearGradient(0, y + 16, 0, y + 46); g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, y + 16, w, 30);
         c.fillStyle = 'rgba(190,214,220,.55)'; c.fillRect(0, y + 70, w, 32); c.fillStyle = '#c6cbcf'; c.fillRect(0, y + 68, w, 3); c.fillStyle = '#fbfaf7'; c.fillRect(0, y + 102, w, 24); continue;
+      }
+      if (type === 'rosa') {   // la finca de la esquina: franjas rosas y crema de arriba abajo y ventanas con persiana blanca
+        for (let k = 0; k < 3; k++) { const x = k * 170.67; c.fillStyle = k === 1 ? '#e9bfa9' : '#f0dfc2'; c.fillRect(x, y, 171, 128); c.fillStyle = 'rgba(0,0,0,.10)'; c.fillRect(x, y, 2, 128); c.fillStyle = 'rgba(0,0,0,.08)'; c.fillRect(x, y + 124, 171, 3); const w2 = 92, x2 = x + 39, dn = [70, 26, 44, 12, 58][(k * 2 + fl * 3) % 5]; c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(x2 - 3, y + 24, w2 + 8, 82); c.fillStyle = '#fbfaf6'; c.fillRect(x2 - 2, y + 24, w2 + 4, 78); glass(x2 + 4, y + 30, w2 - 8, 68); c.fillStyle = '#fbfaf6'; c.fillRect(x2 + w2 / 2 - 2, y + 28, 4, 70); c.fillRect(x2 + 3, y + 28, w2 - 6, dn); c.fillStyle = 'rgba(0,0,0,.09)'; for (let r = y + 32; r < y + 28 + dn; r += 5) c.fillRect(x2 + 3, r, w2 - 6, 1); c.fillStyle = '#e4d3b8'; c.fillRect(x2 - 6, y + 102, w2 + 12, 6); }
+        continue;
       }
       for (let k = 0; k < 3; k++) {
         const x = k * 170 + 22;
@@ -209,10 +213,10 @@ function landMat(map) {
   let bi = -1; const TV = URB.i16(URB.D.tej.v), TI = URB.u32(URB.D.tej.i), street = (x, z, nx, nz) => { for (let k = 2; k < 11; k += 2) { const c = URB.cls(x + nx * k, z + nz * k); if (c === 1 || c === 2) return true; } return false; };
   const RAIL = [null, [0.66, 0.2, 0.15], [0.95, 0.94, 0.91], [0.8, 0.62, 0.45], null, [0.9, 0.87, 0.8]], AWN = [[0.1, 0.42, 0.27], [0.12, 0.45, 0.3], [0.15, 0.3, 0.5], [0.85, 0.8, 0.68], [0.7, 0.32, 0.15]];
   for (let q = 0; q < B.length;) {
-    bi++; const n = B[q++], fl = B[q] & 255, sd = (B[q++] >> 8) & 63, P = []; for (let i = 0; i < n; i++) P.push([B[q++] / 10, B[q++] / 10]);
+    bi++; const n = B[q++], ESQ = bi === 236 || bi === 237, fl = ESQ ? bi === 236 ? 8 : 7 : B[q] & 255, sd = (B[q++] >> 8) & 63, P = []; for (let i = 0; i < n; i++) P.push([B[q++] / 10, B[q++] / 10]);
     let ax = 0, zc = 0; for (const [x, z] of P) { ax += x / n; zc += z / n; }
     const nave = sd === 39 && ax > 1500, t = tileOf(ax), y0 = Math.max(0.4, groundH(ax, zc)) - 0.5, seaD = zc - Math.min(shoreZ(ax), 300);
-    const kind = nave ? 'nave' : fl >= 11 ? 'torre' : fl <= 2 ? 'villa' : kinds[sd % (ax < -400 ? 7 : 6)], tej = URB.roof.get(bi), hb = fl >= 4 && !nave && (ax > 300 || zc < 135) ? 4.2 : 0, hf = nave ? 9 : fl * 3.05, top = y0 + 0.5 + hb + (hb ? (fl - 1) * 3.05 : hf);
+    const kind = ESQ ? 'rosa' : nave ? 'nave' : fl >= 11 ? 'torre' : fl <= 2 ? 'villa' : kinds[sd % (ax < -400 ? 7 : 6)], tej = URB.roof.get(bi), hb = fl >= 4 && !nave && (ax > 300 || zc < 135) ? 4.2 : 0, hf = nave ? 9 : fl * 3.05, top = y0 + 0.5 + hb + (hb ? (fl - 1) * 3.05 : hf);
     const k0 = 0.74 + (sd % 9) * 0.02, warm = 1 - ((sd >> 2) % 5) * 0.012, G = grp(kind, t), Gb = hb ? grp('bajo', t) : null, GL = grp('liso', t), floors = hb ? fl - 1 : fl;
     const wc = hex(FAC[kind][0]), clear = kind === 'ocre' || kind === 'torre';
     for (let i = 0; i < n; i++) {
@@ -223,7 +227,7 @@ function landMat(map) {
       else wall(G, y0, top, nave ? 1 : fl / 4, k0 * 0.75, k0);
       if (fl >= 3 && !nave && !tej) { const c = wc.map(v => v * k0 * 1.03); face(GL, [ax_, az], [bx, bz], top, top + 1, nx, nz, c); face(GL, [bx, bz], [ax_, az], top, top + 1, -nx, -nz, c); }   // pretil de la azotea
       // balcones de verdad en las fachadas que miran al mar, en las primeras líneas
-      if (fl >= 3 && !nave && L > (IS_MOBILE ? 8 : 5) && seaD < (IS_MOBILE ? 200 : 330) && (nz < -0.5 || street((ax_ + bx) / 2, (az + bz) / 2, nx, nz))) {
+      if (fl >= 3 && !nave && !ESQ && L > (IS_MOBILE ? 8 : 5) && seaD < (IS_MOBILE ? 200 : 330) && (nz < -0.5 || street((ax_ + bx) / 2, (az + bz) / 2, nx, nz))) {
         const m = 0.7, e = 1.25, tx = dx / L, tz = dz / L, a = [ax_ + tx * m, az + tz * m], b = [bx - tx * m, bz - tz * m], solid = RAIL[(sd + (ax > 300 ? 1 : 0)) % 6], RG = clear && !solid ? grp('vidrio', t) : GL, rc = solid || (clear ? [0.45, 0.6, 0.62] : wc.map(v => Math.min(1, v * 1.02))), aw = AWN[sd % 5];
         const A = [a[0] + nx * e, a[1] + nz * e], C = [b[0] + nx * e, b[1] + nz * e];
         for (let f = hb ? 0 : 1; f < floors; f++) {
