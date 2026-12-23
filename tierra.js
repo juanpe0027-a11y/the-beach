@@ -13,6 +13,7 @@ const TOWERS = [[507.0, 151.8], [911.4, 178.6], [1469.1, 115.2], [-880.5, -74.2]
 const inLane = x => x > 415 && x < 525 || x > -1345 && x < -1262 || ((x - 30) % 180 + 180) % 180 < 60, laneX = x => 60 + Math.round((x - 60) / 180) * 180;   // canales para el kite: x = 60 + 180·n
 const BASE2_AT = { x: -1284, z: shoreZ(-1284) + 28, out: [-1284, shoreZ(-1284)], lane: -1284 };   // el puesto de Canet, junto a la torre del medio
 const MOTO_HOME = { x: -1322, z: shoreZ(-1322) + 13, h: -Math.PI / 2 };   // la moto de agua, en su remolque
+const MOTO2_HOME = { x: 936, z: shoreZ(936) + 13, h: -Math.PI / 2 };   // la del Puerto, junto a la torre 2
 let TOWER1 = null;
 const OBST = [];   // cosas de la playa con las que se choca andando: [x, z, radio]
 const PIER = { x: 1841, z: -241, ax: 0.3537, az: -0.9353, h0: 852, h1: 1112 };   // el Pantalán: base, dirección y plataforma del final

@@ -59,7 +59,7 @@ function initBase() {
   P.kite = KITE.g.clone(true); P.kite.visible = true; scene.add(P.kite);
   }
   flagSign('SOCORRISMO', '#c4211f', QUAD_HOME.x + 1.5, QUAD_HOME.z + 2.6); flagSign('JEEP', '#d8602c', JEEP_HOME.x + 2, JEEP_HOME.z + 4);
-  flagSign('MOTO', '#e0a800', MOTO_HOME.x - 2.4, MOTO_HOME.z + 3);
+  for (const M of MOTOS) flagSign('MOTO', '#e0a800', M.home.x - 2.4, M.home.z + 3);
 }
 // la cometa del puesto, tumbada a sotavento de las tablas (cambia de sitio con el viento)
 function layKite() { const x = R.x, z = R.z; BASE.w = WIND.lay; for (const P of POSTS) { if (P.surf) continue; { const i1 = BASE.items.filter(i => i.post === P)[1]; R.x = i1.x; R.z = i1.z; P.ks = kiteSpot(); P.kite.position.copy(P.ks.p); P.kite.quaternion.copy(P.ks.q); } } R.x = x; R.z = z; for (const it of BASE.items) if (it.m === 'wing') { const G = WK.gear; WK.gear = it; const md = GAME.mode; GAME.mode = 'wing'; wingTarget('ground', it.wo.position, it.wo.quaternion); GAME.mode = md; WK.gear = G; } }

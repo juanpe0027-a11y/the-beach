@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="kite-ver" content="43">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
+<meta name="kite-ver" content="44">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -251,6 +251,7 @@
       <b>El mapa</b><span>Tócalo y se abre en grande: arrástralo, acércalo con dos dedos o con + y −, y pincha donde quieras ir. En la arena apareces andando con tu material; en el agua, navegando; y en el jeep o el quad, viajas con él</span><span><kbd>G</kbd></span>
       <b>La moto de agua</b><span>La de Canet, en su remolque junto a la torre del medio. COGER LA MOTO: la empujas al agua, la camilla gira hacia atrás, subes y con el círculo izquierdo aceleras y giras. Para bajarte, llévala a la arena. Otro jugador puede acercarse andando y SUBIR A LA CAMILLA, tumbado detrás. En ese puesto hay también kite, wing y pádel surf</span><span></span>
       <b>El rescate</b><span>Al coger la moto de agua sale un círculo rojo en el mapa: alguien se ahoga cerca de la orilla, cada vez en un sitio. Acércate despacio y se sube a la camilla; si llevas a otro detrás, lo sube él. Llévalo a la arena y son 1000 puntos</span><span></span>
+      <b>La policía</b><span>En Canet patrulla un buggy y en el Puerto dos quads. Ponte cerca y frenan: ROBAR y te lo llevas. Te persiguen corriendo; si te paras y te alcanzan, te detienen. Si lo dejas, lo recogen y siguen patrullando</span><span></span>
       <b>Escaleras del Pantalán</b><span>Hay tres, en amarillo en el mapa. Acércate con el kite, el wing, la tabla o la moto y toca SUBIR AL PANTALÁN. Arriba andas hasta el borde, te asomas y saltas al agua; vuelves nadando solo</span><span><kbd>T</kbd></span>
       <b>Mar adentro</b><span>Botón de la ola: te lleva en medio del mar, lo más lejos de la costa</span><span><kbd>M</kbd></span>
       <b>Cámara, pausa</b><span>Botones de abajo. La cámara VIENTO (la primera) va con el viento a la espalda: cometa a la izquierda = navegas hacia la izquierda</span><span><kbd>C</kbd> <kbd>P</kbd></span>
@@ -264,6 +265,6 @@
   window.addEventListener('error', e => { const el = document.getElementById('err'); el.style.display = 'block'; el.textContent += (e.message || e) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '') + '\n'; });
 </script>
 <script src="vendor.js"></script>
-<script>const V_ = Date.now(); for (const s of ['mapa.js', 'escenario.js', 'tierra.js', 'humano.js', 'andar.js', 'jeep.js', 'moto.js', 'surf.js', 'base.js', 'rescate.js', 'torre.js', 'pantalan.js', 'juego.js', 'viaje.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
+<script>const V_ = Date.now(); for (const s of ['mapa.js', 'escenario.js', 'tierra.js', 'humano.js', 'andar.js', 'jeep.js', 'moto.js', 'surf.js', 'base.js', 'rescate.js', 'torre.js', 'pantalan.js', 'policia.js', 'juego.js', 'viaje.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
 </body>
 </html>

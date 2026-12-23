@@ -5,9 +5,13 @@
 //  Encima lleva la camilla de rescate: al subirte gira hacia atrás y va remolcada; otro jugador se puede tumbar en ella.
 //  Fases (WK.ph): geton (ir a la popa) → push (empujarla) → flip (la camilla gira) → sit → drive → off → free.   Ejes: +X proa, +Z estribor
 // =====================================================================================
-const MOTO = mkCar(MOTO_HOME, { n: 'MOTO', l: 1.7, w: 0.6, ax: 1.2, tk: 0.5, r: 0.24, seat: [-0.22, -0.07, 0], door: [-0.2, 1.15], vm: [24, 24, 24], quad: true, ski: true });
-Object.assign(MOTO, { onT: true, vy: 0, air: false, lean: 0, say: 0, fold: 1, tr2: { x: MOTO.x, z: MOTO.z, h: MOTO.h } }); CARS.push(MOTO);
-const [makeMoto, makeTrailer] = (() => {
+const MOTO_K = { n: 'MOTO', l: 1.7, w: 0.6, ax: 1.2, tk: 0.5, r: 0.24, seat: [-0.22, -0.07, 0], door: [-0.2, 1.15], vm: [24, 24, 24], quad: true, ski: true };
+// zone: por dónde salen los que hay que rescatar
+const MOTOS = [[MOTO_HOME, [-1740, -820]], [MOTO2_HOME, [560, 1560]]].map(([home, zone]) => { const m = mkCar(home, MOTO_K); return Object.assign(m, { home, zone, onT: true, vy: 0, air: false, lean: 0, say: 0, fold: 1, tr2: { x: m.x, z: m.z, h: m.h } }); });
+let MOTO = MOTOS[0]; CARS.push(...MOTOS);
+// cambia unos colores por otros en una pieza ya hecha: [[de, a, condición]…]
+function recolor(geo, list) { const g = geo.clone(), P = g.attributes.position, C = g.attributes.color, a = new T.Color(), b = new T.Color(); for (let i = 0; i < C.count; i++) for (const [f, t, ok] of list) { a.set(f); if (Math.abs(C.getX(i) - a.r) + Math.abs(C.getY(i) - a.g) + Math.abs(C.getZ(i) - a.b) < 0.004 && (!ok || ok(P.getX(i), P.getY(i), P.getZ(i)))) { b.set(t); C.setXYZ(i, b.r, b.g, b.b); break; } } return g; }
+const [makeMoto, makeTrailer, makeMoto2] = (() => {
   const YEL = 0xd2ea1c, WHT = 0xf0f3f2, SEAT = 0x5fcf2e, BLK = 0x15171a, GRY = 0x3a3e42;
   // sección a sección a lo largo de X; cada una, una línea de puntos [z, y] de babor a estribor
   const loft = secs => {
@@ -47,20 +51,29 @@ const [makeMoto, makeTrailer] = (() => {
     for (const s of [-1, 1]) { const o = new T.Mesh(new T.PlaneGeometry(0.4, 0.15), mT); o.position.set(-0.95, 0.52, s * 0.243); if (s < 0) o.rotation.y = Math.PI; g.add(o); }
     const swm = new T.Mesh(gH, mB); swm.position.set(0.12, 0.93, 0); swm.castShadow = true; g.add(swm); const sled = new T.Mesh(gC, mB); sled.castShadow = sled.receiveShadow = true; sled.position.set(-1.64, 0.6, 0); g.add(sled); scene.add(g); return { g, wheels: [], swm, sled, quad: true };
   };
+  // la del Puerto de Sagunto: blanca y turquesa, con la proa negra, S.O.S en rojo y la camilla lima con las asas verdes
+  const TUR = 0x22a9b5, gP2 = recolor(gP, [[YEL, TUR]]), gB2 = recolor(gB, [[YEL, TUR], [SEAT, 0xe6e9ea], [BLK, WHT, (x, y) => y < 0.6 && x < 1.1]]), gC2 = recolor(gC, [[0xffd21f, 0xd6e81c], [0xd01c20, 0x2fd68c]]);
+  const dec = (w, h, f) => MAT(0xffffff, 0.5, 0, { map: canvasTex(w, h, (c, a, b) => { c.clearRect(0, 0, a, b); c.textAlign = 'center'; c.textBaseline = 'middle'; f(c, a, b); }), transparent: true, polygonOffset: true, polygonOffsetFactor: -3, side: T.DoubleSide });
+  const mS = dec(256, 96, (c, w, h) => { c.fillStyle = '#d01c20'; c.font = '900 84px Arial'; c.fillText('S.O.S', w / 2, h / 2 + 4); }), mW = dec(768, 128, (c, w, h) => { c.fillStyle = '#22a9b5'; c.beginPath(); c.moveTo(0, 20); c.lineTo(210, 20); c.lineTo(270, 74); c.lineTo(70, 74); c.closePath(); c.fill(); c.fillStyle = '#15171a'; c.font = 'italic 900 66px Arial'; c.fillText('WaveRunner', 510, 66, 440); });
+  const makeMoto2 = () => {
+    const g = new T.Group(); for (const [a, m] of [[gP2, mP], [gB2, mB]]) { const o = new T.Mesh(a, m); o.castShadow = o.receiveShadow = true; g.add(o); }
+    for (const s of [-1, 1]) for (const [m, w, h, x, y, z, tl] of [[mS, 0.42, 0.16, -0.05, 0.56, 0.262, 0], [mW, 1.25, 0.2, -0.45, 0.275, 0.575, 0.36]]) { const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(x, y, s * z); o.rotation.order = 'YXZ'; o.rotation.y = s < 0 ? Math.PI : 0; o.rotation.x = tl; g.add(o); }
+    const swm = new T.Mesh(gH, mB); swm.position.set(0.12, 0.93, 0); swm.castShadow = true; g.add(swm); const sled = new T.Mesh(gC2, mB); sled.castShadow = sled.receiveShadow = true; sled.position.set(-1.64, 0.6, 0); g.add(sled); scene.add(g); return { g, wheels: [], swm, sled, quad: true };
+  };
   // el remolque: dos ejes de ruedas gordas para la arena y las cunas donde apoya el casco
   const wh = []; for (const x of [0.05, -0.6]) { wh.push(bar([x, 0.24, -0.5], [x, 0.24, 0.5], 0.025, 0x8f9498)); for (const s of [-1, 1]) wh.push([new T.TorusGeometry(0.155, 0.095, 10, 22), 0x1c1d1e, [x, 0.245, s * 0.5]], [new T.CylinderGeometry(0.1, 0.1, 0.12, 14), 0xd8dadb, [x, 0.245, s * 0.5], [Math.PI / 2, 0, 0]]); }
   for (const s of [-1, 1]) wh.push(bar([-1.3, 0.32, s * 0.3], [0.7, 0.32, s * 0.3], 0.03, 0x9ea4a8), bar([0.7, 0.32, s * 0.3], [1.45, 0.36, 0], 0.03, 0x9ea4a8), [new T.BoxGeometry(1.7, 0.07, 0.1), 0x24272a, [-0.35, 0.42, s * 0.3], [s * -0.3, 0, 0]]);
   for (const x of [-1.3, -0.3, 0.7]) wh.push(bar([x, 0.32, -0.3], [x, 0.32, 0.3], 0.026, 0x9ea4a8));
   const gT = mergeParts(wh), makeTrailer = () => { const o = new T.Mesh(gT, mB); o.castShadow = o.receiveShadow = true; scene.add(o); return o; };
-  return [makeMoto, makeTrailer];
+  return [makeMoto, makeTrailer, makeMoto2];
 })();
-MOTO.m = makeMoto(); MOTO.trl = makeTrailer();
+MOTOS[0].m = makeMoto(); MOTOS[1].m = makeMoto2(); for (const M of MOTOS) M.trl = makeTrailer();
 // la camilla: fold 1 = recogida encima de la moto, 0 = remolcada detrás, a ras de agua
 const slT = { v: V3(), p: V3(), q: new T.Quaternion(), r: new T.Quaternion().setFromAxisAngle(V3(0, 0, 1), -Math.PI / 2) };
 function dressSled(m, fold) { const pit = Math.asin(clamp(slT.v.set(1, 0, 0).applyQuaternion(m.g.quaternion).y, -1, 1)); m.sled.rotation.z = -Math.PI * ease(fold) - pit * (1 - fold) * 1.05; m.sled.updateMatrixWorld(true); }
 function sledPose(m) { m.sled.updateWorldMatrix(true, false); m.sled.localToWorld(slT.p.set(-1.92, -0.12, 0)); m.sled.getWorldQuaternion(slT.q).multiply(slT.r); return slT; }   // dónde van los pies del que va tumbado
 // el segundo: se acerca andando a la moto de otro jugador y se tumba en la camilla
-function sledHost(id) { const P = NET.peers[id], V = P && P.vis; return V && P.st && P.st.j && P.st.j[11] === 2 && P.st.j[10] > 0.5 && V.jeep && V.jeep.sled ? { P, V, m: V.jeep } : null; }
+function sledHost(id) { const P = NET.peers[id], V = P && P.vis; return V && P.st && P.st.j && (CARS[P.st.j[11]] || JEEP).K.ski && P.st.j[10] > 0.5 && V.jeep && V.jeep.sled ? { P, V, m: V.jeep } : null; }
 function nearSled() { for (const id in NET.peers) { const h = sledHost(id); if (!h || Math.abs(h.P.st.j[8]) > 3 || Object.values(NET.peers).some(q => q.st && q.st.sl === id)) continue; const g = h.m.g.position; if (Math.hypot(R.x - g.x, R.z - g.z) < 5) return id; } return null; }
 function beginSled(id) { WK.sled = id; WK.sf = [R.x, R.y, R.z]; WK.press = true; WK.camT = 9; setPh('sled'); say('EN LA CAMILLA<small>agárrate: conduce ' + esc(NET.peers[id].st.n || 'el otro') + '</small>', 'clean', 2.4); }
 function updateSled(dt) {
@@ -83,19 +96,19 @@ function placeSleds(t) {   // los de la camilla, pegados a su moto cuando ya se 
   for (const id in NET.peers) { const P = NET.peers[id]; if (!P.vis || !P.st || !P.st.sl) continue; const mine = P.st.sl === NET.id && WK.ph === 'drive' && CAR === MOTO, h = mine ? null : sledHost(P.st.sl), m = mine ? MOTO.m : h && h.m; if (!m) continue; const s = sledSeat(m); P.pos.copy(s.p); P.q.copy(s.q); P.vis.inn.position.copy(s.p); P.vis.inn.quaternion.copy(s.q); P.vis.inn.updateMatrixWorld(true); P.vis.label.position.set(s.p.x, s.p.y + 1.6, s.p.z); }
   if (WK.ph === 'sled') placeSled(t);
 }
-function motoHome() { Object.assign(MOTO, MOTO_HOME, { onT: true, v: 0, vh: MOTO_HOME.h, st: 0, vy: 0, air: false, lean: 0, fold: 1, used: false, y: groundH(MOTO_HOME.x, MOTO_HOME.z) + 0.38 }); }
+function motoHome(L = MOTOS) { for (const M of L) Object.assign(M, M.home, { onT: true, v: 0, vh: M.home.h, st: 0, vy: 0, air: false, lean: 0, fold: 1, used: false, y: groundH(M.home.x, M.home.z) + 0.38 }); }
 const seaward = (x, z) => inland(x, z) + Math.PI;
 // apoyada en el remolque, varada en la orilla o flotando con las olas
-function settleMoto(dt) {
-  const C = MOTO, c = Math.cos(C.h), s = Math.sin(C.h), at = (a, b) => { const x = C.x + c * a - s * b, z = C.z + s * a + c * b, g = groundH(x, z); return C.onT ? g + 0.38 : Math.max(g + 0.02, surfaceH(x, z, GAME.t) - 0.2); };
+function settleMoto(dt, C = MOTO) {
+  const c = Math.cos(C.h), s = Math.sin(C.h), at = (a, b) => { const x = C.x + c * a - s * b, z = C.z + s * a + c * b, g = groundH(x, z); return C.onT ? g + 0.38 : Math.max(g + 0.02, surfaceH(x, z, GAME.t) - 0.2); };
   const f = at(1.2, 0), b = at(-1.2, 0), l = at(0, -0.5), r = at(0, 0.5), k = dt < 0 ? 1 : clamp(dt * 9, 0, 1), plane = C.onT ? 0 : smooth(3, 13, Math.abs(C.v)), y = Math.max((f + b + l + r) / 4 + 0.1 * plane, C.onT ? -9 : groundH(C.x, C.z) + 0.02);
-  if (dt > 0 && !C.onT && WK.ph === 'drive' && CAR === C) {   // salta en las olas si va rápida
+  if (dt > 0 && !C.onT && WK.ph === 'drive' && CARU === C) {   // salta en las olas si va rápida
     const up = (y - C.ly) / dt; C.vy -= 9.8 * dt; const ny = C.y + C.vy * dt;
     if (ny > y + 0.02) { C.y = ny; C.air = C.y > y + 0.25; } else { if (C.air && C.vy < -2) { sfxSplash(0.5); for (let i = 0; i < 24; i++) emit(C.x, C.y + 0.2, C.z, (Math.random() - 0.5) * 6, 1 + Math.random() * 2.5, (Math.random() - 0.5) * 6, 0.3, 0.8); } C.air = false; C.y = lerp(C.y, y, clamp(dt * 14, 0, 1)); C.vy = clamp(up, -2, 3.2) * plane; }
   } else { C.y = lerp(C.y, y, k); C.vy = 0; C.air = false; }
   C.ly = y; const p = (f - b) / 2.4 + C.pit + 0.05 * plane, q = (r - l) - C.lean, X = V3(c, p, s).normalize(), Z = V3(-s, q, c).normalize(), Y = V3().crossVectors(Z, X).normalize(); Z.crossVectors(X, Y);
   C.q.slerp(basisQ(X, Y, Z), C.air ? k * 0.2 : k); C.m.g.position.set(C.x, C.y, C.z); C.m.g.quaternion.copy(C.q); C.m.swm.rotation.y = -C.st; C.m.g.updateMatrixWorld(true);
-  { const on = CAR === C && (WK.ph === 'flip' && WK.t > 1 || WK.ph === 'sit' || WK.ph === 'drive' || WK.ph === 'off' || PL.on && PL.moto); if (dt > 0) C.fold = clamp(C.fold + (on ? -dt : dt) / 1.1, 0, 1); dressSled(C.m, C.fold); }
+  { const on = CARU === C && (WK.ph === 'flip' && WK.t > 1 || WK.ph === 'sit' || WK.ph === 'drive' || WK.ph === 'off' || PL.on && PL.moto); if (dt > 0) C.fold = clamp(C.fold + (on ? -dt : dt) / 1.1, 0, 1); dressSled(C.m, C.fold); }
   const t = C.tr2; if (C.onT) { t.x = C.x; t.z = C.z; t.h = C.h; }
   const tc = Math.cos(t.h), ts = Math.sin(t.h), g0 = groundH(t.x + tc * 0.4, t.z + ts * 0.4), g1 = groundH(t.x - tc * 0.9, t.z - ts * 0.9), TX = V3(tc, (g0 - g1) / 1.3, ts).normalize(), TZ = V3(-ts, 0, tc); C.trl.position.set(t.x, groundH(t.x, t.z), t.z); C.trl.quaternion.copy(basisQ(TX, V3().crossVectors(TZ, TX), TZ));
 }
@@ -150,4 +163,4 @@ function updateMoto(dt) {
   RIDER.pos.set(R.x, 0, R.z);
   if (WK.ph === 'drive' && !C.air) { const [x, z] = carPt(-1.2, 0); RIDER.pos.set(x, 0, z); RIDER.vel.set(Math.cos(C.vh) * C.v, 0, Math.sin(C.vh) * C.v); RIDER.edge = 0.4; if (C.v > 1.5) RIDER.state = 'ride'; }
 }
-motoHome(); settleMoto(-1);
+motoHome(); for (const M of MOTOS) settleMoto(-1, M);

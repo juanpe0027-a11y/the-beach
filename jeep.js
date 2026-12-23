@@ -109,9 +109,10 @@ function dressJeep(m, st, spin, bag) {   // ruedas, volante y bolsa
   m.wheels.forEach((w, i) => { w.rotation.y = i < 2 ? -st : 0; w.children[0].rotation.z = -spin; }); if (m.quad) { m.swm.rotation.y = -st; return; } m.swm.rotation.z = -st * 3; m.bk.visible = bag === 'kite'; m.bw.visible = bag === 'wing';
 }
 // lo apoya sobre el terreno con sus cuatro ruedas
-function settleJeep(dt) { const C = CAR; for (CAR of CARS) settleCar(dt); CAR = C; }
+let CARU = null;   // el que se usa de verdad mientras se repasan todos
+function settleJeep(dt) { const C = CARU = CAR; for (CAR of CARS) settleCar(dt); CAR = C; }
 function settleCar(dt) {
-  if (CAR.K.ski) { settleMoto(dt); return; }
+  if (CAR.K.ski) { settleMoto(dt, CAR); return; }
   const { ax, tk } = CAR.K, w = [[ax, -tk], [ax, tk], [-ax, -tk], [-ax, tk]].map(([a, b]) => { const [x, z] = carPt(a, b); return groundH(x, z); });
   const p = (w[0] + w[1] - w[2] - w[3]) / 2 / (2 * ax) + CAR.pit, r = (w[1] + w[3] - w[0] - w[2]) / 2 / (2 * tk) + clamp(CAR.v * CAR.st * 0.012, -0.05, 0.05), c = Math.cos(CAR.h), s = Math.sin(CAR.h);
   const X = V3(c, p, s).normalize(), Z = V3(-s, r, c).normalize(), Y = V3().crossVectors(Z, X).normalize(); Z.crossVectors(X, Y);
@@ -138,11 +139,11 @@ function unloadGear() {
   const a = CAR.h + 0.4; Object.assign(WK.gear, { x: p[0], z: p[1], a, wx: p[0] - Math.cos(CAR.h) * 2.3, wz: p[1] - Math.sin(CAR.h) * 2.3, bx: p[0] + Math.cos(a) * 0.75, bz: p[1] + Math.sin(a) * 0.75 });
   CAR.load = false; WK.bar = 'ground'; WK.kg = 1; showGear(true); moveGear('bd', boardGroup, 'ground', 0.9); WK.wg = { to: 'ground', t: 0, d: 0 }; if (GAME.mode === 'sup') { WK.gear.wx = p[0] + Math.sin(a) * 0.75; WK.gear.wz = p[1] - Math.cos(a) * 0.75; } if (GAME.mode === 'kite') WK.ks = kiteSpot(); return true;
 }
-function carReset() { CAR.load = false; for (const c of CARS) { c.v = 0; c.gas = 0; c.near = []; } if (!MOTO.onT && groundH(MOTO.x, MOTO.z) < -1.2) motoHome(); showGear(true); }   // al irse al menú, al agua…
+function carReset() { CAR.load = false; for (const c of CARS) { c.v = 0; c.gas = 0; c.near = []; } motoHome(MOTOS.filter(M => !M.onT && groundH(M.x, M.z) < -1.2)); showGear(true); }   // al irse al menú, al agua…
 
 // ---- subir y bajar
-function carNear() { if (WK.ph !== 'free') return false; const d = c => Math.hypot(R.x - c.x, R.z - c.z) + 1 - c.K.l / 2; CAR = CARS.reduce((a, b) => d(b) < d(a) ? b : a); return Math.hypot(R.x - CAR.x, R.z - CAR.z) < CAR.K.l + 1.4; }
-function beginCar() { if (WK.ph !== 'free') return; CAR.side = carLocal(R.x, R.z)[1] < 0 ? -1 : 1; if (Math.abs(carLocal(R.x, R.z)[1]) < 0.9) CAR.side = -1; setPh('geton'); WK.stuck = 0; }
+function carNear() { if (WK.ph !== 'free') return false; const d = c => Math.hypot(R.x - c.x, R.z - c.z) + 1 - c.K.l / 2; CAR = CARS.reduce((a, b) => !b.hid && d(b) < d(a) ? b : a); return Math.hypot(R.x - CAR.x, R.z - CAR.z) < CAR.K.l + 1.4; }
+function beginCar() { if (WK.ph !== 'free') return; if (CAR.K.ski) MOTO = CAR; CAR.side = carLocal(R.x, R.z)[1] < 0 ? -1 : 1; if (Math.abs(carLocal(R.x, R.z)[1]) < 0.9) CAR.side = -1; setPh('geton'); WK.stuck = 0; }
 // el botón 🚙 (o la V): te lleva hasta el jeep; en el agua, sales a la arena por el pasillo más cercano a él
 function toJeep() {
   if (!GAME.running) return;
@@ -159,7 +160,7 @@ function updateJeep(dt) {
   if (WK.ph === 'geton') {   // va andando a la puerta
     const [x, z] = carPt(CAR.K.door[0], CAR.side * CAR.K.door[1]), d = Math.hypot(x - R.x, z - R.z), a = Math.atan2(z - R.z, x - R.x);
     if (d > 0.2 && t < 4) { R.h += clamp(angDiff(R.h, a), -9 * dt, 9 * dt); WK.sp = lerp(WK.sp, Math.min(1.7, d * 2.5 + 0.3), clamp(dt * 6, 0, 1)); stepTo(a, Math.min(d, WK.sp * dt)); WK.gait += gaitRate(WK.sp) * dt; }
-    else { WK.sp = 0; R.h += clamp(angDiff(R.h, CAR.h), -7 * dt, 7 * dt); if (Math.abs(angDiff(R.h, CAR.h)) < 0.1 || t > 5) { if (CAR.K.cap && WK.gear && !CAR.load && Math.hypot(WK.gear.x - CAR.x, WK.gear.z - CAR.z) < 12) loadGear(); CAR.p0 = [R.x, R.z]; setPh('sit'); } }
+    else { WK.sp = 0; R.h += clamp(angDiff(R.h, CAR.h), -7 * dt, 7 * dt); if (Math.abs(angDiff(R.h, CAR.h)) < 0.1 || t > 5) { if (CAR.K.cap && WK.gear && !CAR.load && Math.hypot(WK.gear.x - CAR.x, WK.gear.z - CAR.z) < 12) loadGear(); CAR.p0 = [R.x, R.z]; if (!polRob(CAR)) setPh('sit'); } }
     R.y = groundH(R.x, R.z);
   } else if (WK.ph === 'sit') {
     CAR.seat = ease(t / 1.0); if (t > 1.05) { CAR.seat = 1; setPh('drive'); CAR.used = true; WK.camT = 9; CAR.off = false; WK.press = true; sfxThump(70, 0.35, 0.3); say('AL VOLANTE<small>círculo izquierdo: arriba acelera, abajo frena, a los lados gira</small>', 'clean', 2.8); }

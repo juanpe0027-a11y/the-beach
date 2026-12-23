@@ -1,6 +1,6 @@
 'use strict';
 // =====================================================================================
-//  EL RESCATE: al coger la moto de agua aparece un círculo rojo en el mapa, cerca de la orilla de Canet y cada vez en un
+//  EL RESCATE: al coger la moto de agua aparece un círculo rojo en el mapa, cerca de la orilla (en Canet o en el Puerto, según la moto) y cada vez en un
 //  sitio. Es alguien que se ahoga: te acercas despacio, nada hasta la camilla y se sube (si llevas a otro detrás, él lo
 //  agarra y lo sube). Lo llevas a la arena y está a salvo. Lo lleva quien conduce; los demás lo ven por la sala.
 //  VIC.s: 0 pidiendo ayuda · 1 subiendo a la camilla · 2 en la camilla · 3 andando por la arena · 4 a salvo
@@ -16,7 +16,7 @@ const vicBusy = q => !!q && (q[2] === 1 || q[2] === 2);
 
 function vicSpawn() {
   for (let i = 0; i < 300; i++) {
-    const x = -1740 + Math.random() * 920, z = shoreZ(x) - 40 - Math.random() * 95; if (!seaOK(x, z) || Math.hypot(x - MOTO.x, z - MOTO.z) < 130 || Math.hypot(x - VIC.lx, z - VIC.lz) < 220) continue;
+    const x = MOTO.zone[0] + Math.random() * (MOTO.zone[1] - MOTO.zone[0]), z = shoreZ(x) - 40 - Math.random() * 95; if (!seaOK(x, z) || Math.hypot(x - MOTO.x, z - MOTO.z) < 130 || Math.hypot(x - VIC.lx, z - VIC.lz) < 220) continue;
     Object.assign(VIC, { on: true, x, z, s: 0, t: 0, lx: x, lz: z, cap: VIC.n % VCOL.length, hint: 0, h: Math.random() * TAU }); say('🆘 ALGUIEN SE AHOGA<small>ve al círculo rojo del mapa</small>', 'fall', 3.4); return;
   }
 }
@@ -104,6 +104,7 @@ function updateRescue(dt, t) {
   for (const id in NET.peers) { const P = NET.peers[id], q = P.st && P.st.p && performance.now() - P.seen < 6000 && P.st.vi; if (!q) { P.vs = 0; continue; } seen[id] = 1; const m = motoOf(id); vicShow(id, q, m, dt, t); if (m) m.hk = clamp((m.hk || 0) + (vicBusy(q) ? dt : -dt) / 0.5, 0, 1);
     if (WK.sled === id && WK.ph === 'sled') P.rs = performance.now(); if (P.vs === 2 && q[2] === 3 && performance.now() - (P.rs || -1e9) < 4000) { R.score += 1000; say('¡LE HABÉIS SALVADO!<small>+1000</small>', 'clean', 3.4); } P.vs = q[2]; }
   MOTO.m.hk = clamp((MOTO.m.hk || 0) + (VIC.on && vicBusy(vicData()) ? dt : -dt) / 0.5, 0, 1);
+  for (const M of MOTOS) if (M !== MOTO) M.m.hk = 0;
   for (const k in VV) if (!seen[k]) vicDrop(k);
 }
 // ---- el círculo rojo de los mapas

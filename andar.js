@@ -112,6 +112,7 @@ function placeGear(dt) {
 function updateWalk(dt, S) {
   if (WK.ph === 'sled') { updateSled(dt); return; }
   if (WK.ph === 'pier') { updatePier(dt); return; }
+  if (WK.ph === 'steal' || WK.ph === 'arrest') { updateRobo(dt); return; }
   if (inCar()) { updateJeep(dt); return; }
   WK.t += dt; const t = WK.t, kite = GAME.mode === 'kite', H = tmp.H.set(Math.cos(R.h), 0, Math.sin(R.h));
   let want = 0, dir = R.h, turn = 6;
@@ -236,12 +237,13 @@ function poseWalk(W, h, mode, t) {
 const JR = {};
 function poseShore(t) {   // la de a pie, mezclada con la de navegar al bajarse y al subirse
   if (WK.mix < 0.999) { R.state = 'ride'; computePose(t); R.state = 'walk'; for (const k in J) if (J[k].isVector3) (JR[k] ||= V3()).copy(J[k]); }
-  poseWalk(WK, HUMAN, GAME.mode, t); if (PL.lean > 0) poseLean(PL.lean, t);
+  poseWalk(WK, HUMAN, GAME.mode, t); if (PL.lean > 0) poseLean(PL.lean, t); if (WK.ph === 'steal' || WK.ph === 'arrest') poseRobo(t);
   if (WK.mix < 0.999) for (const k in JR) J[k].lerpVectors(JR[k], wkT.b.copy(J[k]), WK.mix);
 }
 let wkLast = 0;
 function placeWalk(t) {
   if (WK.ph === 'pier' && placePier(t)) return;
+  if (WK.ph === 'arrest' && CAR.seat > 0) { placeDriver(t); return; }
   if (WK.ph === 'sled') { wkLast = t; placeSled(t); return; }
   if (inCar() && WK.ph !== 'geton' && WK.ph !== 'push' && WK.ph !== 'flip') { placeDriver(t); return; }
   const dt = clamp(t - wkLast, 0, 0.05); wkLast = t;
@@ -268,7 +270,7 @@ function kiteToGround() {
 function camWalk(dt) {
   const auto = AUTO(), kp = WK.ph === 'kite' || WK.ph === 'launch';
   if (auto) {
-    const want = kp ? Math.atan2(WK.ks.p.z - R.z, WK.ks.p.x - R.x) + 0.45 : WK.ph === 'in' || WK.ph === 'mount' ? WK.in + Math.PI + 0.5 : WK.ph === 'go' || WK.ph === 'pick' || inCar() ? WK.cy : WK.in + 0.75;
+    const want = kp ? Math.atan2(WK.ks.p.z - R.z, WK.ks.p.x - R.x) + 0.45 : WK.ph === 'in' || WK.ph === 'mount' ? WK.in + Math.PI + 0.5 : WK.ph === 'go' || WK.ph === 'pick' || WK.ph === 'steal' || WK.ph === 'arrest' || inCar() ? WK.cy : WK.in + 0.75;
     WK.cy += angDiff(WK.cy, want) * clamp(dt * 1.6, 0, 1); WK.cp = lerp(WK.cp, kp ? 0.1 : 0.2, clamp(dt * 1.6, 0, 1));
   }
   const port = camera.aspect < 1, drv = WK.ph === 'drive' || WK.ph === 'sled', dist = (kp ? 10 : drv ? (CAR.K.ski || WK.ph === 'sled' ? 6.6 : CAR.K.quad ? 5.4 : 7.4) + Math.abs(CAR.v) * 0.12 : auto ? 7 : 4.6) * (port ? 1.35 : 1); WK.cd = lerp(WK.cd, dist, clamp(dt * 1.8, 0, 1));
