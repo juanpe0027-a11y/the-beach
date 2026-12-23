@@ -22,7 +22,7 @@ function vicSpawn() {
 }
 // la figura: el mismo cuerpo que los riders, con otra ropa y gorro de baño
 function vicBuild(cap) {
-  const src = RIDERS.david || RIDERS.juanp; if (!src) return null; const h = setupHuman({ scene: T.SkeletonUtils.clone(src.sc) }); if (!h) return null; const [suit, hat] = VCOL[cap] || VCOL[0], off = [];
+  const src = RIDERS.leo || RIDERS.kai; if (!src) return null; const h = setupHuman({ scene: T.SkeletonUtils.clone(src.sc) }); if (!h) return null; const [suit, hat] = VCOL[cap] || VCOL[0], off = [];
   h.sc.traverse(o => { if (!o.isMesh) return; const n = o.name; if (/^(arnes|barra_arnes|dilatacion|ceja_|cartilago)/.test(n)) off.push(o); else if (n === 'neopreno') o.material = MAT(suit, 0.6, 0); else if (n === 'casco') o.material = MAT(hat, 0.45, 0); });
   off.forEach(o => { o.visible = false; });
   const inn = new T.Group(), body = new T.Group(); inn.add(body); body.add(h.root); body.rotation.y = Math.PI / 2; scene.add(inn); const label = makeLabel('¡SOCORRO!'); scene.add(label); return { h, inn, label, cap, gait: 0, y: 0 };

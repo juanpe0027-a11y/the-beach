@@ -101,11 +101,11 @@ function makeKiteBoard(id) {
 }
 let kiteBoard = makeKiteBoard(GEAR.kb);
 const FOIL_BOARDS = {
-  turquesa: { name: 'Turquesa', sub: 'La de David', base: '#143f5c', sp: ['#1f7193', '#2f8fae', '#0f2c42', '#48b3cc', '#1a4d6b'], sw: 'repeating-linear-gradient(35deg,#143f5c 0 4px,#2f8fae 4px 6px,#0f2c42 6px 9px,#48b3cc 9px 10px)' },
+  turquesa: { name: 'Turquesa', sub: 'Azules', base: '#143f5c', sp: ['#1f7193', '#2f8fae', '#0f2c42', '#48b3cc', '#1a4d6b'], sw: 'repeating-linear-gradient(35deg,#143f5c 0 4px,#2f8fae 4px 6px,#0f2c42 6px 9px,#48b3cc 9px 10px)' },
   blanca: { name: 'Blanca', sub: 'Jaspeada gris', base: '#dfe3e0', sp: ['#b9c4c4', '#8fb7bf', '#f4f6f4', '#c9d3d2', '#9fc9d0'], sw: 'repeating-linear-gradient(35deg,#dfe3e0 0 4px,#b9c4c4 4px 6px,#f4f6f4 6px 9px,#9fc9d0 9px 10px)' },
 };
 if (!FOIL_BOARDS[GEAR.fb]) GEAR.fb = 'turquesa';
-// la de foil, como la de David: corta y ancha, punta redondeada y cola recta, cantos y fondo azul turquesa
+// la de foil, como las de verdad: corta y ancha, punta redondeada y cola recta, cantos y fondo azul turquesa
 // jaspeado, pad negro en toda la cubierta, dos footstraps negros y el foil de carbono negro
 function makeFoilBoard(len, wid, thick, design = 'turquesa') {
   const FD = FOIL_BOARDS[design] || FOIL_BOARDS.turquesa;
@@ -295,9 +295,9 @@ const $el = id => $(id) || DUMMY[id] || (DUMMY[id] = document.createElement('div
 for (const [id, txt, lbl] of [['bCrew', '👥', 'Ir con los demás'], ['bWaves', '🏄', 'A las olas'], ['bBeach', '🏖️', 'A la playa'], ['bJeep', '🚙', 'Al jeep']]) {
   if (!$(id) && $('bSea')) { const b = document.createElement('button'); b.id = id; b.textContent = txt; b.setAttribute('aria-label', lbl); $('bSea').after(b); }
 }
-let HUMAN = null;   // el rider elegido (JuanP o David) cuando ha cargado
-const RIDERS = {}; let RIDER_NAME = 'juanp';
-try { const r = localStorage.getItem('kite-rider'); if (r === 'juanp' || r === 'david') RIDER_NAME = r; } catch (e) {}
+let HUMAN = null;   // el rider elegido cuando ha cargado
+const RIDERS = {}, RNAMES = { kai: 'Kai', leo: 'Leo', nico: 'Nico' }; let RIDER_NAME = 'kai';
+try { const r = localStorage.getItem('kite-rider'); if (RNAMES[r]) RIDER_NAME = r; } catch (e) {}
 
 // =====================================================================================
 //  ESTADO DEL JUEGO
@@ -1129,8 +1129,8 @@ for (const [box, kind, list] of [['kboards', 'k', KITE_BOARDS], ['fboards', 'f',
 // en el menú principal: con quién y con qué material sales
 function gearSum() {
   if (!$('riderName')) return;
-  $('avatar').style.backgroundImage = `url(avatar-${RIDER_NAME}.jpg)`;
-  $('riderName').textContent = RIDER_NAME === 'david' ? 'David' : 'JuanP';
+  $('avatar').style.backgroundImage = `url(rider-${RIDER_NAME}.jpg)`;
+  $('riderName').textContent = RNAMES[RIDER_NAME];
   $('riderSub').textContent = 'El material te espera en la arena'; return; GAME.mode === 'kite' ? 'Tabla ' + KITE_BOARDS[GEAR.kb].name.toLowerCase() + ' · cometa Tatanka'
     : 'Foil ' + FOIL_BOARDS[GEAR.fb].name.toLowerCase() + ' · ala ' + WING_DESIGNS[WING.design].name.toLowerCase();
 }
@@ -1170,6 +1170,9 @@ addEventListener('keydown', e => { if (e.code === 'KeyO' && GAME.running) toWave
 $el('bBeach').onclick = () => toBeach(); $el('bJeep').onclick = toJeep;
 $el('bMenu').onclick = () => { try { recSave(); } catch (e) {} GAME.running = false; beginShore(); GAME.paused = false; $('hud').hidden = true; $('menu').hidden = false; showPanel('pMain'); msg(''); };
 $el('go').onclick = () => {
+  if (!$('nick').value.trim()) {   // sin nombre no se entra: lo ven los demás encima de tu personaje
+    const r = $('nick').closest('.nickrow'); r.classList.remove('falta'); void r.offsetWidth; r.classList.add('falta'); $('nick').placeholder = 'Pon tu nombre para entrar'; $('nick').focus(); return;
+  }
   sfxInit(); if (SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume();
   $('menu').hidden = true; $('hud').hidden = false; GAME.running = true; GAME.paused = false;
   try { roomJoinOrCreate(); } catch (e) {}
@@ -1181,26 +1184,29 @@ $el('go').onclick = () => {
 };
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); sprayMat.uniforms.uScale.value = innerHeight * 0.5; });
 
-// ---- los riders: JuanP y David (se elige en el menú, como las caras del wake)
+// ---- los riders: tres personajes inventados (se elige en el menú). Sin fotos ni nombres de personas reales
 function setRider(n) {
   RIDER_NAME = n; try { localStorage.setItem('kite-rider', n); } catch (e) {}
   document.querySelectorAll('#riders .opt').forEach(b => b.classList.toggle('sel', b.dataset.r === n));
   const h = RIDERS[n]; if (!h) return;
   if (HUMAN && HUMAN !== h) body.remove(HUMAN.root);
   HUMAN = h; body.add(h.root);
-  $('modeLbl').textContent = (WK.none ? 'EN LA PLAYA' : MODES[GAME.mode].name) + ' · ' + n.toUpperCase(); if (!WK.none && surfB()) $('modeLbl').textContent = 'SURF · ' + n.toUpperCase();
+  $('modeLbl').textContent = (WK.none ? 'EN LA PLAYA' : MODES[GAME.mode].name) + ' · ' + RNAMES[n].toUpperCase(); if (!WK.none && surfB()) $('modeLbl').textContent = 'SURF · ' + RNAMES[n].toUpperCase();
   gearSum();
 }
 document.querySelectorAll('#riders .opt').forEach(b => b.onclick = () => setRider(b.dataset.r));
 setRider(RIDER_NAME);
 async function loadModels() {
-  const [gj, gd] = await Promise.all([loadGLB('juanp.glb?v=1', 3.2e6), loadGLB('david.glb?v=1', 3.5e6)]);
+  const [gj, gd] = await Promise.all([loadGLB('rider1.glb?v=1', 2.8e6), loadGLB('rider2.glb?v=1', 3.5e6)]);
   const hj = gj && setupHuman(gj), hd = gd && setupHuman(gd);
-  if (hj) RIDERS.juanp = hj; if (hd) RIDERS.david = hd;
-  if (!RIDERS[RIDER_NAME]) RIDER_NAME = hj ? 'juanp' : 'david';
+  if (hj) RIDERS.kai = hj; if (hd) RIDERS.leo = hd;
+  if (hd) {   // el tercero: el mismo cuerpo que el segundo, sin casco, más moreno y con otro neopreno
+    const hn = setupHuman({ scene: T.SkeletonUtils.clone(hd.sc) }); if (hn) { hn.sc.traverse(o => { if (!o.isMesh) return; const n = o.material.name; if (n === 'casco') o.visible = false; else if (n === 'piel') { o.material = o.material.clone(); const x = new T.TextureLoader().load('rider3.jpg?v=1'); x.colorSpace = T.SRGBColorSpace; x.flipY = false; o.material.map = x; } else if (n === 'neopreno') o.material = MAT(0xc8412b, 0.6, 0); }); RIDERS.nico = hn; }
+  }
+  if (!RIDERS[RIDER_NAME]) RIDER_NAME = hj ? 'kai' : 'leo';
   setRider(RIDER_NAME);
   $('go').disabled = !(hj || hd);
-  $('loadLine').textContent = hj && hd ? '✅ JuanP y David listos' : hj || hd ? '⚠️ Solo ha cargado ' + (hj ? 'JuanP' : 'David') : '⚠️ No se han podido cargar los riders: recarga la página';
+  $('loadLine').textContent = hj && hd ? '✅ Personajes listos' : hj || hd ? '⚠️ No han cargado todos los personajes' : '⚠️ No se han podido cargar los riders: recarga la página';
 }
 
 // =====================================================================================
@@ -1212,7 +1218,7 @@ const FIREBASE_CONFIG = { apiKey: 'AIzaSyBYEgJnEQxYbgT97giPRuTaRNd5d9vF8tg', aut
 const NET = { db: null, me: null, id: 'k' + Math.random().toString(36).slice(2, 10), peers: {}, connected: false, sendT: 0 };
 try { $('nick').value = localStorage.getItem('kite-nick') || ''; } catch (e) {}
 $el('nick').addEventListener('input', () => { try { localStorage.setItem('kite-nick', $('nick').value.trim()); } catch (e) {} });
-const myName = () => ($('nick').value.trim() || (RIDER_NAME === 'david' ? 'David' : 'JuanP')).slice(0, 16);
+const myName = () => ($('nick').value.trim() || 'Rider').slice(0, 16);
 function loadScript(src) { return new Promise((res, rej) => { const e = document.createElement('script'); e.src = src; e.onload = res; e.onerror = rej; document.head.appendChild(e); }); }
 (async function netStart() {
   const mp = $('mpMenu');
@@ -1309,7 +1315,7 @@ function makeWingFor(id) {
   g.visible = true; return g;
 }
 function buildPeer(P) {
-  const st = P.st, src = RIDERS[P.ch] || RIDERS.juanp || RIDERS.david; if (!src) return null;
+  const st = P.st, src = RIDERS[P.ch] || RIDERS.kai || RIDERS.leo; if (!src) return null;
   const h = setupHuman({ scene: T.SkeletonUtils.clone(src.sc) }); if (!h) return null;
   const inn = new T.Group(), bodyG = new T.Group(); inn.add(bodyG); bodyG.add(h.root); scene.add(inn);
   const board = st.m === 'kite' ? makeKiteBoard(st.kb) : st.m === 'sup' ? makeSup(st.sb) : makeFoilBoard(1.4, 0.6, 0.1, st.fb); board.visible = true; inn.add(board);
@@ -1426,7 +1432,7 @@ function recShow() {
     <b>Mejor truco</b><span>${d.bt ? esc(d.bt) + ' · ' + fmt(d.btp) : '—'}</span><b>Sesiones</b><span>${fmt(d.ses)}</span>`
     : '<b>Aún nada</b><span>Sal a navegar: tus récords se guardan solos</span>';
   const list = Object.entries(REC.all || {}).map(([k, v]) => ({ me: k === REC.dev, ...(v.st || {}) })).filter(v => v.best > 0).sort((a, b) => b.best - a.best).slice(0, 10);
-  $('recAll').innerHTML = list.length ? list.map((v, i) => `<span><b>${i + 1}. ${esc(v.nm || 'Rider')}${v.me ? ' (tú)' : ''}</b>${v.bt ? '<br><small>' + esc(v.bt) + '</small>' : ''}</span><span class="pts">${fmt(v.best)}</span>`).join('') : '<b>Vacío</b><span>Nadie ha puntuado todavía</span>';
+  $('recAll').innerHTML = list.length ? list.map((v, i) => `<span><b>${i + 1}. ${esc(RNAMES[v.r] ? v.nm || 'Rider' : /^(juan ?p|david)/i.test(v.nm || '') ? 'Rider' : v.nm || 'Rider')}${v.me ? ' (tú)' : ''}</b>${v.bt ? '<br><small>' + esc(v.bt) + '</small>' : ''}</span><span class="pts">${fmt(v.best)}</span>`).join('') : '<b>Vacío</b><span>Nadie ha puntuado todavía</span>';
 }
 
 // ---- NOTAS DE VOZ (como en el wake): mantener pulsado 🎤, hablar y soltar (máx. 8 s). Las oyen todos los de la sala

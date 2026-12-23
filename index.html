@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="kite-ver" content="40">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
+<meta name="kite-ver" content="41">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -75,6 +75,7 @@
   #bJump { position: absolute; right: max(46px, env(safe-area-inset-right)); bottom: calc(180px + env(safe-area-inset-bottom)); width: 78px; height: 78px; border-radius: 50%;
     border: 2px solid var(--lima); color: #fff; font: 900 13px Arial, sans-serif; letter-spacing: .5px; pointer-events: auto; touch-action: none;
     background: radial-gradient(circle, rgba(216,239,155,.55) calc(var(--c, 0) * 70%), rgba(10,53,65,.3) calc(var(--c, 0) * 70% + 1%)); }
+  .nickrow.falta { animation: falta .5s; } .nickrow.falta input { border-color: #ff5a4e; box-shadow: 0 0 0 3px rgba(255,90,78,.45); } @keyframes falta { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
   #bJump.on { transform: scale(.94); }
   #tricks { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: calc(170px + env(safe-area-inset-bottom)); display: none; grid-template-columns: repeat(2, 92px); gap: 8px; pointer-events: auto; }
   #tricks button { height: 40px; border-radius: 20px; border: 1.5px solid #58dfff; background: rgba(23,106,186,.35); color: #fff; font: 800 11px Arial, sans-serif; touch-action: none; }
@@ -168,7 +169,7 @@
 <div id="hud" hidden>
   <div class="tl">
     <b id="place">PUERTO SILES · CANET</b>
-    <small id="modeLbl">KITESURF · JUANP</small>
+    <small id="modeLbl">KITESURF</small>
     <div id="spd">0<em>NUDOS</em></div>
     <small id="windLbl">VIENTO GARBÍ 16 KN</small>
     <span id="sail">TRAVÉS</span>
@@ -191,13 +192,13 @@
 <div id="menu">
   <div class="panel" id="pMain">
     <div class="logo"><div class="a">THE BEACH</div><div class="b">Mundo libre · Puerto de Sagunto y Canet</div></div>
-    <div class="who"><span class="av" id="avatar" style="background-image:url(avatar-juanp.jpg)"></span><span>Navegas con <b id="riderName">JuanP</b><br><small id="riderSub">Tabla negra · cometa Tatanka</small></span></div>
+    <div class="who"><span class="av" id="avatar" style="background-image:url(rider-kai.jpg)"></span><span>Navegas con <b id="riderName">Kai</b><br><small id="riderSub">Tabla negra · cometa Tatanka</small></span></div>
     <label class="nickrow" for="nick"><span>Tu nombre</span><input id="nick" maxlength="16" placeholder="Escribe tu nombre" autocomplete="off" enterkeyhint="done"></label>
     <div class="mpmenu" id="roomLine" hidden></div>
     <div class="mpmenu" id="mpMenu">🌊 Sala online: conectando…</div>
     <div class="cards" id="modes" hidden></div>
     <div class="mpmenu" id="windNow"></div>
-    <div class="loadline" id="loadLine">Cargando a JuanP y David… <span id="loadPct">0 %</span><div class="loadbar"><i id="loadBar"></i></div></div>
+    <div class="loadline" id="loadLine">Cargando los personajes… <span id="loadPct">0 %</span><div class="loadbar"><i id="loadBar"></i></div></div>
     <nav class="mainmenu">
       <button class="btn" id="go" disabled>A la playa</button>
       <button class="mbtn" id="toGear">Personaje</button>
@@ -211,9 +212,10 @@
   <div class="panel wide" id="pGear" hidden>
     <div class="ptitle">Elige rider</div>
     <div class="psub">Los de la sala te ven así. Las tablas, cometas y alas se cogen en la arena</div>
-    <div class="cards" id="riders">
-      <button class="opt card sel" data-r="juanp"><span class="portrait" style="background-image:url(avatar-juanp.jpg)"></span><b>JuanP</b><em>Neopreno corto · faro y onda tatuados</em></button>
-      <button class="opt card" data-r="david"><span class="portrait" style="background-image:url(avatar-david.jpg)"></span><b>David</b><em>Neopreno manga larga · casco azul y arnés</em></button>
+    <div class="cards three" id="riders">
+      <button class="opt card sel" data-r="kai"><span class="portrait" style="background-image:url(rider-kai.jpg)"></span><b>Kai</b><em>Neopreno corto · barba y moño</em></button>
+      <button class="opt card" data-r="leo"><span class="portrait" style="background-image:url(rider-leo.jpg)"></span><b>Leo</b><em>Neopreno manga larga · casco azul y arnés</em></button>
+      <button class="opt card" data-r="nico"><span class="portrait" style="background-image:url(rider-nico.jpg)"></span><b>Nico</b><em>Neopreno rojo · pelo rapado</em></button>
     </div>
     <div hidden><div id="kboards"></div><div id="fboards"></div><div id="wings"></div></div>
     <button class="btn" id="gearOk">Listo</button>
@@ -231,7 +233,7 @@
       <b>Surf</b><span>Las tablas están en la arena, delante de las olas del Pantalán (en el mapa, «Tablas de surf»). Coge una y rema tumbado con el círculo izquierdo, hacia la playa y delante de la ola: al cogerla te pones de pie. A los lados para correr la ola</span><span><kbd>WASD</kbd> <kbd>Espacio</kbd></span>
       <b>Pádel surf</b><span>Círculo izquierdo arriba para remar, a los lados para girar, abajo para remar hacia atrás; SPRINT para remar fuerte. Con olas, rema hacia la playa delante de la ola y te lleva</span><span><kbd>WASD</kbd> <kbd>Espacio</kbd></span>
       <b>Ceñir</b><span>Círculo derecho abajo: ceñir más (hacia el viento). Arriba: ceñir menos (a favor del viento). Suelto: al través</span><span><kbd>↓</kbd> <kbd>↑</kbd></span>
-      <b>Cometa</b><span>Como una de verdad: inclina la barra a un lado y la cometa gira hacia ese lado; suéltala y sigue recta hasta el borde del cielo, donde se queda. En el centro corre y tira más (haz ochos). Pásala al otro lado y JuanP hace la trasluchada y sale hacia allí. Con el wing, mantén la barra hacia el otro lado para trasluchar</span><span><kbd>←</kbd> <kbd>→</kbd></span>
+      <b>Cometa</b><span>Como una de verdad: inclina la barra a un lado y la cometa gira hacia ese lado; suéltala y sigue recta hasta el borde del cielo, donde se queda. En el centro corre y tira más (haz ochos). Pásala al otro lado y tu personaje hace la trasluchada y sale hacia allí. Con el wing, mantén la barra hacia el otro lado para trasluchar</span><span><kbd>←</kbd> <kbd>→</kbd></span>
       <b>Potencia</b><span>Barra hacia abajo (tirar) o hacia arriba (soltar). Un tirón rápido hacia abajo da un empujón de velocidad, como bombear. También puedes coger la barra por el extremo rojo o el azul y tirar de él hacia abajo: gira hacia ese lado</span><span><kbd>R</kbd> <kbd>F</kbd></span>
       <b>Salto / pump</b><span>Botón SALTO: mantén para cargar y suelta; cuanto más rápido vas, más alto. En wing, despacio el botón es PUMP (bombeas para coger velocidad) y al volar o planear rápido pasa a SALTO</span><span><kbd>Espacio</kbd></span>
       <b>Trucos</b><span>En el aire salen los botones: backroll, frontroll, spin, grab y kiteloop. Mantén pulsado para girar; suelta y acaba la vuelta</span><span><kbd>W</kbd> <kbd>S</kbd> <kbd>Q</kbd> <kbd>E</kbd> <kbd>G</kbd> <kbd>L</kbd></span>
