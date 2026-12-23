@@ -125,7 +125,7 @@ settleJeep(-1);
 const CARPTS = [[1, 1], [1, 0], [1, -1], [0.5, 1], [0.5, -1], [0, 1], [0, -1], [-0.5, 1], [-0.5, -1], [-1, 1], [-1, 0], [-1, -1]];
 function carHit(x, z, h) {
   const c = Math.cos(h), s = Math.sin(h); let p = 0;
-  for (const [a1, b1] of CARPTS) { const a = a1 * CAR.K.l, b = b1 * CAR.K.w; const X = x + c * a - s * b, Z = z + s * a + c * b, k = groundC(X, Z); if (k === G_.BUILD || k === G_.ROCK || k === G_.BASIN || k === G_.LAG || groundH(X, Z) < -0.4 || X < TERR.x0 + 10 || X > TERR.x1 - 10 || Z > TERR.z1 - 8) p += 1; }
+  for (const [a1, b1] of CARPTS) { const a = a1 * CAR.K.l, b = b1 * CAR.K.w; const X = x + c * a - s * b, Z = z + s * a + c * b, k = groundC(X, Z); if (k === G_.BUILD || k === G_.ROCK || k === G_.BASIN || k === G_.LAG || urbSolid(X, Z) || groundH(X, Z) < -0.4 || X < TERR.x0 + 10 || X > TERR.x1 - 10 || Z > TERR.z1 - 8) p += 1; }
   for (const o of CAR.near) { const dx = o[0] - x, dz = o[1] - z, a = Math.max(0, Math.abs(c * dx + s * dz) - CAR.K.l), b = Math.max(0, Math.abs(-s * dx + c * dz) - CAR.K.w), d = Math.hypot(a, b); if (d < o[2]) p += 0.05 + o[2] - d; }
   return p;
 }
@@ -214,13 +214,6 @@ function tracks(dt, c, wet) {
     CAR.tr -= 0.5; if (sand && !wet) for (const s of [-CAR.K.tk, CAR.K.tk]) { const [x, z] = carPt(-CAR.K.ax - Math.sign(CAR.v) * CAR.tr, s); Obj.position.set(x, groundH(x, z) + 0.014, z); Obj.rotation.set(0, -CAR.h, 0); Obj.scale.set(1, 1, 1); Obj.updateMatrix(); TRACKS.m.setMatrixAt(TRACKS.i, Obj.matrix); TRACKS.i = (TRACKS.i + 1) % TRACKS.N; TRACKS.m.count = Math.min(TRACKS.N, TRACKS.m.count + 1); TRACKS.m.instanceMatrix.needsUpdate = true; }
   }
   if (Math.abs(CAR.v) > 3 && (wet || sand) && Math.random() < dt * Math.abs(CAR.v) * (wet ? 5 : 1.6)) for (const s of [-CAR.K.tk, CAR.K.tk]) { const [x, z] = carPt(-CAR.K.ax - 0.1, s), b = -Math.sign(CAR.v) * (wet ? 2.5 : 1.2); emit(x, groundH(x, z) + 0.08 + (wet ? 0.1 : 0), z, Math.cos(CAR.h) * b + (Math.random() - 0.5) * 2, (wet ? 2 : 0.7) + Math.random(), Math.sin(CAR.h) * b + (Math.random() - 0.5) * 2, wet ? 0.3 : 0.35, wet ? 0.7 : 0.5); }
-}
-
-// ---- el sonido del motor
-function sfxJeep() {
-  if (!SFX.ctx) return; const on = WK.ph === 'drive', t = SFX.ctx.currentTime;
-  if (!CAR.eng) { if (!on) return; const o = SFX.ctx.createOscillator(), o2 = SFX.ctx.createOscillator(), f = SFX.ctx.createBiquadFilter(), g = SFX.ctx.createGain(); o.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.frequency.value = 260; g.gain.value = 0; o.connect(f); o2.connect(f); f.connect(g).connect(SFX.master); o.start(); o2.start(); CAR.eng = { o, o2, f, g }; }
-  const v = Math.abs(CAR.v), gear = v < 4 ? 0 : v < 8.5 ? 4 : 8.5, r = (CAR.K.quad ? 1.45 : 1) * (26 + (v - gear) * 9) + Math.max(0, CAR.gas) * 9, E = CAR.eng; E.o.frequency.setTargetAtTime(r, t, 0.08); E.o2.frequency.setTargetAtTime(r * 0.503, t, 0.08); E.f.frequency.setTargetAtTime(200 + r * 5 + Math.max(0, CAR.gas) * 180, t, 0.1); E.g.gain.setTargetAtTime(on ? 0.075 + 0.05 * Math.abs(CAR.gas) : 0, t, 0.12);
 }
 
 // ---- postura al volante (mismo espacio del cuerpo que al andar: mira a +Z, izquierda = +X)

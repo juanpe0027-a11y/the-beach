@@ -1547,7 +1547,7 @@ function frame() {
     placeRider(t);
     updateKite(dt);
     netSend(dt); updatePeers(dt, t);
-    updatePolicia(dt); settleJeep(dt); placeSleds(t); updateRescue(dt, t); updateTorre(dt, t); showPolicia(dt, t); sfxJeep(); updateBase();
+    updatePolicia(dt); settleJeep(dt); placeSleds(t); updateRescue(dt, t); updateTorre(dt, t); showPolicia(dt, t); sfxJeep(dt); updateCalles(); updateBase();
     updateSpray(dt);
     updateTrail(dt, t);
     if (GAME.running) { hud(); drawSticks(); drawMap(); }

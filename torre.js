@@ -35,20 +35,14 @@ function grdBuild() {
   const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; const sp = GRD.bub = new T.Sprite(new T.SpriteMaterial({ map: tx, transparent: true, depthTest: false, toneMapped: false })); sp.center.set(0.5, 0); sp.renderOrder = 6; sp.visible = false; scene.add(sp);
 }
 const GRD_FIT = { ey: 0.041, ez: 0.112, hy: 0.1, my: -0.034, mz: 0.105, cy: 0.0, cz: 0.03 };
-// la voz: la del propio móvil, en castellano y de hombre si la tiene
-function grdVoice() {
-  const S = window.speechSynthesis; if (!S || !SFX.on || !window.SpeechSynthesisUtterance) return null;
-  const L = S.getVoices().filter(v => /^es([-_]|$)/i.test(v.lang)), es = L.filter(v => /es[-_]ES/i.test(v.lang)), pool = es.length ? es : L, v = pool.find(v => /pablo|jorge|[aá]lvaro|enrique|diego|male\b|hombre/i.test(v.name) && !/female/i.test(v.name)) || pool[0];
-  S.cancel(); for (const [t, p, r] of [['¡Yeee, brooo!', 1.15, 0.85], ['¿Tienes mechero?', 1.1, 1], ['¡Que el mío se me ha mojado!', 1.12, 1.02]]) { const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; if (v) u.voice = v; u.pitch = p; u.rate = r; u.volume = 1; S.speak(u); }
-  return v ? v.name : 'es-ES';
-}
-if (window.speechSynthesis) speechSynthesis.getVoices();
+// la voz, grabada (voces.js)
+function grdVoice() { VOZ.di('soc', GRD.inn.position.x, GRD.inn.position.z); return 'soc'; }
 function updateTorre(dt, t) {
   const g = GRD, W = TOWER1; if (!W) return; const dx = R.x - W.x, dz = R.z - W.z, d = Math.hypot(dx, dz);
   if (!g.h) { if (d < 260) grdBuild(); if (!g.h) return; }
   g.inn.visible = d < 420; if (!g.inn.visible) { g.near = false; g.bub.visible = false; return; }
   const c = Math.cos(W.ry), s = Math.sin(W.ry), lx = c * dx - s * dz, lz = s * dx + c * dz;   // el jugador, en los ejes de la torre
-  if (!g.near && d < 19 && GAME.running) { g.near = true; g.t = -1; } else if (g.near && d > 27) g.near = false;
+  if (d < 70) VOZ.pre(['soc']); if (!g.near && d < 19 && GAME.running) { g.near = true; g.t = -1; } else if (g.near && d > 27) g.near = false;
   g.wait = Math.max(0, g.wait - dt); g.t += g.t < 0 ? 0 : dt;
   // anda por el balcón, que es cuadrado: el ángulo manda y se proyecta al borde (sin pararse en el hueco de la escalera)
   const pt = a => { const x = Math.cos(a), z = Math.sin(a), k = GRD_R / Math.max(Math.abs(x), Math.abs(z)); return [x * k, z * k]; };
@@ -58,11 +52,11 @@ function updateTorre(dt, t) {
   const at = g.near && !mv, out = Math.abs(x) > Math.abs(z) ? Math.atan2(0, x) : Math.atan2(z, 0), toP = Math.atan2(lz - z, lx - x), face = mv && g.sp > 0.3 ? Math.atan2(z - z0, x - x0) : at ? out + clamp(angDiff(out, toP), -0.6, 0.6) : out; g.face += clamp(angDiff(g.face, face), -7 * dt, 7 * dt);
   g.lean = clamp(g.lean + (at && Math.abs(angDiff(g.face, face)) < 0.5 ? dt : -dt * 1.6) / 0.6, 0, 1); const k = ease(g.lean);
   if (at && g.lean > 0.7 && g.t < 0) { g.t = 0; if (g.wait === 0) { g.wait = 14; g.voz = grdVoice(); g.n = (g.n || 0) + 1; } else g.t = 99; }
-  const talk = g.t >= 0 && g.t < 5.6 && g.near;
+  const talk = g.t >= 0 && g.t < 4.6 && g.near;
   const wx = W.x + c * x + s * z, wz = W.z - s * x + c * z, wy = W.y + GRD_F; g.inn.position.set(wx, wy, wz); g.inn.rotation.y = W.ry + Math.PI / 2 - g.face;
   poseWalk({ ...STILL, sp: g.sp, gait: g.gait }, g.h, 'kite', t);
   if (k > 0) {   // asomado: caderas atrás, pecho por encima de la barandilla, una mano apoyada y la otra a la boca o haciendo de mechero
-    const b = 0.012 * Math.sin(t * 2.1), sh = talk ? 0.02 * Math.abs(Math.sin(t * 9)) : 0, up = talk ? ease(g.t / 0.35) * (1 - ease((g.t - 5) / 0.5)) : 0, li = up * ease((g.t - 1.5) / 0.3); const L = (p, a, y, q) => p.lerp(wkT.a.set(a, y, q), k);
+    const b = 0.012 * Math.sin(t * 2.1), sh = talk ? 0.02 * Math.abs(Math.sin(t * 9)) : 0, up = talk ? ease(g.t / 0.35) * (1 - ease((g.t - 4) / 0.5)) : 0, li = up * ease((g.t - 1.5) / 0.3); const L = (p, a, y, q) => p.lerp(wkT.a.set(a, y, q), k);
     for (const H of [J.hF, J.hB]) H.z -= 0.1 * k; L(J.ch, 0, 1.27 + b, 0.25 + sh); L(J.hd, 0, 1.47 + b, 0.45 + sh); L(J.sF, 0.19, 1.31 + b, 0.26 + sh); L(J.sB, -0.19, 1.31 + b, 0.26 + sh);
     L(J.aF, 0.3, 1.09, 0.42); L(J.eF, 0.42, 1.16, 0.24);
     const A = wkT.b.set(-0.3, 1.09, 0.42).lerp(V3(-0.15, 1.43, 0.66), up).lerp(V3(-0.34, 1.36 + 0.03 * Math.sin(t * 13), 0.66), li); J.aB.lerp(A, k); L(J.eB, -0.42, 1.16 + 0.02 * up, 0.28 + 0.08 * up); J.gF = lerp(J.gF, 0.8, k); J.gB = lerp(0.8, li > 0.5 ? 0.95 : 0.15, up);
@@ -71,6 +65,6 @@ function updateTorre(dt, t) {
   // la cabeza te sigue
   const hb = g.h.b.Head, yaw = clamp(angDiff(toP, g.face), -0.9, 0.9) * k, pit = clamp(Math.atan2(GRD_F + 1.45 + W.y - (R.y + 1.5), Math.max(1, Math.hypot(lx - x, lz - z))), -0.2, 1) * k; relQuat(hb, hq.a); hq.b.setFromEuler(new T.Euler(pit - 0.1 * k, yaw, 0, 'YXZ')); setBoneRelQuat(hb, hq.b.multiply(hq.a).clone());
   g.dm.rotation.set(-(pit + 0.25 * k) * 0.85 + 0.05 * Math.sin(t * 2.3), 0, 0.04 * Math.sin(t * 1.7));   // las rastas cuelgan
-  const op = talk && g.t < 5.2 ? 0.35 + 0.65 * Math.abs(Math.sin(t * 11) * Math.cos(t * 4.3)) : 0; g.mo.visible = op > 0; g.mo.scale.set(0.021, 0.004 + 0.015 * op, 0.012);
+  const op = talk && (SFX.on && SFX.ctx ? VOZ.habla() : g.t < 3.7) ? 0.35 + 0.65 * Math.abs(Math.sin(t * 11) * Math.cos(t * 4.3)) : 0; g.mo.visible = op > 0; g.mo.scale.set(0.021, 0.004 + 0.015 * op, 0.012);
   const B = g.bub; B.visible = talk; if (talk) { const ds = clamp(Math.hypot(wx - camera.position.x, wz - camera.position.z) / 9, 0.75, 2.6) * (0.6 + 0.4 * ease(g.t / 0.25)); B.position.set(wx, wy + 1.95, wz); B.scale.set(3.1 * ds, 1.33 * ds, 1); }
 }

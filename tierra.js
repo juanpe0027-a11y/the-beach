@@ -106,7 +106,7 @@ function landMat(map) {
       const i0 = ci * S, j0 = cj * S; let lo = 99, hi = -99;
       for (let j = 0; j <= S; j++) for (let i = 0; i <= S; i++) { const h = hAt(i0 + i, j0 + j); if (h < lo) lo = h; if (h > hi) hi = h; }
       if (hi < -1.7) continue;                       // todo mar hondo
-      const st = hi - lo < 0.12 ? S : 1, base = G.p.length / 3, n = S / st;   // los trozos llanos, con dos triángulos
+      const st = hi - lo < 0.03 ? S : 1, base = G.p.length / 3, n = S / st;   // los trozos llanos, con dos triángulos
       for (let j = 0; j <= S; j += st) for (let i = 0; i <= S; i += st) {
         const a = i0 + i, b = j0 + j, x = x0 + a * 4, z = z0 + b * 4;
         const dx = hAt(Math.min(a + 1, NX - 1), b) - hAt(Math.max(a - 1, 0), b), dz = hAt(a, Math.min(b + 1, TERR.NZ - 1)) - hAt(a, Math.max(b - 1, 0)), l = Math.hypot(dx, 8, dz);
@@ -198,16 +198,19 @@ function landMat(map) {
       c.fillStyle = '#1d2226'; c.fillRect(x + 40, 10, 225, 34); c.fillStyle = '#f2efe8'; c.font = 'bold 26px Arial'; c.textAlign = 'center'; c.fillText(signs[k * 2 % 6], x + 152, 36);
     }
   }, { repeat: true });
-  const mats = { bajo: MAT(0xffffff, 0.7, 0, { map: shopTex, vertexColors: true }), liso: MAT(0xffffff, 0.9, 0, { vertexColors: true }), vidrio: MAT(0xffffff, 0.12, 0.1, { vertexColors: true, side: T.DoubleSide }) };
+  const tejaT = canvasTex(128, 128, (c, w, h) => { for (let x = 0; x < 6; x++) { const g = c.createLinearGradient(x * w / 6, 0, (x + 1) * w / 6, 0); g.addColorStop(0, '#6d6d6d'); g.addColorStop(0.45, '#ffffff'); g.addColorStop(1, '#7a7a7a'); c.fillStyle = g; c.fillRect(x * w / 6, 0, w / 6 + 1, h); } c.fillStyle = 'rgba(0,0,0,.28)'; for (let y = 0; y < h; y += 32) c.fillRect(0, y, w, 4); }, { repeat: true });
+  const mats = { teja: MAT(0xffffff, 0.9, 0, { map: tejaT, vertexColors: true }), bajo: MAT(0xffffff, 0.7, 0, { map: shopTex, vertexColors: true }), liso: MAT(0xffffff, 0.9, 0, { vertexColors: true }), vidrio: MAT(0xffffff, 0.12, 0.1, { vertexColors: true, side: T.DoubleSide }) };
   const groups = new Map(), grp = (k, t) => { const id = k + '|' + t; let g = groups.get(id); if (!g) groups.set(id, g = new Geo()); return g; };
   const tileOf = x => clamp(Math.floor((x - TERR.x0) / TILE), 0, 4), hex = c => { const k = new T.Color(c); return [k.r, k.g, k.b]; };
   const kinds = ['crema', 'ocre', 'salmon', 'blanco', 'gris', 'ladrillo', 'ladrillo'], B = TERR.B, WHITE = [0.9, 0.89, 0.86];
   const face = (g, p, r, ya, yb, nx, nz, c) => { const s = g.p.length / 3; g.v(r[0], ya, r[1], nx, 0, nz, 0, 0, ...c); g.v(p[0], ya, p[1], nx, 0, nz, 0, 0, ...c); g.v(p[0], yb, p[1], nx, 0, nz, 0, 0, ...c); g.v(r[0], yb, r[1], nx, 0, nz, 0, 0, ...c); g.quad(s, s + 1, s + 2, s + 3); };
+  let bi = -1; const TV = URB.i16(URB.D.tej.v), TI = URB.u32(URB.D.tej.i), street = (x, z, nx, nz) => { for (let k = 2; k < 11; k += 2) { const c = URB.cls(x + nx * k, z + nz * k); if (c === 1 || c === 2) return true; } return false; };
+  const RAIL = [null, [0.66, 0.2, 0.15], [0.95, 0.94, 0.91], [0.8, 0.62, 0.45], null, [0.9, 0.87, 0.8]], AWN = [[0.1, 0.42, 0.27], [0.12, 0.45, 0.3], [0.15, 0.3, 0.5], [0.85, 0.8, 0.68], [0.7, 0.32, 0.15]];
   for (let q = 0; q < B.length;) {
-    const n = B[q++], fl = B[q] & 255, sd = (B[q++] >> 8) & 63, P = []; for (let i = 0; i < n; i++) P.push([B[q++] / 10, B[q++] / 10]);
+    bi++; const n = B[q++], fl = B[q] & 255, sd = (B[q++] >> 8) & 63, P = []; for (let i = 0; i < n; i++) P.push([B[q++] / 10, B[q++] / 10]);
     let ax = 0, zc = 0; for (const [x, z] of P) { ax += x / n; zc += z / n; }
     const nave = sd === 39 && ax > 1500, t = tileOf(ax), y0 = Math.max(0.4, groundH(ax, zc)) - 0.5, seaD = zc - Math.min(shoreZ(ax), 300);
-    const kind = nave ? 'nave' : fl >= 11 ? 'torre' : fl <= 2 ? 'villa' : kinds[sd % (ax < -400 ? 7 : 6)], hb = fl >= 4 && !nave ? 4.2 : 0, hf = nave ? 9 : fl * 3.05, top = y0 + 0.5 + hb + (hb ? (fl - 1) * 3.05 : hf);
+    const kind = nave ? 'nave' : fl >= 11 ? 'torre' : fl <= 2 ? 'villa' : kinds[sd % (ax < -400 ? 7 : 6)], tej = URB.roof.get(bi), hb = fl >= 4 && !nave && (ax > 300 || zc < 135) ? 4.2 : 0, hf = nave ? 9 : fl * 3.05, top = y0 + 0.5 + hb + (hb ? (fl - 1) * 3.05 : hf);
     const k0 = 0.74 + (sd % 9) * 0.02, warm = 1 - ((sd >> 2) % 5) * 0.012, G = grp(kind, t), Gb = hb ? grp('bajo', t) : null, GL = grp('liso', t), floors = hb ? fl - 1 : fl;
     const wc = hex(FAC[kind][0]), clear = kind === 'ocre' || kind === 'torre';
     for (let i = 0; i < n; i++) {
@@ -216,18 +219,31 @@ function landMat(map) {
       const wall = (g, ya, yb, v, ca, cb, uu = u1) => { const s = g.p.length / 3; g.v(bx, ya, bz, nx, 0, nz, 0, 0, ca, ca * warm, ca * warm); g.v(ax_, ya, az, nx, 0, nz, uu, 0, ca, ca * warm, ca * warm); g.v(ax_, yb, az, nx, 0, nz, uu, v, cb, cb * warm, cb * warm); g.v(bx, yb, bz, nx, 0, nz, 0, v, cb, cb * warm, cb * warm); g.quad(s, s + 1, s + 2, s + 3); };
       if (hb) { wall(Gb, y0, y0 + 0.5 + hb, 1, k0 * 0.72, k0, L < 2.4 ? 0.01 : Math.max(1, Math.round(L / 4)) / 3); wall(G, y0 + 0.5 + hb, top, floors / 4, k0 * 0.93, k0 * 1.04); }
       else wall(G, y0, top, nave ? 1 : fl / 4, k0 * 0.75, k0);
-      if (fl >= 3 && !nave) { const c = wc.map(v => v * k0 * 1.03); face(GL, [ax_, az], [bx, bz], top, top + 1, nx, nz, c); face(GL, [bx, bz], [ax_, az], top, top + 1, -nx, -nz, c); }   // pretil de la azotea
+      if (fl >= 3 && !nave && !tej) { const c = wc.map(v => v * k0 * 1.03); face(GL, [ax_, az], [bx, bz], top, top + 1, nx, nz, c); face(GL, [bx, bz], [ax_, az], top, top + 1, -nx, -nz, c); }   // pretil de la azotea
       // balcones de verdad en las fachadas que miran al mar, en las primeras líneas
-      if (fl >= 4 && !nave && L > (IS_MOBILE ? 8 : 5) && nz < -0.5 && seaD < (IS_MOBILE ? 220 : 330)) {
-        const m = 0.7, e = 1.25, tx = dx / L, tz = dz / L, a = [ax_ + tx * m, az + tz * m], b = [bx - tx * m, bz - tz * m], RG = clear ? grp('vidrio', t) : GL, rc = clear ? [0.45, 0.6, 0.62] : wc.map(v => Math.min(1, v * 1.02));
+      if (fl >= 3 && !nave && L > (IS_MOBILE ? 8 : 5) && seaD < (IS_MOBILE ? 200 : 330) && (nz < -0.5 || street((ax_ + bx) / 2, (az + bz) / 2, nx, nz))) {
+        const m = 0.7, e = 1.25, tx = dx / L, tz = dz / L, a = [ax_ + tx * m, az + tz * m], b = [bx - tx * m, bz - tz * m], solid = RAIL[(sd + (ax > 300 ? 1 : 0)) % 6], RG = clear && !solid ? grp('vidrio', t) : GL, rc = solid || (clear ? [0.45, 0.6, 0.62] : wc.map(v => Math.min(1, v * 1.02))), aw = AWN[sd % 5];
         const A = [a[0] + nx * e, a[1] + nz * e], C = [b[0] + nx * e, b[1] + nz * e];
-        for (let f = 0; f < floors; f++) {
+        for (let f = hb ? 0 : 1; f < floors; f++) {
           const y = y0 + 0.5 + hb + f * 3.05;
           for (const [p, sg, cc] of [[y + 0.08, 1, 0.8], [y - 0.12, -1, 0.45]]) { const s = GL.p.length / 3; for (const r of [a, b, C, A]) GL.v(r[0], p, r[1], 0, sg, 0, 0, 0, cc, cc, cc * 0.97); if (sg > 0) GL.i.push(s, s + 1, s + 2, s, s + 2, s + 3); else GL.i.push(s, s + 2, s + 1, s, s + 3, s + 2); }
           face(GL, A, C, y - 0.12, y + 0.08, nx, nz, WHITE); face(GL, a, A, y - 0.12, y + 0.08, -tx, -tz, WHITE); face(GL, C, b, y - 0.12, y + 0.08, tx, tz, WHITE);
           face(RG, A, C, y + 0.14, y + 1.05, nx, nz, rc); face(RG, a, A, y + 0.14, y + 1.05, -tx, -tz, rc); face(RG, C, b, y + 0.14, y + 1.05, tx, tz, rc);
+          if (!IS_MOBILE || seaD < 130) for (let u = m, k = 0; u < L - m - 2.6; u += 3.9, k++) if ((sd * 7 + f * 5 + k * 3) % 7 < 2) {   // algún toldo echado
+            const p1 = [ax_ + tx * u, az + tz * u], p2 = [p1[0] + tx * 2.7, p1[1] + tz * 2.7], yo = y + 1.75 + ((k + f) % 3) * 0.18, s = GL.p.length / 3;
+            for (const sg of [1, -1]) for (const [r, o, h] of [[p2, 0.05, y + 2.65], [p1, 0.05, y + 2.65], [p1, e + 0.12, yo], [p2, e + 0.12, yo]]) GL.v(r[0] + nx * o, h, r[1] + nz * o, nx * 0.6 * sg, 0.8 * sg, nz * 0.6 * sg, 0, 0, ...aw.map(v => v * (sg > 0 ? 1 : 0.6)));
+            GL.quad(s + 3, s + 2, s + 1, s); GL.quad(s + 4, s + 5, s + 6, s + 7);
+          }
         }
       }
+    }
+    if (tej) {   // tejado de teja a varias aguas
+      const GT = grp('teja', t), e = V3(), f = V3(), c = tej.c.map((v, k) => Math.pow(clamp((v * 0.5 + [0.62, 0.36, 0.25][k] * 0.5) * 1.12, 0, 1), 1.8));
+      for (let i = tej.a; i < tej.b; i += 3) {
+        const p = [0, 1, 2].map(k => { const j = TI[i + k] * 3; return V3(TV[j] / 10, top + 0.02 + TV[j + 2] / 100, TV[j + 1] / 10); }); e.subVectors(p[1], p[0]); f.subVectors(p[2], p[0]); f.crossVectors(e, f.clone()).normalize(); if (f.y < 0) { f.negate(); [p[1], p[2]] = [p[2], p[1]]; }
+        const s = GT.p.length / 3, sx = Math.abs(f.x) > Math.abs(f.z); for (const w of p) GT.v(w.x, w.y, w.z, f.x, f.y, f.z, (sx ? w.z : w.x) / 1.2, (sx ? w.x : w.z) / 1.2, ...c); GT.i.push(s, s + 1, s + 2);
+      }
+      for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 0.3) { const nx = (b[1] - a[1]) / L, nz = -(b[0] - a[0]) / L; face(GL, [a[0] + nx * 0.36, a[1] + nz * 0.36], [b[0] + nx * 0.36, b[1] + nz * 0.36], top - 0.12, top + 0.05, nx, nz, [0.8, 0.76, 0.7]); } }
     }
     // la azotea o el tejado, con la propia foto aérea
     const near = zc < 640, Rf = grp(near ? 'azotea' : 'liso', t), s = Rf.p.length / 3, contour = P.map(p => new T.Vector2(p[0], p[1]));
@@ -244,11 +260,7 @@ function landMat(map) {
 // =====================================================================================
 //  VEGETACIÓN: cada árbol y cada mata donde la foto aérea tiene verde; palmeras en los paseos
 // =====================================================================================
-const PROMS = [   // los paseos marítimos (OpenStreetMap)
-  [[-1763, 154], [-1666, 137], [-1570, 130], [-1462, 110], [-1200, 88], [-1102, 66], [-964, 54], [-888, 56], [-810, 48], [-756, 42]],   // Passeig 9 d'Octubre, Canet
-  [[345, 164], [476, 195], [600, 229], [706, 259], [793, 265], [896, 260], [1115, 296], [1242, 322]],                                     // paseo marítimo del Puerto
-  [[1262, 324], [1420, 310], [1560, 302]],
-];
+const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Canet y el del Puerto
 {
   // el pavimento de los paseos: baldosas de 40 cm con cenefa, sobre la foto (de cerca la foto no da para más)
   const tile = canvasTex(512, 512, (c, w, h) => {
@@ -257,7 +269,7 @@ const PROMS = [   // los paseos marítimos (OpenStreetMap)
     c.fillStyle = 'rgba(70,62,54,.55)'; for (let i = 0; i <= 8; i++) { c.fillRect(i * 64 - 1, 0, 2, h); c.fillRect(0, i * 64 - 1, w, 2); }
   }, { repeat: true });
   const G = new Geo();
-  for (const P of [...PROMS, [[1600, 303], [1640, 300], [1672, 222], [1692, 160], [1838, -228]]]) {
+  for (const P of [[[1600, 303], [1640, 300], [1672, 222], [1692, 160], [1838, -228]]]) {
     let u = 0; const q = P.flatMap(([a, b], i) => { if (!i) return [[a, b]]; const [c, d] = P[i - 1], n = Math.ceil(Math.hypot(a - c, b - d) / 6); return Array.from({ length: n }, (_, k) => [c + (a - c) * (k + 1) / n, d + (b - d) * (k + 1) / n]); });
     q.forEach(([x, z], i) => {
       const a = q[Math.max(0, i - 1)], b = q[Math.min(q.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l; if (i) u += Math.hypot(x - q[i - 1][0], z - q[i - 1][1]);
@@ -291,7 +303,7 @@ const PROMS = [   // los paseos marítimos (OpenStreetMap)
   const leafM = MAT(0xffffff, 0.9, 0, { map: leafT, alphaTest: 0.42, side: T.DoubleSide, vertexColors: true });
   const trees = [], trunks = [], bushes = [], greens = [0xe2ecc2, 0xd2e0b0, 0xc4d8b4, 0xf0f0cc, 0xd8dcaa], Q = TERR.T;
   for (let i = 0; i < Q.length; i += 3) {
-    if (IS_MOBILE && (i / 3) % 5 > 2) continue;
+    if (IS_MOBILE && (i / 3) % 5 > 2) continue; { const c = URB.cls(Q[i] / 4, Q[i + 1] / 4); if (c === 1 || c === 4 || c === 2 && Q[i + 2] >> 8) continue; }
     const x = Q[i] / 4, z = Q[i + 1] / 4, r = (Q[i + 2] & 255) / 20, bush = Q[i + 2] >> 8, y = groundH(x, z), k = (i * 7 % 13) / 13;
     if (bush) bushes.push({ x, y: y + r * 0.35, z, ry: k * 6, sx: r * 1.25, sy: r * (0.7 + 0.3 * k), sz: r * 1.25, c: greens[(i / 3) % 5] });
     else { const h = r * 1.5 + 1.6 + k * 1.5; trees.push({ x, y: y + h, z, ry: k * 6, sx: r * 1.15, sy: r * (0.85 + 0.35 * k), sz: r * 1.15, c: greens[(i / 3) % 5] }); trunks.push({ x, y, z, sx: 0.12 + r * 0.05, sy: h, sz: 0.12 + r * 0.05 }); if (z < 420) OBST.push([x, z, 0.3]); }
@@ -316,7 +328,8 @@ const PROMS = [   // los paseos marítimos (OpenStreetMap)
     }
     return G.build();
   })();
-  const palms = []; for (const P of PROMS) for (const off of [-4.5, 4.5]) for (const q of along(P, 15, off)) palms.push({ ...q, wash: (q.x * 7 | 0) % 4 === 0 });
+  const HG = buildCalles(); instChunks(canopy(IS_MOBILE ? 5 : 8, 0.8), leafM, HG);   // calles, paseos, tapias, coches… (calles.js) y el seto del paseo
+  const palms = []; for (const [P, off, st] of [[PROMS[0], -1.9, 12], [PROMS[0], 3.9, 12], [PROMS[1], 8, 11], [PROMS[1], 13, 11]]) for (const q of along(P, st, off)) if (URB.cls(q.x, q.z) === 2 && groundC(q.x, q.z) !== G_.BUILD && !nearAcc(q.x, q.z, 1.6) && !OBST.some(o => Math.hypot(o[0] - q.x, o[1] - q.z) < o[2] + 0.9)) palms.push({ ...q, wash: (Math.abs(q.x) * 7 | 0) % 5 === 0 });
   for (const q of along([[-690, -14], [-440, -8]], 12)) palms.push({ ...q, wash: true });
   for (const q of along([[1600, 296], [1668, 215], [1690, 160]], 14, -5)) palms.push({ ...q, wash: false });
   const pt = [], pc = [];
@@ -329,7 +342,7 @@ const PROMS = [   // los paseos marítimos (OpenStreetMap)
   const lampG = mergeParts([[new T.CylinderGeometry(0.06, 0.1, 7, 8), 0x3b3f44, [0, 3.5, 0]], [new T.BoxGeometry(1.5, 0.1, 0.24), 0x3b3f44, [0.6, 7, 0]], [new T.BoxGeometry(0.5, 0.05, 0.2), 0xf4f1df, [1.05, 6.93, 0]]]);
   const benchG = mergeParts([[new T.BoxGeometry(1.8, 0.07, 0.45), 0xa77a4b, [0, 0.45, 0]], [new T.BoxGeometry(1.8, 0.4, 0.06), 0xa77a4b, [0, 0.78, 0.24], [0.15, 0, 0]], [new T.BoxGeometry(0.08, 0.45, 0.45), 0x55585c, [-0.75, 0.22, 0]], [new T.BoxGeometry(0.08, 0.45, 0.45), 0x55585c, [0.75, 0.22, 0]]]);
   const lamps = [], benches = [], vcM = MAT(0xffffff, 0.7, 0.1, { vertexColors: true });
-  for (const P of PROMS) { for (const q of along(P, 30, 2.6)) lamps.push({ x: q.x, y: groundH(q.x, q.z), z: q.z, ry: -q.a - Math.PI / 2 }); for (const q of along(P, 42, -2.8)) benches.push({ x: q.x, y: groundH(q.x, q.z), z: q.z, ry: -q.a }); }
+  for (const P of PROMS) { for (const q of along(P, 30, -2.6)) lamps.push({ x: q.x, y: groundH(q.x, q.z), z: q.z, ry: -q.a - Math.PI / 2 }); for (const q of along(P, 42, -3.9)) benches.push({ x: q.x, y: groundH(q.x, q.z), z: q.z, ry: -q.a }); }
   for (const q of along([[1700, 120], [1835, -222]], 26, -1)) lamps.push({ x: q.x, y: groundH(q.x, q.z), z: q.z, ry: -q.a - Math.PI / 2 });
   instChunks(lampG, vcM, lamps, true); instChunks(benchG, vcM, benches, true); for (const b of benches) OBST.push([b.x, b.z, 0.9]); for (const l of lamps) OBST.push([l.x, l.z, 0.2]);
 }
@@ -340,17 +353,9 @@ const PROMS = [   // los paseos marítimos (OpenStreetMap)
 {
   const woodT = canvasTex(128, 128, (c, w, h) => { for (let y = 0; y < h; y += 16) { const g = 150 + Math.random() * 40 | 0; c.fillStyle = `rgb(${g},${g * 0.8 | 0},${g * 0.58 | 0})`; c.fillRect(0, y, w, 15); c.fillStyle = '#4b3a28'; c.fillRect(0, y + 15, w, 1.5); for (let i = 0; i < 8; i++) { c.fillStyle = 'rgba(60,40,20,.18)'; c.fillRect(0, y + Math.random() * 14, w, 1); } } }, { repeat: true });
   const woodM = MAT(0xffffff, 0.9, 0, { map: woodT, side: T.DoubleSide }), vcM = MAT(0xffffff, 0.8, 0, { vertexColors: true, side: T.DoubleSide });
-  // pasarelas: del paseo hacia la orilla, pegadas a la arena
-  const WG = new Geo(), walks = [[-2300, 196], [-1900, 152], [-1700, 142], [-1540, 122], [-1380, 98], [-1220, 86], [-1060, 60], [-900, 52], [560, 216], [690, 252], [820, 258], [950, 266], [1080, 286], [1210, 312], [1400, 300]];
-  for (const [x, z1] of walks) {
-    const z0 = shoreZ(x) + 26; let k = 0;
-    for (let z = z1; z > z0; z -= 2, k++) for (const s of [-1, 1]) WG.v(x + s * 1.1, groundH(x + s * 1.1, z) + 0.09, z, 0, 1, 0, s > 0 ? 1 : 0, k);
-    const b = WG.p.length / 3 - k * 2; for (let i = 0; i < k - 1; i++) { const a = b + i * 2; WG.i.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-  }
-  { const m = new T.Mesh(WG.build(), woodM); m.receiveShadow = true; world.add(m); }
-
+  const walks = URB.acc.map(l => l[0][1] > l[l.length - 1][1] ? l[0] : l[l.length - 1]);   // las pasarelas de verdad (calles.js): su extremo de arriba
   // pasillos de 60 m cada 180 sin sombrillas, para entrar y salir con la cometa (como los canales náuticos)
-  const free = (x, z, r = 3) => groundC(x, z) === G_.SAND && !inLane(x) && Math.hypot(x - JEEP_HOME.x, z - JEEP_HOME.z) > 9 && !TOWERS.some(t => Math.hypot(x - t[0], z - t[1]) < 6) && walks.every(w => Math.abs(w[0] - x) > r) && OBST.every(o => (o[0] - x) ** 2 + (o[1] - z) ** 2 > (o[2] + 1.6) ** 2);
+  const free = (x, z, r = 3) => groundC(x, z) === G_.SAND && !inLane(x) && Math.hypot(x - JEEP_HOME.x, z - JEEP_HOME.z) > 9 && !TOWERS.some(t => Math.hypot(x - t[0], z - t[1]) < 6) && !nearAcc(x, z, r) && OBST.every(o => (o[0] - x) ** 2 + (o[1] - z) ** 2 > (o[2] + 1.6) ** 2);
   // sombrillas: gajos de dos colores y palo
   const umb = (a, b) => {
     const g = new T.ConeGeometry(1.15, 0.55, 12, 1, true).toNonIndexed(), n = g.attributes.position.count, A = new T.Color(a), B = new T.Color(b);

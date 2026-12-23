@@ -39,9 +39,9 @@ const [makeBuggy, makePQ] = (() => {
   const chk = (c, x, y, n, m, s) => { for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { c.fillStyle = (i + j) % 2 ? '#15171a' : '#f4f6f7'; c.fillRect(x + i * s, y + j * s, s + 0.5, s + 0.5); } };
   const dec = (w, h, f) => MAT(0xffffff, 0.5, 0, { map: canvasTex(w, h, (c, a, b) => { c.clearRect(0, 0, a, b); c.textAlign = 'center'; c.textBaseline = 'middle'; f(c, a, b); }), transparent: true, polygonOffset: true, polygonOffsetFactor: -3 });
   const star = (c, x, y, r) => { c.fillStyle = '#d8ec1a'; c.beginPath(); for (let i = 0; i < 32; i++) { const a = i / 32 * TAU, q = i % 2 ? r * 0.82 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); c.strokeStyle = '#15171a'; c.lineWidth = r * 0.06; c.stroke(); c.fillStyle = '#18233f'; c.beginPath(); c.arc(x, y, r * 0.55, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.font = `900 ${r * 0.6}px Arial`; c.fillText('P', x, y + r * 0.04); };
-  const dDoor = dec(512, 384, (c, w, h) => { c.fillStyle = '#f4f6f7'; c.fillRect(0, 0, w, h); chk(c, 0, 226, 13, 4, 39.5); c.fillStyle = '#d8ec1a'; c.fillRect(0, 210, w, 14); star(c, 250, 106, 76); c.fillStyle = '#15171a'; c.font = 'italic 900 78px Arial'; c.fillText('PLC', 420, 70); });
-  const dBed = dec(768, 192, (c, w, h) => { c.font = 'italic 900 58px Arial'; c.fillStyle = '#15171a'; c.fillText('POLICÍA LOCAL CANET', w / 2, 52, 720); chk(c, 24, 100, 24, 2, 30); });
-  const dHood = dec(256, 192, (c, w, h) => { star(c, 78, h / 2, 56); c.save(); c.fillStyle = '#15171a'; c.font = '900 70px Arial'; c.fillText('PLC', 186, h / 2 + 4, 110); c.restore(); });
+  const dDoor = dec(512, 384, (c, w, h) => { c.fillStyle = '#f4f6f7'; c.fillRect(0, 0, w, h); chk(c, 0, 226, 13, 4, 39.5); c.fillStyle = '#d8ec1a'; c.fillRect(0, 210, w, 14); star(c, 250, 106, 76); c.fillStyle = '#15171a'; c.font = 'italic 900 78px Arial'; c.font = 'italic 900 50px Arial'; c.fillText('POLICÍA', 416, 48, 180); c.font = 'italic 900 36px Arial'; c.fillText('CANET CITY', 416, 98, 176); });
+  const dBed = dec(768, 192, (c, w, h) => { c.font = 'italic 900 58px Arial'; c.fillStyle = '#15171a'; c.fillText('POLICÍA CANET CITY', w / 2, 52, 720); chk(c, 24, 100, 24, 2, 30); });
+  const dHood = dec(256, 192, (c, w, h) => { star(c, 78, h / 2, 56); c.save(); c.fillStyle = '#15171a'; c.font = '900 70px Arial'; c.font = '900 40px Arial'; c.fillText('CANET', 192, h / 2 - 20, 116); c.fillText('CITY', 192, h / 2 + 26, 116); c.restore(); });
   const dBug = dec(384, 96, (c, w, h) => { c.fillStyle = '#fff'; c.font = 'italic 900 62px Arial'; c.fillText('BUGGY', w / 2, h / 2); }), d112 = dec(256, 96, (c, w, h) => { c.fillStyle = '#15171a'; c.font = 'italic 900 74px Arial'; c.fillText('112', w / 2, h / 2 + 4); });
   const gP = mergeParts(paint), gB = mergeParts(black), gG = mergeParts(glass), gS = mergeParts(shine);
   const pl = (g, m, w, h, x, y, z, s) => { const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(x, y, z); if (s < 0) o.rotation.y = Math.PI; g.add(o); return o; };
@@ -60,7 +60,7 @@ const [makeBuggy, makePQ] = (() => {
   // el quad azul: el mismo de socorrismo con otra pintura, damero, caja delante y rotativo en un mástil
   const src = QUAD.m.g.children, BLU = 0x1f3fae, gQ = recolor(src[0].geometry, [[0xd01c20, BLU]]), gQS = recolor(src[2].geometry, [[0xd01c20, 0x2563ff], [0xf2641c, 0x24272a], [0xf2d12c, 0x24272a]]);
   const pk = mergeParts([[rbox(0.52, 0.17, 0.86, 0.05), 0x24272a, [0.7, 1.09, 0]], bar([-1.02, 0.8, -0.42], [-1.02, 1.62, -0.42], 0.014, BLK), ...[-1, 1].map(s => [rbox(0.06, 0.06, 0.14, 0.015), 0x2563ff, [0.97, 0.93, s * 0.34]])]);
-  const dQ = dec(384, 96, (c, w, h) => { c.fillStyle = '#d8ec1a'; c.fillRect(0, 0, w, 20); chk(c, 0, 24, 16, 3, 24); }), dQB = dec(384, 96, (c, w, h) => { c.fillStyle = '#fff'; c.font = '900 66px Arial'; c.fillText('POLICÍA', w / 2, h / 2 + 4); });
+  const dQ = dec(384, 96, (c, w, h) => { c.fillStyle = '#d8ec1a'; c.fillRect(0, 0, w, 20); chk(c, 0, 24, 16, 3, 24); }), dQB = dec(384, 96, (c, w, h) => { c.fillStyle = '#fff'; c.font = '900 50px Arial'; c.fillText('POLICÍA', w / 2, 28, 370); c.font = '900 40px Arial'; c.fillText('PUERTO CITY', w / 2, 72, 370); });
   const makePQ = () => {
     const m = makeQuad(), g = m.g; g.children[0].geometry = gQ; g.children[2].geometry = gQS; for (const o of g.children.filter(o => o.geometry && o.geometry.type === 'PlaneGeometry')) g.remove(o);
     const o = new T.Mesh(pk, mB); o.castShadow = true; g.add(o); const L = lamp(), b = new T.Mesh(new T.CylinderGeometry(0.045, 0.05, 0.1, 12), L); b.position.set(-1.02, 1.67, -0.42); g.add(b);
@@ -126,11 +126,13 @@ function copGo(p, tx, tz, sp, dt) {   // corre hacia un punto esquivando; true a
   p.stuck = ok ? Math.max(0, p.stuck - dt * 0.5) : p.stuck + dt; return false;
 }
 function copFace(p, x, z, dt) { p.h += clamp(angDiff(p.h, Math.atan2(z - p.z, x - p.x)), -6 * dt, 6 * dt); p.sp = lerp(p.sp, 0, clamp(dt * 8, 0, 1)); }
-function polSay(u, txt, voz) { if (u.shout > 0) return; u.shout = 7; u.bub = { t: 2.6, txt }; const S = window.speechSynthesis; if (!S || !SFX.on || !window.SpeechSynthesisUtterance) return; const L = S.getVoices().filter(v => /^es([-_]|$)/i.test(v.lang)), v = L.find(v => /pablo|jorge|[aá]lvaro|enrique|diego/i.test(v.name)) || L.find(v => /es[-_]ES/i.test(v.lang)) || L[0], q = new SpeechSynthesisUtterance(voz); q.lang = 'es-ES'; if (v) q.voice = v; q.pitch = 0.85; q.rate = 1.12; S.speak(q); }
+function polSay(u, txt, voz) {   // grita el agente que tengas más cerca
+  if (u.shout > 0) return; u.shout = 5; u.bub = { t: 2.6, txt }; const at = c => c.s === 'seat' ? c.car : c, d = c => Math.hypot(at(c).x - R.x, at(c).z - R.z), p = u.cops.reduce((a, b) => d(b) < d(a) ? b : a); VOZ.di('pol-' + 'ab'[p.look % 2] + '-' + voz, at(p).x, at(p).z);
+}
 // quien va a pie llega a la puerta: se los roba (true) o, si está vacío, se sube sin más
 function polRob(c) {
   const u = c.pol; if (!u) return false; if (!polOcc(c)) { if (u.m === 'chase') u.c = c; return false; }
-  u.m = 'rob'; u.c = c; u.t = 0; u.v = 0; c.used = true; for (const k of u.cars) k.v = 0; WK.mix = 1; WK.sp = 0; for (const p of u.cops) if (p.s !== 'seat') setCop(p, 'run'); setPh('steal'); polSay(u, '¡EH! ¡QUIETO!', '¡Eh! ¡Quieto ahí! ¡Alto, policía!'); return true;
+  u.m = 'rob'; u.c = c; u.t = 0; u.v = 0; c.used = true; for (const k of u.cars) k.v = 0; WK.mix = 1; WK.sp = 0; for (const p of u.cops) if (p.s !== 'seat') setCop(p, 'run'); setPh('steal'); polSay(u, '¡EH! ¡QUIETO!', 'quieto'); return true;
 }
 function copOut(p, side) { const c = p.car, h = Math.cos(c.h), s = Math.sin(c.h), pt = (a, b) => [c.x + h * a - s * b, c.z + s * a + h * b]; p.side = side; p.f = pt(c.K.seat[0], (p.seat || 0) * 0.34); [p.tx, p.tz] = pt(p.quick ? -0.3 : -1.7, side * (p.quick ? 1.3 : 2.0)); p.h = c.h - side * 0.4 + (p.quick ? 0 : Math.PI); p.x = p.f[0]; p.z = p.f[1]; }
 function updateRobo(dt) {   // el jugador, mientras saca a los agentes o lo detienen
@@ -147,7 +149,7 @@ function updateRobo(dt) {   // el jugador, mientras saca a los agentes o lo deti
 }
 function polArrest(u, p) {
   const inC = thief(u); if (inC) { CAR.v = 0; CAR.gas = 0; CAR.st = 0; const s = carLocal(p.x, p.z)[1] < 0 ? -1 : 1, d = [s, -s].map(q => copDoor(CAR, q)).find(q => canWalk(...q)) || copDoor(CAR, s); CAR.p0 = d; } else { CAR = u.cars[0]; CAR.seat = 0; }
-  for (const q of u.cops) if (q.s === 'run' || q.s === 'step') setCop(q, q === p ? 'hold' : 'run'); p.at = inC ? CAR.p0 : [R.x, R.z]; u.free = false; WK.mix = 1; WK.press = true; setPh('arrest'); polSay(u, '¡DETENIDO!', '¡Quedas detenido!'); say('¡DETENIDO!<small>' + (inC ? 'te han sacado del ' + CAR.K.n.toLowerCase() : 'te han cogido') + '</small>', 'fall', 3.4); sfxThump(80, 0.4, 0.25);
+  for (const q of u.cops) if (q.s === 'run' || q.s === 'step') setCop(q, q === p ? 'hold' : 'run'); p.at = inC ? CAR.p0 : [R.x, R.z]; u.free = false; WK.mix = 1; WK.press = true; setPh('arrest'); polSay(u, '¡DETENIDO!', 'preso'); say('¡DETENIDO!<small>' + (inC ? 'te han sacado del ' + CAR.K.n.toLowerCase() : 'te han cogido') + '</small>', 'fall', 3.4); sfxThump(80, 0.4, 0.25);
 }
 function polHost(u) { if (u.m !== 'pat') return null; for (const id of Object.keys(NET.peers).sort()) { const P = NET.peers[id], q = P.st && P.st.p && performance.now() - P.seen < 4000 && P.st.pc; if (q && q[0] === u.id) return P; } return null; }
 function updateUnit(u, dt) {
@@ -176,7 +178,7 @@ function updateUnit(u, dt) {
       const v1 = mv / Math.max(dt, 1e-3); c.pit = lerp(c.pit, clamp((u.v - want) * -0.006, -0.03, 0.03), clamp(dt * 4, 0, 1)); c.x = x; c.z = z; c.v = Math.min(v1, 9); c.vh = c.h; c.spin += c.v * dt / c.K.r; c.gas = 0;
       if (dist < 90 && c.v > 1.5 && Math.random() < dt * 5) emit(c.x - Math.cos(c.h) * 1.1, groundH(c.x, c.z) + 0.1, c.z - Math.sin(c.h) * 1.1, (Math.random() - 0.5), 0.6 + Math.random() * 0.6, (Math.random() - 0.5), 0.26, 0.45);
     });
-    if (u.near && !u.hey && dist < 11 && !thief(u)) { u.hey = true; polSay(u, '¡Buenas!', '¡Buenas! ¿Todo bien?'); } if (dist > 40) u.hey = false; return;
+    if (u.near && !u.hey && dist < 11 && !thief(u)) { u.hey = true; polSay(u, '¡Buenas!', 'hola'); } if (dist > 40) u.hey = false; return;
   }
   // ---- a pie
   const T0 = u.t, th = thief(u), c = u.c; for (const k of u.cars) if (!(k === CAR && th)) k.v = 0;
@@ -192,7 +194,7 @@ function updateUnit(u, dt) {
     if (WK.ph === 'steal') { if (Math.hypot(R.x - p.x, R.z - p.z) > 2.6) copGo(p, R.x, R.z, 3.5, dt); else copFace(p, R.x, R.z, dt); continue; }
     const dp = Math.hypot(R.x - p.x, R.z - p.z), far = Math.min(dp, Math.hypot(camera.position.x - p.x, camera.position.z - p.z)), vel = 4.7 + (far > 75 ? Math.min(34, (far - 75) * 0.3) : 0);   // si te vas lejísimos, atajan sin que se vea
     if (th) {
-      if (dp < 40) polSay(u, '¡ALTO, POLICÍA!', '¡Alto, policía! ¡Para el vehículo!');
+      if (dp < 40 && u.shout <= 0) { u.k = !u.k; if (u.k) polSay(u, '¡ALTO, POLICÍA!', 'alto'); else polSay(u, '¡QUE TE PARES!', 'baja'); }
       if (CAR.v * CAR.v > 12 && dp < 1.7) { p.quick = false; p.f = [p.x, p.z]; const q = carLocal(p.x, p.z)[1] < 0 ? -1 : 1; [p.tx, p.tz] = carPt(0.8, q * 2.6); p.h = Math.atan2(CAR.z - p.z, CAR.x - p.x); setCop(p, 'out'); sfxThump(70, 0.5, 0.2); continue; }   // se tira a un lado
       if (dp < 2.4 && Math.abs(CAR.v) < 2.6 && WK.ph === 'drive' && u.imm === 0 && u.t > 3.5) { polArrest(u, p); return; }
       if (dp > 1.7) copGo(p, R.x, R.z, vel, dt); else copFace(p, R.x, R.z, dt);
@@ -208,8 +210,8 @@ function updateUnit(u, dt) {
   } else if (!th && WK.ph !== 'arrest' && WK.ph !== 'steal' && dist > 420) { for (const k of u.cars) k.used = false; polSnap(u); }
 }
 const inPolSea = () => groundH(R.x, R.z) < -0.7;
-let polCaras = false;
-function updatePolicia(dt) { if (GAME.running && !polCaras) { polCaras = true; for (let i = 1; i < 5; i++) new Image().src = 'cara-pol' + i + '.jpg?v=1'; } for (const u of UNITS) updateUnit(u, dt); }
+const POL_V = ['a', 'b'].flatMap(k => ['hola', 'quieto', 'alto', 'baja', 'preso'].map(n => 'pol-' + k + '-' + n)); let polCaras = false;
+function updatePolicia(dt) { if (GAME.running && SFX.ctx && UNITS.some(u => Math.abs(u.cars[0].x - R.x) < 150)) VOZ.pre(POL_V); if (GAME.running && !polCaras) { polCaras = true; for (let i = 1; i < 5; i++) new Image().src = 'cara-pol' + i + '.jpg?v=1'; } for (const u of UNITS) updateUnit(u, dt); }
 // lo que se manda a la sala mientras me persiguen: [unidad, coches [x, z, h], agentes [x, z, h, estado, lado, paso]]
 function polNet() { const u = UNITS.find(q => q.m !== 'pat'); if (!u) return null; const r = v => Math.round(v * 100) / 100; return [u.id, u.cars.map(c => [r(c.x), r(c.z), r(c.h % TAU)]), u.cops.map(p => { const o = p.s === 'out' || p.s === 'step'; return [r(o ? p.tx : p.x), r(o ? p.tz : p.z), r(p.h % TAU), ['seat', 'out', 'step', 'run', 'board', 'hold'].indexOf(p.s), p.side || copSide(p), r(p.sp)]; })]; }
 
@@ -234,7 +236,7 @@ function copBuild(p) {
   { const N = W('Neck'), HP = W('Hips'), cy = lerp(HP.y, N.y, 0.6), H = (N.y - HP.y) * 0.66, YL = 0xcdf01a, up = pto ? YL : 0x0c1220, shell = (y, q, c, r0 = 1, r1 = 1) => [new T.CylinderGeometry(0.17 * r1, 0.17 * r0, q, 28, 1, true), c, [0, y, 0], [0, 0, 0], [1.1, 1, 0.98]], ps = [shell(-H * 0.27, H * 0.46, pto ? 0x15171a : 0x0c1220, 0.93, 1), shell(H * 0.22, H * 0.54, up, 1, 0.95)];
     for (const y of [-H * 0.27]) for (const x of [-0.09, 0, 0.09]) ps.push([new T.BoxGeometry(0.07, 0.085, 0.03), DK, [x, y, 0.168 - Math.abs(x) * 0.22], [0, x * 1.6, 0]]);
     for (const s of [-1, 1]) ps.push([new T.TorusGeometry(0.135, 0.013, 6, 16, Math.PI), up, [s * 0.1, H * 0.45, 0.0], [0, Math.PI / 2, 0], [1, 0.46, 2.4]]); ps.push([new T.BoxGeometry(0.035, 0.075, 0.03), DK, [0.115, H * 0.36, 0.145]], [new T.CylinderGeometry(0.004, 0.004, 0.09, 6), DK, [0.125, H * 0.36 + 0.075, 0.145]]);
-    const txt = canvasTex(256, 192, (c, w, q) => { c.clearRect(0, 0, w, q); c.fillStyle = pto ? '#4a5058' : '#f3f4f5'; c.textAlign = 'center'; c.font = '900 56px Arial'; c.fillText('POLICÍA', w / 2, 62, 240); c.font = '900 40px Arial'; c.fillText('LOCAL', w / 2, 108); c.font = '900 46px Arial'; c.fillText(pto ? 'SAGUNT' : 'CANET', w / 2, 158, 240); }), tm = MAT(0xffffff, 0.6, 0, { map: txt, transparent: true, polygonOffset: true, polygonOffsetFactor: -3 });
+    const txt = canvasTex(256, 192, (c, w, q) => { c.clearRect(0, 0, w, q); c.fillStyle = pto ? '#4a5058' : '#f3f4f5'; c.textAlign = 'center'; c.font = '900 56px Arial'; c.fillText('POLICÍA', w / 2, 62, 240); c.font = '900 40px Arial'; c.font = '900 50px Arial'; c.fillText(pto ? 'PUERTO' : 'CANET', w / 2, 114, 240); c.fillText('CITY', w / 2, 164, 240); }), tm = MAT(0xffffff, 0.6, 0, { map: txt, transparent: true, polygonOffset: true, polygonOffsetFactor: -3 });
     const a = 0.72, tb = new T.Mesh(new T.CylinderGeometry(0.1725, 0.1725, 0.17, 16, 1, true, Math.PI - a, 2 * a), tm), tf = new T.Mesh(new T.CylinderGeometry(0.173, 0.173, 0.075, 10, 1, true, -0.62, 0.52), tm); for (const o of [tb, tf]) o.scale.set(1.1, 1, 0.98); tb.position.y = H * 0.2; tf.position.y = H * 0.24;
     const ck = new T.Mesh(new T.CylinderGeometry(0.172, 0.171, 0.03, 28, 1, true), MAT(0xffffff, 0.6, 0, { map: checker(40), side: T.DoubleSide })); ck.scale.set(1.1, 1, 0.98); ck.position.y = -H * 0.045; ck.visible = pto; mk.side = T.DoubleSide;
     hang('Spine2', V3(N.x, cy, N.z + 0.012), ps, [tb, tf, ck]);
