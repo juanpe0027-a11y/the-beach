@@ -518,9 +518,29 @@ const PROMS = [   // los paseos marítimos (OpenStreetMap)
     const L = PIER.h1 - PIER.h0, zc = -(PIER.h0 + L / 2); box(20, 1.4, L, conc, 0, 7, zc, g); box(20.8, 0.5, L + 0.8, dark, 0, 6.2, zc, g);
     for (let s = PIER.h0 + 5; s < PIER.h1; s += 12) { for (const x of [-9, -3.2, 3.2, 9]) pl(x, -s, 6.4, x + (x < 0 ? -1.4 : 1.4)); box(20.6, 0.8, 1.2, dark, 0, 5.7, -s, g, false); for (const x of [-9.2, 9.2]) { const b = new T.Mesh(new T.CylinderGeometry(0.28, 0.35, 0.7, 10), rust); b.position.set(x, 8, -s - 4); g.add(b); } }
     for (const x of [-6, 6]) box(0.18, 0.16, L - 10, rust, x, 7.76, zc, g, false);   // los carriles de las cargadoras
+    // ---- la punta, como en la foto aérea que mandó el usuario: la pasarela blanca de celosía en dos tramos,
+    //      los pilares de hormigón y el faro, un mástil fino a franjas (tres destellos blancos cada 10 s). Sin la caseta ni la barcaza: no las quiere
+    const WX = 7.6, WY = 7.5, W1 = PIER.h1 + 40, W2 = PIER.h1 + 104, white = MAT(0xeef1f2, 0.45, 0.2), grey = MAT(0x8d9092, 0.8, 0.2), red = MAT(0xb23a2c, 0.6), blk = MAT(0x1b1d20, 0.55), cem = MAT(0xa39c8e, 0.95), lat = [];
+    PIER.tip = [[W1, WX, 2.1], [W2 + 1, WX, 2.6]];
+    const bar = (a, b, r) => { const d = V3().subVectors(b, a), L = d.length(), e = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(UP, d.normalize())); lat.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2, rx: e.x, ry: e.y, rz: e.z, sx: r, sy: L, sz: r }); };
+    for (const [a, b] of [[PIER.h1 - 1, W1 - 0.6], [W1 + 0.6, W2 - 1.4]]) {
+      const len = b - a, n = Math.round(len / 2.4), st = len / n; box(1.8, 0.12, len, grey, WX, WY, -(a + b) / 2, g);
+      for (const sx of [-0.95, 0.95]) { for (const y of [0, 2.1]) bar(V3(WX + sx, WY + y, -a), V3(WX + sx, WY + y, -b), 0.17); bar(V3(WX + sx, WY + 1.05, -a), V3(WX + sx, WY + 1.05, -b), 0.07);
+        for (let k = 0; k <= n; k++) { const s = a + k * st; bar(V3(WX + sx, WY, -s), V3(WX + sx, WY + 2.1, -s), 0.12); if (k < n) bar(V3(WX + sx, WY, -s), V3(WX + sx, WY + 2.1, -s - st), 0.09); } }
+      for (let k = 0; k < n; k++) { const s = a + k * st, q = k % 2 ? 0.95 : -0.95; bar(V3(WX + q, WY + 2.1, -s), V3(WX - q, WY + 2.1, -s - st), 0.08); }
+    }
+    inst(new T.BoxGeometry(1, 1, 1), white, lat, g, true);
+    const cyl = (r0, r1, h, m, x, y, z, n = 24) => { const c = new T.Mesh(new T.CylinderGeometry(r0, r1, h, n), m); c.position.set(x, y, z); c.castShadow = c.receiveShadow = true; g.add(c); return c; };
+    const ring = (x, y, z, r, n, h) => { for (let k = 0; k < n; k++) { const a = k * TAU / n; rod(V3(x + r * Math.cos(a), y, z + r * Math.sin(a)), V3(x + r * Math.cos(a), y + h, z + r * Math.sin(a)), 0.04, white, g); } for (const q of [0.5, 1]) { const t = new T.Mesh(new T.TorusGeometry(r, 0.04, 6, 32), white); t.rotation.x = Math.PI / 2; t.position.set(x, y + h * q, z); g.add(t); } };
+    cyl(1.45, 1.45, 11, cem, WX, 1.6, -W1); cyl(1.48, 1.48, 1.6, pile, WX, 0.2, -W1); box(3, 0.3, 2.6, grey, WX, WY - 0.2, -W1, g);
+    const TZ = -W2 - 1; cyl(1.95, 1.95, 11, cem, WX, 1.3, TZ); cyl(1.98, 1.98, 1.8, pile, WX, 0.2, TZ); cyl(2.9, 2.6, 0.45, grey, WX, WY - 0.35, TZ, 32); ring(WX, WY - 0.12, TZ, 2.8, 14, 1.1);
+    const LZ = TZ + 0.2, LY = WY - 0.1; cyl(0.5, 0.6, 0.5, grey, WX, LY + 0.25, LZ); [white, blk, white, blk, white, blk, red].forEach((m, k) => cyl(0.24 - k * 0.012, 0.25 - k * 0.012, 1.15, m, WX, LY + 1.05 + k * 1.15, LZ, 14));
+    const HY = LY + 8.75; cyl(0.45, 0.45, 0.08, blk, WX, HY, LZ, 16); const lamp = cyl(0.2, 0.24, 0.5, MAT(0xffffff, 0.15, 0, { emissive: 0xfff6d8, emissiveIntensity: 0.4 }), WX, HY + 0.3, LZ, 14); rod(V3(WX, HY + 0.5, LZ), V3(WX, HY + 1.3, LZ), 0.025, blk, g);
+    const halo = new T.Sprite(new T.SpriteMaterial({ map: canvasTex(64, 64, (c, w) => { const q = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(0.25, 'rgba(255,246,205,.6)'); q.addColorStop(1, 'rgba(255,240,180,0)'); c.fillStyle = q; c.fillRect(0, 0, w, w); }), transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0, fog: false }));
+    halo.position.set(WX, HY + 0.3, LZ); g.add(halo);
+    halo.onBeforeRender = (r, sc, cam) => { const t = Date.now() / 1000 % 10, on = t < 3 && t % 1 < 0.45 ? Math.sin(Math.PI * (t % 1) / 0.45) : 0, d = Math.min(cam.position.distanceTo(tipW), 2500); halo.material.opacity = on; lamp.material.emissiveIntensity = 0.4 + 3 * on; halo.scale.setScalar(2.5 + d * 0.03); };
+    g.updateMatrixWorld(true); const tipW = halo.getWorldPosition(V3());
     inst(new T.CylinderGeometry(1, 1, 1, 10), pile, piles, g, true);
-    const tip = -PIER.h1 + 4; [0x111111, 0xe8c21a, 0x111111].forEach((c, k) => { const s = new T.Mesh(new T.CylinderGeometry(0.5, 0.5, 1.1, 14), MAT(c, 0.5)); s.position.set(0, 8.3 + k * 1.1, tip); g.add(s); });
-    const lamp = new T.Mesh(new T.SphereGeometry(0.22, 10, 8), MAT(0xffffff, 0.2, 0, { emissive: 0xfff2a0, emissiveIntensity: 0.8 })); lamp.position.set(0, 11.7, tip); g.add(lamp);
     // el paseo nuevo hasta el arranque: barandilla del lado de la playa
     const rail = []; for (const q of along([[1693, 135], [1826, -228]], 2.5, -11)) rail.push({ x: q.x, y: groundH(q.x, q.z), z: q.z, ry: -q.a });
     inst(mergeParts([[new T.BoxGeometry(0.06, 1.05, 0.06), 0x6a7076, [0, 0.52, 0]], ...[0.35, 0.7, 1.05].map(y => [new T.BoxGeometry(2.5, 0.05, 0.05), 0x8a9096, [0, y, 0]])]), MAT(0xffffff, 0.5, 0.5, { vertexColors: true }), rail);
