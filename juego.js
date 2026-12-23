@@ -378,7 +378,11 @@ function solidAt(x, z, mode) {
   if ((x + 143) ** 2 + (z + 239) ** 2 < 30 || (x + 128) ** 2 + (z + 276) ** 2 < 30) return 'las rocas';
   const dx = x - PIER.x, dz = z - PIER.z, u = dx * PIER.ax + dz * PIER.az, v = Math.abs(dx * PIER.az - dz * PIER.ax);   // a lo largo y a lo ancho del Pantalán
   if (u > PIER.h0 - 1 && u < PIER.h1 + 1 && v < 11.5) return 'el Pantalán';
-  if (v < 5 && u > 20 && u < 840) for (const q of PIER.bents) if (Math.abs(u - q) < 1.4) return 'un pilote del Pantalán';
+  if (v < 5.4 && u > 15 && u < 850) {
+    for (const q of PIER.bents) if (Math.abs(u - q) < 1.4) return 'un pilar del Pantalán';
+    if (u > PIER.slab[0] && u < PIER.slab[1]) return 'el tramo caído del Pantalán';
+    if (mode === 'kite') for (const [a, b] of PIER.decks) if (u > a - 1 && u < b + 1) return 'el Pantalán';   // con la cometa no se pasa por debajo del tablero; con lo demás, sí
+  }
   return null;
 }
 function zoneName(x, z) {
@@ -1017,7 +1021,7 @@ const mapBg = (() => {
   }
   g.putImageData(im, 0, 0); g.fillStyle = '#e9e2d0';
   for (const s2 of PIER.bents) g.fillRect((MAP.z1 - PIER.z - PIER.az * s2) / MAP.m, (PIER.x + PIER.ax * s2 - MAP.x0) / MAP.m, 1.5, 1.5);
-  g.strokeStyle = '#e9e2d0'; g.lineWidth = 3; g.beginPath(); for (const s2 of [PIER.h0, PIER.h1]) g.lineTo((MAP.z1 - PIER.z - PIER.az * s2) / MAP.m, (PIER.x + PIER.ax * s2 - MAP.x0) / MAP.m); g.stroke();
+  g.strokeStyle = '#e9e2d0'; for (const [w, a, b] of [[3, PIER.h0, PIER.h1], ...PIER.decks.map(d => [1.6, ...d])]) { g.lineWidth = w; g.beginPath(); for (const s2 of [a, b]) g.lineTo((MAP.z1 - PIER.z - PIER.az * s2) / MAP.m, (PIER.x + PIER.ax * s2 - MAP.x0) / MAP.m); g.stroke(); }
   return c;
 })();
 const mp = (x, z) => [mapCv.width * 0.5 + (R.z - z) / MAP.m + MAP.ox, mapCv.height * 0.5 + (x - R.x) / MAP.m];

@@ -31,7 +31,7 @@ function drawBig() {
   TILES.forEach((t, i) => { const im = bigTile(t, i); if (!im) return; const s = 1024 / im.width / m, [u, v] = bigXY(TERR.x0 + i * 1024, TERR.z0); g.save(); g.transform(0, s, -s, 0, u, v); g.drawImage(im, 0, 0); g.restore(); });
   const dot = (x, z, r, c, txt, sq) => { const [u, v] = bigXY(x, z); if (u < -40 || v < -40 || u > W + 40 || v > H + 40) return; g.fillStyle = c; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); if (sq) g.rect(u - r, v - r * 0.75, r * 2, r * 1.5); else g.arc(u, v, r, 0, TAU); g.fill(); g.stroke(); if (txt) label(txt, u + r + 5, v + 4); };
   const label = (t, u, v) => { g.font = '700 13px system-ui, Arial'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(8,20,30,.85)'; g.strokeText(t, u, v); g.fillStyle = '#fff'; g.fillText(t, u, v); };
-  g.strokeStyle = '#e9e2d0'; g.lineWidth = Math.max(2, 14 / m); g.setLineDash([3, 5]); g.beginPath(); g.moveTo(...bigXY(PIER.x, PIER.z)); g.lineTo(...bigXY(PIER.x + PIER.ax * PIER.h1, PIER.z + PIER.az * PIER.h1)); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = '#e9e2d0'; g.lineWidth = Math.max(2, 14 / m); { const pt = u => bigXY(PIER.x + PIER.ax * u, PIER.z + PIER.az * u), seg = (a, b) => { g.beginPath(); g.moveTo(...pt(a)); g.lineTo(...pt(b)); g.stroke(); }; for (const q of PIER.bents) seg(q - 1.5, q + 1.5); for (const d of PIER.decks) seg(...d); seg(PIER.h0, PIER.h1); }
   for (const [n, x, z] of PLACES.slice(4)) { const [u, v] = bigXY(x, z); g.fillStyle = '#fff'; g.beginPath(); g.arc(u, v, 3, 0, TAU); g.fill(); label(n, u + 8, v + 4); }
   for (const [x, z] of TOWERS) dot(x, z, 4, '#7a4a30');
   for (const P of POSTS) dot(P.x, P.z, 7, '#ffc56b', m < 2.5 ? P.surf ? 'Tablas de surf' : 'Material' : '');

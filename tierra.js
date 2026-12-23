@@ -495,13 +495,26 @@ const PROMS = [   // los paseos marítimos (OpenStreetMap)
     const lt = new T.Mesh(new T.CylinderGeometry(1.4, 1.4, 2.6, 12), MAT(0xbfe0ea, 0.05, 0.3)); lt.position.y = 31.1; g.add(lt); const cu = new T.Mesh(new T.SphereGeometry(1.6, 16, 8, 0, TAU, 0, Math.PI / 2), dk); cu.position.y = 32.4; g.add(cu); rod(V3(0, 33.5, 0), V3(0, 36, 0), 0.05, dk, g);
   }
 
-  // ---- el Pantalán, como está hoy: sin tablero, quedan los pilotes en parejas y la plataforma del final, separada en el mar
+  // ---- el Pantalán, mezcla del viejo y el de hoy (lo pidió el usuario): los pilares viejos de tres en tres con su viga, falta alguno,
+  //      trozos de tablero a mitad y la plataforma del final, separada en el mar
   {
     const g = new T.Group(); g.position.set(PIER.x, 0, PIER.z); g.rotation.y = -Math.asin(PIER.ax); world.add(g);
     const pile = MAT(0x5a4538, 0.85, 0.2), rust = MAT(0x8a4a2a, 0.85, 0.3), conc = MAT(0xc4bdaa, 0.92), dark = MAT(0x8f887a, 0.95), piles = [];
     const pl = (x0, z, top, x1 = x0) => { const d = V3(x0 - x1, top + 5, 0), L = d.length(), e = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(UP, d.normalize())); piles.push({ x: (x0 + x1) / 2, y: (top - 5) / 2, z, rx: e.x, ry: e.y, rz: e.z, sx: 0.5, sy: L, sz: 0.5 }); };
-    PIER.bents = []; for (const [a, b] of [[24, 236], [352, 508], [682, 836]]) for (let s = a; s <= b; s += 31) PIER.bents.push(s);
-    for (const s of PIER.bents) { const h = 3.2 + (s * 7 % 5) * 0.7; pl(-1.4, -s, h, -4); pl(1.4, -s, h, 4); if (s % 2) box(5.4, 0.9, 1.3, dark, 0, h + 0.2, -s, g); }
+    const DY = 7, deck = MAT(0xc9bea8, 0.9), gone = [4, 5, 9, 18, 22, 23], bare = [2, 7, 20, 25], S = i => 24 + 30 * i; PIER.bents = []; PIER.decks = []; PIER.slab = [S(15) + 4, S(15) + 27];
+    for (let i = 0; i < 28; i++) {
+      if (gone.includes(i)) continue; const s = S(i), h = bare.includes(i) ? 3 + (i * 7 % 5) * 0.6 : DY - 0.8; PIER.bents.push(s);
+      if (!(i === 7)) pl(0, -s, h); pl(-2.6, -s, h, -4.9); if (i !== 25) pl(2.6, -s, h, 4.9); if (h > 6) box(8.8, 0.9, 1.2, dark, 0, DY - 0.9, -s, g);
+    }
+    const post = [];
+    for (const [a, b] of [[11, 15], [20.9, 21.25], [0, 1.45]]) {   // los trozos de tablero que quedan, con restos de barandilla y de la cinta del mineral
+      const s0 = S(a), s1 = S(b), len = s1 - s0, zc = -(s0 + s1) / 2; if (a === 20.9) { box(8, 1, 7, deck, 0, DY, -S(21), g); PIER.decks.push([S(21) - 4, S(21) + 4]); continue; }
+      PIER.decks.push([s0, s1]); box(8, 1, len, deck, 0, DY, zc, g); box(8.3, 0.35, len + 0.5, dark, 0, DY - 0.55, zc, g, false);
+      for (const sx of [-1, 1]) for (let s = s0; s + 15 <= s1 + 0.1; s += 15) { if ((s * 3 + (sx > 0 ? 7 : 0)) % 4 < 1) continue; box(0.07, 0.07, 15, rust, sx * 3.9, DY + 1.55, -s - 7.5, g, false); for (let k = 0; k <= 15; k += 2.5) post.push({ x: sx * 3.9, y: DY + 1, z: -s - k }); }
+      if (a > 5) box(1.4, 0.9, len * 0.62, rust, 2.2, DY + 0.95, zc + len * 0.12, g);
+    }
+    inst(new T.BoxGeometry(0.06, 1.1, 0.06), rust, post, g);
+    { const m = box(8, 1, 25, deck, 0, 2.6, -(PIER.slab[0] + PIER.slab[1]) / 2, g); m.rotation.x = -0.36; }   // el tramo caído: apoyado en el último pilar y con la otra punta en el agua
     const L = PIER.h1 - PIER.h0, zc = -(PIER.h0 + L / 2); box(20, 1.4, L, conc, 0, 7, zc, g); box(20.8, 0.5, L + 0.8, dark, 0, 6.2, zc, g);
     for (let s = PIER.h0 + 5; s < PIER.h1; s += 12) { for (const x of [-9, -3.2, 3.2, 9]) pl(x, -s, 6.4, x + (x < 0 ? -1.4 : 1.4)); box(20.6, 0.8, 1.2, dark, 0, 5.7, -s, g, false); for (const x of [-9.2, 9.2]) { const b = new T.Mesh(new T.CylinderGeometry(0.28, 0.35, 0.7, 10), rust); b.position.set(x, 8, -s - 4); g.add(b); } }
     for (const x of [-6, 6]) box(0.18, 0.16, L - 10, rust, x, 7.76, zc, g, false);   // los carriles de las cargadoras
