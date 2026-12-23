@@ -106,6 +106,7 @@ const [makeJeep, makeQuad] = (() => {
 })();
 JEEP.m = makeJeep(); QUAD.m = makeQuad();
 function dressJeep(m, st, spin, bag) {   // ruedas, volante y bolsa
+  if (m.dress) { m.dress(st, spin); return; }   // los de la calle (coches.js)
   m.wheels.forEach((w, i) => { w.rotation.y = i < 2 ? -st : 0; w.children[0].rotation.z = -spin; }); if (m.quad) { m.swm.rotation.y = -st; return; } m.swm.rotation.z = -st * 3; m.bk.visible = bag === 'kite'; m.bw.visible = bag === 'wing';
 }
 // lo apoya sobre el terreno con sus cuatro ruedas
@@ -113,9 +114,9 @@ let CARU = null;   // el que se usa de verdad mientras se repasan todos
 function settleJeep(dt) { const C = CARU = CAR; for (CAR of CARS) settleCar(dt); CAR = C; }
 function settleCar(dt) {
   if (CAR.who && CAR.fol) { SH.pinta(CAR); return; }   // lo conduce otro de la sala (compartir.js)
-  if (CAR.K.ski) { settleMoto(dt, CAR); return; }
+  if (CAR.K.ski) { settleMoto(dt, CAR); return; } if (CAR.tra && CAR !== CARU && !CAR.m.g.visible) return;
   const { ax, tk } = CAR.K, w = [[ax, -tk], [ax, tk], [-ax, -tk], [-ax, tk]].map(([a, b]) => { const [x, z] = carPt(a, b); return groundH(x, z); });
-  const p = (w[0] + w[1] - w[2] - w[3]) / 2 / (2 * ax) + CAR.pit, r = (w[1] + w[3] - w[0] - w[2]) / 2 / (2 * tk) + clamp(CAR.v * CAR.st * 0.012, -0.05, 0.05), c = Math.cos(CAR.h), s = Math.sin(CAR.h);
+  const p = (w[0] + w[1] - w[2] - w[3]) / 2 / (2 * ax) + CAR.pit, r = (w[1] + w[3] - w[0] - w[2]) / 2 / (2 * tk) + (CAR.K.bike ? -Math.tan(CAR.lean || 0) : clamp(CAR.v * CAR.st * 0.012, -0.05, 0.05)), c = Math.cos(CAR.h), s = Math.sin(CAR.h);
   const X = V3(c, p, s).normalize(), Z = V3(-s, r, c).normalize(), Y = V3().crossVectors(Z, X).normalize(); Z.crossVectors(X, Y);
   const q = basisQ(X, Y, Z), y = (w[0] + w[1] + w[2] + w[3]) / 4 - 0.015, k = dt < 0 ? 1 : clamp(dt * 11, 0, 1); CAR.y = lerp(CAR.y, y, k); CAR.q.slerp(q, k);
   CAR.m.g.position.set(CAR.x, CAR.y, CAR.z); CAR.m.g.quaternion.copy(CAR.q); dressJeep(CAR.m, CAR.st, CAR.spin, CAR.load ? GAME.mode : ''); CAR.m.g.updateMatrixWorld(true);
@@ -146,7 +147,7 @@ function carReset() { CAR.load = false; for (const c of CARS) { c.v = 0; c.gas =
 function carNear() {   // el más cercano que se pueda coger: ni los que lleva otro ni una patrulla que otro esté robando
   if (WK.ph !== 'free') return false; const d = c => Math.hypot(R.x - c.x, R.z - c.z) + 1 - c.K.l / 2, L = CARS.filter(c => !c.who && !(c.hid && (!c.pol || polOcc(c)))); if (!L.length) return false; CAR = L.reduce((a, b) => d(b) < d(a) ? b : a); return Math.hypot(R.x - CAR.x, R.z - CAR.z) < CAR.K.l + 1.4;
 }
-function beginCar() { if (WK.ph !== 'free') return; if (CAR.K.ski) MOTO = CAR; CAR.n = (CAR.n || 0) + 1; CAR.tgt = null; CAR.side = carLocal(R.x, R.z)[1] < 0 ? -1 : 1; if (Math.abs(carLocal(R.x, R.z)[1]) < 0.9) CAR.side = -1; setPh('geton'); WK.stuck = 0; }
+function beginCar() { if (WK.ph !== 'free') return; if (CAR.K.ski) MOTO = CAR; CAR.n = (CAR.n || 0) + 1; CAR.tgt = null; CAR.side = carLocal(R.x, R.z)[1] < 0 ? -1 : 1; if (Math.abs(carLocal(R.x, R.z)[1]) < 0.9) CAR.side = -1; if (CAR.tra && CAR.onT) TR.coge(CAR); setPh('geton'); WK.stuck = 0; }
 // el botón 🚙 (o la V): te lleva hasta el jeep; en el agua, sales a la arena por el pasillo más cercano a él
 function toJeep() {
   if (!GAME.running) return;
@@ -183,7 +184,7 @@ function updateJeep(dt) {
     else { WK.sp = 0; R.h += clamp(angDiff(R.h, CAR.h), -7 * dt, 7 * dt); if (Math.abs(angDiff(R.h, CAR.h)) < 0.1 || t > 5) { if (CAR.K.cap && WK.gear && !CAR.load && Math.hypot(WK.gear.x - CAR.x, WK.gear.z - CAR.z) < 12) loadGear(); CAR.p0 = [R.x, R.z]; if (!polRob(CAR)) setPh('sit'); } }
     R.y = groundH(R.x, R.z);
   } else if (WK.ph === 'sit') {
-    CAR.seat = ease(t / 1.0); if (t > 1.05) { CAR.seat = 1; setPh('drive'); CAR.used = true; WK.camT = 9; CAR.off = false; CAR.hb = 0; WK.press = true; sfxThump(70, 0.35, 0.3); say('AL VOLANTE<small>derecha: pulsa para acelerar y arrastra para mirar · izquierda: gira</small>', 'clean', 3.2); }
+    CAR.seat = ease(t / 1.0); if (t > 1.05) { CAR.seat = 1; setPh('drive'); CAR.used = true; WK.camT = 9; CAR.off = false; CAR.hb = 0; WK.press = true; sfxThump(70, 0.35, 0.3); say((CAR.K.bike ? 'EN MARCHA' : 'AL VOLANTE') + '<small>derecha: pulsa para acelerar y arrastra para mirar · izquierda: gira</small>', 'clean', 3.2); }
   } else if (WK.ph === 'drive') {
     const P = pedals(CAR, dt), ix = P.ix; let iy = P.iy, bk = P.brake;
     const [cx, cy] = carLook(dt); WK.cy += cx * 1.25 * dt; WK.cp = clamp(WK.cp - cy * 0.6 * dt, -0.02, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
@@ -194,12 +195,12 @@ function updateJeep(dt) {
     const c = groundC(CAR.x, CAR.z), hard = c === G_.TOWN || c === G_.QUAY, wet = groundH(CAR.x, CAR.z) < 0.05, vm = CAR.K.vm[hard ? 0 : wet ? 1 : 2], v0 = CAR.v; CAR.gas = iy;
     if (CAR.off) CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), 9 * dt);
     else if (bk) CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), (CAR.v > 0 ? hard ? 7.2 : 6.4 : 9) * dt);
-    else if (iy > 0) CAR.v += (CAR.v < 0 ? 9 : (CAR.K.quad ? 6 : 4.6) * (1 - CAR.v / vm)) * iy * dt;
+    else if (iy > 0) CAR.v += (CAR.v < 0 ? 9 : (CAR.K.ac || (CAR.K.quad ? 6 : 4.6)) * (1 - CAR.v / vm)) * iy * dt;
     else if (iy < 0) CAR.v += (CAR.v > 0.2 ? 9.5 : 3.2 * (1 + CAR.v / 4.5)) * iy * dt;
     else CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), (hard ? 1 : 2.2) * dt);
     if (Math.abs(CAR.v) > vm) CAR.v -= Math.sign(CAR.v) * 6 * dt;
     const stT = ix * 0.6 / (1 + Math.abs(CAR.v) * 0.09); CAR.st = lerp(CAR.st, stT, clamp(dt * 5, 0, 1));
-    const yr = CAR.v * Math.tan(CAR.st) / (CAR.K.quad ? 1.7 : 2.5), ym = 7 / Math.max(1, Math.abs(CAR.v));
+    const yr = CAR.v * Math.tan(CAR.st) / (CAR.K.bike ? Math.max(1.5, CAR.K.ax * 2.2) : CAR.K.quad ? 1.7 : 2.5), ym = 7 / Math.max(1, Math.abs(CAR.v));
     // freno de mano: se bloquean las ruedas de atrás y el culo se cruza hacia fuera hasta un ángulo que manda el volante; al soltar, agarra y se endereza solo
     const dr = bk && CAR.v > 1.5; if (dr && !CAR.dr) CAR.ds = Math.abs(ix) > 0.12 ? Math.sign(ix) : Math.sign(CAR.st) || (Math.random() < 0.5 ? -1 : 1); CAR.dr = dr; if (Math.abs(ix) > 0.12) CAR.ds = Math.sign(ix);
     CAR.hb = clamp((CAR.hb || 0) + dt * (dr ? 6 : -2.4), 0, 1); const sl = Math.max(0.3, Math.abs(ix)) * CAR.ds * 0.95 * smooth(1, 8, CAR.v), yd = clamp(angDiff(CAR.h, CAR.vh + sl) * 4.5, -2.6, 2.6), yn = clamp(yr, -ym, ym), hb = CAR.hb;
@@ -207,7 +208,7 @@ function updateJeep(dt) {
     CAR.vh = CAR.vh + angDiff(CAR.vh, nh) * clamp(dt * lerp(hard ? 12 : 5, 0.95, Math.sqrt(hb)), 0, 1); if (Math.abs(CAR.v) < 0.15) CAR.vh = nh;   // en la arena derrapa un poco
     CAR.slip = Math.abs(CAR.v) > 1.5 ? angDiff(CAR.vh, nh) : 0; if (CAR.v < 0) CAR.slip = 0;
     CAR.pit = lerp(CAR.pit, clamp((CAR.v - v0) / dt * 0.004, -0.045, 0.03), clamp(dt * 5, 0, 1));
-    CAR.near = OBST.filter(o => Math.abs(o[0] - CAR.x) < 7 && Math.abs(o[1] - CAR.z) < 7); if (WK.gear && !CAR.load) CAR.near.push([WK.gear.x, WK.gear.z, 0.7]); for (const it of BASE.items) if (it.g.visible) CAR.near.push([it.x, it.z, 0.8]); for (const o of CARS) if (o !== CAR) CAR.near.push([o.x, o.z, o.K.w + 0.5]); for (const P of POSTS) if (P.ks && P.kite.visible) CAR.near.push([P.ks.p.x, P.ks.p.z, 2.6]);
+    TR.choca(dt); CAR.near = OBST.filter(o => Math.abs(o[0] - CAR.x) < 7 && Math.abs(o[1] - CAR.z) < 7); if (WK.gear && !CAR.load) CAR.near.push([WK.gear.x, WK.gear.z, 0.7]); for (const it of BASE.items) if (it.g.visible) CAR.near.push([it.x, it.z, 0.8]); for (const o of CARS) if (o !== CAR && !TR.empuja(o)) CAR.near.push([o.x, o.z, o.K.w + 0.5]); for (const P of POSTS) if (P.ks && P.kite.visible) CAR.near.push([P.ks.p.x, P.ks.p.z, 2.6]);
     const nx = CAR.x + Math.cos(CAR.vh) * CAR.v * dt, nz = CAR.z + Math.sin(CAR.vh) * CAR.v * dt, now = carHit(CAR.x, CAR.z, CAR.h);
     if (carHit(nx, nz, nh) <= now + (now > 0 ? -1e-4 : 0) || carHit(nx, nz, nh) === 0) { CAR.x = nx; CAR.z = nz; CAR.h = nh; }
     else { if (carHit(nx, nz, CAR.h) === 0) { CAR.x = nx; CAR.z = nz; } else { if (Math.abs(CAR.v) > 2.5) { sfxThump(60, 0.5, 0.25); sfxBurst(0.25, 900, 150, 0.25); say('¡CUIDADO!', 'fall', 0.9); } CAR.v *= -0.22; } }
@@ -241,13 +242,14 @@ function tracks(dt, c, wet) {
     CAR.sq = (CAR.sq || 0) - dt; if (CAR.sq <= 0) { CAR.sq = 0.11; const f = clamp(CAR.v / 14, 0.2, 1); if (sand) sfxBurst(0.2, 1500, 500, 0.2 * f); else sfxSkid(0.2, 0.12 * f); }
   }
   while (CAR.tr > 0.5) {
-    CAR.tr -= 0.5; if ((sand || sk) && !wet) for (const s of [-CAR.K.tk, CAR.K.tk]) { const [x, z] = carPt(-CAR.K.ax - Math.sign(CAR.v) * CAR.tr, s); Obj.position.set(x, groundH(x, z) + 0.014, z); Obj.rotation.set(0, -CAR.h, 0); Obj.scale.set(1, 1, 1); Obj.updateMatrix(); TRACKS.m.setMatrixAt(TRACKS.i, Obj.matrix); TRACKS.i = (TRACKS.i + 1) % TRACKS.N; TRACKS.m.count = Math.min(TRACKS.N, TRACKS.m.count + 1); TRACKS.m.instanceMatrix.needsUpdate = true; }
+    CAR.tr -= 0.5; if ((sand || sk) && !wet) for (const s of CAR.K.bike ? [0] : [-CAR.K.tk, CAR.K.tk]) { const [x, z] = carPt(-CAR.K.ax - Math.sign(CAR.v) * CAR.tr, s); Obj.position.set(x, groundH(x, z) + 0.014, z); Obj.rotation.set(0, -CAR.h, 0); Obj.scale.set(1, 1, 1); Obj.updateMatrix(); TRACKS.m.setMatrixAt(TRACKS.i, Obj.matrix); TRACKS.i = (TRACKS.i + 1) % TRACKS.N; TRACKS.m.count = Math.min(TRACKS.N, TRACKS.m.count + 1); TRACKS.m.instanceMatrix.needsUpdate = true; }
   }
   if (Math.abs(CAR.v) > 3 && (wet || sand) && Math.random() < dt * Math.abs(CAR.v) * (wet ? 5 : 1.6)) for (const s of [-CAR.K.tk, CAR.K.tk]) { const [x, z] = carPt(-CAR.K.ax - 0.1, s), b = -Math.sign(CAR.v) * (wet ? 2.5 : 1.2); emit(x, groundH(x, z) + 0.08 + (wet ? 0.1 : 0), z, Math.cos(CAR.h) * b + (Math.random() - 0.5) * 2, (wet ? 2 : 0.7) + Math.random(), Math.sin(CAR.h) * b + (Math.random() - 0.5) * 2, wet ? 0.3 : 0.35, wet ? 0.7 : 0.5); }
 }
 
 // ---- postura al volante (mismo espacio del cuerpo que al andar: mira a +Z, izquierda = +X)
 function poseSeat(st, t, quad) {
+  if (quad && quad.hy) { poseRide(quad, st, t); return; }   // las motos y el patinete (coches.js)
   if (quad) {   // a horcajadas, inclinado hacia el manillar
     const b = 0.012 * Math.sin(t * 19) * Math.min(1, Math.abs(CAR.v) / 6), L = Math.sin(st) * 0.16;
     for (const [H, F, K, To, s] of [[J.hF, J.fF, J.kF, J.toeF, 1], [J.hB, J.fB, J.kB, J.toeB, -1]]) { H.set(s * 0.095, 0.97 + b, -0.12); F.set(s * 0.33, 0.47, 0.02); kneeIK(H, F, 0.43, 0.43, K); K.x += s * 0.1; To.set(s * 0.36, 0.42, 0.19); }

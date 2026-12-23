@@ -18,7 +18,7 @@ function canWalk(x, z) {
   const c = groundC(x, z); if (c === G_.BUILD || c === G_.ROCK || c === G_.BASIN || groundH(x, z) < -0.8 || urbSolid(x, z)) return false;
   if (!inCar() && inCarBox(x, z, 0.25) || WK.ph === 'geton' && inCarBox(x, z, 0.1)) return false;
   for (const o of OBST) { const dx = o[0] - x, dz = o[1] - z; if (Math.abs(dx) < 5 && dx * dx + dz * dz < (o[2] + 0.28) ** 2) return false; }
-  return !(WK.ph === 'free' && psSolid(x, z));
+  return !(WK.ph === 'free' && (psSolid(x, z) || window.__TR && TR.solido(x, z)));
 }
 // un paso en la dirección a: si hay algo delante, resbala por el lado
 function stepTo(a, d) {
@@ -146,10 +146,10 @@ function updateWalk(dt, S) {
     const k = IN.kb, ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), iy = clamp(IN.L.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1), m = Math.min(1, Math.hypot(ix, iy));
     const cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0), cy = IN.R.y; WK.cy += cx * 2.4 * dt; WK.cp = clamp(WK.cp - cy * 1.4 * dt, -0.12, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
     const nit = nearItem(), dg = WK.gear && !CAR.load ? Math.hypot(R.x - WK.gear.x, R.z - WK.gear.z) : 99, dc = carNear() ? Math.hypot(R.x - CAR.x, R.z - CAR.z) - 1 : 99, item = nit && nit.d < dg && nit.d < dc ? nit.it : null, car = !item && dc < dg; WK.car = car; WK.item = item; WK.ps = window.__SH ? SH.cerca() : null; WK.ns = WK.ps ? null : nearSled();
-    const near = !item && !car && dg < 3.2; WK.near = near;
-    if (m > 0.12) { dir = WK.cy + Math.atan2(ix, iy); const run = k.ShiftLeft || k.ShiftRight || IN.btn.jump && !near && !car && !item && !WK.ps || m > 0.97 && IN.L.on && WK.push > 1.2; want = run ? 4.3 : 0.5 + 1.25 * m; WK.push = m > 0.97 ? (WK.push || 0) + dt : 0; if (WK.camT > 1.2) WK.cy += angDiff(WK.cy, dir) * clamp(dt * 0.9, 0, 1) * (Math.abs(angDiff(WK.cy, dir)) < 2.2 ? smooth(0.22, 0.6, Math.abs(ix)) : 0); }
+    const near = !item && !car && dg < 3.2; WK.near = near; const col = WK.col = near || car || item || WK.ps || WK.ns ? null : TR.blanco();   // alguien a mano: colleja
+    if (m > 0.12) { dir = WK.cy + Math.atan2(ix, iy); const run = k.ShiftLeft || k.ShiftRight || IN.btn.jump && !near && !car && !item && !WK.ps && !(col && !WK.press) || m > 0.97 && IN.L.on && WK.push > 1.2; want = run ? 4.3 : 0.5 + 1.25 * m; WK.push = m > 0.97 ? (WK.push || 0) + dt : 0; if (WK.camT > 1.2) WK.cy += angDiff(WK.cy, dir) * clamp(dt * 0.9, 0, 1) * (Math.abs(angDiff(WK.cy, dir)) < 2.2 ? smooth(0.22, 0.6, Math.abs(ix)) : 0); }
     const deep = groundH(R.x, R.z); if (deep < -0.15) want *= 0.62;   // por el agua se anda más despacio
-    const act = IN.btn.jump || k.Enter; if (act && !WK.press) { if (WK.ps) { SH.empieza(WK.ps); return; } if (WK.ns) { beginSled(WK.ns); return; } if (near) beginBack(); else if (car) beginCar(); else if (item) takeItem(item); } WK.press = act;
+    const act = IN.btn.jump || k.Enter; if (act && !WK.press) { if (WK.ps) { SH.empieza(WK.ps); return; } if (WK.ns) { beginSled(WK.ns); return; } if (near) beginBack(); else if (car) beginCar(); else if (item) takeItem(item); else if (col) TR.colleja(col); } WK.press = act; if (WK.sl > 0) want = 0; if (WK.gp > 0.5) want = Math.min(want, 0.6);
   } else if (WK.ph === 'go') {
     const G = WK.gear, c = Math.cos(G.a - 0.5), s = Math.sin(G.a - 0.5), gx = G.x - c * 0.55 - s * 0.35, gz = G.z - s * 0.55 + c * 0.35, d = Math.hypot(gx - R.x, gz - R.z);
     if (d < 0.2 || t > 7) WK.arr = true;
@@ -236,6 +236,10 @@ function poseWalk(W, h, mode, t) {
   J.gF = lerp(0.35, 1, W.carry); J.gB = lerp(0.35, 1, W.right);
   if (W.carry > 0.01) { J.aF.lerp(wkT.a.set(0.36 + (mode === 'wing' ? 0.05 : 0), (mode === 'wing' ? 0.84 : 0.87) - cr * 0.3, 0.05 + 0.05 * Math.sin(ph)), W.carry); J.eF.lerp(wkT.b.copy(J.sF).lerp(J.aF, 0.5).add(wkT.a.set(0.05, 0, -0.06)), W.carry); }
   if (W.right > 0.01) { J.aB.lerp(mode === 'wing' ? wkT.a.set(-0.34, 1.86 - cr * 0.4, 0.16) : mode === 'sup' ? wkT.a.set(-0.34, 1.02 - cr * 0.4, 0.16) : wkT.a.set(-0.16, J.ch.y - 0.06 + 0.2 * (1 - (W.kg || 0)), J.ch.z + 0.4), W.right); J.eB.lerp(wkT.b.copy(J.sB).lerp(J.aB, 0.5).add(wkT.a.set(-0.08, mode === 'wing' ? 0.02 : -0.08, mode === 'wing' ? 0.1 : -0.02)), W.right); }
+  if (W.sl > 0) {   // colleja: la mano atrás, de golpe adelante, y vuelve
+    const u = W.sl, a = u < 0.26 ? ease(u / 0.26) : u < 0.4 ? 1 : 1 - ease((u - 0.4) / 0.6), k = u < 0.26 ? 0 : clamp((u - 0.26) / 0.12, 0, 1); J.aB.lerp(wkT.a.set(lerp(-0.5, 0.04, k), lerp(1.56, 1.5, k), lerp(-0.12, 0.62, k)), a); J.eB.lerp(wkT.b.set(lerp(-0.42, -0.24, k), lerp(1.36, 1.36, k), lerp(-0.12, 0.3, k)), a); J.gB = lerp(J.gB, 0.05, a); const z = (k - 0.4) * 0.09 * a; J.ch.z += z; J.hd.z += z; J.sB.z += z * 2;
+  }
+  if (W.gp > 0) { const k = Math.sin(Math.min(1, W.gp * 1.6) * Math.PI / 2) * Math.min(1, W.gp * 3); J.hd.z += 0.12 * k; J.hd.y -= 0.07 * k; J.ch.z += 0.05 * k; J.aB.lerp(wkT.a.set(J.hd.x - 0.05, J.hd.y - 0.1, J.hd.z - 0.13), k); J.eB.lerp(wkT.b.set(J.sB.x - 0.2, J.hd.y - 0.06, J.hd.z), k); }
 }
 const JR = {};
 function poseShore(t) {   // la de a pie, mezclada con la de navegar al bajarse y al subirse

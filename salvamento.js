@@ -22,7 +22,7 @@ for (const S of SVS) {
 // ---- caminos: rejilla de 1 m que rodea lo que haya, y luego se tiran las cuerdas
 function svRuta(S, a, b, r, road) {
   const m = 14, x0 = Math.floor(Math.min(a[0], b[0]) - m), z0 = Math.floor(Math.min(a[1], b[1]) - m), W = Math.ceil(Math.max(a[0], b[0]) + m) - x0, H = Math.ceil(Math.max(a[1], b[1]) + m) - z0, own = road ? S.A.ob : [], ob = OBST.filter(o => o[0] > x0 - 3 && o[0] < x0 + W + 3 && o[1] > z0 - 3 && o[1] < z0 + H + 3 && !own.includes(o));
-  for (const c of CARS) if (c !== S.M && !c.pol) ob.push([c.x, c.z, c.K.l]); if (!road) for (const i of BASE.items) ob.push([i.x, i.z, 1]);
+  for (const c of CARS) if (c !== S.M && !c.pol && !(c.tra && c.onT)) ob.push([c.x, c.z, c.K.l]); if (!road) for (const i of BASE.items) ob.push([i.x, i.z, 1]);
   const C = new Int8Array(W * H).fill(-1), P8 = [0, 1, 2, 3, 4, 5, 6, 7].map(k => [Math.cos(k * TAU / 8), Math.sin(k * TAU / 8)]);
   const libre = (x, z) => { for (const o of ob) { const dx = o[0] - x, dz = o[1] - z, q = o[2] + r; if (dx * dx + dz * dz < q * q) return false; } if (!road && S.blk(x, z)) return false; const c = groundC(x, z); if (c === G_.BUILD || road && c === G_.SAND) return false; return !P8.some(([u, v]) => urbSolid(x + u * r, z + v * r)); };
   const ok = (i, j) => { if (i < 0 || j < 0 || i >= W || j >= H) return false; const k = j * W + i; if (C[k] < 0) C[k] = libre(x0 + i + 0.5, z0 + j + 0.5) ? 1 : 0; return C[k] === 1; };

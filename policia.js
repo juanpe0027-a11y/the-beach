@@ -176,7 +176,7 @@ function polMueve(u, dt, want, dist, ac = 2.4) {   // por el camino, rodeando lo
     u.cars.forEach((c, i) => {
       const [ds, dl] = polSlot(u, i), s = u.s + ds, th = polDir(u, s), [px, pz] = polAt(u, s), o = u.off[i], ol = Math.hypot(...o), cs = Math.cos(th), sn = Math.sin(th);
       if (ol > 0.01) { const q = Math.max(0, ol - Math.max(0.2, u.v * 0.75) * dt) / ol; o[0] *= q; o[1] *= q; } else o[0] = o[1] = 0;
-      let dw = 0; for (const e of CARS) if (!u.cars.includes(e) && !e.hid) { const dx = e.x - px, dz = e.z - pz, f = cs * dx + sn * dz, l = -sn * dx + cs * dz; if (f > -4 && f < 13 && Math.abs(l) < 3.2 + dl * 0) dw = l > 0 ? l - 3.3 : l + 3.3; }   // rodea lo que haya aparcado
+      let dw = 0; for (const e of CARS) if (!u.cars.includes(e) && !e.hid && !(e.tra && e.onT)) { const dx = e.x - px, dz = e.z - pz, f = cs * dx + sn * dz, l = -sn * dx + cs * dz; if (f > -4 && f < 13 && Math.abs(l) < 3.2 + dl * 0) dw = l > 0 ? l - 3.3 : l + 3.3; }   // rodea lo que haya aparcado
       u.dg[i] += clamp(dw - u.dg[i], -1.6 * dt, 1.6 * dt) * Math.min(1, u.v / 2); const L = dl + u.dg[i], x = px - sn * L + o[0], z = pz + cs * L + o[1], mx = x - c.x, mz = z - c.z, mv = Math.hypot(mx, mz);
       if (mv > 0.4 * dt && u.v > 0.3) { const a = Math.atan2(mz, mx), t = clamp(angDiff(c.h, a), -1.7 * dt, 1.7 * dt); c.h += t; c.st = lerp(c.st, clamp(t / dt / Math.max(1, u.v) * 2.2, -0.5, 0.5), clamp(dt * 5, 0, 1)); }
       const v1 = mv / Math.max(dt, 1e-3); c.pit = lerp(c.pit, clamp((u.v - want) * -0.006, -0.03, 0.03), clamp(dt * 4, 0, 1)); c.x = x; c.z = z; c.v = Math.min(v1, 14); c.vh = c.h; c.spin += c.v * dt / c.K.r; c.gas = 0;
