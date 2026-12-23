@@ -1079,7 +1079,7 @@ function sfxInit() {
   const ctx = SFX.ctx = new AudioContext(), n = ctx.sampleRate * 7, buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
   SFX.buf = buf; SFX.master = ctx.createGain(); SFX.master.connect(ctx.destination);
-  const loop = (type, f, q) => { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ctx.createGain(); g.gain.value = 0; s.connect(fl).connect(g).connect(SFX.master); s.start(); return { g, fl }; };
+  const loop = (type, f, q) => { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ctx.createGain(); g.gain.value = 0; const hp = [0, 1].map(() => { const h = ctx.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = 480; return h; }); s.connect(fl).connect(hp[0]).connect(hp[1]).connect(g).connect(SFX.master); s.start(); return { g, fl }; };   // sin graves: que no zumbe
   SFX.wind = loop('bandpass', 900, 0.5); SFX.water = loop('bandpass', 1500, 0.8);
 }
 function sfxUpdate() {
@@ -1088,7 +1088,7 @@ function sfxUpdate() {
   const tt = SFX.ctx.currentTime;
   // parado no zumba: se oye el mar que va y viene; el viento, solo al coger velocidad
   const go = clamp((R.state === 'ride' ? R.v : 0) / 14, 0, 1), sea = Math.max(0, Math.sin(tt * 0.62) * 0.6 + Math.sin(tt * 0.37 + 1) * 0.4) ** 1.6;
-  SFX.wind.g.gain.setTargetAtTime(0.035 * sea + 0.09 * go * go, tt, 0.4); SFX.wind.fl.frequency.setTargetAtTime(700 + 900 * sea + 500 * go, tt, 0.4);
+  SFX.wind.g.gain.setTargetAtTime(0.022 * sea * (R.state === 'ride' ? 0 : 1) + 0.07 * go * go, tt, 0.4); SFX.wind.fl.frequency.setTargetAtTime(700 + 900 * sea + 500 * go, tt, 0.4);
   const on = R.state === 'ride' ? (R.foilOn ? 0.25 : 1) : 0;
   SFX.water.g.gain.setTargetAtTime(on * clamp(R.v / 12, 0, 1) * 0.16 + (R.sw ? 0.1 + 0.28 * R.sw.tk : 0), tt, 0.15); SFX.water.fl.frequency.setTargetAtTime(900 + R.v * 80, tt, 0.2);
 }

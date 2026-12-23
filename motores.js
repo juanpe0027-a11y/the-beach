@@ -63,12 +63,13 @@ function sfxStart(kind) {   // motor de arranque y a la tercera explosión, pren
   for (let i = 0; i < 6; i++) { const u = t + i * d / 6; g.gain.linearRampToValueAtTime(0.16, u + 0.03); g.gain.linearRampToValueAtTime(0.06, u + d / 6 - 0.01); o.frequency.linearRampToValueAtTime(118, u + 0.03); o.frequency.linearRampToValueAtTime(88, u + d / 6 - 0.01); } g.gain.linearRampToValueAtTime(0.0001, t + d + 0.05); o.connect(f); f.connect(g); g.connect(SFX.master); o.start(t); o.stop(t + d + 0.1); sfxBurst(0.5, 1800, 900, 0.05); MOTORES.on = t + d;
 }
 function sfxJeep(dt = 1 / 60) {
-  if (!SFX.ctx) return; const M = MOTORES, t = SFX.ctx.currentTime, dr = WK.ph === 'drive'; if (!M.yo) { M.yo = new Motor(); M.otro = new Motor(); }
+  if (!SFX.ctx) return; const M = MOTORES, t = SFX.ctx.currentTime, dr = WK.ph === 'drive'; if (!M.yo) { M.yo = new Motor(); M.otro = new Motor();
+    const h = SFX.ctx.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = 260; const o = M.otro.p || M.otro.g; o.disconnect(); o.connect(h); h.connect(SFX.master); }   // el motor de otro, sin graves: de lejos sonaba a zumbido
   if (dr && !M.dr) { engBufs(engKind(CAR.K)); sfxStart(engKind(CAR.K)); } M.dr = dr;
   if (dr && t > (M.on || 0) - 0.12) { const c = groundC(CAR.x, CAR.z), hd = c === G_.TOWN || c === G_.QUAY || URB.cls(CAR.x, CAR.z) > 0; M.yo.fin = undefined; M.yo.go(engKind(CAR.K), CAR.v, CAR.K.vm[CAR.K.ski ? 0 : hd ? 0 : 2] || 15, CAR.gas || 0, hd, !CAR.onT, dt, 1, 0); } else M.yo.off();
   // el más cercano de los demás: la patrulla o un amigo
-  let b = null, bd = 70; const add = (K, x, z, v, gas) => { const d = Math.hypot(x - camera.position.x, z - camera.position.z); if (d < bd) { bd = d; b = { K, x, z, v, gas, d }; } };
+  let b = null, bd = 22; const add = (K, x, z, v, gas) => { const d = Math.hypot(x - camera.position.x, z - camera.position.z); if (d < bd) { bd = d; b = { K, x, z, v, gas, d }; } };
   for (const u of UNITS) for (const c of u.cars) if (!(dr && c === CAR) && !u.hid && polOcc(c)) add(c.K, c.x, c.z, c.v, u.v > 0.5 ? 0.45 : 0);
   for (const id in NET.peers) { const P = NET.peers[id], j = P.st && P.st.p && performance.now() - P.seen < 4000 && P.st.j; if (j && j[10] > 0.5 && CARS[j[11]]) add(CARS[j[11]].K, j[0], j[2], j[8] || 0, Math.abs(j[8] || 0) > 1 ? 0.6 : 0); }
-  if (b && GAME.running) { const e = camera.matrixWorld.elements, dx = b.x - camera.position.x, dz = b.z - camera.position.z; M.otro.fin = undefined; M.otro.go(engKind(b.K), b.v, b.K.vm[0], b.gas, false, true, dt, (Math.abs(b.v) > 0.5 ? 0.8 : 0.8 * clamp((14 - b.d) / 10, 0, 0.5)) / (1 + (b.d / 9) ** 1.6), clamp((dx * e[0] + dz * e[2]) / Math.max(5, b.d), -1, 1) * 0.7); } else M.otro.off();
+  if (b && GAME.running) { const e = camera.matrixWorld.elements, dx = b.x - camera.position.x, dz = b.z - camera.position.z; M.otro.fin = undefined; M.otro.go(engKind(b.K), b.v, b.K.vm[0], b.gas, false, true, dt, (Math.abs(b.v) > 0.5 ? 0.4 : 0.1) * (1 - b.d / 22) ** 2, clamp((dx * e[0] + dz * e[2]) / Math.max(5, b.d), -1, 1) * 0.7); } else M.otro.off();
 }
