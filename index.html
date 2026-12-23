@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="kite-ver" content="27">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
+<meta name="kite-ver" content="28">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -47,6 +47,7 @@
   #msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); font-weight: 800; letter-spacing: .1em; font-size: 15px; text-align: center;
     text-shadow: 0 2px 6px rgba(0,0,0,.7); opacity: 0; transition: opacity .3s; max-width: 80vw; }
   .bb { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 12px; pointer-events: auto; }
+  .lnk { font: 700 14px var(--mbody); color: #0d1620; background: var(--sun); border: 0; border-radius: 4px; padding: 4px 10px; margin-left: 4px; cursor: pointer; }
   .bb button { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.85); background: rgba(0,0,0,.18); color: #fff; font-size: 15px; display: grid; place-items: center; cursor: pointer; padding: 0; }
 
   /* sticks: aro fino con flechas y palabras, bola que sigue al dedo (como en el wake) */
@@ -73,13 +74,13 @@
   .cards.locked { opacity: .45; pointer-events: none; filter: grayscale(.5); }
   #stR.surf text { fill: #ffe26b; font-weight: 900; }
   /* a pie por la playa: el círculo de andar en vez de la barra */
-  #stL .wkS { display: none; } #hud.walk #stL > svg:not(.wkS) { display: none; } #hud.walk #stL .wkS { display: block; } .wkS #wkKnob { fill: rgba(216,239,155,.25); stroke: var(--lima); stroke-width: 2; }
+  #stL .wkS { display: none; } #hud.walk #stL > svg:not(.wkS), #hud.sup #stL > svg:not(.wkS) { display: none; } #hud.walk #stL .wkS, #hud.sup #stL .wkS { display: block; } #hud.sup #stR { display: none; } .wkS #wkKnob { fill: rgba(216,239,155,.25); stroke: var(--lima); stroke-width: 2; }
   #hud.walk .meter { display: none; } #hud.walk #bJump { font-size: 11px; border-color: #fff; } #hud.walk #bJump.take { width: 96px; height: 96px; border-color: var(--sun); background: rgba(255,157,46,.75); font-size: 13px; }
   #hud.auto #stL, #hud.auto #stR, #hud.auto #bJump { opacity: .25; }
   #tricks button.on { background: rgba(88,223,255,.6); }
   #hud.inAir #tricks { display: grid; } #hud.inAir #bJump { display: none; }
   @media (orientation: landscape) and (max-height: 520px) { .bb { gap: 7px; } .bb button { width: 30px; height: 30px; font-size: 13px; } #bJump { right: calc(max(18px, env(safe-area-inset-right)) + 150px); bottom: calc(30px + env(safe-area-inset-bottom)); } #tricks { right: calc(max(18px, env(safe-area-inset-right)) + 150px); bottom: calc(62px + env(safe-area-inset-bottom)); } }
-  @media (max-width: 520px) and (orientation: portrait) { .bb { gap: 8px; } .stick { width: 124px; height: 124px; } #stL { width: 190px; height: 108px; } #bJump { bottom: calc(205px + env(safe-area-inset-bottom)); right: 30px; } #tricks { bottom: calc(205px + env(safe-area-inset-bottom)); } #map { width: 120px; height: 90px; } .bb { bottom: calc(160px + env(safe-area-inset-bottom)); } }
+  @media (max-width: 520px) and (orientation: portrait) { .bb { gap: 5px; } .stick { width: 124px; height: 124px; } #stL { width: 190px; height: 108px; } #bJump { bottom: calc(205px + env(safe-area-inset-bottom)); right: 30px; } #tricks { bottom: calc(205px + env(safe-area-inset-bottom)); } #map { width: 120px; height: 90px; } .bb { bottom: calc(160px + env(safe-area-inset-bottom)); } }
 
   /* menú: pegatinas sobre la escena, abajo a la izquierda (estilo del wake) */
   #menu { position: fixed; inset: 0; z-index: 5; display: flex; align-items: flex-end; justify-content: flex-start;
@@ -148,6 +149,8 @@
   .ctl b { white-space: nowrap; }
   .ctl kbd { font-family: var(--stamp); font-size: 13px; background: var(--paper); color: var(--mink); padding: 1px 6px; }
   @media (max-width: 520px) { .ctl { grid-template-columns: auto minmax(0, 1fr); } .ctl > :nth-child(3n) { display: none; } .cards.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* «A navegar» siempre a la vista, aunque el menú no quepa */
+  #pMain .mainmenu { position: sticky; bottom: 0; z-index: 2; padding: 8px 0 4px; background: linear-gradient(to top, rgba(6,20,32,.92) 60%, rgba(6,20,32,0)); }
   @media (max-height: 520px) { .logo .a { font-size: 46px; } .panel { gap: 6px; } .opt b { font-size: 18px; } .opt em { display: none; } .btn { font-size: 21px; padding: 7px 20px; } .mbtn { font-size: 17px; } }
   #err { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 9; background: #600; color: #fff; font: 12px monospace; padding: 6px 8px; border-radius: 6px; white-space: pre-wrap; display: none; }
 </style>
@@ -175,7 +178,7 @@
     <button data-t="grab">GRAB</button><button data-t="loop">KITELOOP</button>
   </div>
   <div class="stick" id="stR"></div>
-  <div class="bb"><button id="bPause" aria-label="Pausa">❚❚</button><button id="bCam" aria-label="Cambiar cámara">👁</button><button id="bSnd" aria-label="Sonido">🔊</button><button id="bSea" aria-label="Mar adentro">🌊</button><button id="bWaves" aria-label="A las olas">🏄</button><button id="bBeach" aria-label="A la playa">🏖️</button><button id="bCrew" aria-label="Ir con los demás">👥</button><button id="bMenu" aria-label="Menú">☰</button></div>
+  <div class="bb"><button id="bPause" aria-label="Pausa">❚❚</button><button id="bCam" aria-label="Cambiar cámara">👁</button><button id="bSnd" aria-label="Sonido">🔊</button><button id="bSea" aria-label="Mar adentro">🌊</button><button id="bWaves" aria-label="A las olas">🏄</button><button id="bBeach" aria-label="A la playa">🏖️</button><button id="bJeep" aria-label="Al jeep">🚙</button><button id="bCrew" aria-label="Ir con los demás">👥</button><button id="bMenu" aria-label="Menú">☰</button></div>
 </div>
 
 <div id="menu">
@@ -185,11 +188,7 @@
     <label class="nickrow" for="nick"><span>Tu nombre</span><input id="nick" maxlength="16" placeholder="Escribe tu nombre" autocomplete="off" enterkeyhint="done"></label>
     <div class="mpmenu" id="roomLine"></div>
     <div class="mpmenu" id="mpMenu">🌊 Sala online: conectando…</div>
-    <div class="h2">Deporte</div>
-    <div class="cards" id="modes">
-      <button class="opt sel" data-m="kite"><b>Kitesurf</b><em>Twin-tip y cometa con barra</em></button>
-      <button class="opt" data-m="wing"><b>Wing foil</b><em>Tabla con foil y ala de mano</em></button>
-    </div>
+    <div class="cards" id="modes" hidden></div>
     <div class="h2">Viento</div>
     <div class="cards four" id="winds"></div>
     <div class="h2">Olas</div>
@@ -200,7 +199,7 @@
     <label class="windrow"><span id="knLbl">Fuerza 16 nudos</span><input type="range" min="8" max="32" value="16" id="kn"></label>
     <div class="loadline" id="loadLine">Cargando a JuanP y David… <span id="loadPct">0 %</span><div class="loadbar"><i id="loadBar"></i></div></div>
     <nav class="mainmenu">
-      <button class="btn" id="go" disabled>A navegar</button>
+      <button class="btn" id="go" disabled>A la playa</button>
       <button class="mbtn" id="toGear">Personaje</button>
       <button class="mbtn" id="camBtn">Cámara: detrás</button>
       <button class="mbtn" id="toStats">Récords</button>
@@ -211,17 +210,12 @@
   </div>
   <div class="panel wide" id="pGear" hidden>
     <div class="ptitle">Elige rider</div>
-    <div class="psub">Tu personaje, tus tablas y tu ala (los de la sala te ven así)</div>
+    <div class="psub">Los de la sala te ven así. Las tablas, cometas y alas se cogen en la arena</div>
     <div class="cards" id="riders">
       <button class="opt card sel" data-r="juanp"><span class="portrait" style="background-image:url(avatar-juanp.jpg)"></span><b>JuanP</b><em>Neopreno corto · faro y onda tatuados</em></button>
       <button class="opt card" data-r="david"><span class="portrait" style="background-image:url(avatar-david.jpg)"></span><b>David</b><em>Neopreno manga larga · casco azul y arnés</em></button>
     </div>
-    <div class="ptitle" style="font-size:30px">Tabla de kite</div>
-    <div class="cards three" id="kboards"></div>
-    <div class="ptitle" style="font-size:30px">Tabla de foil</div>
-    <div class="cards" id="fboards"></div>
-    <div class="ptitle" style="font-size:30px">Ala del wing</div>
-    <div class="cards" id="wings"></div>
+    <div hidden><div id="kboards"></div><div id="fboards"></div><div id="wings"></div></div>
     <button class="btn" id="gearOk">Listo</button>
   </div>
   <div class="panel wide" id="pStats" hidden>
@@ -233,6 +227,8 @@
     <div class="ptitle">Controles</div>
     <div class="ctl">
       <span class="h">Qué</span><span class="h">Móvil</span><span class="h">Teclado</span>
+      <b>Coger el material</b><span>Empiezas a pie en la playa, junto al espigón. Acércate a una tabla de kite, a un equipo de wing foil, a una tabla de pádel surf o al jeep y toca el botón naranja: el rider lo coge y entra al agua. Para cambiar, vuelve a la arena (🏖️ te lleva a la base) y coge otra cosa</span><span><kbd>Intro</kbd></span>
+      <b>Pádel surf</b><span>Círculo izquierdo arriba para remar, a los lados para girar, abajo para remar hacia atrás; SPRINT para remar fuerte. Con olas, rema hacia la playa delante de la ola y te lleva</span><span><kbd>WASD</kbd> <kbd>Espacio</kbd></span>
       <b>Ceñir</b><span>Círculo derecho abajo: ceñir más (hacia el viento). Arriba: ceñir menos (a favor del viento). Suelto: al través</span><span><kbd>↓</kbd> <kbd>↑</kbd></span>
       <b>Cometa</b><span>Como una de verdad: inclina la barra a un lado y la cometa gira hacia ese lado; suéltala y sigue recta hasta el borde del cielo, donde se queda. En el centro corre y tira más (haz ochos). Pásala al otro lado y JuanP hace la trasluchada y sale hacia allí. Con el wing, mantén la barra hacia el otro lado para trasluchar</span><span><kbd>←</kbd> <kbd>→</kbd></span>
       <b>Potencia</b><span>Barra hacia abajo (tirar) o hacia arriba (soltar). Un tirón rápido hacia abajo da un empujón de velocidad, como bombear. También puedes coger la barra por el extremo rojo o el azul y tirar de él hacia abajo: gira hacia ese lado</span><span><kbd>R</kbd> <kbd>F</kbd></span>
@@ -245,6 +241,7 @@
       <b>Récords</b><span>Tus puntos se guardan solos en este móvil; en Récords ves tu mejor sesión y el ranking de todos</span><span></span>
       <b>Olas en Puerto Siles</b><span>Botón 🏄 (o la O): te lleva al pico, justo delante de la ola que viene. En el menú, «Series en Puerto Siles» las activa y sales ahí. Llegan series de 4 olas que no rompen. Ponte delante y navega hacia la playa: la ola te coge y te lleva. En el círculo derecho salen ◀ SURF y SURF ▶: tócalos para surfear hacia ese lado de la pantalla (en el teclado, ← →); con CEÑIR (arriba y abajo) subes por la pared hacia la cresta (arriba) o bajas hacia la playa (abajo); en wing el ala va plana en la mano de atrás. Gira hacia mar adentro para salirte por detrás. Cuanto más rato, más puntos</span><span></span>
       <b>Salir a la arena</b><span>Navega hacia la playa (o toca 🏖️ y vas solo): el rider se baja, sube andando, posa la cometa o el ala y deja la tabla. Luego andas tú con el círculo izquierdo, miras con el derecho y corres con CORRER. Para volver, acércate a tu material (cuadrado naranja en el mapa) y toca COGER MATERIAL</span><span><kbd>B</kbd> <kbd>WASD</kbd></span>
+      <b>El jeep</b><span>Está en la arena, junto al espigón (rectángulo naranja del mapa). 🚙 te lleva. Acércate y toca SUBIR AL JEEP: círculo izquierdo arriba acelera, abajo frena y marcha atrás, a los lados gira; con el derecho miras. Si tu material está cerca, viaja en la baca y se descarga donde aparques en la arena. BAJAR para seguir a pie</span><span><kbd>V</kbd> <kbd>WASD</kbd> <kbd>Intro</kbd></span>
       <b>Mar adentro</b><span>Botón de la ola: te lleva en medio del mar, lo más lejos de la costa</span><span><kbd>M</kbd></span>
       <b>Cámara, pausa</b><span>Botones de abajo. La cámara VIENTO (la primera) va con el viento a la espalda: cometa a la izquierda = navegas hacia la izquierda</span><span><kbd>C</kbd> <kbd>P</kbd></span>
     </div>
@@ -257,6 +254,6 @@
   window.addEventListener('error', e => { const el = document.getElementById('err'); el.style.display = 'block'; el.textContent += (e.message || e) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '') + '\n'; });
 </script>
 <script src="vendor.js"></script>
-<script>const V_ = Date.now(); for (const s of ['mapa.js', 'escenario.js', 'tierra.js', 'humano.js', 'andar.js', 'juego.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
+<script>const V_ = Date.now(); for (const s of ['mapa.js', 'escenario.js', 'tierra.js', 'humano.js', 'andar.js', 'jeep.js', 'base.js', 'juego.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
 </body>
 </html>

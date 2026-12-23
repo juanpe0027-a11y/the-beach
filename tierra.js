@@ -5,7 +5,11 @@
 //  · árboles: las manchas verdes de la foto · paseos, dársena y espigones: OpenStreetMap
 // =====================================================================================
 const world = new T.Group(); scene.add(world);
-const inLane = x => ((x - 30) % 180 + 180) % 180 < 60, laneX = x => 60 + Math.round((x - 60) / 180) * 180;   // canales para el kite: x = 60 + 180·n
+const BASE_AT = { x: 456.7, z: 146.2, out: [488, 104], lane: 505 };   // la base: 39.6652013, -0.2076546 (lo pidió el usuario). out: por dónde se entra al agua
+const JEEP_HOME = { x: 483, z: 156, h: -0.35 };   // el jeep, aparcado en la arena junto al espigón (jeep.js)
+// torres de vigilancia [x, z]. Puerto: las que da el usuario con Google Maps (39.6647646, -0.2078269 · 39.6612301, -0.2090011 · 39.6561899, -0.2094721)
+const TOWERS = [[507.0, 151.8], [911.4, 178.6], [1469.1, 115.2], ...[-1580, -1260, -940].map(x => [x, shoreZ(x) + 17])];
+const inLane = x => x > 415 && x < 525 || ((x - 30) % 180 + 180) % 180 < 60, laneX = x => 60 + Math.round((x - 60) / 180) * 180;   // canales para el kite: x = 60 + 180·n
 const OBST = [];   // cosas de la playa con las que se choca andando: [x, z, radio]
 const PIER = { x: 1841, z: -241, ax: 0.3537, az: -0.9353, h0: 852, h1: 1112 };   // el Pantalán: base, dirección y plataforma del final
 
@@ -322,7 +326,7 @@ const PROMS = [   // los paseos marítimos (OpenStreetMap)
   const lamps = [], benches = [], vcM = MAT(0xffffff, 0.7, 0.1, { vertexColors: true });
   for (const P of PROMS) { for (const q of along(P, 30, 2.6)) lamps.push({ x: q.x, y: groundH(q.x, q.z), z: q.z, ry: -q.a - Math.PI / 2 }); for (const q of along(P, 42, -2.8)) benches.push({ x: q.x, y: groundH(q.x, q.z), z: q.z, ry: -q.a }); }
   for (const q of along([[1700, 120], [1835, -222]], 26, -1)) lamps.push({ x: q.x, y: groundH(q.x, q.z), z: q.z, ry: -q.a - Math.PI / 2 });
-  instChunks(lampG, vcM, lamps, true); instChunks(benchG, vcM, benches, true); for (const b of benches) OBST.push([b.x, b.z, 0.9]);
+  instChunks(lampG, vcM, lamps, true); instChunks(benchG, vcM, benches, true); for (const b of benches) OBST.push([b.x, b.z, 0.9]); for (const l of lamps) OBST.push([l.x, l.z, 0.2]);
 }
 
 // =====================================================================================
@@ -341,7 +345,7 @@ const PROMS = [   // los paseos marítimos (OpenStreetMap)
   { const m = new T.Mesh(WG.build(), woodM); m.receiveShadow = true; world.add(m); }
 
   // pasillos de 60 m cada 180 sin sombrillas, para entrar y salir con la cometa (como los canales náuticos)
-  const free = (x, z, r = 3) => groundC(x, z) === G_.SAND && !inLane(x) && walks.every(w => Math.abs(w[0] - x) > r) && OBST.every(o => (o[0] - x) ** 2 + (o[1] - z) ** 2 > (o[2] + 1.6) ** 2);
+  const free = (x, z, r = 3) => groundC(x, z) === G_.SAND && !inLane(x) && Math.hypot(x - JEEP_HOME.x, z - JEEP_HOME.z) > 9 && !TOWERS.some(t => Math.hypot(x - t[0], z - t[1]) < 6) && walks.every(w => Math.abs(w[0] - x) > r) && OBST.every(o => (o[0] - x) ** 2 + (o[1] - z) ** 2 > (o[2] + 1.6) ** 2);
   // sombrillas: gajos de dos colores y palo
   const umb = (a, b) => {
     const g = new T.ConeGeometry(1.15, 0.55, 12, 1, true).toNonIndexed(), n = g.attributes.position.count, A = new T.Color(a), B = new T.Color(b);
@@ -366,7 +370,7 @@ const PROMS = [   // los paseos marítimos (OpenStreetMap)
   // zonas de hamacas y grupos sueltos por toda la playa
   for (const [xa, xb] of [[-1010, -930], [640, 730], [1010, 1070]]) for (let x = xa; x < xb; x += 5.2) for (let r = 0; r < 4; r++) {
     const z = shoreZ(x) + 24 + r * 5; if (!free(x, z)) continue; const y = groundH(x, z); straws.push({ x, y, z }); OBST.push([x, z, 0.35]);
-    for (const s of [-0.9, 0.9]) beds.push({ x: x + s, y: groundH(x + s, z), z: z + 0.2, ry: Math.PI + R1(-0.05, 0.05) });
+    for (const s of [-0.9, 0.9]) OBST.push([x + s, z + 0.2, 0.7]), beds.push({ x: x + s, y: groundH(x + s, z), z: z + 0.2, ry: Math.PI + R1(-0.05, 0.05) });
     if (R1() < 0.3) ppl[R1(0, 4) | 0].lie.push({ x: x + 0.9, y: y + 0.28, z: z + 0.1, ry: Math.PI });
   }
   const NG = IS_MOBILE ? 150 : 260;
@@ -375,7 +379,7 @@ const PROMS = [   // los paseos marítimos (OpenStreetMap)
     const y = groundH(x, z), a = R1(0, TAU); umbs[R1(0, 4) | 0].push({ x, y: y - 0.05, z, ry: a, rx: R1(-0.12, 0.12), rz: R1(-0.12, 0.12) }); OBST.push([x, z, 0.3]);
     for (let k = 0, nk = 1 + R1(0, 3); k < nk; k++) {
       const b = a + k * 1.3 + R1(-0.2, 0.2), tx = x + Math.cos(b) * 1.5, tz = z + Math.sin(b) * 1.5, ty = groundH(tx, tz); towels.push({ x: tx, y: ty + 0.03, z: tz, ry: -b, c: TC[R1(0, 6) | 0] });
-      if (R1() < 0.7) { const P = ppl[R1(0, 4) | 0]; (R1() < 0.5 ? P.lie : P.sit).push({ x: tx, y: ty + 0.03, z: tz, ry: -b + Math.PI, s: R1(0.92, 1.06) }); }
+      if (R1() < 0.7) { const P = ppl[R1(0, 4) | 0]; (R1() < 0.5 ? P.lie : P.sit).push({ x: tx, y: ty + 0.03, z: tz, ry: -b + Math.PI, s: R1(0.92, 1.06) }); OBST.push([tx, tz, 0.6]); }
     }
     if (R1() < 0.35) { ppl[R1(0, 4) | 0].stand.push({ x: x + 2.4, y: groundH(x + 2.4, z), z, ry: R1(0, TAU), s: R1(0.92, 1.08) }); OBST.push([x + 2.4, z, 0.35]); }
   }
@@ -385,10 +389,25 @@ const PROMS = [   // los paseos marítimos (OpenStreetMap)
   for (const p of ppl) for (const k of ['stand', 'sit', 'lie']) instChunks(p.g[k], vcM, p[k], true);
 
   // torres de vigilancia, banderas, redes de vóley, duchas y papeleras
-  const wh = 0xe9e6de, C4 = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
-  const tower = mergeParts([...C4.map(([x, z]) => [new T.BoxGeometry(0.12, 3, 0.12), wh, [x * 0.9, 1.5, z * 0.9]]), [new T.BoxGeometry(2.3, 0.12, 2.3), 0xd8c39a, [0, 2.6, 0]], [new T.BoxGeometry(2.6, 0.1, 2.6), 0xd93a35, [0, 4.7, 0], [0.08, 0, 0]], ...C4.map(([x, z]) => [new T.BoxGeometry(0.08, 2.1, 0.08), wh, [x, 3.65, z]]),
-    [new T.BoxGeometry(2.2, 0.08, 0.06), wh, [0, 3.5, -1.1]], [new T.BoxGeometry(0.06, 0.08, 2.2), wh, [-1.1, 3.5, 0]], [new T.BoxGeometry(0.06, 0.08, 2.2), wh, [1.1, 3.5, 0]], [new T.BoxGeometry(0.7, 0.08, 3.2), wh, [0, 1.3, 1.9], [0.95, 0, 0]], [new T.CylinderGeometry(0.03, 0.03, 4, 6), 0xffffff, [1.2, 6, 1.2]], [new T.BoxGeometry(1.2, 0.75, 0.02), 0x3aa655, [1.82, 7.55, 1.2]]]);
-  inst(tower, vcM, [-1580, -1260, -940, 610, 880, 1160, 1450].map(x => { const z = shoreZ(x) + 17; OBST.push([x, z, 1.7]); return { x, y: groundH(x, z), z }; }), world, true);
+  const C4 = [[-1, -1], [1, -1], [-1, 1], [1, 1]], W1 = 0x7a4a30, W2 = 0x8d5a3b, W3 = 0x63392a, W4 = 0x9a6a47, ROOF = 0x7d4038;
+  // las torres de madera de verdad: patas cruzadas, balcón con barandilla, caseta con las trampillas levantadas, escalera y socorrista
+  const beam = (p, q, w, d, c) => { const A = V3(...p), D = V3(...q).sub(A), L = D.length(), e = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(UP, D.clone().normalize())); return [new T.BoxGeometry(w, L, d), c, A.addScaledVector(D, 0.5).toArray(), [e.x, e.y, e.z]]; };
+  const H = 3, F1 = H + 0.12, tw = [];
+  for (const [i, k] of C4) { tw.push(beam([i * 1.15, -0.4, k * 1.15], [i * 0.85, H, k * 0.85], 0.2, 0.2, W3), beam([i * 0.9, H - 0.7, k * 0.9], [i * 1.55, H - 0.05, k * 1.55], 0.11, 0.11, W3)); }
+  for (const s of [-1, 1]) { tw.push(beam([-1.1, 0.35, s * 1.1], [0.88, H - 0.5, s * 0.88], 0.13, 0.07, W1), beam([1.1, 0.35, s * 1.1], [-0.88, H - 0.5, s * 0.88], 0.13, 0.07, W1), beam([s * 1.1, 0.35, -1.1], [s * 0.88, H - 0.5, 0.88], 0.07, 0.13, W1), beam([s * 1.1, 0.35, 1.1], [s * 0.88, H - 0.5, -0.88], 0.07, 0.13, W1), [new T.BoxGeometry(3.3, 0.2, 0.12), W3, [0, H - 0.05, s * 0.86]], [new T.BoxGeometry(3.4, 0.22, 0.07), W1, [0, H + 0.02, s * 1.7]], [new T.BoxGeometry(0.07, 0.22, 3.4), W1, [s * 1.7, H + 0.02, 0]]); }
+  for (let i = 0; i < 17; i++) tw.push([new T.BoxGeometry(0.19, 0.05, 3.4), i % 3 ? W2 : W4, [-1.6 + i * 0.2, H + 0.1, 0]]);   // tarima
+  for (const y of [0.32, 0.6, 0.88]) { for (const s of [-1, 1]) tw.push([new T.BoxGeometry(0.05, 0.13, 3.4), W2, [s * 1.68, F1 + y, 0]]); tw.push([new T.BoxGeometry(3.4, 0.13, 0.05), W2, [0, F1 + y, -1.68]], [new T.BoxGeometry(2.3, 0.13, 0.05), W2, [-0.55, F1 + y, 1.68]]); }   // barandilla, con el hueco de la escalera detrás
+  for (const s of [-1, 1]) tw.push([new T.BoxGeometry(0.16, 0.05, 3.5), W4, [s * 1.68, F1 + 1.0, 0]]); tw.push([new T.BoxGeometry(3.5, 0.05, 0.16), W4, [0, F1 + 1.0, -1.68]]);
+  for (const [x, z] of [...C4.map(([i, k]) => [i * 1.62, k * 1.62]), [0, -1.62], [-1.62, 0], [1.62, 0], [0.62, 1.62]]) tw.push([new T.BoxGeometry(0.11, 1.02, 0.11), W1, [x, F1 + 0.5, z]]);
+  for (const [i, k] of C4) tw.push([new T.BoxGeometry(0.12, 2.25, 0.12), W3, [i * 0.76, F1 + 1.12, k * 0.76]]);   // caseta
+  for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { const u = -0.68 + i * 0.17, c = i % 2 ? W1 : W2; tw.push([new T.BoxGeometry(0.16, 1.0, 0.05), c, [u, F1 + 0.5, s * 0.78]], [new T.BoxGeometry(0.05, 1.0, 0.16), c, [s * 0.78, F1 + 0.5, u]]); }
+  tw.push([new T.BoxGeometry(1.7, 0.12, 1.7), W3, [0, F1 + 2.25, 0]], [new T.ConeGeometry(1.5, 0.5, 4), ROOF, [0, F1 + 2.55, 0], [0, Math.PI / 4, 0]], [new T.BoxGeometry(1.45, 0.05, 1.45), W3, [0, F1 + 1.0, 0]]);
+  for (let k = 0; k < 4; k++) { const an = k * Math.PI / 2, c = Math.cos(an), n = Math.sin(an), al = 0.16, o = 0.86 + 0.5 * Math.cos(al), g = new T.BoxGeometry(1.5, 0.05, 1.0); g.rotateX(-al); g.rotateY(an); tw.push([g, ROOF, [n * o, F1 + 2.2 + 0.5 * Math.sin(al), c * o]]); for (const s of [-1, 1]) tw.push(beam([n * 0.8 + c * s * 0.66, F1 + 1.45, c * 0.8 - n * s * 0.66], [n * 1.55 + c * s * 0.66, F1 + 2.24, c * 1.55 - n * s * 0.66], 0.035, 0.035, W3)); }   // trampillas levantadas
+  for (const s of [-1, 1]) tw.push(beam([1.17 + s * 0.32, -0.3, 2.95], [1.17 + s * 0.32, F1 + 0.95, 1.55], 0.07, 0.11, W1)); for (let i = 0; i < 10; i++) { const y = 0.12 + i * 0.31; tw.push([new T.BoxGeometry(0.62, 0.05, 0.13), W4, [1.17, y, 2.95 - (y + 0.3) * 0.32]]); }   // escalera
+  tw.push([new T.CylinderGeometry(0.03, 0.035, 4.4, 8), W4, [-1.72, F1 + 2.1, 1.72]]); { const f = new T.PlaneGeometry(1.15, 0.75, 8, 3), p = f.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, 0.09 * Math.sin(p.getX(i) * 6) * (p.getX(i) + 0.57)); f.computeVertexNormals(); const f2 = f.clone(); f2.index.array.reverse(); f2.attributes.normal.array.forEach((v, i, q) => { q[i] = -v; }); for (const q of [f, f2]) tw.push([q, 0x1f9a58, [-1.13, F1 + 3.85, 1.72]]); }
+  // el socorrista, asomado mirando al mar
+  { const X = -1.05, Z = -1.3, SK = 0xb87850; for (const s of [-1, 1]) tw.push([new T.CapsuleGeometry(0.065, 0.62, 4, 10), SK, [X + s * 0.1, F1 + 0.4, Z]], [new T.CapsuleGeometry(0.095, 0.24, 4, 10), 0xc4211f, [X + s * 0.1, F1 + 0.74, Z]], beam([X + s * 0.22, F1 + 1.36, Z], [X + s * 0.27, F1 + 1.08, Z - 0.14], 0.09, 0.09, 0xd8ec2e), beam([X + s * 0.27, F1 + 1.1, Z - 0.13], [X + s * 0.2, F1 + 1.05, Z - 0.36], 0.065, 0.065, SK)); tw.push([new T.CapsuleGeometry(0.165, 0.32, 5, 12), 0xd8ec2e, [X, F1 + 1.17, Z], [0, 0, 0], [1.1, 1, 0.75]], [new T.CylinderGeometry(0.05, 0.05, 0.12, 8), SK, [X, F1 + 1.5, Z]], [new T.SphereGeometry(0.115, 14, 10), SK, [X, F1 + 1.63, Z - 0.01]], [new T.SphereGeometry(0.122, 14, 8, 0, TAU, 0, 1.5), 0xc4211f, [X, F1 + 1.66, Z]], [new T.CylinderGeometry(0.1, 0.1, 0.015, 12), 0xc4211f, [X, F1 + 1.68, Z - 0.11]]); }
+  inst(mergeParts(tw), vcM, TOWERS.map(([x, z]) => { const n = shoreZ(x + 25) - shoreZ(x - 25); for (const [i, k] of C4) OBST.push([x + i, z + k, 0.35]); return { x, y: groundH(x, z), z, ry: -Math.atan2(n, 50) }; }), world, true);
   const net = mergeParts([[new T.CylinderGeometry(0.05, 0.05, 2.5, 8), 0xe8e8e4, [-4.6, 1.25, 0]], [new T.CylinderGeometry(0.05, 0.05, 2.5, 8), 0xe8e8e4, [4.6, 1.25, 0]], [new T.BoxGeometry(9.2, 0.06, 0.02), 0xffffff, [0, 2.4, 0]], [new T.BoxGeometry(9.2, 0.04, 0.02), 0xffffff, [0, 1.5, 0]],
     ...Array.from({ length: 5 }, (_, i) => [new T.BoxGeometry(9.2, 0.012, 0.01), 0x33363a, [0, 1.65 + i * 0.15, 0]]), ...Array.from({ length: 40 }, (_, i) => [new T.BoxGeometry(0.012, 0.9, 0.01), 0x33363a, [-4.5 + i * 0.23, 1.95, 0]])]);
   inst(net, vcM, [[1070, 172], [1121, 187], [1086, 178], [-1120, -20], [-1100, -20]].map(([x, z]) => ({ x, y: groundH(x, z), z, ry: 1.45 })), world, true);
@@ -447,9 +466,9 @@ const PROMS = [   // los paseos marítimos (OpenStreetMap)
   const mastG = new T.CylinderGeometry(0.7, 1, 1, 6); mastG.translate(0, 0.5, 0); const boomG = new T.CapsuleGeometry(0.17, 3.4, 3, 8); boomG.rotateX(Math.PI / 2);
   inst(hull, MAT(0xffffff, 0.28, 0, { side: T.DoubleSide, vertexColors: true }), hulls); inst(cab, MAT(0xffffff, 0.35, 0, { vertexColors: true }), cabs); inst(mastG, MAT(0xc3c8cc, 0.3, 0.7), masts); inst(boomG, MAT(0x1f3f6b, 0.8), booms);
   for (const [x, z, a] of [[-687, -33, 0.09], [-641, -39, 0.12]]) { const m = box(46, 4.2, 12, MAT(0xf3f3f0, 0.7), x, 4, z, world); m.rotation.y = a; }   // las marquesinas blancas de la explanada
-  // luces de la bocana y del espigón
+  // luces de la bocana de Puerto Siles (el espigón del medio no tiene faro)
   const light = (x, z, c, y = 3) => { const t = new T.Mesh(new T.CylinderGeometry(0.7, 1, 6, 14), MAT(c, 0.5)); t.position.set(x, y + 3, z); t.castShadow = true; world.add(t); const l = new T.Mesh(new T.CylinderGeometry(0.5, 0.5, 1.1, 10), MAT(0xffffff, 0.3, 0, { emissive: c, emissiveIntensity: 0.8 })); l.position.set(x, y + 6.6, z); world.add(l); };
-  light(-413, -275, 0xc7302c); light(-386, -134, 0x2e8b45, 1.8); light(498, 22, 0x2e8b45, 1.4);
+  light(-413, -275, 0xc7302c); light(-386, -134, 0x2e8b45, 1.8);
 
   // ---- el Faro de Canet
   {
