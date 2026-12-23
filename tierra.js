@@ -10,7 +10,9 @@ const QUAD_HOME = { x: 494, z: 163, h: -0.35 };   // el quad de socorrismo, al l
 const JEEP_HOME = { x: 483, z: 156, h: -0.35 };   // el jeep, aparcado en la arena junto al espigón (jeep.js)
 // torres de vigilancia [x, z]. Puerto: las que da el usuario con Google Maps (39.6647646, -0.2078269 · 39.6612301, -0.2090011 · 39.6561899, -0.2094721). Canet: 39.6766694, -0.2022593 · 39.6805162, -0.2019029 · 39.6844999, -0.2015187
 const TOWERS = [[507.0, 151.8], [911.4, 178.6], [1469.1, 115.2], [-880.5, -74.2], [-1306.1, -25.5], [-1747.0, 23.6]];
-const inLane = x => x > 415 && x < 525 || ((x - 30) % 180 + 180) % 180 < 60, laneX = x => 60 + Math.round((x - 60) / 180) * 180;   // canales para el kite: x = 60 + 180·n
+const inLane = x => x > 415 && x < 525 || x > -1345 && x < -1262 || ((x - 30) % 180 + 180) % 180 < 60, laneX = x => 60 + Math.round((x - 60) / 180) * 180;   // canales para el kite: x = 60 + 180·n
+const BASE2_AT = { x: -1284, z: shoreZ(-1284) + 28, out: [-1284, shoreZ(-1284)], lane: -1284 };   // el puesto de Canet, junto a la torre del medio
+const MOTO_HOME = { x: -1322, z: shoreZ(-1322) + 13, h: -Math.PI / 2 };   // la moto de agua, en su remolque
 const OBST = [];   // cosas de la playa con las que se choca andando: [x, z, radio]
 const PIER = { x: 1841, z: -241, ax: 0.3537, az: -0.9353, h0: 852, h1: 1112 };   // el Pantalán: base, dirección y plataforma del final
 

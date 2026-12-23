@@ -4,7 +4,8 @@
 //  equipos de wing foil, tablas de pádel surf con su remo y, al lado, el jeep. Te acercas a algo y lo coges.
 //  Y EL PÁDEL SURF: remar de pie, girar y surfear las olas.
 // =====================================================================================
-const BASE = { x: BASE_AT.x, z: BASE_AT.z, items: [], kite: null, w: '' };
+const BASE = { x: BASE_AT.x, z: BASE_AT.z, out: BASE_AT.out, lane: BASE_AT.lane, items: [], kite: null, w: '', mine: null };   // items: lo de todos los puestos
+const BASE2 = { ...BASE2_AT, kite: null }, POSTS = [BASE, BASE2], postNear = () => POSTS.reduce((a, b) => Math.hypot(R.x - b.x, R.z - b.z) < Math.hypot(R.x - a.x, R.z - a.z) ? b : a);
 
 // ---- el remo (a lo largo de Y: empuñadura arriba, pala abajo) y las tablas de pádel surf
 const PADDLE = (() => {
@@ -41,8 +42,9 @@ function flagSign(text, color, x, z) {
   g.rotation.y = Math.PI * 0.12; OBST.push([x, z, 0.12]);
 }
 function initBase() {
+  for (const P of POSTS) {
   const add = (m, id, id2, dx, dz, a) => {
-    const x = BASE.x + dx, z = BASE.z + dz, g = new T.Group(); scene.add(g); const it = { m, id, id2, x, z, a, g, wx: x + (m === 'wing' ? 2.4 : 0.75), wz: z + (m === 'wing' ? 0.3 : 0.1) }, G = WK.gear, md = GAME.mode;
+    const x = P.x + dx, z = P.z + dz, g = new T.Group(); scene.add(g); const it = { post: P, m, id, id2, x, z, a, g, wx: x + (m === 'wing' ? 2.4 : 0.75), wz: z + (m === 'wing' ? 0.3 : 0.1) }, G = WK.gear, md = GAME.mode;
     // con las mismas cuentas con las que se deja el material en la arena: así al cogerlo no se mueve nada
     WK.gear = it; GAME.mode = m; const b = m === 'kite' ? makeKiteBoard(id) : m === 'wing' ? makeFoilBoard(1.4, 0.6, 0.1, id) : makeSup(id); b.visible = true; g.add(b); boardTarget('ground', b.position, b.quaternion);
     if (m !== 'kite') { const w = m === 'wing' ? makeWingFor(id2) : PADDLE.clone(true); w.visible = true; g.add(w); wingTarget('ground', w.position, w.quaternion); it.wo = w; }
@@ -51,30 +53,34 @@ function initBase() {
   add('kite', 'lima', '', -15, 0, -1.2); add('kite', 'roja', '', -12.2, 0.3, -1.35); add('kite', 'blanca', '', -9.4, 0, -1.15);
   add('wing', 'turquesa', 'roja', -4, 0, -1.4); add('wing', 'blanca', 'verde', 2.2, 0.2, -1.5);
   add('sup', 'menta', '', 9, 0, -1.5); add('sup', 'coral', '', 11.4, 0.2, -1.6); add('sup', 'sol', '', 13.8, 0, -1.45);
-  flagSign('KITE', '#7ea81a', BASE.x - 17, BASE.z + 1.5); flagSign('WING FOIL', '#c22f2b', BASE.x - 6, BASE.z + 2); flagSign('PÁDEL SURF', '#1f8f86', BASE.x + 7, BASE.z + 1.5); flagSign('SOCORRISMO', '#c4211f', QUAD_HOME.x + 1.5, QUAD_HOME.z + 2.6); flagSign('JEEP', '#d8602c', JEEP_HOME.x + 2, JEEP_HOME.z + 4);
-  BASE.kite = KITE.g.clone(true); BASE.kite.visible = true; scene.add(BASE.kite);
+  flagSign('KITE', '#7ea81a', P.x - 17, P.z + 1.5); flagSign('WING FOIL', '#c22f2b', P.x - 6, P.z + 2); flagSign('PÁDEL SURF', '#1f8f86', P.x + 7, P.z + 1.5);
+  P.kite = KITE.g.clone(true); P.kite.visible = true; scene.add(P.kite);
+  }
+  flagSign('SOCORRISMO', '#c4211f', QUAD_HOME.x + 1.5, QUAD_HOME.z + 2.6); flagSign('JEEP', '#d8602c', JEEP_HOME.x + 2, JEEP_HOME.z + 4);
+  flagSign('MOTO', '#e0a800', MOTO_HOME.x - 2.4, MOTO_HOME.z + 3);
 }
 // la cometa del puesto, tumbada a sotavento de las tablas (cambia de sitio con el viento)
-function layKite() { const x = R.x, z = R.z; BASE.w = WIND.id; R.x = BASE.items[1].x; R.z = BASE.items[1].z; BASE.ks = kiteSpot(); R.x = x; R.z = z; BASE.kite.position.copy(BASE.ks.p); BASE.kite.quaternion.copy(BASE.ks.q); for (const it of BASE.items) if (it.m === 'wing') { const G = WK.gear; WK.gear = it; const md = GAME.mode; GAME.mode = 'wing'; wingTarget('ground', it.wo.position, it.wo.quaternion); GAME.mode = md; WK.gear = G; } }
-const itemOf = () => BASE.items.find(i => i.m === GAME.mode && i.id === (i.m === 'kite' ? GEAR.kb : i.m === 'wing' ? GEAR.fb : GEAR.sb)) || BASE.items[0];
+function layKite() { const x = R.x, z = R.z; BASE.w = WIND.id; for (const P of POSTS) { const i1 = BASE.items.filter(i => i.post === P)[1]; R.x = i1.x; R.z = i1.z; P.ks = kiteSpot(); P.kite.position.copy(P.ks.p); P.kite.quaternion.copy(P.ks.q); } R.x = x; R.z = z; for (const it of BASE.items) if (it.m === 'wing') { const G = WK.gear; WK.gear = it; const md = GAME.mode; GAME.mode = 'wing'; wingTarget('ground', it.wo.position, it.wo.quaternion); GAME.mode = md; WK.gear = G; } }
+const itemOf = () => BASE.mine && BASE.mine.m === GAME.mode ? BASE.mine : BASE.items.find(i => i.m === GAME.mode && i.id === (i.m === 'kite' ? GEAR.kb : i.m === 'wing' ? GEAR.fb : GEAR.sb)) || BASE.items[0];
 function updateBase() {
   if (BASE.w !== WIND.id) layKite();
-  const mine = WK.none ? null : itemOf(); for (const it of BASE.items) it.g.visible = it !== mine; BASE.kite.visible = !mine || mine.m !== 'kite';
+  const mine = WK.none ? null : itemOf(); for (const it of BASE.items) it.g.visible = it !== mine; for (const P of POSTS) P.kite.visible = !mine || mine.m !== 'kite' || mine.post !== P;
 }
-function nearItem() { let b = null, bd = 2.6; if (Math.abs(R.x - BASE.x) < 25) for (const it of BASE.items) if (it.g.visible) { const d = Math.hypot(R.x - it.x, R.z - it.z); if (d < bd) { bd = d; b = it; } } return b && { it: b, d: bd }; }
+function nearItem() { let b = null, bd = 2.6; if (Math.abs(R.x - postNear().x) < 25) for (const it of BASE.items) if (it.g.visible) { const d = Math.hypot(R.x - it.x, R.z - it.z); if (d < bd) { bd = d; b = it; } } return b && { it: b, d: bd }; }
 
 // ---- empezar a pie en la base, sin nada en las manos
-function goBase() { R.x = BASE.x - 1; R.z = BASE.z + 7; R.h = -Math.PI / 2; R.y = groundH(R.x, R.z); WK.cy = -1.2; WK.cp = 0.2; WK.camT = 9; WK.sp = 0; WK.look = null; }
+function goBase(P = BASE) { R.x = P.x - 1; R.z = P.z + 7; R.h = -Math.PI / 2; R.y = groundH(R.x, R.z); WK.cy = -1.2; WK.cp = 0.2; WK.camT = 9; WK.sp = 0; WK.look = null; }
 function beginShore() {
-  walkOff(); Object.assign(WK, { mix: 1, sp: 0, cr: 0, carry: 0, right: 0, kg: 1, side: 0, bar: 'hand', gear: null, ks: BASE.ks || null, bd: { to: 'feet' }, wg: { to: 'ride' }, stuck: 0, none: true, item: null, near: false, car: false });
+  walkOff(); motoHome(); Object.assign(WK, { mix: 1, sp: 0, cr: 0, carry: 0, right: 0, kg: 1, side: 0, bar: 'hand', gear: null, ks: BASE.ks || null, bd: { to: 'feet' }, wg: { to: 'ride' }, stuck: 0, none: true, item: null, near: false, car: false });
   Object.assign(R, { state: 'walk', v: 0, air: null, vy: 0, toShore: false, leave: 0, gybe: 0, charge: 0, surf: 0, surfOn: false, foilOn: false, foil: 0, wave: 0, yaw: Math.PI / 2 }); trick.rotation.set(0, 0, 0); setPh('free'); goBase(); nude();
 }
 function nude() { boardGroup.visible = false; showGear(false); }
 // coger algo del puesto: lo que tuvieras vuelve a su sitio
 function takeItem(it) {
+  BASE.mine = it;
   if (it.m === 'kite') setBoard('k', it.id); else if (it.m === 'wing') { setBoard('f', it.id); WING.setDesign(it.id2); } else setSup(it.id);
   CAR.load = false; setMode(it.m); boardGroup.visible = true; showGear(true); WK.none = false;
-  WK.gear = { x: it.x, z: it.z, a: it.a, wx: it.wx, wz: it.wz, bx: it.bx, bz: it.bz }; WK.bd = { to: 'ground', t: 0, d: 0 }; WK.wg = { to: 'ground', t: 0, d: 0 }; WK.bar = 'ground'; WK.kg = 1; if (it.m === 'kite') { WK.ks = BASE.ks; }
+  WK.gear = { x: it.x, z: it.z, a: it.a, wx: it.wx, wz: it.wz, bx: it.bx, bz: it.bz }; WK.bd = { to: 'ground', t: 0, d: 0 }; WK.wg = { to: 'ground', t: 0, d: 0 }; WK.bar = 'ground'; WK.kg = 1; if (it.m === 'kite') { WK.ks = it.post.ks; }
   WK.arr = false; updateBase(); beginBack();
 }
 // si te vas al agua con un botón (olas, mar adentro…) sin haber cogido nada, sales con lo último que usaste

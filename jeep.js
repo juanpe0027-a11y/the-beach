@@ -11,7 +11,7 @@ const LOAD = { on: false };   // el material va en la baca del jeep
 const JEEP = mkCar(JEEP_HOME, { n: 'JEEP', l: 2, w: 0.86, ax: 1.25, tk: 0.8, r: 0.42, seat: [-0.25, 0.45, -0.36], door: [-0.25, 1.36], vm: [17, 5, 12.5], cap: true });
 const QUAD = mkCar(QUAD_HOME, { n: 'QUAD', l: 1.08, w: 0.6, ax: 0.64, tk: 0.44, r: 0.32, seat: [-0.1, 0, 0], door: [-0.1, 1.0], vm: [16, 5, 14.5], quad: true });
 const CARS = [JEEP, QUAD]; let CAR = JEEP;   // CAR = el que usas (o el que tienes más cerca)
-const inCar = () => WK.ph === 'geton' || WK.ph === 'sit' || WK.ph === 'drive' || WK.ph === 'off';
+const inCar = () => WK.ph === 'geton' || WK.ph === 'sit' || WK.ph === 'drive' || WK.ph === 'off' || WK.ph === 'push' || WK.ph === 'flip';
 const carPt = (lx, lz) => { const c = Math.cos(CAR.h), s = Math.sin(CAR.h); return [CAR.x + c * lx - s * lz, CAR.z + s * lx + c * lz]; };
 const carLocal = (x, z) => { const c = Math.cos(CAR.h), s = Math.sin(CAR.h), dx = x - CAR.x, dz = z - CAR.z; return [c * dx + s * dz, -s * dx + c * dz]; };
 const inCarBox = (x, z, m) => { const C = CAR; let r = false; for (CAR of CARS) { const [a, b] = carLocal(x, z); if (Math.abs(a) < CAR.K.l + m && Math.abs(b) < CAR.K.w + m) r = true; } CAR = C; return r; };
@@ -111,6 +111,7 @@ function dressJeep(m, st, spin, bag) {   // ruedas, volante y bolsa
 // lo apoya sobre el terreno con sus cuatro ruedas
 function settleJeep(dt) { const C = CAR; for (CAR of CARS) settleCar(dt); CAR = C; }
 function settleCar(dt) {
+  if (CAR.K.ski) { settleMoto(dt); return; }
   const { ax, tk } = CAR.K, w = [[ax, -tk], [ax, tk], [-ax, -tk], [-ax, tk]].map(([a, b]) => { const [x, z] = carPt(a, b); return groundH(x, z); });
   const p = (w[0] + w[1] - w[2] - w[3]) / 2 / (2 * ax) + CAR.pit, r = (w[1] + w[3] - w[0] - w[2]) / 2 / (2 * tk) + clamp(CAR.v * CAR.st * 0.012, -0.05, 0.05), c = Math.cos(CAR.h), s = Math.sin(CAR.h);
   const X = V3(c, p, s).normalize(), Z = V3(-s, r, c).normalize(), Y = V3().crossVectors(Z, X).normalize(); Z.crossVectors(X, Y);
@@ -137,10 +138,10 @@ function unloadGear() {
   const a = CAR.h + 0.4; Object.assign(WK.gear, { x: p[0], z: p[1], a, wx: p[0] - Math.cos(CAR.h) * 2.3, wz: p[1] - Math.sin(CAR.h) * 2.3, bx: p[0] + Math.cos(a) * 0.75, bz: p[1] + Math.sin(a) * 0.75 });
   CAR.load = false; WK.bar = 'ground'; WK.kg = 1; showGear(true); moveGear('bd', boardGroup, 'ground', 0.9); WK.wg = { to: 'ground', t: 0, d: 0 }; if (GAME.mode === 'sup') { WK.gear.wx = p[0] + Math.sin(a) * 0.75; WK.gear.wz = p[1] - Math.cos(a) * 0.75; } if (GAME.mode === 'kite') WK.ks = kiteSpot(); return true;
 }
-function carReset() { CAR.load = false; for (const c of CARS) { c.v = 0; c.gas = 0; c.near = []; } showGear(true); }   // al irse al menú, al agua…
+function carReset() { CAR.load = false; for (const c of CARS) { c.v = 0; c.gas = 0; c.near = []; } if (!MOTO.onT && groundH(MOTO.x, MOTO.z) < -1.2) motoHome(); showGear(true); }   // al irse al menú, al agua…
 
 // ---- subir y bajar
-function carNear() { if (WK.ph !== 'free') return false; const d = c => Math.hypot(R.x - c.x, R.z - c.z) + 1 - c.K.l / 2; CAR = d(QUAD) < d(JEEP) ? QUAD : JEEP; return Math.hypot(R.x - CAR.x, R.z - CAR.z) < CAR.K.l + 1.4; }
+function carNear() { if (WK.ph !== 'free') return false; const d = c => Math.hypot(R.x - c.x, R.z - c.z) + 1 - c.K.l / 2; CAR = CARS.reduce((a, b) => d(b) < d(a) ? b : a); return Math.hypot(R.x - CAR.x, R.z - CAR.z) < CAR.K.l + 1.4; }
 function beginCar() { if (WK.ph !== 'free') return; CAR.side = carLocal(R.x, R.z)[1] < 0 ? -1 : 1; if (Math.abs(carLocal(R.x, R.z)[1]) < 0.9) CAR.side = -1; setPh('geton'); WK.stuck = 0; }
 // el botón 🚙 (o la V): te lleva hasta el jeep; en el agua, sales a la arena por el pasillo más cercano a él
 function toJeep() {
@@ -152,6 +153,7 @@ function toJeep() {
 }
 
 function updateJeep(dt) {
+  if (CAR.K.ski) { updateMoto(dt); return; }
   WK.t += dt; const t = WK.t, k = IN.kb; WK.cr = 0; WK.near = false;
   R.kiteIn = 0; R.foil = 0; R.turn = 0; R.yr = 0; R.yaw = Math.PI / 2;
   if (WK.ph === 'geton') {   // va andando a la puerta
@@ -178,7 +180,7 @@ function updateJeep(dt) {
     const yr = CAR.v * Math.tan(CAR.st) / (CAR.K.quad ? 1.7 : 2.5), ym = 7 / Math.max(1, Math.abs(CAR.v)), nh = CAR.h + clamp(yr, -ym, ym) * dt;
     CAR.vh = CAR.vh + angDiff(CAR.vh, nh) * clamp(dt * (hard ? 12 : 5), 0, 1);   // en la arena derrapa un poco
     CAR.pit = lerp(CAR.pit, clamp((CAR.v - v0) / dt * 0.004, -0.045, 0.03), clamp(dt * 5, 0, 1));
-    CAR.near = OBST.filter(o => Math.abs(o[0] - CAR.x) < 7 && Math.abs(o[1] - CAR.z) < 7); if (WK.gear && !CAR.load) CAR.near.push([WK.gear.x, WK.gear.z, 0.7]); for (const it of BASE.items) if (it.g.visible) CAR.near.push([it.x, it.z, 0.8]); for (const o of CARS) if (o !== CAR) CAR.near.push([o.x, o.z, o.K.w + 0.5]); if (BASE.ks && BASE.kite.visible) CAR.near.push([BASE.ks.p.x, BASE.ks.p.z, 2.6]);
+    CAR.near = OBST.filter(o => Math.abs(o[0] - CAR.x) < 7 && Math.abs(o[1] - CAR.z) < 7); if (WK.gear && !CAR.load) CAR.near.push([WK.gear.x, WK.gear.z, 0.7]); for (const it of BASE.items) if (it.g.visible) CAR.near.push([it.x, it.z, 0.8]); for (const o of CARS) if (o !== CAR) CAR.near.push([o.x, o.z, o.K.w + 0.5]); for (const P of POSTS) if (P.ks && P.kite.visible) CAR.near.push([P.ks.p.x, P.ks.p.z, 2.6]);
     const nx = CAR.x + Math.cos(CAR.vh) * CAR.v * dt, nz = CAR.z + Math.sin(CAR.vh) * CAR.v * dt, now = carHit(CAR.x, CAR.z, CAR.h);
     if (carHit(nx, nz, nh) <= now + (now > 0 ? -1e-4 : 0) || carHit(nx, nz, nh) === 0) { CAR.x = nx; CAR.z = nz; CAR.h = nh; }
     else { if (carHit(nx, nz, CAR.h) === 0) { CAR.x = nx; CAR.z = nz; } else { if (Math.abs(CAR.v) > 2.5) { sfxThump(60, 0.5, 0.25); sfxBurst(0.25, 900, 150, 0.25); say('¡CUIDADO!', 'fall', 0.9); } CAR.v *= -0.22; } }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="kite-ver" content="31">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
+<meta name="kite-ver" content="32">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -39,7 +39,14 @@
   .tr { position: absolute; right: max(14px, env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); text-align: right; text-shadow: 0 1px 3px rgba(0,0,0,.6); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
   .tr b { font-size: 24px; font-weight: 900; display: block; line-height: 1; }
   .tr small { font-size: 10px; letter-spacing: .14em; }
-  #map { width: 150px; height: 112px; border: 1.5px solid rgba(255,255,255,.85); border-radius: 6px; background: #0e4a63; }
+  #map { width: 150px; height: 112px; border: 1.5px solid rgba(255,255,255,.85); border-radius: 6px; background: #0e4a63; cursor: pointer; pointer-events: auto; touch-action: none; }
+  .tr .mapw { position: relative; pointer-events: auto; line-height: 0; } .tr .mapw::after { content: '⤢'; position: absolute; right: 5px; bottom: 5px; width: 20px; height: 20px; border-radius: 4px; background: rgba(8,20,30,.75); color: #fff; font: 700 14px/20px Arial; text-align: center; pointer-events: none; }
+  #bigmap { position: fixed; inset: 0; z-index: 40; background: #0e4a63; touch-action: none; user-select: none; -webkit-user-select: none; } #bigmap[hidden] { display: none; } #bigmap canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+  #bigmap button { border: 0; border-radius: 8px; background: rgba(8,20,30,.86); color: #fff; font: 700 14px system-ui, Arial; min-height: 40px; padding: 0 13px; cursor: pointer; white-space: nowrap; }
+  .bmT { position: absolute; left: max(12px, env(safe-area-inset-left)); top: calc(10px + env(safe-area-inset-top)); padding: 8px 13px; border-radius: 8px; background: rgba(8,20,30,.86); color: #fff; pointer-events: none; font: 14px system-ui, Arial; max-width: calc(100vw - 90px); } .bmT b { display: block; font-size: 17px; }
+  #bigmap .bmX { position: absolute; right: max(12px, env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); width: 46px; height: 46px; padding: 0; font-size: 20px; background: #ff5a4a; }
+  .bmZ { position: absolute; right: max(12px, env(safe-area-inset-right)); top: calc(66px + env(safe-area-inset-top)); display: grid; gap: 6px; } #bigmap .bmZ button { width: 46px; height: 46px; padding: 0; font-size: 24px; }
+  .bmP { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 7px; overflow-x: auto; touch-action: pan-x; scrollbar-width: none; padding: 8px max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
   #trick { position: absolute; left: 50%; top: 21%; transform: translateX(-50%); text-align: center; white-space: nowrap; font-weight: 900; font-style: italic;
     font-size: clamp(20px, 4.6vw, 36px); text-shadow: 0 2px 8px rgba(0,0,0,.6); opacity: 0; transition: opacity .25s; }
   #trick small { display: block; font-size: .42em; font-style: normal; letter-spacing: .16em; margin-top: 4px; }
@@ -167,7 +174,7 @@
     <span id="sail">TRAVÉS</span>
     <div class="meter"><span>POTENCIA</span><i><em id="powM"></em></i></div>
   </div>
-  <div class="tr"><canvas id="map" width="300" height="224"></canvas><div><b id="score">0</b><small>PUNTOS</small></div></div>
+  <div class="tr"><div class="mapw"><canvas id="map" width="300" height="224" role="button" aria-label="Abrir el mapa en grande"></canvas></div><div><b id="score">0</b><small>PUNTOS</small></div></div>
   <div id="trick"></div>
   <div id="msg"></div>
   <div class="stick" id="stL"></div>
@@ -242,6 +249,8 @@
       <b>Olas en Puerto Siles</b><span>Botón 🏄 (o la O): te lleva al pico, justo delante de la ola que viene. En el menú, «Series en Puerto Siles» las activa y sales ahí. Llegan series de 4 olas que no rompen. Ponte delante y navega hacia la playa: la ola te coge y te lleva. En el círculo derecho salen ◀ SURF y SURF ▶: tócalos para surfear hacia ese lado de la pantalla (en el teclado, ← →); con CEÑIR (arriba y abajo) subes por la pared hacia la cresta (arriba) o bajas hacia la playa (abajo); en wing el ala va plana en la mano de atrás. Gira hacia mar adentro para salirte por detrás. Cuanto más rato, más puntos</span><span></span>
       <b>Salir a la arena</b><span>Navega hacia la playa (o toca 🏖️ y vas solo): el rider se baja, sube andando, posa la cometa o el ala y deja la tabla. Luego andas tú con el círculo izquierdo, miras con el derecho y corres con CORRER. Para volver, acércate a tu material (cuadrado naranja en el mapa) y toca COGER MATERIAL</span><span><kbd>B</kbd> <kbd>WASD</kbd></span>
       <b>El jeep</b><span>Está en la arena, junto al espigón (rectángulo naranja del mapa). 🚙 te lleva. Acércate y toca SUBIR AL JEEP: círculo izquierdo arriba acelera, abajo frena y marcha atrás, a los lados gira; con el derecho miras. Si tu material está cerca, viaja en la baca y se descarga donde aparques en la arena. BAJAR para seguir a pie. Al lado tienes el quad rojo de socorrismo, que se conduce igual</span><span><kbd>V</kbd> <kbd>WASD</kbd> <kbd>Intro</kbd></span>
+      <b>El mapa</b><span>Tócalo y se abre en grande: arrástralo, acércalo con dos dedos o con + y −, y pincha donde quieras ir. En la arena apareces andando con tu material; en el agua, navegando; y en el jeep o el quad, viajas con él</span><span><kbd>G</kbd></span>
+      <b>La moto de agua</b><span>La de Canet, en su remolque junto a la torre del medio. COGER LA MOTO: la empujas al agua, la camilla gira hacia atrás, subes y con el círculo izquierdo aceleras y giras. Para bajarte, llévala a la arena. Otro jugador puede acercarse andando y SUBIR A LA CAMILLA, tumbado detrás. En ese puesto hay también kite, wing y pádel surf</span><span></span>
       <b>Mar adentro</b><span>Botón de la ola: te lleva en medio del mar, lo más lejos de la costa</span><span><kbd>M</kbd></span>
       <b>Cámara, pausa</b><span>Botones de abajo. La cámara VIENTO (la primera) va con el viento a la espalda: cometa a la izquierda = navegas hacia la izquierda</span><span><kbd>C</kbd> <kbd>P</kbd></span>
     </div>
@@ -254,6 +263,6 @@
   window.addEventListener('error', e => { const el = document.getElementById('err'); el.style.display = 'block'; el.textContent += (e.message || e) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '') + '\n'; });
 </script>
 <script src="vendor.js"></script>
-<script>const V_ = Date.now(); for (const s of ['mapa.js', 'escenario.js', 'tierra.js', 'humano.js', 'andar.js', 'jeep.js', 'base.js', 'juego.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
+<script>const V_ = Date.now(); for (const s of ['mapa.js', 'escenario.js', 'tierra.js', 'humano.js', 'andar.js', 'jeep.js', 'moto.js', 'base.js', 'juego.js', 'viaje.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
 </body>
 </html>

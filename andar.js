@@ -7,7 +7,7 @@
 // =====================================================================================
 const WK = { ph: null, t: 0, mix: 0, sp: 0, gait: 0, cr: 0, carry: 0, right: 0, kg: 0, bar: 'hand', grace: 0, gear: null, ks: null, bd: null, wg: null, cy: 0, cp: 0.2, cd: 6, camT: 9, stuck: 0 };
 const ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
-const AUTO = () => WK.ph && WK.ph !== 'free' && WK.ph !== 'drive';
+const AUTO = () => WK.ph && WK.ph !== 'free' && WK.ph !== 'drive' && WK.ph !== 'sled';
 // hacia dónde está la tierra desde un punto de la orilla (ángulo)
 function inland(x, z) {
   let sx = 0, sz = 0;
@@ -46,10 +46,10 @@ function walkOff() { if (!WK.ph && R.state !== 'walk') return; equip(); R.state 
 const SANDS = [[-2480, -810], [-300, 320], [540, 1600]];
 function toBeach(fx) {
   if (!GAME.running) return;
-  if (R.state === 'walk' && WK.ph === 'free' && (!WK.gear || CAR.load || Math.hypot(R.x - WK.gear.x, R.z - WK.gear.z) < 4)) { goBase(); say('LA BASE<small>acércate a lo que quieras y cógelo</small>', 'info', 1.8); return; }
+  if (R.state === 'walk' && WK.ph === 'free' && (!WK.gear || CAR.load || Math.hypot(R.x - WK.gear.x, R.z - WK.gear.z) < 4)) { goBase(postNear()); say('LA BASE<small>acércate a lo que quieras y cógelo</small>', 'info', 1.8); return; }
   if (R.state === 'walk') { if (WK.ph === 'free' && WK.gear && !CAR.load) { R.x = WK.gear.x + 1.6; R.z = WK.gear.z + 1.6; say('TU MATERIAL', 'info', 1.2); } return; }
   let bx = 0, bd = 1e9; for (const [a, b] of SANDS) { const rx = typeof fx === 'number' ? fx : R.x, x = clamp(laneX(clamp(rx, a, b)), a, b), d = Math.abs(x - rx); if (d < bd) { bd = d; bx = x; } }
-  { const rx = typeof fx === 'number' ? fx : R.x; if (Math.abs(BASE_AT.lane - rx) < bd) bx = BASE_AT.lane; }   // el pasillo de la base
+  { const rx = typeof fx === 'number' ? fx : R.x; for (const P of POSTS) if (Math.abs(P.lane - rx) < bd) { bd = Math.abs(P.lane - rx); bx = P.lane; } }   // el pasillo de la base
   bd = Math.abs(bx - R.x);
   const sz = shoreZ(bx), off = sz - R.z, a = inland(bx, sz);
   if (bd > 95 || off > 90 || off < 8 || solidAt(R.x, R.z, GAME.mode)) { const of = GAME.mode === 'sup' ? 26 : 60; R.x = bx - Math.cos(a) * of; R.z = sz - Math.sin(a) * of; trail.pts.length = 0; CAM.off = CAM.lookOff = null; }
@@ -109,6 +109,7 @@ function placeGear(dt) {
 //  EL PASO: se mueve solo en las transiciones y con el círculo izquierdo cuando vas libre
 // =====================================================================================
 function updateWalk(dt, S) {
+  if (WK.ph === 'sled') { updateSled(dt); return; }
   if (inCar()) { updateJeep(dt); return; }
   WK.t += dt; const t = WK.t, kite = GAME.mode === 'kite', H = tmp.H.set(Math.cos(R.h), 0, Math.sin(R.h));
   let want = 0, dir = R.h, turn = 6;
@@ -138,11 +139,11 @@ function updateWalk(dt, S) {
   } else if (WK.ph === 'free') {
     const k = IN.kb, ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), iy = clamp(IN.L.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1), m = Math.min(1, Math.hypot(ix, iy));
     const cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0), cy = IN.R.y; WK.cy += cx * 2.4 * dt; WK.cp = clamp(WK.cp - cy * 1.4 * dt, -0.12, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
-    const nit = nearItem(), dg = WK.gear && !CAR.load ? Math.hypot(R.x - WK.gear.x, R.z - WK.gear.z) : 99, dc = carNear() ? Math.hypot(R.x - CAR.x, R.z - CAR.z) - 1 : 99, item = nit && nit.d < dg && nit.d < dc ? nit.it : null, car = !item && dc < dg; WK.car = car; WK.item = item;
+    const nit = nearItem(), dg = WK.gear && !CAR.load ? Math.hypot(R.x - WK.gear.x, R.z - WK.gear.z) : 99, dc = carNear() ? Math.hypot(R.x - CAR.x, R.z - CAR.z) - 1 : 99, item = nit && nit.d < dg && nit.d < dc ? nit.it : null, car = !item && dc < dg; WK.car = car; WK.item = item; WK.ns = nearSled();
     const near = !item && !car && dg < 3.2; WK.near = near;
     if (m > 0.12) { dir = WK.cy + Math.atan2(ix, iy); const run = k.ShiftLeft || k.ShiftRight || IN.btn.jump && !near && !car && !item || m > 0.97 && IN.L.on && WK.push > 1.2; want = run ? 4.3 : 0.5 + 1.25 * m; WK.push = m > 0.97 ? (WK.push || 0) + dt : 0; if (WK.camT > 1.2) WK.cy += angDiff(WK.cy, dir) * clamp(dt * 0.9, 0, 1) * (Math.abs(angDiff(WK.cy, dir)) < 2.2 ? smooth(0.22, 0.6, Math.abs(ix)) : 0); }
     const deep = groundH(R.x, R.z); if (deep < -0.15) want *= 0.62;   // por el agua se anda más despacio
-    const act = IN.btn.jump || k.Enter; if (act && !WK.press) { if (near) beginBack(); else if (car) beginCar(); else if (item) takeItem(item); } WK.press = act;
+    const act = IN.btn.jump || k.Enter; if (act && !WK.press) { if (WK.ns) { beginSled(WK.ns); return; } if (near) beginBack(); else if (car) beginCar(); else if (item) takeItem(item); } WK.press = act;
   } else if (WK.ph === 'go') {
     const G = WK.gear, c = Math.cos(G.a - 0.5), s = Math.sin(G.a - 0.5), gx = G.x - c * 0.55 - s * 0.35, gz = G.z - s * 0.55 + c * 0.35, d = Math.hypot(gx - R.x, gz - R.z);
     if (d < 0.2 || t > 7) WK.arr = true;
@@ -157,7 +158,7 @@ function updateWalk(dt, S) {
     if (t > 2.7) { WK.kg = 0; WK.dust = false; KITE.qSave = null; setPh('in'); }
   } else if (WK.ph === 'in') {   // baja hasta el agua
     if (!WK.side) WK.side = leaveSide(WK.in);
-    if (Math.hypot(R.x - BASE.x, R.z - BASE.z) < 45) WK.in = Math.atan2(R.z - BASE_AT.out[1], R.x - BASE_AT.out[0]);   // desde la base, directo al agua
+    { const P = postNear(); if (Math.hypot(R.x - P.x, R.z - P.z) < 45) WK.in = Math.atan2(R.z - P.out[1], R.x - P.out[0]); }   // desde la base, directo al agua
     const s = inland(R.x, R.z), a = groundH(R.x, R.z) > 1.1 ? WK.in : s; dir = a + Math.PI; want = groundH(R.x, R.z) < -0.1 ? 1.6 : 2.55;
     if (groundH(R.x, R.z) < -0.42 || t > 60) {
       const F = WIND.F, phi = Math.atan2(F.z, F.x), sea = s + Math.PI, sd = WK.side;
@@ -225,6 +226,7 @@ function poseWalk(W, h, mode, t) {
     E.lerpVectors(Sh, A, 0.5); E.x += sx * 0.035; E.z -= 0.05 + 0.1 * run; E.y -= 0.02 + 0.06 * run;
   };
   arm(ph, 1, J.aF, J.eF, J.sF); arm(ph + Math.PI, -1, J.aB, J.eB, J.sB);
+  if (W.pu > 0.01) for (const [A, E, S, s] of [[J.aF, J.eF, J.sF, 1], [J.aB, J.eB, J.sB, -1]]) { A.lerp(wkT.a.set(s * 0.2, 0.92, J.ch.z + 0.42), W.pu); E.lerp(wkT.b.lerpVectors(S, A, 0.5).add(wkT.a.set(s * 0.09, -0.06, -0.03)), W.pu); }   // empujando la moto
   J.gF = lerp(0.35, 1, W.carry); J.gB = lerp(0.35, 1, W.right);
   if (W.carry > 0.01) { J.aF.lerp(wkT.a.set(0.36 + (mode === 'wing' ? 0.05 : 0), (mode === 'wing' ? 0.84 : 0.87) - cr * 0.3, 0.05 + 0.05 * Math.sin(ph)), W.carry); J.eF.lerp(wkT.b.copy(J.sF).lerp(J.aF, 0.5).add(wkT.a.set(0.05, 0, -0.06)), W.carry); }
   if (W.right > 0.01) { J.aB.lerp(mode === 'wing' ? wkT.a.set(-0.34, 1.86 - cr * 0.4, 0.16) : mode === 'sup' ? wkT.a.set(-0.34, 1.02 - cr * 0.4, 0.16) : wkT.a.set(-0.16, J.ch.y - 0.06 + 0.2 * (1 - (W.kg || 0)), J.ch.z + 0.4), W.right); J.eB.lerp(wkT.b.copy(J.sB).lerp(J.aB, 0.5).add(wkT.a.set(-0.08, mode === 'wing' ? 0.02 : -0.08, mode === 'wing' ? 0.1 : -0.02)), W.right); }
@@ -237,7 +239,8 @@ function poseShore(t) {   // la de a pie, mezclada con la de navegar al bajarse 
 }
 let wkLast = 0;
 function placeWalk(t) {
-  if (inCar() && WK.ph !== 'geton') { placeDriver(t); return; }
+  if (WK.ph === 'sled') { wkLast = t; placeSled(t); return; }
+  if (inCar() && WK.ph !== 'geton' && WK.ph !== 'push' && WK.ph !== 'flip') { placeDriver(t); return; }
   const dt = clamp(t - wkLast, 0, 0.05); wkLast = t;
   riderRoot.position.set(R.x, R.y, R.z); riderRoot.rotation.set(0, -R.h, 0); inner.position.y = -0.9 + lerp(0.02 + FOIL_H * R.foil, 0, WK.mix); trick.rotation.set(0, 0, 0); body.rotation.y = R.yaw;
   computePose(t); riderRoot.updateMatrixWorld(true);
@@ -265,10 +268,10 @@ function camWalk(dt) {
     const want = kp ? Math.atan2(WK.ks.p.z - R.z, WK.ks.p.x - R.x) + 0.45 : WK.ph === 'in' || WK.ph === 'mount' ? WK.in + Math.PI + 0.5 : WK.ph === 'go' || WK.ph === 'pick' || inCar() ? WK.cy : WK.in + 0.75;
     WK.cy += angDiff(WK.cy, want) * clamp(dt * 1.6, 0, 1); WK.cp = lerp(WK.cp, kp ? 0.1 : 0.2, clamp(dt * 1.6, 0, 1));
   }
-  const port = camera.aspect < 1, drv = WK.ph === 'drive', dist = (kp ? 10 : drv ? (CAR.K.quad ? 5.4 : 7.4) + Math.abs(CAR.v) * 0.12 : auto ? 7 : 4.6) * (port ? 1.35 : 1); WK.cd = lerp(WK.cd, dist, clamp(dt * 1.8, 0, 1));
+  const port = camera.aspect < 1, drv = WK.ph === 'drive' || WK.ph === 'sled', dist = (kp ? 10 : drv ? (CAR.K.ski || WK.ph === 'sled' ? 6.6 : CAR.K.quad ? 5.4 : 7.4) + Math.abs(CAR.v) * 0.12 : auto ? 7 : 4.6) * (port ? 1.35 : 1); WK.cd = lerp(WK.cd, dist, clamp(dt * 1.8, 0, 1));
   const tx = R.x, ty = R.y + (kp ? 2 : drv ? 1.85 : 1.42) - WK.cr * 0.4, tz = R.z, c = Math.cos(WK.cp), dx = -Math.cos(WK.cy) * c, dy = Math.sin(WK.cp), dz = -Math.sin(WK.cy) * c;
   let L = WK.cd; for (let s = 0.6; s < L; s += 0.5) if (groundC(tx + dx * s, tz + dz * s) === G_.BUILD) { L = Math.max(1, s - 0.6); break; }   // no se mete en los edificios
-  const px = tx + dx * L, pz = tz + dz * L, py = Math.max(ty + dy * L, Math.max(groundH(px, pz), 0) + 0.45), k = clamp(dt * (auto ? 3 : WK.t < 1.2 ? 4 : 14), 0, 1);
+  const px = tx + dx * L, pz = tz + dz * L, py = Math.max(ty + dy * L, Math.max(groundH(px, pz), (CAR.K.ski || WK.ph === 'sled') && drv ? surfaceH(px, pz, GAME.t) + 0.35 : 0) + 0.45), k = clamp(dt * (auto ? 3 : WK.t < 1.2 ? 4 : 14), 0, 1);
   CAM.pos.copy(camera.position).lerp(wkT.a.set(px, py, pz), k); WK.look = (WK.look || V3(tx, ty, tz)).lerp(wkT.b.set(tx, ty, tz), clamp(dt * (auto ? 5 : 16), 0, 1));
   if (WK.look.distanceTo(wkT.b) > 30) { WK.look.copy(wkT.b); CAM.pos.set(px, py, pz); }
   camera.position.copy(CAM.pos); camera.lookAt(WK.look);
