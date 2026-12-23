@@ -1052,7 +1052,7 @@ function drawMap() {
   g.save(); g.translate(u, v); g.rotate(Math.atan2(hv, hu));
   g.fillStyle = '#c6f432'; g.strokeStyle = '#0d1620'; g.lineWidth = 2; g.beginPath(); g.moveTo(11, 0); g.lineTo(-7, 6); g.lineTo(-4, 0); g.lineTo(-7, -6); g.closePath(); g.fill(); g.stroke(); g.restore();
   g.fillStyle = '#fff'; g.font = 'bold 15px Arial'; g.fillText('N', 6, 18);
-  for (const C of CARS) { const [a, b] = mp(C.x, C.z); if (a > 0 && a < W && b > 0 && b < mapCv.height) { g.fillStyle = C.pol ? '#2563ff' : C === QUAD ? '#d01c20' : C.K.ski ? '#ffd100' : '#e2582a'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); if (C !== JEEP) g.rect(a - 4, b - 4, 8, 8); else g.rect(a - 7, b - 5, 14, 10); g.fill(); g.stroke(); } }   // el jeep
+  for (const C of CARS) { const [a, b] = mp(C.x, C.z); if (a > 0 && a < W && b > 0 && b < mapCv.height) { g.fillStyle = C.pol ? '#2563ff' : C.K.ski ? '#ffd100' : C.K.quad ? '#d01c20' : '#e2582a'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); if (C !== JEEP) g.rect(a - 4, b - 4, 8, 8); else g.rect(a - 7, b - 5, 14, 10); g.fill(); g.stroke(); } }   // el jeep
   if (R.state === 'walk' && WK.gear && !CAR.load) { const [a, b] = mp(WK.gear.x, WK.gear.z); g.fillStyle = '#ffc56b'; g.strokeStyle = '#0d1620'; g.lineWidth = 2; g.beginPath(); g.rect(clamp(a, 6, W - 6) - 5, clamp(b, 6, mapCv.height - 6) - 5, 10, 10); g.fill(); g.stroke(); }   // tu material
   // los demás de la sala: puntos naranjas con la inicial
   for (const id in NET.peers) {

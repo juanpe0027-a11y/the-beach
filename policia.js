@@ -68,8 +68,9 @@ const [makeBuggy, makePQ] = (() => {
   };
   return [makeBuggy, makePQ];
 })();
-const MAKES = [makeJeep, makeQuad, makeMoto, makeMoto2, makeBuggy, makePQ, makePQ];
+const MAKES = [makeJeep, makeQuad, makeMoto, makeMoto2, makeBuggy, makePQ, makePQ, makeQuad, makeQuad];
 const [BUGGY, PQ1, PQ2] = [POL_K, PQ_K, PQ_K].map((K, i) => { const c = mkCar({ x: 0, z: 0, h: 0 }, K); c.m = i ? makePQ() : makeBuggy(); CARS.push(c); return c; });
+for (const H of SOC_QUADS) { const c = mkCar(H, QUAD.K); c.m = makeQuad(); CARS.push(c); }   // los del puesto del Puerto
 const mkCop = (car, seat, look) => ({ car, seat, look, x: 0, z: 0, h: 0, s: 'seat', t: 0, sp: 0, gait: 0, stuck: 0, fig: null });
 const UNITS = [
   { id: 0, x0: -2060, x1: -835, speed: 4.6, cars: [BUGGY], cops: [mkCop(BUGGY, -1, 0), mkCop(BUGGY, 1, 1)], at: 'canet' },
@@ -82,7 +83,7 @@ const polOcc = c => !!c.pol && c.pol.cops.some(p => p.car === c && p.s === 'seat
 //  EL CAMINO: ida cerca de la orilla y vuelta un poco más arriba, esquivando sombrillas, gente y torres
 // =====================================================================================
 function polRoute(u) {
-  const N = Math.round((u.x1 - u.x0) / 2), D0 = 7, ND = 40, X = i => u.x0 + i * 2, ob = [...OBST, ...BASE.items.map(i => [i.x, i.z, 1.4]), ...POSTS.filter(p => p.ks).map(p => [p.ks.p.x, p.ks.p.z, 4.5]), ...[JEEP_HOME, QUAD_HOME, MOTO_HOME, MOTO2_HOME].map(h => [h.x, h.z, 2.2])];
+  const N = Math.round((u.x1 - u.x0) / 2), D0 = 7, ND = 40, X = i => u.x0 + i * 2, ob = [...OBST, ...BASE.items.map(i => [i.x, i.z, 1.4]), ...POSTS.filter(p => p.ks).map(p => [p.ks.p.x, p.ks.p.z, 4.5]), ...[JEEP_HOME, QUAD_HOME, ...SOC_QUADS, MOTO_HOME, MOTO2_HOME].map(h => [h.x, h.z, 2.2])];
   const lane = (ideal, A) => {
     let C = new Float64Array(ND), from = []; const ob2 = i => { const x = X(i); return ob.filter(o => Math.abs(o[0] - x) < o[2] + 2.4); };
     for (let i = 0; i <= N; i++) {

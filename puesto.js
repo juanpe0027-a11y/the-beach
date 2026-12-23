@@ -217,7 +217,7 @@ function psLimp(f, h, t) {
 }
 function updatePuesto(dt, t) {
   psGroup(PST, PS_WHO, -1286, 0, IS_MOBILE ? 7 : 8, dt, t); psGroup(SOC, SOC_WHO, SOC.x, SOC.z - 20, IS_MOBILE ? 5 : 6, dt, t);
-  const d = Math.hypot(camera.position.x - SOC.x, camera.position.z - SOC.z); SOC.g.visible = d < 900; SOC.q.visible = d < 260;
+  const d = Math.hypot(camera.position.x - SOC.x, camera.position.z - SOC.z); SOC.g.visible = d < 900;
 }
 function psGroup(G, who, cx, cz, n, dt, t) {
   const d = Math.hypot(camera.position.x - cx, camera.position.z - cz); if (!G.figs) { if (d > 260 || !(RIDERS.kai || RIDERS.leo)) return; G.figs = []; G.todo = who.slice(0, n); }

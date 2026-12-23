@@ -2,9 +2,9 @@
 // =====================================================================================
 //  EL PUERTO: el puesto de los socorristas, donde está de verdad (39.661405, -0.209716), con la torre de madera enfrente.
 //  Módulos blancos con marco gris y techo blanco que hace de porche hacia el mar; fuera, sillas, mesa, camilla, boyas y los
-//  quads azules. Gente inventada: camiseta verde lima, uno de rojo y uno de azul. Usa la gente de puesto.js (psBuild, psPose...).
+//  quads rojos. Gente inventada: camiseta verde lima, uno de rojo y uno de azul. Usa la gente de puesto.js (psBuild, psPose...).
 // =====================================================================================
-const SOC = { figs: null, todo: [], wait: 0, busy: null, g: new T.Group(), q: new T.Group(), x: 907, z: 245, y: groundH(907, 245) };
+const SOC = { figs: null, todo: [], wait: 0, busy: null, g: new T.Group(), x: 907, z: 245, y: groundH(907, 245) };
 {
   const vm = MAT(0xffffff, 0.7, 0, { vertexColors: true }), B = (w, h, d) => new T.BoxGeometry(w, h, d), C = (r, h, n = 12) => new T.CylinderGeometry(r, r, h, n), P = [];
   const WH = 0xf1f2f0, WH2 = 0xdcdfde, FR = 0x454d56, DK = 0x1c1e20, PLS = 0xf4f3ee, ORG = 0xf2581c, RED = 0xd3222a, STL = 0x9aa3a8, VER = 0x2f9a57;
@@ -45,13 +45,11 @@ const SOC = { figs: null, todo: [], wait: 0, busy: null, g: new T.Group(), q: ne
   for (const [x, z, c] of [[-5.2, 2.35, 0x6b5a94], [-4.8, 2.4, 0x24272a]]) { L.push(at(x, z, 0, [[new T.CapsuleGeometry(0.15, 0.2, 5, 14), c, [0, 0.26, 0], [0.12, 0, 0], [1.05, 1, 0.7]], [B(0.22, 0.16, 0.06), c, [0, 0.2, -0.11], [0.12, 0, 0]]])); solid(x, z, 0.2); }
   for (const g of L) { const m = new T.Mesh(g, vm); m.castShadow = m.receiveShadow = true; m.position.set(SOC.x, SOC.y, SOC.z); SOC.g.add(m); }
   for (let x = X0 + 1; x < X1; x += 1.45) { solid(x, 4, 1.22); solid(x, 3.3, 0.62); } solid(X1 - 0.7, 4, 1.22); for (const x of [X0 + 0.07, 0, X1 - 0.07]) solid(x, 0.07, 0.13);
-  // ---- los dos quads azules
-  { const gq = recolor(QUAD.m.g.children[0].geometry, [[0xd01c20, 0x1d2f63]]); for (const [x, z, h] of [[8.1, -0.6, -1.75], [9.9, -0.2, -1.5]]) { const q = QUAD.m.g.clone(); q.children[0].geometry = gq; for (const o of q.children.filter(o => o.geometry && o.geometry.type === 'PlaneGeometry')) q.remove(o); q.position.set(SOC.x + x, groundH(SOC.x + x, SOC.z + z), SOC.z + z); q.rotation.set(0, -h, 0); q.visible = true; SOC.q.add(q); for (const k of [-0.6, 0, 0.6]) solid(x + Math.cos(h) * k, z + Math.sin(h) * k, 0.55); } }
   // ---- los letreros
   const cart = (w, h, draw, x, y, z, ry) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), MAT(0xffffff, 0.6, 0, { map: canvasTex(512, Math.round(512 * h / w), draw), polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(SOC.x + x, SOC.y + y, SOC.z + z); m.rotation.y = ry; SOC.g.add(m); };
   cart(2.9, 0.42, (c, w, h) => { c.fillStyle = '#c21f2c'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = '900 60px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('SOCORRISTAS', w / 2, h / 2 + 4, w - 40); }, -3, 2.5, -0.03, Math.PI);
   cart(1.7, 0.36, (c, w, h) => { c.fillStyle = '#1f8a4c'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.fillRect(29, h / 2 - 12, 74, 24); c.fillRect(54, h / 2 - 37, 24, 74); c.font = '900 46px Arial'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('PRIMEROS AUXILIOS', 122, h / 2 + 3, w - 140); }, -1.3, 2.42, ZF - 0.05, Math.PI);
-  scene.add(SOC.g, SOC.q);
+  scene.add(SOC.g);
 }
 // ---- el cartel de corrientes que lleva el de rojo
 function socCartel(f) {
@@ -79,4 +77,5 @@ const SOC_WHO = [
   { k: 'sit', x: 905.31, z: 245.99, h: -1.57, top: [0.02, 0.3, 0.72], bot: [0.015, 0.02, 0.05], face: 'soc', src: 'leo', gorra: 0x17181b, tz: [0.85, 0.78, 0.72], phone: 1, sz: [1.04, 1.01] },   // el de azul, con el móvil
   { k: 'sit', x: 909.29, z: 243.44, h: -1.9, top: SOC_LIMA, bot: SOC_NEG, face: 'pol1', src: 'kai', hair: [0.09, 0.045, 0.02], sz: [0.97, 0.97] },   // en la silla verde
 ];
+const SOC_QUADS = [{ x: 915.1, z: 244.4, h: -1.75 }, { x: 917.7, z: 244.8, h: -1.5 }];   // los dos quads rojos de al lado: se conducen (policia.js los añade a CARS)
 SOC.ronda = [[908.6, 241], [908.2, 236], [907.6, 200], [908, 184]];
