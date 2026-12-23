@@ -5,7 +5,12 @@
 //  🎵 la quita y la pone; en el menú, siguiente canción y volumen
 // =====================================================================================
 const SONGS = { shimmy: 'Surf Shimmy', tremelo: 'Bummin on Tremelo', funin: 'Funin and Sunin', upbeat: 'Upbeat Forever', blueska: 'Blue Ska', beachfront: 'Beachfront Celebration', island: 'Island Meet and Greet', arroz: 'Arroz Con Pollo', exhilarate: 'Exhilarate', malt: 'Malt Shop Bop', twisted: 'Twisted', funkorama: 'Funkorama', disco: 'Disco con Tutti', cloud: 'Cloud Dancer', eighties: 'Eighties Action', pursuit: 'Hot Pursuit' };
-const MOODS = { pie: ['island', 'arroz', 'beachfront'], kite: ['upbeat', 'exhilarate'], wing: ['beachfront', 'disco'], sup: ['funin', 'blueska'], surf: ['shimmy', 'tremelo'], coche: ['twisted', 'malt', 'funkorama'], moto: ['cloud', 'eighties'], poli: ['pursuit', 'eighties'] };
+const MOODS = {   // de aquí se sortea, sin repetir las últimas que han sonado
+  pie: ['island', 'arroz', 'beachfront', 'funin', 'blueska', 'malt', 'tremelo', 'disco'], kite: ['upbeat', 'exhilarate', 'cloud', 'eighties', 'beachfront', 'funkorama', 'shimmy'], wing: ['beachfront', 'disco', 'upbeat', 'cloud', 'island', 'exhilarate', 'blueska'],
+  sup: ['funin', 'blueska', 'island', 'arroz', 'tremelo', 'beachfront'], surf: ['shimmy', 'tremelo', 'twisted', 'malt', 'blueska', 'upbeat'], coche: ['twisted', 'malt', 'funkorama', 'shimmy', 'disco', 'upbeat', 'arroz'],
+  moto: ['cloud', 'eighties', 'exhilarate', 'upbeat', 'funkorama', 'shimmy'], poli: ['pursuit', 'eighties', 'exhilarate', 'funkorama', 'cloud'],
+};
+const MUS_CADA = 75;   // segundos que suena cada una antes de pasar a otra
 const MUS_CAR = new Set(['geton', 'push', 'flip', 'sit', 'steal', 'drive', 'sled', 'mount']);
 function mood() {
   if (!GAME.running && !GAME.paused) return 'pie';
@@ -20,7 +25,7 @@ function mood() {
 }
 const MUS_IOS = (() => { const a = new Audio(); a.volume = 0.5; return a.volume !== 0.5; })();
 const MUS = {
-  on: true, vol: 0.4, m: 'pie', k: 0, ks: { pie: 0 }, cur: 'island', pos: {}, f: 1, a: null, g: null, err: 0, cand: 'pie', ct: 0,
+  on: true, vol: 0.4, m: 'pie', cur: MOODS.pie[Math.floor(Math.random() * MOODS.pie.length)], ult: [], pt: 0, pos: {}, f: 1, a: null, g: null, err: 0, cand: 'pie', ct: 0,
   url() { return `musica-${this.cur}.mp3?v=1`; },
   load() { const a = this.a, at = this.pos[this.cur] || 0; a.src = this.url(); if (at > 1) a.onloadedmetadata = () => { a.onloadedmetadata = null; if (at < a.duration - 8) a.currentTime = at; }; },
   play() {
@@ -32,14 +37,18 @@ const MUS = {
     this.level(); if (this.a.paused) { const p = this.a.play(); if (p) p.catch(() => {}); }
   },
   level() { const v = this.vol * 0.8 * this.f; if (this.g) { this.a.volume = 1; this.g.gain.value = v; } else if (this.a) this.a.volume = v; },
-  put(s) { if (this.a) this.pos[this.cur] = this.a.ended ? 0 : this.a.currentTime; this.cur = s; if (this.a) this.load(); this.play(); this.show(); },
-  next() { const l = MOODS[this.m]; this.pos[this.cur] = 0; this.k = this.ks[this.m] = (this.k + 1) % l.length; if (this.a) this.a.pause(); this.put(l[this.k]); this.pos[this.cur] = 0; },
+  elige(c) {   // una al azar entre las que hace más que no suenan
+    const l = MOODS[c].filter(s => s !== this.cur), h = s => this.ult.lastIndexOf(s); l.sort((a, b) => h(a) - h(b)); const n = l.filter(s => h(s) < 0).length || Math.ceil(l.length / 2); return l[Math.floor(Math.random() * n)];
+  },
+  put(s) { this.ult = this.ult.filter(q => q !== s && q !== this.cur).concat(this.cur, s); this.pt = 0; if (this.a) this.pos[this.cur] = this.a.ended ? 0 : this.a.currentTime; this.cur = s; if (this.a) this.load(); this.play(); this.show(); },
+  next() { const v = this.cur; if (this.a) this.a.pause(); this.put(this.elige(this.m)); this.pos[v] = 0; },
   skip() { const l = Object.keys(SONGS); this.put(l[(l.indexOf(this.cur) + 1) % l.length]); if (GAME.running) say('🎵 ' + SONGS[this.cur], 'info', 1.6); },   // el botón del menú las recorre todas
   set(on) { this.on = on; try { localStorage.setItem('kite-music', on ? 'on' : 'off'); } catch (e) {} this.play(); this.show(); },
   show() { $('bMus').style.opacity = this.on ? 1 : 0.45; $('musBtn').textContent = 'Música: ' + (this.on ? 'sí' : 'no'); $('musNow').textContent = this.on ? '♪ ' + SONGS[this.cur] : 'Música quitada'; },
   tick() {   // cada décima: mira qué llevas y funde de una canción a otra
     const c = mood(); if (c !== this.cand) { this.cand = c; this.ct = 0; } else this.ct += 0.1;
-    if (c !== this.m && this.ct > 0.7) { if (this.f > 0.02 && this.a && !this.a.paused) this.f = Math.max(0, this.f - 0.14); else { const l = MOODS[c]; this.m = c; this.k = this.ks[c] = c in this.ks ? (this.ks[c] + 1) % l.length : 0; if (l[this.k] !== this.cur) this.put(l[this.k]); } }
+    if (c !== this.m && this.ct > 0.7) { if (this.f > 0.02 && this.a && !this.a.paused) this.f = Math.max(0, this.f - 0.14); else { this.m = c; this.put(this.elige(c)); } }
+    else if (this.a && !this.a.paused && !MIC.sona && !MIC.rec && (this.pt += 0.1) > MUS_CADA) { if (this.f > 0.02) this.f = Math.max(0, this.f - 0.08); else this.put(this.elige(this.m)); }
     else if (this.f < 1) this.f = Math.min(1, this.f + 0.1); else return;
     this.level();
   },
