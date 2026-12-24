@@ -305,7 +305,7 @@ LAS PELEAS · impacto(h, a, H, p): el gesto de recibir, encima de cualquier post
 THE BEACH — kitesurf y wing foil en mundo libre por la bahía del Puerto de Sagunto. El escenario es el real a escala 1:1 (mapa.js, escenario.js y tierra.js); andar por la arena está en andar.js. Mar en -Z. Rumbos: +X = sur (Pantalán), -X = norte (Puerto Siles,…
 
 - Ofrece: `GAME` (33), `R` (33), `say` (26), `J` (24), `angDiff` (24), `NET` (18), `sfxThump` (18), `sfxBurst` (17), `HUMAN` (14), `IN` (14), `RIDERS` (14), `sfxSplash` (12), `SFX` (11), `body` (11), `riderRoot` (10), `trick` (9), `solidAt` (8), `inner` (7), `CAM` (6), `DEG` (6), `KITE` (6), `RIDER_NAME` (6), `WIND` (6), `amort` (6), `boardGroup` (5) y 46 más
-- Lo usan: nautico.js, humano.js, andar.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, salvamento.js, pantalan.js, policia.js, apoyo.js, coches.js, control.js, trafico.js, plataformas.js, bar.js, barcos.js, papel.js, pelea.js, viaje.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, fondo.js, buceo.js, gente.js, compartir.js, recoge.js, musica.js, mejoras/graficos.js, mejoras/personas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js
+- Lo usan: nautico.js, humano.js, andar.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, salvamento.js, pantalan.js, policia.js, apoyo.js, coches.js, control.js, trafico.js, plataformas.js, bar.js, barcos.js, papel.js, pelea.js, viaje.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, fondo.js, buceo.js, gente.js, compartir.js, recoge.js, musica.js, mejoras/graficos.js, mejoras/personas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, arranque.js
 - Depende de: escenario.js, humano.js, base.js, andar.js, rescate.js, puesto.js, socorro.js, papel.js, surf.js, olas.js, tierra.js, jeep.js, pantalan.js, pesca.js, velero.js, barcos.js, compartir.js, policia.js, buceo.js, pelo.js, kayak.js, control.js, trafico.js, pelea.js, musica.js, acuaticas.js, bar.js, nautico.js, recoge.js, moto.js, torre.js, motores.js, calles.js, voces.js
 
 ## viaje.js
@@ -483,3 +483,11 @@ Enciende los gráficos nuevos al terminar de cargar los archivos, antes de la pr
 - Ofrece: nada
 - Lo usan: nadie
 - Depende de: mejoras/graficos.js
+
+## arranque.js
+
+EL ARRANQUE: pone el juego en marcha. Es SIEMPRE el último archivo de la lista de index.html: el bucle (frame, en juego.js) usa cosas de todos los demás, y con una conexión lenta empezaba antes de que hubieran llegado los barcos y daba error.
+
+- Ofrece: nada
+- Lo usan: nadie
+- Depende de: juego.js

@@ -1740,6 +1740,5 @@ setMode(GAME.mode); setCam(CAM.mode);
 updateWind(0);
 R.h = Math.atan2(WIND.F.z, WIND.F.x) + 100 * DEG * R.s; snapKite();
 initBase(); layKite(); beginShore();
-loadModels();
-frame();
+loadModels();   // el bucle lo pone en marcha arranque.js, cuando ya está todo cargado
 window.__game = { WK, R, WIND, KITE, CAM, GAME, setMode, setCam, scene, camera, J, solidAt, getUp };

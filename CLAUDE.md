@@ -60,7 +60,7 @@ Para jugar a mano sin entrar en la sala: `node pruebas/jugar.mjs --ver`.
 - **`CARS` no cambia de orden.** Por la sala se manda el número de cada vehículo en esa lista. Los nuevos, siempre al final.
 - **Encierra lo nuevo** en `const NOMBRE = (() => { …; return { … }; })();`, como `kayak.js`: un solo nombre global por archivo.
 - **No sustituyas funciones de otro archivo** (`groundH = …`). Cambia la original o añádele una opción.
-  La excepción es `mejoras/`: gráficos, fluidez y mapa nuevos, que se ponen encima del juego al cargar. Van al final de la lista y
+  La excepción es `mejoras/`: gráficos, fluidez y mapa nuevos, que se ponen encima del juego al cargar. Van al final de la lista, justo antes de `arranque.js`, y
   `mejoras/encendido.js` los enciende: con `MAQ.pon(0)` vuelve el aspecto de antes. Si cambias el dibujo de algo y no se nota, mira ahí.
 - **Usa lo que ya existe** (`clamp`, `lerp`, `smooth`, `rnd`, `nearestSpot`, `mergeParts`, `say`): está en `docs/MAPA.md`.
 - **Líneas de menos de 160 caracteres** en lo nuevo: una línea enorme obliga a reescribirla entera y choca con los cambios del otro.

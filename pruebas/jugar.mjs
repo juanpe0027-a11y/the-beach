@@ -2,6 +2,7 @@
 //   node pruebas/jugar.mjs                 una partida corta (menos de un minuto)
 //   node pruebas/jugar.mjs --movil         lo mismo con pantalla, dedo y ajustes de móvil (no imita su potencia)
 //   node pruebas/jugar.mjs --lento         conexión lenta: retiene los últimos archivos uno a uno y entra a jugar sin ellos (unos minutos)
+//   node pruebas/jugar.mjs --lento pesca.js      solo ese archivo;  --lento --parte 1/2, la mitad (para lanzar dos a la vez)
 //   node pruebas/jugar.mjs --ver           deja el juego abierto en http://localhost:8124, sin sala, para probarlo a mano
 // NUNCA entra en la sala real: la página no puede conectarse a nada de fuera, y si aun así cargara Firebase, la prueba se para.
 import { spawn } from 'node:child_process';
@@ -43,6 +44,8 @@ let ws, id = 0, errores = [], fallos = 0; const pend = new Map();
 const cdp = (method, params = {}) => new Promise((ok, mal) => { const n = ++id, t = setTimeout(() => { pend.delete(n); mal(new Error('el navegador no responde: ' + method)); }, 60000); pend.set(n, { ok, mal, t }); ws.send(JSON.stringify({ id: n, method, params })); });
 const js = async codigo => { const r = await cdp('Runtime.evaluate', { expression: `(async()=>{${codigo}})()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
 const hasta = async (cond, ms) => { const f = Date.now() + ms; while (Date.now() < f) { try { if (await js(`return !!(${cond})`)) return true; } catch { /* aún no existe */ } await espera(150); } return false; };
+// tiempo del juego, no del reloj: en un ordenador cargado el juego va más lento y las pruebas fallarían sin motivo
+const juega = async ms => { const t = await js('return GAME.t'); if (!await hasta(`GAME.t>=${t + ms / 1000}`, ms * 8 + 5000)) throw new Error('el juego se ha quedado parado'); };
 const di = (ok, que, nota = '') => { if (!ok) fallos++; console.log(`${ok ? 'BIEN ' : 'FALLO'}  ${que}${nota ? '  ' + nota : ''}`); };
 
 async function conecta() {
@@ -61,7 +64,7 @@ async function conecta() {
     await cdp('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36' });
   }
 }
-const abre = async () => { errores = []; await cdp('Page.navigate', { url: `http://localhost:${PUERTO}/?prueba=${Date.now()}` }); };
+const abre = async () => { errores = []; await cdp('Page.navigate', { url: `http://localhost:${PUERTO}/?revisa&t=${Date.now()}` }); };
 const entra = () => js(`const n=document.getElementById('nick');n.value='Prueba';n.dispatchEvent(new Event('input'));document.getElementById('go').click()`);
 const unicos = () => [...new Set(errores)];
 
@@ -80,8 +83,8 @@ async function partida() {
     ['wing foil', `setMode('wing');const p=nearestSpot(900,-420,seaOK,1500);sailAt(...p)`, 2500, `R.state!=='walk'&&Number.isFinite(R.x)&&R.v>0.5`],
     ['pádel surf', `setMode('sup');const p=nearestSpot(900,-420,seaOK,1500);sailAt(...p)`, 1500, `R.state!=='walk'&&Number.isFinite(R.x)`],
     ['nadar', `setMode('kite');const p=PLACES[0],q=nearestSpot(p[1],p[2]-150,seaOK,900);landAt(p[1],p[2]);NAD.entra(q[0],q[1],0)`, 1200, `WK.ph==='nado'`],
-    ['kayak', `KAY.coge(PIR.L[0]);IN.kb.KeyW=true`, 2500, `WK.ph==='kayak'&&KAY.S.v>0.5`],
-    ['bajar del kayak', `IN.kb.KeyW=false;IN.kb.Enter=true`, 900, `WK.ph!=='kayak'`],
+    ['kayak', `KAY.coge(PIR.L[0]);const q=nearestSpot(900,-420,seaOK,1500);Object.assign(KAY.S.k.o,{x:q[0],z:q[1]});IN.kb.KeyW=true`, 2500, `WK.ph==='kayak'&&KAY.S.v>0.5`],
+    ['bajar del kayak', `IN.kb.KeyW=false;IN.kb.Enter=true`, 700, `WK.ph!=='kayak'`],
     ['velero', `IN.kb.Enter=false;${sube('KET.S', 'KET')}`, 2500, `WK.ph==='ketch'&&KET.on.v`],
     ['barca de pesca', `KET.leave();${sube('PES.S', 'PES')}`, 2500, `WK.ph==='pesca'&&PES.on.v`],
     ['barca de buceo', `PES.leave();const p=PLACES[0];landAt(p[1],p[2]);BUC.monta(BUC.B[0])`, 2500, `WK.ph==='bbuc'&&BUC.on.v`],
@@ -90,10 +93,11 @@ async function partida() {
   ];
   for (const [n, haz, ms, bien] of P) {
     const antes = errores.length; let ok = false, nota = '';
-    try { await js(haz); await espera(ms); ok = await js(`return !!(${bien})`); if (!ok) nota = 'no ha pasado lo esperado: ' + await js(`return [R.state,WK.ph,R.v&&R.v.toFixed(1)].join(' ')`); } catch (e) { nota = e.message.split('\n')[0]; }
+    try { await js(haz); await juega(ms); ok = await js(`return !!(${bien})`); if (!ok) nota = 'no ha pasado lo esperado: ' + await js(`return [R.state,WK.ph,R.v&&R.v.toFixed(1)].join(' ')`); } catch (e) { nota = e.message.split('\n')[0]; }
     if (errores.length > antes) { ok = false; nota += ' ' + [...new Set(errores.slice(antes))].join(' · '); }
     di(ok, n, nota);
   }
+  di(await js('return MAQ.est.n===1&&FLU.info.bloques>0&&!!NIT.info'), 'gráficos y fluidez encendidos');
   const e0 = errores.length; await js('IN.kb.KeyW=false;setPh("free")');
   for (const i of await js('return PLACES.map((p,i)=>i)')) { await js(`const p=PLACES[${i}];if(p[3])landAt(p[1],p[2]);else travel(p[1],p[2])`); await espera(450); }
   const t = await js('return GAME.t'); await espera(500); di(errores.length === e0 && await js('return GAME.t') > t, 'viajar a todos los sitios del mapa', [...new Set(errores.slice(e0))].join(' · '));
@@ -102,11 +106,12 @@ async function partida() {
 // con conexión lenta se puede entrar a jugar antes de que llegue el último archivo: no puede dar error
 async function lento() {
   const L = readFileSync(join(RAIZ, 'index.html'), 'utf8').match(/for \(const \w+ of \[([^\]]+)\]/)[1].match(/'([^']+)'/g).map(s => s.slice(1, -1)), solo = process.argv[process.argv.indexOf('--lento') + 1];
-  for (const f of L.slice(L.indexOf('juego.js') + 1).filter(f => !solo?.endsWith('.js') || f === solo)) {
+  const [parte, partes] = (process.argv[process.argv.indexOf('--parte') + 1].match(/^\d+\/\d+$/)?.[0] || '1/1').split('/').map(Number);
+  for (const f of L.slice(L.indexOf('juego.js') + 1).filter(f => !solo?.endsWith('.js') || f === solo).filter((_, i) => i % partes === parte - 1)) {
     retiene(f); await abre();
-    const puede = await hasta(`document.getElementById('go')&&!document.getElementById('go').disabled&&typeof document.getElementById('go').onclick==='function'`, 30000);
+    const puede = await hasta(`document.getElementById('go')&&!document.getElementById('go').disabled&&typeof document.getElementById('go').onclick==='function'`, 60000);
     if (puede) await entra(); await espera(1500); reten.archivo = ''; reten.suelta();
-    const llega = await hasta(`window.__RCG&&window.__game&&document.readyState==='complete'&&GAME.t>0`, 30000); if (llega && !await js('return GAME.running')) await entra();
+    const llega = await hasta(`window.__RCG&&window.__game&&document.readyState==='complete'&&GAME.t>0`, 60000); if (llega && !await js('return GAME.running')) await entra();
     const anda = llega && await hasta('GAME.running&&GAME.t>0.5', 15000); await espera(800);
     di(anda && !errores.length, `${f} llega tarde`, [anda ? '' : 'el juego no arranca', ...unicos()].filter(Boolean).join(' · '));
   }
