@@ -330,7 +330,7 @@ function setMode(m) {
 //      Cuántas, cuándo y de qué altura lo pone el azar, pero sale de la hora (Date.now): todos los de la sala ven las mismas a la vez.
 //      (x0, z0): donde empieza a romper · (x1, z1): hacia dónde corre · c: velocidad de la ola · life: segundos que dura
 const SPOTS = [
-  { n: 'PUERTO SILES', x0: -90, z0: -78, x1: 290, z1: 18, c: 7, life: 46, w: 9 },
+  { n: 'EL NÁUTICO', x0: -90, z0: -78, x1: 290, z1: 18, c: 7, life: 46, w: 9 },
   { n: 'EL PANTALÁN', x0: 1768, z0: -175, x1: 1509, z1: 23, c: 4.6, life: 49, w: 9 },
 ];
 SPOTS.forEach((P, i) => {
@@ -378,9 +378,9 @@ const wavesBtn = id => { WAVES.on = id === 'on'; };   // solo para las pruebas
 // lo que hay en un punto, si no es mar navegable: la arena («playa»), una escollera, un muelle, el Pantalán…
 function solidAt(x, z, mode) {
   const c = groundC(x, z);
-  if (c === G_.ROCK) return x < -300 ? 'la escollera de Puerto Siles' : x < 700 ? 'el espigón' : 'la escollera del puerto';
+  if (c === G_.ROCK) return x < -300 ? 'la escollera del náutico' : x < 700 ? 'el espigón' : 'la escollera del puerto';
   if (c === G_.BASIN && mode === 'moto') { const m = window.__mov && __mov(x, z); return m || (marAt(x, z) === 4 ? 'un barco amarrado' : null); }   // la moto de agua sí anda por dentro del puerto
-  if (c === G_.QUAY || c === G_.BUILD || c === G_.BASIN) return x < 0 ? 'el muelle de Puerto Siles' : 'el muelle del puerto';
+  if (c === G_.QUAY || c === G_.BUILD || c === G_.BASIN) return x < 0 ? 'el muelle del náutico' : 'el muelle del puerto';
   if (groundH(x, z) > (mode === 'wing' ? -0.4 : -0.25)) return 'playa';
   if (window.__mov) { const m = __mov(x, z); if (m) return m; }   // el velero y las piraguas (velero.js)
   const dx = x - PIER.x, dz = z - PIER.z, u = dx * PIER.ax + dz * PIER.az, v = Math.abs(dx * PIER.az - dz * PIER.ax);   // a lo largo y a lo ancho del Pantalán
@@ -398,7 +398,7 @@ function zoneName(x, z) {
   if (off > 560) return 'EN MEDIO DE LA BAHÍA';
   if (x < -1840) return 'PLAYA DE ALMARDÀ';
   if (x < -790) return on ? 'PASEO MARÍTIMO · CANET' : 'PLAYA DE CANET';
-  if (x < -330) return 'PUERTO SILES · CANET';
+  if (x < -330) return 'NÁUTICO · CANET';
   if (x < 345) return 'DESEMBOCADURA DEL PALANCIA';
   if (x < 520) return 'EL ESPIGÓN';
   if (x < 1640) return on ? 'PASEO MARÍTIMO · PUERTO' : 'PLAYA DEL PUERTO';
@@ -1069,6 +1069,7 @@ function drawMap() {
     g.fillStyle = '#fff'; g.font = '700 10px system-ui'; g.fillText((P.st.n || '?')[0].toUpperCase(), pu + 7, pv + 4);
   }
   for (const L of LADS) { const [a, b] = mp(...pw(L.u, L.e + 3)); if (a > 0 && a < W && b > 0 && b < mapCv.height) { g.fillStyle = '#f2c21a'; g.strokeStyle = '#0d1620'; g.lineWidth = 1.5; g.beginPath(); g.arc(a, b, 4, 0, TAU); g.fill(); g.stroke(); } }   // las escaleras del Pantalán
+  if (window.__GEN) __GEN.draw(g, mp, W, mapCv.height, 2.6);
   if (window.__KET && !KET.on.v) KET.draw(g, mp, 7);
   vicDots(g, mp, W, mapCv.height, 7); polDots(g, mp, W, mapCv.height);
   // flecha del viento (hacia dónde sopla)
@@ -1124,7 +1125,7 @@ $('bSnd').textContent = SFX.on ? '🔊' : '🔇';
 //  MENÚ
 // =====================================================================================
 function applyWind(id, kn) { WCH.off = true; const p = WINDS.find(x => x[0] === id); if (p) [WIND.id, WIND.name, WIND.dir] = p; if (kn) WIND.kn = kn; WIND.lay = id; }   // viento fijo: solo para las pruebas
-const windLine = () => { const el = $('windNow'), h = `🌬️ Viento ahora: <b>${WIND.name} · ${WIND.kn.toFixed(0)} nudos</b><br>Olas de ${Math.max(0, ...SPOTS.flatMap(P => waveSet(P, Math.floor(Date.now() / 1000 / WAVES.cyc)).map(v => v.amp))).toFixed(1).replace('.', ',')} m en Puerto Siles y el Pantalán<br>Cambia todo solo y es lo mismo para todos`; if (windLine.h !== h) el.innerHTML = windLine.h = h; }; setInterval(() => { if (!GAME.running) windLine(); }, 1000);
+const windLine = () => { const el = $('windNow'), h = `🌬️ Viento ahora: <b>${WIND.name} · ${WIND.kn.toFixed(0)} nudos</b><br>Olas de ${Math.max(0, ...SPOTS.flatMap(P => waveSet(P, Math.floor(Date.now() / 1000 / WAVES.cyc)).map(v => v.amp))).toFixed(1).replace('.', ',')} m en el náutico y el Pantalán<br>Cambia todo solo y es lo mismo para todos`; if (windLine.h !== h) el.innerHTML = windLine.h = h; }; setInterval(() => { if (!GAME.running) windLine(); }, 1000);
 document.querySelectorAll('#modes .opt').forEach(b => b.onclick = () => setMode(b.dataset.m));
 function showPanel(id) { for (const p of ['pMain', 'pControls', 'pGear', 'pStats']) if ($(p)) $(p).hidden = p !== id; }
 // material: diseñador del ala (como el de las caras del wake), con una vista de cada diseño
@@ -1617,7 +1618,7 @@ function frame() {
     updateRider(dt, S); pierWatch(dt); if (surfB()) WK.right = 0;   // la tabla de surf no lleva remo
     placeRider(t); if (window.__TW) __TW.tick(dt, t); SILMOT.tick(); TERRAZA.tick(dt, t); if (window.__KET) { KET.tick(dt, t); PIR.tick(dt, t); } if (NAUT.near) NAUT.near();
     updateKite(dt);
-    netSend(dt); updatePeers(dt, t);
+    netSend(dt); updatePeers(dt, t); if (window.__GEN) __GEN.tick(dt, t);
     updatePolicia(dt); TR.tick(dt, t); settleJeep(dt); TR.tras(dt, t); placeSleds(t); updateRescue(dt, t); updateTorre(dt, t); updatePuesto(dt, t); showPolicia(dt, t); sfxJeep(dt); updateCalles(); updateBase(); updateTubes(dt, t);
     updateSpray(dt);
     updateTrail(dt, t);

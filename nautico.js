@@ -146,7 +146,7 @@ const NAUT = { boats: [], g: new T.Group() }; world.add(NAUT.g);
     const B = []; for (const [e, s] of [[-3.7, 1], [3.7, -1]]) { B.push([bx(0.36, 1.05, 0.36), 0xe9b52c, [e, 0.52, 0]]); for (let k = 0; k < 6; k++) B.push([bx(0.07, 0.46, 0.1), k % 2 ? 0xc42a22 : 0xf4f4f0, [e + s * (0.05 + k * 0.05), 1.25 + k * 0.45, 0]]); }
     const m = new T.Mesh(mergeParts(B), MAT(0xffffff, 0.5, 0.1, { vertexColors: true })); m.position.set(-600.3, gH0(-600.3, -16), -16); m.castShadow = true; NAUT.g.add(m); for (const e of [-3.7, 3.7]) OBST.push([-600.3 + e, -16, 0.25]);
   }
-  sign('TATANKA', 'WAKEBOARD · LA BARCA', MAR.dock[1][0] + 4, MAR.dock[1][1] + 1.4, 0.13); sign('PUERTO SILES', 'CLUB NÁUTICO', -592, -46.6, 0.13, 4.2);
+  sign('TATANKA', 'WAKEBOARD · LA BARCA', MAR.dock[1][0] + 4, MAR.dock[1][1] + 1.4, 0.13); sign('NÁUTICO', 'PUERTO DEPORTIVO', -592, -46.6, 0.13, 4.2);
 }
 // ---- los barcos: de lejos no hacen sombra y, muy lejos, no se dibujan
 {

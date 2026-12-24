@@ -5,7 +5,7 @@
 //  jeep o en el quad, con él.
 // =====================================================================================
 const BIG = { on: false, z: 0, x: 0, m: 3, pts: new Map(), was: false };   // z, x: el centro; m: metros por punto
-const PLACES = [['🏁 Material Puerto', BASE.x, BASE.z + 7], ['🏁 Material Canet', BASE2.x, BASE2.z + 7], ['🏄 Tablas de surf', BASE3.x, BASE3.z + 7], ['🏄 Tablas Pantalán', BASE4.x, BASE4.z + 7], ['🟡 Moto de agua Canet', MOTO_HOME.x + 1.2, MOTO_HOME.z + 2.4], ['🟡 Moto de agua Puerto', MOTO2_HOME.x + 1.2, MOTO2_HOME.z + 2.4], ['🏄 Olas Pantalán', 1690, -110], ['🏄 Olas Puerto Siles', 20, -52], ['Playa del Puerto', 911, 165], ['Playa sur', 1469, 100], ['Desembocadura', 60, 40], ['Puerto Siles', -640, -8], ['🛥️ Barca Tatanka · wake', MAR.dock[1][0] + MAR.n[0] * 9, MAR.dock[1][1] + MAR.n[1] * 9, 1], ['Canet · torre 1', -880, -66], ['Canet · torre 2', -1306, -17], ['Canet · torre 3', -1747, 32], ['Almardà', -2300, 60], ['🪜 Escaleras Pantalán', ...pw(911, 38)], ['Mar adentro', 400, -2350]];
+const PLACES = [['🏁 Material Puerto', BASE.x, BASE.z + 7], ['🏁 Material Canet', BASE2.x, BASE2.z + 7], ['🏄 Tablas de surf', BASE3.x, BASE3.z + 7], ['🏄 Tablas Pantalán', BASE4.x, BASE4.z + 7], ['🟡 Moto de agua Canet', MOTO_HOME.x + 1.2, MOTO_HOME.z + 2.4], ['🟡 Moto de agua Puerto', MOTO2_HOME.x + 1.2, MOTO2_HOME.z + 2.4], ['🏄 Olas Pantalán', 1690, -110], ['🏄 Olas Náutico', 20, -52], ['Playa del Puerto', 911, 165], ['Playa sur', 1469, 100], ['Desembocadura', 60, 40], ['Náutico', -640, -8], ['🛥️ Barca Tatanka · wake', MAR.dock[1][0] + MAR.n[0] * 9, MAR.dock[1][1] + MAR.n[1] * 9, 1], ['Canet · torre 1', -880, -66], ['Canet · torre 2', -1306, -17], ['Canet · torre 3', -1747, 32], ['Almardà', -2300, 60], ['🪜 Escaleras Pantalán', ...pw(911, 38)], ['Mar adentro', 400, -2350]];
 const bigEl = document.createElement('div'); bigEl.id = 'bigmap'; bigEl.hidden = true;
 bigEl.innerHTML = `<canvas></canvas><div class="bmT"><b>¿Adónde vas?</b><span>Pincha en el mapa y te lleva</span></div><button class="bmX" aria-label="Cerrar el mapa">✕</button><div class="bmZ"><button aria-label="Acercar">+</button><button aria-label="Alejar">−</button></div><div class="bmP">${PLACES.map((p, i) => `<button data-i="${i}">${p[0]}</button>`).join('')}</div>`;
 document.body.appendChild(bigEl);
@@ -46,6 +46,7 @@ function drawBig() {
   dot(JEEP.x, JEEP.z, 7, '#e2582a', m < 1.2 ? 'Jeep' : '', true); for (const C of CARS) if (C.K === QUAD.K) dot(C.x, C.z, 6, '#d01c20', m < 1.2 ? 'Quad' : '', true);
   for (const id in NET.peers) { const P = NET.peers[id]; if (P.st && P.st.p && performance.now() - P.seen < 6000) dot(P.st.x, P.st.z, 7, '#ff9a3c', P.st.n || 'Rider'); }
   for (const L of LADS) dot(...pw(L.u, L.e + 3), 5, '#f2c21a', m < 1.6 ? 'Escalera' : '');
+  if (window.__GEN) __GEN.draw(g, bigXY, W, H, 4);
   if (window.__KET && !KET.on.v) KET.draw(g, bigXY, 11);
   vicDots(g, bigXY, W, H, 10, label);
   const [u, v] = bigXY(R.x, R.z); g.save(); g.translate(u, v); g.rotate(Math.atan2(Math.cos(R.h), -Math.sin(R.h))); g.fillStyle = '#c6f432'; g.strokeStyle = '#0d1620'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(17, 0); g.lineTo(-11, 10); g.lineTo(-6, 0); g.lineTo(-11, -10); g.closePath(); g.fill(); g.stroke(); g.restore(); label('Tú', u + 16, v - 10);
