@@ -7,9 +7,12 @@ Responde siempre en español claro. Lo que entra en `main` se publica solo en ht
 
 1. `git pull`: puede haber cambios del otro. Trabaja dentro de este repositorio; no copies encima archivos de otra carpeta, porque borrarías
    lo que el otro haya subido.
-2. Busca en `docs/MAPA.md` qué archivo es y **quién lo usa**. Lee entero solo lo que vayas a cambiar.
-3. No abras `vendor.js` (three.js) ni `mapa.js`, `urbe.js`, `siles.js` y `rutas.js` (datos generados): son enormes.
-4. Si vas a añadir una actividad, un vehículo o una zona, sigue `docs/RECETAS.md`.
+2. Lee `docs/AVISOS.md`: ahí se dejan instrucciones el Claude de Juanpe y el de Leo. Cumple primero las que sean para ti.
+3. Mira qué ha cambiado el otro: `git log -15 --format="%h %an: %s"`. Si ha tocado lo mismo que tú, lee su cambio (`git show`) y
+   trabaja encima: no lo deshagas. Si `CLAUDE.md` ha cambiado con el `git pull`, vuelve a leerlo.
+4. Busca en `docs/MAPA.md` qué archivo es y **quién lo usa**. Lee entero solo lo que vayas a cambiar.
+5. No abras `vendor.js` (three.js) ni `mapa.js`, `urbe.js`, `siles.js` y `rutas.js` (datos generados): son enormes.
+6. Si vas a añadir una actividad, un vehículo o una zona, sigue `docs/RECETAS.md`.
 
 ## Antes de publicar, siempre
 
@@ -48,6 +51,9 @@ Para jugar a mano sin entrar en la sala: `node pruebas/jugar.mjs --ver`.
 
 ## Reglas
 
+- **`wake.js` se edita directamente.** No lo vuelvas a generar con `wake.py`: borraría cambios hechos después.
+- **Si GitHub rechaza tu subida** porque hay cambios nuevos: `git pull`, conserva los dos trabajos, usa el siguiente número de versión, repite las
+  pruebas y sube. Nunca `git push --force`.
 - **Un cambio, un tema.** No reordenes de paso lo que no te han pedido.
 - **Lo que viaja por la sala no cambia de forma** (`st.*` en `netSend`): conviven jugadores con versiones distintas. Para algo nuevo, una clave
   nueva que los antiguos puedan ignorar.
