@@ -1530,21 +1530,26 @@ function soltar() {
   if (!MIC.rec) { MIC.quiere = false; return; } setTimeout(stopRec, 180);   // un pelín más, para no comerse la última sílaba
 }
 function stopRec() { clearTimeout(MIC.fin); if (MIC.rec && MIC.rec.state === 'recording') MIC.rec.stop(); }
-function micOff() { clearTimeout(MIC.cierra); MIC.cierra = setTimeout(() => { if (MIC.st && !MIC.quiere) { MIC.st.getTracks().forEach(t => t.stop()); MIC.st = null; } }, 6000); }   // con el micro abierto, muchos móviles bajan el volumen del juego
+function micOff() { clearTimeout(MIC.cierra); MIC.cierra = setTimeout(() => { if (MIC.st && !MIC.quiere) { MIC.st.getTracks().forEach(t => t.stop()); MIC.st = null; } }, 2500); }   // con el micro abierto, muchos móviles bajan el volumen del juego
 micBtn.addEventListener('pointerdown', startRec); micBtn.addEventListener('pointerup', soltar); micBtn.addEventListener('pointercancel', soltar); micBtn.addEventListener('contextmenu', e => e.preventDefault());
 
 // se manda en un formato que suena igual en Android, iPhone y ordenador, sin silencios al principio y con el volumen subido
 const muOut = v => { const s = v < 0 ? 128 : 0, m = Math.min(32635, Math.abs(v) * 32768 | 0) + 132, e = Math.floor(Math.log2(m)) - 7; return ~(s | e << 4 | m >> e + 3 & 15) & 255; };
 const muIn = b => { b = ~b & 255; const m = ((b & 15) << 3) + 132 << (b >> 4 & 7); return (b & 128 ? 132 - m : m - 132) / 32768; };
 async function abre(buf) { const C = window.OfflineAudioContext || window.webkitOfflineAudioContext; let c; try { c = new C(1, 1, RATE); } catch (e) { c = new C(1, 1, 44100); } return new Promise((ok, no) => { const p = c.decodeAudioData(buf, ok, no); if (p && p.catch) p.catch(no); }); }
+// cuánto hay que subir cada trocito (20 ms): lo flojo sube, un golpe de voz no manda sobre el resto, y el ruido entre palabras se queda abajo
+function vozNivel(E, top) {
+  const h = E.filter(e => e > top * 0.06).sort((a, b) => a - b), med = h[Math.floor(h.length * 0.6)] || top, ru = med * 0.12, G = []; let e = med;
+  for (const v of E) { e += (v - e) * (v > e ? 0.6 : 0.07); G.push(Math.min(24, 0.27 / Math.max(e, med * 0.4)) * (v < ru ? 0.35 : 1)); } return G.map((g, i) => (G[Math.max(0, i - 1)] + g * 2 + G[Math.min(G.length - 1, i + 1)]) / 4);
+}
 async function masa(blob) {
   const a = await abre(await blob.arrayBuffer()), n = Math.floor(a.duration * RATE), x = new Float32Array(n), k = a.sampleRate / RATE;
   for (let c = 0; c < a.numberOfChannels; c++) { const d = a.getChannelData(c); for (let i = 0; i < n; i++) { const p = i * k, j = Math.floor(p); x[i] += ((d[j] || 0) + ((d[j + 1] || 0) - (d[j] || 0)) * (p - j)) / a.numberOfChannels; } }
   let lp = 0; for (let i = 0; i < n; i++) { lp += (x[i] - lp) * 0.045; x[i] -= lp; }   // fuera el retumbar del viento
-  const W = 320, E = []; for (let i = 0; i + W <= n; i += W) { let s = 0; for (let j = i; j < i + W; j++) s += x[j] * x[j]; E.push(Math.sqrt(s / W)); } const top = Math.max(...E, 0); if (top < 0.0015) return null;   // no se ha oído nada
-  const hay = E.map(e => e > top * 0.06), i0 = Math.max(0, hay.indexOf(true) - 6) * W, i1 = Math.min(n, (hay.lastIndexOf(true) + 10) * W), g = Math.min(14, 0.22 / top), o = new Uint8Array(44 + i1 - i0), v = new DataView(o.buffer), tx = (p, s) => { for (let i = 0; i < s.length; i++) o[p + i] = s.charCodeAt(i); }, N = i1 - i0;
+  const W = 320, E = []; for (let i = 0; i + W <= n; i += W) { let s = 0; for (let j = i; j < i + W; j++) s += x[j] * x[j]; E.push(Math.sqrt(s / W)); } const top = [...E].sort((a, b) => b - a)[Math.min(12, Math.floor(E.length * 0.1))] || 0; /* sin contar un golpe suelto al micro */ if (top < 0.0015) return null;   // no se ha oído nada
+  const hay = E.map(e => e > top * 0.06), i0 = Math.max(0, hay.indexOf(true) - 6) * W, i1 = Math.min(n, (hay.lastIndexOf(true) + 10) * W), G = vozNivel(E, top), o = new Uint8Array(44 + i1 - i0), v = new DataView(o.buffer), tx = (p, s) => { for (let i = 0; i < s.length; i++) o[p + i] = s.charCodeAt(i); }, N = i1 - i0;
   tx(0, 'RIFF'); v.setUint32(4, 36 + N, true); tx(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 7, true); v.setUint16(22, 1, true); v.setUint32(24, RATE, true); v.setUint32(28, RATE, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); tx(36, 'data'); v.setUint32(40, N, true);
-  for (let i = 0; i < N; i++) o[44 + i] = muOut(Math.tanh(x[i0 + i] * g * 1.1)); return new Blob([o], { type: 'audio/wav' });
+  for (let i = 0; i < N; i++) { const p = Math.max(0, (i0 + i) / W - 0.5), j = Math.min(G.length - 1, Math.floor(p)), g = G[j] + (G[Math.min(G.length - 1, j + 1)] - G[j]) * (p - j); o[44 + i] = muOut(Math.tanh(x[i0 + i] * g)); } return new Blob([o], { type: 'audio/wav' });
 }
 async function enviaVoz(blob) {
   try { blob = await masa(blob); if (!blob) { logVoice('No se te oye: acércate al micro'); return; } } catch (e) { if (blob.size < 1500 || blob.size > 280000) { logVoice('No se ha podido grabar'); return; } }
@@ -1561,14 +1566,25 @@ function onVoice(m, key) {
   if (typeof m.at === 'number' && Date.now() + MIC.off - m.at > 20000) return;
   MIC.cola.push(m); if (MIC.cola.length > 5) MIC.cola.shift(); suena();
 }
-function vozBaja() { const d = MIC.sona || MIC.rec ? 0.25 : 1; if (MIC.duck === d) return; MIC.duck = d; try { MUS.level(); } catch (e) {} }
+function vozBaja() {   // mientras alguien habla, la música y los ruidos se quedan en un hilo; luego vuelven poco a poco
+  const d = MIC.sona || MIC.rec ? 0.1 : 1; if (MIC.meta === d) return; MIC.meta = d; clearInterval(MIC.baja);
+  MIC.baja = setInterval(() => { const v = MIC.duck ?? 1; MIC.duck = d < v ? Math.max(d, v - 0.2) : Math.min(d, v + 0.06); try { MUS.level(); } catch (e) {} if (MIC.duck === d) clearInterval(MIC.baja); }, 30);
+}
+// la voz: sin retumbe, con más brillo para que se entiendan las palabras, bien apretada y fuerte sin que rompa
+function vozSalida(C) {
+  const f = (t, hz, db, q) => { const b = C.createBiquadFilter(); b.type = t; b.frequency.value = hz; b.gain.value = db; b.Q.value = q; return b; }, k = C.createDynamicsCompressor(), g = C.createGain(), w = C.createWaveShaper(), c = new Float32Array(1025);
+  k.threshold.value = -26; k.knee.value = 8; k.ratio.value = 6; k.attack.value = 0.004; k.release.value = 0.14; g.gain.value = VOZ_G;
+  for (let i = 0; i < 1025; i++) { const x = i / 512 - 1, a = Math.abs(x) * 3; c[i] = Math.sign(x) * (a < 0.6 ? a : 0.6 + 0.38 * Math.tanh((a - 0.6) / 0.38)); } w.curve = c; const m = C.createGain(); m.gain.value = 1 / 3;
+  const L = [f('highpass', 170, 0, 0.7), f('peaking', 350, -3, 0.9), f('peaking', 2600, 7, 0.8), f('highshelf', 4500, 4, 0.7), k, g, m, w]; L.reduce((a, b) => (a.connect(b), b)); w.connect(C.destination); return L[0];
+}
+const VOZ_G = 3.6;
 async function suena() {
-  if (MIC.sona || !MIC.cola.length) return; const m = MIC.sona = MIC.cola.shift(); vozBaja(); logVoice('🔊 ' + (m.nm || 'Rider'));
+  if (MIC.sona || !MIC.cola.length) return; const m = MIC.sona = MIC.cola.shift(); if (MIC.st && !MIC.quiere) { MIC.st.getTracks().forEach(t => t.stop()); MIC.st = null; } vozBaja(); logVoice('🔊 ' + (m.nm || 'Rider'));
   try {
     const C = SFX.ctx; if (C && C.state !== 'running') await Promise.race([C.resume(), new Promise(r => setTimeout(r, 600))]);
     if (!C || C.state !== 'running') throw 0; const s = atob(m.au.slice(m.au.indexOf(',') + 1)), b = Uint8Array.from(s, c => c.charCodeAt(0)); let buf;
     if (b[0] === 82 && b[20] === 7) { buf = C.createBuffer(1, b.length - 44, new DataView(b.buffer).getUint32(24, true)); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = muIn(b[44 + i]); } else buf = await abre(b.buffer);
-    if (!MIC.sal) { MIC.sal = C.createDynamicsCompressor(); MIC.sal.threshold.value = -18; MIC.sal.ratio.value = 5; const g = C.createGain(); g.gain.value = 1.7; MIC.sal.connect(g); g.connect(C.destination); }
+    if (!MIC.sal) MIC.sal = vozSalida(C);
     await new Promise(ok => { const o = C.createBufferSource(); o.buffer = buf; o.connect(MIC.sal); o.onended = ok; o.start(); setTimeout(ok, buf.duration * 1000 + 800); });
   } catch (e) {
     await new Promise(ok => { voiceEl.onended = voiceEl.onerror = ok; setTimeout(ok, 14000); try { voiceEl.src = m.au; voiceEl.volume = 1; const p = voiceEl.play(); if (p && p.catch) p.catch(ok); } catch (q) { ok(); } });

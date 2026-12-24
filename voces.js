@@ -14,7 +14,7 @@ const VOZ = {
   },
   sigue(k = 0.08) {   // cada fotograma: volumen, brillo y lado según dónde estés
     if (!VOZ.o || !SFX.ctx || k && !VOZ.habla()) return; const o = VOZ.o, t = SFX.ctx.currentTime, d = Math.hypot(o.x - R.x, o.z - R.z), dx = o.x - camera.position.x, dz = o.z - camera.position.z, e = camera.matrixWorld.elements;
-    const set = (p, v) => k ? p.setTargetAtTime(v, t, k) : p.setValueAtTime(v, t); set(VOZ.g.gain, SFX.on && !GAME.paused ? VOZ.vol(d) : 0); set(VOZ.f.frequency, 1200 + 14000 / (1 + (d / 12) ** 2)); if (VOZ.p) set(VOZ.p.pan, clamp((dx * e[0] + dz * e[2]) / Math.max(4, Math.hypot(dx, dz)), -1, 1) * 0.6);
+    const set = (p, v) => k ? p.setTargetAtTime(v, t, k) : p.setValueAtTime(v, t); set(VOZ.g.gain, SFX.on && !GAME.paused ? VOZ.vol(d) * (MIC.duck ?? 1) : 0); set(VOZ.f.frequency, 1200 + 14000 / (1 + (d / 12) ** 2)); if (VOZ.p) set(VOZ.p.pan, clamp((dx * e[0] + dz * e[2]) / Math.max(4, Math.hypot(dx, dz)), -1, 1) * 0.6);
   },
   habla: () => !!SFX.ctx && SFX.ctx.currentTime < VOZ.fin,
 };

@@ -36,7 +36,7 @@ const MUS = {
     if (MUS_IOS && !this.g && SFX.ctx && SFX.ctx.state === 'running') try { const s = SFX.ctx.createMediaElementSource(this.a); this.g = SFX.ctx.createGain(); s.connect(this.g).connect(SFX.ctx.destination); } catch (e) {}
     this.level(); if (this.a.paused) { const p = this.a.play(); if (p) p.catch(() => {}); }
   },
-  level() { const v = this.vol * 0.8 * this.f; if (this.g) { this.a.volume = 1; this.g.gain.value = v; } else if (this.a) this.a.volume = v; },
+  level() { const v = this.vol * 0.8 * this.f * (MIC.duck ?? 1); if (this.g) { this.a.volume = 1; this.g.gain.value = v; } else if (this.a) this.a.volume = v; },
   elige(c) {   // una al azar entre las que hace más que no suenan
     const l = MOODS[c].filter(s => s !== this.cur), h = s => this.ult.lastIndexOf(s); l.sort((a, b) => h(a) - h(b)); const n = l.filter(s => h(s) < 0).length || Math.ceil(l.length / 2); return l[Math.floor(Math.random() * n)];
   },
