@@ -81,7 +81,7 @@ const PEL = (() => {
   }
   // ---- la policía, y los de la terraza
   function poli(q, a, k, mio) {
-    const p = q.cop; impacto(p.fig.h, a, p.h, k ? 1.1 : 0.8); if (!mio) return; apSay(p, sel(['¡Agresión a la autoridad!', '¡Quieto! ¡Queda detenido!', '¡A por él!']), 2.6); if (q.S && q.S.f !== 'caza' && q.S.f !== 'preso' && !q.S.host) CTL.fuga(q.S, 'le has pegado a un agente');
+    const p = q.cop; impacto(p.fig.h, a, p.h, k ? 1.1 : 0.8); if (!mio) return; if (VID.rol() === 'poli') { apSay(p, sel(['¡Eh, que soy de los tuyos!', '¡Compañero, por favor!', '¿Pero tú de qué vas?', '¡Se lo digo al jefe!']), 2.6); return; } apSay(p, sel(['¡Agresión a la autoridad!', '¡Quieto! ¡Queda detenido!', '¡A por él!']), 2.6); if (q.S && q.S.f !== 'caza' && q.S.f !== 'preso' && !q.S.host) CTL.fuga(q.S, 'le has pegado a un agente');
   }
   function terraza(f, a, k) { impacto(f.h, a, f.a, k ? 1.1 : 0.8, 0); f.lt = 0; psSay(f, sel(['¡Oiga, que estoy comiendo!', '¡Será posible!', '¡Camarera, este me pega!', '¡Pero bueno!']), 2.6); if (f.obS && !(f.obS.ob && Math.hypot(f.obS.x - f.obS.x0, f.obS.z - f.obS.z0) > 0.35)) TR.lanza(f.obS, Math.cos(a) * 2.4, Math.sin(a) * 2.4); }
   // ---- a quien va en coche, en moto o en patinete: se baja (o lo bajas)
@@ -119,13 +119,13 @@ const PEL = (() => {
   // ---- a quién más tienes a mano: ve(x, z, quién) lo pone trafico.js
   const cop = (p, S) => { const q = p.fig.zc ||= { cop: p, h: p.fig.h, inn: p.fig.inn }; q.S = S; q.x = p.x; q.z = p.z; q.a = p.h; return q; };
   function mano(ve) {
-    const pol = VID.rol() === 'poli', nada = WK.ph === 'nado', v2 = f => f && f.inn.visible && !f.oculto && ve(f.x, f.z, { f });
+    const nada = WK.ph === 'nado', v2 = f => f && f.inn.visible && !f.oculto && ve(f.x, f.z, { f });
     for (const f of VIVO) if (f.est) v2(f);
     if (!nada) {
       for (const m of VID.MED) if (m.st && m.f) { m.f.med = 1; v2(m.f); } if (window.__RCG) { for (const O of RCG.OS) if (O.f) v2(O.f); for (const f of RCG.SEVA) v2(f); }
       for (const G of [PST, SOC]) if (G.figs) for (const f of G.figs) if (!f.cola && f.k !== 'wheel' && f.k !== 'hurt') { f.ps = 1; v2(f); }
       for (const f of [...TERRAZA.FIG, TERRAZA.cam()]) if (f) { f.bar = 1; v2(f); }
-      if (!pol) { for (const S of CTL.SITIOS) for (const p of S.cops) if (p.fig && p.s === 'run') v2(cop(p, S)); for (const u of UNITS) if (!u.hid) for (const p of u.cops) if (p.fig && p.s === 'run') v2(cop(p, null)); }
+      { for (const S of CTL.SITIOS) for (const p of S.cops) if (p.fig && p.s === 'run') v2(cop(p, S)); for (const u of UNITS) if (!u.hid) for (const p of u.cops) if (p.fig && p.s === 'run') v2(cop(p, null)); }
       for (const c of CARS) if (c.tra && c.onT && !c.who && Math.abs(c.v) < 4.2 && Math.abs(c.x - R.x) < 5 && Math.abs(c.z - R.z) < 5) { const C = CAR; CAR = c; const [a, b] = carLocal(R.x, R.z); CAR = C; if (Math.abs(a) < c.K.l + 0.5 && Math.abs(b) < c.K.w + 1.15) { const d = Math.atan2(c.z - R.z, c.x - R.x); ve(R.x + Math.cos(d) * 0.9, R.z + Math.sin(d) * 0.9, { c }); } }
     }
     if (window.__GMAR) for (const k of GMAR.L) if (k.on && k.V && Math.hypot(k.x - R.x, k.z - R.z) < 3) { const d = Math.atan2(k.z - R.z, k.x - R.x); ve(R.x + Math.cos(d), R.z + Math.sin(d), { k }); }

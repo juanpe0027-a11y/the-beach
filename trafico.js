@@ -320,7 +320,7 @@ const TRA = [], TR = (() => {
   }
   function puno() { WK.sl = 0.02; WK.pz = WK.pz ? 0 : 1; WK.hob = VID.kind(); }   // un puño cada vez
   function pega() {   // a base de toques seguidos: al que tengas delante o al aire
-    if (WK.sl > 0) return; CO.t = 0; const b = blanco(); if (b && b.q !== 'PEGAR' && b.q !== 'PUÑETAZO') return; if (b) colleja(b); else { CO.g = null; WK.sp = 0; puno(); sfxBurst(0.12, 1400, 500, 0.1); }
+    if (WK.sl > 0) return; CO.t = 0; const b = blanco(); if (b && b.q === 'CURAR' && !b.id) return; if (b) colleja(b); else { CO.g = null; WK.sp = 0; puno(); sfxBurst(0.12, 1400, 500, 0.1); }
   }
   const pum = v => { sfxThump(95, 0.5 * v, 0.09); sfxBurst(0.06, 2600, 700, 0.4 * v); };
   function impacta() {   // cuando la mano llega

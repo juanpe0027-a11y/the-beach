@@ -29,8 +29,12 @@ const VID = (() => {
   function sale() {
     V.v = 100; V.k = V.cae = V.m = V.ag = 0; V.tor = V.cu = null; V.inm = 3; const r = rol(), p = delPuerto() ? 1 : 0; if (!r) return;
     if (r === 'soc') { if (V.sal) { ponte(POSTAS[p]); say('EN LA POSTA<small>acércate a quien esté en el suelo y cúralo</small>', 'clean', 3); } else torre(p ? 1 : 4); return; }
-    const c = PV[p][0]; if (c.who) { ponte([c.casa0.x - 3, c.casa0.z]); say('DE SERVICIO<small>tu compañero ya se ha llevado el ' + c.K.n.toLowerCase() + '</small>', 'clean', 3); return; }
-    if (WK.ph !== 'free') return; aCasa(c); c.n = (c.n || 0) + 1; CAR = c; settleCar(-1); [R.x, R.z] = [c.x, c.z]; c.p0 = copDoor(c, -1); c.seat = 1; c.used = true; c.off = false; c.hb = 0; c.wh = c.wm = c.dm = 0; c.side = -1; WK.look = null; WK.cy = c.h; WK.camT = 9; WK.press = true; setPh('drive'); say('DE SERVICIO<small>bájate al lado de alguien y detenlo · 🚨 pone la sirena</small>', 'clean', 3.4);
+    V.serv = 0.01; servicio(0);
+  }
+  function servicio(dt) {   // a la patrulla que ya está en la playa, al volante y con tu compañero al lado. Si la lleva otro jugador, apareces a su lado para subirte con él
+    V.serv += dt; const p = delPuerto() ? 1 : 0, u = UNITS[p], c = u.cars[0]; if (!u.L) { if (V.serv > 12) V.serv = 0; return; } V.serv = 0; if (rol() !== 'poli' || WK.ph !== 'free' || R.state !== 'walk') return;
+    const lib = u.cars.find(k => !k.who), otro = u.cars.find(k => k.who); if (!lib || otro || u.hid) { const k = otro || c; ponte([k.x - Math.cos(k.h) * 3, k.z - Math.sin(k.h) * 3]); say('DE SERVICIO<small>la patrulla la lleva un compañero: súbete con él</small>', 'clean', 3); return; }
+    if (u.m !== 'pat') polSnap(u); else for (const q of u.cops) if (q.s !== 'seat') setCop(q, 'seat'); c.n = (c.n || 0) + 1; CAR = c; polSirve(c, true); settleCar(-1); [R.x, R.z] = [c.x, c.z]; c.p0 = copDoor(c, -1); c.seat = 1; c.used = true; c.off = false; c.hb = 0; c.wh = c.wm = c.dm = 0; c.side = -1; WK.look = null; WK.cy = c.h; WK.camT = 9; WK.press = true; setPh('drive'); say('DE SERVICIO<small>tu compañero va contigo · 🚨 pone la sirena</small>', 'clean', 3.4);
   }
   function torre(i) {   // baja por la escalera hasta la arena
     const [x, z] = TOWERS[i], y = groundH(x, z), L = i < 3 ? [[1.17, 3.15, 0.75, 0.9], [1.17, 3.15, 1.75, 0.8], [1.17, 0, 3.15, 2.6], [1.17, 0, 4.4, 0.8]] : [[0, 2.1, -0.62, 0.9], [0, 0.35, -1.35, 2], [0, 0, -2.7, 0.8]];
@@ -66,7 +70,7 @@ const VID = (() => {
   function pose(t) {   // encima de la de andar
     if (V.tor && V.tor.esc > 0.02) { const k = V.tor.esc; for (const [A, E, S, s] of [[J.aF, J.eF, J.sF, 1], [J.aB, J.eB, J.sB, -1]]) { A.lerp(X1.set(s * 0.24, 1.4 + 0.16 * Math.sin(WK.gait + (s > 0 ? 0 : Math.PI)), 0.36), k); E.lerp(X2.lerpVectors(S, A, 0.5).add(X3.set(s * 0.12, -0.08, 0)), k); } J.gF = J.gB = 1; }
     if (V.cu) delante(ease(V.cu.t / 0.4) * (1 - ease((V.cu.t - 2.1) / 0.4)), 0.42, 0.5, t);
-    else if (V.k > 0.3) dolor(V.k);
+    else if (V.k > 0.3) dolor(V.k); if (V.alto > GAME.t) { const k = clamp((V.alto - GAME.t) * 4, 0, 1); J.aF.lerp(X1.set(0.2, 1.5, 0.5), k); J.eF.lerp(X2.set(0.27, 1.3, 0.24), k); J.gF = lerp(J.gF, 0.05, k); }
   }
   const dolor = k => { J.aB.lerp(X1.set(J.hd.x - 0.06, J.hd.y - 0.02, J.hd.z + 0.13), k); J.eB.lerp(X2.set(J.sB.x - 0.16, J.sB.y + 0.02, J.sB.z + 0.24), k); J.kF.z += 0.22 * k; J.kF.y += 0.03 * k; J.fF.z += 0.05 * k; J.fF.y += 0.2 * k; J.toeF.y += 0.16 * k; J.aF.lerp(X1.set(0.42, 0.95, -0.08), k); J.gB = 0.3; };
 
@@ -158,15 +162,16 @@ const VID = (() => {
   const enSuelo = o => o.id ? (NET.peers[o.id].st.vd ?? 100) < 60 : (o.f || o.g).ko > 0;
   const fuera = o => o.c || o.k ? false : rol() !== 'soc' && !o.id && (o.f || o.g).ko > 0 || (o.f || {}).kk > 0 && !(o.f.ko > 0);
   function verbo(b) {
-    if (!b) return null; if (b.c || b.k || b.f && b.f.cop) { if (rol() === 'poli' && !V.mano) return null; b.q = V.mano ? 'PEGAR' : 'PUÑETAZO'; return b; } const e = b.f || b.g; if (rol() === 'soc' && enSuelo(b)) b.q = 'CURAR'; else if (V.mano) b.q = 'PEGAR'; else if (rol() === 'poli') { if ((b.id ? V.solto[b.id] || 0 : e.pre || 0) > GAME.t) return null; b.q = 'DETENER'; } else b.q = 'PUÑETAZO'; return b;
+    if (!b) return null; if (b.ctl) return b; const pg = V.mano ? 'PEGAR' : 'PUÑETAZO'; b.q = pg; if (b.c || b.k || b.f && b.f.cop) return b; const e = b.f || b.g; if (rol() === 'soc' && enSuelo(b)) b.q = 'CURAR'; else if (rol() === 'poli' && !(b.id && esPoli(b.id)) && !((b.id ? V.solto[b.id] || 0 : e.pre || 0) > GAME.t)) b.q = 'DETENER'; return b;
   }
-  function conCoche(ve) { if (rol() !== 'poli' || V.mano) return; for (const id in NET.peers) { const P = NET.peers[id], s = P.st; if (s && s.p && s.s === 3 && s.j && s.j[14] && s.j[10] > 0.5 && Math.abs(s.j[8]) < 2.5 && performance.now() - P.seen < 4000 && dR(s.x, s.z) < 3.2) ve(R.x + (s.x - R.x) * 0.4, R.z + (s.z - R.z) * 0.4, { id }); } }
-  function actua(b) {
+  function conCoche(ve) { if (rol() !== 'poli') return; for (const id in NET.peers) { if (esPoli(id)) continue; const P = NET.peers[id], s = P.st; if (s && s.p && s.s === 3 && s.j && s.j[14] && s.j[10] > 0.5 && Math.abs(s.j[8]) < 2.5 && performance.now() - P.seen < 4000 && dR(s.x, s.z) < 3.2) ve(R.x + (s.x - R.x) * 0.4, R.z + (s.z - R.z) * 0.4, { id }); } }
+  function actua(b, ya) {   // un toque detiene o cura; dos o más seguidos, a pegar: por eso espera un momento
+    if (b.ctl) { CTL.manda(b); return; } if (!ya && (b.q === 'DETENER' || b.q === 'CURAR' && b.id)) { if (!(V.pel > GAME.t) && !V.esp) V.esp = { b, t: 0.36 }; return; }
     if (b.q === 'DETENER') detiene(b); else if (b.q === 'CURAR') { V.cu = { b, t: 0 }; WK.press = true; } else TR.colleja(b);
   }
   const NOM = k => OB[k] ? OB[k].g : 'PUÑETAZO', dn = k => OB[k] ? OB[k].d : 12;
   function toque() {   // un toque en el botón grande o en el círculo de mirar: dos o más seguidos, a pegar
-    const t = performance.now(), d = t - (V.tl || 0); V.tl = t; if (!GAME.running || WK.ph !== 'free' && WK.ph !== 'nado' || R.state !== 'walk' || PL.on || WK.near || WK.item || V.cu || WK.col && (WK.col.q === 'CURAR' || WK.col.q === 'DETENER')) { V.tl = 0; return; } if (d < 480) V.pgq = 1;
+    const t = performance.now(), d = t - (V.tl || 0); V.tl = t; if (!GAME.running || WK.ph !== 'free' && WK.ph !== 'nado' || R.state !== 'walk' || PL.on || WK.near || WK.item || V.cu || WK.col && (WK.col.ctl || WK.col.q === 'CURAR' && !WK.col.id)) { V.tl = 0; return; } if (d < 480) { V.pgq = 1; V.esp = null; V.pel = GAME.t + 1.2; }
   }
   function golpe(b, k, a, mio) {   // la mano ha llegado (también las de los demás de la sala)
     const e = b.f || b.g; if (!e) return; e.vi = (e.vi ?? 100) - dn(k); if (e.vi <= 0) { tumba(e, a, k ? 4 : 2); if (mio) say('¡' + NOM(k) + '!<small>al suelo · ahora vienen los socorristas</small>', 'fall', 2); } else if (e.vi < 50) pide(e);
@@ -176,8 +181,9 @@ const VID = (() => {
     if (b.id) { V.solto[b.id] = GAME.t + 25; TR.manda('d', b.id); R.score += 200; say('DETIENES A ' + SH.nom(b.id).toUpperCase() + '<small>+200</small>', 'clean', 2.2); return; }
     const e = b.f || b.g; e.pre = GAME.t + 75; e.lt = 0; if (b.f) { b.f.man = 5; b.f.go = b.f.pro = 0; } else TR.apunta(e); TR.habla(e, ['¡Vale, vale, agente!', '¡Que yo no he sido!', '¡No dispare la multa!', '¡Si solo tomaba el sol!'], 3.4); R.score += 100; say('DETENIDO<small>multa puesta · +100</small>', 'clean', 2);
   }
+  const esPoli = id => !!(NET.peers[id] && RPOLIS[NET.peers[id].ch]);   // a un compañero no se le detiene
   function detenido(id) {   // te detiene otro que juega de policía
-    if (V.pr || V.prT > 0 || V.m > 0 || R.state !== 'walk' || CTL.preso) return; const en = ['drive', 'sit', 'off'].includes(WK.ph) && !CAR.K.ski; if (!en && WK.ph !== 'free') return;
+    if (rol() === 'poli' || V.pr || V.prT > 0 || V.m > 0 || R.state !== 'walk' || CTL.preso) return; const en = ['drive', 'sit', 'off'].includes(WK.ph) && !CAR.K.ski; if (!en && WK.ph !== 'free') return;
     if (en) { CAR.v = 0; CAR.gas = 0; CAR.st = 0; if (WK.ph !== 'drive') CAR.seat = Math.max(CAR.seat, 0.01); CAR.p0 = [-1, 1].map(s => copDoor(CAR, s)).find(q => canWalk(...q)) || copDoor(CAR, -1); } else CAR.seat = 0;
     V.tor = V.cu = null; V.cae = V.ag = 0; V.pr = true; CTL.preso = { cops: [], imm: 0, free: false, fin: 'TE SUELTAN<small>pórtate bien</small>' }; WK.mix = 1; WK.press = true; setPh('arrest'); sfxThump(80, 0.4, 0.25); say('¡TE DETIENE ' + SH.nom(id).toUpperCase() + '!', 'fall', 3.2);
   }
@@ -231,11 +237,12 @@ const VID = (() => {
     if (GAME.running && R.state === 'walk' && V.v < 100 && V.m <= 0) { if (POSTAS.some(p => dR(...p) < 8)) V.v = Math.min(100, V.v + 12 * dt); }
     coches(dt); fijos(dt); objetos(dt); medicos(dt, t);
     for (const c of PV.flat()) if (c.z < 3000 && !c.who && !(CAR === c && inCar()) && dR(c.x, c.z) > 220 && SH.solo(c.x, c.z, 200)) { if (rol() !== 'poli' || +delPuerto() !== c.pto) guarda(c); else if (Math.hypot(c.x - c.casa0.x, c.z - c.casa0.z) > 1) aCasa(c); else continue; c.n = (c.n || 0) + 1; }
+    if (V.serv && GAME.running) servicio(dt); if (V.esp) { V.esp.t -= dt; const { b, t: q } = V.esp, e = b.f || b.g; if (WK.ph !== 'free' || !GAME.running) V.esp = null; else if (q <= 0) { V.esp = null; const s = b.id && NET.peers[b.id] ? NET.peers[b.id].st : null; if (b.id ? s && dR(s.x, s.z) < 4 : dR(...lug(e)) < 3) actua(b, true); } }
     if (V.pgq && (WK.ph === 'free' || WK.ph === 'nado') && !(WK.sl > 0)) { V.pgq = 0; TR.pega(); }
     barra();
   }
   function show(dt, t) { armas(); for (const c of PV.flat()) c.m.lamp.emissiveIntensity = c.who || CAR === c && inCar() ? Math.sin(t * (V.sir ? 17 : 8)) > 0 ? 3 : 0.2 : 0.15; for (const c of PV) if (c[0].m.doors) { const k = c[0], ab = CAR === k && (WK.ph === 'sit' && k.seat < 0.75 || WK.ph === 'off'); k.m.doors.forEach((o, i) => { const s = i ? 1 : -1; o.rotation.y = lerp(o.rotation.y, ab && s === k.side ? -s * 1.15 : 0, clamp(dt * 8, 0, 1)); }); } }
-  const patrulla = () => !!CAR.papel && WK.ph === 'drive';
+  const patrulla = () => WK.ph === 'drive' && !!(CAR.papel || rol() === 'poli' && (CAR.pol || CAR.ctl));
   // ---- la barra de vida, los objetos y la sirena
   let ant = ''; function barra() {
     const on = R.state === 'walk', q = [on, Math.round(V.v), V.inv.length, patrulla(), V.sir, V.fx > 0].join(); if (q === ant) return; ant = q; el('vid').style.display = on ? 'flex' : 'none'; const b = el('vidB'); b.style.width = V.v + '%'; b.style.background = V.v > 60 ? '#7bd84a' : V.v > 30 ? '#ffb52e' : '#ff4a3d'; el('vid').classList.toggle('golpe', V.fx > 0); el('bObj').hidden = !V.inv.length; el('bSir').hidden = !patrulla(); if (!patrulla()) V.sir = false; el('bSir').classList.toggle('on', V.sir); if (!on) el('objs').hidden = true;
@@ -247,7 +254,7 @@ const VID = (() => {
   let ab = null; const abre = () => { ab = [rol(), delPuerto(), V.sal]; }, nuevo = () => !!ab && !!rol() && (rol() !== ab[0] || delPuerto() !== ab[1] || V.sal !== ab[2]);
   function menu() { if (typeof goTxt === 'function' && ab) goTxt(); const r = rol(), d = el('salida'); d.hidden = r !== 'soc'; if (!r) return; const t = ['🗼 Torre', '⛑️ Posta']; d.querySelectorAll('button').forEach((b, i) => { b.textContent = t[i]; b.classList.toggle('sel', i === (V.sal ? 1 : 0)); }); el('riderSub').textContent = r === 'poli' ? 'Policía de ' + (delPuerto() ? 'Puerto City' : 'Canet City') : 'Socorrista de ' + (delPuerto() ? 'Puerto City' : 'Canet City'); }
   el('salida').querySelectorAll('button').forEach((b, i) => b.onclick = () => { V.sal = i; try { localStorage.setItem('kite-sal', i); } catch (e) {} menu(); });
-  const sir = () => V.sir && patrulla() ? { cars: [CAR] } : null, puede = c => !(c.papel && rol() !== 'poli') && !(rol() === 'poli' && polOcc(c));
+  const sir = () => V.sir && patrulla() ? { cars: [CAR] } : null, puede = c => !c.papel;
   return { V, OB, abre, nuevo, PV, MED, rol, sale, torre, dano, cae, quieto, manos, pose, npc, limpia, atropella, tumba, levanta, verbo, fuera, conCoche, actua, golpe, toque, mePegan, oye, coge, empuna, tick, show, menu, sir, puede, NOM, caja, renace, puestos, sitios: () => SIT, get k() { return V.k; }, kind: () => V.mano, vista: () => Math.round(V.v) };
 })();
 window.__VID = VID;

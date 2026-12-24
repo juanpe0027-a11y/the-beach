@@ -188,8 +188,26 @@ const CTL = (() => {
     S.cars.forEach((c, i) => { if (c.who || CAR === c && inCar()) return; const [x, z, h, fu] = q[2][i]; c.fuera = fu ? 1 : 0; const w = Math.hypot(x - c.x, z - c.z) > 25 ? 1 : k, ox = c.x, oz = c.z; c.x = lerp(c.x, x, w); c.z = lerp(c.z, z, w); c.h += angDiff(c.h, h) * w; c.vh = c.h; c.v = w < 1 ? Math.hypot(c.x - ox, c.z - oz) / Math.max(dt, 1e-3) : 0; c.spin += c.v * dt / c.K.r; });
     S.cops.forEach((p, i) => { const [x, z, h, s, sp, ci, se, ac] = q[3][i], st = ST[s]; p.car = S.cars[ci]; p.seat = Math.sign(se) || 1; p.tr = Math.abs(se) > 1 ? 1 : 0; p.ac = AC[ac]; if (p.s !== st) { setCop(p, st); if (st === 'step') { p.quick = true; copOut(p, p.seat); } if (st === 'board') p.f0 = [p.x, p.z]; } if (st === 'step') copPull(p); else if (st === 'run' || st === 'hold') { if (Math.hypot(x - p.x, z - p.z) > 12) { p.x = x; p.z = z; } p.x = lerp(p.x, x, k); p.z = lerp(p.z, z, k); p.h += angDiff(p.h, h) * k; p.sp = sp; } });
   }
+  // ---- el control, contigo: si eres policía y estás allí a pie, también paras coches, pides los papeles y dejas pasar o multas
+  let Y = null; const FALTA = ['ITV CADUCADA', 'SIN SEGURO', 'CARNÉ CADUCADO', 'UNA LUZ FUNDIDA', 'SIN CINTURÓN'], voz = n => VOZ.di('ctl-a-' + n, { x: R.x, z: R.z });
+  function turno() {
+    if (VID.rol() !== 'poli' || WK.ph !== 'free' || R.state !== 'walk' || !GAME.running) return null; const S = SITIOS.find(q => dJ(q) < q.r + 14); if (!S) return null;
+    if (Y) { const c = Y.c, d = dJ(c) - c.K.l; if (d > 2.4) return null; const q = Y.f === 0 ? c.v < 0.4 ? 'PEDIR PAPELES' : '' : Y.f === 2 ? Y.mal ? 'PONER MULTA' : 'DEJAR PASAR' : ''; return q ? { ctl: S, c, q, x: c.x, z: c.z } : null; }
+    let b = null, bd = 1e9; for (const c of TRA) { if (!c.onT || c.who || c.K.pie || c.cpS || c.bt || c.v < 1) continue; const cs = Math.cos(c.h), sn = Math.sin(c.h), u = cs * (R.x - c.x) + sn * (R.z - c.z), w = Math.abs(-sn * (R.x - c.x) + cs * (R.z - c.z)); if (u > 2 + c.v * 0.3 && u < 28 && w < 11 && u + w < bd) { bd = u + w; b = c; } } return b ? { ctl: S, c: b, q: 'DAR EL ALTO', x: b.x, z: b.z } : null;
+  }
+  function manda(b) {
+    const c = b.c; R.h += angDiff(R.h, Math.atan2(c.z - R.z, c.x - R.x)); WK.sp = 0;
+    if (b.q === 'DAR EL ALTO') { Y = { S: b.ctl, c, f: 0, t: 0, mal: null }; c.cpS = b.ctl; VID.V.alto = GAME.t + 1.8; voz('para'); say('ALTO<small>acércate y pídele los papeles</small>', 'info', 2); }
+    else if (b.q === 'PEDIR PAPELES') { Y.f = 1; Y.t = 0; VID.V.alto = GAME.t + 1; voz('doc'); if (c.rid) c.rid.go = c.rid.pro = 0; }
+    else { const m = Y.mal; R.score += m ? 150 : 100; VID.V.alto = GAME.t + 1; voz('ok'); say(m ? 'MULTA PUESTA<small>+150</small>' : 'CIRCULE<small>+100</small>', 'clean', 1.8); quita(c); Y = null; }
+  }
+  function turnos(dt) {
+    if (!Y) return; const c = Y.c; Y.t += dt; if (!c.onT || c.who || VID.rol() !== 'poli' || !GAME.running || dJ(c) > 38 || Y.t > 45) { quita(c); Y = null; return; } c.alto = GAME.t + 0.3;
+    if (Y.f === 1 && Y.t > 2.2) { Y.f = 2; Y.t = 0; Y.mal = Math.random() < 0.4 ? sel1(FALTA) : null; say(Y.mal ? Y.mal + '<small>ponle la multa</small>' : 'TODO EN ORDEN<small>déjale pasar</small>', Y.mal ? 'fall' : 'clean', 2.2); }
+  }
   // ---- cada fotograma, un control
   function paso(S, dt) {
+    if (VID.rol() === 'poli' && ['alto', 'pide', 'mira', 'caza'].includes(S.f)) vuelve(S, 0);   // a un compañero, ni pararlo ni perseguirlo
     S.t += dt; S.imm = Math.max(0, S.imm - dt); for (const p of S.cops) p.t += dt; const d = Math.hypot(R.x - S.x, R.z - S.z), v = vel(); if (!GAME.running && S.f !== 'libre') { coloca(S); return; }
     if (S.imm && d > S.r + 20 && (S.f === 'libre' || S.f === 'vuelve')) S.imm = 0;   // te has ido: si vuelves, te vuelven a parar
     const H = S.f === 'libre' ? enSala(S) : null; if (H) { ajeno(S, H, dt); return; } if (S.host) { S.host = null; fase(S, 'vuelve'); S.tr.length = 0; for (const c of S.cars) c.j = -1; for (const p of S.cops) if (p.s === 'hold') setCop(p, 'run'); return; }
@@ -197,7 +215,7 @@ const CTL = (() => {
       if (cam(S) > LEJOS) return; const u = !S.imm && alVolante() && !CAR.pol && VID.rol() !== 'poli' && GAME.running && R.state === 'walk' && !CTL.preso, g = Math.sign(CAR.v), viene = v > 0.5 && Math.cos(CAR.vh) * g * (S.x - R.x) + Math.sin(CAR.vh) * g * (S.z - R.z) > 0;
       if (CAR.ctl && alVolante() && GAME.running && R.state === 'walk' && VID.rol() !== 'poli' && !CTL.preso && !S.imm && d < S.r + 14) { S.tr.length = 0; fuga(S, 'es el coche que les robaste'); return; }
       bots(S, dt);
-      S.cops.forEach((p, i) => { if (S.b && S.b.p === p) return; const q = S.post[i], n = dJ(p), a = q[2] + 0.5 * Math.sin(S.t * 0.4 + i); p.ac = 'jarras'; if (Math.hypot(q[0] - p.x, q[1] - p.z) > 0.6 && p.stuck < 3) { p.ac = 'nada'; copGo(p, q[0], q[1], 1.6, dt); } else copFace(p, n < 16 ? R.x : p.x + Math.cos(a), n < 16 ? R.z : p.z + Math.sin(a), dt); if (alVolante()) copDodge(p, dt); else if (n < 6 && !p.hola && WK.ph === 'free' && GAME.running) { p.hola = true; di(p, ['¡Buenas!', '¿Todo bien?', 'Circule, circule', 'Vaya sol, ¿eh?'][i], i % 2 ? null : 'pol-hola', 2.4); } if (n > 30) p.hola = false; });
+      S.cops.forEach((p, i) => { if (S.b && S.b.p === p) return; const q = S.post[i], n = dJ(p), a = q[2] + 0.5 * Math.sin(S.t * 0.4 + i); p.ac = 'jarras'; if (Math.hypot(q[0] - p.x, q[1] - p.z) > 0.6 && p.stuck < 3) { p.ac = 'nada'; copGo(p, q[0], q[1], 1.6, dt); } else copFace(p, n < 16 ? R.x : p.x + Math.cos(a), n < 16 ? R.z : p.z + Math.sin(a), dt); if (alVolante()) copDodge(p, dt); else if (n < 6 && !p.hola && WK.ph === 'free' && GAME.running) { p.hola = true; di(p, (VID.rol() === 'poli' ? ['¡Hombre, compañero!', '¿Te quedas al control?', 'Hoy hay faena', 'Échanos una mano'] : ['¡Buenas!', '¿Todo bien?', 'Circule, circule', 'Vaya sol, ¿eh?'])[i], i % 2 ? null : 'pol-hola', 2.4); } if (n > 30) p.hola = false; });
       if (u && (d < S.r + 14 && viene || d < S.r - 3)) { fase(S, 'alto'); S.b = null; S.tr.length = 0; S.dm = d; S.dq = S.q = 0; S.p = cerca(S); di(S.p, '¡Alto! Control de policía', 'para', 3.6); say('CONTROL DE POLICÍA<small>frena y para al lado del agente</small>', 'info', 3.2); } return;
     }
     const p = S.p, en = montado();
@@ -239,7 +257,7 @@ const CTL = (() => {
     const { c, p } = B; B.t += dt; if (!c.onT || c.who || B.t > 24 || Math.hypot(c.x - R.x, c.z - R.z) > 420) { quita(c); S.b = null; S.bw = 1; return; }
     c.alto = GAME.t + 0.3; const C = CAR; CAR = c; const [x, z] = ventana(p); CAR = C; const lib = c.v < 0.4, n = Math.hypot(x - p.x, z - p.z);
     if (B.f === 0) { p.ac = 'para'; if (lib) { p.ac = n > 1 ? 'nada' : 'mano'; if (copGo(p, x, z, 3.4, dt) || n < 0.55 || p.stuck > 3) { B.f = 1; B.t = 0; di(p, 'Documentación, por favor', dJ(p) < 18 ? 'doc' : null, 2.6); if (c.rid) c.rid.go = c.rid.pro = 0; } } else copFace(p, c.x, c.z, dt); return; }
-    copFace(p, c.x, c.z, dt); p.ac = B.t < 1.8 ? 'mano' : B.t < 4.6 ? 'lee' : 'pase'; if (B.f === 1 && B.t > 4.6) { B.f = 2; di(p, sel1(['Todo en orden, circule', 'Puede seguir. ¡Buen viaje!', 'Gracias. Adelante']), null, 2.4); } if (B.t > 5.6) { quita(c); S.b = null; S.bw = 0.6; }
+    copFace(p, c.x, c.z, dt); p.ac = B.t < 1.8 ? 'mano' : B.t < 4.6 ? 'lee' : 'pase'; if (B.f === 1 && B.t > 4.6) { B.f = 2; di(p, sel1(['Todo en orden, circule', 'Puede seguir. ¡Buen viaje!', 'Gracias. Adelante']), null, 2.4); } if (B.t > 5.6) { quita(c); S.b = null; S.bw = VID.rol() === 'poli' && WK.ph === 'free' && dJ(S) < S.r + 14 ? 14 : 0.6; }
   }
   const sel1 = l => l[Math.random() * l.length | 0];
   // ---- robarles un coche: el que esté vacío y parado. Vuelve a su sitio cuando lo dejas y te alejas
@@ -254,7 +272,7 @@ const CTL = (() => {
   const bt = document.getElementById('bDoc'); bt.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); da(); }); addEventListener('keydown', e => { if (e.code === 'KeyK' && !e.repeat && GAME.running && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) da(); });
   let precarga = false, bv = false;
   function tick(dt) {
-    let bot = false; for (const S of SITIOS) {
+    turnos(dt); let bot = false; for (const S of SITIOS) {
       if (S.pase) { S.pase.t -= dt; if (S.pase.t < 0) S.pase = null; } const w = S.pase && S.f === 'vuelve' ? S.pase.p : null; paso(S, dt); if (w) { w.ac = 'pase'; } bot ||= S.f === 'pide' && !!S.q && GAME.running;
       for (const c of S.cars) { if (c.who) c.fuera = 1; if (c.fuera) recupera(S, c); const suelto = c.fuera || S.f === 'caza' || S.f === 'preso' || S.host || S.f === 'vuelve' && !enCasa(S, c); [-1, 0, 1].forEach((k, i) => { c.ob[i][0] = c.x + Math.cos(c.h) * k * 1.2; c.ob[i][1] = c.z + Math.sin(c.h) * k * 1.2; c.ob[i][2] = suelto ? 0 : 0.86; }); }
       if (!precarga && GAME.running && SFX.ctx && Math.hypot(R.x - S.x, R.z - S.z) < 160) { precarga = true; VOZ.pre(['a', 'b'].flatMap(k => ['para', 'doc', 'mira', 'ok', 'fuga'].map(n => 'ctl-' + k + '-' + n))); VOZ.pre(POL_V); }
@@ -263,8 +281,8 @@ const CTL = (() => {
   }
   function show(dt, t) {   // después de apoyar los coches en el suelo
     for (const S of SITIOS) {
-      const d = Math.min(...S.cars.map(cam), ...S.cops.filter(p => p.s !== 'seat').map(cam)), f = S.host ? S.rf : S.f, al = f === 'caza' || f === 'preso', av = f === 'alto' || f === 'pide' || f === 'mira';
-      S.cars.forEach((c, i) => { c.m.g.visible = cam(c) < 520; c.m.lamps.forEach((L, k) => { L.emissiveIntensity = al ? Math.sin(t * 17 + i * 2 + k * Math.PI) > 0 ? 3.4 : 0.15 : av ? 0.5 + 1.4 * Math.max(0, Math.sin(t * 6 + k * Math.PI)) : 0.25 + 0.5 * Math.max(0, Math.sin(t * 2.4 + k * Math.PI)); }); });
+      const d = Math.min(...S.cars.map(cam), ...S.cops.filter(p => p.s !== 'seat').map(cam)), f = S.host ? S.rf : S.f, al0 = f === 'caza' || f === 'preso', av = f === 'alto' || f === 'pide' || f === 'mira';
+      S.cars.forEach((c, i) => { const al = al0 || CAR === c && !!VID.sir(); c.m.g.visible = cam(c) < 520; c.m.lamps.forEach((L, k) => { L.emissiveIntensity = al ? Math.sin(t * 17 + i * 2 + k * Math.PI) > 0 ? 3.4 : 0.15 : av ? 0.5 + 1.4 * Math.max(0, Math.sin(t * 6 + k * Math.PI)) : 0.25 + 0.5 * Math.max(0, Math.sin(t * 2.4 + k * Math.PI)); }); });
       for (const p of S.cops) {
         if (!p.fig) { if (d < 230 && --S.wait < 0) { S.wait = 12; p.fig = viste(p); } if (!p.fig) continue; } const q = p.s === 'seat' ? cam(p.car) : cam(p), I = p.fig.inn, on = I.visible = q < 300; p.fig.label.visible = false; if (!on) continue; p.sk = (p.sk || 0) + 1; if (q > 80 && p.sk % 3 && p.s === 'run') { I.position.x = p.x; I.position.z = p.z; continue; } p.fig.doc.visible = false; p.fig.body.scale.y = p.s === 'seat' ? Math.min(0.96, p.tipo.h) : p.tipo.h; copShow(p, S, q > 80 && p.s === 'run' ? dt * 3 : dt, t);
       }
@@ -275,6 +293,6 @@ const CTL = (() => {
   function net() { const S = act() || SITIOS.find(q => q.f === 'vuelve' && q.cars.some(c => !ido(c) && !enCasa(q, c))); if (!S) return null; return [S.id, F.indexOf(S.f), S.cars.map(c => [r2(c.x), r2(c.z), r2(c.h % TAU), c.fuera ? 1 : 0]), S.cops.map(p => { const o = p.s === 'step'; return [r2(o ? p.tx : p.x), r2(o ? p.tz : p.z), r2(p.h % TAU), ST.indexOf(p.s), r2(p.sp), S.cars.indexOf(p.car), p.seat * (p.tr ? 2 : 1), Math.max(0, AC.indexOf(p.ac))]; })]; }
   const sir = () => { const S = SITIOS.find(q => (q.host ? q.rf : q.f) === 'caza' && hay(q).some(c => c.v > 1)); return S ? { cars: hay(S).sort((a, b) => dJ(a) - dJ(b)) } : null; };
   const hud = () => { const S = SITIOS.find(q => q.f === 'caza'); return S ? ' · POLICÍA A ' + Math.min(...hay(S).map(dJ), ...S.cops.filter(pie).map(dJ)).toFixed(0) + ' M' : ''; };
-  return { SITIOS, TIPO, largo, viste, deja, roba, tick, show, net, sir, hud, da, coloca, fuga, act, preso: null, caza: () => SITIOS.some(q => q.f === 'caza') };
+  return { turno, manda, rueda, SITIOS, TIPO, largo, viste, deja, roba, tick, show, net, sir, hud, da, coloca, fuga, act, preso: null, caza: () => SITIOS.some(q => q.f === 'caza') };
 })();
 window.__CTL = CTL;
