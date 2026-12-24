@@ -80,7 +80,7 @@ function updateSled(dt) {
   WK.t += dt; WK.near = WK.car = false; WK.item = null; const h = sledHost(WK.sled), k = IN.kb; WK.lost = h ? 0 : (WK.lost || 0) + dt; Object.assign(R, { turn: 0, yr: 0, kiteIn: 0, foil: 0, yaw: Math.PI / 2 }); RIDER.state = 'walk'; RIDER.vel.set(0, 0, 0);
   const leave = () => { const p = nearestSpot(R.x, R.z, canWalk, 1500) || [BASE2.x, BASE2.z + 7]; WK.sled = null; [R.x, R.z] = p; R.y = groundH(...p); R.v = 0; WK.sp = 0; WK.look = null; WK.press = true; setPh('free'); say('A PIE', 'info', 1.2); };
   if (!h) { if (WK.lost > 0.3 && SH.hereda(WK.sc)) return; if (WK.lost > 1.2) leave(); return; }
-  const j = h.P.st.j; WK.sc = j[11]; R.v = Math.abs(j[8]); const cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0); WK.cy += cx * 2.4 * dt; WK.cp = clamp(lerp(WK.cp, 0.25, dt) - IN.R.y * 1.4 * dt, 0, 1.1); WK.camT = Math.abs(cx) > 0.05 ? 0 : WK.camT + dt; if (WK.camT > 1.2) WK.cy += angDiff(WK.cy, R.h) * clamp(dt * 2, 0, 1);
+  const j = h.P.st.j; WK.sc = j[11]; R.v = Math.abs(j[8]); const cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0); WK.cy += cx * 2.4 * dt; WK.cp = clamp(lerp(WK.cp, 0.25, dt) - IN.R.y * 1.4 * dt, 0, 1.1); WK.camT = Math.abs(cx) > 0.05 ? 0 : WK.camT + dt; if (WK.camT > 1.2) WK.cy += angDiff(WK.cy, R.h) * clamp(dt * Math.min(1, WK.camT - 1.2) * 2, 0, 1);
   const act = IN.btn.jump || IN.btn.exit || k.Enter; if (act && !WK.press) { if (groundH(R.x, R.z) > -1.6) { leave(); return; } say('AQUÍ CUBRE<small>espera a estar cerca de la arena</small>', 'info', 2); } WK.press = act;
 }
 function placeSled(t) {
@@ -144,7 +144,7 @@ function updateMoto(dt) {
   } else if (WK.ph === 'drive') {
     const P = pedals(C, dt), ix = P.ix; let iy = P.iy; const bk = P.brake && !C.air && !C.off;
     const [cx, cy] = carLook(dt); WK.cy += cx * 1.25 * dt; WK.cp = clamp(WK.cp - cy * 0.6 * dt, -0.02, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
-    if (WK.camT > 1.2) { WK.cy += angDiff(WK.cy, C.h) * clamp(dt * (0.8 + Math.min(2.4, Math.abs(C.v) * 0.3)), 0, 1); WK.cp = lerp(WK.cp, 0.2, clamp(dt * 0.8, 0, 1)); }
+    if (WK.camT > 1.2) { WK.cy += angDiff(WK.cy, C.h) * clamp(dt * Math.min(1, WK.camT - 1.2) * (0.8 + Math.min(2.4, Math.abs(C.v) * 0.3)), 0, 1); WK.cp = lerp(WK.cp, 0.2, clamp(dt * 0.8, 0, 1)); }
     const act = P.exit, depth = groundH(C.x, C.z); C.say = Math.max(0, C.say - dt);
     if (act && !WK.press) { if (depth > -1.15 || pantalanJunto(C)) C.off = true; else if (!C.say) { C.say = 2.5; say('AQUÍ CUBRE<small>llévala hasta la arena o a un pantalán</small>', 'info', 2.2); } } WK.press = act;
     if (C.off) iy = 0; C.gas = C.air ? 0.4 * iy : iy;

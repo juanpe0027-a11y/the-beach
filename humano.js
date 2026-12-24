@@ -175,6 +175,8 @@ function humanoDe(src) {
   const ref = RIDERS.kai || RIDERS.leo, h = setupHuman({ scene: T.SkeletonUtils.clone(src) }); if (!h || !ref) return h; const k = (ref.thigh + ref.shin) / (h.thigh + h.shin); if (Math.abs(k - 1) > 0.01) { h.sc.scale.multiplyScalar(k); h.thigh *= k; h.shin *= k; h.root.updateMatrixWorld(true); }
   h.sc.traverse(o => { if (o.isMesh && o.material.name === 'cejas') o.material.depthWrite = false; }); return h;
 }
+// la esfera que envuelve a cada cuerpo se calcula una vez por modelo y no por persona: si no, cada uno que aparece es un parón
+{ const P = T.SkinnedMesh.prototype, f = P.computeBoundingSphere, E = new WeakMap(); P.computeBoundingSphere = function () { const e = E.get(this.geometry); if (e) this.boundingSphere = (this.boundingSphere || new T.Sphere()).copy(e); else { f.call(this); E.set(this.geometry, this.boundingSphere.clone()); } }; }
 function setupHuman(gltf) {
   const sc = gltf.scene; const root = new T.Group(); root.add(sc);
   const b = {};

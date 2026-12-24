@@ -348,7 +348,7 @@ const KET = (() => {
   function cam(dt) {
     const port = camera.aspect < 1, fov = port ? 72 : 60; if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); } const c2 = CAM.mode % 2 === 1, a = S.h - on.look * 2.4, sn = Math.sin(a), cs = Math.cos(a), want = wkT.a, look = wkT.b;
     if (c2) { want.set(S.x - sn * 1.0 - Math.sin(S.h) * 5.9, 3.2, S.z - cs * 1.0 - Math.cos(S.h) * 5.9); look.set(S.x + sn * 14, 2.2, S.z + cs * 14); } else { const l = port ? 27 : 20.5; want.set(S.x - sn * l + cs * 4, port ? 10 : 7.6, S.z - cs * l - sn * 4); look.set(S.x + sn * 5, port ? 4 : 4.4, S.z + cs * 5); }
-    if (CAM.pos.distanceTo(want) > 60) { CAM.pos.copy(want); WK.look = null; } CAM.pos.lerp(want, clamp(dt * (c2 ? 9 : 3), 0, 1)); WK.look = (WK.look || look.clone()).lerp(look, clamp(dt * 6, 0, 1)); camera.position.copy(CAM.pos); camera.lookAt(WK.look);
+    if (CAM.pos.distanceTo(want) > 60) { CAM.pos.copy(want); WK.look = null; } engancha(S.x, S.z, CAM.pos, WK.look); CAM.pos.lerp(want, amort(dt, c2 ? 9 : 3)); WK.look = (WK.look || look.clone()).lerp(look, amort(dt, 6)); camera.position.copy(CAM.pos); camera.lookAt(WK.look);
   }
   const r2 = v => Math.round(v * 100) / 100, net = () => { const e = [r2(S.x), r2(S.z), Math.round(S.h * 1000) / 1000, r2(S.v), r2(S.steer), r2(S.k)]; return on.v && !on.seat ? [1, ...e] : on.auto ? [0, ...e, on.v ? on.seat : 0] : on.v ? [2, on.seat] : null; };
   const PLV = ['⛵ El velero', DOCK[0], DOCK[1]];

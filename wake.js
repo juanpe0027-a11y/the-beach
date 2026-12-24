@@ -1604,7 +1604,7 @@ function poseDriver(turn, t) {
     if (on.mode === 'menu') { want.copy(boat.position).addScaledVector(f, -8.5).setY(3.6); look.copy(boat.position).setY(portrait ? -0.6 : 0.2); }
     else if (PILOT.cam === 0) { want.copy(boat.position).addScaledVector(f, portrait ? -14 : -10).setY(portrait ? 6.5 : 4.4); look.copy(boat.position).addScaledVector(f, 14).setY(1.2); }
     else { want.copy(boat.position).addScaledVector(f, 1.2).setY(3.5); look.copy(boat.position).addScaledVector(f, -22).setY(0.8); }
-    CAM.pos.lerp(want, clamp(dt * 5, 0, 1)); CAM.look.lerp(look, clamp(dt * 8, 0, 1)); camera.position.copy(CAM.pos); camera.lookAt(CAM.look);
+    engancha(boat.position.x, boat.position.z, CAM.pos, CAM.look); CAM.pos.lerp(want, amort(dt, 5)); CAM.look.lerp(look, amort(dt, 8)); camera.position.copy(CAM.pos); camera.lookAt(CAM.look);
   }
 
   // =====================================================================================

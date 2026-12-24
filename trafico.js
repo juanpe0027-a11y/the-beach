@@ -19,7 +19,7 @@ const TRA = [], TR = (() => {
   }
   // ---- los recorridos: puntos cada 2 m, y el tiempo a cada punto (en las curvas se va más despacio)
   function ruta(P, vm) {
-    const n = P.length, v = P.map((p, i) => { const a = P[mod(i - 2, n)], b = P[(i + 2) % n], h1 = Math.atan2(p[1] - a[1], p[0] - a[0]), h2 = Math.atan2(b[1] - p[1], b[0] - p[0]); return Math.min(vm, Math.sqrt(2.4 / Math.max(1e-3, Math.abs(angDiff(h1, h2)) / 4))); });
+    const n = P.length, v = P.map((p, i) => { const a = P[mod(i - 2, n)], b = P[(i + 2) % n], h1 = Math.atan2(p[1] - a[1], p[0] - a[0]), h2 = Math.atan2(b[1] - p[1], b[0] - p[0]); return Math.min(vm > 4.5 && URB.cls(...p) === 7 ? vm * 1.6 : vm, Math.sqrt(2.4 / Math.max(1e-3, Math.abs(angDiff(h1, h2)) / 4))); });
     const cr = []; for (const q of vm > 4.5 ? CRU : []) { let b = -1, bd = 2.2; P.forEach((p, i) => { const d = Math.abs(q.c * (p[0] - q.x) + q.s * (p[1] - q.z)); if (d < bd && enPaso(q, p[0], p[1], 0)) { const e = P[(i + 1) % n], h = Math.hypot(e[0] - p[0], e[1] - p[1]); if (Math.abs((e[0] - p[0]) * q.c + (e[1] - p[1]) * q.s) > 0.75 * h) cr.push([i, q, d]); } }); }
     for (const [i] of cr) for (let k = -3; k < 2; k++) v[mod(i + k, n)] = Math.min(v[mod(i + k, n)], 5);
     for (let k = 0; k < 2; k++) {
@@ -149,7 +149,7 @@ const TRA = [], TR = (() => {
   // =====================================================================================
   //  LOS VEHÍCULOS QUE CIRCULAN
   // =====================================================================================
-  const K = { rally: COCHES.KC('cinco', 'COCHE DE RALLY', [24, 5, 13], 'rally', 6.4), cinco: COCHES.KC('cincoB', 'COCHE', [18, 5, 10], 'coche', 4.4), quince: COCHES.KC('quince', 'FURGONETA', [16, 5, 9.5], 'coche', 3.6, 'LA'), escolta: COCHES.KC('escolta', 'DEPORTIVO', [23, 5, 11], 'coche', 5.6), trasera: { ...COCHES.KC('trasera', 'BERLINA', [27, 5, 12], 'rally', 6.8, 'LA'), rwd: true }, berli: COCHES.KC('berli', 'FURGONETA', [18, 5, 10], 'coche', 4, 'LA'), ...COCHES.K2 };
+  const K = { rally: COCHES.KC('cinco', 'COCHE DE RALLY', [24, 5, 13], 'rally', 6.4), cinco: COCHES.KC('cincoB', 'COCHE', [18, 5, 10], 'coche', 4.4), quince: COCHES.KC('quince', 'FURGONETA', [16, 5, 9.5], 'coche', 3.6, 'LA'), escolta: COCHES.KC('escolta', 'DEPORTIVO', [23, 5, 11], 'coche', 5.6), trasera: { ...COCHES.KC('trasera', 'BERLINA', [27, 5, 12], 'rally', 6.8, 'LA'), rwd: true }, berli: COCHES.KC('berli', 'FURGONETA', [18, 5, 10], 'coche', 4, 'LA'), cupe: CUPE.K, ...COCHES.K2 };
   const LIS = [   // [modelo, color, recorrido, por dónde empieza (0 a 1), quién]. El orden es su número en la sala: los nuevos, al final
     ['rally', 0xf4f4f1, 'paseo', 0.02, 0], ['vesp', 0xb3262a, 'paseo', 0.36, 4], ['quince', 0xeef0ee, 'paseo', 0.68, 3],
     ['escolta', 0xf1f2f2, 'canet', 0.1, 1], ['berli', 0x5d6b75, 'canet', 0.42, 2], ['moto', 0x1d4f9c, 'canet', 0.74, 6],
@@ -159,10 +159,11 @@ const TRA = [], TR = (() => {
     ['mini', 0xd8451f, 'nautico', 0.1, 4], ['mini', 0x2a8f5a, 'nautico', 0.6, 2],
     ['patin', 0x8e9499, 'patC', 0.12, 0], ['patin', 0x2b2e33, 'patC', 0.6, 6], ['patin', 0x8e9499, 'patP', 0.2, 0], ['patin', 0xd9dcde, 'patP', 0.7, 5],
     ['trasera', 0xf4f5f5, 'paseo', 0.52, 6], ['trasera', 0xb3201f, 'canet', 0.58, 1], ['trasera', 0x1a1c20, 'puerto', 0.18, 3],   // las de tracción trasera
+    ['cupe', 0, 'paseo', 0, 0, CUPE.CASA],   // el de derrapes: aparcado, para quien lo quiera
   ];
   const MESH = { rally: 'cinco', cinco: 'cincoB' };
-  for (const [k, col, r, fase, quien] of LIS) {
-    const rt = RT[r], p = en(rt, ahora() + fase * rt.T), c = mkCar({ x: p[0], z: p[1], h: p[2] }, K[k]); Object.assign(c, { tra: true, onT: true, ruta: rt, fase, quien, i: TRA.length, tt: ahora() + fase * rt.T, fr: 1, ox: 0, oz: 0, oh: 0, bx: 0, bz: 0, bh: 0, bt: 0, dw: 0, wt: 0, lean: 0, m: K[k].bike ? COCHES.dos(k, col) : COCHES.haz(MESH[k] || k, col, quien) }); c.m.g.visible = false; TRA.push(c); CARS.push(c);
+  for (const [k, col, r, fase, quien, casa] of LIS) {
+    const rt = RT[r], p = en(rt, ahora() + fase * rt.T), c = mkCar({ x: p[0], z: p[1], h: p[2] }, K[k]); Object.assign(c, { tra: true, onT: true, ruta: rt, fase, quien, i: TRA.length, tt: ahora() + fase * rt.T, fr: 1, ox: 0, oz: 0, oh: 0, bx: 0, bz: 0, bh: 0, bt: 0, dw: 0, wt: 0, lean: 0, m: k === 'cupe' ? CUPE.haz() : K[k].bike ? COCHES.dos(k, col) : COCHES.haz(MESH[k] || k, col, quien) }); c.m.g.visible = false; if (casa) Object.assign(c, { ...casa, vh: casa.h, onT: false, casa }); TRA.push(c); CARS.push(c);
   }
   const masa = k => k.pie ? 0.18 : k.bike ? 0.3 : k.quad ? 0.4 : k.cap ? 1.4 : 1;
   function bocina(d, gr) {
@@ -247,7 +248,7 @@ const TRA = [], TR = (() => {
       const d = Math.hypot(camera.position.x - c.x, camera.position.z - c.z), mio = CAR === c && inCar(), va = mio && WK.ph === 'drive' || c.who; c.m.g.visible = d < LEJOS || mio; if (c.m.drv) c.m.drv.visible = false; if (c.rid) c.rid.inn.visible = false; if (c.label) c.label.visible = false;
       c.lean = lerp(c.lean, c.K.bike ? va ? clamp(c.v * c.v * Math.tan(c.st) / (c.K.ax * 2.2) / 9.8, -0.6, 0.6) : -0.13 : 0, clamp(dt * 7, 0, 1)); if (mio || c.who || WK.ph === 'pass' && CAR === c) { c.dejado = 0; continue; }
       // abandonado y lejos: vuelve a circular con su dueño
-      c.dejado = (c.dejado || 0) + dt; if (c.dejado > (c.used ? 90 : 150) && d > 130 && Math.hypot(R.x - c.x, R.z - c.z) > 130 && SH.solo(c.x, c.z, 130)) { if (c.used) c.n = (c.n || 0) + 1; const tt = mod(ahora() + c.fase * c.ruta.T, c.ruta.T), p = en(c.ruta, tt); Object.assign(c, { onT: true, tgt: null, dejado: 0, bt: 0, tt, ox: 0, oz: 0, oh: 0, bx: 0, bz: 0, bh: 0, x: p[0], z: p[1], h: p[2] }); }
+      c.dejado = (c.dejado || 0) + dt; if (c.dejado > (c.used ? 90 : 150) && d > 130 && Math.hypot(R.x - c.x, R.z - c.z) > 130 && SH.solo(c.x, c.z, 130)) { if (c.used) c.n = (c.n || 0) + 1; if (c.casa) { Object.assign(c, { ...c.casa, vh: c.casa.h, v: 0, st: 0, used: false, dejado: 0, bx: 0, bz: 0, bh: 0 }); continue; } const tt = mod(ahora() + c.fase * c.ruta.T, c.ruta.T), p = en(c.ruta, tt); Object.assign(c, { onT: true, tgt: null, dejado: 0, bt: 0, tt, ox: 0, oz: 0, oh: 0, bx: 0, bz: 0, bh: 0, x: p[0], z: p[1], h: p[2] }); }
     }
     for (const c of CARS) if (!(c.tra && c.onT) && !c.who && (c.bx || c.bz || c.bh) && !(CAR === c && inCar())) { const g = resbala(c, dt, c.x, c.z, c.h); if (g) { c.x += g[0]; c.z += g[1]; c.h += g[2]; c.vh = c.h; } }
     mueve(dt); gente(dt, t); playa(dt); CO.t = Math.max(0, CO.t - dt); if (WK.sl > 0) { WK.sl += dt * 1.9; if (CO.g) { const b = CO.g.b, d = Math.hypot(b.x - R.x, b.z - R.z); if (d > 0.74) { const s = Math.min(d - 0.74, 2.4 * dt); R.x += (b.x - R.x) / d * s; R.z += (b.z - R.z) / d * s; } if (WK.sl > 0.36) impacta(); } if (WK.sl > 1) WK.sl = 0; } if (WK.gp > 0) WK.gp = Math.max(0, WK.gp - dt * 0.9);
@@ -335,6 +336,6 @@ const TRA = [], TR = (() => {
     }
   }
   const solido = (x, z) => [...CUERPO, ...ECH].some(f => f && (f.w || f.est) && f.inn.visible && Math.hypot(f.x - x, f.z - z) < 0.42 && Math.hypot(f.x - R.x, f.z - R.z) > Math.hypot(f.x - x, f.z - z));
-  return { tick, tras, coge, echa, choca, empuja, blanco, colleja, net, solido, RT, PASEO, CUERPO, ECH, MU, en, lanza, golpea, LOOK, monta, pose };
+  return { tick, tras, coge, echa, choca, empuja, blanco, colleja, net, solido, RT, PASEO, CUERPO, ECH, MU, en, lanza, golpea, LOOK, monta, pose, sentado, pinta, anda, pisa, habla, coloca };
 })();
 window.__TR = TR;

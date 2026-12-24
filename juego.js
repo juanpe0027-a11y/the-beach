@@ -987,6 +987,12 @@ const CAM = { mode: 0, names: ['VIENTO', 'DETRÁS', 'CERCA', 'ALTA', 'DESDE ARRI
 try { CAM.mode = +(localStorage.getItem('kite-cam2') || 0) % CAM.names.length; } catch (e) {}
 function setCam(i) { CAM.mode = i; $('camBtn').textContent = 'Cámara: ' + CAM.names[i].toLowerCase(); try { localStorage.setItem('kite-cam2', i); } catch (e) {} }
 function nextCam() { setCam((CAM.mode + 1) % CAM.names.length); msg('CÁMARA: ' + CAM.names[CAM.mode], 1.2); }
+// la cámara va enganchada a quien sigue: se mueve lo mismo que él y solo suaviza el encuadre. Así no da tirones aunque los fotogramas lleguen a destiempo
+const amort = (dt, k) => 1 - Math.exp(-dt * k), ENG = { x: 0, z: 0, t: -9 };
+function engancha(x, z, P, L) {
+  const dx = x - ENG.x, dz = z - ENG.z, dt = GAME.t - ENG.t, ok = dt >= 0 && dt < 0.12 && Math.hypot(dx, dz) < 60 * dt + 0.02; ENG.x = x; ENG.z = z; ENG.t = GAME.t; if (!ok) return false;
+  P.x += dx; P.z += dz; if (L) { L.x += dx; L.z += dz; } return true;
+}
 function updateCamera(dt) {
   if (window.__TW && __TW.on.v) { __TW.cam(dt); return; }
   if (window.__KET && KET.on.v) { KET.cam(dt); return; }
@@ -994,7 +1000,7 @@ function updateCamera(dt) {
   const portrait = camera.aspect < 1, far = portrait ? 1.4 : 1;
   const fov = portrait ? 72 : 58; if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   const rp = tmp.a.set(R.x, R.state === 'air' ? R.y : riderRoot.position.y, R.z), D = WIND.D;
-  CAM.h += angDiff(CAM.h, R.h) * clamp(dt * 2.4, 0, 1);
+  CAM.h += angDiff(CAM.h, R.h) * amort(dt, 2.4); if (!R.sw) { CAM.ry = CAM.ry === undefined || Math.abs(CAM.ry - rp.y) > 6 || GAME.t - CAM.rt > 0.2 ? rp.y : lerp(CAM.ry, rp.y, amort(dt, 9)); rp.y = CAM.ry; } else CAM.ry = rp.y; CAM.rt = GAME.t;
   const Hc = tmp.b.set(Math.cos(CAM.h), 0, Math.sin(CAM.h)), want = tmp.c, look = tmp.n;
   if (!GAME.running) {   // menú: vuelta lenta alrededor del rider
     const a = GAME.t * 0.06 + 2.2;
@@ -1022,9 +1028,9 @@ function updateCamera(dt) {
   } else if (sk > 0.01 && m < 3) {
     want.lerp(V3(rp.x + 11 * SPOT.dx, rp.y + 3.6, rp.z + 11 * SPOT.dz), sk); look.lerp(V3(rp.x - 3 * SPOT.dx, rp.y + 1.3, rp.z - 3 * SPOT.dz), sk);   // siempre desde la playa: izquierda y derecha no cambian
   }
-  const k = clamp(dt * (m === 2 ? 7 : R.sw ? (R.sw.air ? 8 : 3) : 4), 0, 1);
+  const k = amort(dt, m === 2 ? 7 : R.sw ? (R.sw.air ? 8 : 3) : 4);
   CAM.off = (CAM.off || want.clone().sub(rp)).lerp(want.sub(rp), k);
-  CAM.lookOff = (CAM.lookOff || look.clone().sub(rp)).lerp(look.sub(rp), clamp(dt * 6, 0, 1));
+  CAM.lookOff = (CAM.lookOff || look.clone().sub(rp)).lerp(look.sub(rp), amort(dt, 6));
   CAM.pos.copy(rp).add(CAM.off); CAM.look.copy(rp).add(CAM.lookOff);
   CAM.pos.y = Math.max(CAM.pos.y, surfaceH(CAM.pos.x, CAM.pos.z, GAME.t) + 0.6, groundH(CAM.pos.x, CAM.pos.z) + 0.8, rp.y + (R.sw ? 0.6 : 2.5 * sk));
   camera.position.copy(CAM.pos); camera.lookAt(CAM.look);
@@ -1608,8 +1614,17 @@ function quality(dt) {
   const fps = QUAL.n / QUAL.t; QUAL.t = QUAL.n = 0;
   if (fps < 40 && QUAL.pr > 0.8) { QUAL.pr = Math.max(0.8, QUAL.pr - (fps < 25 ? 0.4 : 0.2)); renderer.setPixelRatio(QUAL.pr); }
 }
+// lo que aún no se ha dibujado se prepara antes y poco a poco: así no hay parones al llegar a un sitio nuevo
+const PREP = { m: new Set(), x: new Set(), q: [], t: 2, i: 0, max: IS_MOBILE ? 512 : 1024 };
+function prepara(dt) {
+  if ((PREP.t -= dt) < 0) {
+    PREP.t = 4; let n = 0; scene.traverse(o => { if (!o.material) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) { if (!m || PREP.m.has(m)) continue; PREP.m.add(m); n++; for (const k in m) { const x = m[k]; if (x && x.isTexture && !x.isRenderTargetTexture && !x.isVideoTexture && !PREP.x.has(x)) { PREP.x.add(x); PREP.q.push(x); } } } });
+    if (n && renderer.compileAsync) renderer.compileAsync(scene, camera).catch(() => {});
+  }
+  if (PREP.q.length && ++PREP.i % (GAME.running ? 3 : 1) === 0) { const x = PREP.q.shift(), im = x.image, w = im && (im.width || im.naturalWidth) || 0; if (w && w <= PREP.max && im.complete !== false && x.version > 0) try { renderer.initTexture(x); } catch (e) {} }
+}
 function frame() {
-  const rawDt = clock.getDelta(), dt = Math.min(rawDt, 0.05); quality(rawDt);
+  const rawDt = clock.getDelta(), dt = Math.min(rawDt, 0.05); quality(rawDt); prepara(rawDt);
   if (!GAME.paused) {
     GAME.t += dt;
     const t = GAME.t;
@@ -1622,7 +1637,7 @@ function frame() {
     placeRider(t); if (window.__TW) __TW.tick(dt, t); SILMOT.tick(); TERRAZA.tick(dt, t); if (window.__KET) { KET.tick(dt, t); PIR.tick(dt, t); } if (window.__FI) __FI.tick(dt, t); if (window.__PES) PES.tick(dt, t); if (NAUT.near) NAUT.near();
     updateKite(dt);
     netSend(dt); updatePeers(dt, t); if (window.__GEN) __GEN.tick(dt, t);
-    updatePolicia(dt); TR.tick(dt, t); settleJeep(dt); TR.tras(dt, t); placeSleds(t); updateRescue(dt, t); updateTorre(dt, t); updatePuesto(dt, t); showPolicia(dt, t); sfxJeep(dt); updateCalles(); updateBase(); updateTubes(dt, t);
+    updatePolicia(dt); TR.tick(dt, t); if (window.__RCG) RCG.tick(dt, t); settleJeep(dt); TR.tras(dt, t); if (window.__RCG) RCG.tras(dt, t); placeSleds(t); updateRescue(dt, t); updateTorre(dt, t); updatePuesto(dt, t); showPolicia(dt, t); sfxJeep(dt); updateCalles(); updateBase(); updateTubes(dt, t);
     updateSpray(dt);
     updateTrail(dt, t);
     if (GAME.running) { hud(); drawSticks(); drawMap(); }

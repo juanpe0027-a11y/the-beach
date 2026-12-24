@@ -286,9 +286,11 @@ function camWalk(dt) {
   }
   const port = camera.aspect < 1, drv = WK.ph === 'drive' || WK.ph === 'sled' || WK.ph === 'pass', dist = (kp ? 10 : drv ? (CAR.K.ski || WK.ph === 'sled' ? 6.6 : CAR.K.quad ? 5.4 : 7.4) + Math.abs(CAR.v) * 0.12 : auto ? 7 : 4.6) * (port ? 1.35 : 1); WK.cd = lerp(WK.cd, dist, clamp(dt * 1.8, 0, 1));
   const tx = R.x, ty = R.y + (kp ? 2 : drv ? 1.85 : 1.42) - WK.cr * 0.4, tz = R.z, c = Math.cos(WK.cp), dx = -Math.cos(WK.cy) * c, dy = Math.sin(WK.cp), dz = -Math.sin(WK.cy) * c;
-  let L = WK.cd; for (let s = 0.6; s < L; s += 0.5) if (groundC(tx + dx * s, tz + dz * s) === G_.BUILD) { L = Math.max(1, s - 0.6); break; }   // no se mete en los edificios
-  const px = tx + dx * L, pz = tz + dz * L, py = Math.max(ty + dy * L, Math.max(groundH(px, pz), (CAR.K.ski || WK.ph === 'sled') && drv ? surfaceH(px, pz, GAME.t) + 0.35 : 0) + 0.45, PL.on ? pierCamMin(px, pz) : -9), k = clamp(dt * (auto ? 3 : WK.t < 1.2 ? 4 : 14), 0, 1);
-  CAM.pos.copy(camera.position).lerp(wkT.a.set(px, py, pz), k); WK.look = (WK.look || V3(tx, ty, tz)).lerp(wkT.b.set(tx, ty, tz), clamp(dt * (auto ? 5 : 16), 0, 1));
+  let L = WK.cd; for (let s = 0.6; s < L; s += 0.25) if (groundC(tx + dx * s, tz + dz * s) === G_.BUILD) { L = Math.max(1, s - 0.6); break; }   // no se mete en los edificios
+  if (!(WK.cl > 0) || !WK.look) WK.cl = L; L = WK.cl = Math.min(WK.cd, lerp(WK.cl, L, amort(dt, L < WK.cl ? 11 : 2.2)));   // se acerca deprisa y se separa despacio, sin saltos
+  const px = tx + dx * L, pz = tz + dz * L, py = Math.max(ty + dy * L, Math.max(groundH(px, pz), (CAR.K.ski || WK.ph === 'sled') && drv ? surfaceH(px, pz, GAME.t) + 0.35 : 0) + 0.45, PL.on ? pierCamMin(px, pz) : -9), kc = auto ? 3 : WK.t < 1.2 ? 4 : 14; WK.ck = kc < (WK.ck || 14) ? kc : lerp(WK.ck || kc, kc, amort(dt, 2.5)); const k = amort(dt, WK.ck);
+  engancha(R.x, R.z, camera.position, WK.look);
+  CAM.pos.copy(camera.position).lerp(wkT.a.set(px, py, pz), k); WK.look = (WK.look || V3(tx, ty, tz)).lerp(wkT.b.set(tx, ty, tz), amort(dt, auto ? 5 : 16));
   if (WK.look.distanceTo(wkT.b) > 30) { WK.look.copy(wkT.b); CAM.pos.set(px, py, pz); }
   camera.position.copy(CAM.pos); camera.lookAt(WK.look);
 }
