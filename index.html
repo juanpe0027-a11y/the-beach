@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="kite-ver" content="78">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
+<meta name="kite-ver" content="79">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -289,7 +289,7 @@
       <b>Las motos del náutico</b><span>Siete motos de agua en sus plataformas flotantes, en el dique y junto a la barca de wake (en el mapa, 🚤 Motos de agua Náutico). Súbete y mantén ATRÁS: baja sola al agua. Para guardarla, entra de proa en una plataforma vacía dándole gas. Si dejas una por ahí, van dos en otra moto a por ella y la devuelven a su sitio</span><span></span>
       <b>El rescate</b><span>Al coger la moto de agua sale un círculo rojo en el mapa: alguien se ahoga cerca de la orilla, cada vez en un sitio. Acércate despacio y se sube a la camilla; si llevas a otro detrás, lo sube él. Llévalo a la arena y son 1000 puntos. Si los socorristas salen corriendo, puedes quitarles la moto: uno se tumba detrás de ti y el otro entra nadando. Con un amigo, el de atrás va siempre tumbado en la camilla</span><span></span>
       <b>Los kayaks</b><span>Nada hasta uno y pulsa COGER EL KAYAK. Círculo izquierdo para remar y girar, DEPRISA para ir más rápido. Su dueño se lleva la moto de agua que hayas dejado cuando te alejas</span><span></span>
-      <b>Socorristas de Canet</b><span>Junto a la pasarela del Racó de Mar (cuadro rojo del mapa): casetas de franjas, toldo y gente sentada. Van llegando bañistas cojeando, con muletas o con una picadura, y los curan. Más abajo, junto al agua, está el punto accesible para gente con discapacidad (cuadro azul)</span><span></span>
+      <b>Socorristas de Canet</b><span>Junto a la pasarela del Racó de Mar (cuadro rojo del mapa): casetas de franjas, toldo y gente sentada. Van llegando bañistas cojeando, con muletas o con una picadura, y los curan. Más abajo, junto al agua, está el punto accesible para gente con discapacidad (cuadro azul). Delante de la caseta tienes aparcado su quad blanco, de dos plazas: acércate y SUBIR AL QUAD</span><span></span>
       <b>Socorristas del Puerto</b><span>La caseta blanca de arriba de la playa, con la torre de madera enfrente (cuadro rojo del mapa). Uno avisa de las corrientes y otro va y viene de la torre con la boya. Al lado hay dos quads rojos: acércate y SUBIR AL QUAD</span><span></span>
       <b>Los rescates de los socorristas</b><span>De vez en cuando alguien pide socorro delante de sus puestos, en el Puerto y en Canet: dos corren a la moto de agua, lo sacan en la camilla flotante, otro baja la camilla naranja y entre dos lo suben al paseo y lo meten en la ambulancia, que se lo lleva. La policía de esa playa acude con las luces y la sirena. En cuanto los socorristas llegan a la orilla y dejan la moto en el agua, puedes cogerla tú</span><span></span>
       <b>Música</b><span>Cambia sola cada poco más de un minuto, sin repetir las últimas, y según lo que cojas: kite, wing, surf, pádel, coche, moto de agua o patrulla robada. 🎵 la quita y la pone; en el menú tienes el volumen y ⏭ para pasar de canción</span><span></span>
@@ -307,6 +307,6 @@
   window.addEventListener('error', e => { const el = document.getElementById('err'); el.style.display = 'block'; el.textContent += (e.message || e) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '') + '\n'; });
 </script>
 <script src="vendor.js"></script>
-<script>const V_ = Date.now(); for (const s of ['mapa.js', 'siles.js', 'escenario.js', 'urbe.js', 'rutas.js', 'calles.js', 'tierra.js', 'nautico.js', 'humano.js', 'pelo.js', 'andar.js', 'jeep.js', 'moto.js', 'surf.js', 'olas.js', 'base.js', 'rescate.js', 'voces.js', 'motores.js', 'torre.js', 'puesto.js', 'socorro.js', 'ambulancia.js', 'salvamento.js', 'pantalan.js', 'policia.js', 'apoyo.js', 'coches.js', 'cupe.js', 'trafico.js', 'plataformas.js', 'acuaticas.js', 'bar.js', 'barcos.js', 'juego.js', 'viaje.js', 'wake.js', 'kayak.js', 'velero.js', 'fiesta.js', 'pesca.js', 'gente.js', 'compartir.js', 'recoge.js', 'musica.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
+<script>const V_ = Date.now(); for (const s of ['mapa.js', 'siles.js', 'escenario.js', 'urbe.js', 'rutas.js', 'calles.js', 'tierra.js', 'nautico.js', 'humano.js', 'pelo.js', 'andar.js', 'jeep.js', 'moto.js', 'surf.js', 'olas.js', 'base.js', 'rescate.js', 'voces.js', 'motores.js', 'torre.js', 'puesto.js', 'socorro.js', 'ambulancia.js', 'salvamento.js', 'pantalan.js', 'policia.js', 'quad.js', 'apoyo.js', 'coches.js', 'cupe.js', 'trafico.js', 'plataformas.js', 'acuaticas.js', 'bar.js', 'barcos.js', 'juego.js', 'viaje.js', 'wake.js', 'kayak.js', 'velero.js', 'fiesta.js', 'pesca.js', 'gente.js', 'compartir.js', 'recoge.js', 'musica.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
 </body>
 </html>

@@ -43,7 +43,7 @@ function drawBig() {
   PLAT.draw(g, bigXY); for (const M of SILMOT.L) dot(M.x, M.z, 5, '#19c2d8', m < 0.4 ? M.K.nm : '', true);
   for (const M of MOTOS) dot(M.x, M.z, 7, '#ffd100', m < 1.6 ? 'Moto de agua' : '', true);
   for (const C of CARS) if (C.pol) dot(C.x, C.z, 6, '#2563ff', m < 1.6 && C.pol.cars[0] === C ? 'Policía' : '', true);
-  dot(JEEP.x, JEEP.z, 7, '#e2582a', m < 1.2 ? 'Jeep' : '', true); for (const C of CARS) if (C.K === QUAD.K) dot(C.x, C.z, 6, '#d01c20', m < 1.2 ? 'Quad' : '', true);
+  dot(JEEP.x, JEEP.z, 7, '#e2582a', m < 1.2 ? 'Jeep' : '', true); for (const C of CARS) if (C.K === QUAD.K || C === QCA) dot(C.x, C.z, 6, '#d01c20', m < 1.2 ? 'Quad' : '', true);
   for (const id in NET.peers) { const P = NET.peers[id]; if (P.st && P.st.p && performance.now() - P.seen < 6000) dot(P.st.x, P.st.z, 7, '#ff9a3c', P.st.n || 'Rider'); }
   for (const L of LADS) dot(...pw(L.u, L.e + 3), 5, '#f2c21a', m < 1.6 ? 'Escalera' : '');
   if (window.__GEN) __GEN.draw(g, bigXY, W, H, 4);

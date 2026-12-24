@@ -83,7 +83,7 @@ const polOcc = c => !!c.pol && c.pol.cops.some(p => p.car === c && p.s === 'seat
 //  EL CAMINO: ida cerca de la orilla y vuelta un poco más arriba, esquivando sombrillas, gente y torres
 // =====================================================================================
 function polRoute(u) {
-  const N = Math.round((u.x1 - u.x0) / 2), D0 = 7, ND = 40, X = i => u.x0 + i * 2, ob = [...OBST, ...BASE.items.map(i => [i.x, i.z, 1.4]), ...POSTS.filter(p => p.ks).map(p => [p.ks.p.x, p.ks.p.z, 4.5]), ...[JEEP_HOME, QUAD_HOME, ...SOC_QUADS, MOTO_HOME, MOTO2_HOME].map(h => [h.x, h.z, 2.2])];
+  const N = Math.round((u.x1 - u.x0) / 2), D0 = 7, ND = 40, X = i => u.x0 + i * 2, ob = [...OBST, ...BASE.items.map(i => [i.x, i.z, 1.4]), ...POSTS.filter(p => p.ks).map(p => [p.ks.p.x, p.ks.p.z, 4.5]), ...[JEEP_HOME, QUAD_HOME, QCA_HOME, ...SOC_QUADS, MOTO_HOME, MOTO2_HOME].map(h => [h.x, h.z, 2.2])];
   const lane = (ideal, A) => {
     let C = new Float64Array(ND), from = []; const ob2 = i => { const x = X(i); return ob.filter(o => Math.abs(o[0] - x) < o[2] + 2.4); };
     for (let i = 0; i <= N; i++) {

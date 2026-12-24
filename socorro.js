@@ -80,5 +80,6 @@ const SOC_WHO = [
   { k: 'sit', x: 905.31, z: 245.99, h: -1.57, top: [0.02, 0.3, 0.72], bot: [0.015, 0.02, 0.05], face: 'soc', src: 'leo', gorra: 0x17181b, tz: [0.85, 0.78, 0.72], phone: 1, sz: [1.04, 1.01] },   // el de azul, con el móvil
   { k: 'sit', x: 909.29, z: 243.44, h: -1.9, top: SOC_LIMA, bot: SOC_NEG, face: 'pol1', src: 'kai', hair: [0.09, 0.045, 0.02], sz: [0.97, 0.97] },   // en la silla verde
 ];
+const QCA_HOME = { x: -1289, z: 9.6, h: -1.85 };   // el de la posta de Canet (quad.js)
 const SOC_QUADS = [{ x: 915.1, z: 244.4, h: -1.75 }, { x: 917.7, z: 244.8, h: -1.5 }];   // los dos quads rojos de al lado: se conducen (policia.js los añade a CARS)
 SOC.ronda = [[908.6, 241], [908.2, 236], [907.6, 200], [908, 184]];
