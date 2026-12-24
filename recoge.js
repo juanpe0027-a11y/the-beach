@@ -6,7 +6,7 @@
 //  · El mobiliario que has tirado lo recoge a mano otro ayudante, y tu material olvidado vuelve al puesto.
 // =====================================================================================
 const RCG = (() => {
-  const ESPERA = 45, VIS = 170, L = CARS.map((c, i) => ({ c, i, casa: c.casa || c.home || { x: c.x, z: c.z, h: c.h }, sol: 0 })).filter(q => !q.c.pol && (!q.c.tra || q.c.casa)), FIG = [], SEVA = [];
+  const ESPERA = 45, VIS = 170, L = CARS.map((c, i) => ({ c, i, casa: c.casa || c.home || { x: c.x, z: c.z, h: c.h }, sol: 0 })).filter(q => !q.c.pol && !q.c.ctl && (!q.c.tra || q.c.casa)), FIG = [], SEVA = [];
   const vivos = () => Object.keys(NET.peers).filter(id => SH.live(NET.peers[id])), mando = () => !vivos().some(id => id < NET.id), cerca = (x, z, d) => Math.hypot(R.x - x, R.z - z) < d || !SH.solo(x, z, d);
   const mira = (x, z) => { const e = camera.matrixWorld.elements, dx = x - camera.position.x, dz = z - camera.position.z, d = Math.hypot(dx, dz) || 1; return d < 90 && (-e[8] * dx - e[10] * dz) / d > 0.35; };
   function fig() { let f = FIG.find(q => !q.oc); if (!f && FIG.length < 5) { f = TR.monta(TR.LOOK[[4, 6, 1, 2, 7][FIG.length]], { pose: TR.pose }); if (!f) return null; FIG.push(f); } if (!f) return null; Object.assign(f, { oc: true, go: 0, pro: 0, lt: 0, nc: 0, sl: 0, pu: 0, sp: 0, sk: 0 }); return f; }

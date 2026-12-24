@@ -76,6 +76,7 @@ function sfxJeep(dt = 1 / 60) {
   // el más cercano de los demás: la patrulla o un amigo
   let b = null, bd = 22; const add = (K, x, z, v, gas) => { const d = Math.hypot(x - camera.position.x, z - camera.position.z); if (d < bd) { bd = d; b = { K, x, z, v, gas, d }; } };
   for (const u of UNITS) for (const c of u.cars) if (!(dr && c === CAR) && !u.hid && polOcc(c)) add(c.K, c.x, c.z, c.v, u.v > 0.5 ? 0.45 : 0);
+  for (const S of CTL.SITIOS) for (const c of S.cars) if (c.v > 1) add(c.K, c.x, c.z, c.v, c.gas);
   for (const c of TRA) if (c.onT && !c.who && !c.K.pie && Math.abs(c.x - camera.position.x) < 24) add(c.K, c.x, c.z, c.v, c.gas);   // el tráfico
   for (const m of MOTOS) if (m.npc === 2) add(m.K, m.x, m.z, m.v, m.v > 1 ? 0.6 : 0);   // los socorristas
   for (const id in NET.peers) { const P = NET.peers[id], j = P.st && P.st.p && performance.now() - P.seen < 4000 && P.st.j; if (j && j[10] > 0.5 && CARS[j[11]]) add(CARS[j[11]].K, j[0], j[2], j[8] || 0, Math.abs(j[8] || 0) > 1 ? 0.6 : 0); }

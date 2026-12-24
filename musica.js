@@ -13,7 +13,7 @@ const MOODS = {   // de aquí se sortea, sin repetir las últimas que han sonado
 const MUS_CADA = 75;   // segundos que suena cada una antes de pasar a otra
 const MUS_CAR = new Set(['geton', 'push', 'flip', 'sit', 'steal', 'drive', 'sled', 'mount']);
 function mood() {
-  if (!GAME.running && !GAME.paused) return 'pie';
+  if (!GAME.running && !GAME.paused) return 'pie'; if (CTL.caza()) return 'poli';
   if (R.state === 'walk') {
     if (WK.ph === 'ketch' || WK.ph === 'pesca' || WK.ph === 'nado' || WK.ph === 'kayak') return 'sup';
     if (WK.ph === 'boat') return window.__TW && __TW.on.mode === 'wake' ? 'kite' : 'moto';

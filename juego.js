@@ -1066,7 +1066,7 @@ function drawMap() {
   g.save(); g.translate(u, v); g.rotate(Math.atan2(hv, hu));
   g.fillStyle = '#c6f432'; g.strokeStyle = '#0d1620'; g.lineWidth = 2; g.beginPath(); g.moveTo(11, 0); g.lineTo(-7, 6); g.lineTo(-4, 0); g.lineTo(-7, -6); g.closePath(); g.fill(); g.stroke(); g.restore();
   g.fillStyle = '#fff'; g.font = 'bold 15px Arial'; g.fillText('N', 6, 18);
-  for (const C of CARS) if (C.tra && C.onT) { const [a, b] = mp(C.x, C.z); if (a > 0 && a < W && b > 0 && b < mapCv.height) { g.fillStyle = '#cfd8dc'; g.fillRect(a - 2, b - 2, 4, 4); } } else { const [a, b] = mp(C.x, C.z); if (a > 0 && a < W && b > 0 && b < mapCv.height) { g.fillStyle = C.pol ? '#2563ff' : C.K.ski ? '#ffd100' : C.K.quad ? '#d01c20' : '#e2582a'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); if (C !== JEEP) g.rect(a - 4, b - 4, 8, 8); else g.rect(a - 7, b - 5, 14, 10); g.fill(); g.stroke(); } }   // el jeep
+  for (const C of CARS) if (C.tra && C.onT) { const [a, b] = mp(C.x, C.z); if (a > 0 && a < W && b > 0 && b < mapCv.height) { g.fillStyle = '#cfd8dc'; g.fillRect(a - 2, b - 2, 4, 4); } } else { const [a, b] = mp(C.x, C.z); if (a > 0 && a < W && b > 0 && b < mapCv.height) { g.fillStyle = C.pol || C.ctl ? '#2563ff' : C.K.ski ? '#ffd100' : C.K.quad ? '#d01c20' : '#e2582a'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); if (C !== JEEP) g.rect(a - 4, b - 4, 8, 8); else g.rect(a - 7, b - 5, 14, 10); g.fill(); g.stroke(); } }   // el jeep
   if (R.state === 'walk' && WK.gear && !CAR.load) { const [a, b] = mp(WK.gear.x, WK.gear.z); g.fillStyle = '#ffc56b'; g.strokeStyle = '#0d1620'; g.lineWidth = 2; g.beginPath(); g.rect(clamp(a, 6, W - 6) - 5, clamp(b, 6, mapCv.height - 6) - 5, 10, 10); g.fill(); g.stroke(); }   // tu material
   // los demás de la sala: puntos naranjas con la inicial
   for (const id in NET.peers) {
@@ -1351,7 +1351,7 @@ function netSend(dt) {
     if (window.__TW) { const q = __TW.net(), b = __TW.base(); if (q) st.tw = q; if (b) st.tb = b; }
     if (window.__PES) { const q = PES.net(); if (q) { st.pe = q; if (q[0]) st.hid = 1; } }
     if (window.__KET) { const q = KET.net(); if (q) { st.vl = q; if (q[0] || q[7]) st.hid = 1; } }
-    if (WK.ph === 'sled' && WK.sled) st.sl = WK.sled; { const q = pierNet(); if (q) st.sw = q; else if (NAD.on()) st.sw = [1, 0]; } { const q = KAY.net(); if (q) st.kj = q; } { const q = polNet(); if (q) st.pc = q; }
+    if (WK.ph === 'sled' && WK.sled) st.sl = WK.sled; { const q = pierNet(); if (q) st.sw = q; else if (NAD.on()) st.sw = [1, 0]; } { const q = KAY.net(); if (q) st.kj = q; } { const q = polNet(); if (q) st.pc = q; } { const q = CTL.net(); if (q) st.ct = q; }
     if (VIC.on) st.vi = vicData();
     st.wk = [r2(WK.sp), r2(WK.gait % (2 * TAU)), r2(WK.cr), r2(WK.carry), r2(WK.right), r2(WK.mix), r2(WK.kg), r2(WK.pu || 0), r2(WK.sl || 0), r2(WK.gp || 0)]; { const q = TR.net(); if (q) st.tv = q; } st.b = w3(boardGroup); if (GAME.mode !== 'kite') st.g = w3(handObj());
   }
@@ -1609,7 +1609,7 @@ function hud() {
   if (R.state === 'walk') {
     if (WK.ph === 'pass') { $('spd').innerHTML = `${(R.v * 3.6).toFixed(0)}<em>KM/H</em>`; $('sail').textContent = 'DE PASAJERO · ' + CAR.K.n; $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); return; }
     if (WK.ph === 'sled') { $('spd').innerHTML = `${(R.v * 3.6).toFixed(0)}<em>KM/H</em>`; $('sail').textContent = 'EN LA CAMILLA'; $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); return; }
-    if (WK.ph === 'drive') { $('spd').innerHTML = `${(Math.abs(CAR.v) * 3.6).toFixed(0)}<em>KM/H</em>`; $('sail').textContent = (CAR.K.ski ? (CAR.K.nm ? 'EN LA ' + CAR.K.nm : 'EN LA MOTO DE AGUA') + vicHud() : (CAR.K.art === 'LA' ? 'EN LA ' : 'EN EL ') + CAR.K.n + polHud()) + (CAR.load && CAR.K.cap ? ' · CON EL MATERIAL' : ''); $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); $('score').textContent = R.score.toLocaleString('es-ES'); return; }
+    if (WK.ph === 'drive') { $('spd').innerHTML = `${(Math.abs(CAR.v) * 3.6).toFixed(0)}<em>KM/H</em>`; $('sail').textContent = (CAR.K.ski ? (CAR.K.nm ? 'EN LA ' + CAR.K.nm : 'EN LA MOTO DE AGUA') + vicHud() : (CAR.K.art === 'LA' ? 'EN LA ' : 'EN EL ') + CAR.K.n + polHud() + CTL.hud()) + (CAR.load && CAR.K.cap ? ' · CON EL MATERIAL' : ''); $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); $('score').textContent = R.score.toLocaleString('es-ES'); return; }
     if (WK.ph === 'pesca') { $('sail').textContent = PES.hud(); $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); return; }
     if (WK.ph === 'ketch') { $('sail').textContent = KET.hud(); $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); return; }
     if (WK.ph === 'kayak') { $('spd').innerHTML = `${(R.v * 3.6).toFixed(0)}<em>KM/H</em>`; $('sail').textContent = 'EN EL KAYAK'; $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); $('score').textContent = R.score.toLocaleString('es-ES'); return; }
@@ -1655,7 +1655,7 @@ function frame() {
     placeRider(t); if (window.__TW) __TW.tick(dt, t); SILMOT.tick(); TERRAZA.tick(dt, t); if (window.__KET) { KET.tick(dt, t); PIR.tick(dt, t); } if (window.__FI) __FI.tick(dt, t); if (window.__PES) PES.tick(dt, t); if (NAUT.near) NAUT.near();
     updateKite(dt);
     netSend(dt); updatePeers(dt, t); if (window.__GEN) __GEN.tick(dt, t);
-    updatePolicia(dt); TR.tick(dt, t); if (window.__RCG) RCG.tick(dt, t); settleJeep(dt); TR.tras(dt, t); if (window.__RCG) RCG.tras(dt, t); placeSleds(t); updateRescue(dt, t); updateTorre(dt, t); updatePuesto(dt, t); showPolicia(dt, t); sfxJeep(dt); updateCalles(); updateBase(); updateTubes(dt, t);
+    updatePolicia(dt); CTL.tick(dt); TR.tick(dt, t); if (window.__RCG) RCG.tick(dt, t); settleJeep(dt); TR.tras(dt, t); if (window.__RCG) RCG.tras(dt, t); placeSleds(t); updateRescue(dt, t); updateTorre(dt, t); updatePuesto(dt, t); showPolicia(dt, t); CTL.show(dt, t); sfxJeep(dt); updateCalles(); updateBase(); updateTubes(dt, t);
     updateSpray(dt);
     updateTrail(dt, t);
     if (GAME.running) { hud(); drawSticks(); drawMap(); }

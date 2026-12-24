@@ -155,7 +155,7 @@ function copDodge(p, dt) {
   p.h += clamp(angDiff(p.h, Math.atan2(h * p.js, -s * p.js)), -11 * dt, 11 * dt); p.sp = lerp(p.sp, v > 2.5 ? 4.6 : 0.8, clamp(dt * 9, 0, 1)); p.stuck = 0; return v > 2.5;
 }
 function updateRobo(dt) {   // el jugador, mientras saca a los agentes o lo detienen
-  WK.t += dt; const t = WK.t, c = CAR, u = c.pol || UNITS[0]; WK.cr = 0; WK.near = WK.car = false; WK.item = null; Object.assign(R, { v: 0, turn: 0, yr: 0, kiteIn: 0, foil: 0, surge: 0, yaw: Math.PI / 2 }); RIDER.pos.set(R.x, 0, R.z); RIDER.vel.set(0, 0, 0); RIDER.edge = 0; RIDER.state = 'walk'; WK.press = true;
+  WK.t += dt; const t = WK.t, c = CAR, u = window.__CTL && CTL.preso || c.pol || UNITS[0]; WK.cr = 0; WK.near = WK.car = false; WK.item = null; Object.assign(R, { v: 0, turn: 0, yr: 0, kiteIn: 0, foil: 0, surge: 0, yaw: Math.PI / 2 }); RIDER.pos.set(R.x, 0, R.z); RIDER.vel.set(0, 0, 0); RIDER.edge = 0; RIDER.state = 'walk'; WK.press = true;
   const k = IN.kb, cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0); WK.cy += cx * 2.4 * dt; WK.cp = clamp(WK.cp - IN.R.y * 1.4 * dt, 0, 1.1); WK.sp = lerp(WK.sp, 0, clamp(dt * 8, 0, 1));
   if (WK.ph === 'steal') {
     const pu = u.pull, on = pu && t > 0.62 && t < 1.35 && pu.car === c, m = on ? Math.atan2(pu.z - R.z, pu.x - R.x) : Math.atan2(c.z - R.z, c.x - R.x); R.h += clamp(angDiff(R.h, m), -7 * dt, 7 * dt); R.y = groundH(R.x, R.z); WK.cy += angDiff(WK.cy, Math.atan2(c.z - R.z, c.x - R.x) + 0.7) * clamp(dt * 1.4, 0, 1); WK.pu = 0;
@@ -163,7 +163,7 @@ function updateRobo(dt) {   // el jugador, mientras saca a los agentes o lo deti
   } else {
     if (c.seat > 0) { c.v = 0; c.seat = Math.max(0, c.seat - dt / 0.9); if (c.seat === 0) { [R.x, R.z] = c.p0; WK.mix = 1; } else { const [x, z] = carPt(c.K.seat[0], c.K.seat[2]); R.x = x; R.z = z; } }
     R.y = groundH(R.x, R.z); const p = u.cops.find(q => q.s === 'hold'); if (p && !c.seat) R.h += angDiff(R.h, p.h) * clamp(dt * 5, 0, 1);
-    if (t > 5.2) { WK.sp = 0; setPh('free'); WK.camT = 9; for (const q of u.cops) if (q.s === 'hold') setCop(q, 'run'); u.imm = 14; u.free = true; say('TE DEJAN IR<small>esta vez…</small>', 'info', 2.2); }
+    if (t > 5.2) { WK.sp = 0; setPh('free'); WK.camT = 9; for (const q of u.cops) if (q.s === 'hold') setCop(q, 'run'); u.imm = 14; u.free = true; say(u.fin || 'TE DEJAN IR<small>esta vez…</small>', 'info', 2.6); }
   }
 }
 function polArrest(u, p) {
@@ -245,13 +245,13 @@ function polNet() { const u = UNITS.find(q => q.m !== 'pat' && !q.apo); if (!u) 
 //  LOS AGENTES: el cuerpo de los riders con uniforme corto, chaleco antibalas, gorra, gafas, cinturón y botas
 // =====================================================================================
 function copBuild(p) {
-  const pto = p.look > 1, src = RIDERS.kai || RIDERS.leo; if (!src) return null; const h = setupHuman({ scene: T.SkeletonUtils.clone(src.sc) }); if (!h) return null;
+  const pto = p.look > 1, src = RIDERS.kai || RIDERS.leo; if (!src) return null; const h = setupHuman({ scene: T.SkeletonUtils.clone(src.sc0 || src.sc) }); if (!h) return null;
   const top = pto ? 'vec3(0.014, 0.015, 0.018)' : 'vec3(0.012, 0.02, 0.055)', bot = pto ? 'vec3(0.010, 0.011, 0.013)' : 'vec3(0.009, 0.014, 0.036)';
   h.sc.traverse(o => {
     if (!o.isMesh) return; if (/^(arnes|barra_arnes|dilatacion|ceja_|cartilago|casco|mo[ñn])/.test(o.name) || /short0|hair|pelo/.test(o.name)) o.visible = false;
     if (o.name === 'neopreno') { const m = o.material = MAT(0xffffff, 0.85, 0); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vHy; void main() { vHy = position.y;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vHy; void main() {').replace('#include <color_fragment>', `#include <color_fragment>\n diffuseColor.rgb = vHy > -0.1 ? ${top} : ${bot};`); }; m.customProgramCacheKey = () => 'poli' + (pto ? 1 : 0); }
   });
-  faceSkin(h.sc, 'pol' + (p.look + 1)); const inn = new T.Group(), body = new T.Group(); inn.add(body); body.add(h.root); scene.add(inn); inn.updateMatrixWorld(true);
+  faceSkin(h.sc, p.cara || 'pol' + (p.look + 1)); const inn = new T.Group(), body = new T.Group(); inn.add(body); body.add(h.root); scene.add(inn); inn.updateMatrixWorld(true);
   const W = n => h.b[n].getWorldPosition(V3()), DK = 0x141619, BASEC = pto ? 0x15171a : 0x16203a, mk = MAT(0xffffff, 0.7, 0, { vertexColors: true }), hang = (bone, at, parts, more = []) => { const g = new T.Group(), m = new T.Mesh(mergeParts(parts), mk); m.castShadow = true; g.add(m, ...more); g.position.copy(at); body.add(g); body.updateMatrixWorld(true); h.b[bone].attach(g); return g; };
   const checker = n => canvasTex(16 * n, 32, (c, w, q) => { for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? '#0d0e10' : '#f3f4f5'; c.fillRect(i * 16, j * 16, 16, 16); } });
   // gorra con damero y gafas
@@ -291,7 +291,7 @@ function copShow(p, u, dt, t) {
     else {
       const jg = st === 'run' && p.jig > 0 ? Math.sin(Math.PI * (1 - p.jig / 0.55)) : 0; I.position.copy(pS.b); I.position.y += 0.2 * jg; I.quaternion.copy(pS.y).multiply(pS.z.setFromAxisAngle(pS.Z, -0.16 * jg)); poseWalk({ ...STILL, sp: p.sp, gait: p.gait }, p.fig.h, 'kite', t); if (jg) { J.aF.lerp(pS.a.set(0.42, 1.35, 0.3), jg); J.aB.lerp(pS.a.set(-0.42, 1.35, 0.3), jg); J.eF.lerpVectors(J.sF, J.aF, 0.5); J.eB.lerpVectors(J.sB, J.aB, 0.5); } const near = st === 'hold' && p.t > 0.8 ? 1 : 0, pt = !near && u.bub && u.bub.t > 0 && st === 'run' ? 1 : 0;
       if (near) { J.aF.set(0.12, 1.3, 0.5); J.aB.set(-0.1, 1.0, 0.46); } else if (pt) J.aB.set(-0.2, 1.42 + 0.03 * Math.sin(t * 12), 0.58);   // lo sujeta, o señala mientras grita
-      if (near) { J.eF.lerpVectors(J.sF, J.aF, 0.5); J.eF.y -= 0.08; J.gF = 0.8; } if (near || pt) { J.eB.lerpVectors(J.sB, J.aB, 0.5); J.eB.y -= 0.06; } if (p.em) apPosa(p, t);
+      if (near) { J.eF.lerpVectors(J.sF, J.aF, 0.5); J.eF.y -= 0.08; J.gF = 0.8; } if (near || pt) { J.eB.lerpVectors(J.sB, J.aB, 0.5); J.eB.y -= 0.06; } if (p.em) apPosa(p, t); if (p.pose) p.pose(p, t);
     }
   }
   if (!p.em && p.fig.em) p.fig.em.visible = false; I.updateMatrixWorld(true); poseHuman(p.fig.h, J);

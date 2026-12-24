@@ -212,7 +212,7 @@ const TRA = [], TR = (() => {
       if (Math.abs(q) < c.K.w + w + 0.3) { const k = clamp((u - ln - 1.1) / (2 + c.v * 0.8), 0, 1); if (k < quiero) { quiero = k; blq = quien; } }
       if (fijo && c.wt > 2.6 && Math.abs(q) < c.K.w + w + 1.2) { const g = c.K.w + w + 0.5; dw = q > -0.4 ? c.dw + q - g : c.dw + q + g; }
     };
-    for (const o of CARS) if (o !== c && !o.hid && !o.npc && Math.abs(o.x - c.x) < 20 && Math.abs(o.z - c.z) < 20) {
+    for (const o of CARS) if (o !== c && !o.hid && (!o.npc || o.ctl) && Math.abs(o.x - c.x) < 20 && Math.abs(o.z - c.z) < 20) {
       const al = Math.cos(o.h - p[2]), l = Math.abs(al) > 0.7 ? o.K.l : o.K.w * 1.2, w = Math.abs(al) > 0.7 ? o.K.w : o.K.l * 0.9; if (o.tra && o.onT) { if ((c.wt < 5 || o.ced) && !(o.i > c.i && al < 0.5 && c.wt > 1.5)) mira(o.x, o.z, l, w, 0, o.bt > 0); } else mira(o.x, o.z, l, w, o, Math.abs(o.v) < 0.5);
     }
     if (R.state === 'walk' && !inCar() && WK.ph !== 'pass' && WK.ph !== 'pier') {
