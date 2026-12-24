@@ -184,6 +184,39 @@ function pedals(C, dt) {
   PED.stop = slow; const rev = !brake && !PED.gas && slow && !!(PED.rev || PED.kr);
   return { ix, brake, iy: brake ? 0 : PED.gas ? PED.gas : rev ? -1 : 0, exit: !!(b.exit || k.Enter) };
 }
+// encajonado: si llevas un rato dándole y no se mueve del sitio, se desliza solo hasta el hueco más cercano por el que ya pueda salir
+function atasco(dt, quiere) {
+  const C = CAR, S = C.sal; if (S) {
+    S.t += dt; const d = Math.hypot(S.x - C.x, S.z - C.z), s = Math.min(d, 4 * dt); if (d > 0.01) { C.x += (S.x - C.x) / d * s; C.z += (S.z - C.z) / d * s; } C.h += clamp(angDiff(C.h, S.h), -2.5 * dt, 2.5 * dt); C.vh = C.h; C.v = 0; C.rx = C.rzz = C.dz = C.dw = 0; if (d < 0.05 && Math.abs(angDiff(C.h, S.h)) < 0.03 || S.t > 5) { C.sal = null; C.at = 0; } return true;
+  }
+  if (!C.ap || Math.hypot(C.x - C.ap[0], C.z - C.ap[1]) > 1.3) { C.ap = [C.x, C.z]; C.at = C.an = 0; return false; } if (!quiere) return false; C.at = (C.at || 0) + dt; if (C.at < 1.7) return false; const n = C.an || 0, van = n === 1 ? [quiere] : [1, -1]; C.an = n + 1;   // la segunda vez, el hueco tiene que estar hacia donde quieres ir; la tercera, a un sitio despejado
+  const libre = (x, z, h) => { const N = C.near; C.near = OBST.filter(o => Math.abs(o[0] - x) < 9 && Math.abs(o[1] - z) < 9); for (const o of CARS) if (o !== C) C.near.push([o.x, o.z, o.K.w + 0.5]); let ok = carHit(x, z, h) === 0; if (ok) ok = van[n > 1 ? 'every' : 'some'](s => [1.2, 2.4, 3.6].every(k => carHit(x + Math.cos(h) * k * s, z + Math.sin(h) * k * s, h) === 0)); C.near = N; return ok; };
+  for (let r = n > 1 ? 3 : 0; r < 16; r += r < 4 ? 0.5 : 1) for (let i = 0; i < (r ? 16 : 1); i++) for (const g of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.57]) { const a = C.h + i * Math.PI / 8, x = C.x + Math.cos(a) * r, z = C.z + Math.sin(a) * r; if (libre(x, z, C.h + g)) { C.sal = { x, z, h: C.h + g, t: 0 }; return true; } }
+  C.at = 0; return false;
+}
+// el rebote: una velocidad aparte que lo separa de lo que ha tocado y se va gastando
+const bota = (x, z, m) => { const l = Math.hypot(x, z) || 1, k = Math.min(l, 5) / l; CAR.rx = x * k; CAR.rzz = z * k; CAR.rw = m || 0; };
+function rebota(dt) {
+  if (!CAR.rx && !CAR.rzz) return; const x = CAR.x + CAR.rx * dt, z = CAR.z + CAR.rzz * dt, h = CAR.h + (CAR.rw || 0) * dt, k = Math.exp(-3.6 * dt);
+  if (carHit(x, z, h) === 0) { CAR.x = x; CAR.z = z; CAR.vh += h - CAR.h; CAR.h = h; } else if (carHit(x, z, CAR.h) === 0) { CAR.x = x; CAR.z = z; } else CAR.rx = CAR.rzz = 0;
+  CAR.rx *= k; CAR.rzz *= k; CAR.rw *= k; if (Math.hypot(CAR.rx, CAR.rzz) < 0.15) CAR.rx = CAR.rzz = CAR.rw = 0;
+}
+// los choques: de refilón, resbala a lo largo de lo que toca; de frente, rebota un poco
+function roza(nx, nz, nh) {
+  const v = Math.abs(CAR.v), dx = nx - CAR.x, dz = nz - CAR.z, D = Math.hypot(dx, dz); if (carHit(nx, nz, CAR.h) === 0) { CAR.x = nx; CAR.z = nz; CAR.dw = 0; return; }
+  for (const q of [0.35, 0.7, 1.05, 1.3]) for (const s of [1, -1]) {
+    const c = Math.cos(q), n = Math.sin(q) * s, x = CAR.x + (dx * c - dz * n) * c, z = CAR.z + (dz * c + dx * n) * c; for (const h of [nh, CAR.h, CAR.h + q * s * 0.12, CAR.h + q * s * 0.05]) if (carHit(x, z, h) === 0) {
+      const golpe = v * Math.sin(q); if (golpe > 2.5 && !(CAR.rz > GAME.t)) { CAR.rz = GAME.t + 0.4; sfxThump(60, 0.3, 0.2); sfxBurst(0.2, 1800, 300, 0.12); } CAR.x = x; CAR.z = z; CAR.h = h; CAR.vh += q * s * 0.5; CAR.v *= 1 - 0.25 * (1 - c); CAR.dw = 0; if (golpe > 1.2) { const a = Math.atan2(dz, dx) + s * Math.PI / 2; bota(Math.cos(a) * golpe * 0.4, Math.sin(a) * golpe * 0.4, s * Math.min(0.8, golpe * 0.09)); } return;
+    }
+  }
+  if (v > 2.5) { sfxThump(60, 0.5, 0.25); sfxBurst(0.25, 900, 150, 0.25); say('¡CUIDADO!', 'fall', 0.9); } if (v > 1 && D > 0) bota(-dx / D * v * 0.42, -dz / D * v * 0.42, (Math.random() - 0.5) * Math.min(1, v * 0.08)); CAR.v *= 0.12; CAR.vh = CAR.h; CAR.dz = CAR.dw = 0; if (D < 0.02 && carHit(CAR.x, CAR.z, nh) === 0) CAR.h = nh;
+}
+function suelta(dt, nx, nz, nh, now) {   // busca el hueco libre más cercano y lo lleva hacia él; mientras, tú también mandas si eso lo saca
+  if (carHit(nx, nz, nh) < now) { CAR.x = nx; CAR.z = nz; CAR.h = nh; } else CAR.v *= Math.exp(-4 * dt);
+  for (let r = 0.15; r < 6; r += r < 1.5 ? 0.15 : 0.4) for (let i = 0; i < 16; i++) {
+    const a = CAR.h + (i % 2 ? -1 : 1) * Math.ceil(i / 2) / 8 * Math.PI, x = CAR.x + Math.cos(a) * r, z = CAR.z + Math.sin(a) * r; if (carHit(x, z, CAR.h) !== 0) continue; const s = Math.min(r, 3.2 * dt); CAR.x += Math.cos(a) * s; CAR.z += Math.sin(a) * s; return;
+  }
+}
 // EL DERRAPE del cupé, como en los juegos de derrapes: el volante manda el ángulo del coche y el ángulo manda la curva.
 //  · a gas y con el volante girado el culo se va; el dedo elige cuánto cruzas y, sin girar, aguanta un poco cruzado. Cuanto más cruzado, más cierra y más frena
 //  · el contravolante lo pone el coche solo; al llevar el dedo al otro lado, el peso pasa de golpe y encadena la curva siguiente
@@ -218,7 +251,7 @@ function updateJeep(dt) {
     else { WK.sp = 0; R.h += clamp(angDiff(R.h, CAR.h), -7 * dt, 7 * dt); if (Math.abs(angDiff(R.h, CAR.h)) < 0.1 || t > 4) { if (CAR.K.cap && WK.gear && !CAR.load && Math.hypot(WK.gear.x - CAR.x, WK.gear.z - CAR.z) < 12) loadGear(); CAR.p0 = [R.x, R.z]; if (!polRob(CAR)) setPh('sit'); CTL.roba(CAR); } }
     R.y = groundH(R.x, R.z);
   } else if (WK.ph === 'sit') {
-    CAR.seat = ease(t / 1.0); if (t > 1.05) { CAR.seat = 1; setPh('drive'); CAR.used = true; WK.camT = 9; CAR.off = false; CAR.hb = 0; CAR.wh = CAR.wm = CAR.dm = 0; WK.press = true; sfxThump(70, 0.35, 0.3); say((CAR.K.bike ? 'EN MARCHA' : 'AL VOLANTE') + '<small>derecha: pulsa para acelerar y ' + (CAR.K.bike && !CAR.K.pie ? 'hacia abajo, caballito · frenando y hacia delante, invertido' : 'arrastra para mirar') + ' · izquierda: gira</small>', 'clean', 3.2); }
+    CAR.seat = ease(t / 1.0); if (t > 1.05) { CAR.seat = 1; setPh('drive'); CAR.used = true; WK.camT = 9; CAR.off = false; CAR.hb = 0; CAR.wh = CAR.wm = CAR.dm = 0; CAR.ap = CAR.sal = null; CAR.rx = CAR.rzz = CAR.rw = CAR.dz = CAR.dw = 0; WK.press = true; sfxThump(70, 0.35, 0.3); say((CAR.K.bike ? 'EN MARCHA' : 'AL VOLANTE') + '<small>derecha: pulsa para acelerar y ' + (CAR.K.bike && !CAR.K.pie ? 'hacia abajo, caballito · frenando y hacia delante, invertido' : 'arrastra para mirar') + ' · izquierda: gira</small>', 'clean', 3.2); }
   } else if (WK.ph === 'drive') {
     const P = pedals(CAR, dt), ix = P.ix; let iy = P.iy, bk = P.brake;
     const [cx, cy] = carLook(dt); WK.cy += cx * 1.25 * dt; WK.cp = clamp(WK.cp - cy * 0.6 * dt, -0.02, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
@@ -252,9 +285,11 @@ function updateJeep(dt) {
     if (CAR.K.rwd) { if (CAR.slip && Math.abs(CAR.slip) > 0.2 && CAR.v > 4) { CAR.dm = (CAR.dm || 0) + CAR.v * dt; CAR.dq = 0; } else if (CAR.dm) { CAR.dq = (CAR.dq || 0) + dt; if (CAR.dq > 0.7) { if (CAR.dm > 12) { const n = Math.round(CAR.dm); if (GAME.running) R.score += n; say('¡DERRAPE DE ' + n + ' METROS!<small>+' + n + '</small>', 'clean', 1.8); } CAR.dm = 0; } } }
     CAR.pit = lerp(CAR.pit, clamp((CAR.v - v0) / dt * 0.004, -0.045, 0.03), clamp(dt * 5, 0, 1));
     TR.choca(dt); CAR.near = OBST.filter(o => Math.abs(o[0] - CAR.x) < 7 && Math.abs(o[1] - CAR.z) < 7); for (const o of CARS) if (o !== CAR && !TR.empuja(o)) CAR.near.push([o.x, o.z, o.K.w + 0.5]);
-    const nx = CAR.x + Math.cos(CAR.vh) * CAR.v * dt, nz = CAR.z + Math.sin(CAR.vh) * CAR.v * dt, now = carHit(CAR.x, CAR.z, CAR.h);
-    if (carHit(nx, nz, nh) <= now + (now > 0 ? -1e-4 : 0) || carHit(nx, nz, nh) === 0) { CAR.x = nx; CAR.z = nz; CAR.h = nh; }
-    else { if (carHit(nx, nz, CAR.h) === 0) { CAR.x = nx; CAR.z = nz; } else { if (Math.abs(CAR.v) > 2.5) { sfxThump(60, 0.5, 0.25); sfxBurst(0.25, 900, 150, 0.25); say('¡CUIDADO!', 'fall', 0.9); } CAR.v *= -0.22; } }
+    rebota(dt); const nx = CAR.x + Math.cos(CAR.vh) * CAR.v * dt, nz = CAR.z + Math.sin(CAR.vh) * CAR.v * dt, now = carHit(CAR.x, CAR.z, CAR.h);
+    if (atasco(dt, CAR.off ? 0 : Math.sign(iy)));
+    else if (carHit(nx, nz, nh) === 0) { CAR.x = nx; CAR.z = nz; CAR.h = nh; }
+    else if (now > 0) suelta(dt, nx, nz, nh, now);   // ya estaba metido en algo: que salga siempre
+    else roza(nx, nz, nh);
     CAR.spin += CAR.v * dt / CAR.K.r;
     tracks(dt, c, wet);
     if (CAR.K.cap && Math.abs(CAR.v) < 1.2 && WK.gear && !CAR.load && Math.hypot(WK.gear.x - CAR.x, WK.gear.z - CAR.z) < 8 && !CAR.off) loadGear();   // al parar junto al material, se carga

@@ -76,7 +76,7 @@ const VID = (() => {
   const KG = [], SUELO = ['¡Ay, ay, ay!', '¡Mi espalda!', '¡Un socorrista!', '¿Qué ha pasado?', '¡Que me levanten!'], GRAC = ['¡Gracias! Ya estoy mejor', '¡Como nuevo!', '¡Menos mal que estabais!'], lug = e => e === V ? [R.x, R.z] : e.o ? [e.o.x, e.o.z] : [e.x, e.z];
   function tumbado(f, dt, t) { const I = f.inn; I.position.set(f.x, Math.max(groundH(f.x, f.z), -0.8) + 0.05 * f.kk, f.z); I.rotation.set(0, -f.a, 1.5 * ease(f.kk)); poseWalk({ ...STILL, cr: 0.6 * Math.sin(Math.PI * f.kk) }, f.h, 'kite', t); dolor(f.kk); I.updateMatrixWorld(true); poseHuman(f.h, J); }
   function tumba(e, a, v = 0) {
-    if (e.ko > 0) return; e.ko = 45; e.ka = a; e.kv = Math.min(5, v * 0.5); e.vi = 0; e.go = 0; e.man = 0; if (e.med) e.ko = 8; if (e.o) { if (!KG.includes(e)) { KG.push(e); e.kk = 0; } if (!e.ob0) e.ob0 = OBST.find(o => Math.abs(o[0] - e.o.x) < 0.05 && Math.abs(o[1] - e.o.z) < 0.05) || []; e.ob0[2] = 0; } else { e.kk = e.kk || 0; e.a = a + Math.PI; e.ride = tumbado; }
+    if (e.ko > 0) return; e.ko = 45; e.ka = a; e.kv = Math.min(5, v * 0.5); e.vi = 0; e.go = 0; e.man = 0; if (e.o) { if (!KG.includes(e)) { KG.push(e); e.kk = 0; } if (!e.ob0) e.ob0 = OBST.find(o => Math.abs(o[0] - e.o.x) < 0.05 && Math.abs(o[1] - e.o.z) < 0.05) || []; e.ob0[2] = 0; } else { e.kk = e.kk || 0; e.a = a + Math.PI; e.ride = tumbado; }
     e.lt = 0; TR.habla(e, SUELO); const [x, z] = lug(e); for (let i = 0; i < 8; i++) emit(x, groundH(x, z) + 0.2, z, (Math.random() - 0.5) * 2.5, 0.8 + Math.random(), (Math.random() - 0.5) * 2.5, 0.25, 0.5); pide(e);
   }
   const levanta = e => { if (!(e.ko > 0)) return; e.ko = 0; e.vi = 100; e.lt = 0; TR.habla(e, GRAC); };
@@ -94,10 +94,12 @@ const VID = (() => {
   }
   // ---- los atropellos
   function atropella(e) {
-    const v = Math.max(Math.abs(CAR.v), V.cv || 0), a = CAR.vh + (CAR.v < -0.5 ? Math.PI : 0), n = Math.round(clamp(v * 1.2, 6, 24)), [x, z] = lug(e); if (e.o) TR.recibeG(e, a); tumba(e, a, v); CAR.v = (CAR.v < -0.5 ? -1 : 1) * v * 0.85; sfxThump(75, 0.5, 0.2); sfxBurst(0.16, 1800, 300, 0.25); TR.manda('a', r2(x), r2(z), r2(a)); say('¡ATROPELLO!<small>−' + n + ' de vida · ahora vienen los socorristas</small>', 'fall', 2.6); dano(n);
+    const v = Math.max(Math.abs(CAR.v), V.cv || 0), a = CAR.vh + (CAR.v < -0.5 ? Math.PI : 0), [x, z] = lug(e); if (e.o) TR.recibeG(e, a); tumba(e, a, v); CAR.v = (CAR.v < -0.5 ? -1 : 1) * v * 0.85; sfxThump(75, 0.5, 0.2); sfxBurst(0.16, 1800, 300, 0.25); TR.manda('a', r2(x), r2(z), r2(a)); say('¡ATROPELLO!<small>ahora vienen los socorristas</small>', 'fall', 1.8);
   }
+  const conCuerpo = function* () { for (const M of MED) if (M.st && M.f) yield M.f; for (const f of PEL.VIVO) if (f.est) yield f; if (window.__RCG) for (const O of RCG.OS) if (O.f && O.f.oc) yield O.f; };
   function coches(dt) {
     const va = WK.ph === 'drive' && !CAR.K.ski ? Math.abs(CAR.v) : 0, v0 = Math.max(va, V.cv || 0); if (va + v0 && v0 > 3.4 && WK.ph === 'drive') for (const g of GENTE) { if (g.viv || g.ko > 0 || Math.abs(g.o.x - CAR.x) > 6 || Math.abs(g.o.z - CAR.z) > 6) continue; const [a, b] = carLocal(g.o.x, g.o.z); if (Math.abs(a) < CAR.K.l + 0.62 + v0 * dt && (va < 1 || a * CAR.v > 0) && Math.abs(b) < CAR.K.w + 0.4) { atropella(g); break; } }
+    if (v0 > 3.4 && WK.ph === 'drive' && !CAR.K.ski) for (const f of conCuerpo()) { if (f.ko > 0 || f.kk > 0.3 || !f.inn.visible || Math.abs(f.x - CAR.x) > 6 || Math.abs(f.z - CAR.z) > 6) continue; const [a, b] = carLocal(f.x, f.z); if (Math.abs(a) < CAR.K.l + 0.5 + v0 * dt && (va < 1 || a * CAR.v > 0) && Math.abs(b) < CAR.K.w + 0.4) { atropella(f); break; } }
     V.cv = va;
     if (V.inm > 0 || V.cae > 0 || WK.ph !== 'free' || R.state !== 'walk') return; const C = CAR;   // y a ti, si te pilla otro de la sala
     for (const c of CARS) if (c.who && !c.K.ski && Math.abs(c.v) > 3.4 && dR(c.x, c.z) < 6) { CAR = c; const [a, b] = carLocal(R.x, R.z); CAR = C; if (Math.abs(a) < c.K.l + 0.5 && Math.abs(b) < c.K.w + 0.35) { const v = Math.abs(c.v), d = c.h + (c.v < 0 ? Math.PI : 0); V.inm = 3; cae(2, d, v * 0.5); sfxThump(75, 0.5, 0.2); say('¡TE HA ATROPELLADO ' + SH.nom(c.who).toUpperCase() + '!', 'fall', 2.4); dano(clamp(v * 3.5, 15, 60), d); return; } }
@@ -194,17 +196,22 @@ const VID = (() => {
   //  LOS SOCORRISTAS QUE ACUDEN: uno por playa. Sale corriendo del puesto más cercano, se agacha, lo cura y se vuelve
   // =====================================================================================
   const MED = [{ w: { top: PS_ROSA, bot: PS_MAR, face: 'pol4', src: 'kai', gorra: 0xff4f7d, sz: [1, 1] } }, { w: { top: SOC_LIMA, bot: SOC_NEG, face: 'pol2', src: 'leo', hair: [0.05, 0.03, 0.018], sz: [1.01, 1.02] } }]; for (const m of MED) Object.assign(m, { f: null, st: null, L: [], t: 0, p: { x: 0, z: 0, h: 0, sp: 0, stuck: 0 } });
+  // tres más de refuerzo por playa: si hay varios en el suelo, o cae el que venía, sale otro corriendo a por ellos
+  for (const [i, face, src, hair] of [[0, 'nico', 'leo', [0.2, 0.11, 0.05]], [1, 'pol3', 'kai', [0.03, 0.022, 0.018]], [0, 'pol1', 'kai', [0.1, 0.06, 0.03]], [1, 'pol4', 'leo', [0.3, 0.2, 0.1]], [0, 'pol2', 'kai', [0.02, 0.015, 0.012]], [1, 'nico', 'kai', [0.14, 0.08, 0.04]]]) MED.push({ w: { top: MED[i].w.top, bot: MED[i].w.bot, face, src, hair, sz: [1, 1] } });
+  MED.forEach((m, i) => { m.pl = i % 2; if (m.p === undefined) Object.assign(m, { f: null, st: null, L: [], t: 0, p: { x: 0, z: 0, h: 0, sp: 0, stuck: 0 } }); });
+  const caido = M => M.f && M.st && (M.f.ko > 0 || M.f.kk > 0), quien = (e, x) => MED.filter(M => M.pl === (x < 100 ? 0 : 1) && M.f !== e && !caido(M)).sort((a, b) => a.L.length - b.L.length || (b.st ? 1 : 0) - (a.st ? 1 : 0))[0];
   const medPose = (f, h, t) => { if (f.cr > 0.1) delante(clamp(f.cr / 0.5, 0, 1), 0.42, 0.52, t); };
   function pide(e) {
-    if (e.med) return; const [x, z] = lug(e), [d] = cercano(x, z); if (d > 460) { if (e.ko > 0) e.ko = Math.min(e.ko, 10); return; } const M = MED[x < 100 ? 0 : 1]; if (MED.some(m => m.L.some(j => j.e === e))) return; M.L.push({ e, w: rol() === 'soc' && e !== V ? 12 : 1.2 });
+    const [x, z] = lug(e), [d] = cercano(x, z); if (d > 460) { if (e.ko > 0) e.ko = Math.min(e.ko, 10); return; } if (MED.some(m => m.L.some(j => j.e === e))) return; const M = quien(e, x); if (!M) return; M.L.push({ e, w: rol() === 'soc' && e !== V ? 12 : 1.2 });
   }
-  const vale = e => e === V ? V.v < 60 && V.m <= 0 && WK.ph === 'free' && R.state === 'walk' : (e.o || e.w || e.est || e.ps || e.oc) && (e.ko > 0 || (e.vi ?? 100) < 50);
+  const vale = e => e === V ? V.v < 60 && V.m <= 0 && WK.ph === 'free' && R.state === 'walk' : (e.o || e.w || e.est || e.ps || e.oc || e.med) && (e.ko > 0 || (e.vi ?? 100) < 50);
   function medicos(dt, t) {
     if (V.v < 45 && V.m <= 0 && WK.ph === 'free' && R.state === 'walk' && groundH(R.x, R.z) > 0) pide(V);
+    for (const M of MED) if (M.L.length && caido(M)) { const L = M.L; M.L = []; for (const j of L) pide(j.e); }   // si cae él, sus heridos pasan a los demás
     for (const M of MED) {
       M.L = M.L.filter(j => vale(j.e)); const j = M.L[0]; M.t += dt; if (!M.st && !j) continue; if (j) j.w -= dt;
       if (!M.st) {
-        if (j.w > 0) continue; if (!M.f) { M.f = psBuild({ k: 'bot', ...M.w, pose: medPose }); if (!M.f) continue; } const [x, z] = lug(j.e), [d, q] = cercano(x, z), k = Math.min(1, 38 / Math.max(d, 1)), s = nearestSpot(x + (q[0] - x) * k, z + (q[1] - z) * k, polWalk, 60, 0.7) || q; Object.assign(M.p, { x: s[0], z: s[1], h: Math.atan2(z - s[1], x - s[0]), sp: 0, stuck: 0 }); M.o = s; M.st = 'ven'; M.t = 0; M.f.cr = 0; psSay(M.f, '¡Voy, voy!', 2.4);
+        if (j.w > 0) continue; if (!M.f) { M.f = psBuild({ k: 'bot', ...M.w, pose: medPose }); if (!M.f) continue; M.f.med = 1; limpia(M.f); } const [x, z] = lug(j.e), [d, q] = cercano(x, z), k = Math.min(1, 38 / Math.max(d, 1)), de = MED.indexOf(M) >> 1, s = nearestSpot(x + (q[0] - x) * k + (de % 2 ? 1 : -1) * (de + 1 >> 1) * 1.7, z + (q[1] - z) * k + de * 0.8, polWalk, 60, 0.7) || q; Object.assign(M.p, { x: s[0], z: s[1], h: Math.atan2(z - s[1], x - s[0]), sp: 0, stuck: 0 }); M.o = s; M.st = 'ven'; M.t = 0; M.f.cr = 0; psSay(M.f, j.e.med ? sel(['¡Han atropellado a un compañero!', '¡Aguanta, compañero!', '¡Refuerzos, vamos!']) : '¡Voy, voy!', 2.4);
       }
       if (PEL.med(M, dt, t)) continue; const p = M.p, f = M.f; if (j && M.st === 'va') { M.st = 'ven'; M.t = 0; }
       if (M.st === 'ven') { if (!j) { M.st = 'va'; M.t = 0; } else { const [x, z] = lug(j.e), d = Math.hypot(x - p.x, z - p.z); if (d < 1.05) { M.st = 'cura'; M.t = 0; psSay(f, j.e === V ? 'Quieto, que te miro eso' : sel(['A ver, déjame ver', 'Tranquilo, ya estoy aquí', 'Esto no es nada']), 2.6); } else { copGo(p, x, z, 4.9, dt); if (p.stuck > 3 || M.t > 26) { [p.x, p.z] = [x + 0.8, z + 0.3]; p.stuck = 0; } } } }

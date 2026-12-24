@@ -195,11 +195,11 @@ const TRA = [], TR = (() => {
       if (o === c || !empuja(o) || Math.abs(o.x - c.x) > 7 || Math.abs(o.z - c.z) > 7) continue; const q = roce(c, c.x + vx * dt, c.z + vz * dt, c.h, o); if (!q) continue;
       const [e, nx, nz, pl] = q, mA = masa(c.K), mB = masa(o.K), ov = o.onT && !o.bt ? o.v : 0, rel = (vx - (o.bx || 0) - Math.cos(o.h) * ov) * nx + (vz - (o.bz || 0) - Math.sin(o.h) * ov) * nz;
       if (rel > 0.25) {
-        const I = rel * 1.2, kb = I * mA / (mA + mB), w = (Math.cos(o.h) * nz - Math.sin(o.h) * nx) * pl * kb * 0.28; golpea(o, nx * kb, nz * kb, w); c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), I * mB / (mA + mB) * Math.abs(Math.cos(c.vh) * nx + Math.sin(c.vh) * nz));
+        const I = rel * 1.2, kb = I * mA / (mA + mB), w = (Math.cos(o.h) * nz - Math.sin(o.h) * nx) * pl * kb * 0.28; golpea(o, nx * kb, nz * kb, w); c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), 0.75 * I * mB / (mA + mB) * Math.abs(Math.cos(c.vh) * nx + Math.sin(c.vh) * nz)); if (rel > 1.5) { const f = rel * 0.5 * mB / (mA + mB); bota(-nx * f, -nz * f, (Math.cos(c.h) * nz - Math.sin(c.h) * nx) * -Math.min(0.7, rel * 0.05)); }
         if (!c.cg) { c.cg = 0.35; const f = clamp(rel / 9, 0.12, 1); sfxThump(62, 0.55 * f, 0.22); sfxBurst(0.16 + 0.2 * f, 2600, 220, 0.3 * f); if (rel > 5) sfxBurst(0.3, 6500, 1800, 0.1 * f); if (o.tra && o.onT) manda('g', CARS.indexOf(o), r2(nx * kb), r2(nz * kb), r2(w)); }
         if (!o.onT) { o.n = (o.n || 0) + 1; o.used = true; o.dejado = 0; }
       }
-      const s = e * 0.5 + 0.01; if (o.onT) { o.ox += nx * s; o.oz += nz * s; } else if (cabe(o, o.x + nx * s, o.z + nz * s, o.h)) { o.x += nx * s; o.z += nz * s; } if (cabe(c, c.x - nx * s, c.z - nz * s, c.h)) { c.x -= nx * s; c.z -= nz * s; }
+      const s = e * 0.5 + 0.01; if (o.onT) { o.ox += nx * s; o.oz += nz * s; } else if (cabe(o, o.x + nx * s, o.z + nz * s, o.h)) { o.x += nx * s; o.z += nz * s; } if (cabe(c, c.x - nx * s, c.z - nz * s, c.h)) { c.x -= nx * s; c.z -= nz * s; } else if (e > 0.15) for (const g of [0.6, -0.6, 1.1, -1.1, 1.57, -1.57]) { const X = -(nx * Math.cos(g) - nz * Math.sin(g)), Z = -(nz * Math.cos(g) + nx * Math.sin(g)); if (cabe(c, c.x + X * s, c.z + Z * s, c.h)) { c.x += X * s; c.z += Z * s; break; } }   // encajonado contra algo: por un lado
     }
     muebles(c, vx, vz, dt);
   }
