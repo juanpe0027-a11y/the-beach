@@ -1290,13 +1290,13 @@ function loadScript(src) { return new Promise((res, rej) => { const e = document
     if (!window.firebase) { await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js'); await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js'); }
     firebase.initializeApp(FIREBASE_CONFIG); NET.db = firebase.database();
     NET.base = NET.db.ref('salas/kite-wing-tatanka'); NET.me = NET.base.child('players/' + NET.id);
-    NET.db.ref('.info/connected').on('value', v => { NET.connected = !!v.val(); if (NET.connected) { NET.me.onDisconnect().remove(); NET.sendT = 0; } netMenu(); });
+    NET.db.ref('.info/connected').on('value', v => { NET.connected = !!v.val(); if (NET.connected) { NET.me.onDisconnect().remove(); NET.sendT = 0; NTX.S.full = true; } netMenu(); });
     const pl = NET.base.child('players');
     // la hora buena es la de la sala: si el reloj del móvil iba adelantado, se perdían las notas de voz
     NET.db.ref('.info/serverTimeOffset').on('value', v => { MIC.off = +v.val() || 0; }); let oye = false; NET.db.ref('.info/connected').on('value', v => { if (!v.val() || oye) return; oye = true; setTimeout(() => NET.base.child('msgs').orderByChild('at').startAt(Date.now() + MIC.off - 8000).on('child_added', q => onVoice(q.val(), q.key)), 400); });
     recLoad();
     pl.on('child_added', v => peerData(v.key, v.val())); pl.on('child_changed', v => peerData(v.key, v.val())); pl.on('child_removed', v => peerGone(v.key));
-    addEventListener('pagehide', () => { try { NET.me.remove(); } catch (e) {} });
+    addEventListener('pagehide', () => { NTX.S.full = true; try { NET.me.remove(); } catch (e) {} });
     mp.textContent = '🌊 Conectando a la sala…';
   } catch (e) { mp.textContent = '🌊 Sin conexión: navegas solo'; }
 })();
@@ -1366,8 +1366,35 @@ function netSend(dt) {
   }
   if (GAME.mode === 'kite') { const k = KITE.pos, q = KITE.g.quaternion; st.k = [r2(k.x), r2(k.y), r2(k.z)]; st.kq = [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; }
   else { const p = handObj().position, q = handObj().quaternion; st.wl = [r3(p.x), r3(p.y), r3(p.z)]; st.wq = [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; }
-  NET.me.set({ ch: RIDER_NAME, st }).catch(() => {});
+  NTX.manda(st, now);
 }
+// ---- a la sala solo va lo que ha cambiado desde lo último que se mandó. Los demás siguen teniendo la ficha entera (la junta Firebase), así que para ellos no cambia nada.
+// Cerca de alguien, al ritmo de siempre; lejos de todos, menos veces: entre mensaje y mensaje cada uno sigue por donde iba. Una acción sale siempre al momento
+const NTX = (() => {
+  const MOV = new Set('x y z vx vy vz q yw sf tk pd pk pw v c wk b g k kq wl wq j tw bu vl pe kj pc ct'.split(' ')), TOL = { x: 0.015, y: 0.015, z: 0.015, vx: 0.04, vy: 0.04, vz: 0.04, v: 0.1, pw: 0.03, yw: 0.012, pd: 0.03, wl: 0.012, q: 0.004, kq: 0.004, wq: 0.004 }, OCULTO = ['k', 'kq', 'b', 'g', 'wl', 'wq'];
+  const S = { L: null, ch: '', full: true, solo: false, tm: -1e9, tf: -1e9, ts: -1e9, tc: -1e9, cs: null };
+  // 0 igual · 1 se ha movido · 2 ha pasado algo
+  function dif(a, b, t) {
+    if (a == null || b == null) return a == b ? 0 : 2; if (typeof a !== typeof b) return 2;
+    if (typeof a === 'number') return Math.abs(a - b) <= t ? 0 : Number.isInteger(a) && Number.isInteger(b) ? 2 : 1;
+    if (typeof a !== 'object') return a === b ? 0 : 2; const A = Object.keys(a), n = A.length; if (n !== Object.keys(b).length) return 2;
+    let m = 0; for (const k of A) { m = Math.max(m, dif(a[k], b[k], t)); if (m === 2) break; } return m;
+  }
+  function ritmo(st) { let d = 1e9; for (const id in NET.peers) { const P = NET.peers[id], s = P.st; if (s && s.p && performance.now() - P.seen < 6000) d = Math.min(d, Math.hypot(s.x - st.x, s.z - st.z)); } return d < 250 ? 0 : d < 700 ? 230 : d < 1e9 ? 380 : 900; }
+  function manda(st, now) {
+    const L = S.L; if (L && st.no && L.no) for (const k of OCULTO) if (st[k] && L[k]) st[k] = L[k];   // sin material no se ve: que no gaste
+    if (L && !st.p && !L.p && st.rc && L.rc) st.rc.t = L.rc.t;   // en el menú aún no ha salido: esa hora corre sola y no la mira nadie
+    if (st.cs) { if (!S.full && !S.solo && now - S.tc < 3000 && !dif(st.cs, S.cs, 0.006)) delete st.cs; else { S.cs = st.cs; S.tc = now; } }   // los coches aparcados, cuando cambian y cada tres segundos para el que acabe de llegar
+    if (S.full || S.solo || !L || S.ch !== RIDER_NAME || now - S.tf > 30000) { S.full = false; S.L = st; S.ch = RIDER_NAME; S.tf = S.tm = S.ts = now; NET.me.set({ ch: RIDER_NAME, st }).catch(() => {}); return; }
+    const u = {}; let g = 0, hay = 0; for (const k of new Set([...Object.keys(st), ...Object.keys(L)])) {
+      if (k === 't' || k === 'sc') continue; const mov = MOV.has(k); if (mov && !st.p && !L.p) continue; const m = dif(st[k], L[k], TOL[k] ?? 0.006); if (!m) continue; u[k] = st[k] ?? null; hay = 1; g = Math.max(g, mov || k === 'cs' && !st.cs ? Math.min(m, mov ? 2 : 0) : 2);
+    }
+    const late = now - S.tm > (st.p ? 950 : 1900); if (!late && !(hay && (g === 2 || now - S.tm >= ritmo(st) - 20))) return;
+    if (late && !hay) u.t = st.t === L.t ? st.t + 1 : st.t; if (st.sc !== L.sc && now - S.ts > 1000) { u.sc = st.sc; S.ts = now; }
+    S.L = { ...L, ...u }; S.tm = now; NET.me.child('st').update(u).catch(() => { S.solo = true; });   // si no dejara, como antes
+  }
+  return { manda, S, dif, ritmo };
+})();
 function makeLabel(text) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
   x.font = '700 34px system-ui, sans-serif'; x.textAlign = 'center'; x.lineWidth = 6; x.strokeStyle = 'rgba(0,0,0,.6)'; x.strokeText(text, 128, 44); x.fillStyle = '#fff'; x.fillText(text, 128, 44);
