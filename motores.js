@@ -72,7 +72,7 @@ function sfxJeep(dt = 1 / 60) {
   if (!SFX.ctx) return; const M = MOTORES, t = SFX.ctx.currentTime, dr = WK.ph === 'drive'; if (!M.yo) { M.yo = new Motor(); M.otro = new Motor();
     const h = SFX.ctx.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = 260; const o = M.otro.p || M.otro.g; o.disconnect(); o.connect(h); h.connect(SFX.master); }   // el motor de otro, sin graves: de lejos sonaba a zumbido
   if (dr && !M.dr) { engBufs(engKind(CAR.K)); if (CAR.K.eng !== 'patin') sfxStart(engKind(CAR.K)); } M.dr = dr;
-  if (dr && t > (M.on || 0) - 0.12) { const c = groundC(CAR.x, CAR.z), hd = c === G_.TOWN || c === G_.QUAY || URB.cls(CAR.x, CAR.z) > 0; M.yo.fin = undefined; M.yo.go(engKind(CAR.K), CAR.v, CAR.K.vm[CAR.K.ski ? 0 : hd ? 0 : 2] || 15, CAR.gas || 0, hd, !CAR.onT, dt, 1, 0); } else M.yo.off();
+  if (dr && t > (M.on || 0) - 0.12) { const c = groundC(CAR.x, CAR.z), hd = c === G_.TOWN || c === G_.QUAY || URB.cls(CAR.x, CAR.z) > 0; M.yo.fin = undefined; M.yo.go(engKind(CAR.K), CAR.v + (CAR.dz || 0) * 4.5 * (CAR.gas || 0), CAR.K.vm[CAR.K.ski ? 0 : hd ? 0 : 2] || 15, CAR.gas || 0, hd, !CAR.onT, dt, 1, 0); } else M.yo.off();
   // el más cercano de los demás: la patrulla o un amigo
   let b = null, bd = 22; const add = (K, x, z, v, gas) => { const d = Math.hypot(x - camera.position.x, z - camera.position.z); if (d < bd) { bd = d; b = { K, x, z, v, gas, d }; } };
   for (const u of UNITS) for (const c of u.cars) if (!(dr && c === CAR) && !u.hid && polOcc(c)) add(c.K, c.x, c.z, c.v, u.v > 0.5 ? 0.45 : 0);

@@ -184,6 +184,30 @@ function pedals(C, dt) {
   PED.stop = slow; const rev = !brake && !PED.gas && slow && !!(PED.rev || PED.kr);
   return { ix, brake, iy: brake ? 0 : PED.gas ? PED.gas : rev ? -1 : 0, exit: !!(b.exit || k.Enter) };
 }
+// EL DERRAPE del cupé, como en los juegos de derrapes: el volante manda el ángulo del coche y el ángulo manda la curva.
+//  · a gas y con el volante girado el culo se va; el dedo elige cuánto cruzas y, sin girar, aguanta un poco cruzado. Cuanto más cruzado, más cierra y más frena
+//  · el contravolante lo pone el coche solo; al llevar el dedo al otro lado, el peso pasa de golpe y encadena la curva siguiente
+//  · FRENAR con el volante girado es el freno de mano: lo cruza de golpe. Al soltar el gas, agarra y sale recto
+//  C.da: cuánto va cruzado el morro respecto a por dónde corre (+, a la derecha) · C.dw: con qué rapidez cambia · C.dz: 0 agarrado, 1 derrapando
+function deriva(C, dt, ix, iy, bk, vm, g, ac) {
+  let v = Math.max(0, C.v), d = -angDiff(C.h, C.vh), w = C.dw || 0, z = C.dz || 0; const N = 3, q = dt / N, gas = Math.max(0, iy), ai = Math.abs(ix);
+  if (C.dl !== undefined && Math.abs(d - C.dl) > 0.5) w = 0;
+  const mano = bk && v > 3 && (ai > 0.2 || Math.abs(d) > 0.2), sigue = z > 0.3 && Math.abs(d) > 0.1, on = mano || gas > 0.2 && !bk && (sigue || ai > 0.5 && v > 2.4);
+  if (ai > 0.15) C.dd = Math.sign(ix); else if (Math.abs(d) > 0.08) C.dd = Math.sign(d);
+  C.dn = ai > 0.08 ? 0 : (C.dn || 0) + dt;   // sin girar aguanta un momento y luego se endereza
+  for (let i = 0; i < N; i++) {
+    const s = Math.abs(d), sn = Math.sin(s), rap = smooth(1, 5, v);
+    z = clamp(z + q * (on ? 5 : s < 0.12 ? -5 : -1.5), 0, 1);
+    const T = on ? (mano ? (C.dd || 1) * (0.72 + 0.4 * ai) : ai > 0.08 ? Math.sign(ix) * 0.94 * Math.pow(ai, 0.8) : 0.24 * (C.dd || 1) * clamp(1.4 - C.dn, 0, 1)) * rap : ix * 0.05 * smooth(4, 14, v), k = mano ? 5.4 : on ? 4.3 : 5.2;
+    w += (k * k * (T - d) - 2 * (on ? 0.72 : 0.9) * k * w) * q; w = clamp(w, -3.6, 3.6); d += w * q;
+    const dT = clamp(-d * 0.85 * z + ix * lerp(0.6 / (1 + v * 0.055), 0.3, z), -0.72, 0.72); C.st = lerp(C.st, dT, clamp(q * 10, 0, 1));
+    const lim = 9.5 * g / Math.max(v, 2.2), rueda = clamp(v * Math.tan(C.st) / 2.6, -lim, lim), corre = clamp(Math.sign(d) * 11.5 * g * Math.sin(Math.min(s * 1.9, Math.PI / 2)) / Math.max(v, 3.5), -2.6, 2.6), p = lerp(rueda, corre, z * smooth(0.03, 0.2, s));
+    v += (mano ? -4.2 : bk ? -7.4 : gas ? ac * gas * (1 - v / vm) * lerp(1, 1.45, z) * (1 - 0.25 * sn) - 6.2 * sn * sn * smooth(3, 9, v) * z : -1 - 3.5 * sn) * q; if (v < 0) v = 0;
+    C.vh += p * q;
+  }
+  C.v = v; C.h = C.vh + d; C.dw = w; C.dz = z; C.dl = d; C.slip = v > 1.5 ? d : 0;
+}
+// fin de la deriva
 function updateJeep(dt) {
   if (CAR.K.ski) { updateMoto(dt); return; }
   WK.t += dt; const t = WK.t, k = IN.kb; WK.cr = 0; WK.near = false;
@@ -198,31 +222,32 @@ function updateJeep(dt) {
   } else if (WK.ph === 'drive') {
     const P = pedals(CAR, dt), ix = P.ix; let iy = P.iy, bk = P.brake;
     const [cx, cy] = carLook(dt); WK.cy += cx * 1.25 * dt; WK.cp = clamp(WK.cp - cy * 0.6 * dt, -0.02, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
-    if (WK.camT > 1.2) { WK.cy += angDiff(WK.cy, CAR.h) * clamp(dt * Math.min(1, WK.camT - 1.2) * (0.8 + Math.min(2.2, Math.abs(CAR.v) * 0.4)), 0, 1); WK.cp = lerp(WK.cp, 0.2, clamp(dt * 0.8, 0, 1)); }
+    if (WK.camT > 1.2) { WK.cy += angDiff(WK.cy, CAR.h - (CAR.dz ? CAR.slip * 0.6 * CAR.dz : 0)) * clamp(dt * Math.min(1, WK.camT - 1.2) * (0.8 + Math.min(2.2, Math.abs(CAR.v) * 0.4)), 0, 1); WK.cp = lerp(WK.cp, 0.2, clamp(dt * 0.8, 0, 1)); }
     if (P.exit && !WK.press) CAR.off = true; WK.press = P.exit; if (iy > 0.4 && Math.abs(CAR.v) < 0.3 && !P.exit) CAR.off = false;
     if (CAR.off) { iy = 0; bk = false; }
     // motor, freno y rozamiento: por la arena corre menos que por la calle; por el agua, casi nada
-    const c = groundC(CAR.x, CAR.z), via = URB.cls(CAR.x, CAR.z), lib = via === 7, hard = c === G_.TOWN || c === G_.QUAY || via === 1 || lib, wet = !lib && groundH(CAR.x, CAR.z) < 0.05, vm = CAR.K.vm[hard ? 0 : wet ? 1 : 2] * (lib ? CAR.K.pie ? 1.1 : CAR.K.dri ? 1.3 : 1.45 : 1), v0 = CAR.v;   // la carretera de Canet al Puerto (lib) es despejada: ahí se corre más CAR.gas = iy;
-    if (CAR.off) CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), 9 * dt);
+    const c = groundC(CAR.x, CAR.z), via = URB.cls(CAR.x, CAR.z), lib = via === 7, hard = c === G_.TOWN || c === G_.QUAY || via === 1 || lib, wet = !lib && groundH(CAR.x, CAR.z) < 0.05, vm = CAR.K.vm[hard ? 0 : wet ? 1 : 2] * (lib ? CAR.K.pie ? 1.1 : CAR.K.dri ? 1.3 : 1.45 : 1), v0 = CAR.v;   // la carretera de Canet al Puerto (lib) es despejada: ahí se corre más
+    CAR.gas = iy; const der = CAR.K.dri && !wet && !CAR.off && iy >= 0 && CAR.v >= 0 && (CAR.v > 0.3 || iy > 0), h0 = CAR.h; if (der) deriva(CAR, dt, ix, iy, bk, vm, hard ? 1 : 0.65, (CAR.K.ac || 5) * (lib ? 1.5 : 1)); else CAR.dz = CAR.dw = 0; const h1 = CAR.h, st1 = CAR.st; CAR.h = h0;
+    if (der); else if (CAR.off) CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), 9 * dt);
     else if (bk) CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), (CAR.v > 0 ? (hard ? 7.2 : 6.4) * (CAR.inv ? 0.6 : 1) : 9) * dt);
     else if (iy > 0) CAR.v += (CAR.v < 0 ? 9 : (CAR.K.ac || (CAR.K.quad ? 6 : 4.6)) * (lib ? 1.5 : 1) * (1 - CAR.v / vm)) * iy * dt;
     else if (iy < 0) CAR.v += (CAR.v > 0.2 ? 9.5 : 3.2 * (1 + CAR.v / 4.5)) * iy * dt;
     else CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), (hard ? 1 : 2.2) * dt);
-    if (CAR.pw) CAR.v -= (CAR.K.dri ? 3 : 4.5) * Math.abs(CAR.slip || 0) * dt;
+    if (CAR.pw && !der) CAR.v -= (CAR.K.dri ? 3 : 4.5) * Math.abs(CAR.slip || 0) * dt;
     if (Math.abs(CAR.v) > vm) CAR.v -= Math.sign(CAR.v) * 6 * dt;
     // caballito: se levanta de delante y se aguanta sobre la rueda de atrás; al subir el dedo, soltar el gas o frenar, baja
     if (CAR.K.bike && !CAR.K.pie) {
       const up = CAR.up = caba(CAR) && CAR.v > 2.2 && !bk && !CAR.off, inv = CAR.inv = inver(CAR, bk) && !CAR.off && CAR.v > (CAR.inv ? 1.2 : 4), w0 = CAR.wh || 0; CAR.wh = lerp(w0, inv ? (-0.62 - 0.05 * Math.sin(t * 2.6) - 0.025 * Math.sin(t * 5.7)) * smooth(0.8, 3, CAR.v) : up ? 0.74 + 0.07 * Math.sin(t * 2.3) + 0.03 * Math.sin(t * 5.1) + (iy > 0 ? 0.06 : -0.05) : 0, clamp(dt * (inv ? 4.5 : up ? 3.4 : 5), 0, 1)); if (Math.abs(CAR.wh) < 0.004) CAR.wh = 0; const aw = Math.abs(CAR.wh), sw = Math.sign(CAR.wh);
       if (aw > 0.3 && (!CAR.wm || sw === CAR.wd)) { CAR.wm = (CAR.wm || 0) + CAR.v * dt; CAR.wd = sw; } else if (CAR.wm) { if (aw < 0.08 || sw !== CAR.wd) { sfxThump(95, 0.22, 0.1); if (CAR.wm > (CAR.wd < 0 ? 5 : 8)) { const n = Math.round(CAR.wm); if (GAME.running) R.score += n; say((CAR.wd < 0 ? '¡INVERTIDO DE ' : '¡CABALLITO DE ') + n + ' METROS!<small>+' + n + '</small>', 'clean', 1.8); } CAR.wm = 0; } }
     }
-    const stT = ix * 0.6 / (1 + Math.abs(CAR.v) * 0.09) * (1 - 0.5 * clamp(Math.abs(CAR.wh || 0) / 0.7, 0, 1)); CAR.st = lerp(CAR.st, stT, clamp(dt * 5, 0, 1));
+    const stT = ix * 0.6 / (1 + Math.abs(CAR.v) * 0.09) * (1 - 0.5 * clamp(Math.abs(CAR.wh || 0) / 0.7, 0, 1)); CAR.st = lerp(CAR.st, stT, clamp(dt * 5, 0, 1)); if (der) CAR.st = st1;
     const yr = CAR.v * Math.tan(CAR.st) / (CAR.K.bike ? Math.max(1.5, CAR.K.ax * 2.2) : CAR.K.quad ? 1.7 : 2.5), ym = 7 / Math.max(1, Math.abs(CAR.v));
     // freno de mano: se bloquean las ruedas de atrás y el culo se cruza hacia fuera hasta un ángulo que manda el volante; al soltar, agarra y se endereza solo
-    const dri = CAR.K.dri && (hard || c !== G_.SAND), pw = !!CAR.K.rwd && !bk && !CAR.off && iy > (dri ? 0.25 : 0.5) && CAR.v > (dri ? CAR.pw ? 2.4 : 3.6 : CAR.pw ? 3.2 : 5) && Math.abs(ix) > (CAR.pw ? dri ? 0.07 : 0.12 : dri ? 0.3 : 0.5); CAR.pw = pw;   // tracción trasera: a gas y con el volante girado, el culo se va solo y se aguanta cruzado
+    const dri = CAR.K.dri && (hard || c !== G_.SAND), pw = !der && !!CAR.K.rwd && !bk && !CAR.off && iy > (dri ? 0.25 : 0.5) && CAR.v > (dri ? CAR.pw ? 2.4 : 3.6 : CAR.pw ? 3.2 : 5) && Math.abs(ix) > (CAR.pw ? dri ? 0.07 : 0.12 : dri ? 0.3 : 0.5); CAR.pw = pw;   // tracción trasera: a gas y con el volante girado, el culo se va solo y se aguanta cruzado
     const dr = bk && CAR.v > 1.5 && !CAR.inv || pw; if (dr && !CAR.dr) CAR.ds = Math.abs(ix) > 0.12 ? Math.sign(ix) : Math.sign(CAR.st) || (Math.random() < 0.5 ? -1 : 1); CAR.dr = dr; if (Math.abs(ix) > 0.12) CAR.ds = Math.sign(ix);
     CAR.hb = clamp((CAR.hb || 0) + dt * (pw ? Math.sign(0.8 - (CAR.hb || 0)) * 3 : dr ? 6 : CAR.K.rwd ? -1.7 : -2.4), 0, 1); const sl = Math.max(dri ? 0.12 : 0.3, Math.abs(ix)) * CAR.ds * (pw ? 0.98 : 0.95) * smooth(1, 8, CAR.v), yd = clamp(angDiff(CAR.h, CAR.vh + sl) * 4.5, -2.6, 2.6), yn = clamp(yr, -ym, ym), hb = CAR.hb;
-    const nh = CAR.h + (hb > 0 && CAR.v > 0 ? dr ? lerp(yn, yd, hb) : yn : yn) * dt;
-    CAR.vh = CAR.vh + angDiff(CAR.vh, nh) * clamp(dt * lerp(hard ? 12 : 5, 0.95, Math.sqrt(hb)), 0, 1); if (Math.abs(CAR.v) < 0.15) CAR.vh = nh;   // en la arena derrapa un poco
+    const nh = der ? h1 : CAR.h + (hb > 0 && CAR.v > 0 ? dr ? lerp(yn, yd, hb) : yn : yn) * dt;
+    if (der) { CAR.hb = 0; CAR.pw = false; CAR.dr = CAR.dz > 0.4; } else CAR.vh = CAR.vh + angDiff(CAR.vh, nh) * clamp(dt * lerp(hard ? 12 : 5, 0.95, Math.sqrt(hb)), 0, 1); if (Math.abs(CAR.v) < 0.15 && !der) CAR.vh = nh;   // en la arena derrapa un poco
     CAR.slip = Math.abs(CAR.v) > 1.5 ? angDiff(CAR.vh, nh) : 0; if (CAR.v < 0) CAR.slip = 0;
     if (CAR.K.rwd) { if (CAR.slip && Math.abs(CAR.slip) > 0.2 && CAR.v > 4) { CAR.dm = (CAR.dm || 0) + CAR.v * dt; CAR.dq = 0; } else if (CAR.dm) { CAR.dq = (CAR.dq || 0) + dt; if (CAR.dq > 0.7) { if (CAR.dm > 12) { const n = Math.round(CAR.dm); if (GAME.running) R.score += n; say('¡DERRAPE DE ' + n + ' METROS!<small>+' + n + '</small>', 'clean', 1.8); } CAR.dm = 0; } } }
     CAR.pit = lerp(CAR.pit, clamp((CAR.v - v0) / dt * 0.004, -0.045, 0.03), clamp(dt * 5, 0, 1));
