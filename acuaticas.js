@@ -1,7 +1,7 @@
 'use strict';
 // =====================================================================================
-//  LAS CUATRO MOTOS DE AGUA DE PUERTO SILES: amarradas en el agua, en la punta de un pantalán que no es el de la barca de wake. Cuatro marcas inventadas y
-//  cuatro formas distintas. Se sube desde el pantalán, salen solas por la bocana y se bajan en la arena o al lado de cualquier pantalán.
+//  LAS SIETE MOTOS DE AGUA DEL NÁUTICO, cada una en su plataforma flotante (plataformas.js). Marcas inventadas y cuatro formas distintas.
+//  Se sube desde la plataforma, se sacan marcha atrás y se bajan en la arena, en el agua o en cualquier plaza vacía.
 // =====================================================================================
 const SILMOT = (() => {
   const { loft, dome, bar } = MOTO_T, BLK = 0x15171a, GRY = 0x3a3e42;
@@ -39,16 +39,18 @@ const SILMOT = (() => {
     for (const s of [-1, 1]) { const x = o.open ? -0.62 : -0.72, y = lerp(H(3)(x), H(4)(x), 0.42), q = new T.Mesh(new T.PlaneGeometry(1.1, 0.19), mT); q.position.set(x, y, s * (wide(x, y) + 0.03)); q.rotation.order = 'YXZ'; q.rotation.y = s < 0 ? Math.PI : 0; q.rotation.x = 0.36; g.add(q); }
     const swm = new T.Mesh(mergeParts(hb), mB); swm.position.set(0.12, 0.93, 0); swm.castShadow = true; g.add(swm); scene.add(g); return { g, wheels: [], swm, quad: true };
   }
-  // el sitio: cuatro plazas seguidas en la punta del pantalán, de popa a él (nautico.js las deja libres)
-  const S = MAR.sil4, L = M.map((o, i) => {
-    const K = { ...MOTO_K, n: 'MOTO', nm: o.nm + ' ' + o.sub, vm: [o.mv, o.mv, o.mv], mv: o.mv, ma: o.ma, agua: true }, home = { x: S.p[i][0], z: S.p[i][1], h: S.h }, c = mkCar(home, K);
+  // otras tres, con los mismos moldes y otros colores
+  const otra = (i, nm, sub, c, o) => M.push({ ...M[i], nm, sub, c, ...o });
+  otra(0, 'LAGUNA', '3', [0x12b7c4, 0xf4f5f3, 0x17191c, 0x0f8f9c], { mv: 25.5, ma: 9 }); otra(1, 'BRISA', 'SX', [0x1f5fc4, 0x15181c, 0xf2f3f2, 0xdfe3e6], { mv: 25, ma: 8.4 }); otra(3, 'LIMA', '230', [0x8fd61e, 0x17191c, 0xf4f5f3, 0x6fc21a], { mv: 28, ma: 10.4 });
+  // el sitio: siete de las diez plazas de las plataformas (plataformas.js); las otras tres, vacías
+  const S = [0, 1, 2, 4, 5, 7, 8].map(i => PLAT.L[i]), L = [0, 5, 2, 3, 4, 1, 6].map((k, i) => {
+    const o = M[k], K = { ...MOTO_K, n: 'MOTO', nm: o.nm + ' ' + o.sub, vm: [o.mv, o.mv, o.mv], mv: o.mv, ma: o.ma, agua: true }, home = { x: S[i].x, z: S[i].z, h: S[i].h }, c = mkCar({ ...home }, K);
     return Object.assign(c, { home, m: build(o), onT: false, vy: 0, air: false, lean: 0, say: 0, fold: 0, agua: true });
   });
   CARS.push(...L);
-  // las amarras: dos cabos a las cornamusas, solo mientras está en su sitio
-  const rope = L.map((c, i) => { const g = new T.Group(); for (const s of [-1, 1]) { const m = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 6), MAT(0xe9e2c8, 0.8)), a = S.w(i, s * 0.75, 0), b = [c.x - Math.cos(c.h) * 1.45 - Math.sin(c.h) * s * 0.4, c.z - Math.sin(c.h) * 1.45 + Math.cos(c.h) * s * 0.4]; setRod(m, 0.014, V3(a[0], MAR.P + 0.06, a[1]), V3(b[0], 0.32, b[1])); g.add(m); } scene.add(g); return g; });
-  { const k = []; L.forEach((c, i) => { for (const s of [-1, 1]) { const a = S.w(i, s * 0.75, 0.05); k.push([new T.CylinderGeometry(0.03, 0.04, 0.08, 8), 0x8d9296, [a[0], MAR.P + 0.05, a[1]]], [new T.CylinderGeometry(0.018, 0.018, 0.24, 8), 0x8d9296, [a[0], MAR.P + 0.09, a[1]], [0, -S.h, Math.PI / 2]]); } }); const m = new T.Mesh(mergeParts(k), MAT(0xffffff, 0.4, 0.6, { vertexColors: true })); m.castShadow = true; world.add(m); }
-  const enCasa = c => Math.hypot(c.x - c.home.x, c.z - c.home.z) < 0.6 && !c.who && !(CAR === c && inCar());
-  function tick() { L.forEach((c, i) => { rope[i].visible = enCasa(c); c.m.g.visible = Math.hypot(c.x - camera.position.x, c.z - camera.position.z) < 1500; }); }
+  // el cabo de proa a la cornamusa, solo mientras está en una plaza
+  const rope = L.map(c => { const g = new T.Group(), m = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 6), MAT(0xe9e2c8, 0.8)); setRod(m, 0.013, V3(1.45, 0.72, 0), V3(2.3, 0.49, 0)); g.add(m); scene.add(g); return g; });
+  const enCasa = c => !!PLAT.en(c.x, c.z) && !c.who && !(CAR === c && inCar());
+  function tick() { L.forEach((c, i) => { const b = enCasa(c) && !c.npc && PLAT.en(c.x, c.z, 0.15); rope[i].visible = !!b; if (b) { rope[i].position.set(b.x, 0, b.z); rope[i].rotation.y = -b.h; } c.m.g.visible = Math.hypot(c.x - camera.position.x, c.z - camera.position.z) < 1500; }); }
   return { L, tick, enCasa };
 })();

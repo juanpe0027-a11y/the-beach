@@ -69,7 +69,7 @@ const NAD = (() => {
     if (Math.random() < dt * 16 * mv) { const s = Math.random() < 0.5 ? 1 : -1; emit(R.x + Math.cos(R.h) * 0.5 - Math.sin(R.h) * 0.35 * s, sy + 0.1, R.z + Math.sin(R.h) * 0.5 + Math.cos(R.h) * 0.35 * s, Math.cos(R.h) * 0.4, 0.8 + Math.random(), Math.sin(R.h) * 0.4, 0.16, 0.5); } if (Math.random() < dt * 2.4 * mv) sfxBurst(0.2, 1600, 400, 0.05);
     if (!marAt(R.x, R.z) && groundH(R.x, R.z) > -0.55 && canWalk(R.x, R.z)) { R.y = groundH(R.x, R.z); WK.pe = WK.press = true; setPh('free'); return; }   // hace pie: anda
     // a qué se puede subir: una moto que flote cerca o un pantalán
-    S.moto = CARS.filter(c => c.K.ski && !c.who && !c.npc && !c.onT && groundH(c.x, c.z) < -0.7 && Math.hypot(c.x - R.x, c.z - R.z) < 3.4).sort((a, b) => Math.hypot(a.x - R.x, a.z - R.z) - Math.hypot(b.x - R.x, b.z - R.z))[0] || null; S.pie = null;
+    S.moto = CARS.filter(c => c.K.ski && !c.who && !c.npc && !c.onT && (groundH(c.x, c.z) < -0.7 || PLAT.en(c.x, c.z)) && Math.hypot(c.x - R.x, c.z - R.z) < 3.4).sort((a, b) => Math.hypot(a.x - R.x, a.z - R.z) - Math.hypot(b.x - R.x, b.z - R.z))[0] || null; S.pie = null;
     if (!S.moto && marAt(R.x, R.z)) for (let r = 0.6; r < 2.6 && !S.pie; r += 0.4) for (let i = 0; i < 16; i++) { const x = R.x + Math.cos(i / 16 * TAU) * r, z = R.z + Math.sin(i / 16 * TAU) * r, q = marAt(x, z); if ((q === 2 || q === 3) && canWalk(x, z)) { S.pie = [x, z]; break; } }
     S.lab = S.moto ? S.moto.K.nm ? 'COGER ' + S.moto.K.nm : 'SUBIR A LA MOTO' : S.pie ? 'SALIR DEL AGUA' : '';
     const b = !!(IN.btn.exit || k.Enter), hit = b && !WK.pe && WK.t > 0.3; WK.pe = b; if (!hit) return;

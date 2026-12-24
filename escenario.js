@@ -10,7 +10,7 @@ T.ColorManagement.enabled = true;   // vendor.js lo apaga para el juego de surf;
 const $ = id => document.getElementById(id);
 // versión: si el móvil tiene guardado un index.html viejo (de otra versión que juego.js), se recarga sin caché
 // (como mucho dos veces seguidas, para no entrar en bucle si la web aún no se ha actualizado)
-const KITE_VER = '75';
+const KITE_VER = '76';
 (() => {
   const m = document.querySelector('meta[name="kite-ver"]');
   try {
@@ -178,9 +178,18 @@ const BARF = (() => { const O = [717.2, 287.2], E = [734.3, 293.3], L = Math.hyp
 MAR.sil4 = (() => { const P = MAR.pont[2], t = P[0], nx = -P.uz, nz = P.ux, s = nz > 0 ? 1 : -1, w = (i, a, d) => { const u = P.L - 3 - i * 2.5 + a, e = P[2] / 2 - 0.12 + d; return [P[1][0] + P.ux * u + nx * s * e, P[1][1] + P.uz * u + nz * s * e]; }; return { w, h: Math.atan2(nz * s, nx * s), p: [0, 1, 2, 3].map(i => w(i, 0, 2.35)), en: (x, z, len) => { const dx = x - P[1][0], dz = z - P[1][1], u = dx * P.ux + dz * P.uz, v = (dx * nx + dz * nz) * s; return v > 0 && v < 9 && u > P.L - 13.6; } }; })();
 // el amarre de la barca de pesca (pesca.js): el hueco del costado del varadero que marcó en el mapa, con la popa al muelle
 MAR.pes = (() => { const q = SILES.q, a = [q[9][0], q[9][1]], b = [q[10][0], q[10][1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, u = (-510.96 - a[0]) * ux + (-170.57 - a[1]) * uz, x = a[0] + ux * u - uz * 3.5, z = a[1] + uz * u + ux * 3.5; return { x, z, h: Math.atan2(-uz, ux), en: (px, pz) => Math.abs((px - x) * ux + (pz - z) * uz) < 3 && Math.abs((pz - z) * ux - (px - x) * uz) < 9 }; })();
+// las plataformas flotantes de las motos de agua (plataformas.js): dos entre los dedos del dique y una junto al pantalán de la barca de wake.
+// O, el arranque del dedo del que cuelgan; E, a lo ancho; D, hacia el agua. r: los trozos de cubos [e0, e1, a0, a1]; b: las plazas (centro de la moto, proa a tierra)
+MAR.plat = [[TERR.p.length + 3, 0.6, 3.2, 4, 'g', 10.45], [TERR.p.length + 4, 0.6, 3.2, 3, 'g', 10.4], [TERR.p.length, 1.2, 6.2, 3, 'b', 0]].map(([i, e0, a0, n, k, fin]) => {
+  const p = MAR.pont[i], D = [p.ux, p.uz], E = p.uz > 0 ? [p.uz, -p.ux] : [-p.uz, p.ux], O = p[1], W = (e, a) => [O[0] + E[0] * e + D[0] * a, O[1] + E[1] * e + D[1] * a], a1 = a0 + 1.5, a2 = a1 + 3.9, c0 = e0 + 1.5, u = c0 + 2.3 * n - 1.15 - 0.45, e1 = fin || u + 0.75, r = [[e0, e1, a0, a1]], h = Math.atan2(-D[1], -D[0]);
+  for (let j = 0; j <= n; j++) { const c = c0 + 2.3 * j - 1.15; r.push([j ? c - 0.45 : e0, j < n ? c + 0.45 : e1, a1, a2]); }
+  for (const [x0, x1, y0, y1] of r) MAR.stamp(...W((x0 + x1) / 2, (y0 + y1) / 2), E[0], E[1], x1 - x0, y1 - y0, 3);
+  const b = Array.from({ length: n }, (_, j) => { const c = c0 + 2.3 * j, [x, z] = W(c, a2 - 1.95); return { x, z, h, pie: W(c, a1 - 0.65), out: W(c, a2 + 6) }; }), [cx, cz] = W((e0 + e1) / 2, (a0 + a2) / 2); return { O, E, D, r, b, k, cx, cz, e0, e1, a0, a2 };
+});
+function platEn(x, z) { for (const G of MAR.plat) { const dx = x - G.O[0], dz = z - G.O[1], e = dx * G.E[0] + dz * G.E[1], a = dx * G.D[0] + dz * G.D[1]; if (e > G.e0 - 0.1 && e < G.e1 + 0.3 && a > G.a0 - 0.3 && a < G.a2 + 0.3) return true; } return false; }
 function marAt(x, z) { const i = Math.floor((x - MAR.x0) * 2), j = Math.floor((z - MAR.z0) * 2); return i < 0 || j < 0 || i >= MAR.W || j >= MAR.D ? 0 : MAR.g[j * MAR.W + i]; }
 function marPont(x, z) {   // la altura del pantalán: baja del muelle por la pasarela, en 6 m
-  for (const p of MAR.pont) { const dx = x - p[1][0], dz = z - p[1][1], u = dx * p.ux + dz * p.uz, v = Math.abs(dz * p.ux - dx * p.uz); if (v < p[2] / 2 + 0.6 && u > -1 && u < p.L + 0.6) return lerp(MAR.H, MAR.P, clamp(u / (p[2] < 1.5 ? 3 : 6), 0, 1)); }
+  if (platEn(x, z)) return 0.42; for (const p of MAR.pont) { const dx = x - p[1][0], dz = z - p[1][1], u = dx * p.ux + dz * p.uz, v = Math.abs(dz * p.ux - dx * p.uz); if (v < p[2] / 2 + 0.6 && u > -1 && u < p.L + 0.6) return lerp(MAR.H, MAR.P, clamp(u / (p[2] < 1.5 ? 3 : 6), 0, 1)); }
   return MAR.P;
 }
 // altura del suelo (negativa bajo el agua) y tipo de suelo en un punto

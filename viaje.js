@@ -5,7 +5,7 @@
 //  jeep o en el quad, con él.
 // =====================================================================================
 const BIG = { on: false, z: 0, x: 0, m: 3, pts: new Map(), was: false };   // z, x: el centro; m: metros por punto
-const PLACES = [['🏁 Material Puerto', BASE.x, BASE.z + 7], ['🏁 Material Canet', BASE2.x, BASE2.z + 7], ['🏄 Tablas de surf', BASE3.x, BASE3.z + 7], ['🏄 Tablas Pantalán', BASE4.x, BASE4.z + 7], ['🟡 Moto de agua Canet', MOTO_HOME.x + 1.2, MOTO_HOME.z + 2.4], ['🟡 Moto de agua Puerto', MOTO2_HOME.x + 1.2, MOTO2_HOME.z + 2.4], ['🏄 Olas Pantalán', 1690, -110], ['🏄 Olas Náutico', -330, -150], ['Playa del Puerto', 911, 165], ['Playa sur', 1469, 100], ['Desembocadura', 60, 40], ['Náutico', -640, -8], ['🚤 Motos de agua Náutico', ...MAR.sil4.w(1, 0, -1), 1], ['🛥️ Barca de wake', MAR.dock[1][0] + MAR.n[0] * 9, MAR.dock[1][1] + MAR.n[1] * 9, 1], ['Canet · torre 1', -880, -66], ['Canet · torre 2', -1306, -17], ['Canet · torre 3', -1747, 32], ['Almardà', -2300, 60], ['🪜 Escaleras Pantalán', ...pw(911, 38)], ['Mar adentro', 400, -2350]];
+const PLACES = [['🏁 Material Puerto', BASE.x, BASE.z + 7], ['🏁 Material Canet', BASE2.x, BASE2.z + 7], ['🏄 Tablas de surf', BASE3.x, BASE3.z + 7], ['🏄 Tablas Pantalán', BASE4.x, BASE4.z + 7], ['🟡 Moto de agua Canet', MOTO_HOME.x + 1.2, MOTO_HOME.z + 2.4], ['🟡 Moto de agua Puerto', MOTO2_HOME.x + 1.2, MOTO2_HOME.z + 2.4], ['🏄 Olas Pantalán', 1690, -110], ['🏄 Olas Náutico', -330, -150], ['Playa del Puerto', 911, 165], ['Playa sur', 1469, 100], ['Desembocadura', 60, 40], ['Náutico', -640, -8], ['🚤 Motos de agua Náutico', ...MAR.plat[0].b[1].pie, 1], ['🛥️ Barca de wake', MAR.dock[1][0] + MAR.n[0] * 9, MAR.dock[1][1] + MAR.n[1] * 9, 1], ['Canet · torre 1', -880, -66], ['Canet · torre 2', -1306, -17], ['Canet · torre 3', -1747, 32], ['Almardà', -2300, 60], ['🪜 Escaleras Pantalán', ...pw(911, 38)], ['Mar adentro', 400, -2350]];
 const bigEl = document.createElement('div'); bigEl.id = 'bigmap'; bigEl.hidden = true;
 bigEl.innerHTML = `<canvas></canvas><div class="bmT"><b>¿Adónde vas?</b><span>Pincha en el mapa y te lleva</span></div><button class="bmX" aria-label="Cerrar el mapa">✕</button><div class="bmZ"><button aria-label="Acercar">+</button><button aria-label="Alejar">−</button></div><div class="bmP">${PLACES.map((p, i) => `<button data-i="${i}">${p[0]}</button>`).join('')}</div>`;
 document.body.appendChild(bigEl);
@@ -40,7 +40,7 @@ function drawBig() {
   for (const [x, z] of TOWERS) dot(x, z, 4, '#7a4a30');
   for (const [x, z] of [[-1291, 18], [907, 247]]) dot(x, z, 7, '#d3222a', m < 2.5 ? 'Socorristas' : '', true); dot(-1279, -20, 7, '#1c57a5', m < 1.6 ? 'Punto accesible' : '', true);
   for (const P of POSTS) dot(P.x, P.z, 7, '#ffc56b', m < 2.5 ? P.surf ? 'Tablas de surf' : 'Material' : '');
-  for (const M of SILMOT.L) dot(M.x, M.z, 5, '#19c2d8', m < 0.9 ? M.K.nm : '', true);
+  PLAT.draw(g, bigXY); for (const M of SILMOT.L) dot(M.x, M.z, 5, '#19c2d8', m < 0.4 ? M.K.nm : '', true);
   for (const M of MOTOS) dot(M.x, M.z, 7, '#ffd100', m < 1.6 ? 'Moto de agua' : '', true);
   for (const C of CARS) if (C.pol) dot(C.x, C.z, 6, '#2563ff', m < 1.6 && C.pol.cars[0] === C ? 'Policía' : '', true);
   dot(JEEP.x, JEEP.z, 7, '#e2582a', m < 1.2 ? 'Jeep' : '', true); for (const C of CARS) if (C.K === QUAD.K) dot(C.x, C.z, 6, '#d01c20', m < 1.2 ? 'Quad' : '', true);

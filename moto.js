@@ -96,12 +96,12 @@ function placeSleds(t) {   // los de la camilla, pegados a su moto cuando ya se 
   for (const id in NET.peers) { const P = NET.peers[id]; if (!P.vis || !P.st || !P.st.sl) continue; const mine = P.st.sl === NET.id && WK.ph === 'drive' && CAR === MOTO, h = mine ? null : sledHost(P.st.sl), m = mine ? MOTO.m : h && h.m; if (!m) continue; const s = sledSeat(m); P.pos.copy(s.p); P.q.copy(s.q); P.vis.inn.position.copy(s.p); P.vis.inn.quaternion.copy(s.q); P.vis.inn.updateMatrixWorld(true); P.vis.label.position.set(s.p.x, s.p.y + 1.6, s.p.z); }
   if (WK.ph === 'sled') placeSled(t); if (window.__SH) SH.coloca(t);
 }
-function motoHome(L = MOTOS) { for (const M of L) if (!M.npc && !M.who && !(L.length > 1 && M.n && window.__SH && !SH.solo(M.x, M.z, 60))) Object.assign(M, M.home, { n: M.n ? M.n + 1 : 0, tgt: null, onT: !M.agua, v: 0, vh: M.home.h, st: 0, vy: 0, air: false, lean: 0, fold: 1, used: false, y: groundH(M.home.x, M.home.z) + 0.38 }); }
+function motoHome(L = MOTOS) { for (const M of L) if (!M.npc && !M.who && !(L.length > 1 && M.n && window.__SH && !SH.solo(M.x, M.z, 60))) Object.assign(M, M.agua ? PLAT.casa(M) && M.home : M.home, { ba: null, ep: false, n: M.n ? M.n + 1 : 0, tgt: null, onT: !M.agua, v: 0, vh: M.home.h, st: 0, vy: 0, air: false, lean: 0, fold: 1, used: false, y: M.agua ? 0.16 : groundH(M.home.x, M.home.z) + 0.38 }); }
 const seaward = (x, z) => inland(x, z) + Math.PI;
 // apoyada en el remolque, varada en la orilla o flotando con las olas
 function settleMoto(dt, C = MOTO) {
-  const c = Math.cos(C.h), s = Math.sin(C.h), at = (a, b) => { const x = C.x + c * a - s * b, z = C.z + s * a + c * b, g = groundH(x, z); return C.onT ? g + 0.38 : Math.max(g + 0.02, surfaceH(x, z, GAME.t) - 0.2); };
-  const f = at(1.2, 0), b = at(-1.2, 0), l = at(0, -0.5), r = at(0, 0.5), k = dt < 0 ? 1 : clamp(dt * 9, 0, 1), plane = C.onT ? 0 : smooth(3, 13, Math.abs(C.v)), y = Math.max((f + b + l + r) / 4 + 0.1 * plane, C.onT ? -9 : groundH(C.x, C.z) + 0.02);
+  const c = Math.cos(C.h), s = Math.sin(C.h), at = (a, b) => { const x = C.x + c * a - s * b, z = C.z + s * a + c * b, g = groundH(x, z), e = window.__PLAT ? PLAT.sup(x, z) : -9; return C.onT ? g + 0.38 : Math.max(e > -9 ? e : g + 0.02, surfaceH(x, z, GAME.t) - 0.2); };
+  const f = at(1.2, 0), b = at(-1.2, 0), l = at(0, -0.5), r = at(0, 0.5), k = dt < 0 ? 1 : clamp(dt * 9, 0, 1), plane = C.onT ? 0 : smooth(3, 13, Math.abs(C.v)), y = Math.max((f + b + l + r) / 4 + 0.1 * plane, C.onT || window.__PLAT && PLAT.sup(C.x, C.z) > -9 ? -9 : groundH(C.x, C.z) + 0.02);
   if (dt > 0 && !C.onT && WK.ph === 'drive' && CARU === C) {   // salta en las olas si va rápida
     const up = (y - C.ly) / dt; C.vy -= 9.8 * dt; const ny = C.y + C.vy * dt;
     if (ny > y + 0.02) { C.y = ny; C.air = C.y > y + 0.25; C.jt = (C.jt || 0) + dt; C.jm = Math.max(C.jm || 0, C.y - y); } else {
@@ -120,7 +120,7 @@ function pantalanJunto(C) { if (!marAt(C.x, C.z)) return null; for (let r = 1.1;
 function updateMoto(dt) {
   WK.t += dt; const t = WK.t, k = IN.kb, C = MOTO; WK.cr = 0; WK.near = false; R.kiteIn = 0; R.foil = 0; R.turn = 0; R.yr = 0; R.yaw = Math.PI / 2; R.v = 0; RIDER.state = 'walk'; RIDER.vel.set(0, 0, 0); RIDER.edge = 0; WK.pu = 0;
   const sea = PL.keep ? C.h : seaward(C.x, C.z), end = Math.cos(C.h - sea) > 0 ? -1 : 1;   // se empuja por el lado de tierra
-  if (WK.ph === 'geton' && !C.onT && groundH(C.x, C.z) < -1.05 && groundH(R.x, R.z) > 0) {   // está a flote al lado de un pantalán: se sube de un salto
+  if (WK.ph === 'geton' && !C.onT && (groundH(C.x, C.z) < -1.05 || PLAT.en(C.x, C.z)) && groundH(R.x, R.z) > 0) {   // está a flote al lado de un pantalán: se sube de un salto
     const a = Math.atan2(C.z - R.z, C.x - R.x); R.h += clamp(angDiff(R.h, a), -8 * dt, 8 * dt); WK.sp = 0; if (t > 0.25) { C.p0 = [R.x, R.z]; C.vh = C.h; PL.keep = true; setPh('sit'); if (C.K.nm) say(C.K.nm + '<small>hasta ' + Math.round(C.K.mv * 3.6) + ' km/h · en el puerto, despacio</small>', 'info', 2.4); }
   } else if (WK.ph === 'geton') {
     const [x, z] = carPt(end * 2.12, 0), d = Math.hypot(x - R.x, z - R.z), a = Math.atan2(z - R.z, x - R.x), look = Math.atan2(C.z - R.z, C.x - R.x);
@@ -140,7 +140,7 @@ function updateMoto(dt) {
     R.x = x; R.z = z; R.y = Math.max(groundH(x, z), -1.05); if (t > 2.15) { C.p0 = [R.x, R.z]; setPh('sit'); }
   } else if (WK.ph === 'sit') {
     C.seat = ease(t / 1.1); C.h += clamp(angDiff(C.h, sea), -2.6 * dt, 2.6 * dt); C.vh = C.h;
-    if (t > 1.15 && Math.abs(angDiff(C.h, sea)) < 0.5 || t > 3) { C.seat = 1; PL.keep = false; C.used = true; C.off = false; C.vy = 0; WK.press = true; WK.camT = 9; setPh('drive'); sfxThump(80, 0.4, 0.3); say('¡A FONDO!<small>derecha: pulsa para acelerar y arrastra para mirar · izquierda: gira</small>', 'clean', 2.8); }
+    if (t > 1.15 && Math.abs(angDiff(C.h, sea)) < 0.5 || t > 3) { C.seat = 1; PL.keep = false; C.used = true; C.off = false; C.vy = 0; C.ba = null; WK.press = true; WK.camT = 9; setPh('drive'); sfxThump(80, 0.4, 0.3); if (PLAT.en(C.x, C.z)) say('MARCHA ATRÁS<small>mantén ATRÁS y baja sola de la plataforma</small>', 'clean', 3); else say('¡A FONDO!<small>derecha: pulsa para acelerar y arrastra para mirar · izquierda: gira</small>', 'clean', 2.8); }
   } else if (WK.ph === 'drive') {
     const P = pedals(C, dt), ix = P.ix; let iy = P.iy; const bk = P.brake && !C.air && !C.off;
     const [cx, cy] = carLook(dt); WK.cy += cx * 1.25 * dt; WK.cp = clamp(WK.cp - cy * 0.6 * dt, -0.02, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
@@ -152,20 +152,20 @@ function updateMoto(dt) {
     if (!C.air) { if (bk) C.v -= Math.sign(C.v) * Math.min(av, 7.5 * dt); if (iy > 0) C.v += (C.v < 0 ? 9 : (C.K.ma || 8.5) * (1 - (C.v / (C.K.mv || 24)) ** 2)) * iy * dt; else if (iy < 0) C.v += (C.v > 0.3 ? 8 : 2.6 * Math.max(0, 1 + C.v / 3.5)) * iy * dt; C.v -= Math.sign(C.v) * Math.min(av, ((iy ? 0.1 : 0.7) + 0.10 * av * (iy ? 0 : 1) + (C.off ? 6 : 0) + Math.abs(ix) * av * 0.05) * dt); }
     C.st = lerp(C.st, ix * 0.45, clamp(dt * 6, 0, 1)); const yr = C.st / 0.45 * (0.25 + 1.25 * smooth(0, 7, av)) * (1 - 0.35 * av / 24) * (iy > 0.1 ? 1 : 0.7) * (C.air ? 0.3 : 1) * (C.v < -0.2 ? -1 : 1) * (bk ? 1.7 : 1);
     C.h += yr * dt; C.vh += angDiff(C.vh, C.h) * clamp(dt * (C.air ? 0 : bk ? 1 : 3.2), 0, 1); C.lean = lerp(C.lean, C.st / 0.45 * 0.34 * smooth(2, 12, av), clamp(dt * 4, 0, 1)); C.pit = lerp(C.pit, clamp((C.v - v0) / dt * 0.012, -0.05, 0.065), clamp(dt * 4, 0, 1));
-    const vx = Math.cos(C.vh) * C.v, vz = Math.sin(C.vh) * C.v, nx = clamp(C.x + vx * dt, -3350, 3350), nz = Math.max(C.z + vz * dt, -3350), nose = (C.v < 0 ? -1 : 1) * 1.5; let hit = null;
-    for (const [a, b] of [[nose, 0], [nose * 0.6, 0.5], [nose * 0.6, -0.5], [0, 0]]) { const h = solidAt(nx + Math.cos(C.h) * a - Math.sin(C.h) * b, nz + Math.sin(C.h) * a + Math.cos(C.h) * b, 'moto'); if (h && h !== 'playa') { hit = h; break; } if (h) hit = h; }
-    if (hit && hit !== 'playa') { if (av > 2.5) { sfxThump(60, 0.5, 0.25); sfxSplash(0.5); say('¡CUIDADO!<small>' + hit + '</small>', 'fall', 1.1); } if (solidAt(C.x, C.z, 'moto')) { C.x = nx; C.z = nz; } C.v *= -0.3; }
+    const vx = Math.cos(C.vh) * C.v, vz = Math.sin(C.vh) * C.v, nx = clamp(C.x + vx * dt, -3350, 3350), nz = Math.max(C.z + vz * dt, -3350), nose = (C.v < 0 ? -1 : 1) * 1.5; let hit = null; const rl = PLAT.rail(C, dt, iy);
+    if (!rl) for (const [a, b] of [[nose, 0], [nose * 0.6, 0.5], [nose * 0.6, -0.5], [0, 0]]) { const h = solidAt(nx + Math.cos(C.h) * a - Math.sin(C.h) * b, nz + Math.sin(C.h) * a + Math.cos(C.h) * b, 'moto'); if (h && h !== 'playa') { hit = h; break; } if (h) hit = h; }
+    if (rl) ; else if (hit && hit !== 'playa') { if (av > 2.5) { sfxThump(60, 0.5, 0.25); sfxSplash(0.5); say('¡CUIDADO!<small>' + hit + '</small>', 'fall', 1.1); } if (solidAt(C.x, C.z, 'moto')) { C.x = nx; C.z = nz; } C.v *= -0.3; }
     else { C.x = nx; C.z = nz; if (hit) { C.off = true; C.v *= Math.exp(-3.5 * dt); if (groundH(C.x, C.z) > 0.05) C.v = 0; } }   // vara en la arena
     R.v = Math.abs(C.v);
     if (bk && C.v > 3 && Math.random() < dt * 40) for (const s of [-1, 1]) { const [x, z] = carPt(-1.2, s * 0.6); emit(x, C.y + 0.2, z, vx * 0.6 + (Math.random() - 0.5) * 3, 1.5 + Math.random() * 2, vz * 0.6 + (Math.random() - 0.5) * 3, 0.36, 0.8); }   // clavada: levanta una cortina de agua
     if (av > 3 && !C.air && Math.random() < dt * (10 + av * 4)) { const [x, z] = carPt(-1.8, 0), f = av * 0.12, j = iy > 0 ? 1.6 : 0.7; emit(x, surfaceH(x, z, GAME.t) + 0.15, z, -Math.cos(C.h) * f + (Math.random() - 0.5) * 2, (1 + Math.random() * 1.6) * j, -Math.sin(C.h) * f + (Math.random() - 0.5) * 2, 0.32, 0.8); for (const s of [-1, 1]) { const [u, w] = carPt(0.5, s * 0.65); emit(u, C.y + 0.3, w, vx * 0.4 - Math.sin(C.h) * s * (1.5 + av * 0.12), 0.8 + Math.random(), vz * 0.4 + Math.cos(C.h) * s * (1.5 + av * 0.12), 0.24, 0.6); } }
     if (C.off && Math.abs(C.v) < 0.35) {
-      C.v = 0; C.gas = 0; const o = [[-0.2, -1.15], [-0.2, 1.15], [2.2, 0], [-2.2, 0], [0.8, -1.3], [0.8, 1.3]].map(p => carPt(...p)).filter(p => canWalk(...p)).sort((a, b) => groundH(...b) - groundH(...a))[0] || pantalanJunto(C);
+      C.v = 0; C.gas = 0; const b = PLAT.en(C.x, C.z), o = b && canWalk(...b.pie) ? b.pie : [[-0.2, -1.15], [-0.2, 1.15], [2.2, 0], [-2.2, 0], [0.8, -1.3], [0.8, 1.3]].map(p => carPt(...p)).filter(p => canWalk(...p)).sort((a, b) => groundH(...b) - groundH(...a))[0] || pantalanJunto(C);
       if (o) { C.p0 = o; C.nad = false; setPh('off'); } else if (groundH(C.x, C.z) < -0.7) { C.p0 = carPt(-0.3, 1.5); C.nad = true; setPh('off'); }   // donde cubre: al agua, y la moto se queda flotando
       else { C.off = false; if (!C.say) { C.say = 2.5; say('AQUÍ NO PUEDES BAJAR', 'info', 1.6); } }
     }
   } else if (WK.ph === 'off') {
-    C.seat = 1 - ease(t / 0.95); if (t > 1) { C.seat = 0; C.lean = C.pit = C.st = 0; [R.x, R.z] = C.p0; R.h = sea + Math.PI; R.y = groundH(R.x, R.z); WK.sp = 0; WK.press = WK.pe = true; if (C.nad && NAD.entra(R.x, R.z, Math.atan2(R.z - C.z, R.x - C.x), 'AL AGUA<small>la moto se queda flotando aquí · nada con el círculo izquierdo y vuelve a subirte cuando quieras</small>', 0.5)) return; setPh('free'); if (!(VIC.on && VIC.s > 2)) say('A PIE<small>la moto te espera donde la has dejado</small>', 'info', 2.2); return; }
+    C.seat = 1 - ease(t / 0.95); if (t > 1) { C.seat = 0; C.lean = C.pit = C.st = 0; [R.x, R.z] = C.p0; R.h = sea + Math.PI; R.y = groundH(R.x, R.z); WK.sp = 0; WK.press = WK.pe = true; if (C.nad && NAD.entra(R.x, R.z, Math.atan2(R.z - C.z, R.x - C.x), 'AL AGUA<small>la moto se queda flotando aquí · nada con el círculo izquierdo y vuelve a subirte cuando quieras</small>', 0.5)) return; setPh('free'); const b = PLAT.en(C.x, C.z); C.ba = null; if (b && C.agua) PLAT.casa(C, b); if (!(VIC.on && VIC.s > 2)) say(b ? 'EN SU PLATAFORMA<small>la moto se queda en su sitio</small>' : 'A PIE<small>la moto te espera donde la has dejado</small>', 'info', 2.2); return; }
   }
   if (WK.ph === 'sit' || WK.ph === 'drive' || WK.ph === 'off') { const [x, z] = carPt(C.K.seat[0], 0); R.x = x; R.z = z; R.h = C.h; R.y = C.y; }
   if (CAR.load && WK.gear) { WK.gear.x = WK.gear.bx = JEEP.x; WK.gear.z = WK.gear.bz = JEEP.z; }
