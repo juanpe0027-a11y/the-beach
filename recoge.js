@@ -6,10 +6,10 @@
 //  · El mobiliario que has tirado lo recoge a mano otro ayudante, y tu material olvidado vuelve al puesto.
 // =====================================================================================
 const RCG = (() => {
-  const ESPERA = 45, VIS = 170, L = CARS.map((c, i) => ({ c, i, casa: c.casa || c.home || { x: c.x, z: c.z, h: c.h }, sol: 0 })).filter(q => !q.c.pol && !q.c.ctl && (!q.c.tra || q.c.casa)), FIG = [], SEVA = [];
+  const ESPERA = 45, VIS = 170, L = CARS.map((c, i) => ({ c, i, casa: c.casa || c.home || { x: c.x, z: c.z, h: c.h }, sol: 0 })).filter(q => !q.c.pol && !q.c.ctl && !q.c.papel && (!q.c.tra || q.c.casa)), FIG = [], SEVA = [];
   const vivos = () => Object.keys(NET.peers).filter(id => SH.live(NET.peers[id])), mando = () => !vivos().some(id => id < NET.id), cerca = (x, z, d) => Math.hypot(R.x - x, R.z - z) < d || !SH.solo(x, z, d);
   const mira = (x, z) => { const e = camera.matrixWorld.elements, dx = x - camera.position.x, dz = z - camera.position.z, d = Math.hypot(dx, dz) || 1; return d < 90 && (-e[8] * dx - e[10] * dz) / d > 0.35; };
-  function fig() { let f = FIG.find(q => !q.oc); if (!f && FIG.length < 5) { f = TR.monta(TR.LOOK[[4, 6, 1, 2, 7][FIG.length]], { pose: TR.pose }); if (!f) return null; FIG.push(f); } if (!f) return null; Object.assign(f, { oc: true, go: 0, pro: 0, lt: 0, nc: 0, sl: 0, pu: 0, sp: 0, sk: 0 }); return f; }
+  function fig() { let f = FIG.find(q => !q.oc); if (!f && FIG.length < 8) { f = TR.monta(TR.LOOK[[4, 6, 1, 2, 7, 5, 3, 0][FIG.length] % TR.LOOK.length], { pose: TR.pose }); if (!f) return null; FIG.push(f); } if (!f) return null; Object.assign(f, { oc: true, go: 0, pro: 0, lt: 0, nc: 0, sl: 0, pu: 0, sp: 0, sk: 0 }); return f; }
   const deja = f => { if (!f) return; f.oc = false; f.pu = 0; f.inn.visible = false; if (f.label) f.label.visible = false; };
   function seva(f, a) { if (!f) return; f.pu = 0; f.va = 9; f.a = a; SEVA.push(f); }   // ha terminado: se marcha andando
 
@@ -113,22 +113,22 @@ const RCG = (() => {
   }
 
   // ---- el mobiliario tirado: lo coge, lo lleva y lo deja como estaba
-  const O = { f: null, e: null, t: 0, st: 0, w: 0 };
-  function va(f, x, z, v, dt) {
+  const OS = [0, 1, 2].map(i => ({ f: null, e: null, t: 0, st: 0, w: i * 0.7 })), libre = (e, O) => !OS.some(o => o !== O && o.e === e);   // hasta tres a la vez
+  function va(f, x, z, v, dt, O) {
     const a = Math.atan2(z - f.z, x - f.x), d = Math.hypot(x - f.x, z - f.z); f.sp = lerp(f.sp, Math.min(v, d * 2 + 0.3), clamp(dt * 5, 0, 1)); const s = f.sp * dt; f.lb = Math.max(0, (f.lb || 0) - dt);
     for (const q of f.lb > 0 ? [f.ls * 0.9, f.ls * 1.5, f.ls * 2.1, 0] : [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2.1, -2.1]) { const X = f.x + Math.cos(a + q) * (s + 0.35), Z = f.z + Math.sin(a + q) * (s + 0.35); if (!TR.pisa(X, Z) || OBST.some(o => o[2] > 0 && o[2] < 3 && (!O.e || o !== O.e.ob) && Math.hypot(o[0] - X, o[1] - Z) < o[2] + 0.12 && Math.hypot(o[0] - X, o[1] - Z) < Math.hypot(o[0] - f.x, o[1] - f.z))) continue; if (Math.abs(q) > 0.9 && !(f.lb > 0)) { f.lb = 1.2; f.ls = Math.sign(q); } f.x += Math.cos(a + q) * s; f.z += Math.sin(a + q) * s; psTurn(f, a + q, dt, 6); break; } return d;
   }
-  function mobiliario(dt, t) {
+  function mobiliario(dt, t, O) {
     const F = TR.MU.fuera, f = O.f; if (!f) {
-      if ((O.w -= dt) > 0 || !GAME.running || !F.length) return; O.w = 2; let b = null, bd = 110; for (const e of F) { const d = Math.hypot(e.x - R.x, e.z - R.z); if (e.t > 15 && !TR.MU.act.includes(e) && d < bd && d > 3) { b = e; bd = d; } } if (!b) return;
+      if ((O.w -= dt) > 0 || !GAME.running || !F.length) return; O.w = 1.2; let b = null, bd = 110; for (const e of F) { const d = Math.hypot(e.x - R.x, e.z - R.z); if (e.t > 4 && !TR.MU.act.includes(e) && libre(e, O) && d < bd && d > 2.5) { b = e; bd = d; } } if (!b) return;
       for (let k = 0; k < 14; k++) { const a = Math.random() * TAU, r = 14 + Math.random() * 22, x = b.x + Math.cos(a) * r, z = b.z + Math.sin(a) * r; if (!TR.pisa(x, z) || mira(x, z) || Math.hypot(x - R.x, z - R.z) < 8) continue; const g = fig(); if (!g) return; Object.assign(g, { x, z, a: a + Math.PI, sp: 0, lb: 0 }); O.f = g; O.e = b; O.st = 0; O.t = 0; break; } return;
     }
     const e = O.e, lejos = Math.hypot(f.x - R.x, f.z - R.z) > 200; f.inn.rotation.set(0, 0, 0); f.inn.visible = true; O.t += dt;
-    if (lejos || !GAME.running || !F.includes(e) || TR.MU.act.includes(e)) { if (O.st === 1 && F.includes(e) && !TR.MU.act.includes(e)) { e.y = groundH(e.x, e.z); e.ob[2] = e.r0; TR.coloca(e); } O.f = O.e = null; O.w = 3; if (lejos) deja(f); else seva(f, f.a); return; }
-    if (O.st === 0) { if (va(f, e.x, e.z, 2.6, dt) < 0.75 + e.r * 0.5 || O.t > 35) { O.st = 1; O.t = 0; f.pu = 1; e.ob[2] = 0; TR.habla(f, ['¡Venga, esto a su sitio!', 'Siempre recogiendo yo…', '¿Quién ha sido?', 'Hala, a colocarlo'], 2.2); } }
+    if (lejos || !GAME.running || !F.includes(e) || TR.MU.act.includes(e)) { if (O.st === 1 && F.includes(e) && !TR.MU.act.includes(e)) { e.y = groundH(e.x, e.z); e.ob[2] = e.pie ? 0 : e.r0; TR.coloca(e); } O.f = O.e = null; O.w = 3; if (lejos) deja(f); else seva(f, f.a); return; }
+    if (O.st === 0) { if (va(f, e.x, e.z, 2.8, dt, O) < 0.75 + e.r * 0.5 || O.t > 35) { O.st = 1; O.t = 0; f.pu = 1; e.ob[2] = 0; TR.habla(f, ['¡Venga, esto a su sitio!', 'Siempre recogiendo yo…', '¿Quién ha sido?', 'Hala, a colocarlo'], 2.2); } }
     else {
-      const d = va(f, e.x0, e.z0, 1.9, dt), k = clamp(dt * 6, 0, 1); e.x = lerp(e.x, f.x + Math.cos(f.a) * (0.55 + e.r * 0.5), k); e.z = lerp(e.z, f.z + Math.sin(f.a) * (0.55 + e.r * 0.5), k); e.y = lerp(e.y, groundH(f.x, f.z) + 0.45, k); e.fa = lerp(e.fa, 0, k); e.ob[0] = e.x; e.ob[1] = e.z;
-      if (d < 0.7 + e.r * 0.5 || O.t > 45) { Object.assign(e, { x: e.x0, y: e.o.y, z: e.z0, fa: 0, fq: 0, ry: e.o.ry || 0 }); e.ob[0] = e.x; e.ob[1] = e.z; e.ob[2] = e.r0; F.splice(F.indexOf(e), 1); f.pu = 0; O.st = 0; O.t = 0; let b = null, bd = 45; for (const q of F) { const D = Math.hypot(q.x - f.x, q.z - f.z); if (q.t > 12 && !TR.MU.act.includes(q) && D < bd) { b = q; bd = D; } } if (b) O.e = b; else { O.f = O.e = null; seva(f, f.a + 2.6); } }
+      const d = va(f, e.x0, e.z0, 2.1, dt, O), k = clamp(dt * 6, 0, 1); e.x = lerp(e.x, f.x + Math.cos(f.a) * (0.55 + e.r * 0.5), k); e.z = lerp(e.z, f.z + Math.sin(f.a) * (0.55 + e.r * 0.5), k); e.y = lerp(e.y, groundH(f.x, f.z) + 0.45, k); e.fa = lerp(e.fa, 0, k); e.ob[0] = e.x; e.ob[1] = e.z;
+      if (d < 0.7 + e.r * 0.5 || O.t > 45) { TR.MU.pon(e); f.pu = 0; O.st = 0; O.t = 0; let b = null, bd = 45; for (const q of F) { const D = Math.hypot(q.x - f.x, q.z - f.z); if (q.t > 3 && !TR.MU.act.includes(q) && libre(q, O) && D < bd) { b = q; bd = D; } } if (b) O.e = b; else { O.f = O.e = null; seva(f, f.a + 2.6); } }
       TR.coloca(e);
     } TR.pinta(f, dt, t);
   }
@@ -137,7 +137,7 @@ const RCG = (() => {
     const g = WK.gear; if (!g || WK.none || LOAD.on || !GAME.running || R.state !== 'walk' || Math.hypot(g.x - R.x, g.z - R.z) < 60 || !['free', 'drive', 'pass', 'ketch', 'boat', 'pesca', 'nado', 'kayak'].includes(WK.ph)) { ol = 0; return; }
     if ((ol += dt) < 60) return; ol = 0; Object.assign(WK, { gear: null, none: true, ks: BASE.ks || null, bd: { to: 'feet' }, wg: { to: 'ride' }, bar: 'hand', kg: 1, carry: 0, right: 0, item: null, near: false }); nude(); say('TU MATERIAL ESTÁ EN EL PUESTO<small>lo ha recogido un ayudante</small>', 'info', 2.6);
   }
-  function tick(dt, t) { pareja(dt); for (const q of L) vehiculo(q, dt); mobiliario(dt, t); material(dt); }
-  return { L, O, FIG, SEVA, M2, lleva, vuelta, ida, tick, tras, act: () => L.some(q => q.v && q.v.A), net: () => { const l = L.filter(q => q.v && (q.v.A || q.v.sale || q.v.pausa !== undefined)).map(q => q.i); return l.length ? l : null; } };
+  function tick(dt, t) { pareja(dt); for (const q of L) vehiculo(q, dt); for (const O of OS) mobiliario(dt, t, O); material(dt); }
+  return { L, OS, FIG, SEVA, M2, lleva, vuelta, ida, tick, tras, act: () => L.some(q => q.v && q.v.A), net: () => { const l = L.filter(q => q.v && (q.v.A || q.v.sale || q.v.pausa !== undefined)).map(q => q.i); return l.length ? l : null; } };
 })();
 window.__RCG = RCG;

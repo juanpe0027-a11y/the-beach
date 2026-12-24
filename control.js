@@ -93,7 +93,7 @@ const CTL = (() => {
     Object.assign(S, { f: 'libre', t: 0, imm: 0, tr: [], host: null, m: 'x', v: 0, wait: S.id * 6, dm: 99, far: 0, pg: 0, cor: 0, ch: 0 }); S.home = S.cars;
     S.cars = S.home.map(([x, z, h], i) => { const c = mkCar({ x, z, h }, i ? K2 : K1); c.m = haz(i === 1, S.pto); c.npc = 1; c.ctl = S; c.i = 0; c.ob = [-1, 0, 1].map(k => [x + Math.cos(h) * k * 1.2, z + Math.sin(h) * k * 1.2, 0.86]); OBST.push(...c.ob); CARS.push(c); const C = CAR; CAR = c; settleCar(-1); CAR = C; return c; });
     S.cops = S.post.map(([x, z, h], i) => ({ ...mkCop(S.cars[i >> 1], i % 2 ? 1 : -1, (S.pto ? 2 : 0) + i % 2), x, z, h, s: 'run', tipo: TIPO[i], cara: S.cara[i], i, ac: 'jarras', pose, em: 0 }));
-    inst(conoG, MAT(0xffffff, 0.7, 0, { vertexColors: true }), S.cono.map(([x, z]) => ({ x, y: groundH(x, z), z })), world, true);
+    const cn = S.cono.map(([x, z]) => ({ x, y: groundH(x, z), z })); cn.mv = { r: 0.2, ma: 3, tu: 1, al: 0.14 }; inst(conoG, MAT(0xffffff, 0.7, 0, { vertexColors: true }), cn, world, true);
   }
 
   // =====================================================================================

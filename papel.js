@@ -21,14 +21,15 @@ const VID = (() => {
   const POSTAS = [[-1288.5, 13.5], [907, 238]], pieT = i => { const [x, z] = TOWERS[i]; return i < 3 ? enTorre(i, 1.17, 4.4) : enTorre(i, 0, -2.6); };
   function enTorre(i, a, b) { const [x, z] = TOWERS[i], ry = -Math.atan2(shoreZ(x + 25) - shoreZ(x - 25), 50), c = Math.cos(ry), s = Math.sin(ry); return [x + a * c + b * s, z - a * s + b * c]; }
   let PTS = null; const puestos = () => PTS ||= [...POSTAS, ...TOWERS.map((_, i) => pieT(i))], cercano = (x, z) => puestos().map(p => [Math.hypot(p[0] - x, p[1] - z), p]).sort((a, b) => a[0] - b[0])[0];
-  // un buggy y un quad en cada playa, solo para quien juega de policía
-  const PV = [[[-1297, 3, -Math.PI / 2], [-1293, 3, -Math.PI / 2]], [[921, 232, -Math.PI / 2], [925, 232, -Math.PI / 2]]].map((L, pto) => L.map(([x, z, h], i) => { const c = mkCar({ x, z, h }, i ? PQ_K : POL_K); c.m = i ? makePQ(pto) : makeBuggy(pto); c.papel = 1; c.casa0 = { x, z, h }; CARS.push(c); return c; }));
+  // el buggy de Canet y el quad del Puerto de quien juega de policía: solo están cuando alguien sale de servicio; si no, guardados
+  const FUERA = 6000, guarda = c => Object.assign(c, { x: c.casa0.x, z: FUERA, v: 0, st: 0, seat: 0, used: false, gas: 0, off: false });
+  const PV = [[[-1297, 3, -Math.PI / 2]], [[921, 232, -Math.PI / 2]]].map((L, pto) => L.map(([x, z, h], i) => { const c = mkCar({ x, z, h }, pto ? PQ_K : POL_K); c.m = pto ? makePQ(pto) : makeBuggy(pto); c.papel = 1; c.pto = pto; c.casa0 = { x, z, h }; guarda(c); CARS.push(c); return c; }));
   const aCasa = c => Object.assign(c, { ...c.casa0, vh: c.casa0.h, v: 0, st: 0, seat: 0, used: false, gas: 0, off: false });
   function ponte(p) { const q = canWalk(...p) ? p : nearestSpot(p[0], p[1], canWalk, 400, 0.5) || p; [R.x, R.z] = q; R.y = groundH(...q); R.h = -Math.PI / 2; Object.assign(WK, { cy: -1.2, cp: 0.2, camT: 9, sp: 0, look: null, press: true, pe: true }); }
   function sale() {
     V.v = 100; V.k = V.cae = V.m = V.ag = 0; V.tor = V.cu = null; V.inm = 3; const r = rol(), p = delPuerto() ? 1 : 0; if (!r) return;
     if (r === 'soc') { if (V.sal) { ponte(POSTAS[p]); say('EN LA POSTA<small>acércate a quien esté en el suelo y cúralo</small>', 'clean', 3); } else torre(p ? 1 : 4); return; }
-    const c = PV[p][V.sal ? 1 : 0]; if (c.who) { ponte([c.casa0.x - 3, c.casa0.z]); say('DE SERVICIO<small>tu compañero ya se ha llevado el ' + c.K.n.toLowerCase() + '</small>', 'clean', 3); return; }
+    const c = PV[p][0]; if (c.who) { ponte([c.casa0.x - 3, c.casa0.z]); say('DE SERVICIO<small>tu compañero ya se ha llevado el ' + c.K.n.toLowerCase() + '</small>', 'clean', 3); return; }
     if (WK.ph !== 'free') return; aCasa(c); c.n = (c.n || 0) + 1; CAR = c; settleCar(-1); [R.x, R.z] = [c.x, c.z]; c.p0 = copDoor(c, -1); c.seat = 1; c.used = true; c.off = false; c.hb = 0; c.wh = c.wm = c.dm = 0; c.side = -1; WK.look = null; WK.cy = c.h; WK.camT = 9; WK.press = true; setPh('drive'); say('DE SERVICIO<small>bájate al lado de alguien y detenlo · 🚨 pone la sirena</small>', 'clean', 3.4);
   }
   function torre(i) {   // baja por la escalera hasta la arena
@@ -88,12 +89,12 @@ const VID = (() => {
   function fijos(dt) {
     for (let i = KG.length; i--;) {
       const g = KG[i], o = g.o, s = o.s ?? 1; if (g.ko > 0) { g.ko -= dt; g.kk = Math.min(1, g.kk + dt * 3.4); if (g.ko <= 0) { g.ko = 0; g.vi = 100; } } else g.kk = Math.max(0, g.kk - dt * 1.2); const k = ease(g.kk); if (!(g.ko > 0) && !g.kk) { g.ob0[2] = 0.35; KG.splice(i, 1); }
-      X1.set(Math.sin(g.ka), 0, -Math.cos(g.ka)); Q1.setFromAxisAngle(UP, o.ry || 0); Q2.setFromAxisAngle(X1, -1.5 * k); Q1.premultiply(Q2); M1.compose(X2.set(o.x, o.y + 0.16 * k, o.z), Q1, S1.set(s, s, s)); g.m.setMatrixAt(g.i, M1); g.m.instanceMatrix.needsUpdate = true;
+      X1.set(Math.sin(g.ka), 0, -Math.cos(g.ka)); Q1.setFromAxisAngle(UP, o.ry || 0); if (g.la) Q2.setFromAxisAngle(X1.set(Math.sin(o.ry || 0), 0, Math.cos(o.ry || 0)), Math.PI * k); else Q2.setFromAxisAngle(X1, -1.5 * k); Q1.premultiply(Q2); M1.compose(X2.set(o.x, o.y + (g.la ? 0.14 * (1 - Math.cos(Math.PI * k)) + 0.25 * Math.sin(Math.PI * k) : 0.16 * k), o.z), Q1, S1.set(s, s, s)); g.m.setMatrixAt(g.i, M1); g.m.instanceMatrix.needsUpdate = true;
     }
   }
   // ---- los atropellos
   function atropella(e) {
-    const v = Math.max(Math.abs(CAR.v), V.cv || 0), a = CAR.vh + (CAR.v < -0.5 ? Math.PI : 0), n = Math.round(clamp(v * 1.2, 6, 24)), [x, z] = lug(e); if (e.o) TR.recibeG(e, a); tumba(e, a, v); CAR.v = (CAR.v < -0.5 ? -1 : 1) * v * 0.5; sfxThump(75, 0.5, 0.2); sfxBurst(0.16, 1800, 300, 0.25); TR.manda('a', r2(x), r2(z), r2(a)); say('¡ATROPELLO!<small>−' + n + ' de vida · ahora vienen los socorristas</small>', 'fall', 2.6); dano(n);
+    const v = Math.max(Math.abs(CAR.v), V.cv || 0), a = CAR.vh + (CAR.v < -0.5 ? Math.PI : 0), n = Math.round(clamp(v * 1.2, 6, 24)), [x, z] = lug(e); if (e.o) TR.recibeG(e, a); tumba(e, a, v); CAR.v = (CAR.v < -0.5 ? -1 : 1) * v * 0.85; sfxThump(75, 0.5, 0.2); sfxBurst(0.16, 1800, 300, 0.25); TR.manda('a', r2(x), r2(z), r2(a)); say('¡ATROPELLO!<small>−' + n + ' de vida · ahora vienen los socorristas</small>', 'fall', 2.6); dano(n);
   }
   function coches(dt) {
     const va = WK.ph === 'drive' && !CAR.K.ski ? Math.abs(CAR.v) : 0, v0 = Math.max(va, V.cv || 0); if (va + v0 && v0 > 3.4 && WK.ph === 'drive') for (const g of GENTE) { if (g.ko > 0 || Math.abs(g.o.x - CAR.x) > 6 || Math.abs(g.o.z - CAR.z) > 6) continue; const [a, b] = carLocal(g.o.x, g.o.z); if (Math.abs(a) < CAR.K.l + 0.62 + v0 * dt && (va < 1 || a * CAR.v > 0) && Math.abs(b) < CAR.K.w + 0.4) { atropella(g); break; } }
@@ -150,18 +151,21 @@ const VID = (() => {
   const PAR = new Set();
 
   // =====================================================================================
-  //  LO QUE SE HACE CON QUIEN TIENES DELANTE: pegar, dar una colleja, curar o detener (TR.blanco pregunta aquí)
+  //  LO QUE SE HACE CON QUIEN TIENES DELANTE: pegar, dar un puñetazo, curar o detener (TR.blanco pregunta aquí)
   // =====================================================================================
   const enSuelo = o => o.id ? (NET.peers[o.id].st.vd ?? 100) < 60 : (o.f || o.g).ko > 0;
   const fuera = o => rol() !== 'soc' && !o.id && (o.f || o.g).ko > 0 || (o.f || {}).kk > 0 && !(o.f.ko > 0);
   function verbo(b) {
-    if (!b) return null; const e = b.f || b.g; if (rol() === 'soc' && enSuelo(b)) b.q = 'CURAR'; else if (V.mano) b.q = 'PEGAR'; else if (rol() === 'poli') { if ((b.id ? V.solto[b.id] || 0 : e.pre || 0) > GAME.t) return null; b.q = 'DETENER'; } else b.q = 'COLLEJA'; return b;
+    if (!b) return null; const e = b.f || b.g; if (rol() === 'soc' && enSuelo(b)) b.q = 'CURAR'; else if (V.mano) b.q = 'PEGAR'; else if (rol() === 'poli') { if ((b.id ? V.solto[b.id] || 0 : e.pre || 0) > GAME.t) return null; b.q = 'DETENER'; } else b.q = 'PUÑETAZO'; return b;
   }
   function conCoche(ve) { if (rol() !== 'poli' || V.mano) return; for (const id in NET.peers) { const P = NET.peers[id], s = P.st; if (s && s.p && s.s === 3 && s.j && s.j[14] && s.j[10] > 0.5 && Math.abs(s.j[8]) < 2.5 && performance.now() - P.seen < 4000 && dR(s.x, s.z) < 3.2) ve(R.x + (s.x - R.x) * 0.4, R.z + (s.z - R.z) * 0.4, { id }); } }
   function actua(b) {
     if (b.q === 'DETENER') detiene(b); else if (b.q === 'CURAR') { V.cu = { b, t: 0 }; WK.press = true; } else TR.colleja(b);
   }
-  const NOM = k => OB[k] ? OB[k].g : 'COLLEJA', dn = k => OB[k] ? OB[k].d : 6;
+  const NOM = k => OB[k] ? OB[k].g : 'PUÑETAZO', dn = k => OB[k] ? OB[k].d : 12;
+  function toque() {   // un toque en el botón grande o en el círculo de mirar: dos o más seguidos, a pegar
+    const t = performance.now(), d = t - (V.tl || 0); V.tl = t; if (!GAME.running || WK.ph !== 'free' || R.state !== 'walk' || PL.on || WK.near || WK.item || V.cu || WK.col && (WK.col.q === 'CURAR' || WK.col.q === 'DETENER')) { V.tl = 0; return; } if (d < 480) V.pgq = 1;
+  }
   function golpe(b, k, a, mio) {   // la mano ha llegado (también las de los demás de la sala)
     const e = b.f || b.g; if (!e) return; e.vi = (e.vi ?? 100) - dn(k); if (e.vi <= 0) { tumba(e, a, k ? 4 : 2); if (mio) say('¡' + NOM(k) + '!<small>al suelo · ahora vienen los socorristas</small>', 'fall', 2); } else { if (k && b.f) { b.f.go = 1.9; if (mio && Math.random() < 0.3) setTimeout(() => { if (!(b.f.ko > 0) && b.f.w && dR(b.f.x, b.f.z) < 2.6 && WK.ph === 'free') { b.f.sl = 0.02; b.f.go = 0; TR.devuelve(); } }, 900); } if (e.vi < 50) pide(e); }
   }
@@ -219,7 +223,8 @@ const VID = (() => {
     if (!GAME.running) { V.m = V.cae = V.k = 0; } if (V.m > 0) { V.m -= dt; if (inCar()) { CAR.v = 0; CAR.gas = 0; } if (V.m <= 0) renace(); } else if (V.cae > 0) V.cae -= dt; V.k = clamp(V.k + (V.cae > 0 ? 3.4 : -1.3) * dt, 0, 1);
     if (GAME.running && R.state === 'walk' && V.v < 100 && V.m <= 0) { if (POSTAS.some(p => dR(...p) < 8)) V.v = Math.min(100, V.v + 12 * dt); }
     coches(dt); fijos(dt); objetos(dt); medicos(dt, t);
-    for (const c of PV.flat()) if (!c.who && !(CAR === c && inCar()) && Math.hypot(c.x - c.casa0.x, c.z - c.casa0.z) > 1 && dR(c.x, c.z) > 220 && SH.solo(c.x, c.z, 200)) { aCasa(c); c.n = (c.n || 0) + 1; }
+    for (const c of PV.flat()) if (c.z < 3000 && !c.who && !(CAR === c && inCar()) && dR(c.x, c.z) > 220 && SH.solo(c.x, c.z, 200)) { if (rol() !== 'poli' || +delPuerto() !== c.pto) guarda(c); else if (Math.hypot(c.x - c.casa0.x, c.z - c.casa0.z) > 1) aCasa(c); else continue; c.n = (c.n || 0) + 1; }
+    if (V.pgq && WK.ph === 'free' && !(WK.sl > 0)) { V.pgq = 0; TR.pega(); }
     barra();
   }
   function show(dt, t) { armas(); for (const c of PV.flat()) c.m.lamp.emissiveIntensity = c.who || CAR === c && inCar() ? Math.sin(t * (V.sir ? 17 : 8)) > 0 ? 3 : 0.2 : 0.15; for (const c of PV) if (c[0].m.doors) { const k = c[0], ab = CAR === k && (WK.ph === 'sit' && k.seat < 0.75 || WK.ph === 'off'); k.m.doors.forEach((o, i) => { const s = i ? 1 : -1; o.rotation.y = lerp(o.rotation.y, ab && s === k.side ? -s * 1.15 : 0, clamp(dt * 8, 0, 1)); }); } }
@@ -230,12 +235,12 @@ const VID = (() => {
   }
   function caja() { el('bObj').textContent = '🎒 ' + (V.mano ? OB[V.mano].i : V.inv.length); el('objs').innerHTML = '<b>OBJETOS</b>' + V.inv.map(k => `<button data-k="${k}" class="${k === V.mano ? 'on' : ''}">${OB[k].i} ${OB[k].n}</button>`).join('') + `<button data-k="0" class="${V.mano ? '' : 'on'}">✋ SIN NADA</button>`; ant = ''; }
   const toca = (id, f) => el(id).addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); f(e); }); toca('bObj', () => { caja(); el('objs').hidden = !el('objs').hidden; }); toca('bSir', () => { V.sir = !V.sir; ant = ''; }); toca('objs', e => { const b = e.target.closest('button'); if (!b) return; V.mano = +b.dataset.k; caja(); el('objs').hidden = true; });
-  addEventListener('keydown', e => { if (e.repeat || !GAME.running || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) return; if (e.code === 'KeyX' && V.inv.length) { const L = [0, ...V.inv]; V.mano = L[(L.indexOf(V.mano) + 1) % L.length]; caja(); } if (e.code === 'KeyU' && patrulla()) { V.sir = !V.sir; ant = ''; } });
+  addEventListener('keydown', e => { if (e.repeat || !GAME.running || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) return; if (e.code === 'Enter') toque(); if (e.code === 'KeyX' && V.inv.length) { const L = [0, ...V.inv]; V.mano = L[(L.indexOf(V.mano) + 1) % L.length]; caja(); } if (e.code === 'KeyU' && patrulla()) { V.sir = !V.sir; ant = ''; } });
   // ---- en el menú: de dónde sales. Si a media partida eliges policía o socorrista (o cambias el sitio), se sale de nuevo
   let ab = null; const abre = () => { ab = [rol(), delPuerto(), V.sal]; }, nuevo = () => !!ab && !!rol() && (rol() !== ab[0] || delPuerto() !== ab[1] || V.sal !== ab[2]);
-  function menu() { if (typeof goTxt === 'function' && ab) goTxt(); const r = rol(), d = el('salida'); d.hidden = !r; if (!r) return; const t = r === 'poli' ? ['🚔 Buggy', '🛞 Quad'] : ['🗼 Torre', '⛑️ Posta']; d.querySelectorAll('button').forEach((b, i) => { b.textContent = t[i]; b.classList.toggle('sel', i === (V.sal ? 1 : 0)); }); el('riderSub').textContent = r === 'poli' ? 'Policía de ' + (delPuerto() ? 'Puerto City' : 'Canet City') : 'Socorrista de ' + (delPuerto() ? 'Puerto City' : 'Canet City'); }
+  function menu() { if (typeof goTxt === 'function' && ab) goTxt(); const r = rol(), d = el('salida'); d.hidden = r !== 'soc'; if (!r) return; const t = ['🗼 Torre', '⛑️ Posta']; d.querySelectorAll('button').forEach((b, i) => { b.textContent = t[i]; b.classList.toggle('sel', i === (V.sal ? 1 : 0)); }); el('riderSub').textContent = r === 'poli' ? 'Policía de ' + (delPuerto() ? 'Puerto City' : 'Canet City') : 'Socorrista de ' + (delPuerto() ? 'Puerto City' : 'Canet City'); }
   el('salida').querySelectorAll('button').forEach((b, i) => b.onclick = () => { V.sal = i; try { localStorage.setItem('kite-sal', i); } catch (e) {} menu(); });
   const sir = () => V.sir && patrulla() ? { cars: [CAR] } : null, puede = c => !(c.papel && rol() !== 'poli') && !(rol() === 'poli' && polOcc(c));
-  return { V, OB, abre, nuevo, PV, MED, rol, sale, torre, dano, cae, quieto, manos, pose, npc, limpia, atropella, tumba, levanta, verbo, fuera, conCoche, actua, golpe, mePegan, oye, coge, empuna, tick, show, menu, sir, puede, NOM, caja, renace, puestos, sitios: () => SIT, get k() { return V.k; }, kind: () => V.mano, vista: () => Math.round(V.v) };
+  return { V, OB, abre, nuevo, PV, MED, rol, sale, torre, dano, cae, quieto, manos, pose, npc, limpia, atropella, tumba, levanta, verbo, fuera, conCoche, actua, golpe, toque, mePegan, oye, coge, empuna, tick, show, menu, sir, puede, NOM, caja, renace, puestos, sitios: () => SIT, get k() { return V.k; }, kind: () => V.mano, vista: () => Math.round(V.v) };
 })();
 window.__VID = VID;

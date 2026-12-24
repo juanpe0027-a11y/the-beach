@@ -40,7 +40,7 @@ function flagSign(text, color, x, z) {
   const t = canvasTex(128, 512, (c, w, h) => { c.fillStyle = color; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,.16)'; c.fillRect(0, 0, 14, h); c.save(); c.translate(w / 2 + 24, h - 24); c.rotate(-Math.PI / 2); c.fillStyle = '#fff'; c.font = '900 72px Arial'; c.fillText(text, 0, 0, h - 60); c.restore(); });
   const s = new T.Shape(); s.moveTo(0, 0); s.lineTo(0.72, 0.12); s.lineTo(0.72, 2.2); s.quadraticCurveTo(0.6, 2.85, 0, 2.9); s.closePath(); const fg = new T.ShapeGeometry(s, 10), uv = fg.attributes.uv, p = fg.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 0.72, p.getY(i) / 2.9);
   for (const b of [0, Math.PI]) { const f = new T.Mesh(fg, MAT(0xffffff, 0.8, 0, { map: t, side: b ? T.BackSide : T.FrontSide })); f.position.y = 0.55; f.castShadow = true; g.add(f); if (b) { const m = t.clone(); m.wrapS = T.RepeatWrapping; m.repeat.x = -1; m.offset.x = 1; m.needsUpdate = true; f.material.map = m; } }
-  g.rotation.y = Math.PI * 0.12; OBST.push([x, z, 0.12]);
+  g.rotation.y = Math.PI * 0.12; OBST.push([x, z, 0.12]); suelto(g, { x, y: groundH(x, z), z }, { r: 0.25, ma: 6, tu: 1.2, al: 0.06, pie: 1 });
 }
 function initBase() {
   for (const P of POSTS) {
@@ -49,20 +49,20 @@ function initBase() {
     // con las mismas cuentas con las que se deja el material en la arena: así al cogerlo no se mueve nada
     WK.gear = it; GAME.mode = m; const b = m === 'kite' ? makeKiteBoard(id) : m === 'wing' ? makeFoilBoard(1.4, 0.6, 0.1, id) : makeSup(id); b.visible = true; g.add(b); boardTarget('ground', b.position, b.quaternion);
     if (m !== 'kite' && !isSurf(id)) { const w = m === 'wing' ? makeWingFor(id2) : PADDLE.clone(true); w.visible = true; g.add(w); wingTarget('ground', w.position, w.quaternion); it.wo = w; }
-    WK.gear = G; GAME.mode = md; it.bx = x + Math.cos(a) * 0.75; it.bz = z + Math.sin(a) * 0.75; BASE.items.push(it);
+    WK.gear = G; GAME.mode = md; it.bx = x + Math.cos(a) * 0.75; it.bz = z + Math.sin(a) * 0.75; BASE.items.push(it); it.mu = suelto(g, { x: x + 0.2, y: groundH(x, z), z }, { r: 0.8, ma: 9, tu: 99, al: 0, it });
   };
   if (P.surf) { P.ids.forEach((id, i) => add('sup', id, '', (i - 2) * 1.9, 0.25 * (i % 2), -1.5 - 0.06 * (i - 2))); flagSign('SURF', '#1d6fa8', P.x - 6, P.z + 1.5); continue; }
   add('kite', 'lima', '', -15, 0, -1.2); add('kite', 'roja', '', -12.2, 0.3, -1.35); add('kite', 'blanca', '', -9.4, 0, -1.15);
   add('wing', 'turquesa', 'roja', -4, 0, -1.4); add('wing', 'blanca', 'verde', 2.2, 0.2, -1.5);
   add('sup', 'menta', '', 9, 0, -1.5); add('sup', 'coral', '', 11.4, 0.2, -1.6); add('sup', 'sol', '', 13.8, 0, -1.45);
   flagSign('KITE', '#7ea81a', P.x - 17, P.z + 1.5); flagSign('WING FOIL', '#c22f2b', P.x - 6, P.z + 2); flagSign('PÁDEL SURF', '#1f8f86', P.x + 7, P.z + 1.5);
-  P.kite = KITE.g.clone(true); P.kite.visible = true; scene.add(P.kite);
+  P.kite = KITE.g.clone(true); P.kite.visible = true; { const g = new T.Group(); g.add(P.kite); scene.add(g); P.km = suelto(g, { x: P.x, y: 0, z: P.z }, { r: 2, ma: 7, tu: 99, al: 0, it: { g: P.kite } }); }
   }
   flagSign('SOCORRISMO', '#c4211f', QUAD_HOME.x + 1.5, QUAD_HOME.z + 2.6); flagSign('JEEP', '#d8602c', JEEP_HOME.x + 2, JEEP_HOME.z + 4);
   for (const M of MOTOS) flagSign('MOTO', '#e0a800', M.home.x - 2.4, M.home.z + 3);
 }
 // la cometa del puesto, tumbada a sotavento de las tablas (cambia de sitio con el viento)
-function layKite() { const x = R.x, z = R.z; BASE.w = WIND.lay; for (const P of POSTS) { if (P.surf) continue; { const i1 = BASE.items.filter(i => i.post === P)[1]; R.x = i1.x; R.z = i1.z; P.ks = kiteSpot(); P.kite.position.copy(P.ks.p); P.kite.quaternion.copy(P.ks.q); } } R.x = x; R.z = z; for (const it of BASE.items) if (it.m === 'wing') { const G = WK.gear; WK.gear = it; const md = GAME.mode; GAME.mode = 'wing'; wingTarget('ground', it.wo.position, it.wo.quaternion); GAME.mode = md; WK.gear = G; } }
+function layKite() { const x = R.x, z = R.z; BASE.w = WIND.lay; for (const P of POSTS) { if (P.surf) continue; { const i1 = BASE.items.filter(i => i.post === P)[1]; R.x = i1.x; R.z = i1.z; P.ks = kiteSpot(); P.kite.position.copy(P.ks.p); P.kite.quaternion.copy(P.ks.q); if (P.km.ob) { TR.MU.pon(P.km); P.km.ob = null; } P.km.o.x = P.ks.p.x; P.km.o.y = groundH(P.ks.p.x, P.ks.p.z); P.km.o.z = P.ks.p.z; } } R.x = x; R.z = z; for (const it of BASE.items) if (it.m === 'wing') { const G = WK.gear; WK.gear = it; const md = GAME.mode; GAME.mode = 'wing'; wingTarget('ground', it.wo.position, it.wo.quaternion); GAME.mode = md; WK.gear = G; } }
 const itemOf = () => BASE.mine && BASE.mine.m === GAME.mode ? BASE.mine : BASE.items.find(i => i.m === GAME.mode && i.id === (i.m === 'kite' ? GEAR.kb : i.m === 'wing' ? GEAR.fb : GEAR.sb)) || BASE.items[0];
 function updateBase() {
   if (BASE.w !== WIND.lay) layKite();
@@ -79,6 +79,7 @@ function beginShore() {
 function nude() { boardGroup.visible = false; showGear(false); }
 // coger algo del puesto: lo que tuvieras vuelve a su sitio
 function takeItem(it) {
+  TR.MU.pon(it.mu); if (it.m === 'kite') TR.MU.pon(it.post.km);   // si lo habían tirado, aparece en su sitio
   BASE.mine = it;
   if (it.m === 'kite') setBoard('k', it.id); else if (it.m === 'wing') { setBoard('f', it.id); WING.setDesign(it.id2); } else setSup(it.id);
   CAR.load = false; setMode(it.m); boardGroup.visible = true; showGear(true); WK.none = false;

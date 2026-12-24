@@ -16,7 +16,11 @@ const MOTO_HOME = { x: -1322, z: shoreZ(-1322) + 13, h: -Math.PI / 2 };   // la 
 const MOTO2_HOME = { x: 936, z: shoreZ(936) + 13, h: -Math.PI / 2 };   // la del Puerto, junto a la torre 2
 let TOWER1 = null;
 const MUEB = [], GENTE = [];   // lo que sale despedido si le das con un coche, y la gente fija de la playa: {m, i, o} (trafico.js)
-const OBST = [];   // cosas de la playa con las que se choca andando: [x, z, radio]
+// una pieza suelta (un grupo) que también se puede tirar: se mueve igual que las repetidas. o = su sitio en el suelo
+function suelto(g, o, mv) {
+  g.updateMatrix(); const B = g.matrix.clone(), I = new T.Matrix4(); g.matrixAutoUpdate = false; const m = { instanceMatrix: {}, setMatrixAt(i, M) { g.matrix.copy(M).multiply(I.makeTranslation(-o.x, -o.y, -o.z)).multiply(B); g.matrixWorldNeedsUpdate = true; } }, e = { m, i: 0, o, ...mv }; MUEB.push(e); return e;
+}
+const OBST = [];   // cosas de la playa con las que se choca andando: [x, z, radio, blando]; blando 1 = los coches pasan, 2 = pasan si van deprisa
 const PIER = { x: 1841, z: -241, ax: 0.3537, az: -0.9353, h0: 852, h1: 1112 };   // el Pantalán: base, dirección y plataforma del final
 
 // ---- utilidades de geometría: acumular triángulos y juntar piezas en una sola malla
@@ -351,7 +355,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
   const lamps = [], benches = [], vcM = MAT(0xffffff, 0.7, 0.1, { vertexColors: true });
   for (const P of PROMS) { for (const q of along(P, 30, -2.6)) lamps.push({ x: q.x, y: groundH(q.x, q.z), z: q.z, ry: -q.a - Math.PI / 2 }); for (const q of along(P, 42, -3.9)) benches.push({ x: q.x, y: groundH(q.x, q.z), z: q.z, ry: -q.a }); }
   for (const q of along([[1700, 120], [1835, -222]], 26, -1)) lamps.push({ x: q.x, y: groundH(q.x, q.z), z: q.z, ry: -q.a - Math.PI / 2 });
-  benches.mv = { r: 0.75, ma: 60, tu: 5.5, al: 0.28 }; instChunks(lampG, vcM, lamps, true); instChunks(benchG, vcM, benches, true); for (const b of benches) OBST.push([b.x, b.z, 0.9]); for (const l of lamps) OBST.push([l.x, l.z, 0.2]);
+  benches.mv = { r: 0.75, ma: 60, tu: 5.5, al: 0.28 }; lamps.mv = { r: 0.2, ma: 70, tu: 4, al: 0.12 }; instChunks(lampG, vcM, lamps, true); instChunks(benchG, vcM, benches, true); for (const b of benches) OBST.push([b.x, b.z, 0.9]); for (const l of lamps) OBST.push([l.x, l.z, 0.2]);
 }
 
 // =====================================================================================
@@ -389,7 +393,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
   for (const [xa, xb] of [[-1010, -930], [640, 730], [1010, 1070]]) for (let x = xa; x < xb; x += 5.2) for (let r = 0; r < 4; r++) {
     const z = shoreZ(x) + 24 + r * 5; if (!free(x, z)) continue; const y = groundH(x, z); straws.push({ x, y, z }); OBST.push([x, z, 0.35]);
     for (const s of [-0.9, 0.9]) OBST.push([x + s, z + 0.2, 0.7]), beds.push({ x: x + s, y: groundH(x + s, z), z: z + 0.2, ry: Math.PI + R1(-0.05, 0.05) });
-    if (R1() < 0.3) ppl[R1(0, 4) | 0].lie.push({ x: x + 0.9, y: y + 0.28, z: z + 0.1, ry: Math.PI }), beds[beds.length - 1].fijo = true;
+    if (R1() < 0.3) { const q = { x: x + 0.9, y: y + 0.28, z: z + 0.1, ry: Math.PI }; ppl[R1(0, 4) | 0].lie.push(q); beds[beds.length - 1].la = q; }
   }
   const NG = IS_MOBILE ? 150 : 260;
   for (let i = 0; i < NG; i++) {
@@ -403,7 +407,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
   }
   for (let i = 0; i < 70; i++) { const x = i % 3 ? R1(470, 1500) : R1(-1700, -790), z = shoreZ(x) + R1(-4, 5); if (groundH(x, z) < -0.6 || inLane(x)) continue; ppl[i % 4].stand.push({ x, y: groundH(x, z), z, ry: R1(0, TAU), s: R1(0.9, 1.08) }); OBST.push([x, z, 0.35]); }   // paseando por la orilla y mojándose los pies
   for (let i = 0; i < 60; i++) { const q = along(PROMS[i % 2], 11, -3.1 + R1(-0.3, 0.3)), o = q[R1(0, q.length) | 0]; if (i % 5 > 1) continue; ppl[i % 4].stand.push({ x: o.x, y: groundH(o.x, o.z), z: o.z, ry: -o.a + (i % 4 < 2 ? 1 : -1) * Math.PI / 2, s: R1(0.92, 1.06) }); OBST.push([o.x, o.z, 0.35]); }
-  for (const l of umbs) l.mv = { r: 0.35, ma: 8, tu: 1.2, al: 0.15 }; straws.mv = { r: 0.4, ma: 26, tu: 2.5, al: 0.2 }; beds.mv = { r: 0.6, ma: 14, tu: 6, al: 0.35, ang: 3 }; for (const p of ppl) p.stand.mv = { ge: true };
+  for (const l of umbs) l.mv = { r: 0.35, ma: 8, tu: 1.2, al: 0.15, pie: 1 }; straws.mv = { r: 0.4, ma: 26, tu: 2.5, al: 0.2 }; beds.mv = { r: 0.6, ma: 14, tu: 6, al: 0.35, ang: 3 }; for (const p of ppl) { p.stand.mv = { ge: true }; p.sit.mv = { ge: true, no: 1 }; p.lie.mv = { ge: true, no: 1, la: 1 }; }
   umbs.forEach((l, i) => instChunks(umbG[i], vcM, l, true)); instChunks(straw, vcM, straws, true); instChunks(lounger, vcM, beds, true); instChunks(towel, MAT(0xffffff, 0.95), towels);
   for (const p of ppl) for (const k of ['stand', 'sit', 'lie']) instChunks(p.g[k], vcM, p[k], true);
 
@@ -448,7 +452,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
   inst(net, vcM, [[1070, 172], [1121, 187], [1086, 178], [-1120, -20], [-1100, -20]].map(([x, z]) => ({ x, y: groundH(x, z), z, ry: 1.45 })), world, true);
   const shower = mergeParts([[new T.CylinderGeometry(0.06, 0.06, 2.3, 8), 0xb9bdc0, [0, 1.15, 0]], [new T.BoxGeometry(0.5, 0.05, 0.05), 0xb9bdc0, [0.22, 2.25, 0]], [new T.BoxGeometry(1.5, 0.08, 1.5), 0x9c9a94, [0.3, 0.04, 0]]]);
   const bin = mergeParts([[new T.CylinderGeometry(0.28, 0.24, 0.8, 12), 0x2f6fb0, [0, 0.45, 0]], [new T.CylinderGeometry(0.3, 0.3, 0.06, 12), 0xe9c23a, [0, 0.87, 0]]]);
-  inst(shower, vcM, walks.slice(2).map(([x, z]) => ({ x: x + 2.6, y: groundH(x + 2.6, z - 9), z: z - 9 })), world, true);
+  { const l = walks.slice(2).map(([x, z]) => ({ x: x + 2.6, y: groundH(x + 2.6, z - 9), z: z - 9 })); l.mv = { r: 0.3, ma: 45, tu: 4, al: 0.2 }; inst(shower, vcM, l, world, true); }
   const bins = []; for (let x = -1700; x < 1500; x += 48) { if (x > -790 && x < 470) continue; const z = shoreZ(x) + 42; if (free(x, z)) { bins.push({ x, y: groundH(x, z), z }); OBST.push([x, z, 0.4]); } } bins.mv = { r: 0.4, ma: 14, tu: 1.8, al: 0.24 }; instChunks(bin, vcM, bins, true);
   // chiringuitos de madera con techo de brezo y terraza
   for (const [x, dz] of [[-1160, 52], [770, 70], [1000, 74]]) {

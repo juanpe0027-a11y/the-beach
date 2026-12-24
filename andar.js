@@ -244,7 +244,11 @@ function poseWalk(W, h, mode, t) {
   J.gF = lerp(0.35, 1, W.carry); J.gB = lerp(0.35, 1, W.right);
   if (W.carry > 0.01) { J.aF.lerp(wkT.a.set(0.36 + (mode === 'wing' ? 0.05 : 0), (mode === 'wing' ? 0.84 : 0.87) - cr * 0.3, 0.05 + 0.05 * Math.sin(ph)), W.carry); J.eF.lerp(wkT.b.copy(J.sF).lerp(J.aF, 0.5).add(wkT.a.set(0.05, 0, -0.06)), W.carry); }
   if (W.right > 0.01) { J.aB.lerp(mode === 'wing' ? wkT.a.set(-0.34, 1.86 - cr * 0.4, 0.16) : mode === 'sup' ? wkT.a.set(-0.34, 1.02 - cr * 0.4, 0.16) : wkT.a.set(-0.16, J.ch.y - 0.06 + 0.2 * (1 - (W.kg || 0)), J.ch.z + 0.4), W.right); J.eB.lerp(wkT.b.copy(J.sB).lerp(J.aB, 0.5).add(wkT.a.set(-0.08, mode === 'wing' ? 0.02 : -0.08, mode === 'wing' ? 0.1 : -0.02)), W.right); }
-  if (W.sl > 0) {   // colleja: la mano atrás, de golpe adelante, y vuelve
+  if (W.sl > 0 && !W.hob) {   // puñetazo: guardia arriba, un puño sale recto con el hombro y vuelve
+    const u = W.sl, a = u < 0.2 ? ease(u / 0.2) : u < 0.55 ? 1 : 1 - ease((u - 0.55) / 0.45), k = u < 0.2 ? 0 : u < 0.36 ? ease((u - 0.2) / 0.16) : 1 - ease(clamp((u - 0.42) / 0.3, 0, 1)), F = W.pz ? 1 : 0;
+    for (const [A, E, S, s, d] of [[J.aF, J.eF, J.sF, 1, F], [J.aB, J.eB, J.sB, -1, !F]]) { const q = d ? k : 0; A.lerp(wkT.a.set(s * lerp(0.13, 0.03, q), lerp(1.42, 1.5, q), J.ch.z + lerp(0.26, 0.64, q)), a); E.lerp(wkT.b.set(s * lerp(0.3, 0.17, q), lerp(1.16, 1.42, q), J.ch.z + lerp(0.1, 0.34, q)), a); S.z += (d ? 0.13 : -0.07) * k * a; }
+    J.gF = lerp(J.gF, 1, a); J.gB = lerp(J.gB, 1, a); const z = 0.07 * k * a; J.ch.z += z; J.hd.z += z; J.hd.y -= 0.02 * a;
+  } else if (W.sl > 0) {   // con algo en la mano: la mano atrás, de golpe adelante, y vuelve
     const u = W.sl, a = u < 0.26 ? ease(u / 0.26) : u < 0.4 ? 1 : 1 - ease((u - 0.4) / 0.6), k = u < 0.26 ? 0 : clamp((u - 0.26) / 0.12, 0, 1); J.aB.lerp(wkT.a.set(lerp(-0.5, 0.04, k), lerp(1.56, 1.5, k), lerp(-0.12, 0.62, k)), a); J.eB.lerp(wkT.b.set(lerp(-0.42, -0.24, k), lerp(1.36, 1.36, k), lerp(-0.12, 0.3, k)), a); J.gB = lerp(J.gB, 0.05, a); const z = (k - 0.4) * 0.09 * a; J.ch.z += z; J.hd.z += z; J.sB.z += z * 2;
   }
   if (W.hu > 0) VID.manos(W.hu);
