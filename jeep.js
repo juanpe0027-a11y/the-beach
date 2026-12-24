@@ -146,7 +146,7 @@ function carReset() { CAR.load = false; for (const c of CARS) { c.v = 0; c.gas =
 
 // ---- subir y bajar
 function carNear() {   // el más cercano que se pueda coger: ni los que lleva otro ni una patrulla que otro esté robando
-  if (WK.ph !== 'free') return false; const d = c => Math.hypot(R.x - c.x, R.z - c.z) + 1 - c.K.l / 2 + (c.tra && c.onT && Math.abs(c.v) > 1 ? 1.5 : 0) - (c === CAR ? 0.5 : 0), L = CARS.filter(c => !c.who && !c.ctl && !(c.hid && (!c.pol || polOcc(c)))); if (!L.length) return false; CAR = L.reduce((a, b) => d(b) < d(a) ? b : a); return Math.hypot(R.x - CAR.x, R.z - CAR.z) < CAR.K.l + 1.4;
+  if (WK.ph !== 'free') return false; const d = c => Math.hypot(R.x - c.x, R.z - c.z) + 1 - c.K.l / 2 + (c.tra && c.onT && Math.abs(c.v) > 1 ? 1.5 : 0) - (c === CAR ? 0.5 : 0), L = CARS.filter(c => !c.who && (!c.ctl || CTL.deja(c)) && VID.puede(c) && !(c.hid && (!c.pol || polOcc(c)))); if (!L.length) return false; CAR = L.reduce((a, b) => d(b) < d(a) ? b : a); return Math.hypot(R.x - CAR.x, R.z - CAR.z) < CAR.K.l + 1.4;
 }
 function beginCar() { if (WK.ph !== 'free') return; if (CAR.K.ski) MOTO = CAR; CAR.n = (CAR.n || 0) + 1; CAR.tgt = null; CAR.side = carLocal(R.x, R.z)[1] < 0 ? -1 : 1; if (Math.abs(carLocal(R.x, R.z)[1]) < 0.9) CAR.side = -1; if (CAR.tra && CAR.onT) TR.coge(CAR); setPh('geton'); WK.stuck = 0; fija(CAR); WK.pe = true; }
 // el botón 🚙 (o la V): te lleva hasta el jeep; en el agua, sales a la arena por el pasillo más cercano a él
@@ -191,7 +191,7 @@ function updateJeep(dt) {
   if (WK.ph === 'geton') {   // va andando a la puerta
     const [x, z] = carPt(CAR.K.door[0], CAR.side * CAR.K.door[1]), d = Math.hypot(x - R.x, z - R.z), a = Math.atan2(z - R.z, x - R.x);
     if (d > 0.2 && t < 3) { R.h += clamp(angDiff(R.h, a), -9 * dt, 9 * dt); WK.sp = lerp(WK.sp, Math.min(3, d * 2.8 + 0.4), clamp(dt * 7, 0, 1)); stepTo(a, Math.min(d, WK.sp * dt)); WK.gait += gaitRate(WK.sp) * dt; }
-    else { WK.sp = 0; R.h += clamp(angDiff(R.h, CAR.h), -7 * dt, 7 * dt); if (Math.abs(angDiff(R.h, CAR.h)) < 0.1 || t > 4) { if (CAR.K.cap && WK.gear && !CAR.load && Math.hypot(WK.gear.x - CAR.x, WK.gear.z - CAR.z) < 12) loadGear(); CAR.p0 = [R.x, R.z]; if (!polRob(CAR)) setPh('sit'); } }
+    else { WK.sp = 0; R.h += clamp(angDiff(R.h, CAR.h), -7 * dt, 7 * dt); if (Math.abs(angDiff(R.h, CAR.h)) < 0.1 || t > 4) { if (CAR.K.cap && WK.gear && !CAR.load && Math.hypot(WK.gear.x - CAR.x, WK.gear.z - CAR.z) < 12) loadGear(); CAR.p0 = [R.x, R.z]; if (!polRob(CAR)) setPh('sit'); CTL.roba(CAR); } }
     R.y = groundH(R.x, R.z);
   } else if (WK.ph === 'sit') {
     CAR.seat = ease(t / 1.0); if (t > 1.05) { CAR.seat = 1; setPh('drive'); CAR.used = true; WK.camT = 9; CAR.off = false; CAR.hb = 0; CAR.wh = CAR.wm = CAR.dm = 0; WK.press = true; sfxThump(70, 0.35, 0.3); say((CAR.K.bike ? 'EN MARCHA' : 'AL VOLANTE') + '<small>derecha: pulsa para acelerar y ' + (CAR.K.bike && !CAR.K.pie ? 'hacia abajo, caballito · frenando y hacia delante, invertido' : 'arrastra para mirar') + ' · izquierda: gira</small>', 'clean', 3.2); }

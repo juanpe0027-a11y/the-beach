@@ -39,14 +39,14 @@ const [makeBuggy, makePQ] = (() => {
   const chk = (c, x, y, n, m, s) => { for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { c.fillStyle = (i + j) % 2 ? '#15171a' : '#f4f6f7'; c.fillRect(x + i * s, y + j * s, s + 0.5, s + 0.5); } };
   const dec = (w, h, f) => MAT(0xffffff, 0.5, 0, { map: canvasTex(w, h, (c, a, b) => { c.clearRect(0, 0, a, b); c.textAlign = 'center'; c.textBaseline = 'middle'; f(c, a, b); }), transparent: true, polygonOffset: true, polygonOffsetFactor: -3 });
   const star = (c, x, y, r) => { c.fillStyle = '#d8ec1a'; c.beginPath(); for (let i = 0; i < 32; i++) { const a = i / 32 * TAU, q = i % 2 ? r * 0.82 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); c.strokeStyle = '#15171a'; c.lineWidth = r * 0.06; c.stroke(); c.fillStyle = '#18233f'; c.beginPath(); c.arc(x, y, r * 0.55, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.font = `900 ${r * 0.6}px Arial`; c.fillText('P', x, y + r * 0.04); };
-  const dDoor = dec(512, 384, (c, w, h) => { c.fillStyle = '#f4f6f7'; c.fillRect(0, 0, w, h); chk(c, 0, 226, 13, 4, 39.5); c.fillStyle = '#d8ec1a'; c.fillRect(0, 210, w, 14); star(c, 250, 106, 76); c.fillStyle = '#15171a'; c.font = 'italic 900 78px Arial'; c.font = 'italic 900 50px Arial'; c.fillText('POLICÍA', 416, 48, 180); c.font = 'italic 900 36px Arial'; c.fillText('CANET CITY', 416, 98, 176); });
-  const dBed = dec(768, 192, (c, w, h) => { c.font = 'italic 900 58px Arial'; c.fillStyle = '#15171a'; c.fillText('POLICÍA CANET CITY', w / 2, 52, 720); chk(c, 24, 100, 24, 2, 30); });
-  const dHood = dec(256, 192, (c, w, h) => { star(c, 78, h / 2, 56); c.save(); c.fillStyle = '#15171a'; c.font = '900 70px Arial'; c.font = '900 40px Arial'; c.fillText('CANET', 192, h / 2 - 20, 116); c.fillText('CITY', 192, h / 2 + 26, 116); c.restore(); });
+  const DB = [0, 1].map(pto => { const CI = pto ? 'PUERTO' : 'CANET'; const dDoor = dec(512, 384, (c, w, h) => { c.fillStyle = '#f4f6f7'; c.fillRect(0, 0, w, h); chk(c, 0, 226, 13, 4, 39.5); c.fillStyle = '#d8ec1a'; c.fillRect(0, 210, w, 14); star(c, 250, 106, 76); c.fillStyle = '#15171a'; c.font = 'italic 900 78px Arial'; c.font = 'italic 900 50px Arial'; c.fillText('POLICÍA', 416, 48, 180); c.font = 'italic 900 36px Arial'; c.fillText(CI + ' CITY', 416, 98, 176); });
+  const dBed = dec(768, 192, (c, w, h) => { c.font = 'italic 900 58px Arial'; c.fillStyle = '#15171a'; c.fillText('POLICÍA ' + CI + ' CITY', w / 2, 52, 720); chk(c, 24, 100, 24, 2, 30); });
+  const dHood = dec(256, 192, (c, w, h) => { star(c, 78, h / 2, 56); c.save(); c.fillStyle = '#15171a'; c.font = '900 70px Arial'; c.font = '900 40px Arial'; c.fillText(CI, 192, h / 2 - 20, 116); c.fillText('CITY', 192, h / 2 + 26, 116); c.restore(); }); return { dDoor, dBed, dHood }; });
   const dBug = dec(384, 96, (c, w, h) => { c.fillStyle = '#fff'; c.font = 'italic 900 62px Arial'; c.fillText('BUGGY', w / 2, h / 2); }), d112 = dec(256, 96, (c, w, h) => { c.fillStyle = '#15171a'; c.font = 'italic 900 74px Arial'; c.fillText('112', w / 2, h / 2 + 4); });
   const gP = mergeParts(paint), gB = mergeParts(black), gG = mergeParts(glass), gS = mergeParts(shine);
   const pl = (g, m, w, h, x, y, z, s) => { const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(x, y, z); if (s < 0) o.rotation.y = Math.PI; g.add(o); return o; };
   const lamp = () => MAT(0x1d4fff, 0.15, 0.1, { transparent: true, opacity: 0.92, emissive: 0x1f55ff, emissiveIntensity: 0.15 });
-  const makeBuggy = () => {
+  const makeBuggy = (pto = 0) => { const { dDoor, dBed, dHood } = DB[pto];
     const g = new T.Group(); for (const [a, m, sh] of [[gP, mP, 1], [gB, mB, 1], [gS, mS, 0], [gG, mG, 0]]) { const o = new T.Mesh(a, m); o.castShadow = o.receiveShadow = !!sh; g.add(o); }
     const wheels = [[1.02, -0.66], [1.02, 0.66], [-1.02, -0.66], [-1.02, 0.66]].map(([x, z]) => { const p = new T.Group(), m = new T.Mesh(wheelG, mB); p.position.set(x, 0.37, z); m.scale.setScalar(0.88); m.castShadow = true; p.add(m); g.add(p); return p; });
     for (const s of [-1, 1]) { pl(g, dBed, 0.98, 0.25, -1.08, 1.08, s * 0.756, s); pl(g, dBug, 0.42, 0.105, 0.9, 1.0, s * 0.485, s); }
@@ -60,8 +60,8 @@ const [makeBuggy, makePQ] = (() => {
   // el quad azul: el mismo de socorrismo con otra pintura, damero, caja delante y rotativo en un mástil
   const src = QUAD.m.g.children, BLU = 0x1f3fae, gQ = recolor(src[0].geometry, [[0xd01c20, BLU]]), gQS = recolor(src[2].geometry, [[0xd01c20, 0x2563ff], [0xf2641c, 0x24272a], [0xf2d12c, 0x24272a]]);
   const pk = mergeParts([[rbox(0.52, 0.17, 0.86, 0.05), 0x24272a, [0.7, 1.09, 0]], bar([-1.02, 0.8, -0.42], [-1.02, 1.62, -0.42], 0.014, BLK), ...[-1, 1].map(s => [rbox(0.06, 0.06, 0.14, 0.015), 0x2563ff, [0.97, 0.93, s * 0.34]])]);
-  const dQ = dec(384, 96, (c, w, h) => { c.fillStyle = '#d8ec1a'; c.fillRect(0, 0, w, 20); chk(c, 0, 24, 16, 3, 24); }), dQB = dec(384, 96, (c, w, h) => { c.fillStyle = '#fff'; c.font = '900 50px Arial'; c.fillText('POLICÍA', w / 2, 28, 370); c.font = '900 40px Arial'; c.fillText('PUERTO CITY', w / 2, 72, 370); });
-  const makePQ = () => {
+  const dQ = dec(384, 96, (c, w, h) => { c.fillStyle = '#d8ec1a'; c.fillRect(0, 0, w, 20); chk(c, 0, 24, 16, 3, 24); }), QB = ['CANET', 'PUERTO'].map(q => dec(384, 96, (c, w, h) => { c.fillStyle = '#fff'; c.font = '900 50px Arial'; c.fillText('POLICÍA', w / 2, 28, 370); c.font = '900 40px Arial'; c.fillText(q + ' CITY', w / 2, 72, 370); }));
+  const makePQ = (pto = 1) => { const dQB = QB[pto];
     const m = makeQuad(), g = m.g; g.children[0].geometry = gQ; g.children[2].geometry = gQS; for (const o of g.children.filter(o => o.geometry && o.geometry.type === 'PlaneGeometry')) g.remove(o);
     const o = new T.Mesh(pk, mB); o.castShadow = true; g.add(o); const L = lamp(), b = new T.Mesh(new T.CylinderGeometry(0.045, 0.05, 0.1, 12), L); b.position.set(-1.02, 1.67, -0.42); g.add(b);
     for (const s of [-1, 1]) { pl(g, dQ, 0.36, 0.09, 0.56, 0.86, s * 0.226, s); pl(g, dQB, 0.44, 0.11, -0.76, 1.06, s * 0.457, s); } const q = pl(g, dQB, 0.5, 0.125, -1.108, 1.06, 0, 1); q.rotation.y = -Math.PI / 2; m.lamp = L; return m;
@@ -138,7 +138,7 @@ function polRob(c) {
 // otro de la sala lo había robado y ahora lo coges tú: los agentes van a por ti
 function polToma(c) { const u = c.pol; u.hid = null; for (const k of u.cars) k.hid = false; Object.assign(u, { m: 'chase', c, t: 0, imm: 6, free: false, apo: false, ap: null, near: false }); for (const p of u.cops) if (p.s === 'hold') { p.stuck = 0; setCop(p, 'run'); } }
 function copOut(p, side) {   // de dónde sale, dónde pisa y hasta dónde llega dando traspiés
-  const c = p.car, h = Math.cos(c.h), s = Math.sin(c.h), pt = (a, b) => [c.x + h * a - s * b, c.z + s * a + h * b], w = c.K.door[1]; p.side = side; p.f = pt(c.K.seat[0], (p.seat || 0) * 0.34); p.m = p.quick ? pt(-0.3, side * w) : pt(-1.05, side * (w + 0.1));
+  const c = p.car, h = Math.cos(c.h), s = Math.sin(c.h), pt = (a, b) => [c.x + h * a - s * b, c.z + s * a + h * b], w = c.K.door[1]; p.side = side; p.f = pt(c.K.seat[0] - (p.tr ? 0.92 : 0), (p.seat || 0) * 0.34); p.m = p.quick ? pt(p.tr ? -1.2 : -0.3, side * w) : pt(-1.05, side * (w + 0.1));
   [p.tx, p.tz] = p.quick ? p.m : pt(-2.75, side * (w + 0.75)); p.h = p.quick ? c.h : Math.atan2(p.m[1] - p.tz, p.m[0] - p.tx); p.x = p.f[0]; p.z = p.f[1];
 }
 function copPull(p) {   // lo sacan de un tirón: cae de pie y se va hacia atrás frenando con los pies
@@ -273,7 +273,7 @@ function copBuild(p) {
 const pS = { p: V3(), q: new T.Quaternion(), a: V3(), b: V3(), y: new T.Quaternion(), z: new T.Quaternion(), Z: V3(0, 0, 1), sj: {} };
 function copShow(p, u, dt, t) {
   const c = p.car, I = p.fig.inn, st = p.s, quad = c.K.quad, k = st === 'seat' ? 1 : st === 'board' ? ease(p.t / 0.95) : 0; p.gait += gaitRate(p.sp) * dt * (p.sp > 0.05 ? 1 : 0);
-  pS.p.set(c.K.seat[0], c.K.seat[1], quad ? 0 : p.seat * -c.K.seat[2]).applyQuaternion(c.q).add(pS.a.set(c.x, c.y, c.z));
+  pS.p.set(c.K.seat[0] - (p.tr ? 0.92 : 0), c.K.seat[1], quad ? 0 : p.seat * -c.K.seat[2]).applyQuaternion(c.q).add(pS.a.set(c.x, c.y, c.z));
   const CS = CAR, seat = () => { CAR = c; poseSeat(c.st, t, quad); CAR = CS; if (!quad && p.seat > 0) { J.aF.set(0.16, 0.66, 0.34); J.aB.set(-0.16, 0.66, 0.34); J.eF.set(0.3, 0.8, 0.08); J.eB.set(-0.3, 0.8, 0.08); J.gF = J.gB = 0.3; } };
   if (st === 'seat') { I.position.copy(pS.p); I.quaternion.copy(c.q); seat(); }
   else if (st === 'out' || st === 'step') {

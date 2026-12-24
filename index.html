@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="kite-ver" content="82">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
+<meta name="kite-ver" content="83">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -92,6 +92,10 @@
   #bExit { display: none; position: absolute; width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--sun); background: rgba(255,157,46,.6); color: #fff; font: 900 11px Arial, sans-serif; letter-spacing: .5px; pointer-events: auto; touch-action: none; padding: 0; }
   #bDoc { display: none; position: absolute; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 14px 20px; border-radius: 26px; border: 2px solid #9fc4ff; background: rgba(22,58,130,.88); color: #fff; font: 900 13px Arial, sans-serif; letter-spacing: .5px; pointer-events: auto; touch-action: none; white-space: nowrap; }
   @media (max-width: 520px) and (orientation: portrait) { #bDoc { bottom: calc(320px + env(safe-area-inset-bottom)); } }
+  #vid { display: none; position: absolute; left: max(14px, env(safe-area-inset-left)); top: calc(118px + env(safe-area-inset-top)); align-items: center; gap: 6px; font: 900 13px Arial, sans-serif; } #vid i { font-style: normal; color: #ff5a4e; text-shadow: 0 1px 3px #000; } #vid span { width: 92px; height: 8px; border-radius: 5px; background: rgba(8,20,30,.55); overflow: hidden; box-shadow: 0 0 0 1.5px rgba(255,255,255,.75); } #vid em { display: block; height: 100%; width: 100%; background: #7bd84a; transition: width .3s; } #vid.golpe span { box-shadow: 0 0 0 3px #ff4a3d; }
+  #vid button { pointer-events: auto; touch-action: none; height: 30px; min-width: 44px; margin-left: 4px; border-radius: 16px; border: 1.5px solid rgba(255,255,255,.85); background: rgba(10,53,65,.55); color: #fff; font: 800 13px system-ui, sans-serif; padding: 0 10px; } #vid button.on { background: rgba(210,40,40,.8); } #vid [hidden], #objs[hidden], #salida[hidden] { display: none; }
+  #objs { position: absolute; left: calc(max(14px, env(safe-area-inset-left)) + 58px); top: calc(152px + env(safe-area-inset-top)); z-index: 4; display: grid; grid-template-columns: auto auto; gap: 5px; padding: 8px; border-radius: 12px; background: rgba(8,24,36,.86); pointer-events: auto; } #objs b { grid-column: 1 / -1; font: 900 11px Arial, sans-serif; letter-spacing: .1em; } #objs button { touch-action: none; padding: 8px 10px; border-radius: 9px; border: 1.5px solid rgba(255,255,255,.4); background: rgba(255,255,255,.08); color: #fff; font: 800 11px Arial, sans-serif; text-align: left; } #objs button.on { border-color: var(--lima); background: rgba(198,244,50,.25); }
+  #salida { display: flex; gap: 8px; align-items: center; font-family: var(--stamp); font-size: 14px; } #salida button { font: 700 15px system-ui, sans-serif; color: #fff; padding: 7px 14px; border-radius: 9px; border: 2px solid rgba(255,255,255,.45); background: rgba(13,22,32,.6); } #salida button.sel { border-color: var(--lima); background: rgba(80,120,20,.75); }
   #hud.walk.sube #bExit { display: block; } 
   #hud.walk.sube:not(.drive) #bExit { width: 86px; height: 86px; font-size: 12px; margin: 0 8px 12px 0; padding: 4px; background: rgba(255,157,46,.8); } #hud.pasaj #bJump { display: none; }
   #bExit { right: calc(max(46px, env(safe-area-inset-right)) + 90px); bottom: calc(187px + env(safe-area-inset-bottom)); }
@@ -204,6 +208,7 @@
   <div class="stick" id="stL"></div>
   <button id="bJump" data-t="jump">SALTO</button>
   <button id="bExit" data-t="exit">BAJAR</button>
+  <div id="vid"><i>❤</i><span><em id="vidB"></em></span><button id="bObj" hidden aria-label="Objetos">🎒</button><button id="bSir" hidden aria-label="Sirena">🚨</button></div><div id="objs" hidden></div>
   <button id="bDoc">DAR LA DOCUMENTACIÓN</button>
   <button id="bLad" hidden></button>
   <div id="tricks">
@@ -230,6 +235,7 @@
   <div class="panel" id="pMain">
     <div class="logo"><div class="a">THE BEACH</div><div class="b">Mundo libre · Puerto City y Canet City</div></div>
     <div class="who"><span class="av" id="avatar" style="background-image:url(rider-kai.jpg?v=3)"></span><span>Navegas con <b id="riderName">Kai</b><br><small id="riderSub">Tabla negra · cometa Levante</small></span></div>
+    <div id="salida" hidden><span>Sales desde</span><button type="button"></button><button type="button"></button></div>
     <label class="nickrow" for="nick"><span>Tu nombre</span><input id="nick" maxlength="16" placeholder="Escribe tu nombre" autocomplete="off" enterkeyhint="done"></label>
     <div class="mpmenu" id="roomLine" hidden></div>
     <div class="mpmenu" id="mpMenu">🌊 Sala online: conectando…</div>
@@ -238,6 +244,7 @@
     <div class="loadline" id="loadLine">Cargando los personajes… <span id="loadPct">0 %</span><div class="loadbar"><i id="loadBar"></i></div></div>
     <nav class="mainmenu">
       <button class="btn" id="go" disabled>A la playa</button>
+      <button class="mbtn" id="otra" hidden>Empezar de nuevo</button>
       <button class="mbtn" id="toGear">Personaje</button>
       <button class="mbtn" id="camBtn">Cámara: detrás</button>
       <button class="mbtn" id="toStats">Récords</button>
@@ -273,6 +280,12 @@
       <button class="opt card" data-r="alex"><span class="portrait" style="background-image:url(rider-alex.jpg?v=3)"></span><b>Álex</b><em>De lima</em></button>
       <button class="opt card" data-r="rafa"><span class="portrait" style="background-image:url(rider-rafa.jpg?v=3)"></span><b>Rafa</b><em>De rojo</em></button>
       <button class="opt card" data-r="lucas"><span class="portrait" style="background-image:url(rider-lucas.jpg?v=3)"></span><b>Lucas</b><em>De azul · el de la ambulancia</em></button>
+      <div class="rgrupo">Policía de Canet City</div>
+      <button class="opt card" data-r="bruno"><span class="portrait" style="background-image:url(rider-bruno.jpg?v=3)"></span><b>Bruno</b><em>De largo · chaleco azul</em></button>
+      <button class="opt card" data-r="dani"><span class="portrait" style="background-image:url(rider-dani.jpg?v=3)"></span><b>Dani</b><em>De largo · chaleco azul</em></button>
+      <div class="rgrupo">Policía de Puerto City</div>
+      <button class="opt card" data-r="ivan"><span class="portrait" style="background-image:url(rider-ivan.jpg?v=3)"></span><b>Iván</b><em>De largo · chaleco amarillo</em></button>
+      <button class="opt card" data-r="oscar"><span class="portrait" style="background-image:url(rider-oscar.jpg?v=3)"></span><b>Óscar</b><em>De largo · chaleco amarillo</em></button>
     </div>
     <div hidden><div id="kboards"></div><div id="fboards"></div><div id="wings"></div></div>
     <button class="btn" id="gearOk" style="position:sticky;bottom:0;z-index:2">Listo</button>
@@ -314,7 +327,9 @@
       <b>Socorristas del Puerto</b><span>La caseta blanca de arriba de la playa, con la torre de madera enfrente (cuadro rojo del mapa). Uno avisa de las corrientes y otro va y viene de la torre con la boya. Al lado hay dos quads rojos: acércate y SUBIR AL QUAD</span><span></span>
       <b>Los rescates de los socorristas</b><span>De vez en cuando alguien pide socorro delante de sus puestos, en el Puerto y en Canet: dos corren a la moto de agua, lo sacan en la camilla flotante, otro baja la camilla naranja y entre dos lo suben al paseo y lo meten en la ambulancia, que se lo lleva. La policía de esa playa acude con las luces y la sirena. En cuanto los socorristas llegan a la orilla y dejan la moto en el agua, puedes cogerla tú</span><span></span>
       <b>Música</b><span>Cambia sola cada poco más de un minuto, sin repetir las últimas, y según lo que cojas: kite, wing, surf, pádel, coche, moto de agua o patrulla robada. 🎵 la quita y la pone; en el menú tienes el volumen y ⏭ para pasar de canción</span><span></span>
-      <b>El control de policía</b><span>En una rotonda de Canet y en otra del Puerto hay dos coches y cuatro agentes. Si llegas conduciendo te dan el alto: para, pulsa DAR LA DOCUMENTACIÓN (o la K), la miran y sigues. Si aceleras y te vas, te persiguen con los coches y la sirena; si te paras o te bajas, corren a por ti. Piérdelos de vista y se vuelven</span><span></span>
+      <b>El control de policía</b><span>En una rotonda de Canet y en otra del Puerto hay dos coches y cuatro agentes. Si llegas conduciendo te dan el alto: para, pulsa DAR LA DOCUMENTACIÓN (o la K), la miran y sigues. Si aceleras y te vas, te persiguen con los coches y la sirena; si te paras o te bajas, corren a por ti. Piérdelos de vista y se vuelven. Si te vas y pasas otra vez, te vuelven a parar, y también paran a los demás coches. Si les robas uno de los suyos, van a por ti los cuatro en el que les queda</span><span></span>
+      <b>Policía o socorrista</b><span>En Personaje puedes elegir policía o socorrista y, en el menú, de dónde sales: el policía al volante del buggy o del quad, y el socorrista desde la torre o la posta. El policía detiene a quien tenga delante (y a los de la sala, también si van en coche y paran); el socorrista cura a quien esté en el suelo</span><span></span>
+      <b>Objetos y vida</b><span>Por la playa hay palas, raquetas, palos, chanclas… y en el Náutico, trozos de cadena. Acércate y pulsa COGER: se guardan en 🎒 y con ellos pegas a quien tengas delante. La barra del corazón es tu vida: baja con los golpes y al atropellar a alguien. Los socorristas van a curar a los que caen y también a ti si te queda poca; si llega a cero, despiertas en el puesto de socorro más cercano</span><span><kbd>X</kbd> cambiar</span>
       <b>La policía</b><span>En Canet patrulla un buggy y en el Puerto dos quads. Ponte cerca y frenan: ROBAR y te lo llevas. Te persiguen corriendo; si te paras y te alcanzan, te detienen. Si lo dejas, lo recogen y siguen patrullando</span><span></span>
       <b>Escaleras del Pantalán</b><span>Hay tres, en amarillo en el mapa. Acércate con el kite, el wing, la tabla o la moto y toca SUBIR AL PANTALÁN. Arriba andas hasta el borde, te asomas y saltas al agua; vuelves nadando solo</span><span><kbd>T</kbd></span>
       <b>Mar adentro</b><span>Botón de la ola: te lleva en medio del mar, lo más lejos de la costa</span><span><kbd>M</kbd></span>
@@ -329,6 +344,6 @@
   window.addEventListener('error', e => { const el = document.getElementById('err'); el.style.display = 'block'; el.textContent += (e.message || e) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '') + '\n'; });
 </script>
 <script src="vendor.js"></script>
-<script>const V_ = Date.now(); for (const s of ['mapa.js', 'siles.js', 'escenario.js', 'urbe.js', 'rutas.js', 'calles.js', 'tierra.js', 'nautico.js', 'humano.js', 'pelo.js', 'andar.js', 'jeep.js', 'moto.js', 'surf.js', 'olas.js', 'base.js', 'rescate.js', 'voces.js', 'motores.js', 'torre.js', 'puesto.js', 'socorro.js', 'ambulancia.js', 'salvamento.js', 'pantalan.js', 'policia.js', 'quad.js', 'apoyo.js', 'coches.js', 'cupe.js', 'control.js', 'trafico.js', 'plataformas.js', 'acuaticas.js', 'bar.js', 'barcos.js', 'juego.js', 'viaje.js', 'wake.js', 'kayak.js', 'velero.js', 'fiesta.js', 'pesca.js', 'gente.js', 'compartir.js', 'recoge.js', 'musica.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
+<script>const V_ = Date.now(); for (const s of ['mapa.js', 'siles.js', 'escenario.js', 'urbe.js', 'rutas.js', 'calles.js', 'tierra.js', 'nautico.js', 'humano.js', 'pelo.js', 'andar.js', 'jeep.js', 'moto.js', 'surf.js', 'olas.js', 'base.js', 'rescate.js', 'voces.js', 'motores.js', 'torre.js', 'puesto.js', 'socorro.js', 'ambulancia.js', 'salvamento.js', 'pantalan.js', 'policia.js', 'quad.js', 'apoyo.js', 'coches.js', 'cupe.js', 'control.js', 'trafico.js', 'plataformas.js', 'acuaticas.js', 'bar.js', 'barcos.js', 'papel.js', 'juego.js', 'viaje.js', 'wake.js', 'kayak.js', 'velero.js', 'fiesta.js', 'pesca.js', 'gente.js', 'compartir.js', 'recoge.js', 'musica.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
 </body>
 </html>

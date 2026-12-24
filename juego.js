@@ -297,7 +297,7 @@ for (const [id, txt, lbl] of [['bCrew', '👥', 'Ir con los demás'], ['bWaves',
 }
 let HUMAN = null;   // el rider elegido cuando ha cargado
 const RIDERS = {}, RNAMES = { kai: 'Kai', leo: 'Leo', nico: 'Nico' }; for (const v of VLOOK) RNAMES[v.id] = v.nm;
-const RSOCOS = { pau: ['Pau', PS_WHO[0]], nando: ['Nando', PS_WHO.find(w => w.k === 'dentro')], alex: ['Álex', SOC_WHO[1]], rafa: ['Rafa', SOC_WHO[0]], lucas: ['Lucas', SOC_WHO[4]] }; for (const k in RSOCOS) RNAMES[k] = RSOCOS[k][0];   // un par de socorristas de cada playa
+const RSOCOS = { pau: ['Pau', PS_WHO[0]], nando: ['Nando', PS_WHO.find(w => w.k === 'dentro')], alex: ['Álex', SOC_WHO[1]], rafa: ['Rafa', SOC_WHO[0]], lucas: ['Lucas', SOC_WHO[4]] }; for (const k in RSOCOS) RNAMES[k] = RSOCOS[k][0];   for (const k in RPOLIS) RNAMES[k] = RPOLIS[k][0];   // socorristas y policías de cada playa
 let RIDER_NAME = 'kai';
 try { const r = localStorage.getItem('kite-rider'); if (RNAMES[r]) RIDER_NAME = r; } catch (e) {}
 
@@ -538,9 +538,9 @@ function drawSticks() {
   if (wk) {
     $('stR').querySelector('.knob').style.transform = `translate(${(IN.R.x * 40).toFixed(1)}px, ${(-IN.R.y * 40).toFixed(1)}px)`;
     $('wkKnob').setAttribute('transform', `translate(${(IN.L.x * 34).toFixed(1)} ${(-IN.L.y * 34).toFixed(1)})`); $('hud').classList.toggle('auto', AUTO() || PL.on && PL.s !== 'top'); const lb = WK.ph === 'pesca' ? PES.on.fish ? 'APUNTAR' : 'TIMÓN' : WK.ph === 'ketch' ? 'TIMÓN' : WK.ph === 'drive' ? 'GIRAR' : WK.ph === 'pass' || WK.ph === 'sled' ? '' : WK.ph === 'nado' ? 'NADAR' : WK.ph === 'kayak' ? 'REMAR' : 'ANDAR'; { const kt = WK.ph === 'pesca' ? PES.on.seat ? 3 : 1 : WK.ph !== 'ketch' ? 0 : KET.on.seat ? 3 : KET.on.sails ? 2 : 1; if (kt !== (drawSticks.kt || 0)) { drawSticks.kt = kt; $('stR').querySelector('.knob').textContent = ['', 'MOTOR', 'ESCOTA', ''][kt]; const tx = $('stR').querySelectorAll('text'); tx[0].textContent = ['', 'MÁS', 'CAZAR', ''][kt]; tx[2].textContent = ['MIRAR', 'MENOS', 'SOLTAR', 'MIRAR'][kt]; } } if ($('wkTxt').textContent !== lb) $('wkTxt').textContent = lb;
-    $('bJump').style.setProperty('--c', 0); const pas = WK.ph === 'sled' || WK.ph === 'pass', sb = pas || dv || WK.ph === 'kayak' ? 'BAJAR' : ANU() ? 'CANCELAR' : NAD.on() ? NAD.S.lab : PL.on || WK.ph !== 'free' ? '' : WK.ps ? SH.letrero(WK.ps) : WK.ns ? 'SUBIR A LA CAMILLA' : WK.car ? CAR.K.ski ? CAR.K.nm ? 'COGER ' + CAR.K.nm : 'COGER LA MOTO' : (polOcc(CAR) ? 'ROBAR EL ' : CAR.tra ? CAR.onT ? 'QUITAR ' + CAR.K.art + ' ' : CAR.K.art === 'LA' ? 'SUBIR A LA ' : 'SUBIR AL ' : 'SUBIR AL ') + CAR.K.n : '';
+    $('bJump').style.setProperty('--c', 0); const pas = WK.ph === 'sled' || WK.ph === 'pass', sb = pas || dv || WK.ph === 'kayak' ? 'BAJAR' : ANU() ? 'CANCELAR' : NAD.on() ? NAD.S.lab : PL.on || WK.ph !== 'free' ? '' : WK.ps ? SH.letrero(WK.ps) : WK.ns ? 'SUBIR A LA CAMILLA' : WK.car ? CAR.K.ski ? CAR.K.nm ? 'COGER ' + CAR.K.nm : 'COGER LA MOTO' : (polOcc(CAR) || CAR.ctl && !CAR.fuera && VID.rol() !== 'poli' ? 'ROBAR EL ' : CAR.tra ? CAR.onT ? 'QUITAR ' + CAR.K.art + ' ' : CAR.K.art === 'LA' ? 'SUBIR A LA ' : 'SUBIR AL ' : 'SUBIR AL ') + CAR.K.n : '';
     if (sb !== drawSticks.sb) { if (!sb || !drawSticks.sb) IN.btn.exit = false; drawSticks.sb = sb; if (sb) $('bExit').textContent = sb; $('hud').classList.toggle('sube', !!sb); $('hud').classList.toggle('pasaj', pas); }
-    const drv = WK.ph === 'drive' || WK.ph === 'sled' || WK.ph === 'pass', w = PL.on ? PL.edge !== null ? 'SALTAR AL AGUA' : 'CORRER' : dv ? PED.stop && !PED.gas ? 'ATRÁS' : 'FRENAR' : WK.near ? 'COGER MATERIAL' : WK.item ? { kite: 'COGER KITE', wing: 'COGER WING', sup: isSurf(WK.item.id) ? 'COGER TABLA' : 'COGER PÁDEL' }[WK.item.m] : WK.col ? 'COLLEJA' : WK.ph === 'nado' || WK.ph === 'kayak' ? 'DEPRISA' : 'CORRER'; if ($('bJump').textContent !== w) $('bJump').textContent = w; $('bJump').classList.toggle('take', !drv && !!(PL.on && PL.edge !== null || WK.near || WK.item || WK.col)); return;
+    const drv = WK.ph === 'drive' || WK.ph === 'sled' || WK.ph === 'pass', w = PL.on ? PL.edge !== null ? 'SALTAR AL AGUA' : 'CORRER' : dv ? PED.stop && !PED.gas ? 'ATRÁS' : 'FRENAR' : WK.near ? 'COGER MATERIAL' : WK.item ? { kite: 'COGER KITE', wing: 'COGER WING', sup: isSurf(WK.item.id) ? 'COGER TABLA' : 'COGER PÁDEL' }[WK.item.m] : WK.col ? WK.col.q : WK.obj && WK.ph === 'free' ? 'COGER' : WK.ph === 'nado' || WK.ph === 'kayak' ? 'DEPRISA' : 'CORRER'; if ($('bJump').textContent !== w) $('bJump').textContent = w; $('bJump').classList.toggle('take', !drv && !!(PL.on && PL.edge !== null || WK.near || WK.item || WK.col || WK.obj && WK.ph === 'free')); return;
   }
   $('hud').classList.remove('auto'); $('bJump').classList.remove('take');
   $('stR').querySelector('.knob').style.transform = `translate(${(IN.R.x * 40).toFixed(1)}px, ${(-IN.R.y * 40).toFixed(1)}px)`;
@@ -1170,13 +1170,13 @@ function gearSum() {
   if (!$('riderName')) return;
   $('avatar').style.backgroundImage = `url(rider-${RIDER_NAME}.jpg?v=3)`;
   $('riderName').textContent = RNAMES[RIDER_NAME];
-  $('riderSub').textContent = 'El material te espera en la arena'; return; GAME.mode === 'kite' ? 'Tabla ' + KITE_BOARDS[GEAR.kb].name.toLowerCase() + ' · cometa Levante'
+  $('riderSub').textContent = 'El material te espera en la arena'; VID.menu(); return; GAME.mode === 'kite' ? 'Tabla ' + KITE_BOARDS[GEAR.kb].name.toLowerCase() + ' · cometa Levante'
     : 'Foil ' + FOIL_BOARDS[GEAR.fb].name.toLowerCase() + ' · ala ' + WING_DESIGNS[WING.design].name.toLowerCase();
 }
 $el('toGear').onclick = () => showPanel('pGear'); $el('gearOk').onclick = () => showPanel('pMain');
 $el('toControls').onclick = () => showPanel('pControls'); $el('controlsOk').onclick = () => showPanel('pMain');
 $el('camBtn').onclick = () => setCam((CAM.mode + 1) % CAM.names.length);
-function togglePause() { if (!GAME.running) return; GAME.paused = !GAME.paused; msg(GAME.paused ? 'PAUSA' : ''); sfxUpdate(); }
+function togglePause() { if (!GAME.running || GAME.menu) return; GAME.paused = !GAME.paused; msg(GAME.paused ? 'PAUSA' : ''); sfxUpdate(); }
 $el('bPause').onclick = togglePause; $el('bCam').onclick = nextCam;
 // mar adentro: te lleva al punto del mapa más lejos de la costa, navegando al través
 function toOpenSea() {
@@ -1207,17 +1207,24 @@ function toWaves(quiet) {
 $el('bWaves').onclick = () => { if (GAME.running) toWaves(false); };
 addEventListener('keydown', e => { if (e.code === 'KeyO' && GAME.running) toWaves(false); });
 $el('bBeach').onclick = () => toBeach(); $el('bJeep').onclick = toJeep;
-$el('bMenu').onclick = () => { try { recSave(); } catch (e) {} GAME.running = false; beginShore(); GAME.paused = false; $('hud').hidden = true; $('menu').hidden = false; showPanel('pMain'); msg(''); };
+// el menú es una pausa: la partida se queda donde estaba y con «Continuar» sigues desde ahí
+$el('bMenu').onclick = () => { try { recSave(); } catch (e) {} GAME.menu = GAME.paused = true; VID.abre(); $('hud').hidden = true; $('menu').hidden = false; document.body.classList.add('enmenu'); showPanel('pMain'); msg(''); goTxt(); sfxUpdate(); };
+function goTxt() { const s = GAME.menu && !VID.nuevo(); $('go').textContent = s ? 'Continuar' : 'A la playa'; $('otra').hidden = !s; }
+function sigue() { GAME.menu = GAME.paused = false; $('menu').hidden = true; $('hud').hidden = false; document.body.classList.remove('enmenu'); touches.clear(); IN.kb = {}; clock.getDelta(); if (SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume(); sfxUpdate(); PANT.entra(); }
+$el('otra').onclick = () => { deNuevo(); $('go').onclick(); };
+function deNuevo() { GAME.menu = GAME.paused = GAME.running = false; document.body.classList.remove('enmenu'); beginShore(); goTxt(); }
+addEventListener('keydown', e => { if (!GAME.menu) return; if (e.code === 'Escape' && !VID.nuevo()) sigue(); if (!/INPUT|TEXTAREA/.test(e.target.tagName || '')) e.stopImmediatePropagation(); }, true);
 $el('go').onclick = () => {
   if (!$('nick').value.trim()) {   // sin nombre no se entra: lo ven los demás encima de tu personaje
     const r = $('nick').closest('.nickrow'); r.classList.remove('falta'); void r.offsetWidth; r.classList.add('falta'); $('nick').placeholder = 'Pon tu nombre para entrar'; $('nick').focus(); return;
   }
+  if (GAME.menu) { if (!VID.nuevo()) { sigue(); return; } deNuevo(); }
   sfxInit(); if (SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume();
   $('menu').hidden = true; $('hud').hidden = false; GAME.running = true; GAME.paused = false;
   try { roomJoinOrCreate(); } catch (e) {}
   beginShore(); R.score = 0; CAM.off = null; CAM.h = R.h; setCam(CAM.mode); stickWords(); snapKite();
   REC.lastScore = 0; REC.counted = false; REC.bestTrick = ''; REC.bestTrickPts = 0; REC.saveT = 10;
-  say('COGE TU MATERIAL<small>kite · wing foil · pádel surf · jeep · quad</small>', 'clean', 3); msg('VIENTO ' + WIND.name.toUpperCase() + ' ' + WIND.kn.toFixed(0) + ' KN', 2.2);
+  say('COGE TU MATERIAL<small>kite · wing foil · pádel surf · jeep · quad</small>', 'clean', 3); VID.sale(); msg('VIENTO ' + WIND.name.toUpperCase() + ' ' + WIND.kn.toFixed(0) + ' KN', 2.2);
   PANT.entra(); if (PANT.ios && !PANT.app() && !PANT.puede && !PANT.visto()) PANT.guia(true);
 };
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); sprayMat.uniforms.uScale.value = innerHeight * 0.5; });
@@ -1225,6 +1232,7 @@ addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); ca
 // ---- los riders: tres con neopreno, ocho bañistas y cinco socorristas, todos inventados (se elige en el menú). Los bañistas se montan la primera vez que alguien los lleva. Sin
 VLOOK.forEach((v, i) => { let h = null; Object.defineProperty(RIDERS, v.id, { get: () => h ||= BANISTA && RIDERS.kai ? banBuild(i) : null }); });
 for (const k in RSOCOS) { let h = null; Object.defineProperty(RIDERS, k, { get: () => h ||= RIDERS.kai ? psViste(RSOCOS[k][1]) : null }); }
+for (const k in RPOLIS) { let h = null; Object.defineProperty(RIDERS, k, { get: () => h ||= RIDERS.kai ? poliViste(RPOLIS[k][1]) : null }); }
 // fotos ni nombres de personas reales
 function setRider(n) {
   RIDER_NAME = n; try { localStorage.setItem('kite-rider', n); } catch (e) {}
@@ -1352,7 +1360,7 @@ function netSend(dt) {
     if (window.__KET) { const q = KET.net(); if (q) { st.vl = q; if (q[0] || q[7]) st.hid = 1; } }
     if (WK.ph === 'sled' && WK.sled) st.sl = WK.sled; { const q = pierNet(); if (q) st.sw = q; else if (NAD.on()) st.sw = [1, 0]; } { const q = KAY.net(); if (q) st.kj = q; } { const q = polNet(); if (q) st.pc = q; } { const q = CTL.net(); if (q) st.ct = q; }
     if (VIC.on) st.vi = vicData();
-    st.wk = [r2(WK.sp), r2(WK.gait % (2 * TAU)), r2(WK.cr), r2(WK.carry), r2(WK.right), r2(WK.mix), r2(WK.kg), r2(WK.pu || 0), r2(WK.sl || 0), r2(WK.gp || 0)]; { const q = TR.net(); if (q) st.tv = q; } st.b = w3(boardGroup); if (GAME.mode !== 'kite') st.g = w3(handObj());
+    st.wk = [r2(WK.sp), r2(WK.gait % (2 * TAU)), r2(WK.cr), r2(WK.carry), r2(WK.right), r2(WK.mix), r2(WK.kg), r2(WK.pu || 0), r2(WK.sl || 0), r2(WK.gp || 0), WK.ph === 'arrest' && WK.t > 0.9 ? 1 : 0]; st.vd = VID.vista(); if (VID.kind() && WK.ph === 'free') st.ob = VID.kind(); { const q = TR.net(); if (q) st.tv = q; } st.b = w3(boardGroup); if (GAME.mode !== 'kite') st.g = w3(handObj());
   }
   if (GAME.mode === 'kite') { const k = KITE.pos, q = KITE.g.quaternion; st.k = [r2(k.x), r2(k.y), r2(k.z)]; st.kq = [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; }
   else { const p = handObj().position, q = handObj().quaternion; st.wl = [r3(p.x), r3(p.y), r3(p.z)]; st.wq = [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; }
@@ -1393,7 +1401,7 @@ function posePeer(V, st, t) {
   const sv = { yaw: R.yaw, power: R.power, v: R.v, charge: R.charge, state: R.state, air: R.air, surge: R.surge, surf: R.surf, pad: R.pad, padK: R.padK, padS: R.padS, sw: R.sw }, pp = PADDLE.position.clone(), pq = PADDLE.quaternion.clone(), sm = GAME.mode, sw = WK.mix;
   const wp = WING.g.position.clone(), wq = WING.g.quaternion.clone(), hz = WING.handles.map(o => o.position.z), gsb = GEAR.sb; GEAR.sb = st.sb;
   R.yaw = st.yw; R.surf = st.sf || 0; R.power = st.pw; R.v = st.v; R.charge = st.c; R.state = ['ride', 'air', 'fallen'][st.s] || 'ride'; R.air = st.s === 1 ? { grab: 0 } : null; R.surge = 0; R.pad = st.pd || 0; R.padK = st.pk || 0; R.padS = st.ps || 1; R.sw = st.tk || st.ai ? { tk: st.tk || 0, air: st.ai ? { g: st.ai - 1 } : null } : null; GAME.mode = st.m;
-  try { if (st.kj && st.kj[4] && PIR.L[st.kj[0]]) { PIR.postura(PIR.L[st.kj[0]], J); J.gF = J.gB = 1; } else if (st.pa) SH.postura(st.pa[1], t); else if (st.sl) poseSled(st.sl, t); else if (st.sw && st.sw[0] < 4) posePL(st.sw[0], st.sw[1], V.h, t); else if (st.s === 3 && st.j && st.j[10] > 0.5) poseSeat(st.j[7], t, (CARS[st.j[11]] || JEEP).K.quad); else if (st.s === 3 && st.wk) { const w = st.wk; J.gF = J.gB = 1; poseWalk({ sp: w[0], gait: V.gait || 0, cr: w[2], carry: w[3], right: w[4], kg: w[6], pu: w[7] || 0, sl: w[8] || 0, gp: w[9] || 0 }, V.h, st.m, t); if (st.sw) posePL(4, st.sw[1], V.h, t); } else computePose(t); poseHuman(V.h, J); }
+  try { if (st.kj && st.kj[4] && PIR.L[st.kj[0]]) { PIR.postura(PIR.L[st.kj[0]], J); J.gF = J.gB = 1; } else if (st.pa) SH.postura(st.pa[1], t); else if (st.sl) poseSled(st.sl, t); else if (st.sw && st.sw[0] < 4) posePL(st.sw[0], st.sw[1], V.h, t); else if (st.s === 3 && st.j && st.j[10] > 0.5) poseSeat(st.j[7], t, (CARS[st.j[11]] || JEEP).K.quad); else if (st.s === 3 && st.wk) { const w = st.wk; J.gF = J.gB = 1; poseWalk({ sp: w[0], gait: V.gait || 0, cr: w[2], carry: w[3], right: w[4], kg: w[6], pu: w[7] || 0, sl: w[8] || 0, gp: w[9] || 0, hu: w[10] || 0 }, V.h, st.m, t); if (st.sw) posePL(4, st.sw[1], V.h, t); } else computePose(t); poseHuman(V.h, J); }
   finally { GEAR.sb = gsb; WK.mix = sw; Object.assign(R, sv); GAME.mode = sm; PADDLE.position.copy(pp); PADDLE.quaternion.copy(pq); WING.g.position.copy(wp); WING.g.quaternion.copy(wq); WING.handles.forEach((o, i) => o.position.z = hz[i]); }
 }
 const pt2 = { a: V3(), b: V3(), c: V3(), v: V3(), q: new T.Quaternion() };
@@ -1682,7 +1690,7 @@ function frame() {
     placeRider(t); if (window.__TW) __TW.tick(dt, t); SILMOT.tick(); TERRAZA.tick(dt, t); if (window.__KET) { KET.tick(dt, t); PIR.tick(dt, t); } if (window.__FI) __FI.tick(dt, t); if (window.__PES) PES.tick(dt, t); if (NAUT.near) NAUT.near();
     updateKite(dt);
     netSend(dt); updatePeers(dt, t); if (window.__GEN) __GEN.tick(dt, t);
-    updatePolicia(dt); CTL.tick(dt); TR.tick(dt, t); if (window.__RCG) RCG.tick(dt, t); settleJeep(dt); TR.tras(dt, t); if (window.__RCG) RCG.tras(dt, t); placeSleds(t); updateRescue(dt, t); updateTorre(dt, t); updatePuesto(dt, t); showPolicia(dt, t); CTL.show(dt, t); sfxJeep(dt); updateCalles(); updateBase(); updateTubes(dt, t);
+    updatePolicia(dt); CTL.tick(dt); TR.tick(dt, t); VID.tick(dt, t); if (window.__RCG) RCG.tick(dt, t); settleJeep(dt); TR.tras(dt, t); if (window.__RCG) RCG.tras(dt, t); placeSleds(t); updateRescue(dt, t); updateTorre(dt, t); updatePuesto(dt, t); showPolicia(dt, t); CTL.show(dt, t); VID.show(dt, t); sfxJeep(dt); updateCalles(); updateBase(); updateTubes(dt, t);
     updateSpray(dt);
     updateTrail(dt, t);
     if (GAME.running) { hud(); drawSticks(); drawMap(); }

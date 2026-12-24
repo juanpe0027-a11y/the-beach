@@ -147,16 +147,17 @@ function updateWalk(dt, S) {
     if (t > 0.8) { WK.carry = Math.max(0, WK.carry - dt * 3); WK.right = Math.max(0, WK.right - dt * 3); }
     if (t > 1.75) { WK.cr = 0; WK.carry = WK.right = 0; setPh('free'); WK.camT = 9; say('MATERIAL EN LA ARENA<small>círculo izquierdo para andar · derecho para mirar</small>', 'clean', 2.6); }
   } else if (WK.ph === 'free') {
+    if (VID.quieto(dt)) return;
     const k = IN.kb, ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), iy = clamp(IN.L.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1), m = Math.min(1, Math.hypot(ix, iy));
     const cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0), cy = IN.R.y; WK.cy += cx * 2.4 * dt; WK.cp = clamp(WK.cp - cy * 1.4 * dt, -0.12, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
     const nit = nearItem(), dg = WK.gear && !CAR.load ? Math.hypot(R.x - WK.gear.x, R.z - WK.gear.z) : 99, dc = carNear() ? Math.hypot(R.x - CAR.x, R.z - CAR.z) - 1 : 99, item = nit && nit.d < dg && nit.d < dc ? nit.it : null, car = !item && dc < dg; WK.car = car; WK.item = item; WK.ps = window.__SH ? SH.cerca() : null; if (WK.ps && car && dc + 1 < Math.hypot(R.x - CARS[WK.ps.i].x, R.z - CARS[WK.ps.i].z) + 1.5) WK.ps = null;   // primero, lo que tienes al lado; no el que pasa con otro
      WK.ns = WK.ps ? null : nearSled();
-    const near = !item && !car && dg < 3.2; WK.near = near; const col = WK.col = near || car || item || WK.ps || WK.ns ? null : TR.blanco();   // alguien a mano: colleja
-    if (m > 0.12) { dir = WK.cy + Math.atan2(ix, iy); const run = k.ShiftLeft || k.ShiftRight || IN.btn.jump && !near && !item && !(col && !WK.press) || m > 0.97 && IN.L.on && WK.push > 1.2; want = run ? 4.3 : 0.5 + 1.25 * m; WK.push = m > 0.97 ? (WK.push || 0) + dt : 0; if (WK.camT > 1.2) WK.cy += angDiff(WK.cy, dir) * clamp(dt * 0.9, 0, 1) * (Math.abs(angDiff(WK.cy, dir)) < 2.2 ? smooth(0.22, 0.6, Math.abs(ix)) : 0); }
+    const near = !item && !car && dg < 3.2; WK.near = near; const col = WK.col = near || car || item || WK.ps && VID.rol() !== 'poli' || WK.ns ? null : TR.blanco();   // alguien a mano: colleja
+    if (m > 0.12) { dir = WK.cy + Math.atan2(ix, iy); const run = k.ShiftLeft || k.ShiftRight || IN.btn.jump && !near && !item && !((col || WK.obj) && !WK.press) || m > 0.97 && IN.L.on && WK.push > 1.2; want = run ? 4.3 : 0.5 + 1.25 * m; WK.push = m > 0.97 ? (WK.push || 0) + dt : 0; if (WK.camT > 1.2) WK.cy += angDiff(WK.cy, dir) * clamp(dt * 0.9, 0, 1) * (Math.abs(angDiff(WK.cy, dir)) < 2.2 ? smooth(0.22, 0.6, Math.abs(ix)) : 0); }
     const deep = groundH(R.x, R.z); if (deep < -0.15) want *= 0.62;   // por el agua se anda más despacio
     if (want > 0.3 && deep < -0.55 && !marAt(R.x, R.z)) { const x = R.x + Math.cos(dir) * 0.7, z = R.z + Math.sin(dir) * 0.7; if (groundH(x, z) < -0.78 && NAD.agua(x, z)) { NAD.entra(R.x, R.z, dir, 'A NADAR', 0); return; } }   // donde cubre, nada
     const sube = !!(IN.btn.exit || k.Enter), se = sube && !WK.pe && WK.t > 0.25; WK.pe = sube; if (se) { if (WK.ps) { SH.empieza(WK.ps); return; } if (WK.ns) { beginSled(WK.ns); return; } if (car) { beginCar(); WK.press = true; return; } }   // el botón naranja: subir
-    const act = IN.btn.jump || k.Enter; if (act && !WK.press) { if (near) { beginBack(); fija(null); WK.pe = true; } else if (item) takeItem(item); else if (col) TR.colleja(col); } WK.press = act; if (WK.sl > 0) want = 0; if (WK.gp > 0.5) want = Math.min(want, 0.6);
+    const act = IN.btn.jump || k.Enter; if (act && !WK.press) { if (near) { beginBack(); fija(null); WK.pe = true; } else if (item) takeItem(item); else if (col) VID.actua(col); else if (WK.obj) VID.coge(WK.obj); } WK.press = act; if (WK.sl > 0) want = 0; if (WK.gp > 0.5) want = Math.min(want, 0.6);
   } else if (WK.ph === 'go') {
     const G = WK.gear, c = Math.cos(G.a - 0.5), s = Math.sin(G.a - 0.5), gx = G.x - c * 0.55 - s * 0.35, gz = G.z - s * 0.55 + c * 0.35, d = Math.hypot(gx - R.x, gz - R.z);
     if (d < 0.2 || t > 4) WK.arr = true;
@@ -246,12 +247,13 @@ function poseWalk(W, h, mode, t) {
   if (W.sl > 0) {   // colleja: la mano atrás, de golpe adelante, y vuelve
     const u = W.sl, a = u < 0.26 ? ease(u / 0.26) : u < 0.4 ? 1 : 1 - ease((u - 0.4) / 0.6), k = u < 0.26 ? 0 : clamp((u - 0.26) / 0.12, 0, 1); J.aB.lerp(wkT.a.set(lerp(-0.5, 0.04, k), lerp(1.56, 1.5, k), lerp(-0.12, 0.62, k)), a); J.eB.lerp(wkT.b.set(lerp(-0.42, -0.24, k), lerp(1.36, 1.36, k), lerp(-0.12, 0.3, k)), a); J.gB = lerp(J.gB, 0.05, a); const z = (k - 0.4) * 0.09 * a; J.ch.z += z; J.hd.z += z; J.sB.z += z * 2;
   }
+  if (W.hu > 0) VID.manos(W.hu);
   if (W.gp > 0) { const k = Math.sin(Math.min(1, W.gp * 1.6) * Math.PI / 2) * Math.min(1, W.gp * 3); J.hd.z += 0.12 * k; J.hd.y -= 0.07 * k; J.ch.z += 0.05 * k; J.aB.lerp(wkT.a.set(J.hd.x - 0.05, J.hd.y - 0.1, J.hd.z - 0.13), k); J.eB.lerp(wkT.b.set(J.sB.x - 0.2, J.hd.y - 0.06, J.hd.z), k); }
 }
 const JR = {};
 function poseShore(t) {   // la de a pie, mezclada con la de navegar al bajarse y al subirse
   if (WK.mix < 0.999) { R.state = 'ride'; computePose(t); R.state = 'walk'; for (const k in J) if (J[k].isVector3) (JR[k] ||= V3()).copy(J[k]); }
-  poseWalk(WK, HUMAN, GAME.mode, t); if (PL.lean > 0) poseLean(PL.lean, t); if (WK.ph === 'steal' || WK.ph === 'arrest') poseRobo(t);
+  poseWalk(WK, HUMAN, GAME.mode, t); VID.pose(t); if (PL.lean > 0) poseLean(PL.lean, t); if (WK.ph === 'steal' || WK.ph === 'arrest') poseRobo(t);
   if (WK.mix < 0.999) for (const k in JR) J[k].lerpVectors(JR[k], wkT.b.copy(J[k]), WK.mix);
 }
 let wkLast = 0;
@@ -265,7 +267,7 @@ function placeWalk(t) {
   if (WK.ph === 'pass') { wkLast = t; SH.yo(t); return; }
   if (inCar() && WK.ph !== 'geton' && WK.ph !== 'push' && WK.ph !== 'flip') { placeDriver(t); return; }
   const dt = clamp(t - wkLast, 0, 0.05); wkLast = t;
-  riderRoot.position.set(R.x, R.y, R.z); riderRoot.rotation.set(0, -R.h, 0); inner.position.y = -0.9 + lerp(0.02 + FOIL_H * R.foil, 0, WK.mix); trick.rotation.set(0, 0, 0); body.rotation.y = R.yaw; bodyLie(body, surfB() && WK.ph !== 'free' ? 1 - WK.mix : 0);
+  riderRoot.position.set(R.x, R.y + 0.05 * VID.k, R.z); riderRoot.rotation.set(0, -R.h, 1.5 * ease(VID.k)); inner.position.y = -0.9 + lerp(0.02 + FOIL_H * R.foil, 0, WK.mix); trick.rotation.set(0, 0, 0); body.rotation.y = R.yaw; bodyLie(body, surfB() && WK.ph !== 'free' ? 1 - WK.mix : 0);
   computePose(t); riderRoot.updateMatrixWorld(true);
   const wr = GAME.mode !== 'kite' && WK.wg && WK.wg.to === 'ride' && WK.ph === 'mount';
   if (wr) { const k = ease(WK.t / 0.9), o = handObj(), p = o.position.clone(), q = o.quaternion.clone(), sup = GAME.mode === 'sup'; wkT.p.set(-0.34, sup ? 1.12 : 1.98, sup ? 0.16 : -0.12); o.position.lerpVectors(wkT.p, p, k); o.quaternion.copy(sup ? wkT.q2.identity() : Q_WHAND).slerp(q, k); }

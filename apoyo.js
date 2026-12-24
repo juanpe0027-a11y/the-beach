@@ -7,7 +7,7 @@
 // =====================================================================================
 const SIR = { o: null };
 function sirena(dt) {   // dos tonos que suben y bajan; solo mientras vienen
-  if (!SFX.ctx || !SFX.master) return; const u = window.__CTL && CTL.sir() || UNITS.find(q => q.m === 'apoyo' && q.ap.f === 'ir' && q.v > 1), t = SFX.ctx.currentTime;
+  if (!SFX.ctx || !SFX.master) return; const u = window.__CTL && CTL.sir() || VID.sir() || UNITS.find(q => q.m === 'apoyo' && q.ap.f === 'ir' && q.v > 1), t = SFX.ctx.currentTime;
   if (!u) { if (SIR.o && !SIR.end) { SIR.end = t + 0.7; SIR.g.gain.setTargetAtTime(0, t, 0.18); SIR.o.stop(SIR.end); SIR.l.stop(SIR.end); } if (SIR.end && t > SIR.end) SIR.o = SIR.end = null; return; }
   if (!SIR.o || SIR.end) { const c = SFX.ctx, o = SIR.o = c.createOscillator(), l = SIR.l = c.createOscillator(), lg = c.createGain(), f = SIR.fl = c.createBiquadFilter(), g = SIR.g = c.createGain(); SIR.end = null; o.type = 'square'; o.frequency.value = 860; l.type = 'triangle'; l.frequency.value = 0.42; lg.gain.value = 330; l.connect(lg).connect(o.frequency); f.type = 'lowpass'; f.frequency.value = 2400; g.gain.value = 0; o.connect(f).connect(g); SIR.p = c.createStereoPanner ? c.createStereoPanner() : null; if (SIR.p) g.connect(SIR.p).connect(SFX.master); else g.connect(SFX.master); o.start(); l.start(); }
   const c = u.cars[0], dx = c.x - camera.position.x, dz = c.z - camera.position.z, d = Math.hypot(dx, dz), e = camera.matrixWorld.elements; SIR.g.gain.setTargetAtTime(0.11 / (1 + (d / 45) ** 2), t, 0.12); SIR.fl.frequency.setTargetAtTime(900 + 2600 / (1 + d / 50), t, 0.12); if (SIR.p) SIR.p.pan.setTargetAtTime(clamp((dx * e[0] + dz * e[2]) / (d + 4), -1, 1) * 0.7, t, 0.12);

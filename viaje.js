@@ -43,6 +43,7 @@ function drawBig() {
   PLAT.draw(g, bigXY); for (const M of SILMOT.L) dot(M.x, M.z, 5, '#19c2d8', m < 0.4 ? M.K.nm : '', true);
   for (const M of MOTOS) dot(M.x, M.z, 7, '#ffd100', m < 1.6 ? 'Moto de agua' : '', true);
   for (const C of CARS) if (C.pol) dot(C.x, C.z, 6, '#2563ff', m < 1.6 && C.pol.cars[0] === C ? 'Policía' : '', true);
+  if (VID.rol() === 'poli') for (const c of VID.PV.flat()) dot(c.x, c.z, 6, '#7fb2ff', m < 1.6 ? 'Tu ' + c.K.n.toLowerCase() : '', true);
   for (const S of CTL.SITIOS) dot(S.x, S.z, 7, '#2563ff', m < 2.4 ? 'Control de policía' : '', true);
   dot(JEEP.x, JEEP.z, 7, '#e2582a', m < 1.2 ? 'Jeep' : '', true); for (const C of CARS) if (C.K === QUAD.K || C === QCA) dot(C.x, C.z, 6, '#d01c20', m < 1.2 ? 'Quad' : '', true);
   for (const id in NET.peers) { const P = NET.peers[id]; if (P.st && P.st.p && performance.now() - P.seen < 6000) dot(P.st.x, P.st.z, 7, '#ff9a3c', P.st.n || 'Rider'); }

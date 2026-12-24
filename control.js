@@ -103,21 +103,30 @@ const CTL = (() => {
   const cerca = (S, no) => S.cops.filter(p => p !== no && p.s === 'run').sort((a, b) => dJ(a) - dJ(b))[0] || S.cops[0], letra = p => 'ab'[p.i % 2];
   const di = (p, txt, voz, sec = 3) => { apSay(p, txt, sec); if (voz) VOZ.di(/^pol/.test(voz) ? voz.replace('pol', 'pol-' + letra(p)) : 'ctl-' + letra(p) + '-' + voz, p.s === 'seat' ? p.car : p); };
   const fase = (S, f) => { S.f = f; S.t = 0; }, LEJOS = 420, cam = q => Math.hypot(camera.position.x - q.x, camera.position.z - q.z);
+  const ido = c => !!(c.fuera || c.who), hay = S => S.cars.filter(c => !ido(c)), otro = (S, k) => ido(S.cars[k]) && !ido(S.cars[1 - k]) ? S.cars[1 - k] : S.cars[k];
   function coloca(S) {   // todo a su sitio, sin que se vea
-    fase(S, 'libre'); S.tr.length = 0; S.p = null; S.pg = S.cor = S.far = 0; S.cars.forEach((c, i) => { const [x, z, h] = S.home[i]; Object.assign(c, { x, z, h, vh: h, v: 0, st: 0, i: 0 }); const C = CAR; CAR = c; settleCar(-1); CAR = C; }); S.cops.forEach((p, i) => { const [x, z, h] = S.post[i]; Object.assign(p, { x, z, h, s: 'run', t: 0, sp: 0, ac: 'jarras', stuck: 0, bk: 0, car: S.cars[i >> 1], seat: i % 2 ? 1 : -1 }); });
+    fase(S, 'libre'); S.tr.length = 0; S.p = S.b = null; S.pg = S.cor = S.far = S.rob = 0; S.cars.forEach((c, i) => { if (ido(c)) return; const [x, z, h] = S.home[i]; Object.assign(c, { x, z, h, vh: h, v: 0, st: 0, i: 0 }); const C = CAR; CAR = c; settleCar(-1); CAR = C; }); S.cops.forEach((p, i) => { const [x, z, h] = S.post[i]; Object.assign(p, { x, z, h, s: 'run', t: 0, sp: 0, ac: 'jarras', stuck: 0, bk: 0, tr: 0, car: otro(S, i >> 1), seat: i % 2 ? 1 : -1 }); });
   }
   const enSala = S => { for (const id of Object.keys(NET.peers).sort()) { const P = NET.peers[id], q = P.st && P.st.p && performance.now() - P.seen < 4000 && P.st.ct; if (q && q[0] === S.id) return P; } return null; };
   const ventana = p => { const c = CAR; if (c.K.bike || c.K.quad) return [carPt(0.1, -(c.K.w + 0.75)), carPt(0.1, c.K.w + 0.75)].sort((a, b) => Math.hypot(a[0] - p.x, a[1] - p.z) - Math.hypot(b[0] - p.x, b[1] - p.z))[0]; return carPt(c.K.seat[0] + 0.15, -(c.K.w + 0.5)); };
   // ---- fuga: cada uno al coche que le toca, y el que conduce arranca
   function fuga(S, txt) {
-    fase(S, 'caza'); S.far = S.pg = S.cor = S.ch = 0; S.p = null; for (const c of S.cars) { c.i = -1; c.v = 0; } const A = S.cars[0], d = p => Math.hypot(p.x - A.x, p.z - A.z); [...S.cops].sort((a, b) => d(a) - d(b)).forEach((p, i) => { p.car = S.cars[i >> 1]; p.seat = i % 2 ? 1 : -1; p.ac = 'nada'; p.stuck = 0; if (p.s !== 'run') setCop(p, 'run'); });
+    fase(S, 'caza'); S.far = S.pg = S.cor = S.ch = 0; S.p = S.b = null; S.rob = CAR.ctl && montado() ? 1 : 0; const L = hay(S); if (!L.length) L.push(S.cars[0]); for (const c of S.cars) if (!ido(c)) { c.i = -1; c.v = 0; } const A = L[0], d = p => Math.hypot(p.x - A.x, p.z - A.z);
+    const pl = L.flatMap(c => [[c, -1, 0], [c, 1, 0]]); if (L.length < 2) pl.push([A, -1, 1], [A, 1, 1]);   // si solo queda un coche, van los cuatro en él
+    const sen = S.cops.filter(p => p.s === 'seat' && L.includes(p.car)); for (const p of sen) { const k = pl.findIndex(q => q[0] === p.car && q[1] === p.seat && q[2] === (p.tr || 0)); if (k >= 0) pl.splice(k, 1); }
+    S.cops.filter(p => !sen.includes(p)).sort((a, b) => d(a) - d(b)).forEach(p => { [p.car, p.seat, p.tr] = pl.shift() || [A, 1, 1]; p.stuck = 0; if (p.s !== 'run') setCop(p, 'run'); }); for (const p of S.cops) p.ac = 'nada';
     di(cerca(S), '¡Que se escapa! ¡A por él!', 'fuga'); say('¡FUGA!<small>' + txt + ' · piérdelos de vista</small>', 'fall', 3); sfxThump(80, 0.35, 0.25);
   }
   function detiene(S, p) {
     const en = montado(); if (en) { CAR.v = 0; CAR.gas = 0; CAR.st = 0; if (WK.ph !== 'drive') CAR.seat = Math.max(CAR.seat, 0.01); const s = carLocal(p.x, p.z)[1] < 0 ? -1 : 1, d = [s, -s].map(q => copDoor(CAR, q)).find(q => canWalk(...q)) || copDoor(CAR, s); CAR.p0 = d; } else CAR.seat = 0;
     for (const q of S.cops) if (q.s === 'run') setCop(q, q === p ? 'hold' : 'run'); p.at = en ? CAR.p0 : [R.x, R.z]; for (const c of S.cars) c.v = 0; CTL.preso = { cops: S.cops, imm: 0, free: false, fin: 'MULTA PUESTA<small>la próxima vez, para y enseña los papeles</small>' }; WK.mix = 1; WK.press = true; setPh('arrest'); fase(S, 'preso'); di(p, 'Se acabó. Queda detenido.', 'pol-preso'); say('¡DETENIDO!<small>te han cogido los del control</small>', 'fall', 3.4); sfxThump(80, 0.4, 0.25);
   }
-  function vuelve(S, imm) { fase(S, 'vuelve'); S.imm = imm; S.cor = 0; for (const c of S.cars) { c.j = c.i > 0 ? Math.min(c.i, S.tr.length - 1) : -1; c.v = 0; } for (const p of S.cops) { p.ac = 'nada'; if (p.s === 'hold') setCop(p, 'run'); p.stuck = 0; } }
+  function reparte(S) {   // tras detenerte: dos se llevan el coche robado y los otros dos, el suyo
+    const D = S.cars.find(c => c.fuera && !c.who && dJ(c) < 45 && !(CAR === c && montado())); if (D) {
+      D.fuera = 0; D.v = 0; D.i = Math.max(1, S.tr.length - 1); const O = S.cars.find(c => c !== D), w = p => (p.s === 'seat' ? 1e3 : 0) + Math.hypot(p.x - D.x, p.z - D.z); [...S.cops].sort((a, b) => w(a) - w(b)).forEach((p, i) => { const c = i < 2 ? D : O; if (p.s === 'seat' && p.car !== c) { [p.x, p.z] = copDoor(p.car, p.seat); setCop(p, 'run'); } p.car = c; p.seat = i % 2 ? 1 : -1; p.tr = 0; }); }
+    for (const p of S.cops) if (ido(p.car)) { p.car = otro(S, S.cars.indexOf(p.car)); if (p.s === 'seat' || p.s === 'board') setCop(p, 'run'); }
+  }
+  function vuelve(S, imm) { fase(S, 'vuelve'); S.imm = imm; S.cor = 0; reparte(S); for (const c of S.cars) { c.j = c.i > 0 ? Math.min(c.i, S.tr.length - 1) : -1; c.v = 0; } for (const p of S.cops) { p.ac = 'nada'; if (p.s === 'hold') setCop(p, 'run'); p.stuck = 0; } }
   const enCasa = (S, c) => { const [x, z] = S.home[S.cars.indexOf(c)]; return Math.hypot(c.x - x, c.z - z) < 0.4; };
   // un coche hacia un punto: se mueve derecho a él y va girando el morro
   function rueda(c, x, z, want, dt) {
@@ -125,7 +134,7 @@ const CTL = (() => {
     if (d > 0.02 && c.v > 0.05) { const a = Math.atan2(dz, dx), g = clamp(angDiff(c.h, a), -3.2 * dt, 3.2 * dt) * clamp(c.v / 2, 0, 1); c.h += g; c.st = lerp(c.st, clamp(g / Math.max(dt, 1e-3) / Math.max(2, c.v) * 2.4, -0.5, 0.5), clamp(dt * 6, 0, 1)); c.x += dx / d * s; c.z += dz / d * s; }
     c.vh = c.h; c.gas = want > c.v ? 0.6 : 0.2; c.spin += c.v * dt / c.K.r; if (c.v > 6 && Math.random() < dt * 6 && groundC(c.x, c.z) === G_.SAND) emit(c.x - Math.cos(c.h) * 2, groundH(c.x, c.z) + 0.15, c.z - Math.sin(c.h) * 2, Math.random() - 0.5, 0.8, Math.random() - 0.5, 0.4, 0.6); return d - s;
   }
-  function monta(p, dt, sp) { const [x, z] = copDoor(p.car, p.seat); if (copGo(p, x, z, sp, dt) || Math.hypot(x - p.x, z - p.z) < 0.9) { p.f0 = [p.x, p.z]; setCop(p, 'board'); } }   // corre a su puerta y se sube
+  function monta(p, dt, sp) { const [x, z] = copDoor(p.car, p.seat, p.tr ? -0.92 : 0); if (copGo(p, x, z, sp, dt) || Math.hypot(x - p.x, z - p.z) < 0.9) { p.f0 = [p.x, p.z]; setCop(p, 'board'); } }   // corre a su puerta y se sube
   const baja = p => { p.quick = true; setCop(p, 'step'); copOut(p, p.seat); };
   function anda(p, dt) {   // lo que es igual en todas las fases: subirse, bajarse y sujetar
     if (p.s === 'step') { copPull(p); if (p.t > OUT_T(p)) { p.stuck = 0; p.bk = 0; setCop(p, 'run'); } return true; }
@@ -135,57 +144,61 @@ const CTL = (() => {
   }
   function rastro(S) { const L = S.tr, e = L[L.length - 1], d = e ? Math.hypot(R.x - e[0], R.z - e[1]) : 9; if (e && d > 40) return false; if (d > 1.5) L.push([R.x, R.z]); return true; }
   function caza(S, dt) {
-    const v = vel(), libre = R.state === 'walk' && (montado() || WK.ph === 'free'), sigue = rastro(S), dm = Math.min(...S.cars.map(dJ), ...S.cops.filter(pie).map(dJ)); S.sh = (S.sh || 0) - dt;
+    const v = vel(), libre = R.state === 'walk' && (montado() || WK.ph === 'free'), sigue = rastro(S), L = hay(S), dm = Math.min(...L.map(dJ), ...S.cops.filter(pie).map(dJ)); S.sh = (S.sh || 0) - dt;
     // ---- los coches: por donde has pasado tú
-    S.cars.forEach((c, k) => {
-      const D = S.cops.filter(p => p.car === c), dr = D.find(p => p.seat < 0), listo = dr.s === 'seat' && (D.every(p => p.s === 'seat') || dr.t > 3.5 && D.every(p => p.s !== 'board' && p.s !== 'step')); if (!listo || S.tr.length < 2) { c.v = Math.max(0, c.v - 9 * dt); return; }
+    L.forEach((c, k) => {
+      const D = S.cops.filter(p => p.car === c), dr = D.find(p => p.seat < 0 && !p.tr); if (!dr) return; const listo = dr.s === 'seat' && (D.every(p => p.s === 'seat') || dr.t > 3.5 && D.every(p => p.s !== 'board' && p.s !== 'step')); if (!listo || S.tr.length < 2) { c.v = Math.max(0, c.v - 9 * dt); return; }
       if (c.i < 0) { let b = 1e9; S.tr.forEach((q, i) => { const d = Math.hypot(q[0] - c.x, q[1] - c.z); if (d < b) { b = d; c.i = i; } }); }
       if (S.cor > 0 && k === 0 && montado()) { const [x, z] = carPt(CAR.K.l + 3.6, -1.6); if (polWalk(x, z)) { rueda(c, x, z, Math.min(20, v + 9), dt); return; } }   // te adelanta y te cierra
       while (c.i < S.tr.length - 1 && Math.hypot(S.tr[c.i][0] - c.x, S.tr[c.i][1] - c.z) < 2.6) c.i++;
-      const gap = (S.tr.length - 1 - c.i) * 1.5 + Math.hypot(S.tr[c.i][0] - c.x, S.tr[c.i][1] - c.z), hueco = 7.5 + k * 7, want = gap < hueco ? Math.min(v * 0.9, (gap - hueco + 4) * 2) : Math.min(19.5, v + (gap - hueco) * 0.9), o = S.cars[1 - k], tapa = k && Math.hypot(o.x - c.x, o.z - c.z) < 6 && o.v < 1 && Math.cos(c.h) * (o.x - c.x) + Math.sin(c.h) * (o.z - c.z) > 0;
+      const gap = (S.tr.length - 1 - c.i) * 1.5 + Math.hypot(S.tr[c.i][0] - c.x, S.tr[c.i][1] - c.z), hueco = 7.5 + k * 7, want = gap < hueco ? Math.min(v * 0.9, (gap - hueco + 4) * 2) : Math.min(19.5, v + (gap - hueco) * 0.9), o = L[1 - k], tapa = k && Math.hypot(o.x - c.x, o.z - c.z) < 6 && o.v < 1 && Math.cos(c.h) * (o.x - c.x) + Math.sin(c.h) * (o.z - c.z) > 0;
       rueda(c, S.tr[c.i][0], S.tr[c.i][1], tapa ? 0 : Math.max(0, want), dt);
     });
-    const ld = Math.min(...S.cars.filter(c => S.cops.some(p => p.car === c && p.s === 'seat')).map(dJ), 1e9), quieto = v < 2.4 || !montado();
+    const ld = Math.min(...L.filter(c => S.cops.some(p => p.car === c && p.s === 'seat')).map(dJ), 1e9), quieto = v < 2.4 || !montado();
     if (libre && quieto && ld < 15) S.ch += dt; else S.ch = Math.max(0, S.ch - dt * 2); if (libre && montado() && ld < 13 && v > 2.4) S.pg += dt; else S.pg = Math.max(0, S.pg - dt * 0.6);
     if (S.pg > 15) { S.pg = 0; S.cor = 6; say('¡TE CIERRAN EL PASO!', 'fall', 1.8); } if (S.cor > 0) { S.cor -= dt; if (montado()) CAR.v *= Math.exp(-2.2 * dt); }
     // ---- los agentes
     for (const p of S.cops) {
       p.ac = 'nada'; if (p.s === 'seat') { if (S.ch > 0.7 && p.car.v < 2.5 && dJ(p.car) < 26 && S.cor < 5) { p.car.v = 0; baja(p); } continue; } if (anda(p, dt)) continue;
       const d = dJ(p); if (montado() && copDodge(p, dt)) continue;
-      if (libre && S.t > 2 && (montado() ? v < 2.4 && Math.hypot(...carLocal(p.x, p.z).map((q, i) => Math.max(0, Math.abs(q) - (i ? CAR.K.w : CAR.K.l)))) < 1.1 : d < 1.4)) { detiene(S, p); return; }
+      if (libre && S.t > (S.rob ? 5.5 : 2) && (montado() ? v < 2.4 && Math.hypot(...carLocal(p.x, p.z).map((q, i) => Math.max(0, Math.abs(q) - (i ? CAR.K.w : CAR.K.l)))) < 1.1 : d < 1.4)) { detiene(S, p); return; }
       if (libre && (quieto && d < 24 || !montado() && d < 40)) copGo(p, R.x, R.z, p.tipo.v, dt); else { if (Math.hypot(p.x - p.car.x, p.z - p.car.z) > 60 && cam(p) > 70) [p.x, p.z] = copDoor(p.car, p.seat); monta(p, dt, p.tipo.v); }
     }
     if (S.sh < 0 && dm < 45) { S.sh = 5.5; const L = S.cops.filter(p => dJ(p.s === 'seat' ? p.car : p) < 45), g = L.find(p => p.tipo.b > 0.5 && p.s === 'run' && p.t > 4), p = g && !S.uf ? g : L[Math.random() * L.length | 0]; if (p) { S.uf = p === g; if (p === g) di(p, ['¡Uf... esperadme... uf!', '¡Que me va a dar algo!'][Math.random() * 2 | 0]); else if (S.k = !S.k) di(p, '¡Alto, policía!', 'pol-alto'); else di(p, '¡Que te pares!', 'pol-baja'); } }
-    if (dm > 130 || !libre && dm > 45 || !sigue) S.far += dt; else S.far = Math.max(0, S.far - dt); if (S.far > (dm > 400 || !libre ? 3 : 7) || S.t > 170) { say('¡LOS HAS DESPISTADO!<small>+300 · se vuelven al control</small>', 'clean', 3); R.score += 300; vuelve(S, 60); }
+    if (dm > 130 || !libre && dm > 45 || !sigue) S.far += dt; else S.far = Math.max(0, S.far - dt); if (S.far > (dm > 400 || !libre ? 3 : 7) || S.t > 170) { say('¡LOS HAS DESPISTADO!<small>+' + (S.rob ? 500 : 300) + ' · se vuelven al control</small>', 'clean', 3); R.score += S.rob ? 500 : 300; vuelve(S, 60); }
   }
   function regresa(S, dt) {
-    if ([...S.cars, ...S.cops].every(q => cam(q) > 170) && cam(S) > 170) { const i = S.imm; coloca(S); S.imm = i; return; } let ya = true;
+    if ([...hay(S), ...S.cops].every(q => cam(q) > 170) && cam(S) > 170) { const i = S.imm; coloca(S); S.imm = i; return; } let ya = true;
     S.cars.forEach((c, k) => {
-      const D = S.cops.filter(p => p.car === c); if (enCasa(S, c)) { const h = S.home[k][2]; c.v = 0; c.st = 0; c.h += angDiff(c.h, h) * clamp(dt * 2.5, 0, 1); c.vh = c.h; return; } ya = false; if (!D.every(p => p.s === 'seat')) { c.v = 0; return; }
-      if (c.j < 0) c.j = 0; const o = S.cars[1 - k], tapa = !enCasa(S, o) && Math.hypot(o.x - c.x, o.z - c.z) < 7 && Math.cos(c.h) * (o.x - c.x) + Math.sin(c.h) * (o.z - c.z) > 1 && (k || o.v > 0.5); while (c.j > 0 && (Math.hypot(S.tr[c.j][0] - c.x, S.tr[c.j][1] - c.z) < 2.6 || c.j < 60 && Math.hypot(c.x - S.home[k][0], c.z - S.home[k][1]) < 9)) c.j--;
+      const D = S.cops.filter(p => p.car === c); if (ido(c) || !D.length && !enCasa(S, c)) return; if (enCasa(S, c)) { const h = S.home[k][2]; c.v = 0; c.st = 0; c.h += angDiff(c.h, h) * clamp(dt * 2.5, 0, 1); c.vh = c.h; return; } ya = false; if (!D.every(p => p.s === 'seat')) { c.v = 0; return; }
+      if (c.j < 0) c.j = 0; const o = S.cars[1 - k], tapa = !ido(o) && !enCasa(S, o) && Math.hypot(o.x - c.x, o.z - c.z) < 7 && Math.cos(c.h) * (o.x - c.x) + Math.sin(c.h) * (o.z - c.z) > 1 && (k || o.v > 0.5); while (c.j > 0 && (Math.hypot(S.tr[c.j][0] - c.x, S.tr[c.j][1] - c.z) < 2.6 || c.j < 60 && Math.hypot(c.x - S.home[k][0], c.z - S.home[k][1]) < 9)) c.j--;
       const [x, z] = c.j > 0 && S.tr[c.j] ? S.tr[c.j] : S.home[k], d = Math.hypot(x - c.x, z - c.z); if (rueda(c, x, z, tapa ? 0 : c.j > 0 ? 12 : Math.min(7, 0.8 + d * 1.2), dt) < 0.05 && c.j <= 0) [c.x, c.z] = S.home[k];
     });
     S.cops.forEach((p, i) => {
       p.ac = 'nada'; if (p.s === 'seat') { ya = false; if (enCasa(S, p.car)) baja(p); return; } if (anda(p, dt)) { ya = false; return; } if (alVolante() && copDodge(p, dt)) { ya = false; return; } const [x, z, h] = S.post[i];
       if (enCasa(S, p.car)) { if (Math.hypot(x - p.x, z - p.z) > 0.6 && p.stuck < 3) { ya = false; copGo(p, x, z, 1.8, dt); } else copFace(p, p.x + Math.cos(h), p.z + Math.sin(h), dt); }
       else { ya = false; if (Math.hypot(p.x - p.car.x, p.z - p.car.z) > 90) [p.x, p.z] = copDoor(p.car, p.seat); monta(p, dt, 3); }
+      if (ido(p.car)) p.car = otro(S, S.cars.indexOf(p.car));
     });
     if (ya) { const i = S.imm; coloca(S); S.imm = i; }
   }
   // si otro de la sala los tiene ocupados, aquí se ve lo que hacen con él
   function ajeno(S, H, dt) {
     const q = H.st.ct, k = S.host ? clamp(dt * 7, 0, 1) : 1; S.host = H; S.rf = F[q[1]];
-    S.cars.forEach((c, i) => { const [x, z, h] = q[2][i], w = Math.hypot(x - c.x, z - c.z) > 25 ? 1 : k, ox = c.x, oz = c.z; c.x = lerp(c.x, x, w); c.z = lerp(c.z, z, w); c.h += angDiff(c.h, h) * w; c.vh = c.h; c.v = w < 1 ? Math.hypot(c.x - ox, c.z - oz) / Math.max(dt, 1e-3) : 0; c.spin += c.v * dt / c.K.r; });
-    S.cops.forEach((p, i) => { const [x, z, h, s, sp, ci, se, ac] = q[3][i], st = ST[s]; p.car = S.cars[ci]; p.seat = se; p.ac = AC[ac]; if (p.s !== st) { setCop(p, st); if (st === 'step') { p.quick = true; copOut(p, p.seat); } if (st === 'board') p.f0 = [p.x, p.z]; } if (st === 'step') copPull(p); else if (st === 'run' || st === 'hold') { if (Math.hypot(x - p.x, z - p.z) > 12) { p.x = x; p.z = z; } p.x = lerp(p.x, x, k); p.z = lerp(p.z, z, k); p.h += angDiff(p.h, h) * k; p.sp = sp; } });
+    S.cars.forEach((c, i) => { if (c.who || CAR === c && inCar()) return; const [x, z, h, fu] = q[2][i]; c.fuera = fu ? 1 : 0; const w = Math.hypot(x - c.x, z - c.z) > 25 ? 1 : k, ox = c.x, oz = c.z; c.x = lerp(c.x, x, w); c.z = lerp(c.z, z, w); c.h += angDiff(c.h, h) * w; c.vh = c.h; c.v = w < 1 ? Math.hypot(c.x - ox, c.z - oz) / Math.max(dt, 1e-3) : 0; c.spin += c.v * dt / c.K.r; });
+    S.cops.forEach((p, i) => { const [x, z, h, s, sp, ci, se, ac] = q[3][i], st = ST[s]; p.car = S.cars[ci]; p.seat = Math.sign(se) || 1; p.tr = Math.abs(se) > 1 ? 1 : 0; p.ac = AC[ac]; if (p.s !== st) { setCop(p, st); if (st === 'step') { p.quick = true; copOut(p, p.seat); } if (st === 'board') p.f0 = [p.x, p.z]; } if (st === 'step') copPull(p); else if (st === 'run' || st === 'hold') { if (Math.hypot(x - p.x, z - p.z) > 12) { p.x = x; p.z = z; } p.x = lerp(p.x, x, k); p.z = lerp(p.z, z, k); p.h += angDiff(p.h, h) * k; p.sp = sp; } });
   }
   // ---- cada fotograma, un control
   function paso(S, dt) {
     S.t += dt; S.imm = Math.max(0, S.imm - dt); for (const p of S.cops) p.t += dt; const d = Math.hypot(R.x - S.x, R.z - S.z), v = vel(); if (!GAME.running && S.f !== 'libre') { coloca(S); return; }
+    if (S.imm && d > S.r + 20 && (S.f === 'libre' || S.f === 'vuelve')) S.imm = 0;   // te has ido: si vuelves, te vuelven a parar
     const H = S.f === 'libre' ? enSala(S) : null; if (H) { ajeno(S, H, dt); return; } if (S.host) { S.host = null; fase(S, 'vuelve'); S.tr.length = 0; for (const c of S.cars) c.j = -1; for (const p of S.cops) if (p.s === 'hold') setCop(p, 'run'); return; }
     if (S.f === 'libre') {
-      if (cam(S) > LEJOS) return; const u = !S.imm && alVolante() && !CAR.pol && GAME.running && R.state === 'walk' && !CTL.preso, g = Math.sign(CAR.v), viene = v > 0.5 && Math.cos(CAR.vh) * g * (S.x - R.x) + Math.sin(CAR.vh) * g * (S.z - R.z) > 0;
-      S.cops.forEach((p, i) => { const q = S.post[i], n = dJ(p), a = q[2] + 0.5 * Math.sin(S.t * 0.4 + i); p.ac = 'jarras'; if (Math.hypot(q[0] - p.x, q[1] - p.z) > 0.6 && p.stuck < 3) { p.ac = 'nada'; copGo(p, q[0], q[1], 1.6, dt); } else copFace(p, n < 16 ? R.x : p.x + Math.cos(a), n < 16 ? R.z : p.z + Math.sin(a), dt); if (alVolante()) copDodge(p, dt); else if (n < 6 && !p.hola && WK.ph === 'free' && GAME.running) { p.hola = true; di(p, ['¡Buenas!', '¿Todo bien?', 'Circule, circule', 'Vaya sol, ¿eh?'][i], i % 2 ? null : 'pol-hola', 2.4); } if (n > 30) p.hola = false; });
-      if (u && (d < S.r + 14 && viene || d < S.r - 3)) { fase(S, 'alto'); S.tr.length = 0; S.dm = d; S.dq = S.q = 0; S.p = cerca(S); di(S.p, '¡Alto! Control de policía', 'para', 3.6); say('CONTROL DE POLICÍA<small>frena y para al lado del agente</small>', 'info', 3.2); } return;
+      if (cam(S) > LEJOS) return; const u = !S.imm && alVolante() && !CAR.pol && VID.rol() !== 'poli' && GAME.running && R.state === 'walk' && !CTL.preso, g = Math.sign(CAR.v), viene = v > 0.5 && Math.cos(CAR.vh) * g * (S.x - R.x) + Math.sin(CAR.vh) * g * (S.z - R.z) > 0;
+      if (CAR.ctl && alVolante() && GAME.running && R.state === 'walk' && VID.rol() !== 'poli' && !CTL.preso && !S.imm && d < S.r + 14) { S.tr.length = 0; fuga(S, 'es el coche que les robaste'); return; }
+      bots(S, dt);
+      S.cops.forEach((p, i) => { if (S.b && S.b.p === p) return; const q = S.post[i], n = dJ(p), a = q[2] + 0.5 * Math.sin(S.t * 0.4 + i); p.ac = 'jarras'; if (Math.hypot(q[0] - p.x, q[1] - p.z) > 0.6 && p.stuck < 3) { p.ac = 'nada'; copGo(p, q[0], q[1], 1.6, dt); } else copFace(p, n < 16 ? R.x : p.x + Math.cos(a), n < 16 ? R.z : p.z + Math.sin(a), dt); if (alVolante()) copDodge(p, dt); else if (n < 6 && !p.hola && WK.ph === 'free' && GAME.running) { p.hola = true; di(p, ['¡Buenas!', '¿Todo bien?', 'Circule, circule', 'Vaya sol, ¿eh?'][i], i % 2 ? null : 'pol-hola', 2.4); } if (n > 30) p.hola = false; });
+      if (u && (d < S.r + 14 && viene || d < S.r - 3)) { fase(S, 'alto'); S.b = null; S.tr.length = 0; S.dm = d; S.dq = S.q = 0; S.p = cerca(S); di(S.p, '¡Alto! Control de policía', 'para', 3.6); say('CONTROL DE POLICÍA<small>frena y para al lado del agente</small>', 'info', 3.2); } return;
     }
     const p = S.p, en = montado();
     if (S.f === 'preso') { for (const q of S.cops) if (!anda(q, dt)) { if (dJ(q) > 3) copGo(q, R.x + Math.cos(q.i * 1.6) * 2.4, R.z + Math.sin(q.i * 1.6) * 2.4, q.tipo.v, dt); else copFace(q, R.x, R.z, dt); q.ac = q.sp < 0.4 ? 'jarras' : 'nada'; } if (WK.ph !== 'arrest') { CTL.preso = null; vuelve(S, 60); } return; }
@@ -213,6 +226,29 @@ const CTL = (() => {
     p.ac = S.t < 0.7 ? 'mano' : S.t < 5.2 ? 'lee' : 'pase'; if (S.q === 2 && S.t > 1) { S.q = 3; di(p, 'A ver... carné, seguro, ITV...', 'mira', 3.4); }
     if (S.t > 5.4) { di(p, 'Todo en orden. ¡Buen viaje!', 'ok', 3.4); say('PUEDES PASAR<small>todo en orden</small>', 'clean', 2.4); vuelve(S, 90); S.pase = { p, t: 3 }; }
   }
+  // ---- también paran a los que circulan: uno detrás de otro, los papeles y a seguir
+  const quita = c => { c.alto = 0; };
+  function bots(S, dt) {
+    for (const c of TRA) if (c.cpS === S && Math.hypot(c.x - S.x, c.z - S.z) > S.r + 22) c.cpS = null; const B = S.b;
+    if (!B) {
+      if (cam(S) > 190 || (S.bw = (S.bw || 0) - dt) > 0) return; let b = null, bd = 1e9;
+      for (const c of TRA) { if (!c.onT || c.who || c.K.pie || c.cpS === S || c.bt || c.v < 1 || Math.hypot(c.x - S.x, c.z - S.z) > S.r + 8) continue; const cs = Math.cos(c.h), sn = Math.sin(c.h);
+        for (const p of S.cops) { if (p.s !== 'run') continue; const u = cs * (p.x - c.x) + sn * (p.z - c.z), w = Math.abs(-sn * (p.x - c.x) + cs * (p.z - c.z)); if (u > 3 + c.v * 0.4 && u < 17 && w < 11 && u + w < bd) { bd = u + w; b = { c, p, t: 0, f: 0 }; } } }
+      if (b) { S.b = b; b.c.cpS = S; di(b.p, sel1(['¡Alto! Pare aquí', 'Control de policía', 'Pare un momento, por favor']), null, 2.4); } return;
+    }
+    const { c, p } = B; B.t += dt; if (!c.onT || c.who || B.t > 24 || Math.hypot(c.x - R.x, c.z - R.z) > 420) { quita(c); S.b = null; S.bw = 1; return; }
+    c.alto = GAME.t + 0.3; const C = CAR; CAR = c; const [x, z] = ventana(p); CAR = C; const lib = c.v < 0.4, n = Math.hypot(x - p.x, z - p.z);
+    if (B.f === 0) { p.ac = 'para'; if (lib) { p.ac = n > 1 ? 'nada' : 'mano'; if (copGo(p, x, z, 3.4, dt) || n < 0.55 || p.stuck > 3) { B.f = 1; B.t = 0; di(p, 'Documentación, por favor', dJ(p) < 18 ? 'doc' : null, 2.6); if (c.rid) c.rid.go = c.rid.pro = 0; } } else copFace(p, c.x, c.z, dt); return; }
+    copFace(p, c.x, c.z, dt); p.ac = B.t < 1.8 ? 'mano' : B.t < 4.6 ? 'lee' : 'pase'; if (B.f === 1 && B.t > 4.6) { B.f = 2; di(p, sel1(['Todo en orden, circule', 'Puede seguir. ¡Buen viaje!', 'Gracias. Adelante']), null, 2.4); } if (B.t > 5.6) { quita(c); S.b = null; S.bw = 0.6; }
+  }
+  const sel1 = l => l[Math.random() * l.length | 0];
+  // ---- robarles un coche: el que esté vacío y parado. Vuelve a su sitio cuando lo dejas y te alejas
+  const deja = c => { const S = c.ctl; if (c.fuera) return true; return !S.host && !ido(S.cars[1 - S.cars.indexOf(c)]) && Math.abs(c.v) < 0.3 && (S.f === 'libre' || S.f === 'caza' || S.f === 'vuelve' && enCasa(S, c)) && !S.cops.some(p => p.car === c && (p.s === 'seat' || p.s === 'board' || p.s === 'step')); };
+  function roba(c) {
+    const S = c.ctl; if (!S) return; const ya = c.fuera; c.fuera = 1; c.ti = 0; if (VID.rol() === 'poli') { for (const p of S.cops) if (p.car === c) p.car = otro(S, S.cars.indexOf(c)); return; } if (ya && S.f !== 'caza' && dJ(S) > S.r + 30) return;
+    if (S.f !== 'caza') S.tr.length = 0; fuga(S, 'les has robado el ' + c.K.n.toLowerCase());
+  }
+  function recupera(S, c) { if (c.who || CAR === c && (inCar() || WK.ph === 'pass') || S.f === 'caza' || S.f === 'preso') return; if (cam(c) < 150 || cam({ x: S.home[S.cars.indexOf(c)][0], z: S.home[S.cars.indexOf(c)][1] }) < 60 || !SH.solo(c.x, c.z, 130)) return; const [x, z, h] = S.home[S.cars.indexOf(c)]; Object.assign(c, { x, z, h, vh: h, v: 0, st: 0, i: 0, fuera: 0, used: false, seat: 0 }); const C = CAR; CAR = c; settleCar(-1); CAR = C; }
   function da() { const S = SITIOS.find(q => q.f === 'pide' && q.q); if (!S) return false; fase(S, 'mira'); S.q = 2; sfxBurst(0.08, 3200, 900, 0.12); return true; }
   // ---- el botón de dar los papeles
   const bt = document.getElementById('bDoc'); bt.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); da(); }); addEventListener('keydown', e => { if (e.code === 'KeyK' && !e.repeat && GAME.running && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) da(); });
@@ -220,7 +256,7 @@ const CTL = (() => {
   function tick(dt) {
     let bot = false; for (const S of SITIOS) {
       if (S.pase) { S.pase.t -= dt; if (S.pase.t < 0) S.pase = null; } const w = S.pase && S.f === 'vuelve' ? S.pase.p : null; paso(S, dt); if (w) { w.ac = 'pase'; } bot ||= S.f === 'pide' && !!S.q && GAME.running;
-      for (const c of S.cars) { const suelto = S.f === 'caza' || S.f === 'preso' || S.host || S.f === 'vuelve' && !enCasa(S, c); [-1, 0, 1].forEach((k, i) => { c.ob[i][0] = c.x + Math.cos(c.h) * k * 1.2; c.ob[i][1] = c.z + Math.sin(c.h) * k * 1.2; c.ob[i][2] = suelto ? 0 : 0.86; }); }
+      for (const c of S.cars) { if (c.who) c.fuera = 1; if (c.fuera) recupera(S, c); const suelto = c.fuera || S.f === 'caza' || S.f === 'preso' || S.host || S.f === 'vuelve' && !enCasa(S, c); [-1, 0, 1].forEach((k, i) => { c.ob[i][0] = c.x + Math.cos(c.h) * k * 1.2; c.ob[i][1] = c.z + Math.sin(c.h) * k * 1.2; c.ob[i][2] = suelto ? 0 : 0.86; }); }
       if (!precarga && GAME.running && SFX.ctx && Math.hypot(R.x - S.x, R.z - S.z) < 160) { precarga = true; VOZ.pre(['a', 'b'].flatMap(k => ['para', 'doc', 'mira', 'ok', 'fuga'].map(n => 'ctl-' + k + '-' + n))); VOZ.pre(POL_V); }
     }
     if (bot !== bv) { bv = bot; bt.style.display = bot ? 'block' : 'none'; }
@@ -236,9 +272,9 @@ const CTL = (() => {
     }
   }
   const act = () => SITIOS.find(S => S.f !== 'libre' && S.f !== 'vuelve');
-  function net() { const S = act() || SITIOS.find(q => q.f === 'vuelve' && q.cars.some(c => !enCasa(q, c))); if (!S) return null; return [S.id, F.indexOf(S.f), S.cars.map(c => [r2(c.x), r2(c.z), r2(c.h % TAU)]), S.cops.map(p => { const o = p.s === 'step'; return [r2(o ? p.tx : p.x), r2(o ? p.tz : p.z), r2(p.h % TAU), ST.indexOf(p.s), r2(p.sp), S.cars.indexOf(p.car), p.seat, Math.max(0, AC.indexOf(p.ac))]; })]; }
-  const sir = () => { const S = SITIOS.find(q => (q.host ? q.rf : q.f) === 'caza' && q.cars.some(c => c.v > 1)); return S ? { cars: [...S.cars].sort((a, b) => dJ(a) - dJ(b)) } : null; };
-  const hud = () => { const S = SITIOS.find(q => q.f === 'caza'); return S ? ' · POLICÍA A ' + Math.min(...S.cars.map(dJ), ...S.cops.filter(pie).map(dJ)).toFixed(0) + ' M' : ''; };
-  return { SITIOS, TIPO, largo, tick, show, net, sir, hud, da, coloca, fuga, act, preso: null, caza: () => SITIOS.some(q => q.f === 'caza') };
+  function net() { const S = act() || SITIOS.find(q => q.f === 'vuelve' && q.cars.some(c => !ido(c) && !enCasa(q, c))); if (!S) return null; return [S.id, F.indexOf(S.f), S.cars.map(c => [r2(c.x), r2(c.z), r2(c.h % TAU), c.fuera ? 1 : 0]), S.cops.map(p => { const o = p.s === 'step'; return [r2(o ? p.tx : p.x), r2(o ? p.tz : p.z), r2(p.h % TAU), ST.indexOf(p.s), r2(p.sp), S.cars.indexOf(p.car), p.seat * (p.tr ? 2 : 1), Math.max(0, AC.indexOf(p.ac))]; })]; }
+  const sir = () => { const S = SITIOS.find(q => (q.host ? q.rf : q.f) === 'caza' && hay(q).some(c => c.v > 1)); return S ? { cars: hay(S).sort((a, b) => dJ(a) - dJ(b)) } : null; };
+  const hud = () => { const S = SITIOS.find(q => q.f === 'caza'); return S ? ' · POLICÍA A ' + Math.min(...hay(S).map(dJ), ...S.cops.filter(pie).map(dJ)).toFixed(0) + ' M' : ''; };
+  return { SITIOS, TIPO, largo, viste, deja, roba, tick, show, net, sir, hud, da, coloca, fuga, act, preso: null, caza: () => SITIOS.some(q => q.f === 'caza') };
 })();
 window.__CTL = CTL;
