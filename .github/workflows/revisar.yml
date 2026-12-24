@@ -1,0 +1,20 @@
+# Lee el código en cada subida y avisa si algo se rompería. Solo avisa: no impide publicar ni toca nada.
+name: Revisar el código
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node pruebas/revisar.mjs --solo-mirar

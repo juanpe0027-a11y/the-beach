@@ -1,0 +1,66 @@
+# THE BEACH
+
+Juego de playa en el navegador, con three.js (global `T`). Lo escriben varias IA para Juanpe y Leo: ninguna persona edita el código a mano.
+Responde siempre en español claro. Lo que entra en `main` se publica solo en https://juanpe0027-a11y.github.io/the-beach/, con gente jugando.
+
+## Antes de tocar nada
+
+1. `git pull`: puede haber cambios del otro. Trabaja dentro de este repositorio; no copies encima archivos de otra carpeta, porque borrarías
+   lo que el otro haya subido.
+2. Busca en `docs/MAPA.md` qué archivo es y **quién lo usa**. Lee entero solo lo que vayas a cambiar.
+3. No abras `vendor.js` (three.js) ni `mapa.js`, `urbe.js`, `siles.js` y `rutas.js` (datos generados): son enormes.
+4. Si vas a añadir una actividad, un vehículo o una zona, sigue `docs/RECETAS.md`.
+
+## Antes de publicar, siempre
+
+```
+node pruebas/revisar.mjs     lee el código: nombres que no existen, orden de carga, archivos que faltan, versión (segundos)
+node pruebas/jugar.mjs       juega solo una partida corta y mira si hay errores (menos de un minuto; necesita Chrome)
+```
+
+- Si sale **FALLO**, arréglalo antes de subir. Si ya estaba antes de tu cambio, dilo.
+- Si sale **AVISO**, puedes publicar, pero mira si se puede evitar.
+- Si has tocado la lista de carga o algo que se ejecuta al cargar: `node pruebas/jugar.mjs --lento`.
+- Si has tocado mandos o pantalla: `node pruebas/jugar.mjs --movil`.
+- Sube la versión en los dos sitios, con el mismo número: `KITE_VER` en `escenario.js` y `kite-ver` en `index.html`.
+- Incluye `docs/MAPA.md` en el cambio: lo actualiza el revisor.
+- Al terminar, di qué has probado y qué no.
+
+Para jugar a mano sin entrar en la sala: `node pruebas/jugar.mjs --ver`.
+
+## Cómo está montado
+
+- Archivos normales, sin compilar. Se cargan en el orden de la lista de `index.html` y **comparten los mismos nombres globales**.
+- Un archivo nuevo va en esa lista, antes de `arranque.js`, que es siempre el último: pone el juego en marcha cuando ya está todo.
+- Ejes: +X sur, -X norte, -Z mar, +Z tierra. Todo en metros.
+
+| Nombre | Qué es |
+|---|---|
+| `R` | El jugador: posición, rumbo, velocidad y estado |
+| `WK` | A pie o subido a algo. `WK.ph` dice a qué: `free`, `drive`, `nado`, `kayak`, `ketch`, `pesca`, `bbuc`, `buzo`, `boat`… |
+| `CAR`, `CARS` | El vehículo que usas o tienes cerca, y todos. `c.K` es su ficha; `c.m`, su modelo |
+| `J` | La postura del cuerpo |
+| `GAME` | Modo (`kite`, `wing`, `sup`), pausa y reloj |
+| `IN` | Mandos y teclado |
+| `NET` | La sala. `NET.peers` son los demás; `P.st`, lo último que han mandado |
+| `KET`, `PES`, `BUC`, `TW`, `KAY` | Velero, barca de pesca, buceo, barca de wake y kayak |
+| `SH`, `RCG`, `TR`, `CTL`, `VID` | Vehículos compartidos, ayudantes que recogen, tráfico, controles de policía, papeles y vida |
+
+## Reglas
+
+- **Un cambio, un tema.** No reordenes de paso lo que no te han pedido.
+- **Lo que viaja por la sala no cambia de forma** (`st.*` en `netSend`): conviven jugadores con versiones distintas. Para algo nuevo, una clave
+  nueva que los antiguos puedan ignorar.
+- **`CARS` no cambia de orden.** Por la sala se manda el número de cada vehículo en esa lista. Los nuevos, siempre al final.
+- **Encierra lo nuevo** en `const NOMBRE = (() => { …; return { … }; })();`, como `kayak.js`: un solo nombre global por archivo.
+- **No sustituyas funciones de otro archivo** (`groundH = …`). Cambia la original o añádele una opción.
+- **Usa lo que ya existe** (`clamp`, `lerp`, `smooth`, `rnd`, `nearestSpot`, `mergeParts`, `say`): está en `docs/MAPA.md`.
+- **Líneas de menos de 160 caracteres** en lo nuevo: una línea enorme obliga a reescribirla entera y choca con los cambios del otro.
+- Cada archivo empieza explicando qué hace, y los comentarios dicen el porqué.
+- **Las pruebas nunca entran en la sala real** (`salas/kite-wing-tatanka`). No abras el juego publicado para probar.
+- El repositorio es público: ni claves, ni correos, ni datos de personas.
+
+## Hacia dónde vamos
+
+Por pasos pequeños, sin parar las novedades: que cada actividad tenga una ficha con sus botones, cámara, música y datos de la sala, para no
+repartir `WK.ph === '…'` por todo el juego; y, más adelante, módulos. No lo hagas de golpe ni de paso con otro cambio.
