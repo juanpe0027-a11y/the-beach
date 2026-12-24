@@ -136,7 +136,7 @@ const GMAR = (() => {
   const EV = [], add = (x, z, r) => EV.push([x, z, r]);
   function estorbos() {
     EV.length = 0; if (R.state !== 'walk' || inCar()) add(R.x, R.z, 7);
-    { const q = __TW.TRK; add(q.x, q.z, 11); if (Math.abs(q.v || 0) > 1) for (const d of [10, 19]) add(q.x - Math.sin(q.h) * d, q.z - Math.cos(q.h) * d, 8); } add(KET.S.x, KET.S.z, 15);
+    { const q = __TW.TRK; add(q.x, q.z, 11); if (Math.abs(q.v || 0) > 1) for (const d of [10, 19]) add(q.x - Math.sin(q.h) * d, q.z - Math.cos(q.h) * d, 8); } add(KET.S.x, KET.S.z, 15); if (window.__PES) add(PES.S.x, PES.S.z, 9);
     for (const M of MOTOS) if (!M.onT) add(M.x, M.z, 6); for (const M of SILMOT.L) if (M.who) add(M.x, M.z, 6); for (const p of PIR.L) add(p.x, p.z, 5);
     for (const id in NET.peers) { const s = NET.peers[id].st; if (s && s.p && s.s !== 3) add(s.x, s.z, 6); }
   }

@@ -101,7 +101,7 @@ const NAUT = { boats: [], g: new T.Group() }; world.add(NAUT.g);
   // ---- dónde va cada uno: [puntos, separación, largo mínimo y máximo, qué clases, lado]
   const put = (x, z, ux, uz, len, kind, y = 0.02) => {   // u: hacia la proa
     const K = KIND[kind], s = len / K.L, blue = ['#23508f', '#1d4684', '#2a5fa6', '#23508f', '#1b3358', '#8f2a2c', '#d9d4c6', '#3a3f45', '#2f6f73'][Math.floor(rn(0, 9))];
-    if (y < 1) { if (marAt(x, z) !== 1) return; if (MAR.sil4.en(x, z, len)) { rn(-0.025, 0.025); return; } MAR.stamp(x, z, ux, uz, len, K.W * s, 4); }
+    if (y < 1) { if (marAt(x, z) !== 1) return; if (MAR.sil4.en(x, z, len) || MAR.pes.en(x, z)) { rn(-0.025, 0.025); return; } MAR.stamp(x, z, ux, uz, len, K.W * s, 4); }
     NAUT.boats.push({ kind, x, y, z, ry: Math.atan2(ux, uz) + rn(-0.025, 0.025), s, c: blue, L: len, W: K.W * s, ux, uz });
   };
   const pick = m => { let r = rn(0, 1); for (const k in m) { if ((r -= m[k]) < 0) return k; } return 'lancha'; };

@@ -47,7 +47,7 @@ function drawBig() {
   for (const id in NET.peers) { const P = NET.peers[id]; if (P.st && P.st.p && performance.now() - P.seen < 6000) dot(P.st.x, P.st.z, 7, '#ff9a3c', P.st.n || 'Rider'); }
   for (const L of LADS) dot(...pw(L.u, L.e + 3), 5, '#f2c21a', m < 1.6 ? 'Escalera' : '');
   if (window.__GEN) __GEN.draw(g, bigXY, W, H, 4);
-  if (window.__KET && !KET.on.v) KET.draw(g, bigXY, 11);
+  if (window.__KET && !KET.on.v) KET.draw(g, bigXY, 11); if (window.__PES && !PES.on.v) PES.draw(g, bigXY, 9);
   vicDots(g, bigXY, W, H, 10, label);
   const [u, v] = bigXY(R.x, R.z); g.save(); g.translate(u, v); g.rotate(Math.atan2(Math.cos(R.h), -Math.sin(R.h))); g.fillStyle = '#c6f432'; g.strokeStyle = '#0d1620'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(17, 0); g.lineTo(-11, 10); g.lineTo(-6, 0); g.lineTo(-11, -10); g.closePath(); g.fill(); g.stroke(); g.restore(); label('Tú', u + 16, v - 10);
 }
@@ -96,6 +96,7 @@ function travel(x, z) {
   if (!GAME.running) return; x = clamp(x, -3350, 3350); z = clamp(z, -3350, 625);
   if (WK.ph === 'drive' && CAR.K.ski) { const q = nearestSpot(x, z, seaOK, 1500); if (!q) return; Object.assign(MOTO, { x: q[0], z: q[1], v: 0, vy: 0, air: false, off: false }); MOTO.h = MOTO.vh = groundC(x, z) === G_.SEA && z < -900 ? MOTO.h : seaward(q[0], q[1]); settleMoto(-1); WK.look = null; WK.cy = MOTO.h; trail.pts.length = 0; BIG.was = false; closeMap(); say(zoneName(...q), 'info', 1.6); return; }
   // en la Tatanka o en el velero, si pinchas en el mar vas con ellos
+  if (window.__PES && PES.on.v && !PES.on.seat && groundC(x, z) === G_.SEA && groundH(x, z) < -0.3) { const q = nearestSpot(x, z, seaOK, 1500); if (q) { PES.put(...q); BIG.was = false; closeMap(); say(zoneName(...q), 'info', 2); return; } }
   if (window.__KET && (KET.on.v && !KET.on.seat || __TW.on.v && __TW.on.mode === 'pilot') && groundC(x, z) === G_.SEA && groundH(x, z) < -0.3) { const q = nearestSpot(x, z, seaOK, 1500); if (q) { KET.on.v ? KET.put(...q) : __TW.put(...q); BIG.was = false; closeMap(); say(zoneName(...q), 'info', 2); return; } }
   const drv = WK.ph === 'drive', c = groundC(x, z), land = c !== G_.SEA || groundH(x, z) > -0.3 || drv; let p;
   if (land) { x = clamp(x, TERR.x0 + 25, TERR.x1 - 25); z = clamp(z, TERR.z0 + 25, TERR.z1 - 25); }
