@@ -521,14 +521,14 @@ $('stL').innerHTML = `<svg viewBox="-110 -62 220 124" aria-hidden="true"><rect c
   <svg class="wkS" viewBox="-70 -70 140 140" aria-hidden="true"><circle r="62" class="rim"/><path d="M-7,-46 L0,-53 L7,-46 M-7,46 L0,53 L7,46 M-46,-7 L-53,0 L-46,7 M46,-7 L53,0 L46,7"/><text id="wkTxt" y="-28">ANDAR</text><circle id="wkKnob" r="20"/></svg>`;
 $('stR').innerHTML = stickSVG(['CEÑIR −', '', 'CEÑIR +', ''], '');
 // botones: salto (o pump) y, en el aire, los trucos; se mantienen pulsados
-for (const el of document.querySelectorAll('#bJump, #bExit, #bWh, #tricks button')) {
+for (const el of document.querySelectorAll('#bJump, #bExit, #tricks button')) {
   const t = el.dataset.t, on = e => { e.preventDefault(); IN.btn[t] = true; if (t === 'loop') IN.btn.loopEv = true; el.classList.add('on'); };
   const off = () => { if (IN.btn[t] && t === 'jump') IN.btn.jumpRel = true; IN.btn[t] = false; el.classList.remove('on'); };
   el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
 }
 function drawSticks() {
-  const dv = R.state === 'walk' && WK.ph === 'drive'; if (dv !== drawSticks.dv) {
-    drawSticks.dv = dv; $('hud').classList.toggle('drive', dv); IN.btn.exit = IN.btn.wh = false; if (dv) { IN.btn.jump = false; $('bWh').hidden = !CAR.K.bike || !!CAR.K.pie; } if (!dv) IN.R.gas = false; $('stR').querySelector('.knob').textContent = dv ? 'GAS' : ''; $('stR').querySelectorAll('text')[0].textContent = dv ? 'ACELERAR' : R.state === 'walk' ? '' : 'CEÑIR −';
+  const dv = R.state === 'walk' && WK.ph === 'drive' && (CAR.K.bike && !CAR.K.pie ? 2 : 1); if (dv !== drawSticks.dv) {
+    drawSticks.dv = dv; $('hud').classList.toggle('drive', !!dv); IN.btn.exit = false; if (dv) IN.btn.jump = false; if (!dv) IN.R.gas = false; $('stR').querySelector('.knob').textContent = dv ? 'GAS' : ''; { const tx = $('stR').querySelectorAll('text'); tx[0].textContent = dv ? 'ACELERAR' : R.state === 'walk' ? '' : 'CEÑIR −'; tx[2].textContent = dv === 2 ? 'CABALLITO' : R.state === 'walk' ? 'MIRAR' : 'CEÑIR +'; }
   }
   if (dv) { $('stR').classList.toggle('gas', PED.gas > 0); }
   const wk = R.state === 'walk', sup = !wk && GAME.mode === 'sup'; $('hud').classList.toggle('sup', sup); if (sup) { $('wkKnob').setAttribute('transform', `translate(${(IN.L.x * 34).toFixed(1)} ${(-IN.L.y * 34).toFixed(1)})`); { const a = R.sw ? 'SURFEAR' : 'REMAR', b = R.sw ? 'TRUCO' : 'SPRINT'; if ($('wkTxt').textContent !== a) $('wkTxt').textContent = a; if ($('bJump').textContent !== b) $('bJump').textContent = b; } $('bJump').classList.remove('take'); $('hud').classList.remove('walk', 'auto', 'inAir'); drawSticks.wk = false; return; }
