@@ -2,7 +2,7 @@
 // =====================================================================================
 //  EL NÁUTICO: Puerto Siles por dentro, con las medidas de verdad. Muelles de hormigón a plomo con sus norays, los cinco
 //  pantalanes por los que se puede andar, los barcos amarrados como en la foto aérea, el varadero con su grúa y el
-//  pantalán de la Tatanka (la barca y el wake están en wake.js).
+//  pantalán de la barca de wake (la barca y el wake están en wake.js).
 // =====================================================================================
 const NAUT = { boats: [], g: new T.Group() }; world.add(NAUT.g);
 {
@@ -128,7 +128,7 @@ const NAUT = { boats: [], g: new T.Group() }; world.add(NAUT.g);
   const by = {}; for (const b of NAUT.boats) (by[b.kind + (b.x < -625 ? 0 : b.x < -545 ? 1 : 2)] ||= []).push(b);
   for (const k in by) { const m = inst(KIND[k.slice(0, -1)].g, bm, by[k], NAUT.g, !IS_MOBILE); m.receiveShadow = false; }
 
-  // ---- la grúa azul del varadero, las marquesinas blancas y el cartel de la Tatanka
+  // ---- la grúa azul del varadero, las marquesinas blancas y el cartel de la barca de wake
   { const B = [], bl = 0x2458a6; for (const s of [-1, 1]) { for (const e of [-1, 1]) { B.push([bx(0.35, 5.2, 0.35), bl, [e * 2.6, 3, s * 2.9]], [cy(0.55, 0.55, 0.4, 14), 0x1a1b1d, [e * 2.6, 0.55, s * 2.9], [Math.PI / 2, 0, 0]]); } B.push([bx(5.8, 0.45, 0.4), bl, [0, 5.6, s * 2.9]]); } B.push([bx(0.4, 0.5, 6.2), bl, [-2.6, 5.7, 0]], [bx(1.1, 1.3, 0.9), 0xe9e6da, [-2.6, 2.6, 3.4]]); for (const e of [-1, 1]) B.push([bx(0.3, 0.06, 5.6), 0xf0c33a, [e * 1.5, 2.6, 0]], [bx(0.3, 2.9, 0.05), 0xf0c33a, [e * 1.5, 4.1, 2.7]], [bx(0.3, 2.9, 0.05), 0xf0c33a, [e * 1.5, 4.1, -2.7]]);
     const m = new T.Mesh(mergeParts(B), MAT(0xffffff, 0.5, 0.2, { vertexColors: true })); m.position.set(-561.5, MAR.H, -180); m.rotation.y = 0.13; m.castShadow = true; NAUT.g.add(m); for (const [a, b] of [[-2.6, -2.9], [2.6, -2.9], [-2.6, 2.9], [2.6, 2.9]]) OBST.push([-561.5 + a, -180 + b, 0.6]); }
   for (const [x, z, L] of [[-685, -31, 26], [-642, -36.6, 44]]) {
@@ -146,7 +146,7 @@ const NAUT = { boats: [], g: new T.Group() }; world.add(NAUT.g);
     const B = []; for (const [e, s] of [[-3.7, 1], [3.7, -1]]) { B.push([bx(0.36, 1.05, 0.36), 0xe9b52c, [e, 0.52, 0]]); for (let k = 0; k < 6; k++) B.push([bx(0.07, 0.46, 0.1), k % 2 ? 0xc42a22 : 0xf4f4f0, [e + s * (0.05 + k * 0.05), 1.25 + k * 0.45, 0]]); }
     const m = new T.Mesh(mergeParts(B), MAT(0xffffff, 0.5, 0.1, { vertexColors: true })); m.position.set(-600.3, gH0(-600.3, -16), -16); m.castShadow = true; NAUT.g.add(m); for (const e of [-3.7, 3.7]) OBST.push([-600.3 + e, -16, 0.25]);
   }
-  sign('TATANKA', 'WAKEBOARD · LA BARCA', MAR.dock[1][0] + 4, MAR.dock[1][1] + 1.4, 0.13); sign('NÁUTICO', 'PUERTO DEPORTIVO', -592, -46.6, 0.13, 4.2);
+  sign('LEVANTE', 'WAKEBOARD · LA BARCA', MAR.dock[1][0] + 4, MAR.dock[1][1] + 1.4, 0.13); sign('NÁUTICO', 'PUERTO DEPORTIVO', -592, -46.6, 0.13, 4.2);
 }
 // ---- los barcos: de lejos no hacen sombra y, muy lejos, no se dibujan
 {

@@ -43,7 +43,7 @@ const SH = (() => {
 
   // ---- de pasajero
   function cerca() {
-    for (let i = 0; i < CARS.length; i++) { const c = CARS[i], P = c.who && NET.peers[c.who], j = P && live(P) && P.st.j; if (!j || j[10] < 0.95 || Math.abs(j[8]) > 3.4 || Math.hypot(R.x - c.x, R.z - c.z) > (c.K.ski ? 5 : c.K.l + 2.6) || lleno(c.who, i)) continue; return { id: c.who, i }; } return null;
+    for (let i = 0; i < CARS.length; i++) { const c = CARS[i], P = c.who && NET.peers[c.who], j = P && live(P) && P.st.j; if (!j || j[10] < 0.95 || Math.abs(j[8]) > 1.6 || Math.hypot(R.x - c.x, R.z - c.z) > (c.K.ski ? 4.5 : c.K.l + 1.6) || lleno(c.who, i)) continue; return { id: c.who, i }; } return null;
   }
   const letrero = o => (CARS[o.i].K.ski ? 'MONTAR CON ' : 'SUBIR CON ') + String((NET.peers[o.id].st || {}).n || 'el otro').toUpperCase().slice(0, 10);
   function empieza(o) { const c = CAR = CARS[o.i], oc = van(o.id, o.i); o.k = [0, 1, 2].find(k => !oc.includes(k)) || 0; WK.pa = o; WK.sf = [R.x, R.y, R.z]; WK.press = true; WK.camT = 9; WK.near = WK.car = false; WK.item = WK.ns = WK.ps = null; WK.sp = WK.cr = 0; if (c.K.cap && WK.gear && !LOAD.on && Math.hypot(WK.gear.x - c.x, WK.gear.z - c.z) < 12) loadGear(); setPh('pass'); sfxThump(70, 0.3, 0.2); say('VAS CON ' + nom(o.id).toUpperCase() + '<small>si se baja, lo llevas tú</small>', 'clean', 2.6); }

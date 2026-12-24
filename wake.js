@@ -1,7 +1,7 @@
 'use strict';
 // =====================================================================================
-//  LA TATANKA Y EL WAKE: la barca amarrada en el náutico. Te subes, y o la conduces o haces wake detrás de ella.
-//  La física de la estela, la cuerda, los saltos y los trucos es la del juego «Tatanka Wake», tal cual (este archivo lo
+//  LA BARCA Y EL WAKE: la barca amarrada en el náutico. Te subes, y o la conduces o haces wake detrás de ella.
+//  La física de la estela, la cuerda, los saltos y los trucos es la del juego de wakeboard, tal cual (este archivo lo
 //  monta trabajo/mapa/wake.py a partir de aquel). Va todo dentro de TW para no mezclarse con el kite.
 // =====================================================================================
 const TW_OUT = { U, surfaceH, WK, R, HUMAN: () => HUMAN, SFX, sfxThump, sfxBurst, sfxSplash, nextCam, say, CAM, setPh, body, NET };
@@ -9,13 +9,13 @@ const TW = (() => {
   const U = TW_OUT.U, wavesH = TW_OUT.surfaceH, OR = TW_OUT.R, OSFX = TW_OUT.SFX;
   const sfxThump = TW_OUT.sfxThump, sfxBurst = (d, a, b, g) => TW_OUT.sfxBurst(d, a, b, g), sfxSplash = k => TW_OUT.sfxSplash(clamp(k, 0.2, 1.6) * 0.8);
   const $ = id => document.getElementById('w_' + id);
-  const on = { v: false, mode: '', idle: true, helm: null, n: 0, last: false };          // mode: '' | 'menu' | 'pilot' | 'wake' | 'pass' (sentado) · helm: quién de la sala manda en la barca (null: tú o nadie) · n: cuántas veces ha cambiado de manos
+  const on = { bot: 1, v: false, mode: '', idle: true, helm: null, n: 0, last: false };          // mode: '' | 'menu' | 'pilot' | 'wake' | 'pass' (sentado) · helm: quién de la sala manda en la barca (null: tú o nadie) · n: cuántas veces ha cambiado de manos
   const SALA = TW_OUT.NET.peers, NET = { pendingFall: null, pushTarget: null, peers: {} }, ROPES = {}, REC = {}, SESSION = { tricks: 0, bestPts: 0, best: '' }, READY = { on: true }, doPush = () => {};
   const waking = () => on.v && on.mode === 'wake' && GAME.running && !GAME.paused;
 
   // ---- los mandos y los marcadores, con el mismo aspecto que en el juego de wake
   const root = document.createElement('div'); root.id = 'wkHud'; root.hidden = true;
-  root.innerHTML = `<div class="wtl"><b>TATANKA · WAKE</b><small id="w_speed"></small><div class="meter wm"><span>BANGER</span><i><em id="w_banger"></em></i></div><div class="meter wm"><span>2UP</span><i><em id="w_twoup" class="blue"></em></i></div><div class="wsc wm"><b id="w_score">0</b><small>PUNTOS</small></div></div>
+  root.innerHTML = `<div class="wtl"><b>LEVANTE · WAKE</b><small id="w_speed"></small><div class="meter wm"><span>BANGER</span><i><em id="w_banger"></em></i></div><div class="meter wm"><span>2UP</span><i><em id="w_twoup" class="blue"></em></i></div><div class="wsc wm"><b id="w_score">0</b><small>PUNTOS</small></div></div>
   <div id="w_trick"></div>
   <div id="w_pop"><div class="bar"><div class="mk" id="w_popMk"></div><div class="rk" id="w_popRoll"></div></div><div class="lb"><span>PRONTO</span><span>A TIEMPO</span><span>TARDE</span></div></div>
   <div id="w_landTxt"></div><div id="w_msg"></div><div class="stick" id="w_stL"></div><div class="stick" id="w_stR"></div><div id="w_stance" role="button" aria-label="Cambiar de pie">REG · HS</div>
@@ -144,7 +144,7 @@ function makeBoardMesh(style) {
       c.fillStyle = '#121314'; c.fillRect(0, 0, w, h);
       c.fillStyle = '#c3f53a'; c.fillRect(0, h * 0.62, w, h * 0.06);
       c.fillStyle = '#1e2022'; for (let k = 0; k < 40; k++) c.fillRect(k * 26, 0, 2, h);
-      c.fillStyle = '#c3f53a'; c.font = 'italic 900 46px Segoe UI, sans-serif'; c.fillText('TATANKA', w * 0.08, h * 0.38);
+      c.fillStyle = '#c3f53a'; c.font = 'italic 900 46px Segoe UI, sans-serif'; c.fillText('LEVANTE', w * 0.08, h * 0.38);
     } else if (style === 2) {   // puntas rojas y el centro turquesa
       c.fillStyle = '#21b7c9'; c.fillRect(0, 0, w, h);
       c.fillStyle = '#e8343f'; c.beginPath(); c.moveTo(0, 0); c.lineTo(w * 0.24, 0); c.quadraticCurveTo(w * 0.3, h * 0.5, w * 0.2, h); c.lineTo(0, h); c.fill();
@@ -602,7 +602,7 @@ const MODULES = [
 function modLocal(m, p) { return { u: (p.x - m.x) * m.dir, v: p.z - m.z }; }
 {
   const floatM = MAT(0x1f6fb5, 0.55), topM = MAT(0x26292d, 0.6), sideM = MAT(0xf2f2ee, 0.6), pipeM = MAT(0xf2c21b, 0.35, 0.6), legM = MAT(0xd8dadc, 0.4, 0.6);
-  const logo = canvasTex(512, 128, (c, w, h) => { c.fillStyle = '#f2f2ee'; c.fillRect(0, 0, w, h); c.fillStyle = '#c8202a'; c.font = 'italic 900 70px Arial Black, sans-serif'; c.fillText('TATANKA', 40, 92); });
+  const logo = canvasTex(512, 128, (c, w, h) => { c.fillStyle = '#f2f2ee'; c.fillRect(0, 0, w, h); c.fillStyle = '#c8202a'; c.font = 'italic 900 70px Arial Black, sans-serif'; c.fillText('LEVANTE', 40, 92); });
   for (const m of MODULES) {
     const g = new T.Group(); g.position.set(m.x, 0, m.z); g.rotation.y = m.dir > 0 ? 0 : Math.PI; MODG.add(g);
     if (m.type === 'kicker') {
@@ -1401,8 +1401,36 @@ function poseDriver(turn, t) {
     if (v < -0.05) trackSet(x, z, h, v); else { TRK.x = x; TRK.z = z; TRK.h = h; TRK.acc += Math.hypot(x - px, z - pz); while (TRK.acc >= 1) { TRK.acc -= 1; TRK.pts.unshift({ x: x - Math.sin(h) * TRK.acc, z: z - Math.cos(h) * TRK.acc }); if (TRK.pts.length > 140) TRK.pts.pop(); } }
     PILOT.vT = v; Object.assign(boatPose, { x: TRK.x, z: TRK.z, hx: Math.sin(TRK.h), hz: Math.cos(TRK.h) }); BOAT.speed = v; BOAT.turn = Math.abs(v) > 0.5 ? clamp(Math.sin(12 * TRK.steer * rate / Math.max(3, Math.abs(v))), -0.3, 0.3) * clamp(v / 9, 0, 1) : 0;
   }
+  // ---- LOS DE SIEMPRE: cuando nadie la lleva sale con su gente, da una vuelta haciendo wake y vuelve al amarre. Va con la hora (barcos.js)
+  //      on.bot: 1, en su ruta · 2, la lleva alguien y ellos van sentados · 0, sin ellos
+  const RB = (() => {
+    const f = (d, l) => BOTB.pto(HOME, d, l), vp = (x, z) => BOTB.puerto(x, z) ? 2.4 : 6.5, P = []; for (let s = 45; s <= PATH.len + 45; s += 14) { const q = pathAt(s, {}); P.push([q.x, q.z]); }
+    return BOTB.ruta([{ p: [f(0), f(9), f(19), [-582, -125], [-583, -158], ...BOTB.FUERA, [-335, -222], [-318, -250], [-315, -295], [-300, -323], P[0]], v: vp }, { stop: 9, k: 'sube' }, { p: P, v: V_WAKE, a: 0.9, k: 'wake' }, { stop: 8, k: 'baja' },
+      { p: [P[P.length - 1], [-264, -326], [-240, -305], [-239, -272], [-264, -245], [-315, -227], ...BOTB.DENTRO, [-585, -160], [-583, -128], [-581.5, -106], f(17)], v: vp }, { p: [f(17), f(8), f(0)], d: -1, v: 1.3, a: 0.25 }]);
+  })(), RO = { x: HOME.x, z: HOME.z, h: HOME.h, v: 0, moor: true, tt: 0 }, R2 = {};
+  const toca = o => BOTB.ahora(RB, 3, 330, o), enCasa = () => Math.hypot(TRK.x - HOME.x, TRK.z - HOME.z) < 1.5;
+  function botStep(dt) {
+    const o = toca(RO), px = TRK.x, pz = TRK.z, d = Math.hypot(o.x - px, o.z - pz); if (d > 30 || o.v < -0.05 || o.moor && d > 0.01) trackSet(o.x, o.z, o.h, o.v);
+    else { TRK.x = o.x; TRK.z = o.z; TRK.h = o.h; TRK.acc += d; while (TRK.acc >= 1) { TRK.acc -= 1; TRK.pts.unshift({ x: o.x - Math.sin(o.h) * TRK.acc, z: o.z - Math.cos(o.h) * TRK.acc }); if (TRK.pts.length > 140) TRK.pts.pop(); } }
+    TRK.v = o.v; TRK.steer = lerp(TRK.steer, o.steer, clamp(dt * 3, 0, 1)); PILOT.vT = o.v; Object.assign(boatPose, { x: o.x, z: o.z, hx: Math.sin(o.h), hz: Math.cos(o.h) }); BOAT.speed = o.v; BOAT.turn = Math.abs(o.v) > 0.5 ? clamp(o.steer * 0.6, -0.3, 0.3) * clamp(o.v / 9, 0, 1) : 0;
+    if (on.v && on.mode === 'pass') PILOT.look = PILOT.look || 0;
+  }
+  const BV = { key: '', tw: null, bodyG: { visible: true } }, bq = { q: new T.Quaternion(), r: new T.Quaternion(), X: V3(1, 0, 0) };
+  const enAgua = () => on.bot === 1 && !on.helm && RO.tt > RB.M.sube[0] + 3 && RO.tt < RB.M.baja[1] - 3;   // el que hace wake, en el agua
+  function botWake(dt, t, near) {   // cruza la estela de lado a lado y salta en la cresta
+    if (!near || !enAgua()) { if (BV.tw) drop(BV); return; } const n = BOTB.nom(1); if (BV.key !== n) { drop(BV); BV.key = n; }
+    const tau = RO.tt - RB.M.wake[0], k = smooth(3.5, 9, TRK.v), T_ = 8.6, ph = Math.max(0, tau - 7) / T_ * TAU, A = 0.41 * k, th = A * Math.sin(ph), lp = 23 * A * Math.cos(ph) * TAU / T_ * (tau > 7 ? 1 : 0), L = lerp(6, 23, ease(clamp((RO.tt - RB.M.sube[0] - 3) / 9, 0, 1)) * (1 - 0.7 * ease((RO.tt - RB.M.baja[0]) / 5))), d = trailDir(tmp.a).clone(), px = -d.z, pz = d.x;
+    const x = towW.x + L * (Math.cos(th) * d.x + Math.sin(th) * px), z = towW.z + L * (Math.cos(th) * d.z + Math.sin(th) * pz), vx = -d.x * Math.max(1, TRK.v) + px * lp, vz = -d.z * Math.max(1, TRK.v) + pz * lp, i = Math.floor((ph + Math.PI / 2) / Math.PI), q = (ph + Math.PI / 2) % Math.PI - Math.PI / 2, W_ = 0.56, air = k > 0.95 && i > 0 && i % 3 !== 2 && Math.abs(q) < W_, u = air ? (q + W_) / (2 * W_) : 0, h = air ? 1.75 * (1 - (q / W_) ** 2) : 0, giro = air && i % 3 === 1 ? TAU * ease((u - 0.12) / 0.7) * (i % 2 ? 1 : -1) : 0, hund = 1 - smooth(1.2, 6, TRK.v);
+    const lean = air ? 0 : clamp(-lp / 9, -1, 1) * 0.62 * k, y = surfaceH(x, z, t) + h - 0.72 * hund, p = bq.q.setFromAxisAngle(UP, Math.atan2(-vz, vx) + giro).multiply(bq.r.setFromAxisAngle(bq.X, lean * 0.64));
+    peer(BV, { tw: [2, TRK.x, TRK.z, TRK.h, TRK.v, TRK.steer, x, y, z, p.x, p.y, p.z, p.w, lerp(air ? 0.35 : 0.28 + 0.2 * Math.abs(lean), 1, hund), lean, 1, 2, 0, air && i % 3 === 0 && u > 0.2 && u < 0.8 ? 'indy' : ''] }, dt, t); if (BV.tw) { BV.tw.rp.set(x, y, z); BV.tw.r.position.copy(BV.tw.rp); }
+    if (!air && Math.abs(lp) > 4 && Math.random() < dt * 34) emitSheet(x, y + 0.06, z, px * lp * 0.35 + rnd(-0.4, 0.4), 1.6 + Math.abs(lp) * 0.3, pz * lp * 0.35 + rnd(-0.4, 0.4), rnd(0.25, 0.5), rnd(0.45, 0.8));
+  }
+  function vuelve(dt, d) {   // nadie la usa: cuando toca estar amarrada, o cuando no hay nadie que la vea, sigue su ruta
+    const p = toca(R2); if (enCasa() && p.moor) { on.bot = 1; trackSet(HOME.x, HOME.z, HOME.h, 0); return; } const ve = (x, z) => Math.hypot(OR.x - x, OR.z - z) < 260 || Object.values(SALA).some(P => vivo(P) && Math.hypot(P.st.x - x, P.st.z - z) < 260);
+    if ((on.t = (on.t || 0) + dt) > 45 && !ve(TRK.x, TRK.z) && !Object.values(SALA).some(P => vivo(P) && P.st.tb && P.st.tb[2] && !on.last) && (p.moor || !ve(p.x, p.z))) { on.bot = 1; on.n++; trackSet(p.x, p.z, p.h, 0); }
+  }
   function boatStep(dt) {
-    if (on.helm) { remStep(dt); return; }
+    if (on.helm) { remStep(dt); return; } if (on.bot === 1) { botStep(dt); return; }
     let st = 0, gy = 0;
     if (on.v && on.mode === 'pilot' && GAME.running) {
       const k = IN.kb, sx = clamp(IN.L.x + (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0), -1, 1); gy = clamp(IN.R.y + (k.ArrowUp || k.KeyW ? 1 : 0) - (k.ArrowDown || k.KeyS ? 1 : 0), -1, 1);
@@ -1470,7 +1498,7 @@ function poseDriver(turn, t) {
   try { const b = +localStorage.getItem('kite-wkboard') || 0; if (BOARDS[b]) setBoard(b); } catch (e) {}
   let loaded = false;
   async function load() {
-    if (loaded) return; loaded = true; const [a, b] = await Promise.all(['tatanka.glb?v=1', 'equipo.glb?v=1'].map(u => new Promise(r => loader.load(u, r, undefined, () => r(null)))));
+    if (loaded) return; loaded = true; const [a, b] = await Promise.all(['barca.glb?v=1', 'equipo.glb?v=1'].map(u => new Promise(r => loader.load(u, r, undefined, () => r(null)))));
     if (b) equipBoards(b); if (!a) { setTimeout(() => { loaded = false; }, 8000); return; }
     BOAT.model = a.scene; boat.add(a.scene); a.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; const m = o.material, n = m.name || ''; if (/^casco|gelcoat/.test(n)) { m.roughness = 0.2; m.envMapIntensity = 1.1; } else if (n === 'cristal') { m.roughness = 0.03; m.opacity = Math.min(m.opacity, 0.5); m.transparent = true; } } });
     const tp = a.scene.getObjectByName('remolque') || a.scene.getObjectByName('bola_remolque'); if (tp) { boat.updateMatrixWorld(true); BOAT.towLocal.copy(boat.worldToLocal(tp.getWorldPosition(V3()))); }
@@ -1480,7 +1508,7 @@ function poseDriver(turn, t) {
   // =====================================================================================
   //  SUBIR, ELEGIR, CAMBIAR Y BAJAR
   // =====================================================================================
-  const btn = document.createElement('button'); btn.id = 'bWake'; btn.hidden = true; btn.textContent = 'SUBIR A LA TATANKA'; document.getElementById('hud').appendChild(btn);
+  const btn = document.createElement('button'); btn.id = 'bWake'; btn.hidden = true; btn.textContent = 'SUBIR A LA BARCA DE WAKE'; document.getElementById('hud').appendChild(btn);
   { const st = document.createElement('style'); st.textContent = '#bWake { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(112px + env(safe-area-inset-bottom)); padding: 14px 20px; border-radius: 30px; border: 2.5px solid #fff; background: rgba(255,90,78,.92); color: #fff; font: 900 15px/1 system-ui, sans-serif; letter-spacing: .04em; pointer-events: auto; touch-action: none; } #bWake[hidden] { display: none; } @media (max-width: 520px) and (orientation: portrait) { #bWake { bottom: calc(330px + env(safe-area-inset-bottom)); } }'; document.head.appendChild(st); }
   const menu = document.createElement('div'); menu.id = 'wkMenu'; menu.hidden = true; document.body.appendChild(menu);
   const HELP = [['Dirección', 'Círculo izquierdo, a los lados', '← →'], ['Saltar', 'Mantén el centro del círculo derecho (se agacha) y suelta: en la cresta salta la estela; en plano, un ollie', 'Espacio'], ['Manual', 'Círculo izquierdo hacia abajo: la punta levantada. Cuanto más aguantes, más puntos', '↓'], ['Cambiar de pie', 'Círculo izquierdo hacia arriba, o toca REG/SW', 'V'],
@@ -1490,7 +1518,7 @@ function poseDriver(turn, t) {
   function panel(k) {
     menu.hidden = !k; root.style.visibility = k ? 'hidden' : ''; for (const s of ['L', 'R']) stickTouchEnd(s); IN.L.relEv = IN.R.relEv = null; touches.clear(); if (!k) return;
     menu.innerHTML = k === 'help' ? `<div class="panel wide"><div class="ptitle">Trucos y controles</div><div class="ctl"><span class="h">Truco</span><span class="h">Cómo se hace</span><span class="h">Teclado</span>${HELP.map(q => `<b>${q[0]}</b><span>${q[1]}</span><span>${q[2] ? '<kbd>' + q[2] + '</kbd>' : ''}</span>`).join('')}<b>Llevar la barca</b><span>Izquierda, el timón. Derecha, el gas: arriba acelera, abajo frena y va atrás</span><span><kbd>Flechas</kbd></span></div><button class="btn" data-a="ok">Seguir</button></div>`
-      : `<div class="panel wide"><div class="ptitle">La Tatanka${on.helm ? ' · con ' + quien() : ''}</div><div class="row">${on.helm && !pilotada() ? '' : '<button class="btn" data-a="wake">Hacer wake</button>'}${pilotada() ? '' : `<button class="btn" data-a="pilot">${on.helm ? 'Llevar la barca' : 'Conducir la barca'}</button>`}${on.helm ? '<button class="btn" data-a="pass">Ir sentado</button>' : ''}</div><div class="psub">Tabla de wake</div><div class="cards four">${BNAMES.map((n, i) => `<button class="opt card${i === boardIdx ? ' sel' : ''}" data-b="${i}"><canvas width="240" height="75" data-c="${i}"></canvas><b>${n}</b></button>`).join('')}</div><div class="row"><button class="mbtn" data-a="help">Trucos y controles</button><button class="mbtn" data-a="off">Bajar</button></div></div>`;
+      : `<div class="panel wide"><div class="ptitle">La barca de wake${on.helm ? ' · con ' + quien() : ''}</div><div class="row">${on.helm && !pilotada() ? '' : '<button class="btn" data-a="wake">Hacer wake</button>'}${pilotada() ? '' : `<button class="btn" data-a="pilot">${on.helm ? 'Llevar la barca' : 'Conducir la barca'}</button>`}${on.helm || on.bot === 1 ? '<button class="btn" data-a="pass">Ir sentado</button>' : ''}</div><div class="psub">Tabla de wake</div><div class="cards four">${BNAMES.map((n, i) => `<button class="opt card${i === boardIdx ? ' sel' : ''}" data-b="${i}"><canvas width="240" height="75" data-c="${i}"></canvas><b>${n}</b></button>`).join('')}</div><div class="row"><button class="mbtn" data-a="help">Trucos y controles</button><button class="mbtn" data-a="off">Bajar</button></div></div>`;
     menu.querySelectorAll('canvas').forEach(c => { const im = BOARDS[+c.dataset.c].userData.topTex.image; c.getContext('2d').drawImage(im, 0, 0, 240, 75); });
   }
   menu.addEventListener('click', e => {
@@ -1499,10 +1527,10 @@ function poseDriver(turn, t) {
     if (a === 'help') panel('help'); else if (a === 'ok') panel(on.mode === 'menu' ? 'main' : ''); else if (a === 'off') getOff(true); else if (a) mode(a);
   });
   const vivo = P => !!(P && P.st && P.st.p && performance.now() - P.seen < 4500), lleva = () => { const P = on.helm && SALA[on.helm]; return P && P.st && P.st.tw ? P : null; }, pilotada = () => { const P = lleva(); return !!P && P.st.tw[0] === 1; }, quien = () => { const P = lleva(); return esc(P && P.st.n || 'el otro'); };
-  const nearBoat = () => WK.ph === 'free' && !PL.on && BOAT.ready && !on.v && GAME.running && Math.hypot(OR.x - TRK.x, OR.z - TRK.z) < 5 && Math.abs(TRK.v) < 2.6;
+  const nearBoat = () => { if (on.v || !BOAT.ready) return false; const o = ABO.de('tw'); if (!o) return false; const [x, z] = ABO.pos(o), d = Math.hypot(x - TRK.x, z - TRK.z); return o === 'pie' ? d < 5 && Math.abs(TRK.v) < 2.6 : d < (o === 'ket' ? 13 : 9.5); };   // a pie, solo parada; en el agua o desde otro barco, también en marcha
   function getOn() {
-    if (!nearBoat() || GAME.paused) return; Object.assign(WK, { near: false, car: false, item: null, ns: null, press: true, look: null, sp: 0, cr: 0 }); setPh('boat'); on.v = true; on.mode = 'menu'; IN.kb = {}; document.body.classList.add('tw'); root.hidden = true;
-    TW_OUT.body.visible = false; if (!on.helm) { trackSet(TRK.x, TRK.z, TRK.h, 0); PILOT.vT = 0; } CAM.pos.copy(camera.position); CAM.look.copy(boat.position); sfxThump(120, 0.2, 0.15); panel('main');
+    if (!nearBoat() || GAME.paused) return; ABO.deja(ABO.de('tw')); Object.assign(WK, { near: false, car: false, item: null, ns: null, press: true, look: null, sp: 0, cr: 0 }); setPh('boat'); on.v = true; on.mode = 'menu'; IN.kb = {}; document.body.classList.add('tw'); root.hidden = true;
+    TW_OUT.body.visible = false; if (!on.helm && on.bot !== 1) { trackSet(TRK.x, TRK.z, TRK.h, 0); PILOT.vT = 0; } CAM.pos.copy(camera.position); CAM.look.copy(boat.position); sfxThump(120, 0.2, 0.15); panel('main');
   }
   btn.addEventListener('click', getOn);
   const fade = document.createElement('div'); fade.style.cssText = 'position:fixed;inset:0;background:#06141f;opacity:0;pointer-events:none;transition:opacity .35s;z-index:6'; document.body.appendChild(fade);
@@ -1514,10 +1542,10 @@ function poseDriver(turn, t) {
   const swapTxt = () => on.mode === 'pilot' ? 'HACER WAKE' : on.mode === 'pass' ? pilotada() ? 'HACER WAKE' : 'LLEVAR LA BARCA' : pilotada() ? 'SENTARME' : 'LLEVAR LA BARCA';
   function mode(m) {
     if (m === 'pilot' && pilotada()) m = 'pass'; if (m === 'wake' && on.helm && inPort()) { TW_OUT.say('PRIMERO, AL MAR<small>que salga del puerto y entonces haces wake</small>', 'info', 2.6); m = 'pass'; }
-    if (m === 'pilot' || m === 'wake' && !on.helm) { on.n++; on.last = true; on.helm = null; }
+    if (m === 'pilot' || m === 'wake' && !on.helm) { if (on.bot === 1) { on.bot = enCasa() ? 0 : 2; if (BV.tw) drop(BV); } on.n++; on.last = true; on.helm = null; }
     panel(''); root.hidden = false; root.classList.toggle('pilot', m !== 'wake'); root.classList.toggle('pasa', m === 'pass'); words(m === 'pilot'); $('bRaley').hidden = true; $('bOff').hidden = true; balBar.style.display = 'none'; IN.raleyBtn = false; msg('');
-    if (m === 'pass') { on.mode = m; hide(false); headOn(); setLandRing(0, false); PILOT.look = 0; say('VAS SENTADO<small>arrastra para mirar</small>', '', 2); return; }
-    if (m === 'pilot') { on.mode = m; hide(false); headOn(); setLandRing(0, false); PILOT.vT = Math.max(0, TRK.v); PILOT.look = 0; say(inPort() ? 'LLEVAS LA TATANKA<small>sal por la bocana al mar</small>' : 'LLEVAS LA TATANKA', '', 2.4); return; }
+    if (m === 'pass') { on.mode = m; hide(false); headOn(); setLandRing(0, false); PILOT.look = 0; say('VAS SENTADO<small>' + (on.bot === 1 ? RO.moor ? 'ahora salen; ' : 'la llevan ellos; ' : '') + 'arrastra para mirar</small>', '', 2); return; }
+    if (m === 'pilot') { on.mode = m; hide(false); headOn(); setLandRing(0, false); PILOT.vT = Math.max(0, TRK.v); PILOT.look = 0; say(inPort() ? 'LLEVAS LA BARCA<small>sal por la bocana al mar</small>' : 'LLEVAS LA BARCA', '', 2.4); return; }
     // a hacer wake: si aún estás en el puerto o pegado a la orilla, sales a mar abierto
     let near = !on.helm && inPort(); for (let a = 0; a < 12 && !near && !on.helm; a++) for (const d of [15, 35, 55]) if (shut(TRK.x + Math.sin(a / 12 * TAU) * d, TRK.z + Math.cos(a / 12 * TAU) * d)) near = true;
     const start = () => {
@@ -1534,8 +1562,8 @@ function poseDriver(turn, t) {
     if (!on.v) return; on.v = false; on.mode = ''; OR.score += RIDER.score; RIDER.score = 0; RIDER.rollers = null; panel(''); root.hidden = true; document.body.classList.remove('tw'); hide(false); headOn(); MODG.visible = false; TW_OUT.body.visible = true; IN.kb = {}; if (!on.helm) PILOT.vT = 0; fade.style.opacity = 0; on.t = 0;
   }
   function toFoot(x, z) { leave(); Object.assign(OR, { x, z, y: groundH(x, z), v: 0, h: Math.atan2(TRK.z - z, TRK.x - x), state: 'walk' }); Object.assign(WK, { press: true, look: null, camT: 9, stuck: 0, cy: OR.h, cp: 0.2 }); setPh('free'); TW_OUT.CAM.off = TW_OUT.CAM.lookOff = null; }
-  function getOff(q) { const p = footNear(); if (!p) { say('ACÉRCATE A UN PANTALÁN O A LA ARENA', '', 1.6); return; } if (on.helm || otros()) TRK.v *= 1; else if (Math.hypot(TRK.x - HOME.x, TRK.z - HOME.z) < 9) trackSet(HOME.x, HOME.z, HOME.h, 0); else trackSet(TRK.x, TRK.z, TRK.h, 0); toFoot(...p); if (!q) TW_OUT.say('EN TIERRA', 'info', 1.2); }
-  function toPort() { fade.style.opacity = 1; setTimeout(() => { fade.style.opacity = 0; if (!on.v) return; const s = on.helm || otros(); if (!s) trackSet(HOME.x, HOME.z, HOME.h, 0); toFoot(DK[0] + HN[0] * 10.5, DK[1] + HN[1] * 10.5); TW_OUT.say('EL NÁUTICO<small>' + (s ? 'la Tatanka sigue con los demás' : 'la Tatanka, amarrada en su sitio') + '</small>', 'info', 1.8); }, 420); }
+  function getOff(q) { const p = Math.abs(TRK.v) < 2.6 ? footNear() : null; if (!p) { const x = TRK.x + Math.cos(TRK.h) * 2.4, z = TRK.z - Math.sin(TRK.h) * 2.4, h = Math.atan2(-Math.sin(TRK.h), Math.cos(TRK.h)); leave(); if (!NAD.entra(x, z, h)) toFoot(DK[0] + HN[0] * 10.5, DK[1] + HN[1] * 10.5); return; } if (on.helm || otros() || on.bot === 1) TRK.v *= 1; else if (Math.hypot(TRK.x - HOME.x, TRK.z - HOME.z) < 9) trackSet(HOME.x, HOME.z, HOME.h, 0); else trackSet(TRK.x, TRK.z, TRK.h, 0); toFoot(...p); if (!q) TW_OUT.say('EN TIERRA', 'info', 1.2); }
+  function toPort() { fade.style.opacity = 1; setTimeout(() => { fade.style.opacity = 0; if (!on.v) return; const s = on.helm || otros() || on.bot === 1; if (!s) trackSet(HOME.x, HOME.z, HOME.h, 0); toFoot(DK[0] + HN[0] * 10.5, DK[1] + HN[1] * 10.5); TW_OUT.say('EL NÁUTICO<small>' + (s ? 'la barca sigue con los demás' : 'la barca, amarrada en su sitio') + '</small>', 'info', 1.8); }, 420); }
   $('bSwap').onclick = () => { if (GAME.paused) return; if (on.mode === 'pilot') mode('wake'); else if (on.mode === 'wake') mode(pilotada() ? 'pass' : 'pilot'); else if (on.mode === 'pass') mode(pilotada() ? 'wake' : 'pilot'); };
   $('bHelp').onclick = () => panel('help'); $('bPort').onclick = toPort; $('bOff').onclick = () => getOff();
   $('stance').addEventListener('click', () => { if (waking()) surface180(); });
@@ -1545,7 +1573,7 @@ function poseDriver(turn, t) {
     const r = !(air && !(a && a.flipName && !a.raleyOn)); if ($('bRaley').hidden !== r) { $('bRaley').hidden = r; if (r) { IN.raleyBtn = false; $('bRaley').classList.remove('on'); } }
   }
 
-  // ---- los dedos y las teclas: mientras vas en la Tatanka, son suyos
+  // ---- los dedos y las teclas: mientras vas en la barca, son suyos
   const mine = e => on.v && GAME.running && !BIG.on && !(e.target.closest && e.target.closest('button, input, a, #map, #bigmap, #wkMenu, #menu, #w_stance'));
   addEventListener('pointerdown', e => {
     if (!mine(e)) return; e.stopImmediatePropagation(); if (GAME.paused || !menu.hidden) return; if (waking() && RIDER.state === 'fallen' && RIDER.fallT > 1) getUp();
@@ -1571,7 +1599,7 @@ function poseDriver(turn, t) {
     const t = GAME.t; boatStep(dt); boatShow(dt, t);
     if (on.mode === 'wake') { updateRider(dt, t); updateTrail(dt, t); rideBtns(); OR.x = RIDER.pos.x; OR.z = RIDER.pos.z; OR.y = RIDER.y; } else { OR.x = TRK.x; OR.z = TRK.z; OR.y = 0; if (on.mode === 'pilot') drawSticks({ L: IN.L, R: IN.R }); else if (on.mode === 'pass') PILOT.look = lerp(PILOT.look, IN.R.x || IN.L.x, clamp(dt * 4, 0, 1)); }
     OR.h = Math.PI / 2 - TRK.h; OR.v = Math.abs(TRK.v);
-    if ((step.n = (step.n || 0) + 1) % 6 === 0) { $('speed').textContent = `${(Math.abs(TRK.v) * 3.6).toFixed(0)} KM/H` + (on.mode === 'pass' ? '' : on.mode === 'pilot' ? TRK.v < -0.2 ? ' · ATRÁS' : '' : ' · CUERDA 23 M'); $('bOff').hidden = !((on.mode === 'pilot' || on.mode === 'pass') && Math.abs(TRK.v) < 2.6 && footNear()); if (on.mode !== 'menu') MODG.visible = !inPort(); const w = swapTxt(); if ($('bSwap').textContent !== w) $('bSwap').textContent = w; }
+    if ((step.n = (step.n || 0) + 1) % 6 === 0) { $('speed').textContent = `${(Math.abs(TRK.v) * 3.6).toFixed(0)} KM/H` + (on.mode === 'pass' ? '' : on.mode === 'pilot' ? TRK.v < -0.2 ? ' · ATRÁS' : '' : ' · CUERDA 23 M'); { const b = $('bOff'), v = on.mode === 'pilot' || on.mode === 'pass', w = Math.abs(TRK.v) < 2.6 && footNear() ? 'BAJAR' : 'AL AGUA'; b.hidden = !v; if (b.textContent !== w) b.textContent = w; } if (on.mode !== 'menu') MODG.visible = !inPort(); const w = swapTxt(); if ($('bSwap').textContent !== w) $('bSwap').textContent = w; }
   }
   // ---- una sola barca para toda la sala: manda quien la conduce; si nadie, quien hace wake (con el patrón); si se va, el que quede a bordo
   const otros = () => Object.values(SALA).some(P => vivo(P) && P.st.tw), papel = m => m === 1 ? 2 : m === 2 ? 1 : 0;
@@ -1579,21 +1607,24 @@ function poseDriver(turn, t) {
     const yo = on.v && on.mode !== 'menu' ? papel({ pilot: 1, wake: 2, pass: 3 }[on.mode]) : -1; let b = null, br = 0, bn = 0;
     for (const id in SALA) { const P = SALA[id]; if (!vivo(P) || !P.st.tw) continue; const r = papel(P.st.tw[0]), n = P.st.tb ? P.st.tb[0] : 0; if (!r || r < br) continue; if (!b || r > br || n > bn || n === bn && id < b) { b = id; br = r; bn = n; } }
     if (b && (yo > br || yo === br && (on.n > bn || on.n === bn && TW_OUT.NET.id < b))) b = null; const was = on.helm; on.helm = b;
-    if (b) { on.n = Math.max(on.n, bn); on.last = false; if (on.v && on.mode === 'pilot') { mode('pass'); TW_OUT.say('LA LLEVA ' + quien().toUpperCase(), 'info', 2); } }
+    if (b) { on.bot = (SALA[b].st.tb || [])[6] || 0; on.n = Math.max(on.n, bn); on.last = false; if (on.v && on.mode === 'pilot') { mode('pass'); TW_OUT.say('LA LLEVA ' + quien().toUpperCase(), 'info', 2); } }
     else {
       if (was && !on.v) { TRK.v = 0; PILOT.vT = 0; }
       if (was && on.v && on.mode === 'wake') { on.n++; on.last = true; PILOT.vT = V_WAKE; }   // el que conducía se ha ido: sigue el patrón
-      if (on.v && on.mode === 'pass' && !Object.keys(SALA).some(id => vivo(SALA[id]) && SALA[id].st.tw && id < TW_OUT.NET.id)) { const v = TRK.v; mode('pilot'); PILOT.vT = Math.max(0, v); TW_OUT.say('AHORA LA LLEVAS TÚ', 'info', 2.2); }
-      if (!on.v) { let q = null; for (const id in SALA) { const P = SALA[id], e = vivo(P) && P.st.tb; if (e && !e[1] && (!q || e[0] > q[0] || e[0] === q[0] && e[2] > q[2])) q = e; } if (q && (q[0] > on.n || q[0] === on.n && q[2] && !on.last)) { if (q[0] > on.n) on.last = false; on.n = q[0]; if (Math.hypot(q[3] - TRK.x, q[4] - TRK.z) > 0.25) trackSet(q[3], q[4], q[5], 0); } }
+      if (on.v && on.mode === 'pass' && on.bot !== 1 && !Object.keys(SALA).some(id => vivo(SALA[id]) && SALA[id].st.tw && id < TW_OUT.NET.id)) { const v = TRK.v; mode('pilot'); PILOT.vT = Math.max(0, v); TW_OUT.say('AHORA LA LLEVAS TÚ', 'info', 2.2); }
+      if (!on.v) { let q = null; for (const id in SALA) { const P = SALA[id], e = vivo(P) && P.st.tb; if (e && !e[1] && (!q || e[0] > q[0] || e[0] === q[0] && e[2] > q[2])) q = e; } if (q && (q[0] > on.n || q[0] === on.n && q[2] && !on.last)) { if (q[0] > on.n) on.last = false; on.n = q[0]; on.bot = q[6] || 0; if (on.bot !== 1 && Math.hypot(q[3] - TRK.x, q[4] - TRK.z) > 0.25) trackSet(q[3], q[4], q[5], 0); } }
     }
     const L = [], ch = P => RIDERS[P.ch] ? P.ch : 'kai'; let w = null; if (on.helm) { const P = SALA[on.helm]; w = P.st.tw[0] === 1 ? ch(P) : mateOf(ch(P)); } else if (on.v) w = on.mode === 'wake' ? mateOf(RIDER_NAME) : RIDER_NAME;
-    if (on.v && (on.mode === 'pass' || on.mode === 'menu' && on.helm)) L.push(RIDER_NAME); for (const id of Object.keys(SALA).sort()) { const P = SALA[id]; if (vivo(P) && P.st.tw && P.st.tw[0] === 3) L.push(ch(P)); } man(w, L);
+    if (on.v && (on.mode === 'pass' || on.mode === 'menu' && on.helm)) L.push(RIDER_NAME); for (const id of Object.keys(SALA).sort()) { const P = SALA[id]; if (vivo(P) && P.st.tw && P.st.tw[0] === 3) L.push(ch(P)); }
+    if (on.bot === 1 && !on.helm) { w = BOTB.nom(0); if (!enAgua()) L.push(BOTB.nom(1)); } else if (on.bot === 2) { if (!w) w = BOTB.nom(0); else if (on.v && on.mode === 'wake') w = BOTB.nom(0); if (!L.includes(BOTB.nom(1))) L.push(BOTB.nom(1)); if (w !== BOTB.nom(0)) L.push(BOTB.nom(0)); }
+    man(w, L);
   }
-  const base = () => on.n ? [on.n, on.v && !on.helm ? 1 : 0, on.last ? 1 : 0, Math.round(TRK.x * 100) / 100, Math.round(TRK.z * 100) / 100, Math.round(TRK.h * 1000) / 1000] : null;
+  const base = () => on.n ? [on.n, on.v && !on.helm ? 1 : 0, on.last ? 1 : 0, Math.round(TRK.x * 100) / 100, Math.round(TRK.z * 100) / 100, Math.round(TRK.h * 1000) / 1000, on.bot] : null;
   function tick(dt, t) {   // siempre: la barca amarrada, el botón de subir y recogerla si se queda lejos
     if (on.v && (WK.ph !== 'boat' || OR.state !== 'walk' || !GAME.running)) { if (WK.ph === 'boat' && OR.state === 'walk') { if (!on.helm && !otros()) trackSet(HOME.x, HOME.z, HOME.h, 0); toFoot(DK[0] + HN[0] * 10.5, DK[1] + HN[1] * 10.5); } else leave(); }
     mando(t); const d = Math.hypot(OR.x - TRK.x, OR.z - TRK.z), v = !!BOAT.ready && d < 1300; if (d < 1500 && !loaded && RIDERS.kai) load(); if (boat.visible !== v) boat.visible = v;
-    if (!on.v) { MODG.visible = !!on.helm && !inPort(); if (on.helm || TRK.v || PILOT.vT) boatStep(dt); if (v) { boatShow(dt, t); } else U.uWk.value.w = 0; if ((on.t = (on.t || 0) + dt) > 45 && d > 260 && !on.helm && (TRK.x !== HOME.x || TRK.z !== HOME.z) && !Object.values(SALA).some(P => vivo(P) && (P.st.tb && P.st.tb[2] || Math.hypot(P.st.x - TRK.x, P.st.z - TRK.z) < 260))) { trackSet(HOME.x, HOME.z, HOME.h, 0); on.n++; } }
+    if (!on.v) { MODG.visible = !!on.helm && !inPort(); if (on.helm || on.bot === 1 || TRK.v || PILOT.vT) boatStep(dt); if (v) { boatShow(dt, t); } else U.uWk.value.w = 0; if (!on.helm && on.bot !== 1) vuelve(dt, d); }
+    botWake(dt, t, v && d < 420);
     if (v) poseCrew(t);
     const s = !nearBoat(); if (btn.hidden !== s) btn.hidden = s; updateSheets(dt); engine();
   }
@@ -1608,7 +1639,7 @@ function poseDriver(turn, t) {
   }
 
   // =====================================================================================
-  //  LOS DEMÁS DE LA SALA: se ve su Tatanka, quién la lleva y, si hacen wake, al que va detrás
+  //  LOS DEMÁS DE LA SALA: se ve su barca, quién la lleva y, si hacen wake, al que va detrás
   // =====================================================================================
   const r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000, pw3 = { f: V3(), to: V3(), tw: V3(), hh: V3(), q: new T.Quaternion() };
   function net() {
@@ -1630,6 +1661,6 @@ function poseDriver(turn, t) {
     computePose(q[13], q[14], gb, gb ? 1 : 0, !q[17], 0, q[15]); Object.assign(DYN, D0); if (g.k) poseHuman(g.k, J);
     setRod(g.rope, 0.009, pw3.tw.copy(BOAT.towLocal).applyMatrix4(boat.matrixWorld), pw3.hh.copy(J.handle).applyMatrix4(g.r.matrixWorld));
   }
-  return { base, on, step, tick, cam, net, peer, drop, mode, getOn, getOff, toPort, load, panel, leave, HOME, TRK, RIDER, IN, PILOT, BOAT, MODULES, CAM: () => CAM, boat, riderRoot, setBoard, inPort, DYN, shut, pathAt, nearBoat, copyOf, put: (x, z) => { trackSet(x, z, TRK.h, 0); PILOT.vT = 0; } };
+  return { base, on, step, tick, cam, net, peer, drop, mode, getOn, getOff, toPort, load, panel, leave, HOME, TRK, RIDER, IN, PILOT, BOAT, MODULES, CAM: () => CAM, boat, riderRoot, setBoard, inPort, DYN, RB, RO, toca, BV, botWake, shut, pathAt, nearBoat, copyOf, put: (x, z) => { trackSet(x, z, TRK.h, 0); PILOT.vT = 0; } };
 })();
 window.__TW = TW;

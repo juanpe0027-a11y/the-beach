@@ -26,7 +26,7 @@ function makeSup(id) {
     c.fillStyle = base; c.fillRect(0, 0, w, h); c.fillStyle = c1; c.beginPath(); c.moveTo(w * 0.72, 0); c.quadraticCurveTo(w * 0.8, h / 2, w * 0.72, h); c.lineTo(w, h); c.lineTo(w, 0); c.fill(); c.fillRect(0, 0, w * 0.06, h);
     c.fillStyle = c2; c.beginPath(); c.moveTo(w * 0.69, 0); c.quadraticCurveTo(w * 0.77, h / 2, w * 0.69, h); c.lineTo(w * 0.705, h); c.quadraticCurveTo(w * 0.785, h / 2, w * 0.705, 0); c.fill();
     c.fillStyle = 'rgba(40,48,52,.88)'; c.beginPath(); c.roundRect(w * 0.2, h * 0.14, w * 0.44, h * 0.72, 26); c.fill(); c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 2; for (let k = -10; k < 60; k++) { c.beginPath(); c.moveTo(w * 0.2 + k * 14, h * 0.14); c.lineTo(w * 0.2 + k * 14 + 70, h * 0.86); c.stroke(); }
-    c.fillStyle = base; c.font = 'italic 900 44px Arial'; c.fillText('TATANKA', w * 0.82, h * 0.56);
+    c.fillStyle = base; c.font = 'italic 900 44px Arial'; c.fillText('LEVANTE', w * 0.82, h * 0.56);
   });
   const m = new T.Mesh(geo, MAT(0xffffff, 0.35, 0, { map: tex })); m.castShadow = m.receiveShadow = true; g.add(m); box(0.2, 0.2, 0.015, MAT(0x202325, 0.5), -1.2, -0.17, 0, g); return g;
 }

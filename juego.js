@@ -1,6 +1,6 @@
 'use strict';
 // =====================================================================================
-//  TATANKA KITE & WING — kitesurf y wing foil en mundo libre por la bahía del Puerto de Sagunto.
+//  THE BEACH — kitesurf y wing foil en mundo libre por la bahía del Puerto de Sagunto.
 //  El escenario es el real a escala 1:1 (mapa.js, escenario.js y tierra.js); andar por la arena está en andar.js. Mar en -Z.
 //  Rumbos: +X = sur (Pantalán), -X = norte (Puerto Siles, Canet), -Z = este (mar abierto), +Z = oeste (tierra).
 // =====================================================================================
@@ -93,7 +93,7 @@ function makeKiteBoard(id) {
       c.fillStyle = red ? '#ffffff' : '#1fb3c8';
       if (red) for (const x0 of [0.18, 0.24, 0.7, 0.76]) { c.beginPath(); c.moveTo(w * x0, 0); c.lineTo(w * (x0 + 0.03), 0); c.lineTo(w * (x0 - 0.04), h); c.lineTo(w * (x0 - 0.07), h); c.fill(); }
       else c.fillRect(0, h * 0.4, w, h * 0.2);
-      c.fillStyle = red ? '#ffffff' : '#0d1620'; c.font = 'italic 900 64px Segoe UI, sans-serif'; c.fillText('TATANKA', w * 0.36, h * (red ? 0.6 : 0.33));
+      c.fillStyle = red ? '#ffffff' : '#0d1620'; c.font = 'italic 900 64px Segoe UI, sans-serif'; c.fillText('LEVANTE', w * 0.36, h * (red ? 0.6 : 0.33));
     });
     g.traverse(o => { if (o.isMesh && Array.isArray(o.material)) { o.material[0] = o.material[0].clone(); o.material[0].map = tex; } });
   }
@@ -200,7 +200,7 @@ function drawWing(c, w, h, d) {
   c.fillStyle = d.num; c.font = `900 ${h * 0.09}px Arial, sans-serif`; c.textAlign = 'center';
   c.fillText(d.size, w * 0.05, h * 0.6); c.fillText(d.size, w * 0.95, h * 0.6);
   c.fillStyle = d.ink; c.font = `900 ${h * 0.055}px Arial, sans-serif`;
-  for (const [x, y, a] of [[0.27, 0.62, -1.38], [0.71, 0.38, 1.38]]) { c.save(); c.translate(w * x, h * y); c.rotate(a); c.fillText('TATANKA', 0, 0); c.restore(); }
+  for (const [x, y, a] of [[0.27, 0.62, -1.38], [0.71, 0.38, 1.38]]) { c.save(); c.translate(w * x, h * y); c.rotate(a); c.fillText('LEVANTE', 0, 0); c.restore(); }
   // remates cian en las puntas y en el centro del borde de salida
   c.fillStyle = '#25c4e6';
   for (const s of [0, 1]) { c.beginPath(); c.moveTo(w * s, h * 0.78); c.lineTo(w * s, h); c.lineTo(w * (s ? 0.955 : 0.045), h); c.closePath(); c.fill(); }
@@ -241,7 +241,7 @@ const WING = (() => {
 })();
 body.add(WING.g, PADDLE); GEAR.sb = GEARS();
 
-// ---- la cometa (inventada): de arco, tubo de ataque y costillas, colores de la Tatanka. Líneas de 22 m
+// ---- la cometa (inventada): de arco, tubo de ataque y costillas, colores de la barca de wake. Líneas de 22 m
 const LINE = 22;
 const KITE = (() => {
   const g = new T.Group(), Rk = 4.3, A = 1.12, NS = 28, NC = 6;
@@ -255,7 +255,7 @@ const KITE = (() => {
     c.fillStyle = '#c6f432'; c.fillRect(0, 0, w, h);
     c.fillStyle = '#0d1620'; c.fillRect(0, 0, w * 0.14, h); c.fillRect(w * 0.86, 0, w * 0.14, h);
     c.fillStyle = '#ff5a4e'; c.fillRect(w * 0.14, 0, w * 0.08, h); c.fillRect(w * 0.78, 0, w * 0.08, h);
-    c.fillStyle = '#0d1620'; c.font = 'italic 900 92px Segoe UI, sans-serif'; c.fillText('TATANKA', w * 0.29, h * 0.62);
+    c.fillStyle = '#0d1620'; c.font = 'italic 900 92px Segoe UI, sans-serif'; c.fillText('LEVANTE', w * 0.29, h * 0.62);
     const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.22)');
     c.fillStyle = gr; c.fillRect(0, 0, w, h);
     c.strokeStyle = 'rgba(13,22,32,.35)'; c.lineWidth = 3;
@@ -326,11 +326,11 @@ function setMode(m) {
 }
 
 // ---- LAS OLAS: rompen por un solo lado, en paralelo a la playa, como en un point break. En el Pantalán las crestas salen de la
-//      escollera, casi paralelas a la playa, y entran en serie desde fuera; el tubo corre hacia el norte (lo dibujó el usuario en el mapa); en Canet no hay olas (lo pidió el usuario); en Puerto Siles, desde el puerto hacia el sur.
+//      escollera, casi paralelas a la playa, y entran en serie desde fuera; el tubo corre hacia el norte (lo dibujó el usuario en el mapa); en Canet no hay olas (lo pidió el usuario); en el náutico salen de la escollera y corren hacia el sur.
 //      Cuántas, cuándo y de qué altura lo pone el azar, pero sale de la hora (Date.now): todos los de la sala ven las mismas a la vez.
 //      (x0, z0): donde empieza a romper · (x1, z1): hacia dónde corre · c: velocidad de la ola · life: segundos que dura
 const SPOTS = [
-  { n: 'EL NÁUTICO', x0: -90, z0: -78, x1: 290, z1: 18, c: 7, life: 46, w: 9 },
+  { n: 'EL NÁUTICO', x0: -392, z0: -195, x1: -216, z1: -47.4, c: 3.4, life: 38, w: 9 },   // junto a la escollera, casi paralelas a la playa: donde las pintó en el mapa
   { n: 'EL PANTALÁN', x0: 1768, z0: -175, x1: 1509, z1: 23, c: 4.6, life: 49, w: 9 },
 ];
 SPOTS.forEach((P, i) => {
@@ -537,10 +537,10 @@ function drawSticks() {
   }
   if (wk) {
     $('stR').querySelector('.knob').style.transform = `translate(${(IN.R.x * 40).toFixed(1)}px, ${(-IN.R.y * 40).toFixed(1)}px)`;
-    $('wkKnob').setAttribute('transform', `translate(${(IN.L.x * 34).toFixed(1)} ${(-IN.L.y * 34).toFixed(1)})`); $('hud').classList.toggle('auto', AUTO() || PL.on && PL.s !== 'top'); const lb = WK.ph === 'pesca' ? PES.on.fish ? 'APUNTAR' : 'TIMÓN' : WK.ph === 'ketch' ? 'TIMÓN' : WK.ph === 'drive' ? 'GIRAR' : WK.ph === 'pass' || WK.ph === 'sled' ? '' : 'ANDAR'; { const kt = WK.ph === 'pesca' ? PES.on.seat ? 3 : 1 : WK.ph !== 'ketch' ? 0 : KET.on.seat ? 3 : KET.on.sails ? 2 : 1; if (kt !== (drawSticks.kt || 0)) { drawSticks.kt = kt; $('stR').querySelector('.knob').textContent = ['', 'MOTOR', 'ESCOTA', ''][kt]; const tx = $('stR').querySelectorAll('text'); tx[0].textContent = ['', 'MÁS', 'CAZAR', ''][kt]; tx[2].textContent = ['MIRAR', 'MENOS', 'SOLTAR', 'MIRAR'][kt]; } } if ($('wkTxt').textContent !== lb) $('wkTxt').textContent = lb;
-    $('bJump').style.setProperty('--c', 0); const pas = WK.ph === 'sled' || WK.ph === 'pass', sb = pas || dv ? 'BAJAR' : PL.on || WK.ph !== 'free' ? '' : WK.ps ? SH.letrero(WK.ps) : WK.ns ? 'SUBIR A LA CAMILLA' : WK.car ? CAR.K.ski ? CAR.K.nm ? 'COGER ' + CAR.K.nm : 'COGER LA MOTO' : (polOcc(CAR) ? 'ROBAR EL ' : CAR.tra ? CAR.onT ? 'QUITAR ' + CAR.K.art + ' ' : CAR.K.art === 'LA' ? 'SUBIR A LA ' : 'SUBIR AL ' : 'SUBIR AL ') + CAR.K.n : '';
+    $('wkKnob').setAttribute('transform', `translate(${(IN.L.x * 34).toFixed(1)} ${(-IN.L.y * 34).toFixed(1)})`); $('hud').classList.toggle('auto', AUTO() || PL.on && PL.s !== 'top'); const lb = WK.ph === 'pesca' ? PES.on.fish ? 'APUNTAR' : 'TIMÓN' : WK.ph === 'ketch' ? 'TIMÓN' : WK.ph === 'drive' ? 'GIRAR' : WK.ph === 'pass' || WK.ph === 'sled' ? '' : WK.ph === 'nado' ? 'NADAR' : 'ANDAR'; { const kt = WK.ph === 'pesca' ? PES.on.seat ? 3 : 1 : WK.ph !== 'ketch' ? 0 : KET.on.seat ? 3 : KET.on.sails ? 2 : 1; if (kt !== (drawSticks.kt || 0)) { drawSticks.kt = kt; $('stR').querySelector('.knob').textContent = ['', 'MOTOR', 'ESCOTA', ''][kt]; const tx = $('stR').querySelectorAll('text'); tx[0].textContent = ['', 'MÁS', 'CAZAR', ''][kt]; tx[2].textContent = ['MIRAR', 'MENOS', 'SOLTAR', 'MIRAR'][kt]; } } if ($('wkTxt').textContent !== lb) $('wkTxt').textContent = lb;
+    $('bJump').style.setProperty('--c', 0); const pas = WK.ph === 'sled' || WK.ph === 'pass', sb = pas || dv ? 'BAJAR' : ANU() ? 'CANCELAR' : NAD.on() ? NAD.S.lab : PL.on || WK.ph !== 'free' ? '' : WK.ps ? SH.letrero(WK.ps) : WK.ns ? 'SUBIR A LA CAMILLA' : WK.car ? CAR.K.ski ? CAR.K.nm ? 'COGER ' + CAR.K.nm : 'COGER LA MOTO' : (polOcc(CAR) ? 'ROBAR EL ' : CAR.tra ? CAR.onT ? 'QUITAR ' + CAR.K.art + ' ' : CAR.K.art === 'LA' ? 'SUBIR A LA ' : 'SUBIR AL ' : 'SUBIR AL ') + CAR.K.n : '';
     if (sb !== drawSticks.sb) { if (!sb || !drawSticks.sb) IN.btn.exit = false; drawSticks.sb = sb; if (sb) $('bExit').textContent = sb; $('hud').classList.toggle('sube', !!sb); $('hud').classList.toggle('pasaj', pas); }
-    const drv = WK.ph === 'drive' || WK.ph === 'sled' || WK.ph === 'pass', w = PL.on ? PL.edge !== null ? 'SALTAR AL AGUA' : 'CORRER' : dv ? PED.stop && !PED.gas ? 'ATRÁS' : 'FRENAR' : WK.near ? 'COGER MATERIAL' : WK.item ? { kite: 'COGER KITE', wing: 'COGER WING', sup: isSurf(WK.item.id) ? 'COGER TABLA' : 'COGER PÁDEL' }[WK.item.m] : WK.col ? 'COLLEJA' : 'CORRER'; if ($('bJump').textContent !== w) $('bJump').textContent = w; $('bJump').classList.toggle('take', !drv && !!(PL.on && PL.edge !== null || WK.near || WK.item || WK.col)); return;
+    const drv = WK.ph === 'drive' || WK.ph === 'sled' || WK.ph === 'pass', w = PL.on ? PL.edge !== null ? 'SALTAR AL AGUA' : 'CORRER' : dv ? PED.stop && !PED.gas ? 'ATRÁS' : 'FRENAR' : WK.near ? 'COGER MATERIAL' : WK.item ? { kite: 'COGER KITE', wing: 'COGER WING', sup: isSurf(WK.item.id) ? 'COGER TABLA' : 'COGER PÁDEL' }[WK.item.m] : WK.col ? 'COLLEJA' : WK.ph === 'nado' ? 'DEPRISA' : 'CORRER'; if ($('bJump').textContent !== w) $('bJump').textContent = w; $('bJump').classList.toggle('take', !drv && !!(PL.on && PL.edge !== null || WK.near || WK.item || WK.col)); return;
   }
   $('hud').classList.remove('auto'); $('bJump').classList.remove('take');
   $('stR').querySelector('.knob').style.transform = `translate(${(IN.R.x * 40).toFixed(1)}px, ${(-IN.R.y * 40).toFixed(1)}px)`;
@@ -1170,7 +1170,7 @@ function gearSum() {
   if (!$('riderName')) return;
   $('avatar').style.backgroundImage = `url(rider-${RIDER_NAME}.jpg?v=3)`;
   $('riderName').textContent = RNAMES[RIDER_NAME];
-  $('riderSub').textContent = 'El material te espera en la arena'; return; GAME.mode === 'kite' ? 'Tabla ' + KITE_BOARDS[GEAR.kb].name.toLowerCase() + ' · cometa Tatanka'
+  $('riderSub').textContent = 'El material te espera en la arena'; return; GAME.mode === 'kite' ? 'Tabla ' + KITE_BOARDS[GEAR.kb].name.toLowerCase() + ' · cometa Levante'
     : 'Foil ' + FOIL_BOARDS[GEAR.fb].name.toLowerCase() + ' · ala ' + WING_DESIGNS[WING.design].name.toLowerCase();
 }
 $el('toGear').onclick = () => showPanel('pGear'); $el('gearOk').onclick = () => showPanel('pMain');
@@ -1351,7 +1351,7 @@ function netSend(dt) {
     if (window.__TW) { const q = __TW.net(), b = __TW.base(); if (q) st.tw = q; if (b) st.tb = b; }
     if (window.__PES) { const q = PES.net(); if (q) { st.pe = q; if (q[0]) st.hid = 1; } }
     if (window.__KET) { const q = KET.net(); if (q) { st.vl = q; if (q[0] || q[7]) st.hid = 1; } }
-    if (WK.ph === 'sled' && WK.sled) st.sl = WK.sled; { const q = pierNet(); if (q) st.sw = q; } { const q = polNet(); if (q) st.pc = q; }
+    if (WK.ph === 'sled' && WK.sled) st.sl = WK.sled; { const q = pierNet(); if (q) st.sw = q; else if (NAD.on()) st.sw = [1, 0]; } { const q = polNet(); if (q) st.pc = q; }
     if (VIC.on) st.vi = vicData();
     st.wk = [r2(WK.sp), r2(WK.gait % (2 * TAU)), r2(WK.cr), r2(WK.carry), r2(WK.right), r2(WK.mix), r2(WK.kg), r2(WK.pu || 0), r2(WK.sl || 0), r2(WK.gp || 0)]; { const q = TR.net(); if (q) st.tv = q; } st.b = w3(boardGroup); if (GAME.mode !== 'kite') st.g = w3(handObj());
   }
@@ -1596,6 +1596,7 @@ function hud() {
     if (WK.ph === 'drive') { $('spd').innerHTML = `${(Math.abs(CAR.v) * 3.6).toFixed(0)}<em>KM/H</em>`; $('sail').textContent = (CAR.K.ski ? (CAR.K.nm ? 'EN LA ' + CAR.K.nm : 'EN LA MOTO DE AGUA') + vicHud() : (CAR.K.art === 'LA' ? 'EN LA ' : 'EN EL ') + CAR.K.n + polHud()) + (CAR.load && CAR.K.cap ? ' · CON EL MATERIAL' : ''); $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); $('score').textContent = R.score.toLocaleString('es-ES'); return; }
     if (WK.ph === 'pesca') { $('sail').textContent = PES.hud(); $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); return; }
     if (WK.ph === 'ketch') { $('sail').textContent = KET.hud(); $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); return; }
+    if (WK.ph === 'nado') { $('spd').innerHTML = 'NADANDO'; $('sail').textContent = NAD.S.moto ? 'JUNTO A LA MOTO' : 'EN EL AGUA'; $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); $('score').textContent = R.score.toLocaleString('es-ES'); return; }
     if (PL.on) { $('spd').innerHTML = PL.s === 'back' ? `${PL.left.toFixed(0)}<em>M</em>` : 'A PIE'; $('sail').textContent = pierHud(); $('sail').className = ''; $('place').textContent = 'EL PANTALÁN'; return; }
     const d = WK.gear ? Math.hypot(R.x - WK.gear.x, R.z - WK.gear.z) : 0; $('spd').innerHTML = WK.gear && !CAR.load ? `${d.toFixed(0)}<em>M HASTA TU MATERIAL</em>` : 'A PIE'; $('sail').textContent = WK.sp > 2.6 ? 'CORRIENDO' : WK.sp > 0.1 ? 'ANDANDO' : groundC(R.x, R.z) === G_.SAND ? 'EN LA ARENA' : 'A PIE'; $('sail').className = '';
     $('place').textContent = zoneName(R.x, R.z); $('score').textContent = R.score.toLocaleString('es-ES'); return;

@@ -26,7 +26,7 @@ function makeBoardMesh(style) {
       c.fillStyle = '#121314'; c.fillRect(0, 0, w, h);
       c.fillStyle = '#c3f53a'; c.fillRect(0, h * 0.62, w, h * 0.06);
       c.fillStyle = '#1e2022'; for (let k = 0; k < 40; k++) c.fillRect(k * 26, 0, 2, h);
-      c.fillStyle = '#c3f53a'; c.font = 'italic 900 46px Segoe UI, sans-serif'; c.fillText('TATANKA', w * 0.08, h * 0.38);
+      c.fillStyle = '#c3f53a'; c.font = 'italic 900 46px Segoe UI, sans-serif'; c.fillText('LEVANTE', w * 0.08, h * 0.38);
     } else if (style === 2) {   // la de Rupert: puntas rojas y el centro turquesa
       c.fillStyle = '#21b7c9'; c.fillRect(0, 0, w, h);
       c.fillStyle = '#e8343f'; c.beginPath(); c.moveTo(0, 0); c.lineTo(w * 0.24, 0); c.quadraticCurveTo(w * 0.3, h * 0.5, w * 0.2, h); c.lineTo(0, h); c.fill();
@@ -148,7 +148,7 @@ function updateTrail(dt, t) {
   trailGeo.attributes.position.needsUpdate = true; trailGeo.attributes.aA.needsUpdate = true; trailGeo.attributes.aU.needsUpdate = true;
 }
 // =====================================================================================
-//  CARGA DE MODELOS (Senén y la Tatanka exportados desde Blender)
+//  CARGA DE MODELOS (Senén y la barca de wake exportados desde Blender)
 // =====================================================================================
 const loader = new T.GLTFLoader();
 const LOADP = {};

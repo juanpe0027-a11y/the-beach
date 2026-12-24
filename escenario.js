@@ -10,7 +10,7 @@ T.ColorManagement.enabled = true;   // vendor.js lo apaga para el juego de surf;
 const $ = id => document.getElementById(id);
 // versión: si el móvil tiene guardado un index.html viejo (de otra versión que juego.js), se recarga sin caché
 // (como mucho dos veces seguidas, para no entrar en bucle si la web aún no se ha actualizado)
-const KITE_VER = '74';
+const KITE_VER = '75';
 (() => {
   const m = document.querySelector('meta[name="kite-ver"]');
   try {
@@ -162,7 +162,7 @@ function inFar(x, z) {   // tierra de fuera del mapa detallado (Almardà al nort
 // ---- Puerto Siles al medio metro: 1 agua, 2 muelle, 3 pantalán, 4 barco amarrado (los barcos los apunta nautico.js)
 const MAR = { x0: -748, z0: -266, W: 600, D: 480, H: 2.26, P: 0.78, g: null, pont: [] };
 {
-  const q = SILES.q, nx = -0.131, nz = -0.9914, dk = [-574, -63.8];   // el pantalán de la Tatanka: sale recto del muelle
+  const q = SILES.q, nx = -0.131, nz = -0.9914, dk = [-574, -63.8];   // el pantalán de la barca de wake: sale recto del muelle
   MAR.dock = [[dk[0] + nx * 17, dk[1] + nz * 17], dk]; MAR.n = [nx, nz];
   // [punta, arranque en el muelle, ancho]
   MAR.pont = [...TERR.p.map(P => [P[0], P[P.length - 1], 2.2]), [...MAR.dock, 2.4]];
@@ -174,7 +174,7 @@ const MAR = { x0: -748, z0: -266, W: 600, D: 480, H: 2.26, P: 0.78, g: null, pon
 }
 // el bar de la esquina (bar.js): a = metros a lo largo de la fachada desde la esquina, d = metros hacia la carretera
 const BARF = (() => { const O = [717.2, 287.2], E = [734.3, 293.3], L = Math.hypot(E[0] - O[0], E[1] - O[1]), t = [(E[0] - O[0]) / L, (E[1] - O[1]) / L], n = [t[1], -t[0]]; return { O, L, t, n, W: (a, d) => [O[0] + t[0] * a + n[0] * d, O[1] + t[1] * a + n[1] * d], inv: (x, z) => [(x - O[0]) * t[0] + (z - O[1]) * t[1], (x - O[0]) * n[0] + (z - O[1]) * n[1]] }; })();
-// las cuatro plazas de las motos de agua: en la punta de un pantalán de barcos, por el lado que mira al de la Tatanka
+// las cuatro plazas de las motos de agua: en la punta de un pantalán de barcos, por el lado que mira al de la barca de wake
 MAR.sil4 = (() => { const P = MAR.pont[2], t = P[0], nx = -P.uz, nz = P.ux, s = nz > 0 ? 1 : -1, w = (i, a, d) => { const u = P.L - 3 - i * 2.5 + a, e = P[2] / 2 - 0.12 + d; return [P[1][0] + P.ux * u + nx * s * e, P[1][1] + P.uz * u + nz * s * e]; }; return { w, h: Math.atan2(nz * s, nx * s), p: [0, 1, 2, 3].map(i => w(i, 0, 2.35)), en: (x, z, len) => { const dx = x - P[1][0], dz = z - P[1][1], u = dx * P.ux + dz * P.uz, v = (dx * nx + dz * nz) * s; return v > 0 && v < 9 && u > P.L - 13.6; } }; })();
 // el amarre de la barca de pesca (pesca.js): el hueco del costado del varadero que marcó en el mapa, con la popa al muelle
 MAR.pes = (() => { const q = SILES.q, a = [q[9][0], q[9][1]], b = [q[10][0], q[10][1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, u = (-510.96 - a[0]) * ux + (-170.57 - a[1]) * uz, x = a[0] + ux * u - uz * 3.5, z = a[1] + uz * u + ux * 3.5; return { x, z, h: Math.atan2(-uz, ux), en: (px, pz) => Math.abs((px - x) * ux + (pz - z) * uz) < 3 && Math.abs((pz - z) * ux - (px - x) * uz) < 9 }; })();
@@ -204,7 +204,7 @@ const shoreZ = x => SHORE[clamp(Math.round((x - TERR.x0) / 4), 0, TERR.NX - 1)];
 
 // ---------------------------------------------------------------- agua: olas del viento; clara, transparente y con espuma en la orilla
 const U = { uTime: { value: 0 }, uChop: { value: 1 }, uCaps: { value: 0.2 }, tNrm: { value: NOISE.normal }, tNoise: { value: NOISE.noise }, tBed: { value: TERR.tex }, uNear: { value: new T.Vector2() },
-  // la estela de la Tatanka (wake.js): por dónde ha pasado, altura, rodillos y zona donde se calcula (centro, radio, fuerza)
+  // la estela de la barca de wake (wake.js): por dónde ha pasado, altura, rodillos y zona donde se calcula (centro, radio, fuerza)
   uPath: { value: Array.from({ length: 40 }, () => new T.Vector3()) }, uAmp: { value: 0 }, uRoll: { value: new T.Vector4(-99, -99, -99, 0) }, uWk: { value: new T.Vector4(0, 0, 118, 0) }, tFoam: { value: NOISE.noise },
   // la ola grande (mar de fondo, sin romper): dirección (x, z), posición de la cresta y altura · centro, ancho y largo de la cresta
   uSwA: { value: [0, 1, 2, 3].map(() => new T.Vector4(0, 1, -9999, 0)) }, uSwB: { value: [0, 1, 2, 3].map(() => new T.Vector4(0, 8, 1, -99)) } };   // hasta 3 olas a la vez
@@ -254,7 +254,7 @@ const WATER_GLSL = /* glsl */`
   float wavesH(vec2 p){ float d = bedDepth(p); vec2 q = abs(p - uNear);
     return (chopH(p) * mix(0.22, 1.0, smoothstep(0.1, 1.6, d)) + swellH(p) * smoothstep(0.1, 1.3, d)) * smoothstep(189.0, 160.0, max(q.x, q.y)); }
   #ifndef WATER_FAR
-  // ---- la estela de la Tatanka: la misma cuenta que en wake.js
+  // ---- la estela de la barca de wake: la misma cuenta que en wake.js
   #define NPATH 40
   uniform vec3 uPath[NPATH]; uniform float uAmp; uniform vec4 uRoll; uniform vec4 uWk;
   // (d, s, dirx, dirz): d = metros detrás del espejo de popa, s = distancia lateral con signo

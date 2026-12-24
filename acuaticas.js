@@ -1,6 +1,6 @@
 'use strict';
 // =====================================================================================
-//  LAS CUATRO MOTOS DE AGUA DE PUERTO SILES: amarradas en el agua, en la punta de un pantalán que no es el de la Tatanka. Cuatro marcas inventadas y
+//  LAS CUATRO MOTOS DE AGUA DE PUERTO SILES: amarradas en el agua, en la punta de un pantalán que no es el de la barca de wake. Cuatro marcas inventadas y
 //  cuatro formas distintas. Se sube desde el pantalán, salen solas por la bocana y se bajan en la arena o al lado de cualquier pantalán.
 // =====================================================================================
 const SILMOT = (() => {

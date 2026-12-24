@@ -54,7 +54,7 @@ const [makeMoto, makeTrailer, makeMoto2, MOTO_T] = (() => {
   // la del Puerto de Sagunto: blanca y turquesa, con la proa negra, S.O.S en rojo y la camilla lima con las asas verdes
   const TUR = 0x22a9b5, gP2 = recolor(gP, [[YEL, TUR]]), gB2 = recolor(gB, [[YEL, TUR], [SEAT, 0xe6e9ea], [BLK, WHT, (x, y) => y < 0.6 && x < 1.1]]), gC2 = recolor(gC, [[0xffd21f, 0xd6e81c], [0xd01c20, 0x2fd68c]]);
   const dec = (w, h, f) => MAT(0xffffff, 0.5, 0, { map: canvasTex(w, h, (c, a, b) => { c.clearRect(0, 0, a, b); c.textAlign = 'center'; c.textBaseline = 'middle'; f(c, a, b); }), transparent: true, polygonOffset: true, polygonOffsetFactor: -3, side: T.DoubleSide });
-  const mS = dec(256, 96, (c, w, h) => { c.fillStyle = '#d01c20'; c.font = '900 84px Arial'; c.fillText('S.O.S', w / 2, h / 2 + 4); }), mW = dec(768, 128, (c, w, h) => { c.fillStyle = '#22a9b5'; c.beginPath(); c.moveTo(0, 20); c.lineTo(210, 20); c.lineTo(270, 74); c.lineTo(70, 74); c.closePath(); c.fill(); c.fillStyle = '#15171a'; c.font = 'italic 900 66px Arial'; c.fillText('WaveRunner', 510, 66, 440); });
+  const mS = dec(256, 96, (c, w, h) => { c.fillStyle = '#d01c20'; c.font = '900 84px Arial'; c.fillText('S.O.S', w / 2, h / 2 + 4); }), mW = dec(768, 128, (c, w, h) => { c.fillStyle = '#22a9b5'; c.beginPath(); c.moveTo(0, 20); c.lineTo(210, 20); c.lineTo(270, 74); c.lineTo(70, 74); c.closePath(); c.fill(); c.fillStyle = '#15171a'; c.font = 'italic 900 66px Arial'; c.fillText('RESCATE', 510, 66, 440); });
   const makeMoto2 = () => {
     const g = new T.Group(); for (const [a, m] of [[gP2, mP], [gB2, mB]]) { const o = new T.Mesh(a, m); o.castShadow = o.receiveShadow = true; g.add(o); }
     for (const s of [-1, 1]) for (const [m, w, h, x, y, z, tl] of [[mS, 0.42, 0.16, -0.05, 0.56, 0.262, 0], [mW, 1.25, 0.2, -0.45, 0.275, 0.575, 0.36]]) { const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(x, y, s * z); o.rotation.order = 'YXZ'; o.rotation.y = s < 0 ? Math.PI : 0; o.rotation.x = tl; g.add(o); }
@@ -124,11 +124,11 @@ function updateMoto(dt) {
     const a = Math.atan2(C.z - R.z, C.x - R.x); R.h += clamp(angDiff(R.h, a), -8 * dt, 8 * dt); WK.sp = 0; if (t > 0.25) { C.p0 = [R.x, R.z]; C.vh = C.h; PL.keep = true; setPh('sit'); if (C.K.nm) say(C.K.nm + '<small>hasta ' + Math.round(C.K.mv * 3.6) + ' km/h · en el puerto, despacio</small>', 'info', 2.4); }
   } else if (WK.ph === 'geton') {
     const [x, z] = carPt(end * 2.12, 0), d = Math.hypot(x - R.x, z - R.z), a = Math.atan2(z - R.z, x - R.x), look = Math.atan2(C.z - R.z, C.x - R.x);
-    if (d > 0.22 && t < 7) { R.h += clamp(angDiff(R.h, a), -9 * dt, 9 * dt); WK.sp = lerp(WK.sp, Math.min(1.9, d * 2.5 + 0.3), clamp(dt * 6, 0, 1)); stepTo(a, Math.min(d, WK.sp * dt)); WK.gait += gaitRate(WK.sp) * dt; }
-    else { WK.sp = 0; R.h += clamp(angDiff(R.h, look), -7 * dt, 7 * dt); if (Math.abs(angDiff(R.h, look)) < 0.1 || t > 9) { C.pe = end; C.pv = 0; C.px = R.x; C.pz = R.z; setPh('push'); say('¡AL AGUA CON ELLA!', 'info', 1.6); } }
+    if (d > 0.22 && t < 3.5) { R.h += clamp(angDiff(R.h, a), -9 * dt, 9 * dt); WK.sp = lerp(WK.sp, Math.min(3, d * 2.8 + 0.4), clamp(dt * 6, 0, 1)); stepTo(a, Math.min(d, WK.sp * dt)); WK.gait += gaitRate(WK.sp) * dt; }
+    else { WK.sp = 0; R.h += clamp(angDiff(R.h, look), -7 * dt, 7 * dt); if (Math.abs(angDiff(R.h, look)) < 0.1 || t > 4.5) { C.pe = end; C.pv = 0; C.px = R.x; C.pz = R.z; setPh('push'); say('¡AL AGUA CON ELLA!', 'info', 1.6); } }
     R.y = groundH(R.x, R.z);
   } else if (WK.ph === 'push') {
-    const want = groundH(C.x, C.z), e = C.pe; C.pv = lerp(C.pv, C.onT ? 2.1 : 1.3, clamp(dt * 1.6, 0, 1)); WK.pu = ease(t / 0.5);
+    const want = groundH(C.x, C.z), e = C.pe; C.pv = lerp(C.pv, C.onT ? 3 : 1.8, clamp(dt * 1.6, 0, 1)); WK.pu = ease(t / 0.5);
     if (t > 0.5) { C.x += Math.cos(sea) * C.pv * dt; C.z += Math.sin(sea) * C.pv * dt; C.h += clamp(angDiff(C.h, sea + (e > 0 ? Math.PI : 0)), -0.6 * dt, 0.6 * dt); WK.sp = C.pv; } else WK.sp = 0;
     const [x, z] = carPt(e * 2.12, 0), q = ease(t / 0.5); R.x = lerp(C.px, x, q); R.z = lerp(C.pz, z, q); R.h += angDiff(R.h, C.h + (e > 0 ? Math.PI : 0)) * clamp(dt * 8, 0, 1); R.y = groundH(R.x, R.z);
     const g0 = WK.gait; WK.gait += gaitRate(WK.sp) * dt; if (Math.floor(g0 / Math.PI) !== Math.floor(WK.gait / Math.PI)) footfall(Math.floor(WK.gait / Math.PI) % 2 ? 1 : -1);
@@ -145,8 +145,8 @@ function updateMoto(dt) {
     const P = pedals(C, dt), ix = P.ix; let iy = P.iy; const bk = P.brake && !C.air && !C.off;
     const [cx, cy] = carLook(dt); WK.cy += cx * 1.25 * dt; WK.cp = clamp(WK.cp - cy * 0.6 * dt, -0.02, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
     if (WK.camT > 1.2) { WK.cy += angDiff(WK.cy, C.h) * clamp(dt * Math.min(1, WK.camT - 1.2) * (0.8 + Math.min(2.4, Math.abs(C.v) * 0.3)), 0, 1); WK.cp = lerp(WK.cp, 0.2, clamp(dt * 0.8, 0, 1)); }
-    const act = P.exit, depth = groundH(C.x, C.z); C.say = Math.max(0, C.say - dt);
-    if (act && !WK.press) { if (depth > -1.15 || pantalanJunto(C)) C.off = true; else if (!C.say) { C.say = 2.5; say('AQUÍ CUBRE<small>llévala hasta la arena o a un pantalán</small>', 'info', 2.2); } } WK.press = act;
+    const act = P.exit; C.say = Math.max(0, C.say - dt);
+    if (act && !WK.press) { C.off = true; } WK.press = act;
     if (C.off) iy = 0; C.gas = C.air ? 0.4 * iy : iy;
     const v0 = C.v, av = Math.abs(C.v);
     if (!C.air) { if (bk) C.v -= Math.sign(C.v) * Math.min(av, 7.5 * dt); if (iy > 0) C.v += (C.v < 0 ? 9 : (C.K.ma || 8.5) * (1 - (C.v / (C.K.mv || 24)) ** 2)) * iy * dt; else if (iy < 0) C.v += (C.v > 0.3 ? 8 : 2.6 * Math.max(0, 1 + C.v / 3.5)) * iy * dt; C.v -= Math.sign(C.v) * Math.min(av, ((iy ? 0.1 : 0.7) + 0.10 * av * (iy ? 0 : 1) + (C.off ? 6 : 0) + Math.abs(ix) * av * 0.05) * dt); }
@@ -161,10 +161,11 @@ function updateMoto(dt) {
     if (av > 3 && !C.air && Math.random() < dt * (10 + av * 4)) { const [x, z] = carPt(-1.8, 0), f = av * 0.12, j = iy > 0 ? 1.6 : 0.7; emit(x, surfaceH(x, z, GAME.t) + 0.15, z, -Math.cos(C.h) * f + (Math.random() - 0.5) * 2, (1 + Math.random() * 1.6) * j, -Math.sin(C.h) * f + (Math.random() - 0.5) * 2, 0.32, 0.8); for (const s of [-1, 1]) { const [u, w] = carPt(0.5, s * 0.65); emit(u, C.y + 0.3, w, vx * 0.4 - Math.sin(C.h) * s * (1.5 + av * 0.12), 0.8 + Math.random(), vz * 0.4 + Math.cos(C.h) * s * (1.5 + av * 0.12), 0.24, 0.6); } }
     if (C.off && Math.abs(C.v) < 0.35) {
       C.v = 0; C.gas = 0; const o = [[-0.2, -1.15], [-0.2, 1.15], [2.2, 0], [-2.2, 0], [0.8, -1.3], [0.8, 1.3]].map(p => carPt(...p)).filter(p => canWalk(...p)).sort((a, b) => groundH(...b) - groundH(...a))[0] || pantalanJunto(C);
-      if (o) { C.p0 = o; setPh('off'); } else { C.off = false; if (!C.say) { C.say = 2.5; say('AQUÍ NO PUEDES BAJAR', 'info', 1.6); } }
+      if (o) { C.p0 = o; C.nad = false; setPh('off'); } else if (groundH(C.x, C.z) < -0.7) { C.p0 = carPt(-0.3, 1.5); C.nad = true; setPh('off'); }   // donde cubre: al agua, y la moto se queda flotando
+      else { C.off = false; if (!C.say) { C.say = 2.5; say('AQUÍ NO PUEDES BAJAR', 'info', 1.6); } }
     }
   } else if (WK.ph === 'off') {
-    C.seat = 1 - ease(t / 0.95); if (t > 1) { C.seat = 0; C.lean = C.pit = C.st = 0; [R.x, R.z] = C.p0; R.h = sea + Math.PI; R.y = groundH(R.x, R.z); WK.sp = 0; WK.press = true; setPh('free'); if (!(VIC.on && VIC.s > 2)) say('A PIE<small>la moto te espera donde la has dejado</small>', 'info', 2.2); return; }
+    C.seat = 1 - ease(t / 0.95); if (t > 1) { C.seat = 0; C.lean = C.pit = C.st = 0; [R.x, R.z] = C.p0; R.h = sea + Math.PI; R.y = groundH(R.x, R.z); WK.sp = 0; WK.press = WK.pe = true; if (C.nad && NAD.entra(R.x, R.z, Math.atan2(R.z - C.z, R.x - C.x), 'AL AGUA<small>la moto se queda flotando aquí · nada con el círculo izquierdo y vuelve a subirte cuando quieras</small>', 0.5)) return; setPh('free'); if (!(VIC.on && VIC.s > 2)) say('A PIE<small>la moto te espera donde la has dejado</small>', 'info', 2.2); return; }
   }
   if (WK.ph === 'sit' || WK.ph === 'drive' || WK.ph === 'off') { const [x, z] = carPt(C.K.seat[0], 0); R.x = x; R.z = z; R.h = C.h; R.y = C.y; }
   if (CAR.load && WK.gear) { WK.gear.x = WK.gear.bx = JEEP.x; WK.gear.z = WK.gear.bz = JEEP.z; }
