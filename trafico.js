@@ -10,14 +10,23 @@ const TRA = [], TR = (() => {
   const angDiff = (a, b) => { const d = (b - a) % TAU; return d > Math.PI ? d - TAU : d < -Math.PI ? d + TAU : d; };   // (el de juego.js aún no existe al cargar esto)
   const sel = l => l[Math.random() * l.length | 0], mod = (a, n) => ((a % n) + n) % n, ahora = () => Date.now() / 1000, V1 = V3(), Q1 = new T.Quaternion(), Q2 = new T.Quaternion(), M1 = new T.Matrix4(), S1 = V3();
   const LEJOS = IS_MOBILE ? 220 : 340, r2 = v => Math.round(v * 100) / 100;
+  // ---- los pasos de cebra (urbe.js): centro, rumbo de la calle y media anchura. Se llega despacio y, si cruza alguien, se para antes de la línea
+  const CRU = URB.D.cru.map(([x, z, d, w]) => ({ x, z, w, c: Math.cos(d), s: Math.sin(d), t: -1, oc: false }));
+  const enPaso = (q, x, z, m) => { const dx = x - q.x, dz = z - q.z; return Math.abs(q.c * dx + q.s * dz) < 2.7 && Math.abs(-q.s * dx + q.c * dz) < q.w + m; };
+  function ocupado(q) {
+    if (q.t === GAME.t) return q.oc; q.t = GAME.t; q.oc = R.state === 'walk' && !inCar() && WK.ph !== 'pass' && WK.ph !== 'pier' && enPaso(q, R.x, R.z, 1.3) || CUERPO.some(f => f && f.w && f.w.cru && enPaso(q, f.x, f.z, 0.9));
+    if (!q.oc) for (const id in NET.peers) { const s = NET.peers[id].st; if (s && s.p && s.s === 3 && !s.pa && !(s.j && s.j[14]) && enPaso(q, s.x, s.z, 1.3)) { q.oc = true; break; } } return q.oc;
+  }
   // ---- los recorridos: puntos cada 2 m, y el tiempo a cada punto (en las curvas se va más despacio)
   function ruta(P, vm) {
     const n = P.length, v = P.map((p, i) => { const a = P[mod(i - 2, n)], b = P[(i + 2) % n], h1 = Math.atan2(p[1] - a[1], p[0] - a[0]), h2 = Math.atan2(b[1] - p[1], b[0] - p[0]); return Math.min(vm, Math.sqrt(2.4 / Math.max(1e-3, Math.abs(angDiff(h1, h2)) / 4))); });
+    const cr = []; for (const q of vm > 4.5 ? CRU : []) { let b = -1, bd = 2.2; P.forEach((p, i) => { const d = Math.abs(q.c * (p[0] - q.x) + q.s * (p[1] - q.z)); if (d < bd && enPaso(q, p[0], p[1], 0)) { const e = P[(i + 1) % n], h = Math.hypot(e[0] - p[0], e[1] - p[1]); if (Math.abs((e[0] - p[0]) * q.c + (e[1] - p[1]) * q.s) > 0.75 * h) cr.push([i, q, d]); } }); }
+    for (const [i] of cr) for (let k = -3; k < 2; k++) v[mod(i + k, n)] = Math.min(v[mod(i + k, n)], 5);
     for (let k = 0; k < 2; k++) {
       for (let i = 2 * n; i--;) { const a = i % n, b = (i + 1) % n; v[a] = Math.max(1.6, Math.min(v[a], Math.sqrt(v[b] ** 2 + 2 * 1.8 * 2))); }
       for (let i = 0; i < 2 * n; i++) { const a = i % n, b = (i + 1) % n; v[b] = Math.min(v[b], Math.sqrt(v[a] ** 2 + 2 * 1.5 * 2)); }
     }
-    const t = [0]; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; t.push(t[i] + Math.hypot(b[0] - a[0], b[1] - a[1]) / ((v[i] + v[(i + 1) % n]) / 2)); } return { P, v, t, n, T: t[n] };
+    const t = [0]; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; t.push(t[i] + Math.hypot(b[0] - a[0], b[1] - a[1]) / ((v[i] + v[(i + 1) % n]) / 2)); } const cs = cr.filter(([i, q, d]) => !cr.some(([a, b, e]) => b === q && Math.min(mod(a - i, n), mod(i - a, n)) < 5 && (e < d || e === d && a < i))).map(([i, q]) => ({ t: t[i], q, x: P[i][0], z: P[i][1] })); return { P, v, t, n, T: t[n], cs };
   }
   function en(r, tt) {   // dónde se está en el segundo tt de la vuelta: [x, z, rumbo, velocidad, curva]
     tt = mod(tt, r.T); let a = 0, b = r.n; while (b - a > 1) { const m = (a + b) >> 1; if (r.t[m] <= tt) a = m; else b = m; }
@@ -86,6 +95,12 @@ const TRA = [], TR = (() => {
   for (const [P, xa, xb, off] of [[URB.pc, -1690, -680, 0.9], [URB.pp, 745, 1500, 0.5]]) {
     const L = along(P, 2, off).filter(q => q.x > xa && q.x < xb), n = Math.floor(L.length / 14); for (let i = 0; i < n; i++) { const k = PASEO.length, sea = k % 3 === 2 && Math.abs(L[i * 14].x + 700) > 90; PASEO.push({ k, sp: 0.95 + 0.3 * ((k * 0.618) % 1), f: null, Q: L.slice(Math.max(0, i * 14 - 14), i * 14 + 15).map((q, j) => sea ? [q.x, shoreZ(q.x) + 2.6 + 0.8 * Math.sin(j * 0.7 + k)] : [q.x, q.z + (k % 5) * 0.22]) }); }
   }
+  // y los que cruzan por los pasos por donde circulan coches: de una acera a la otra y vuelta
+  for (const q of new Set(Object.values(RT).flatMap(r => r.cs.map(c => c.q)))) {
+    const en2 = (a, b) => [q.x + q.c * a - q.s * b, q.z + q.s * a + q.c * b], B = q.w + 1.2, ok = p => pisa(...p) && URB.cls(...p) !== 1, L = [], lado = s => { for (const g of [1, -1]) for (let m = 10; m > 1; m -= 2) { let v = true; for (let a = 0; a <= m; a++) if (!ok(en2(a * g, s * B))) { v = false; break; } if (v) return m * g; } return 0; };
+    if (!ok(en2(0, B)) || !ok(en2(0, -B))) continue; const a = lado(-1), b = lado(1), V = [en2(a, -B), en2(0, -B), en2(0, B), en2(b, B)]; for (let i = 0; i < 3; i++) { const d = Math.hypot(V[i + 1][0] - V[i][0], V[i + 1][1] - V[i][1]), n = Math.round(d / 2); for (let j = 0; j < n; j++) L.push([lerp(V[i][0], V[i + 1][0], j / n), lerp(V[i][1], V[i + 1][1], j / n)]); } L.push(V[3]);
+    if (L.length > 4) PASEO.push({ k: PASEO.length, sp: 1.15, f: null, cru: q, Q: L });
+  }
   function deAqui(w) { const L = (w.Q.length - 1) * 2, d = mod(ahora() * w.sp + w.k * 31.7, 2 * L), s = d < L ? d : 2 * L - d, i = Math.min(w.Q.length - 2, Math.floor(s / 2)), u = s / 2 - i, A = w.Q[i], B = w.Q[i + 1]; return [lerp(A[0], B[0], u), lerp(A[1], B[1], u), Math.atan2(B[1] - A[1], B[0] - A[0]) + (d < L ? 0 : Math.PI)]; }
   let esp = 0; const puede = () => { if (esp > 0 || !(RIDERS.kai || RIDERS.leo)) return false; esp = 9; return true; };   // un cuerpo nuevo cada pocos fotogramas, para que no dé tirones
   function gente(dt, t) {
@@ -134,7 +149,7 @@ const TRA = [], TR = (() => {
   // =====================================================================================
   //  LOS VEHÍCULOS QUE CIRCULAN
   // =====================================================================================
-  const K = { rally: COCHES.KC('cinco', 'COCHE DE RALLY', [24, 5, 13], 'rally', 6.4), cinco: COCHES.KC('cincoB', 'COCHE', [18, 5, 10], 'coche', 4.4), quince: COCHES.KC('quince', 'FURGONETA', [16, 5, 9.5], 'coche', 3.6, 'LA'), escolta: COCHES.KC('escolta', 'DEPORTIVO', [23, 5, 11], 'coche', 5.6), berli: COCHES.KC('berli', 'FURGONETA', [18, 5, 10], 'coche', 4, 'LA'), ...COCHES.K2 };
+  const K = { rally: COCHES.KC('cinco', 'COCHE DE RALLY', [24, 5, 13], 'rally', 6.4), cinco: COCHES.KC('cincoB', 'COCHE', [18, 5, 10], 'coche', 4.4), quince: COCHES.KC('quince', 'FURGONETA', [16, 5, 9.5], 'coche', 3.6, 'LA'), escolta: COCHES.KC('escolta', 'DEPORTIVO', [23, 5, 11], 'coche', 5.6), trasera: { ...COCHES.KC('trasera', 'BERLINA', [27, 5, 12], 'rally', 6.8, 'LA'), rwd: true }, berli: COCHES.KC('berli', 'FURGONETA', [18, 5, 10], 'coche', 4, 'LA'), ...COCHES.K2 };
   const LIS = [   // [modelo, color, recorrido, por dónde empieza (0 a 1), quién]. El orden es su número en la sala: los nuevos, al final
     ['rally', 0xf4f4f1, 'paseo', 0.02, 0], ['vesp', 0xb3262a, 'paseo', 0.36, 4], ['quince', 0xeef0ee, 'paseo', 0.68, 3],
     ['escolta', 0xf1f2f2, 'canet', 0.1, 1], ['berli', 0x5d6b75, 'canet', 0.42, 2], ['moto', 0x1d4f9c, 'canet', 0.74, 6],
@@ -143,6 +158,7 @@ const TRA = [], TR = (() => {
     ['escolta', 0x9c1b1f, 'puerto', 0.04, 2], ['cinco', 0xd8a823, 'puerto', 0.3, 1], ['vesp', 0x2c4f86, 'puerto', 0.55, 5], ['moto', 0x23262a, 'puerto', 0.8, 1],
     ['mini', 0xd8451f, 'nautico', 0.1, 4], ['mini', 0x2a8f5a, 'nautico', 0.6, 2],
     ['patin', 0x8e9499, 'patC', 0.12, 0], ['patin', 0x2b2e33, 'patC', 0.6, 6], ['patin', 0x8e9499, 'patP', 0.2, 0], ['patin', 0xd9dcde, 'patP', 0.7, 5],
+    ['trasera', 0xf4f5f5, 'paseo', 0.52, 6], ['trasera', 0xb3201f, 'canet', 0.58, 1], ['trasera', 0x1a1c20, 'puerto', 0.18, 3],   // las de tracción trasera
   ];
   const MESH = { rally: 'cinco', cinco: 'cincoB' };
   for (const [k, col, r, fase, quien] of LIS) {
@@ -196,7 +212,7 @@ const TRA = [], TR = (() => {
       if (fijo && c.wt > 2.6 && Math.abs(q) < c.K.w + w + 1.2) { const g = c.K.w + w + 0.5; dw = q > -0.4 ? c.dw + q - g : c.dw + q + g; }
     };
     for (const o of CARS) if (o !== c && !o.hid && !o.npc && Math.abs(o.x - c.x) < 20 && Math.abs(o.z - c.z) < 20) {
-      const al = Math.cos(o.h - p[2]), l = Math.abs(al) > 0.7 ? o.K.l : o.K.w * 1.2, w = Math.abs(al) > 0.7 ? o.K.w : o.K.l * 0.9; if (o.tra && o.onT) { if (c.wt < 5 && !(o.i > c.i && al < 0.5 && c.wt > 1.5)) mira(o.x, o.z, l, w, 0, o.bt > 0); } else mira(o.x, o.z, l, w, o, Math.abs(o.v) < 0.5);
+      const al = Math.cos(o.h - p[2]), l = Math.abs(al) > 0.7 ? o.K.l : o.K.w * 1.2, w = Math.abs(al) > 0.7 ? o.K.w : o.K.l * 0.9; if (o.tra && o.onT) { if ((c.wt < 5 || o.ced) && !(o.i > c.i && al < 0.5 && c.wt > 1.5)) mira(o.x, o.z, l, w, 0, o.bt > 0); } else mira(o.x, o.z, l, w, o, Math.abs(o.v) < 0.5);
     }
     if (R.state === 'walk' && !inCar() && WK.ph !== 'pass' && WK.ph !== 'pier') {
       mira(R.x, R.z, 0.35, 0.45, R, true); const n = Math.hypot(R.x - c.x, R.z - c.z); c.pa = n < c.K.l + 2.1 && (c.pc || 0) < 7; c.pc = n > 14 ? 0 : (c.pc || 0) + (c.pa ? dt : 0); if (c.pa) quiero = 0;   // si te arrimas, para un momento: puedes quitárselo
@@ -204,7 +220,10 @@ const TRA = [], TR = (() => {
     }
     if (c.K.pie) for (const f of CUERPO) if (f && f.w && Math.abs(f.x - c.x) < 9 && Math.abs(f.z - c.z) < 9) mira(f.x, f.z, 0.3, 0.25, 0, true);
     for (const id in NET.peers) { const s = NET.peers[id].st; if (s && s.p && s.s === 3 && !s.pa && !(s.j && s.j[14]) && Math.abs(s.x - c.x) < 14 && Math.abs(s.z - c.z) < 14) mira(s.x, s.z, 0.35, 0.45, R, true); }
-    if (dw) quiero = Math.max(quiero, 0.35); if (c.bt) quiero = 0;
+    let ced = false, occ = false; for (const q of r.cs) {   // alguien cruzando: se para antes de la línea y espera
+      if (mod(q.t - c.tt, r.T) > 9) continue; const u = cs * (q.x - c.x) + sn * (q.z - c.z) - c.K.l; if (u < 1.2 || u > 24 || !ocupado(q.q)) continue; const k = clamp((u - 3.5) / (2 + c.v * 0.8), 0, 1); occ = true; if ((c.tc || 0) < 16) { ced = true; if (k < quiero) { quiero = k; blq = null; } }
+    }
+    c.ced = ced; c.tc = occ ? (c.v < 0.4 ? (c.tc || 0) + dt : c.tc || 0) : 0; if (dw && !ced) quiero = Math.max(quiero, 0.35); if (c.bt) quiero = 0;
     c.wt = quiero < 0.12 && !c.bt ? c.wt + dt : Math.max(0, c.wt - dt * (dw ? 0.1 : 0.7));
     c.bo = (c.bo || 0) - dt; if (blq && c.wt > 1.3 && d < 45 && c.bo <= 0) { c.bo = 5 + Math.random() * 4; if (!c.K.pie) bocina(d, !c.K.bike); if (blq === R) habla(c.rid || c, ['¡Que paso!', '¡Aparta, por favor!', '¿Te quitas?']); }
     c.fr += clamp(quiero - c.fr, -dt * 1.9, dt * 0.7); c.dw += clamp(clamp(dw, -3.4, 3.4) - c.dw, -1.5 * dt, 1.5 * dt) * clamp(c.v / 1.5, 0, 1);

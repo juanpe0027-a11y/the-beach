@@ -24,7 +24,7 @@ const TW = (() => {
   document.getElementById('hud').after(root); const HUD = root;
   { const st = document.createElement('style'); st.textContent = `
   #wkHud { position: fixed; inset: 0; pointer-events: none; z-index: 2; } #wkHud[hidden] { display: none; }
-  body.tw #hud .tl, body.tw #hud .stick, body.tw #bJump, body.tw #bExit, body.tw #bRev, body.tw #tricks, body.tw #trick, body.tw #msg, body.tw #bLad, body.tw #bSea, body.tw #bWaves, body.tw #bBeach, body.tw #bJeep, body.tw #bCrew, body.tw #hud .tr > div:not(.mapw), body.tw #bWake { display: none !important; }
+  body.tw #hud .tl, body.tw #hud .stick, body.tw #bJump, body.tw #bExit, body.tw #bWh, body.tw #tricks, body.tw #trick, body.tw #msg, body.tw #bLad, body.tw #bSea, body.tw #bWaves, body.tw #bBeach, body.tw #bJeep, body.tw #bCrew, body.tw #hud .tr > div:not(.mapw), body.tw #bWake { display: none !important; }
   .wtl { position: absolute; left: max(14px, env(safe-area-inset-left)); top: 12px; text-shadow: 0 1px 3px rgba(0,0,0,.55); } .wtl > b { display: block; font-size: 13px; letter-spacing: .08em; font-weight: 800; } .wtl small { display: block; font-size: 11px; letter-spacing: .06em; margin-top: 2px; }
   .wtl em.blue { background: #47b6ff; } .wtl em.on { background: #ff9d2e; box-shadow: 0 0 8px #ff9d2e; } .wsc { margin-top: 8px; } .wsc b { font-size: 25px; font-weight: 900; line-height: 1; } #wkHud.pilot .wm { display: none; } #wkHud.pasa .stick { display: none; }
   #w_trick { position: absolute; left: 50%; top: 21%; transform: translateX(-50%); text-align: center; white-space: nowrap; font-weight: 900; font-style: italic; font-size: clamp(20px, 4.6vw, 38px); text-shadow: 0 2px 8px rgba(0,0,0,.6); opacity: 0; transition: opacity .25s; }

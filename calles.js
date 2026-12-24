@@ -76,7 +76,7 @@ function buildCalles() {
   }
   // ---- marcas viales
   const B1 = i16(D.mar);
-  for (let i = 0; i < B1.length; i += 5) { const x = B1[i] / 10, z = B1[i + 1] / 10, a = B1[i + 2] / 1000, l = B1[i + 3] / 200, w = B1[i + 4] / 200, c = Math.cos(a), s = Math.sin(a), G = part('marca', x), k = G.p.length / 3; for (const [u, v] of [[-l, -w], [-l, w], [l, w], [l, -w]]) { const X = x + c * u - s * v, Z = z + s * u + c * v; G.v(X, gH0(X, Z) + 0.05, Z, 0, 1, 0, 0, 0); } G.quad(k, k + 1, k + 2, k + 3); }
+  for (let i = 0; i < B1.length; i += 5) { const x = B1[i] / 10, z = B1[i + 1] / 10, a = B1[i + 2] / 1000, l = B1[i + 3] / 200, w = B1[i + 4] / 200, c = Math.cos(a), s = Math.sin(a), G = part('marca', x), k = G.p.length / 3; for (const [u, v] of [[-l, -w], [-l, w], [l, w], [l, -w]]) { const X = x + c * u - s * v, Z = z + s * u + c * v; G.v(X, gH0(X, Z) + 0.068, Z, 0, 1, 0, 0, 0); } G.quad(k, k + 1, k + 2, k + 3); }
   // ---- tapias: zócalo de obra y encima seto o verja; entre vecinos, muro; en la calle, la puerta
   const COL = [[0.93, 0.92, 0.88], [0.86, 0.77, 0.62], [0.95, 0.94, 0.92], [0.72, 0.47, 0.36], [0.88, 0.83, 0.74]], DOOR = [[0.16, 0.17, 0.18], [0.9, 0.9, 0.88], [0.13, 0.27, 0.2], [0.42, 0.28, 0.18], [0.3, 0.32, 0.34]];
   const slab = (G, a, b, c, d, y, h, t, col, u = 1, vv = 1) => {   // prisma de a-b a c-d
@@ -121,7 +121,7 @@ function buildCalles() {
   const slat = canvasTex(128, 128, c => { c.fillStyle = '#fff'; c.fillRect(0, 0, 128, 128); c.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 8; i++) c.fillRect(i * 16, 0, 2, 128); c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 6; c.strokeRect(0, 0, 128, 128); }, RP);
   const pool = canvasTex(256, 256, c => { c.fillStyle = '#58c4dc'; c.fillRect(0, 0, 256, 256); c.strokeStyle = 'rgba(235,255,255,.5)'; for (let i = 0; i < 70; i++) { c.lineWidth = 1 + Math.random() * 2; c.beginPath(); c.arc(Math.random() * 256, Math.random() * 256, 8 + Math.random() * 20, Math.random() * 6, Math.random() * 6 + 1); c.stroke(); } }, RP);
   const V = { vertexColors: true }, PM = {
-    muro: MAT(0xffffff, 0.92, 0, V), marca: MAT(0xe9e9e4, 0.8, 0, { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }), puerta: MAT(0xffffff, 0.5, 0.2, { ...V, map: slat }), seto: MAT(0xffffff, 0.95, 0, { ...V, map: leaf }),
+    muro: MAT(0xffffff, 0.92, 0, V), marca: MAT(0xe9e9e4, 0.8, 0, { polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -14 }), puerta: MAT(0xffffff, 0.5, 0.2, { ...V, map: slat }), seto: MAT(0xffffff, 0.95, 0, { ...V, map: leaf }),
     verja: MAT(0xffffff, 0.5, 0.2, { ...V, map: bars, alphaTest: 0.5, side: T.DoubleSide }), piedra: MAT(0xd9cfbd, 0.9), agua: MAT(0xffffff, 0.08, 0, { map: pool }), vela: MAT(0xffffff, 0.8, 0, { ...V, side: T.DoubleSide }) };
   for (const g of parts.values()) { if (!g.i.length) continue; const o = new T.Mesh(g.build(), PM[g.tipo]); o.receiveShadow = true; o.castShadow = g.tipo === 'vela' || !IS_MOBILE && (g.tipo === 'seto' || g.tipo === 'muro'); world.add(o); }
   // ---- pasarelas de tablas del paseo a la arena

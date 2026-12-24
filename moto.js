@@ -81,7 +81,7 @@ function updateSled(dt) {
   const leave = () => { const p = nearestSpot(R.x, R.z, canWalk, 1500) || [BASE2.x, BASE2.z + 7]; WK.sled = null; [R.x, R.z] = p; R.y = groundH(...p); R.v = 0; WK.sp = 0; WK.look = null; WK.press = true; setPh('free'); say('A PIE', 'info', 1.2); };
   if (!h) { if (WK.lost > 0.3 && SH.hereda(WK.sc)) return; if (WK.lost > 1.2) leave(); return; }
   const j = h.P.st.j; WK.sc = j[11]; R.v = Math.abs(j[8]); const cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0); WK.cy += cx * 2.4 * dt; WK.cp = clamp(lerp(WK.cp, 0.25, dt) - IN.R.y * 1.4 * dt, 0, 1.1); WK.camT = Math.abs(cx) > 0.05 ? 0 : WK.camT + dt; if (WK.camT > 1.2) WK.cy += angDiff(WK.cy, R.h) * clamp(dt * 2, 0, 1);
-  const act = IN.btn.jump || k.Enter; if (act && !WK.press) { if (groundH(R.x, R.z) > -1.6) { leave(); return; } say('AQUÍ CUBRE<small>espera a estar cerca de la arena</small>', 'info', 2); } WK.press = act;
+  const act = IN.btn.jump || IN.btn.exit || k.Enter; if (act && !WK.press) { if (groundH(R.x, R.z) > -1.6) { leave(); return; } say('AQUÍ CUBRE<small>espera a estar cerca de la arena</small>', 'info', 2); } WK.press = act;
 }
 function placeSled(t) {
   const h = sledHost(WK.sled); if (h) { const s = sledSeat(h.m), k = ease(WK.t / 0.8), v = slT.v.set(1, 0, 0).applyQuaternion(h.m.g.quaternion); if (k < 1) s.p.lerp(wkT.a.set(...WK.sf), 1 - k); riderRoot.position.copy(s.p); riderRoot.quaternion.copy(s.q); R.h = Math.atan2(v.z, v.x); R.x = s.p.x; R.y = s.p.y - 0.4; R.z = s.p.z; }
