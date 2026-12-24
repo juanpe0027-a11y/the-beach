@@ -23,7 +23,7 @@ const LIBRERIA = 'vendor.js';
 const NAVEGADOR = new Set([...Object.getOwnPropertyNames(globalThis), ...`window document location history screen innerWidth innerHeight devicePixelRatio
   addEventListener removeEventListener requestAnimationFrame cancelAnimationFrame matchMedia getComputedStyle localStorage sessionStorage navigator
   Image Audio AudioContext webkitAudioContext MediaRecorder FileReader HTMLElement Element Node Event KeyboardEvent PointerEvent TouchEvent
-  DOMMatrix OffscreenCanvas ImageData createImageBitmap Path2D XMLHttpRequest Notification alert confirm prompt open undefined
+  MutationObserver DOMMatrix OffscreenCanvas ImageData createImageBitmap Path2D XMLHttpRequest Notification alert confirm prompt open undefined
   THREE POSTFX firebase`.split(/\s+/)]);
 // ya estaba y está en una parte que nunca se ejecuta (NET.pendingFall siempre es null)
 const CONOCIDOS = new Set(['wake.js pushFall']);
@@ -120,7 +120,7 @@ const html = readFileSync(join(RAIZ, 'index.html'), 'utf8'), ORDEN = lista(html)
 if (ORDEN.length < 10) { console.error('FALLO  index.html: no encuentro la lista de archivos que se cargan'); process.exit(1); }
 
 // ---- 1. la lista de carga y los archivos
-const enDisco = readdirSync(RAIZ).filter(f => f.endsWith('.js') && f !== LIBRERIA);
+const enDisco = [...readdirSync(RAIZ), ...readdirSync(join(RAIZ, 'mejoras')).map(f => 'mejoras/' + f)].filter(f => f.endsWith('.js') && f !== LIBRERIA);
 for (const f of ORDEN) if (!enDisco.includes(f)) falla('index.html', `carga ${f}, que no existe (cuidado con las mayúsculas)`);
 for (const f of enDisco) if (!ORDEN.includes(f)) avisos.push(`${f}  no está en la lista de index.html: no se carga`);
 for (const f of new Set(ORDEN.filter((f, i) => ORDEN.indexOf(f) !== i))) falla('index.html', `carga ${f} dos veces`);
