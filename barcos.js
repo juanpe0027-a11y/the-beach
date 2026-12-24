@@ -71,9 +71,10 @@ const NAD = (() => {
     // a qué se puede subir: una moto que flote cerca o un pantalán
     S.moto = CARS.filter(c => c.K.ski && !c.who && !c.npc && !c.onT && (groundH(c.x, c.z) < -0.7 || PLAT.en(c.x, c.z)) && Math.hypot(c.x - R.x, c.z - R.z) < 3.4).sort((a, b) => Math.hypot(a.x - R.x, a.z - R.z) - Math.hypot(b.x - R.x, b.z - R.z))[0] || null; S.pie = null;
     if (!S.moto && marAt(R.x, R.z)) for (let r = 0.6; r < 2.6 && !S.pie; r += 0.4) for (let i = 0; i < 16; i++) { const x = R.x + Math.cos(i / 16 * TAU) * r, z = R.z + Math.sin(i / 16 * TAU) * r, q = marAt(x, z); if ((q === 2 || q === 3) && canWalk(x, z)) { S.pie = [x, z]; break; } }
-    S.lab = S.moto ? S.moto.K.nm ? 'COGER ' + S.moto.K.nm : 'SUBIR A LA MOTO' : S.pie ? 'SALIR DEL AGUA' : '';
+    S.kay = S.moto ? null : KAY.cerca(); S.ns = S.moto || S.kay ? null : nearSled(); S.ps = S.moto || S.kay || S.ns ? null : SH.cerca();
+    S.lab = S.kay ? 'COGER EL KAYAK' : S.ns ? 'SUBIR A LA CAMILLA' : S.ps ? SH.letrero(S.ps) : S.moto ? S.moto.K.nm ? 'COGER ' + S.moto.K.nm : 'SUBIR A LA MOTO' : S.pie ? 'SALIR DEL AGUA' : '';
     const b = !!(IN.btn.exit || k.Enter), hit = b && !WK.pe && WK.t > 0.3; WK.pe = b; if (!hit) return;
-    if (S.moto) { const c = S.moto; CAR = MOTO = c; c.n = (c.n || 0) + 1; c.tgt = null; c.used = true; c.p0 = [R.x, R.z]; c.seat = 0; c.v = c.st = c.gas = 0; c.vh = c.h; PL.keep = true; WK.press = true; setPh('sit'); sfxSplash(0.3); }
+    if (S.kay) KAY.coge(S.kay); else if (S.ns) beginSled(S.ns); else if (S.ps) SH.empieza(S.ps); else if (S.moto) { const c = S.moto; CAR = MOTO = c; c.n = (c.n || 0) + 1; c.tgt = null; c.used = true; c.p0 = [R.x, R.z]; c.seat = 0; c.v = c.st = c.gas = 0; c.vh = c.h; PL.keep = true; WK.press = true; setPh('sit'); sfxSplash(0.3); }
     else if (S.pie) { [R.x, R.z] = S.pie; R.y = groundH(...S.pie); WK.sp = 0; WK.press = true; setPh('free'); sfxSplash(0.25); say('FUERA DEL AGUA', 'info', 1.2); }
   }
   function place(t) {

@@ -9,7 +9,7 @@
 const KET = (() => {
   const g = new T.Group(); g.visible = false; scene.add(g);
   const S = { x: 0, z: 0, h: 0, v: 0, steer: 0, k: 0, moor: true }, on = { v: false, auto: false, tow: null, jp: null, sh: 0, t: 0, sails: false, vT: 0, look: 0, cam: 0, seat: 0 }, N = MAR.n, DK = MAR.dock[1], E = [-N[1], N[0]];
-  const BERTH = [DK[0] + N[0] * 11 + E[0] * 3.8, DK[1] + N[1] * 11 + E[1] * 3.8], DOCK = [DK[0] + N[0] * 11, DK[1] + N[1] * 11], H0 = Math.atan2(-N[0], -N[1]);
+  const BERTH = [DK[0] + N[0] * 7.6 - E[0] * 8, DK[1] + N[1] * 7.6 - E[1] * 8], DOCK = [DK[0] - N[0] - E[0] * 8, DK[1] - N[1] - E[1] * 8] /* de proa al muelle, al otro lado de la barca de wake: el costado del pantalán es de las plataformas */, H0 = Math.atan2(-N[0], -N[1]);
   const mesh = (geo, mat, p = g, cs = true) => { const m = new T.Mesh(geo, mat); m.castShadow = cs; m.receiveShadow = true; p.add(m); return m; };
 
   // ---- el casco del Endurance 44, copiado de las fotos del barco: 13,40 m de eslora, 4,00 de manga. Blanco entero, con la
@@ -123,7 +123,7 @@ const KET = (() => {
   const SA = [sail([0, BY, M1.z - 0.14], [0, 16.8, M1.z - 0.12], [0, BY + 0.16, -2.95], 1), sail([0, BY2, M2.z - 0.1], [0, 11.5, M2.z - 0.1], [0, BY2 + 0.1, -7.2], 1), sail([0, sheer(1) + 0.35, 7.0], [0, 16.5, 1.68], [0, 3.6, 2.1], 0), sail([0, deck(5.5) + 0.35, 5.45], [0, 11.8, 1.68], [0, 3.1, 2.2], 0)];
   // defensas y amarras, solo en puerto
   const fen = new T.Group(); g.add(fen); for (const e of [1, -1]) for (const z of [-3.2, -0.4, 2.6]) { const x = e * (side(z) + 0.13), y = 0.62; mesh(mergeParts([[new T.CapsuleGeometry(0.13, 0.42, 6, 14), 0xeceae2, [x, y, z]], [cy(0.12, 0.13, 14, 0.06), 0x14264a, [x, y + 0.33, z]], [cy(0.06, 0.1, 14, 0.12), 0x14264a, [x, y - 0.32, z]], [cy(0.009, deck(z) + 0.3 - y, 5), 0x1b2740, [x - e * 0.08, (deck(z) + 0.35 + y + 0.36) / 2, z], [0, 0, e * 0.12]]]), MAT(0xffffff, 0.6, 0, { vertexColors: true }), fen); }
-  const ropes = (() => { const L = new T.BufferGeometry(), P = []; const c = Math.cos(H0), s = Math.sin(H0), w = (x, y, z) => [BERTH[0] + c * x + s * z, y, BERTH[1] - s * x + c * z], d = z => [DOCK[0] + s * z + c * 0.9, MAR.P + 0.08, DOCK[1] + c * z - s * 0.9]; for (const [a, z, y, b] of [[1.0, 4.6, 1.55, 5.6], [1.35, -6.2, 1.35, -5.8], [1.85, 0.5, 1.25, -3.0]]) { const A = w(a, y, z), B = d(b); for (let i = 0; i < 8; i++) for (const k of [i, i + 1]) { const u = k / 8; P.push(lerp(A[0], B[0], u), lerp(A[1], B[1], u) - 0.25 * Math.sin(Math.PI * u), lerp(A[2], B[2], u)); } } L.setAttribute('position', new T.Float32BufferAttribute(P, 3)); const m = new T.LineSegments(L, new T.LineBasicMaterial({ color: 0xe8e2cf })); m.visible = false; scene.add(m); return m; })();
+  const ropes = (() => { const L = new T.BufferGeometry(), P = []; const c = Math.cos(H0), s = Math.sin(H0), w = (x, y, z) => [BERTH[0] + c * x + s * z, y, BERTH[1] - s * x + c * z], d = x => [DOCK[0] + c * x, MAR.H + 0.05, DOCK[1] - s * x]; for (const [a, z, y, b] of [[1.0, 4.6, 1.55, 2.6], [-1.0, 4.6, 1.55, -2.6]]) { const A = w(a, y, z), B = d(b); for (let i = 0; i < 8; i++) for (const k of [i, i + 1]) { const u = k / 8; P.push(lerp(A[0], B[0], u), lerp(A[1], B[1], u) - 0.25 * Math.sin(Math.PI * u), lerp(A[2], B[2], u)); } } L.setAttribute('position', new T.Float32BufferAttribute(P, 3)); const m = new T.LineSegments(L, new T.LineBasicMaterial({ color: 0xe8e2cf })); m.visible = false; scene.add(m); return m; })();
   // la estela: una cinta de espuma que sigue el agua por detrás
   const NW = 26, foam = (() => { const G = new T.BufferGeometry(), U = [], I = []; for (let i = 0; i < NW; i++) { U.push(0, i / (NW - 1), 1, i / (NW - 1)); if (i < NW - 1) { const a = i * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } G.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(NW * 6), 3)); G.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); G.setIndex(I);
     const tx = canvasTex(128, 512, (c, w, h) => { c.clearRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const v = Math.random(), x = Math.random() < 0.55 ? w * (0.5 + (Math.random() - 0.5) * 0.35) : w * (Math.random() < 0.5 ? 0.12 + Math.random() * 0.12 : 0.76 + Math.random() * 0.12); c.fillStyle = `rgba(255,255,255,${(0.5 * (1 - v)).toFixed(2)})`; c.beginPath(); c.arc(x, (1 - v) * h, 1 + Math.random() * 5, 0, 7); c.fill(); } });
@@ -375,25 +375,32 @@ const PIR = (() => {
     const far = new T.Mesh(mergeParts([[new T.SphereGeometry(0.11, 10, 8), 0x8a5a40, [0, 0.95, -0.05]], [new T.CapsuleGeometry(0.03, 0.4, 3, 6), 0xb98262, [0.24, 0.55, 0.1], [-0.6, 0, 0.5]], [new T.CapsuleGeometry(0.03, 0.4, 3, 6), 0xb98262, [-0.24, 0.55, 0.1], [-0.6, 0, -0.5]]]), MAT(0xffffff, 0.8, 0, { vertexColors: true })); g.add(far);
     g.visible = false; world.add(g); L.push({ g, p, tw, far, cx, cz, rx, rz, v, ph, who, h: null, x: cx, z: cz, a: 0, ox: 0, oz: 0 });
   }
+  // el kayak sobre el agua y la pala: f, por dónde va la palada; r = 0, la pala cruzada delante
+  function pon(k, x, z, a, f, r, t) {
+    const y = surfaceH(x, z, t), s = Math.sin(f) * r, c = Math.cos(f) * r; k.x = x; k.z = z; k.a = a; k.g.position.set(x, y - 0.02, z); k.g.rotation.set(-(surfaceH(x + Math.sin(a) * 1.5, z + Math.cos(a) * 1.5, t) - y) / 1.5, a, s * 0.035, 'YXZ');
+    k.p.position.set(s * 0.05, lerp(k.o && !k.o.on ? 0.4 : 0.55, 0.62 + 0.03 * Math.abs(s), r), 0.36); k.p.rotation.set(0, c * 0.55, s * 0.62, 'YXZ'); k.tw.rotation.y = c * 0.28;
+  }
+  function postura(k, j) {
+      j.hF.set(0.1, 0.27, 0); j.hB.set(-0.1, 0.27, 0); j.kF.set(0.17, 0.45, 0.4); j.kB.set(-0.17, 0.45, 0.4); j.fF.set(0.13, 0.27, 0.78); j.fB.set(-0.13, 0.27, 0.78); j.toeF.set(0.15, 0.4, 0.86); j.toeB.set(-0.15, 0.4, 0.86);
+      const q = k.tw.rotation.y, cq = Math.cos(q), sq = Math.sin(q); j.ch.set(0, 0.73, 0.03); j.fw.set(sq * 0.5, 0, 1).normalize(); j.sF.set(0.19 * cq, 0.75, 0.03 - 0.19 * sq); j.sB.set(-0.19 * cq, 0.75, 0.03 + 0.19 * sq); j.hd.set(0, 1.0, 0.06);
+      const ax = wkT.a.set(1, 0, 0).applyEuler(k.p.rotation); j.aF.copy(k.p.position).addScaledVector(ax, 0.32); j.aB.copy(k.p.position).addScaledVector(ax, -0.32); j.aF.z += 0.1; j.aB.z += 0.1; j.eF.set(0.36, 0.52, 0.12); j.eB.set(-0.36, 0.52, 0.12);
+  }
   let n = 0;
   function tick(dt, t) {
-    const T0 = (Date.now() / 1000) % 1e6; n++;
+    KAY.tick(dt, t); const T0 = (Date.now() / 1000) % 1e6; n++;
     L.forEach((k, i) => {
       const r = Math.sqrt((k.rx ** 2 + k.rz ** 2) / 2), a = k.ph + T0 * k.v / r, x = k.cx + Math.cos(a) * k.rx, z = k.cz + Math.sin(a) * k.rz; k.ox *= 1 - Math.min(1, dt * 0.25); k.oz *= 1 - Math.min(1, dt * 0.25);
       for (const [bx, bz, br] of [[__TW.TRK.x, __TW.TRK.z, 5.5], [KET.S.x, KET.S.z, 9.5], ...(R.state === 'ride' ? [[R.x, R.z, 2.2]] : [])]) { const dx = k.x - bx, dz = k.z - bz, d = Math.hypot(dx, dz); if (d < br && d > 0.01) { k.ox += dx / d * (br - d) * dt * 5; k.oz += dz / d * (br - d) * dt * 5; } }   // se apartan de los barcos
-      k.x = x + k.ox; k.z = z + k.oz; k.a = Math.atan2(-Math.sin(a) * k.rx, Math.cos(a) * k.rz); const d = Math.hypot(R.x - k.x, R.z - k.z), v = d < 1200; if (k.g.visible !== v) k.g.visible = v; if (!v) return;
-      const y = surfaceH(k.x, k.z, t), f = 5.2 * T0 % (TAU * 1000) * 0.55 + i * 1.7, s = Math.sin(f), c = Math.cos(f); k.g.position.set(k.x, y - 0.02, k.z); k.g.rotation.set(-(surfaceH(k.x + Math.sin(k.a) * 1.5, k.z + Math.cos(k.a) * 1.5, t) - y) / 1.5, k.a, s * 0.035, 'YXZ');
-      k.p.position.set(s * 0.05, 0.62 + 0.03 * Math.abs(s), 0.36); k.p.rotation.set(0, c * 0.55, s * 0.62, 'YXZ'); k.tw.rotation.y = c * 0.28;
-      const nr = d < 90; if (nr && !k.h && !k.w && n % 12 === i && BANISTA && RIDERS.kai) { k.w = true; const h = banBuild(k.who); if (h) { k.h = h; h.root.position.set(0, 0, -0.1); k.g.add(h.root); } } if (k.h) k.h.root.visible = nr; k.far.visible = !(nr && k.h); k.tw.visible = true;
+      if (k.o) { k.x = k.o.x; k.z = k.o.z; k.a = k.o.a; } else { k.x = x + k.ox; k.z = z + k.oz; k.a = Math.atan2(-Math.sin(a) * k.rx, Math.cos(a) * k.rz); } const d = Math.hypot(R.x - k.x, R.z - k.z), v = d < 1200; if (k.g.visible !== v) k.g.visible = v; if (!v) return;
+      const f = 5.2 * T0 % (TAU * 1000) * 0.55 + i * 1.7, s = Math.sin(f); pon(k, k.x, k.z, k.a, k.o ? k.o.f : f, k.o ? k.o.on ? k.o.r ?? 1 : 0 : 1, t); if (k.o) { k.far.visible = false; k.tw.visible = !!k.o.on; if (k.h) k.h.root.visible = false; return; }
+      const nr = d < 90; if (nr && !k.h && !k.w && !k.o && n % 12 === i && BANISTA && RIDERS.kai) { k.w = true; const h = banBuild(k.who); if (h) { k.h = h; h.root.position.set(0, 0, -0.1); k.g.add(h.root); } } if (k.h) k.h.root.visible = nr; k.far.visible = !(nr && k.h); k.tw.visible = true;
       if (!nr || !k.h) { return; }
-      k.g.updateMatrixWorld(true); j.hF.set(0.1, 0.27, 0); j.hB.set(-0.1, 0.27, 0); j.kF.set(0.17, 0.45, 0.4); j.kB.set(-0.17, 0.45, 0.4); j.fF.set(0.13, 0.27, 0.78); j.fB.set(-0.13, 0.27, 0.78); j.toeF.set(0.15, 0.4, 0.86); j.toeB.set(-0.15, 0.4, 0.86);
-      const q = k.tw.rotation.y, cq = Math.cos(q), sq = Math.sin(q); j.ch.set(0, 0.73, 0.03); j.fw.set(sq * 0.5, 0, 1).normalize(); j.sF.set(0.19 * cq, 0.75, 0.03 - 0.19 * sq); j.sB.set(-0.19 * cq, 0.75, 0.03 + 0.19 * sq); j.hd.set(0, 1.0, 0.06);
-      const ax = wkT.a.set(1, 0, 0).applyEuler(k.p.rotation); j.aF.copy(k.p.position).addScaledVector(ax, 0.32); j.aB.copy(k.p.position).addScaledVector(ax, -0.32); j.aF.z += 0.1; j.aB.z += 0.1; j.eF.set(0.36, 0.52, 0.12); j.eB.set(-0.36, 0.52, 0.12); poseHuman(k.h, j);
+      k.g.updateMatrixWorld(true); postura(k, j); const ax = wkT.a; poseHuman(k.h, j);
       if (Math.abs(s) > 0.93 && Math.random() < dt * 14) { const e = s > 0 ? -1 : 1; ax.set(e * 1.05, 0, 0).applyEuler(k.p.rotation).add(k.p.position).applyMatrix4(k.g.matrixWorld); emit(ax.x, 0.08, ax.z, rnd(-0.4, 0.4), rnd(0.3, 0.8), rnd(-0.4, 0.4), 0.14, 0.4); }
     });
   }
-  const at = (x, z) => { for (const k of L) { const dx = x - k.x, dz = z - k.z; if (dx * dx + dz * dz < 5 && Math.abs(dx * Math.cos(k.a) - dz * Math.sin(k.a)) < 0.8) return true; } return false; };
-  return { L, tick, at };
+  const at = (x, z) => { for (const k of L) { if (k.o && k.o.on && k.o.mio) continue; const dx = x - k.x, dz = z - k.z; if (dx * dx + dz * dz < 5 && Math.abs(dx * Math.cos(k.a) - dz * Math.sin(k.a)) < 0.8) return true; } return false; };
+  return { L, tick, at, pon, postura };
 })();
 window.__mov = (x, z) => KET.isSelf() ? null : KET.inHull(x, z, 0.4) && !KET.on.v ? 'el velero' : PIR.at(x, z) ? 'una piragua' : null;
 window.__KET = KET;

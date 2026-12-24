@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="kite-ver" content="76">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
+<meta name="kite-ver" content="77">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -51,6 +51,9 @@
     font-size: clamp(20px, 4.6vw, 36px); text-shadow: 0 2px 8px rgba(0,0,0,.6); opacity: 0; transition: opacity .25s; }
   #trick small { display: block; font-size: .42em; font-style: normal; letter-spacing: .16em; margin-top: 4px; }
   #trick.clean { color: var(--lima); } #trick.fall { color: #ff6a5a; } #trick.info { color: #fff; }
+  #avViento { position: absolute; right: calc(max(14px, env(safe-area-inset-right)) + 162px); top: calc(12px + env(safe-area-inset-top)); padding: 5px 9px; border-radius: 6px; background: rgba(8,20,30,.55); color: #fff; font: 700 11px/1.25 var(--mbody, Arial); text-align: right; white-space: nowrap; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  #avViento small { display: block; font-weight: 400; font-size: 10px; }
+  @media (max-width: 520px) { #avViento { right: max(14px, env(safe-area-inset-right)); top: calc(190px + env(safe-area-inset-top)); } }
   #msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); font-weight: 800; letter-spacing: .1em; font-size: 15px; text-align: center;
     text-shadow: 0 2px 6px rgba(0,0,0,.7); opacity: 0; transition: opacity .3s; max-width: 80vw; }
   .bb { position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 12px; pointer-events: auto; }
@@ -188,6 +191,7 @@
   </div>
   <div class="tr"><div class="mapw"><canvas id="map" width="300" height="224" role="button" aria-label="Abrir el mapa en grande"></canvas></div><div><b id="score">0</b><small>PUNTOS</small></div></div>
   <div id="trick"></div>
+  <div id="avViento"></div>
   <div id="msg"></div>
   <div class="stick" id="stL"></div>
   <button id="bJump" data-t="jump">SALTO</button>
@@ -283,7 +287,8 @@
       <b>La barca de wake</b><span>Amarra en el náutico (en el mapa grande, 🛥️ Barca de wake) y sale sola con dos a bordo: uno conduce y el otro hace wake. SUBIR A LA BARCA DE WAKE desde el pantalán o, en el mar, acercándote nadando, navegando, con la moto de agua o desde otro barco: vas sentado, la llevas tú o haces wake detrás. Conduciendo, el círculo izquierdo es el timón y el derecho el gas. Haciendo wake, mantén y suelta el derecho para saltar la estela; el botón TRUCOS los explica todos. AL AGUA, saltas y nadas</span><span><kbd>T</kbd></span>
       <b>El velero</b><span>Un ketch de dos palos que va y viene solo: amarra en el náutico, al otro lado del pantalán de la barca de wake, sale, sube hasta Canet y baja por la playa del Puerto. SUBIR AL VELERO desde el pantalán, o en el mar acercándote navegando o con la moto de agua. Suben hasta cuatro: el primero lo lleva y los demás van sentados en cubierta. Círculo izquierdo, el timón; derecho, el motor. IZAR VELAS y anda con el viento: de cara no avanza, de través es cuando más corre</span><span><kbd>T</kbd> <kbd>Espacio</kbd></span>
       <b>Las motos del náutico</b><span>Siete motos de agua en sus plataformas flotantes, en el dique y junto a la barca de wake (en el mapa, 🚤 Motos de agua Náutico). Súbete y mantén ATRÁS: baja sola al agua. Para guardarla, entra de proa en una plataforma vacía dándole gas. Si dejas una por ahí, van dos en otra moto a por ella y la devuelven a su sitio</span><span></span>
-      <b>El rescate</b><span>Al coger la moto de agua sale un círculo rojo en el mapa: alguien se ahoga cerca de la orilla, cada vez en un sitio. Acércate despacio y se sube a la camilla; si llevas a otro detrás, lo sube él. Llévalo a la arena y son 1000 puntos</span><span></span>
+      <b>El rescate</b><span>Al coger la moto de agua sale un círculo rojo en el mapa: alguien se ahoga cerca de la orilla, cada vez en un sitio. Acércate despacio y se sube a la camilla; si llevas a otro detrás, lo sube él. Llévalo a la arena y son 1000 puntos. Si los socorristas salen corriendo, puedes quitarles la moto: uno se tumba detrás de ti y el otro entra nadando. Con un amigo, el de atrás va siempre tumbado en la camilla</span><span></span>
+      <b>Los kayaks</b><span>Nada hasta uno y pulsa COGER EL KAYAK. Círculo izquierdo para remar y girar, DEPRISA para ir más rápido. Su dueño se lleva la moto de agua que hayas dejado cuando te alejas</span><span></span>
       <b>Socorristas de Canet</b><span>Junto a la pasarela del Racó de Mar (cuadro rojo del mapa): casetas de franjas, toldo y gente sentada. Van llegando bañistas cojeando, con muletas o con una picadura, y los curan. Más abajo, junto al agua, está el punto accesible para gente con discapacidad (cuadro azul)</span><span></span>
       <b>Socorristas del Puerto</b><span>La caseta blanca de arriba de la playa, con la torre de madera enfrente (cuadro rojo del mapa). Uno avisa de las corrientes y otro va y viene de la torre con la boya. Al lado hay dos quads rojos: acércate y SUBIR AL QUAD</span><span></span>
       <b>Los rescates de los socorristas</b><span>De vez en cuando alguien pide socorro delante de sus puestos, en el Puerto y en Canet: dos corren a la moto de agua, lo sacan en la camilla flotante, otro baja la camilla naranja y entre dos lo suben al paseo y lo meten en la ambulancia, que se lo lleva. La policía de esa playa acude con las luces y la sirena. En cuanto los socorristas llegan a la orilla y dejan la moto en el agua, puedes cogerla tú</span><span></span>
@@ -302,6 +307,6 @@
   window.addEventListener('error', e => { const el = document.getElementById('err'); el.style.display = 'block'; el.textContent += (e.message || e) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '') + '\n'; });
 </script>
 <script src="vendor.js"></script>
-<script>const V_ = Date.now(); for (const s of ['mapa.js', 'siles.js', 'escenario.js', 'urbe.js', 'rutas.js', 'calles.js', 'tierra.js', 'nautico.js', 'humano.js', 'pelo.js', 'andar.js', 'jeep.js', 'moto.js', 'surf.js', 'olas.js', 'base.js', 'rescate.js', 'voces.js', 'motores.js', 'torre.js', 'puesto.js', 'socorro.js', 'ambulancia.js', 'salvamento.js', 'pantalan.js', 'policia.js', 'apoyo.js', 'coches.js', 'cupe.js', 'trafico.js', 'plataformas.js', 'acuaticas.js', 'bar.js', 'barcos.js', 'juego.js', 'viaje.js', 'wake.js', 'velero.js', 'fiesta.js', 'pesca.js', 'gente.js', 'compartir.js', 'recoge.js', 'musica.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
+<script>const V_ = Date.now(); for (const s of ['mapa.js', 'siles.js', 'escenario.js', 'urbe.js', 'rutas.js', 'calles.js', 'tierra.js', 'nautico.js', 'humano.js', 'pelo.js', 'andar.js', 'jeep.js', 'moto.js', 'surf.js', 'olas.js', 'base.js', 'rescate.js', 'voces.js', 'motores.js', 'torre.js', 'puesto.js', 'socorro.js', 'ambulancia.js', 'salvamento.js', 'pantalan.js', 'policia.js', 'apoyo.js', 'coches.js', 'cupe.js', 'trafico.js', 'plataformas.js', 'acuaticas.js', 'bar.js', 'barcos.js', 'juego.js', 'viaje.js', 'wake.js', 'kayak.js', 'velero.js', 'fiesta.js', 'pesca.js', 'gente.js', 'compartir.js', 'recoge.js', 'musica.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
 </body>
 </html>

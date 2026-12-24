@@ -12,7 +12,7 @@ const rd2 = v => Math.round(v * 100) / 100;
 const vicData = () => VIC.on ? [rd2(VIC.x), rd2(VIC.z), VIC.s, rd2(VIC.t), VIC.side, rd2(VIC.h), VIC.cap, rd2(VIC.x0), rd2(VIC.z0)] : null;
 const vicOf = id => id === NET.id ? vicData() : (NET.peers[id] && NET.peers[id].st && NET.peers[id].st.vi) || null;
 const motoOf = id => id === NET.id ? MOTO.m : (sledHost(id) || {}).m;
-const helperOf = id => (WK.ph === 'sled' && WK.sled === id) || Object.values(NET.peers).some(q => q.st && q.st.sl === id && performance.now() - q.seen < 6000);
+const conSoc = () => typeof SVS !== 'undefined' && SVS.some(S => S.M === MOTO && S.G.figs && S.G.figs[S.quien.ayu] && S.G.figs[S.quien.ayu].ay), helperOf = id => id === NET.id && conSoc() || (WK.ph === 'sled' && WK.sled === id) || Object.values(NET.peers).some(q => q.st && q.st.sl === id && performance.now() - q.seen < 6000);
 const vicBusy = q => !!q && (q[2] === 1 || q[2] === 2);
 
 function vicSpawn() {
@@ -126,7 +126,7 @@ function updateRescue(dt, t) {
   for (const k in VV) if (!seen[k] && k.slice(0, 2) !== 'sv') vicDrop(k);
 }
 // ---- el círculo rojo de los mapas
-const vicAll = () => { const L = []; if (VIC.on && VIC.s === 0) L.push([VIC.x, VIC.z]); for (const id in NET.peers) { const P = NET.peers[id], q = P.st && P.st.p && performance.now() - P.seen < 6000 && P.st.vi; if (q && q[2] === 0) L.push([q[0], q[1]]); } return L; };
+const vicAll = () => { const L = []; if (VIC.on && VIC.s === 0) L.push([VIC.x, VIC.z]); for (const S of SVS) if (S.on && S.V && S.vp === 0 && S.V[2] === 0) L.push([S.V[0], S.V[1]]); for (const id in NET.peers) { const P = NET.peers[id], q = P.st && P.st.p && performance.now() - P.seen < 6000 && P.st.vi; if (q && q[2] === 0) L.push([q[0], q[1]]); } return L; };
 function vicDots(g, xy, W, H, r, txt) {
   const k = (performance.now() / 1100) % 1; for (const [x, z] of vicAll()) { let [u, v] = xy(x, z); u = clamp(u, r + 3, W - r - 3); v = clamp(v, r + 3, H - r - 3); g.lineWidth = 3; g.strokeStyle = `rgba(255,40,30,${1 - k})`; g.beginPath(); g.arc(u, v, r + k * r * 1.8, 0, TAU); g.stroke(); g.fillStyle = '#ff2318'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(u, v, r, 0, TAU); g.fill(); g.stroke(); if (txt) txt('🆘 Socorro', u + r + 6, v + 5); }
 }

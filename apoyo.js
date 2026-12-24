@@ -26,7 +26,7 @@ function apPide(S) {   // la unidad de esa playa, si está libre
 }
 function apVuelve(u) { u.m = 'chase'; u.c = null; u.free = true; u.imm = 30; u.t = 0; u.ap = null; for (const p of u.cops) { p.em = 0; if (p.s === 'apoyo' || p.s === 'step') { p.stuck = 0; setCop(p, 'run'); } } }
 function apStep(u, dt, dist) {
-  const A = u.ap, S = A.S, n = u.L, ido = !S.on || S.n !== A.n || S.vp >= 6; A.t += dt;
+  const A = u.ap, S = A.S, n = u.L, ido = !S.on || S.n !== A.n || S.vp >= 6 || S.f.nada; A.t += dt;
   if (A.f === 'ir') {
     if (ido) { apVuelve(u); return; } const d = ((A.to - u.s) % n + n) % n, gt = WK.ph === 'geton' && u.cars.includes(CAR), fin = d > n - 25 || d < 0.6; polMueve(u, dt, fin || gt ? 0 : Math.min(14, 0.7 + Math.sqrt(2 * 3.4 * Math.max(0, d - 0.4))), dist, 7);
     if (fin && u.v < 0.3) { u.v = 0; A.f = 'alli'; A.t = 0; for (const c of u.cars) { c.v = 0; c.st = 0; } u.cops.forEach(p => { p.quick = true; setCop(p, 'step'); copOut(p, p.seat || (p === u.cops[0] ? 1 : -1)); }); } return;

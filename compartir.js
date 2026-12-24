@@ -32,7 +32,7 @@ const SH = (() => {
   }
   function hacia(c, x, z, h, k) { const d = Math.hypot(x - c.x, z - c.z); if (d > 12) k = 1; c.x = lerp(c.x, x, k); c.z = lerp(c.z, z, k); c.h += angDiff(c.h, h) * k; c.vh = c.h; return d < 0.02 && Math.abs(angDiff(c.h, h)) < 0.01; }
   function pierde(c, i, D, j) {
-    c.used = false; c.seat = 0; c.v = 0; if (WK.ph === 'geton' || WK.ph === 'steal') { setPh('free'); WK.press = true; } else if (j[10] > 0.5 && !lleno(D, i)) { empieza({ id: D, i }); return; } else a_pie(bajada(c)); say(nom(D).toUpperCase() + ' SE HA ADELANTADO<small>acércate y súbete con él</small>', 'info', 2.4);
+    c.used = false; c.seat = 0; c.v = 0; if (WK.ph === 'geton' || WK.ph === 'steal') { setPh('free'); WK.press = true; } else if (j[10] > 0.5 && c.m.sled && !tumbado(D) && sledHost(D)) { beginSled(D); return; } else if (j[10] > 0.5 && !lleno(D, i)) { empieza({ id: D, i }); return; } else a_pie(bajada(c)); say(nom(D).toUpperCase() + ' SE HA ADELANTADO<small>acércate y súbete con él</small>', 'info', 2.4);
   }
   // el de otro, pegado a quien lo conduce (lo llama updatePeers con el cuerpo ya en su sitio)
   function sigue(P, V, dt) {
@@ -43,8 +43,9 @@ const SH = (() => {
 
   // ---- de pasajero
   function cerca() {
-    for (let i = 0; i < CARS.length; i++) { const c = CARS[i], P = c.who && NET.peers[c.who], j = P && live(P) && P.st.j; if (!j || j[10] < 0.95 || Math.abs(j[8]) > 1.6 || Math.hypot(R.x - c.x, R.z - c.z) > (c.K.ski ? 4.5 : c.K.l + 1.6) || lleno(c.who, i)) continue; return { id: c.who, i }; } return null;
+    for (let i = 0; i < CARS.length; i++) { const c = CARS[i], P = c.who && NET.peers[c.who], j = P && live(P) && P.st.j; if (!j || j[10] < 0.95 || Math.abs(j[8]) > 1.6 || Math.hypot(R.x - c.x, R.z - c.z) > (c.K.ski ? 4.5 : c.K.l + 1.6) || lleno(c.who, i) || c.m.sled && !tumbado(c.who)) continue; return { id: c.who, i }; } return null;
   }
+  const tumbado = id => Object.values(NET.peers).some(P => live(P) && P.st.sl === id);   // en las de rescate, el de detrás va siempre tumbado en la camilla
   const letrero = o => (CARS[o.i].K.ski ? 'MONTAR CON ' : 'SUBIR CON ') + String((NET.peers[o.id].st || {}).n || 'el otro').toUpperCase().slice(0, 10);
   function empieza(o) { const c = CAR = CARS[o.i], oc = van(o.id, o.i); o.k = [0, 1, 2].find(k => !oc.includes(k)) || 0; WK.pa = o; WK.sf = [R.x, R.y, R.z]; WK.press = true; WK.camT = 9; WK.near = WK.car = false; WK.item = WK.ns = WK.ps = null; WK.sp = WK.cr = 0; if (c.K.cap && WK.gear && !LOAD.on && Math.hypot(WK.gear.x - c.x, WK.gear.z - c.z) < 12) loadGear(); setPh('pass'); sfxThump(70, 0.3, 0.2); say('VAS CON ' + nom(o.id).toUpperCase() + '<small>si se baja, lo llevas tú</small>', 'clean', 2.6); }
   // ibas en la camilla y se ha ido quien conducía: subes tú a la moto
@@ -68,7 +69,7 @@ const SH = (() => {
   }
   function coloca(t) {   // cuando los vehículos ya se han movido
     for (const id in NET.peers) { const P = NET.peers[id], V = P.vis, a = P.st && P.st.pa; if (!V || !a || !CARS[a[1]]) continue; const s = asiento(CARS[a[1]], a[2]); P.pos.copy(s.p); P.q.copy(s.q); V.inn.position.copy(s.p); V.inn.quaternion.copy(s.q); V.inn.updateMatrixWorld(true); V.label.position.set(s.p.x, s.p.y + 2.3, s.p.z); }
-    if (WK.ph === 'pass') yo(t);
+    KAY.coloca(); if (WK.ph === 'pass') yo(t);
   }
   function yo(t) {
     const s = asiento(CAR, WK.pa && WK.pa.k), k = ease(WK.t / 0.8); if (k < 1) s.p.lerp(X.set(...WK.sf), 1 - k); riderRoot.position.copy(s.p); riderRoot.quaternion.copy(s.q); inner.position.y = -0.9; trick.rotation.set(0, 0, 0); body.rotation.y = Math.PI / 2; riderRoot.updateMatrixWorld(true);

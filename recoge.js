@@ -97,10 +97,14 @@ const RCG = (() => {
     if (c.K.ski && !seco && V.v > 3 && Math.random() < dt * 30 && Math.hypot(camera.position.x - c.x, camera.position.z - c.z) < 200) emit(c.x - Math.cos(c.h) * 1.8, 0.2, c.z - Math.sin(c.h) * 1.8, -Math.cos(c.h) * 2 + Math.random() - 0.5, 1.2 + Math.random(), -Math.sin(c.h) * 2 + Math.random() - 0.5, 0.3, 0.6);
     if (V.s >= V.A.T - 0.05) { c.h += clamp(angDiff(c.h, q.casa.h), -1.5 * dt, 1.5 * dt); if (Math.abs(angDiff(c.h, q.casa.h)) < 0.04) { const f = q.f; q.f = null; llega(q); const b = c.agua && PLAT.en(c.x, c.z); if (f && f.inn.visible && b) { [f.x, f.z] = b.pie; f.inn.rotation.set(0, 0, 0); seva(f, c.h + (Math.random() < 0.5 ? 1.57 : -1.57)); TR.habla(f, ['¡Lista!', 'Y esta, en su sitio', 'Hala, aparcada']); } else if (f && f.inn.visible) { const a = c.h + Math.PI / 2, s = TR.pisa(c.x + Math.cos(a) * 1.7, c.z + Math.sin(a) * 1.7) ? 1 : -1; f.x = c.x + Math.cos(a) * 1.7 * s; f.z = c.z + Math.sin(a) * 1.7 * s; seva(f, a + (s < 0 ? Math.PI : 0)); } else deja(f); } }
   }
+  function lleva(c, f) {   // alguien que ya está allí se la lleva a su sitio (el del kayak)
+    const q = L.find(o => o.c === c); if (!q || q.v || pillado(c)) return false; let V; if (c.agua) V = vuelta(c); else { const s = libreMar(c.x, c.z) ? [c.x, c.z] : nearestSpot(c.x, c.z, libreMar, 90, 4), e = nearestSpot(q.casa.x, q.casa.z, libreMar, 160, 4); V = s && e ? { ca: camino(...s, ...e, 7, mar), s: 0, v: 0, t: 0 } : null; } if (!V) return false;
+    V.yo = 1; c.n = (c.n || 0) + 1; c.used = true; c.tgt = null; q.v = V; q.sol = 0; q.f = f; f.oc = true; return true;
+  }
   const ajenos = () => { const S = new Set(); for (const id of vivos()) for (const i of NET.peers[id].st.rg || []) S.add(i); return S; };
   function tras(dt, t) {   // cuando los vehículos ya están en su sitio: quién los lleva
     const S = ajenos(); for (const q of L) {
-      const c = q.c, on = (q.v && (q.v.A || q.v.sale || q.v.pausa !== undefined) || S.has(q.i)) && !pillado(c) && Math.hypot(camera.position.x - c.x, camera.position.z - c.z) < 190; if (!on) { if (q.f) { deja(q.f); q.f = null; } continue; }
+      const c = q.c, on = (q.v && (q.v.A || q.v.yo || q.v.sale || q.v.pausa !== undefined) || S.has(q.i)) && !pillado(c) && Math.hypot(camera.position.x - c.x, camera.position.z - c.z) < 190; if (!on) { if (q.f) { deja(q.f); q.f = null; } continue; }
       if (!q.f) q.f = fig(); const f = q.f; if (!f) continue; if (c.m.drv) c.m.drv.visible = false;
       if (c.K.ski && groundH(c.x, c.z) > -0.55) { f.pu = 1; f.x = c.x - Math.cos(c.h) * 2.15; f.z = c.z - Math.sin(c.h) * 2.15; f.a = c.h; f.sp = Math.max(0.5, c.v || 1.2); f.inn.visible = true; f.inn.quaternion.identity(); f.inn.rotation.set(0, 0, 0); TR.pinta(f, dt, t); }
       else { f.pu = 0; const r = c.rid; c.rid = f; const v = c.m.g.visible; c.m.g.visible = true; TR.sentado(c, dt, t); c.m.g.visible = v; c.rid = r; }
@@ -130,10 +134,10 @@ const RCG = (() => {
   }
   // ---- tu material, si te lo dejas y te vas
   let ol = 0; function material(dt) {
-    const g = WK.gear; if (!g || WK.none || LOAD.on || !GAME.running || R.state !== 'walk' || Math.hypot(g.x - R.x, g.z - R.z) < 60 || !['free', 'drive', 'pass', 'ketch', 'boat', 'pesca', 'nado'].includes(WK.ph)) { ol = 0; return; }
+    const g = WK.gear; if (!g || WK.none || LOAD.on || !GAME.running || R.state !== 'walk' || Math.hypot(g.x - R.x, g.z - R.z) < 60 || !['free', 'drive', 'pass', 'ketch', 'boat', 'pesca', 'nado', 'kayak'].includes(WK.ph)) { ol = 0; return; }
     if ((ol += dt) < 60) return; ol = 0; Object.assign(WK, { gear: null, none: true, ks: BASE.ks || null, bd: { to: 'feet' }, wg: { to: 'ride' }, bar: 'hand', kg: 1, carry: 0, right: 0, item: null, near: false }); nude(); say('TU MATERIAL ESTÁ EN EL PUESTO<small>lo ha recogido un ayudante</small>', 'info', 2.6);
   }
   function tick(dt, t) { pareja(dt); for (const q of L) vehiculo(q, dt); mobiliario(dt, t); material(dt); }
-  return { L, O, FIG, SEVA, M2, vuelta, ida, tick, tras, act: () => L.some(q => q.v && q.v.A), net: () => { const l = L.filter(q => q.v && (q.v.A || q.v.sale || q.v.pausa !== undefined)).map(q => q.i); return l.length ? l : null; } };
+  return { L, O, FIG, SEVA, M2, lleva, vuelta, ida, tick, tras, act: () => L.some(q => q.v && q.v.A), net: () => { const l = L.filter(q => q.v && (q.v.A || q.v.sale || q.v.pausa !== undefined)).map(q => q.i); return l.length ? l : null; } };
 })();
 window.__RCG = RCG;
