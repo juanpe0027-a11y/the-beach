@@ -540,7 +540,7 @@ function drawSticks() {
   if (wk) {
     $('stR').querySelector('.knob').style.transform = `translate(${(IN.R.x * 40).toFixed(1)}px, ${(-IN.R.y * 40).toFixed(1)}px)`;
     $('wkKnob').setAttribute('transform', `translate(${(IN.L.x * 34).toFixed(1)} ${(-IN.L.y * 34).toFixed(1)})`); $('hud').classList.toggle('auto', AUTO() || PL.on && PL.s !== 'top'); const lb = WK.ph === 'pesca' ? PES.on.fish ? 'APUNTAR' : 'TIMÓN' : WK.ph === 'ketch' ? 'TIMÓN' : WK.ph === 'drive' ? 'GIRAR' : WK.ph === 'pass' || WK.ph === 'sled' ? '' : WK.ph === 'nado' || WK.ph === 'buzo' ? 'NADAR' : WK.ph === 'kayak' ? 'REMAR' : 'ANDAR'; { const kt = WK.ph === 'pesca' ? PES.on.seat ? 3 : 1 : WK.ph !== 'ketch' ? 0 : KET.on.seat ? 3 : KET.on.sails ? 2 : 1; if (kt !== (drawSticks.kt || 0)) { drawSticks.kt = kt; $('stR').querySelector('.knob').textContent = ['', 'MOTOR', 'ESCOTA', ''][kt]; const tx = $('stR').querySelectorAll('text'); tx[0].textContent = ['', 'MÁS', 'CAZAR', ''][kt]; tx[2].textContent = ['MIRAR', 'MENOS', 'SOLTAR', 'MIRAR'][kt]; } } if ($('wkTxt').textContent !== lb) $('wkTxt').textContent = lb;
-    $('bJump').style.setProperty('--c', 0); const pas = WK.ph === 'sled' || WK.ph === 'pass', sb = pas || dv || WK.ph === 'kayak' ? 'BAJAR' : ANU() ? 'CANCELAR' : NAD.on() ? NAD.S.lab : PL.on || WK.ph !== 'free' ? '' : WK.ps ? SH.letrero(WK.ps) : WK.ns ? 'SUBIR A LA CAMILLA' : WK.car ? CAR.K.ski ? CAR.K.nm ? 'COGER ' + CAR.K.nm : 'COGER LA MOTO' : (VID.rol() !== 'poli' && (polOcc(CAR) || CAR.ctl && !CAR.fuera) ? 'ROBAR EL ' : CAR.tra ? CAR.onT ? 'QUITAR ' + CAR.K.art + ' ' : CAR.K.art === 'LA' ? 'SUBIR A LA ' : 'SUBIR AL ' : 'SUBIR AL ') + CAR.K.n : '';
+    $('bJump').style.setProperty('--c', 0); const pas = WK.ph === 'sled' || WK.ph === 'pass', sb = pas || dv || WK.ph === 'kayak' ? 'BAJAR' : ANU() ? 'CANCELAR' : NAD.on() ? NAD.S.lab : PL.on || WK.ph !== 'free' ? '' : WK.ps ? SH.letrero(WK.ps) : WK.ns ? 'SUBIR A LA CAMILLA' : WK.car ? CAR.K.ski ? CAR.K.nm ? 'COGER ' + CAR.K.nm : 'COGER LA MOTO' : (VID.rol() !== 'poli' && (polOcc(CAR) || CAR.ctl && !CAR.fuera) ? 'ROBAR EL ' : CAR.tra ? CAR.onT ? 'QUITAR ' + CAR.K.art + ' ' : CAR.K.art === 'LA' ? 'SUBIR A LA ' : 'SUBIR AL ' : VUELCO.tumbado(CAR) ? 'DARLE LA VUELTA AL ' : 'SUBIR AL ') + CAR.K.n : '';
     if (sb !== drawSticks.sb) { if (!sb || !drawSticks.sb) IN.btn.exit = false; drawSticks.sb = sb; if (sb) $('bExit').textContent = sb; $('hud').classList.toggle('sube', !!sb); $('hud').classList.toggle('pasaj', pas); }
     const drv = WK.ph === 'drive' || WK.ph === 'sled' || WK.ph === 'pass', w = PL.on ? PL.edge !== null ? 'SALTAR AL AGUA' : 'CORRER' : dv ? PED.stop && !PED.gas ? 'ATRÁS' : 'FRENAR' : WK.near ? 'COGER MATERIAL' : WK.item ? { kite: 'COGER KITE', wing: 'COGER WING', sup: isSurf(WK.item.id) ? 'COGER TABLA' : 'COGER PÁDEL' }[WK.item.m] : WK.col ? WK.col.q : WK.obj && WK.ph === 'free' ? 'COGER' : WK.ph === 'nado' || WK.ph === 'kayak' || WK.ph === 'buzo' ? 'DEPRISA' : 'CORRER'; if ($('bJump').textContent !== w) $('bJump').textContent = w; $('bJump').classList.toggle('take', !drv && !!(PL.on && PL.edge !== null || WK.near || WK.item || WK.col || WK.obj && WK.ph === 'free')); return;
   }
@@ -1360,7 +1360,7 @@ function netSend(dt) {
     if (window.__TW) { const q = __TW.net(), b = __TW.base(); if (q) st.tw = q; if (b) st.tb = b; }
     if (window.__PES) { const q = PES.net(); if (q) { st.pe = q; if (q[0]) st.hid = 1; } } if (window.__BUC) { const q = BUC.net(); if (q) { st.bu = q; st.hid = 1; } }
     if (window.__KET) { const q = KET.net(); if (q) { st.vl = q; if (q[0] || q[7]) st.hid = 1; } }
-    if (WK.ph === 'sled' && WK.sled) st.sl = WK.sled; { const q = pierNet(); if (q) st.sw = q; else if (NAD.on()) st.sw = [1, 0]; } { const q = KAY.net(); if (q) st.kj = q; } { const q = polNet(); if (q) st.pc = q; } { const q = CTL.net(); if (q) st.ct = q; }
+    if (WK.ph === 'sled' && WK.sled) st.sl = WK.sled; { const q = pierNet(); if (q) st.sw = q; else if (NAD.on()) st.sw = [1, 0]; } { const q = KAY.net(); if (q) st.kj = q; } { const q = polNet(); if (q) st.pc = q; } { const q = CTL.net(); if (q) st.ct = q; } { const q = VUELCO.net(); if (q) st.vq = q; }
     if (VIC.on) st.vi = vicData();
     st.wk = [r2(WK.sp), r2(WK.gait % (2 * TAU)), r2(WK.cr), r2(WK.carry), r2(WK.right), r2(WK.mix), r2(WK.kg), r2(WK.pu || 0), r2(WK.sl || 0), r2(WK.gp || 0), WK.ph === 'arrest' && WK.t > 0.9 ? 1 : 0, WK.pz || 0]; st.vd = VID.vista(); if (VID.kind() && WK.ph === 'free') st.ob = VID.kind(); { const q = TR.net(); if (q) st.tv = q; } st.b = w3(boardGroup); if (GAME.mode !== 'kite') st.g = w3(handObj());
   }
@@ -1715,7 +1715,7 @@ function frame() {
     updateWind(Date.now() / 1000 % 100000);   // las rachas van con la hora: las mismas para todos
     updateWaves();
     const S = readSticks();
-    if (window.__SH) SH.tick(dt);
+    if (window.__SH) SH.tick(dt); VUELCO.sala();
     updateRider(dt, S); pierWatch(dt); if (surfB()) WK.right = 0;   // la tabla de surf no lleva remo
     placeRider(t); if (window.__TW) __TW.tick(dt, t); SILMOT.tick(); TERRAZA.tick(dt, t); if (window.__KET) { KET.tick(dt, t); PIR.tick(dt, t); } if (window.__FI) __FI.tick(dt, t); if (window.__PES) PES.tick(dt, t); if (window.__BUC) BUC.tick(dt, t); if (NAUT.near) NAUT.near();
     updateKite(dt);

@@ -93,6 +93,10 @@ async function partida() {
     ['barca de buceo', `PES.leave();const p=PLACES[0];landAt(p[1],p[2]);BUC.monta(BUC.B[0])`, 2500, `WK.ph==='bbuc'&&BUC.on.v`],
     ['barca de wake', `BUC.leave();${sube('__TW.TRK', '__TW')}`, 2500, `WK.ph==='boat'&&__TW.on.v`],
     ['jeep', `__TW.leave();landAt(JEEP.x+Math.sin(JEEP.h)*2.4,JEEP.z-Math.cos(JEEP.h)*2.4);CAR=JEEP;Object.assign(JEEP,{used:true,seat:1,v:0});setPh('drive');IN.kb.KeyW=true;window.__x0=[JEEP.x,JEEP.z]`, 2500, `WK.ph==='drive'&&CAR===JEEP&&Math.hypot(JEEP.x-__x0[0],JEEP.z-__x0[1])>1`],
+    // un volantazo a toda velocidad lo tumba y te tira; y al volver a subirte se pone de pie
+    ['volcar con el quad', `IN.kb.KeyW=false;const c=QUAD,p=nearestSpot(-1600,-5,canWalk,300);landAt(...p);Object.assign(c,{x:p[0],z:p[1],h:0,vh:0,v:13,used:true,seat:1});CAR=c;
+      setPh('drive');settleCar(-1);IN.kb.KeyW=IN.kb.KeyD=true`, 3500, `(IN.kb.KeyW=IN.kb.KeyD=false,WK.ph==='free'&&VUELCO.tumbado(QUAD))`],
+    ['darle la vuelta al quad', `R.x=QUAD.x+Math.sin(QUAD.h)*2;R.z=QUAD.z-Math.cos(QUAD.h)*2;CAR=QUAD;beginCar()`, 6500, `WK.ph==='drive'&&!VUELCO.tumbado(QUAD)`],
   ];
   for (const [n, haz, ms, bien] of P) {
     const antes = errores.length; let ok = false, nota = '';

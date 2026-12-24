@@ -47,6 +47,7 @@ Para jugar a mano sin entrar en la sala: `node pruebas/jugar.mjs --ver`.
 | `IN` | Mandos y teclado |
 | `NET` | La sala. `NET.peers` son los demás; `P.st`, lo último que han mandado |
 | `KET`, `PES`, `BUC`, `TW`, `KAY` | Velero, barca de pesca, buceo, barca de wake y kayak |
+| `VUELCO` | El vuelco de los quads. `c.vu` es lo que lleva girado cada uno (no toques `c.q` a mano) |
 | `SH`, `RCG`, `TR`, `CTL`, `VID` | Vehículos compartidos, ayudantes que recogen, tráfico, controles de policía, papeles y vida |
 
 ## Reglas
