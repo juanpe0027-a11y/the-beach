@@ -3,13 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="kite-ver" content="81">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
+<meta name="kite-ver" content="82">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a3a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>THE BEACH</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" type="image/png" href="icono-192.png">
+<meta name="apple-mobile-web-app-title" content="THE BEACH">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=Barlow+Condensed:wght@500;700&display=swap">
@@ -81,6 +85,8 @@
   .nickrow.falta { animation: falta .5s; } .nickrow.falta input { border-color: #ff5a4e; box-shadow: 0 0 0 3px rgba(255,90,78,.45); } @keyframes falta { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
   #bLad { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(112px + env(safe-area-inset-bottom)); padding: 14px 20px; border-radius: 30px; border: 2.5px solid #fff; background: rgba(242,194,26,.92); color: #15171a; font: 900 15px/1 system-ui, sans-serif; letter-spacing: .04em; white-space: nowrap; pointer-events: auto; z-index: 3; } #bLad[hidden] { display: none; }
   @media (max-width: 520px) and (orientation: portrait) { #bLad { bottom: calc(330px + env(safe-area-inset-bottom)); } }
+  #guia { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); background: rgba(4,16,26,.72); overflow: auto; } #guia[hidden], #instBtn[hidden], #guia [hidden] { display: none; }
+  .gcaja { max-width: 460px; background: #0d1f2d; border: 2px solid var(--lima); border-radius: 14px; padding: 14px 18px; font: 500 15px/1.35 system-ui, sans-serif; } .gcaja .gt { font: 400 26px/1 var(--display); } .gcaja p { margin: 8px 0; } .gcaja ol { margin: 6px 0 10px; padding-left: 22px; } .gcaja li { margin: 7px 0; } .gcaja svg { vertical-align: -5px; color: var(--lima); } .gcaja .gn { display: block; margin: 6px 0 10px; font-size: 13px; opacity: .85; }
   #bJump.on, #bExit.on { transform: scale(.94); }
   /* al volante: a la izquierda girar; a la derecha el gas y la vista; al lado, FRENAR (y parado, ATRÁS); encima, el naranja: SUBIR y BAJAR; en las motos, tirando del gas hacia abajo, caballito */
   #bExit { display: none; position: absolute; width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--sun); background: rgba(255,157,46,.6); color: #fff; font: 900 11px Arial, sans-serif; letter-spacing: .5px; pointer-events: auto; touch-action: none; padding: 0; }
@@ -209,6 +215,17 @@
   <div class="bb"><button id="bPause" aria-label="Pausa">❚❚</button><button id="bCam" aria-label="Cambiar cámara">👁</button><button id="bSnd" aria-label="Sonido">🔊</button><button id="bMus" aria-label="Música">🎵</button><button id="bSea" aria-label="Mar adentro">🌊</button><button id="bWaves" aria-label="A las olas">🏄</button><button id="bBeach" aria-label="A la playa">🏖️</button><button id="bJeep" aria-label="Al jeep">🚙</button><button id="bCrew" aria-label="Ir con los demás">👥</button><button id="bMenu" aria-label="Menú">☰</button></div>
 </div>
 
+<div id="guia" hidden><div class="gcaja">
+  <b class="gt">Pantalla completa</b>
+  <div id="guiaIos"><p>El iPhone no deja que una página web ocupe toda la pantalla, pero sí si la guardas como aplicación. Solo hay que hacerlo una vez:</p>
+    <ol><li>Abre esta página en <b>Safari</b>. Si te ha llegado por WhatsApp o Instagram, elige «Abrir en Safari».</li>
+    <li>Toca <b>Compartir</b> <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 9H5v12h14V9h-3M12 15V2M8 6l4-4 4 4"/></svg>. Si no lo ves, está dentro del botón de los tres puntos <b>···</b></li>
+    <li>Baja en la lista y toca <b>Añadir a pantalla de inicio</b> <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></li>
+    <li>Pulsa <b>Añadir</b> y entra siempre por el icono de THE BEACH.</li></ol></div>
+  <div id="guiaAnd"><p>Para que se abra siempre a pantalla completa, guárdalo como aplicación:</p>
+    <ol><li>Toca el menú del navegador: los tres puntos <b>⋮</b> o las tres rayas <b>☰</b>.</li><li>Elige <b>Instalar aplicación</b> o <b>Añadir página a › Pantalla de inicio</b>.</li><li>Entra siempre por el icono de THE BEACH.</li></ol></div>
+  <label class="gn"><input type="checkbox" id="guiaNo"> No volver a enseñarlo</label><button class="btn" id="guiaOk">Entendido</button>
+</div></div>
 <div id="menu">
   <div class="panel" id="pMain">
     <div class="logo"><div class="a">THE BEACH</div><div class="b">Mundo libre · Puerto City y Canet City</div></div>
@@ -226,6 +243,7 @@
       <button class="mbtn" id="toStats">Récords</button>
       <button class="mbtn" id="toControls">Controles</button>
       <button class="mbtn" id="fsBtn">Pantalla completa</button>
+      <button class="mbtn" id="instBtn" hidden>Instalar en el móvil</button>
       <button class="mbtn" id="musBtn">Música: sí</button>
     </nav>
     <div class="mpmenu" style="display:flex;gap:10px;align-items:center;justify-content:center"><span id="musNow"></span><button class="mbtn" id="musNext" aria-label="Siguiente canción" style="padding:2px 12px">⏭</button><input type="range" id="musVol" min="0" max="100" step="5" aria-label="Volumen de la música" style="width:120px;accent-color:var(--lima)"></div>

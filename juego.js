@@ -1218,8 +1218,7 @@ $el('go').onclick = () => {
   beginShore(); R.score = 0; CAM.off = null; CAM.h = R.h; setCam(CAM.mode); stickWords(); snapKite();
   REC.lastScore = 0; REC.counted = false; REC.bestTrick = ''; REC.bestTrickPts = 0; REC.saveT = 10;
   say('COGE TU MATERIAL<small>kite · wing foil · pádel surf · jeep · quad</small>', 'clean', 3); msg('VIENTO ' + WIND.name.toUpperCase() + ' ' + WIND.kn.toFixed(0) + ' KN', 2.2);
-  const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-  if (IS_MOBILE && !IS_IOS && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+  PANT.entra(); if (PANT.ios && !PANT.app() && !PANT.puede && !PANT.visto()) PANT.guia(true);
 };
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); sprayMat.uniforms.uScale.value = innerHeight * 0.5; });
 
@@ -1592,11 +1591,32 @@ async function suena() {
   MIC.sona = null; vozBaja(); suena();
 }
 
-// ---- pantalla completa (en iPhone: añadir a la pantalla de inicio)
+// ---- pantalla completa. El navegador solo deja entrar cuando tocas la pantalla y se sale solo al cambiar de aplicación: por eso, jugando, se vuelve a pedir en el
+// siguiente toque. El iPhone no deja a las páginas: hay que añadirlo a la pantalla de inicio (la guía)
+const PANT = {
+  t: 0, fuera: false, ev: null, ios: /iPhone|iPad|iPod/i.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1, puede: !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen),
+  el: () => document.fullscreenElement || document.webkitFullscreenElement, app: () => navigator.standalone === true || matchMedia('(display-mode: fullscreen)').matches && !PANT.el() || matchMedia('(display-mode: standalone)').matches,
+  entra(si) {
+    if (!si && (!IS_MOBILE || PANT.ios && innerWidth > 1000 || PANT.fuera) || !PANT.puede || PANT.el() || matchMedia('(display-mode: fullscreen)').matches && !si || performance.now() - PANT.t < 900) return; PANT.t = performance.now(); const d = document.documentElement;
+    try { const p = d.requestFullscreen ? d.requestFullscreen({ navigationUI: 'hide' }) : d.webkitRequestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  },
+  visto: () => { try { return localStorage.getItem('kite-guia') === '1'; } catch (e) { return false; } },
+  guia(entrando) { if (entrando) GAME.paused = true; PANT.pa = !!entrando; $('guia').hidden = false; $('guiaIos').hidden = !PANT.ios; $('guiaAnd').hidden = PANT.ios; },
+  cierra() { $('guia').hidden = true; if (PANT.pa) GAME.paused = false; PANT.pa = false; if ($('guiaNo').checked) try { localStorage.setItem('kite-guia', '1'); } catch (e) {} },
+  mide() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); sprayMat.uniforms.uScale.value = innerHeight * 0.5; },
+};
+for (const n of ['pointerup', 'touchend', 'click']) addEventListener(n, e => { if (GAME.running && !(e.target.closest && e.target.closest('#menu, #guia'))) PANT.entra(); }, true);
+for (const n of ['fullscreenchange', 'webkitfullscreenchange', 'orientationchange']) (n[0] === 'o' ? window : document).addEventListener(n, () => { for (const t of [80, 350, 900]) setTimeout(PANT.mide, t); QUAL.z = 2.5; });
+const vuelve = () => { if (document.hidden) return; qualVuelve(); for (const t of [80, 500]) setTimeout(PANT.mide, t); for (const s of [IN.L, IN.R]) { s.on = false; s.x = s.y = 0; } touches.clear(); IN.btn = Object.fromEntries(Object.keys(IN.btn).map(k => [k, false])); };
+document.addEventListener('visibilitychange', vuelve); addEventListener('pageshow', e => { if (e.persisted) vuelve(); });
+$('guiaOk').onclick = PANT.cierra;
+// instalarlo como una aplicación: así se abre siempre a pantalla completa
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); PANT.ev = e; $('instBtn').hidden = PANT.app(); }); addEventListener('appinstalled', () => { $('instBtn').hidden = true; });
+if (PANT.ios && !PANT.app()) $('instBtn').hidden = false; if (PANT.app()) $('fsBtn').hidden = true;
+$('instBtn').onclick = async () => { if (!PANT.ev) { PANT.guia(); return; } const e = PANT.ev; PANT.ev = null; $('instBtn').hidden = true; e.prompt(); try { await e.userChoice; } catch (q) {} };
 $el('fsBtn').onclick = () => {
-  const d = document.documentElement;
-  if (!d.requestFullscreen && !document.fullscreenElement) { $('fsBtn').textContent = 'Compartir → «Añadir a inicio»'; return; }
-  if (document.fullscreenElement) document.exitFullscreen(); else d.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+  if (!PANT.puede) { PANT.guia(); return; }
+  if (PANT.el()) { PANT.fuera = true; (document.exitFullscreen || document.webkitExitFullscreen).call(document); } else { PANT.fuera = false; PANT.t = 0; PANT.entra(true); }
 };
 
 // =====================================================================================
@@ -1625,12 +1645,19 @@ function hud() {
   $('score').textContent = R.score.toLocaleString('es-ES');
 }
 // si el móvil o el ordenador no llega, baja un poco la resolución hasta que vaya fluido
-const QUAL = { t: 0, n: 0, pr: renderer.getPixelRatio() };
+const QUAL = { t: 0, n: 0, pr: renderer.getPixelRatio(), pr0: renderer.getPixelRatio(), z: 0, k: 0 };
 function quality(dt) {
-  if (document.hidden || dt > 0.25) { QUAL.t = QUAL.n = 0; return; }
+  if (document.hidden || dt > 0.25) { QUAL.t = QUAL.n = 0; QUAL.z = 2.5; return; }
+  if (QUAL.z > 0) { QUAL.z -= dt; return; }   // recién vuelto o recién cargado: aún no se mide
   QUAL.t += dt; QUAL.n++; if (QUAL.t < 2.5) return;
   const fps = QUAL.n / QUAL.t; QUAL.t = QUAL.n = 0;
   if (fps < 40 && QUAL.pr > 0.8) { QUAL.pr = Math.max(0.8, QUAL.pr - (fps < 25 ? 0.4 : 0.2)); renderer.setPixelRatio(QUAL.pr); }
+  else if (fps < 34 && QUAL.k < 2) { QUAL.k++; if (QUAL.k === 1) canvas.style.filter = 'none'; }   // lo último: sin el retoque de color y con las sombras más espaciadas
+}
+// al volver al juego se empieza de nuevo con la calidad buena: lo lento que fue mientras volvía no cuenta
+function qualVuelve() { QUAL.t = QUAL.n = 0; QUAL.z = 3; clock.getDelta(); if (QUAL.pr < QUAL.pr0 || QUAL.k) { QUAL.pr = QUAL.pr0; QUAL.k = 0; canvas.style.filter = ''; renderer.setPixelRatio(QUAL.pr); } }
+let somN = 0; function sombras() {   // en el móvil las sombras se recalculan un fotograma sí y otro no
+  if (!IS_MOBILE) return; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = ++somN % (QUAL.k > 1 ? 4 : 2) === 0;
 }
 // lo que aún no se ha dibujado se prepara antes y poco a poco: así no hay parones al llegar a un sitio nuevo
 const PREP = { m: new Set(), x: new Set(), q: [], t: 2, i: 0, max: IS_MOBILE ? 512 : 1024 };
@@ -1667,7 +1694,7 @@ function frame() {
   waterFar.position.set(Math.round(rp.x / 100) * 100, 0, Math.round(rp.z / 100) * 100);
   U.uNear.value.set(waterNear.position.x, waterNear.position.z);
   sun.position.copy(rp).addScaledVector(SUN_DIR, 90); sun.target.position.copy(rp); sun.target.updateMatrixWorld();
-  sky.position.copy(camera.position);
+  sky.position.copy(camera.position); sombras();
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }

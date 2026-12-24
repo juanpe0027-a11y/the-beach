@@ -189,6 +189,9 @@ function setupHuman(gltf) {
   // dedos (para cerrar la mano sobre la maneta)
   sc.traverse(o => { const m = o.isBone && /^(index|middle|ring|pinky|thumb)_0([123])_([lr])$/.exec(o.name); if (m) h.fingers.push({ bone: o, rest: o.quaternion.clone(), thumb: m[1] === 'thumb', k: +m[2] }); });
   { root.updateMatrixWorld(true); const w = n => b[n].getWorldPosition(V3()); h.thigh = w('LeftUpLeg').distanceTo(w('LeftLeg')); h.shin = w('LeftLeg').distanceTo(w('LeftFoot')); }   // para doblar bien las rodillas al andar
+  sc.traverse(o => {   // lo que queda fuera de la vista no se dibuja: una esfera holgada que vale para cualquier postura
+    if (!o.isSkinnedMesh) return; const c = o.worldToLocal(root.localToWorld(V3(0, 0.95, 0))), s = V3().setFromMatrixScale(o.matrixWorld); o.boundingSphere = new T.Sphere(c, 2.4 / Math.max(1e-4, Math.min(s.x, s.y, s.z))); o.frustumCulled = true;
+  });
   h.knuckL = sc.getObjectByName('middle_01_l'); h.knuckR = sc.getObjectByName('middle_01_r');
   return h;
 }

@@ -41,7 +41,7 @@ function ponPelo(h, o) {
         float alto = (0.45 + 0.35 * h1 + 0.3 * me) * smoothstep(0.0, 0.85, M), k = vPC.x / max(alto, 0.001), r = mix(0.78 * sqrt(max(0.0, 1.0 - k)), 1.0, smoothstep(0.45, 1.3, fw) * 0.85); f += (vec2(h1, h2) - 0.5) * 0.35;
         if (M < 0.06 || k > 1.0 || length(f) > r) discard;
         float br = mix(0.72 + 0.6 * h2, 1.0, smoothstep(0.6, 1.6, fw)) * (0.82 + 0.4 * me); diffuseColor.rgb = uPelC * br * mix(0.34, 1.18, clamp(vPC.x * 1.15, 0.0, 1.0)); }`); }; mt.customProgramCacheKey = () => 'mechones';
-  const p = new T.SkinnedMesh(peloGeo(sk), mt); p.name = 'mechones'; p.frustumCulled = false; p.receiveShadow = true; p.castShadow = false; p.position.copy(sk.position); p.quaternion.copy(sk.quaternion); p.scale.copy(sk.scale); sk.parent.add(p); p.bind(sk.skeleton, sk.bindMatrix); p.onBeforeRender = peloLejos; return p;
+  const p = new T.SkinnedMesh(peloGeo(sk), mt); p.name = 'mechones'; if (sk.boundingSphere) p.boundingSphere = sk.boundingSphere.clone(); p.frustumCulled = !!p.boundingSphere; p.receiveShadow = true; p.castShadow = false; p.position.copy(sk.position); p.quaternion.copy(sk.quaternion); p.scale.copy(sk.scale); sk.parent.add(p); p.bind(sk.skeleton, sk.bindMatrix); p.onBeforeRender = peloLejos; return p;
 }
 const PLV = new T.Vector3();
 function peloLejos(r, sc, cam, g) { const d = PLV.setFromMatrixPosition(this.skeleton.bones[0].matrixWorld).distanceTo(cam.position), c = g.userData.cap; g.setDrawRange(0, d > 22 ? c * 3 : d > 7 ? c * Math.ceil(PELO_N / 2) : c * PELO_N); }
