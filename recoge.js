@@ -9,7 +9,7 @@ const RCG = (() => {
   const ESPERA = 45, VIS = 170, L = CARS.map((c, i) => ({ c, i, casa: c.casa || c.home || { x: c.x, z: c.z, h: c.h }, sol: 0 })).filter(q => !q.c.pol && !q.c.ctl && !q.c.papel && (!q.c.tra || q.c.casa)), FIG = [], SEVA = [];
   const vivos = () => Object.keys(NET.peers).filter(id => SH.live(NET.peers[id])), mando = () => !vivos().some(id => id < NET.id), cerca = (x, z, d) => Math.hypot(R.x - x, R.z - z) < d || !SH.solo(x, z, d);
   const mira = (x, z) => { const e = camera.matrixWorld.elements, dx = x - camera.position.x, dz = z - camera.position.z, d = Math.hypot(dx, dz) || 1; return d < 90 && (-e[8] * dx - e[10] * dz) / d > 0.35; };
-  function fig() { let f = FIG.find(q => !q.oc); if (!f && FIG.length < 8) { f = TR.monta(TR.LOOK[[4, 6, 1, 2, 7, 5, 3, 0][FIG.length] % TR.LOOK.length], { pose: TR.pose }); if (!f) return null; FIG.push(f); } if (!f) return null; Object.assign(f, { oc: true, go: 0, pro: 0, lt: 0, nc: 0, sl: 0, pu: 0, sp: 0, sk: 0 }); return f; }
+  function fig() { let f = FIG.find(q => !q.oc); if (!f && FIG.length < 8) { f = TR.monta(TR.LOOK[[4, 6, 1, 2, 7, 5, 3, 0][FIG.length] % TR.LOOK.length], { pose: TR.pose }); if (!f) return null; FIG.push(f); } if (!f) return null; VID.limpia(f); PEL.limpia(f); Object.assign(f, { oc: true, go: 0, pro: 0, lt: 0, nc: 0, sl: 0, pu: 0, sp: 0, sk: 0 }); return f; }
   const deja = f => { if (!f) return; f.oc = false; f.pu = 0; f.inn.visible = false; if (f.label) f.label.visible = false; };
   function seva(f, a) { if (!f) return; f.pu = 0; f.va = 9; f.a = a; SEVA.push(f); }   // ha terminado: se marcha andando
 
@@ -109,7 +109,7 @@ const RCG = (() => {
       if (c.K.ski && groundH(c.x, c.z) > -0.55) { f.pu = 1; f.x = c.x - Math.cos(c.h) * 2.15; f.z = c.z - Math.sin(c.h) * 2.15; f.a = c.h; f.sp = Math.max(0.5, c.v || 1.2); f.inn.visible = true; f.inn.quaternion.identity(); f.inn.rotation.set(0, 0, 0); TR.pinta(f, dt, t); }
       else { f.pu = 0; const r = c.rid; c.rid = f; const v = c.m.g.visible; c.m.g.visible = true; TR.sentado(c, dt, t); c.m.g.visible = v; c.rid = r; }
     }
-    detras(dt, t); for (let i = SEVA.length; i--;) { const f = SEVA[i]; f.va -= dt; f.sp = 1.4; f.inn.rotation.set(0, 0, 0); if (!TR.anda(f, f.a, f.sp * dt)) f.a += 1.3; f.inn.visible = true; TR.pinta(f, dt, t); if (f.va < 0 && !mira(f.x, f.z) || f.va < -25) { SEVA.splice(i, 1); deja(f); } }
+    detras(dt, t); for (let i = SEVA.length; i--;) { const f = SEVA[i]; if (PEL.rea(f, dt)) { TR.pinta(f, dt, t); continue; } f.va -= dt; f.sp = 1.4; f.inn.rotation.set(0, 0, 0); if (!TR.anda(f, f.a, f.sp * dt)) f.a += 1.3; f.inn.visible = true; TR.pinta(f, dt, t); if (f.va < 0 && !mira(f.x, f.z) || f.va < -25) { SEVA.splice(i, 1); deja(f); } }
   }
 
   // ---- el mobiliario tirado: lo coge, lo lleva y lo deja como estaba
@@ -123,7 +123,7 @@ const RCG = (() => {
       if ((O.w -= dt) > 0 || !GAME.running || !F.length) return; O.w = 1.2; let b = null, bd = 110; for (const e of F) { const d = Math.hypot(e.x - R.x, e.z - R.z); if (e.t > 4 && !TR.MU.act.includes(e) && libre(e, O) && d < bd && d > 2.5) { b = e; bd = d; } } if (!b) return;
       for (let k = 0; k < 14; k++) { const a = Math.random() * TAU, r = 14 + Math.random() * 22, x = b.x + Math.cos(a) * r, z = b.z + Math.sin(a) * r; if (!TR.pisa(x, z) || mira(x, z) || Math.hypot(x - R.x, z - R.z) < 8) continue; const g = fig(); if (!g) return; Object.assign(g, { x, z, a: a + Math.PI, sp: 0, lb: 0 }); O.f = g; O.e = b; O.st = 0; O.t = 0; break; } return;
     }
-    const e = O.e, lejos = Math.hypot(f.x - R.x, f.z - R.z) > 200; f.inn.rotation.set(0, 0, 0); f.inn.visible = true; O.t += dt;
+    const e = O.e, lejos = Math.hypot(f.x - R.x, f.z - R.z) > 200; f.inn.rotation.set(0, 0, 0); f.inn.visible = true; O.t += dt; if (!lejos && PEL.rea(f, dt)) { TR.pinta(f, dt, t); return; }
     if (lejos || !GAME.running || !F.includes(e) || TR.MU.act.includes(e)) { if (O.st === 1 && F.includes(e) && !TR.MU.act.includes(e)) { e.y = groundH(e.x, e.z); e.ob[2] = e.pie ? 0 : e.r0; TR.coloca(e); } O.f = O.e = null; O.w = 3; if (lejos) deja(f); else seva(f, f.a); return; }
     if (O.st === 0) { if (va(f, e.x, e.z, 2.8, dt, O) < 0.75 + e.r * 0.5 || O.t > 35) { O.st = 1; O.t = 0; f.pu = 1; e.ob[2] = 0; TR.habla(f, ['¡Venga, esto a su sitio!', 'Siempre recogiendo yo…', '¿Quién ha sido?', 'Hala, a colocarlo'], 2.2); } }
     else {

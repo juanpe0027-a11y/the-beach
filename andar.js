@@ -252,7 +252,6 @@ function poseWalk(W, h, mode, t) {
     const u = W.sl, a = u < 0.26 ? ease(u / 0.26) : u < 0.4 ? 1 : 1 - ease((u - 0.4) / 0.6), k = u < 0.26 ? 0 : clamp((u - 0.26) / 0.12, 0, 1); J.aB.lerp(wkT.a.set(lerp(-0.5, 0.04, k), lerp(1.56, 1.5, k), lerp(-0.12, 0.62, k)), a); J.eB.lerp(wkT.b.set(lerp(-0.42, -0.24, k), lerp(1.36, 1.36, k), lerp(-0.12, 0.3, k)), a); J.gB = lerp(J.gB, 0.05, a); const z = (k - 0.4) * 0.09 * a; J.ch.z += z; J.hd.z += z; J.sB.z += z * 2;
   }
   if (W.hu > 0) VID.manos(W.hu);
-  if (W.gp > 0) { const k = Math.sin(Math.min(1, W.gp * 1.6) * Math.PI / 2) * Math.min(1, W.gp * 3); J.hd.z += 0.12 * k; J.hd.y -= 0.07 * k; J.ch.z += 0.05 * k; J.aB.lerp(wkT.a.set(J.hd.x - 0.05, J.hd.y - 0.1, J.hd.z - 0.13), k); J.eB.lerp(wkT.b.set(J.sB.x - 0.2, J.hd.y - 0.06, J.hd.z), k); }
 }
 const JR = {};
 function poseShore(t) {   // la de a pie, mezclada con la de navegar al bajarse y al subirse

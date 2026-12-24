@@ -208,6 +208,7 @@ function aimBone(bone, child, Tg) {
   hq.a.setFromUnitVectors(hv.b.normalize(), hv.t.normalize()); relQuat(bone, hq.b); setBoneRelQuat(bone, hq.a.multiply(hq.b));
 }
 function poseHuman(h, j) {
+  if ((h.rx || h.gu > 0 || h.tapa > 0) && window.__PEL) PEL.gesto(h, j);   // el gesto de recibir un golpe (pelea.js)
   const b = h.b;
   for (const k in b) b[k].quaternion.copy(h.rest[k]);
   h.root.updateMatrixWorld(true);

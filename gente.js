@@ -168,8 +168,8 @@ const GMAR = (() => {
       lugar(k, T1 + 0.12, o2); const vx = (o2.x - k.px) / 0.12, vz = (o2.z - k.pz) / 0.12, v = Math.hypot(vx, vz); k.vv = v; let h = v > 0.25 ? Math.atan2(vz, vx) : k.h;
       if (k.m === 'surf') { const q = k.sp; if (k.w) { const sh = clamp(1.1 + k.dd * 1.3, -3.4, 5.5); h = Math.atan2(q.sd * 5 * q.lz + sh * q.dz, q.sd * 5 * q.lx + sh * q.dx); } else if (v < 0.25) h = Math.atan2(-q.dz, -q.dx); }
       const mr = k.m === 'moto' ? 2.2 : k.m === 'surf' ? k.w ? 7 : 1.6 : 1.9, dh = k.nuevo ? angDiff(k.h, h) : clamp(angDiff(k.h, h) * clamp(dt * 7, 0, 1), -mr * dt, mr * dt); k.h += dh; k.yr = k.nuevo ? 0 : lerp(k.yr, clamp(dh / dt, -2.5, 2.5), clamp(dt * 6, 0, 1));
-      aparta(k, dt); let x = k.px + k.ox, z = k.pz + k.oz; if (groundH(x, z) > -0.7) { x = k.px; z = k.pz; k.ox *= 0.8; k.oz *= 0.8; } k.x = x; k.z = z;
-      if (k.m === 'moto') moto(k, dt, t); else if (k.m === 'surf') surfista(k, dt, t); else vela(k, dt, t, T1);
+      aparta(k, dt); PEL.marQuieto(k, dt); let x = k.px + k.ox, z = k.pz + k.oz; if (groundH(x, z) > -0.7) { x = k.px; z = k.pz; k.ox *= 0.8; k.oz *= 0.8; } k.x = x; k.z = z;
+      if (k.m === 'moto') moto(k, dt, t); else if (k.m === 'surf') surfista(k, dt, t); else vela(k, dt, t, T1); PEL.marPose(k, dt);
       k.nuevo = false; if (k.V.kite) nl = lineas(k, nl);
     }
     lg.setDrawRange(0, nl); lg.attributes.position.needsUpdate = true; lines.visible = nl > 0;
@@ -222,3 +222,4 @@ const GMAR = (() => {
   return { L, tick, draw, lugar, POOL, salto };
 })();
 window.__GEN = GMAR;
+window.__GMAR = GMAR;

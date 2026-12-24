@@ -182,7 +182,7 @@ function psChair(f, h, t, out = 0) {   // sentado: caderas a la altura del asien
   J.ch.set(0, 0.99 + b, -0.13); J.fw.set(0, 0, 1); J.sF.set(0.19, 1.03 + b, -0.12); J.sB.set(-0.19, 1.03 + b, -0.12); J.hd.set(0, 1.26 + b, -0.07); J.gF = J.gB = 0.35; for (const [A, E, S, s] of PARM) { J[A].set(s * 0.15, 0.64, 0.2); psElb(J[E], J[S], J[A], s, 0.1); }
 }
 function psPose(f, dt, t) {
-  if (f.ride) { f.ride(f, dt, t); return; } const h = f.h, W = PSV.W; W.pu = f.pu || 0; f.gait += gaitRate(f.sp) * dt * (f.sp > 0.05 ? 1 : 0) * (f.k === 'hurt' && !f.ok ? 0.82 : 1); W.sp = f.sp; W.gait = f.gait; W.cr = f.cr; f.hop = 0; f.sw = 0;
+  if (f.ride) { f.ride(f, dt, t); return; } const h = f.h, W = PSV.W; W.pu = f.pu || 0; W.sl = f.sl || 0; W.pz = f.pz || 0; f.gait += gaitRate(f.sp) * dt * (f.sp > 0.05 ? 1 : 0) * (f.k === 'hurt' && !f.ok ? 0.82 : 1); W.sp = f.sp; W.gait = f.gait; W.cr = f.cr; f.hop = 0; f.sw = 0;
   if (f.k === 'sit') {
     psChair(f, h, t);
     if (f.phone) { const q = 0.01 * Math.sin(t * 5 + f.z); J.aF.set(0.05, 0.83 + q, 0.2); J.aB.set(-0.05, 0.83, 0.2); psElb(J.eF, J.sF, J.aF, 1, 0.12); psElb(J.eB, J.sB, J.aB, -1, 0.12); J.gF = J.gB = 0.75; J.hd.z += 0.03; f.tel.position.set(0, 0.9, 0.23); f.tel.rotation.set(-0.7, 0, 0); }
@@ -228,7 +228,7 @@ function psGroup(G, who, cx, cz, n, dt, t) {
   const d = Math.hypot(camera.position.x - cx, camera.position.z - cz); if (!G.figs) { if (d > 260 || !(RIDERS.kai || RIDERS.leo)) return; G.figs = []; G.todo = who.slice(0, n); }
   if (G.todo.length && d < 260 && --G.wait < 0) { G.wait = 14; const f = psBuild(G.todo.shift()); if (f) G.figs.push(f); }
   for (const f of G.figs) {
-    const q = Math.hypot(camera.position.x - f.x, camera.position.z - f.z), on = q < (f.cola ? 330 : 200) && !f.oculto; f.inn.visible = on; if (d < 320) psStep(f, dt); if (f.label) f.label.visible = on && f.lt > 0; if (!on) continue;
+    const q = Math.hypot(camera.position.x - f.x, camera.position.z - f.z), on = q < (f.cola ? 330 : 200) && !f.oculto; f.inn.visible = on; if (d < 320 && !PEL.ps(f, dt)) psStep(f, dt); if (f.label) f.label.visible = on && f.lt > 0; if (!on) continue;
     f.sk++; if (q > 70 && f.sk % 3 && !f.cola) { f.inn.position.x = f.x; f.inn.position.z = f.z; } else psPose(f, q > 70 ? dt * 3 : dt, t);   // de lejos, la postura se calcula menos veces
     if (f.label && f.label.visible) { const s = clamp(q / 9, 0.75, 2.4); f.label.position.set(f.x, f.inn.position.y + (f.k === 'hurt' && f.st !== 'sit' || f.k === 'nurse' || f.alto ? 2.1 : 1.65), f.z); f.label.scale.set(3.6 * s, 0.45 * s, 1); }
   }

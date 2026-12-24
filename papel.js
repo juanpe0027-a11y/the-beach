@@ -74,9 +74,9 @@ const VID = (() => {
   //  A QUIEN SE TUMBA: los que pasean (f) y los fijos de la playa (g)
   // =====================================================================================
   const KG = [], SUELO = ['¡Ay, ay, ay!', '¡Mi espalda!', '¡Un socorrista!', '¿Qué ha pasado?', '¡Que me levanten!'], GRAC = ['¡Gracias! Ya estoy mejor', '¡Como nuevo!', '¡Menos mal que estabais!'], lug = e => e === V ? [R.x, R.z] : e.o ? [e.o.x, e.o.z] : [e.x, e.z];
-  function tumbado(f, dt, t) { const I = f.inn; I.position.set(f.x, Math.max(groundH(f.x, f.z), -0.8) + 0.05 * f.kk, f.z); I.rotation.set(0, -f.a, 1.5 * ease(f.kk)); poseWalk(STILL, f.h, 'kite', t); dolor(f.kk); I.updateMatrixWorld(true); poseHuman(f.h, J); }
+  function tumbado(f, dt, t) { const I = f.inn; I.position.set(f.x, Math.max(groundH(f.x, f.z), -0.8) + 0.05 * f.kk, f.z); I.rotation.set(0, -f.a, 1.5 * ease(f.kk)); poseWalk({ ...STILL, cr: 0.6 * Math.sin(Math.PI * f.kk) }, f.h, 'kite', t); dolor(f.kk); I.updateMatrixWorld(true); poseHuman(f.h, J); }
   function tumba(e, a, v = 0) {
-    if (e.ko > 0) return; e.ko = 45; e.ka = a; e.kv = Math.min(5, v * 0.5); e.vi = 0; e.go = 0; e.man = 0; if (e.o) { if (!KG.includes(e)) { KG.push(e); e.kk = 0; } if (!e.ob0) e.ob0 = OBST.find(o => Math.abs(o[0] - e.o.x) < 0.05 && Math.abs(o[1] - e.o.z) < 0.05) || []; e.ob0[2] = 0; } else { e.kk = e.kk || 0; e.a = a + Math.PI; e.ride = tumbado; }
+    if (e.ko > 0) return; e.ko = 45; e.ka = a; e.kv = Math.min(5, v * 0.5); e.vi = 0; e.go = 0; e.man = 0; if (e.med) e.ko = 8; if (e.o) { if (!KG.includes(e)) { KG.push(e); e.kk = 0; } if (!e.ob0) e.ob0 = OBST.find(o => Math.abs(o[0] - e.o.x) < 0.05 && Math.abs(o[1] - e.o.z) < 0.05) || []; e.ob0[2] = 0; } else { e.kk = e.kk || 0; e.a = a + Math.PI; e.ride = tumbado; }
     e.lt = 0; TR.habla(e, SUELO); const [x, z] = lug(e); for (let i = 0; i < 8; i++) emit(x, groundH(x, z) + 0.2, z, (Math.random() - 0.5) * 2.5, 0.8 + Math.random(), (Math.random() - 0.5) * 2.5, 0.25, 0.5); pide(e);
   }
   const levanta = e => { if (!(e.ko > 0)) return; e.ko = 0; e.vi = 100; e.lt = 0; TR.habla(e, GRAC); };
@@ -97,7 +97,7 @@ const VID = (() => {
     const v = Math.max(Math.abs(CAR.v), V.cv || 0), a = CAR.vh + (CAR.v < -0.5 ? Math.PI : 0), n = Math.round(clamp(v * 1.2, 6, 24)), [x, z] = lug(e); if (e.o) TR.recibeG(e, a); tumba(e, a, v); CAR.v = (CAR.v < -0.5 ? -1 : 1) * v * 0.85; sfxThump(75, 0.5, 0.2); sfxBurst(0.16, 1800, 300, 0.25); TR.manda('a', r2(x), r2(z), r2(a)); say('¡ATROPELLO!<small>−' + n + ' de vida · ahora vienen los socorristas</small>', 'fall', 2.6); dano(n);
   }
   function coches(dt) {
-    const va = WK.ph === 'drive' && !CAR.K.ski ? Math.abs(CAR.v) : 0, v0 = Math.max(va, V.cv || 0); if (va + v0 && v0 > 3.4 && WK.ph === 'drive') for (const g of GENTE) { if (g.ko > 0 || Math.abs(g.o.x - CAR.x) > 6 || Math.abs(g.o.z - CAR.z) > 6) continue; const [a, b] = carLocal(g.o.x, g.o.z); if (Math.abs(a) < CAR.K.l + 0.62 + v0 * dt && (va < 1 || a * CAR.v > 0) && Math.abs(b) < CAR.K.w + 0.4) { atropella(g); break; } }
+    const va = WK.ph === 'drive' && !CAR.K.ski ? Math.abs(CAR.v) : 0, v0 = Math.max(va, V.cv || 0); if (va + v0 && v0 > 3.4 && WK.ph === 'drive') for (const g of GENTE) { if (g.viv || g.ko > 0 || Math.abs(g.o.x - CAR.x) > 6 || Math.abs(g.o.z - CAR.z) > 6) continue; const [a, b] = carLocal(g.o.x, g.o.z); if (Math.abs(a) < CAR.K.l + 0.62 + v0 * dt && (va < 1 || a * CAR.v > 0) && Math.abs(b) < CAR.K.w + 0.4) { atropella(g); break; } }
     V.cv = va;
     if (V.inm > 0 || V.cae > 0 || WK.ph !== 'free' || R.state !== 'walk') return; const C = CAR;   // y a ti, si te pilla otro de la sala
     for (const c of CARS) if (c.who && !c.K.ski && Math.abs(c.v) > 3.4 && dR(c.x, c.z) < 6) { CAR = c; const [a, b] = carLocal(R.x, R.z); CAR = C; if (Math.abs(a) < c.K.l + 0.5 && Math.abs(b) < c.K.w + 0.35) { const v = Math.abs(c.v), d = c.h + (c.v < 0 ? Math.PI : 0); V.inm = 3; cae(2, d, v * 0.5); sfxThump(75, 0.5, 0.2); say('¡TE HA ATROPELLADO ' + SH.nom(c.who).toUpperCase() + '!', 'fall', 2.4); dano(clamp(v * 3.5, 15, 60), d); return; } }
@@ -154,9 +154,9 @@ const VID = (() => {
   //  LO QUE SE HACE CON QUIEN TIENES DELANTE: pegar, dar un puñetazo, curar o detener (TR.blanco pregunta aquí)
   // =====================================================================================
   const enSuelo = o => o.id ? (NET.peers[o.id].st.vd ?? 100) < 60 : (o.f || o.g).ko > 0;
-  const fuera = o => rol() !== 'soc' && !o.id && (o.f || o.g).ko > 0 || (o.f || {}).kk > 0 && !(o.f.ko > 0);
+  const fuera = o => o.c || o.k ? false : rol() !== 'soc' && !o.id && (o.f || o.g).ko > 0 || (o.f || {}).kk > 0 && !(o.f.ko > 0);
   function verbo(b) {
-    if (!b) return null; const e = b.f || b.g; if (rol() === 'soc' && enSuelo(b)) b.q = 'CURAR'; else if (V.mano) b.q = 'PEGAR'; else if (rol() === 'poli') { if ((b.id ? V.solto[b.id] || 0 : e.pre || 0) > GAME.t) return null; b.q = 'DETENER'; } else b.q = 'PUÑETAZO'; return b;
+    if (!b) return null; if (b.c || b.k || b.f && b.f.cop) { if (rol() === 'poli' && !V.mano) return null; b.q = V.mano ? 'PEGAR' : 'PUÑETAZO'; return b; } const e = b.f || b.g; if (rol() === 'soc' && enSuelo(b)) b.q = 'CURAR'; else if (V.mano) b.q = 'PEGAR'; else if (rol() === 'poli') { if ((b.id ? V.solto[b.id] || 0 : e.pre || 0) > GAME.t) return null; b.q = 'DETENER'; } else b.q = 'PUÑETAZO'; return b;
   }
   function conCoche(ve) { if (rol() !== 'poli' || V.mano) return; for (const id in NET.peers) { const P = NET.peers[id], s = P.st; if (s && s.p && s.s === 3 && s.j && s.j[14] && s.j[10] > 0.5 && Math.abs(s.j[8]) < 2.5 && performance.now() - P.seen < 4000 && dR(s.x, s.z) < 3.2) ve(R.x + (s.x - R.x) * 0.4, R.z + (s.z - R.z) * 0.4, { id }); } }
   function actua(b) {
@@ -164,10 +164,10 @@ const VID = (() => {
   }
   const NOM = k => OB[k] ? OB[k].g : 'PUÑETAZO', dn = k => OB[k] ? OB[k].d : 12;
   function toque() {   // un toque en el botón grande o en el círculo de mirar: dos o más seguidos, a pegar
-    const t = performance.now(), d = t - (V.tl || 0); V.tl = t; if (!GAME.running || WK.ph !== 'free' || R.state !== 'walk' || PL.on || WK.near || WK.item || V.cu || WK.col && (WK.col.q === 'CURAR' || WK.col.q === 'DETENER')) { V.tl = 0; return; } if (d < 480) V.pgq = 1;
+    const t = performance.now(), d = t - (V.tl || 0); V.tl = t; if (!GAME.running || WK.ph !== 'free' && WK.ph !== 'nado' || R.state !== 'walk' || PL.on || WK.near || WK.item || V.cu || WK.col && (WK.col.q === 'CURAR' || WK.col.q === 'DETENER')) { V.tl = 0; return; } if (d < 480) V.pgq = 1;
   }
   function golpe(b, k, a, mio) {   // la mano ha llegado (también las de los demás de la sala)
-    const e = b.f || b.g; if (!e) return; e.vi = (e.vi ?? 100) - dn(k); if (e.vi <= 0) { tumba(e, a, k ? 4 : 2); if (mio) say('¡' + NOM(k) + '!<small>al suelo · ahora vienen los socorristas</small>', 'fall', 2); } else { if (k && b.f) { b.f.go = 1.9; if (mio && Math.random() < 0.3) setTimeout(() => { if (!(b.f.ko > 0) && b.f.w && dR(b.f.x, b.f.z) < 2.6 && WK.ph === 'free') { b.f.sl = 0.02; b.f.go = 0; TR.devuelve(); } }, 900); } if (e.vi < 50) pide(e); }
+    const e = b.f || b.g; if (!e) return; e.vi = (e.vi ?? 100) - dn(k); if (e.vi <= 0) { tumba(e, a, k ? 4 : 2); if (mio) say('¡' + NOM(k) + '!<small>al suelo · ahora vienen los socorristas</small>', 'fall', 2); } else if (e.vi < 50) pide(e);
   }
   function detiene(b) {
     const a = Math.atan2(b.z - R.z, b.x - R.x); R.h += angDiff(R.h, a); WK.sp = 0; sfxBurst(0.05, 5200, 2400, 0.2); setTimeout(() => sfxBurst(0.05, 4600, 2000, 0.2), 140);
@@ -183,12 +183,12 @@ const VID = (() => {
     const U = V.cu, b = U.b; U.t += dt; WK.cr = 0.66 * ease(U.t / 0.4) * (1 - ease((U.t - 2) / 0.5)); const p = b.id ? NET.peers[b.id] && [NET.peers[b.id].st.x, NET.peers[b.id].st.z] : lug(b.f || b.g); if (!p) { V.cu = null; return; } R.h += clamp(angDiff(R.h, Math.atan2(p[1] - R.z, p[0] - R.x)), -6 * dt, 6 * dt);
     if (U.t > 2 && !U.ya) { U.ya = 1; if (b.id) TR.manda('s', b.id); else { levanta(b.f || b.g); TR.manda('h', r2(p[0]), r2(p[1])); } R.score += 200; sfxBurst(0.12, 2400, 1800, 0.12); say('¡CURADO!<small>+200</small>', 'clean', 2); } if (U.t > 2.5) V.cu = null;
   }
-  const busca = (x, z) => [...TR.CUERPO, ...TR.ECH].find(f => f && (f.w || f.est) && Math.hypot(f.x - x, f.z - z) < 3) || GENTE.find(g => Math.abs(g.o.x - x) < 0.2 && Math.abs(g.o.z - z) < 0.2);
+  const busca = (x, z) => [...TR.CUERPO, ...TR.ECH, ...PEL.VIVO].find(f => f && (f.w || f.est) && Math.hypot(f.x - x, f.z - z) < 3) || GENTE.find(g => Math.abs(g.o.x - x) < 0.2 && Math.abs(g.o.z - z) < 0.2);
   function oye(id, k, a, b, c) {   // avisos de los demás
     if (k === 'a') { const e = busca(a, b); if (e) { if (e.o) TR.recibeG(e, c); tumba(e, c, 6); } } else if (k === 'h') { const e = busca(a, b); if (e) levanta(e); }
     else if (k === 'd' && a === NET.id) detenido(id); else if (k === 's' && a === NET.id && V.m <= 0) { V.v = 100; V.cae = 0; say('TE HA CURADO ' + SH.nom(id).toUpperCase(), 'clean', 2.2); }
   }
-  function mePegan(id, k, a) { dano(dn(k), a); if (k && V.v > 0) cae(OB[k].d > 40 ? 1.1 : 0, a, 2); say('¡' + NOM(k) + ' DE ' + SH.nom(id).toUpperCase() + '!<small>−' + dn(k) + ' de vida</small>', 'fall', 2); }
+  function mePegan(id, k, a) { dano(dn(k), a); if (R.state === 'ride' || R.state === 'air') fall('¡AL AGUA!'); if (k && V.v > 0) cae(OB[k].d > 40 ? 1.1 : 0, a, 2); say('¡' + NOM(k) + ' DE ' + SH.nom(id).toUpperCase() + '!<small>−' + dn(k) + ' de vida</small>', 'fall', 2); }
 
   // =====================================================================================
   //  LOS SOCORRISTAS QUE ACUDEN: uno por playa. Sale corriendo del puesto más cercano, se agacha, lo cura y se vuelve
@@ -196,9 +196,9 @@ const VID = (() => {
   const MED = [{ w: { top: PS_ROSA, bot: PS_MAR, face: 'pol4', src: 'kai', gorra: 0xff4f7d, sz: [1, 1] } }, { w: { top: SOC_LIMA, bot: SOC_NEG, face: 'pol2', src: 'leo', hair: [0.05, 0.03, 0.018], sz: [1.01, 1.02] } }]; for (const m of MED) Object.assign(m, { f: null, st: null, L: [], t: 0, p: { x: 0, z: 0, h: 0, sp: 0, stuck: 0 } });
   const medPose = (f, h, t) => { if (f.cr > 0.1) delante(clamp(f.cr / 0.5, 0, 1), 0.42, 0.52, t); };
   function pide(e) {
-    const [x, z] = lug(e), [d] = cercano(x, z); if (d > 460) { if (e.ko > 0) e.ko = Math.min(e.ko, 10); return; } const M = MED[x < 100 ? 0 : 1]; if (MED.some(m => m.L.some(j => j.e === e))) return; M.L.push({ e, w: rol() === 'soc' && e !== V ? 12 : 1.2 });
+    if (e.med) return; const [x, z] = lug(e), [d] = cercano(x, z); if (d > 460) { if (e.ko > 0) e.ko = Math.min(e.ko, 10); return; } const M = MED[x < 100 ? 0 : 1]; if (MED.some(m => m.L.some(j => j.e === e))) return; M.L.push({ e, w: rol() === 'soc' && e !== V ? 12 : 1.2 });
   }
-  const vale = e => e === V ? V.v < 60 && V.m <= 0 && WK.ph === 'free' && R.state === 'walk' : (e.o || e.w || e.est) && (e.ko > 0 || (e.vi ?? 100) < 50);
+  const vale = e => e === V ? V.v < 60 && V.m <= 0 && WK.ph === 'free' && R.state === 'walk' : (e.o || e.w || e.est || e.ps || e.oc) && (e.ko > 0 || (e.vi ?? 100) < 50);
   function medicos(dt, t) {
     if (V.v < 45 && V.m <= 0 && WK.ph === 'free' && R.state === 'walk' && groundH(R.x, R.z) > 0) pide(V);
     for (const M of MED) {
@@ -206,7 +206,7 @@ const VID = (() => {
       if (!M.st) {
         if (j.w > 0) continue; if (!M.f) { M.f = psBuild({ k: 'bot', ...M.w, pose: medPose }); if (!M.f) continue; } const [x, z] = lug(j.e), [d, q] = cercano(x, z), k = Math.min(1, 38 / Math.max(d, 1)), s = nearestSpot(x + (q[0] - x) * k, z + (q[1] - z) * k, polWalk, 60, 0.7) || q; Object.assign(M.p, { x: s[0], z: s[1], h: Math.atan2(z - s[1], x - s[0]), sp: 0, stuck: 0 }); M.o = s; M.st = 'ven'; M.t = 0; M.f.cr = 0; psSay(M.f, '¡Voy, voy!', 2.4);
       }
-      const p = M.p, f = M.f; if (j && M.st === 'va') { M.st = 'ven'; M.t = 0; }
+      if (PEL.med(M, dt, t)) continue; const p = M.p, f = M.f; if (j && M.st === 'va') { M.st = 'ven'; M.t = 0; }
       if (M.st === 'ven') { if (!j) { M.st = 'va'; M.t = 0; } else { const [x, z] = lug(j.e), d = Math.hypot(x - p.x, z - p.z); if (d < 1.05) { M.st = 'cura'; M.t = 0; psSay(f, j.e === V ? 'Quieto, que te miro eso' : sel(['A ver, déjame ver', 'Tranquilo, ya estoy aquí', 'Esto no es nada']), 2.6); } else { copGo(p, x, z, 4.9, dt); if (p.stuck > 3 || M.t > 26) { [p.x, p.z] = [x + 0.8, z + 0.3]; p.stuck = 0; } } } }
       else if (M.st === 'cura') {
         if (!j) { M.st = 'va'; M.t = 0; } else { const [x, z] = lug(j.e); p.sp = lerp(p.sp, 0, clamp(dt * 8, 0, 1)); p.h += clamp(angDiff(p.h, Math.atan2(z - p.z, x - p.x)), -5 * dt, 5 * dt); if (Math.hypot(x - p.x, z - p.z) > 2.4) { M.st = 'ven'; M.t = 0; } else if (M.t > 3.2) { if (j.e === V) { V.v = 100; say('CURADO<small>los socorristas te han dejado como nuevo</small>', 'clean', 2.4); } else if (j.e.ko > 0) levanta(j.e); else j.e.vi = 100; M.L.shift(); psSay(f, sel(['¡Listo! Con cuidado, ¿eh?', 'Ya está. ¡Bebe agua!', 'Como nuevo']), 2.6); M.st = M.L.length ? 'ven' : 'va'; M.t = 0; } }
@@ -224,7 +224,7 @@ const VID = (() => {
     if (GAME.running && R.state === 'walk' && V.v < 100 && V.m <= 0) { if (POSTAS.some(p => dR(...p) < 8)) V.v = Math.min(100, V.v + 12 * dt); }
     coches(dt); fijos(dt); objetos(dt); medicos(dt, t);
     for (const c of PV.flat()) if (c.z < 3000 && !c.who && !(CAR === c && inCar()) && dR(c.x, c.z) > 220 && SH.solo(c.x, c.z, 200)) { if (rol() !== 'poli' || +delPuerto() !== c.pto) guarda(c); else if (Math.hypot(c.x - c.casa0.x, c.z - c.casa0.z) > 1) aCasa(c); else continue; c.n = (c.n || 0) + 1; }
-    if (V.pgq && WK.ph === 'free' && !(WK.sl > 0)) { V.pgq = 0; TR.pega(); }
+    if (V.pgq && (WK.ph === 'free' || WK.ph === 'nado') && !(WK.sl > 0)) { V.pgq = 0; TR.pega(); }
     barra();
   }
   function show(dt, t) { armas(); for (const c of PV.flat()) c.m.lamp.emissiveIntensity = c.who || CAR === c && inCar() ? Math.sin(t * (V.sir ? 17 : 8)) > 0 ? 3 : 0.2 : 0.15; for (const c of PV) if (c[0].m.doors) { const k = c[0], ab = CAR === k && (WK.ph === 'sit' && k.seat < 0.75 || WK.ph === 'off'); k.m.doors.forEach((o, i) => { const s = i ? 1 : -1; o.rotation.y = lerp(o.rotation.y, ab && s === k.side ? -s * 1.15 : 0, clamp(dt * 8, 0, 1)); }); } }

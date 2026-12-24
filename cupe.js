@@ -21,7 +21,7 @@ const CUPE = (() => {
     const [x, z] = en(s), a = en(Math.max(0, s - 0.02)), b = en(Math.min(TOT, s + 0.02)); let nx = -(b[1] - a[1]), nz = b[0] - a[0]; const l = Math.hypot(nx, nz) || 1; nx = -nx / l; nz = -nz / l; if (s < 0.001) { nx = 1; nz = 0; } if (s > TOT - 0.001) { nx = -1; nz = 0; }
     const e = smooth(1.75, 2.1, Math.abs(x)), h = alto(x), k = (y - 0.52) / Math.max(0.1, h - 0.52); let q = y > 0.52 ? -0.055 * k * k * (1 + e * 0.6) : -0.05 * ((0.52 - y) / 0.32) ** 2;
     for (const w of EJ) { const d = Math.hypot(x - w, y - RU); q += 0.028 * Math.exp(-(((d - ARC - 0.03) / 0.075) ** 2)); }   // las aletas, algo más anchas
-    q += 0.03 * e * smooth(0.28, 0.34, y) * (1 - smooth(0.54, 0.6, y));   // los paragolpes, marcados
+    q += (x < 0 ? 0.042 * smooth(1.72, 1.95, -x) : 0.03 * e) * smooth(0.28, 0.34, y) * (1 - (x < 0 ? smooth(0.585, 0.635, y) : smooth(0.54, 0.6, y)));   // los paragolpes, marcados
     return V3(x + nx * (q + o), y, z + nz * (q + o));
   };
   const malla = (nu, nv, f, lado = 1, dentro) => {   // superficie f(u, v) → punto, con sus normales; lado = -1 la refleja al otro costado
@@ -35,20 +35,40 @@ const CUPE = (() => {
   const PTA = y => -0.34 + 0.2 * smooth(0.55, 0.2, y) - 0.03 * smooth(0.6, 0.9, y), FAL = 0.27;   // borde de atrás de la puerta y por dónde acaba el faldón
   const tira = (sa, sb, n, ya, yb, m, lado, o = 0) => malla(n, m, (u, v) => { const s = lerp(sa, sb, u), x = en(s)[0], y0 = Math.max(bajo(x), ya ? ya(x) : 0), y1 = yb ? yb(x) : alto(x); return chapa(s, lerp(y0, Math.max(y0, y1), v), o); }, lado);
   const parche = (sa, sb, n, ya, yb, m, lado, o = 0.006) => malla(n, m, (u, v) => { const s = lerp(sa, sb, u); return chapa(s, lerp(typeof ya === 'function' ? ya(u) : ya, typeof yb === 'function' ? yb(u) : yb, v), o); }, lado);
+  // la trasera: juntas de la tapa y del paragolpes, el borde levantado del maletero, el tirador, la placa y el escape
+  const LET = { D: [[0, 0, 0, 1], [0, 1, 0.7, 0.8], [0.7, 0.8, 0.7, 0.2], [0.7, 0.2, 0, 0]], R: [[0, 0, 0, 1], [0, 1, 0.7, 0.95], [0.7, 0.95, 0.7, 0.55], [0.7, 0.55, 0, 0.5], [0.25, 0.5, 0.75, 0]], I: [[0.35, 0, 0.35, 1]], F: [[0, 0, 0, 1], [0, 1, 0.7, 1], [0, 0.52, 0.55, 0.52]], T: [[0.35, 0, 0.35, 1], [0, 1, 0.75, 1]], E: [[0, 0, 0, 1], [0, 1, 0.7, 1], [0, 0.52, 0.5, 0.52], [0, 0, 0.7, 0]], A: [[0, 0, 0.35, 1], [0.35, 1, 0.7, 0], [0.15, 0.4, 0.55, 0.4]], M: [[0, 0, 0.05, 1], [0.05, 1, 0.4, 0.45], [0.4, 0.45, 0.75, 1], [0.75, 1, 0.8, 0]], '!': [[0.2, 0.35, 0.35, 1], [0.15, 0, 0.17, 0.08]], ' ': [] };
+  function trasera(P, N, S) {
+    const zs = z => { let a = LL[PL.length - 28], b = TOT; for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (en(m)[1] > z) a = m; else b = m; } return a; }, pt = (z, y, o) => { const q = chapa(zs(Math.abs(z)), y, o); return [q.x, y, z < 0 ? -q.z : q.z]; };
+    const escribe = (L, txt, z, y, w, h, paso, r, col, o) => { for (const c of txt) { for (const [a, b, d, e] of LET[c]) L.push(bar(pt(z + a * w, y + b * h, o), pt(z + d * w, y + e * h, o), r, col, 5)); z += paso; } };
+    for (const s of [-1, 1]) {
+      const co = y => zs(lerp(0.475, 0.525, clamp((y - 0.675) / 0.195, 0, 1))), li = (ya, yb, o) => malla(1, 12, (u, v) => { const y = lerp(ya, yb, v); return chapa(co(y) + (u - 0.5) * 0.008, y, o); }, s);
+      N.push([li(0.865, 0.94, 0.003), 0x16070a], [li(0.632, 0.675, 0.003), 0x16070a]);   // la junta de la tapa, entre los dos pilotos
+      N.push([parche(sX(EJ[1] - ARC - 0.02), TOT, 60, 0.628, 0.637, 1, s, 0.004), 0x16070a], [parche(sX(EJ[1] - ARC - 0.03), TOT, 60, 0.392, 0.4, 1, s, 0.003), 0x4a0a10], [parche(sX(EJ[1] - ARC - 0.03), TOT, 60, 0.362, 0.368, 1, s, 0.003), 0x4a0a10]);
+      P.push([malla(40, 6, (u, v) => { const a = lerp(zs(0.6), TOT, u), [x] = en(a), y = alto(x), k = smooth(0, 0.12, u), q = chapa(a, y, 0); return v < 0.5 ? V3(q.x - 0.012 * k * v * 2, y - 0.012 + (0.012 + 0.024 * k) * v * 2, q.z) : V3(q.x - 0.012 * k + 0.11 * (v - 0.5) * 2, y + 0.024 * k * (1 - (v - 0.5) * 2) + 0.012 * (v - 0.5) * 2, q.z * (1 - 0.02 * (v - 0.5))); }, s), ROJO]);   // el borde levantado
+      N.push([parche(TOT, zs(0.27), 8, 0.795, 0.812, 1, s, 0.006), 0x0d0a0b], [parche(TOT, zs(0.285), 8, 0.668, 0.782, 3, s, 0.004), 0x3a070c]);   // tirador y hueco de la placa
+    }
+    // la placa: negra, con un cuadro amarillo y letras blancas
+    const px = pt(0, 0.727, 0)[0] - 0.016; N.push([rb(0.012, 0.108, 0.53, 0.004), 0x0d0e10, [px, 0.727, 0]]); S.push([rb(0.006, 0.088, 0.098, 0.003), 0xe6d614, [px - 0.007, 0.727, -0.2]]);
+    const L = (a, b, r, c) => bar([px - 0.009, a[1], a[0]], [px - 0.009, b[1], b[0]], r, c, 5); for (const z of [-0.222, -0.18]) N.push(L([z - 0.009, 0.732], [z + 0.009, 0.75], 0.003, NEG), L([z - 0.009, 0.75], [z + 0.009, 0.732], 0.003, NEG)); N.push(L([-0.217, 0.704], [-0.185, 0.704], 0.003, NEG));
+    { let z = -0.125; for (const c of 'DRIFT') { for (const [a, b, d, e] of LET[c]) S.push(L([z + a * 0.062, 0.698 + b * 0.058], [z + d * 0.062, 0.698 + e * 0.058], 0.0085, 0xf4f4f2)); z += c === 'I' ? 0.058 : 0.074; } }
+    escribe(S, 'DRIFT', -0.42, 0.878, 0.02, 0.026, 0.026, 0.0022, 0xd9a441, 0.004); escribe(S, 'TEAM !!', -0.44, 0.838, 0.02, 0.026, 0.026, 0.0022, 0xd9a441, 0.004);
+    // la chapita redonda del centro
+    { const q = pt(0, 0.865, 0.006); N.push([cil(0.03, 0.01, 20), 0x0d0e10, q, MX]); S.push([new T.SphereGeometry(0.016, 12, 9), 0xe8e8e4, [q[0] - 0.002, q[1] + 0.004, 0]], [rb(0.012, 0.016, 0.017, 0.004), 0xe8e8e4, [q[0] - 0.01, q[1] - 0.012, 0]]); for (const z of [-0.006, 0.006]) N.push([new T.SphereGeometry(0.0045, 6, 5), NEG, [q[0] - 0.016, q[1] + 0.003, z]]); }
+    N.push([cil(0.042, 0.2, 16), 0x24272a, [-2.17, 0.215, -0.1], MX], [cil(0.034, 0.205, 14), 0x070808, [-2.172, 0.215, -0.1], MX]);
+  }
   const HE = {};
   function modelo() {
     if (HE.P) return HE; const P = [], N = [], S = [], G = [], s = PL.length;
     // ---- costados, morro y cola
-    const sm = sX(1.93), sf = sX(0.74); P.push([tira(0, sm, 60, null, null, 16, -1), ROJO], [tira(sf, TOT, 220, null, null, 16, -1), ROJO]); N.push([tira(sm, sf, 60, null, null, 16, -1), 0x17191b]);   // por la izquierda, roja con la aleta de delante negra
+    const sm = sX(1.93), sf = sX(0.74); P.push([tira(0, sm, 60, null, null, 16, -1), ROJO], [tira(sf, TOT, 220, null, null, 26, -1), ROJO]); N.push([tira(sm, sf, 60, null, null, 16, -1), 0x17191b]);   // por la izquierda, roja con la aleta de delante negra
     const corte = v => sX(PTA(lerp(FAL, alto(-0.34), v)));
-    P.push([tira(0, sm, 60, null, null, 16, 1), ROJO], [malla(170, 16, (u, v) => { const s0 = corte(v), a = lerp(s0, TOT, u), x = en(a)[0], y0 = Math.max(bajo(x), FAL); return chapa(a, lerp(y0, alto(x), v)); }, 1), ROJO], [tira(sX(EJ[0] - ARC - 0.005), sX(EJ[1] + ARC + 0.005), 60, null, () => FAL, 3, 1), ROJO], [tira(sX(EJ[1] - ARC), TOT, 40, null, () => FAL, 3, 1), ROJO]);
+    P.push([tira(0, sm, 60, null, null, 16, 1), ROJO], [malla(170, 26, (u, v) => { const s0 = corte(v), a = lerp(s0, TOT, u), x = en(a)[0], y0 = Math.max(bajo(x), FAL); return chapa(a, lerp(y0, alto(x), v)); }, 1), ROJO], [tira(sX(EJ[0] - ARC - 0.005), sX(EJ[1] + ARC + 0.005), 60, null, () => FAL, 3, 1), ROJO], [tira(sX(EJ[1] - ARC), TOT, 40, null, () => FAL, 3, 1), ROJO]);
     N.push([malla(150, 16, (u, v) => { const a = lerp(sm, corte(v), u), x = en(a)[0], y0 = Math.max(bajo(x), x > 1.7 ? 0 : FAL); return chapa(a, lerp(y0, alto(x), v)); }, 1), 0x17191b]);
     // ---- capó, tapa del maletero y la bandeja de debajo de los cristales
     const tapa = (xa, xb, n, cr) => malla(n, 20, (u, v) => { const x = lerp(xa, xb, u), z0 = chapa(sX(x), alto(x)).z, w = Math.abs(x) > CO ? (() => { let a = 0, b = z0; const f = x > 0; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (Math.abs(chapa(sZ(m, f), alto(x)).x) > Math.abs(x)) a = m; else b = m; } return a; })() : z0, k = v * 2 - 1; return V3(x, alto(x) + cr(x) * (1 - k * k) + 0.012 * smooth(0.62, 0.7, Math.abs(k)) * (x > 0 ? 1 - smooth(0.9, 1, Math.abs(k)) : 0), w * k); });
     // morro y cola: del contorno de arriba hacia el centro, para que cierre bien la curva
     const cierre = (f) => malla(30, 14, (u, v) => { const zz = ancho(CO) * (u * 2 - 1), sgn = Math.sign(zz) || 1, q = chapa(sZ(Math.abs(zz), f), alto(largo(Math.abs(zz), f))); const xb = f ? CO : -CO, w = chapa(sX(xb), alto(xb)).z, B = V3(xb, 0, w * (u * 2 - 1)); const k = u * 2 - 1, cr = (f ? 0.055 : 0.03) * (1 - k * k); B.y = alto(xb) + cr; q.z = Math.abs(q.z) * sgn; const r = q.clone().lerp(B, v), x = r.x; r.y = lerp(q.y, B.y, Math.pow(v, 0.7)); return r; });
     P.push([cierre(true), ROJO], [cierre(false), ROJO], [tapa(0.86, CO, 24, () => 0.055), ROJO], [tapa(-CO, -1.42, 12, () => 0.03), ROJO]);
-    P.push([rb(0.09, 0.022, 1.4, 0.009), ROJO, [-2.13, 0.972, 0], [0, 0, -0.16]]);   // el labio del maletero
     // ---- la cabina: perfil del techo y cuánto se mete hacia dentro
     const Y0 = 0.915, YT = 1.365, LUZ = [[0.98, 0.9], [0.66, 1.075], [0.3, 1.255], [0.04, 1.335], [-0.3, 1.365], [-0.62, 1.352], [-0.95, 1.275], [-1.28, 1.13], [-1.62, 0.962]], CR = new T.CatmullRomCurve3(LUZ.map(p => V3(p[0], p[1], 0)), false, 'centripetal'), wz = y => lerp(0.795, 0.565, Math.pow(clamp((y - Y0) / (YT - Y0), 0, 1), 1.15));
     const arriba = (ta, tb, n, va, vb, m, o = 0) => malla(n, m, (u, v) => { const q = CR.getPoint(lerp(ta, tb, u)), k = lerp(va, vb, v), pl = q.x > 0 ? 0.1 : -0.07; return V3(q.x + pl * (1 - k * k) * smooth(1.36, 0.95, q.y), q.y + (0.02 + 0.012 * smooth(1.2, 1.36, q.y)) * (1 - k * k) + o, wz(q.y) * k); });
@@ -72,9 +92,14 @@ const CUPE = (() => {
       const a = sZ(0.33, true), b = sX(1.83); N.push([parche(a, b, 24, u => lerp(0.545, 0.625, u ** 1.6), u => lerp(0.638, 0.725, u), 5, s, 0.008), 0x23272b]); G.push([parche(a, b, 24, u => lerp(0.545, 0.625, u ** 1.6), u => lerp(0.638, 0.725, u), 5, s, 0.02), 0xffffff]);
       for (const z of [0.43, 0.6]) { const q = chapa(sZ(z, true), 0.6, 0.012), r = z > 0.5 ? 0.047 : 0.04; S.push([cil(r, 0.012, 20), 0xfff8e4, [q.x, z > 0.5 ? 0.61 : 0.597, s * q.z], [0, 0, Math.PI / 2 - 0.12]], [new T.TorusGeometry(r, 0.007, 6, 22), 0xd5d9db, [q.x + 0.006, z > 0.5 ? 0.61 : 0.597, s * q.z], [0, Math.PI / 2, 0]]); }
       S.push([parche(sX(1.88), sX(1.8), 5, 0.652, 0.71, 2, s, 0.022), 0xf0a030]); { const q = chapa(sZ(0.62, true), 0.3, 0.004); S.push([cil(0.045, 0.012, 16), 0xf2f1e6, [q.x, 0.3, s * q.z], [0, s * -0.25, Math.PI / 2]]); }
-      // pilotos: rojos abajo y claros arriba, y siguen por la tapa del maletero
-      const pa = sX(-1.9), pb = sZ(0.36, false), pm = sZ(0.5, false); S.push([parche(pa, pm, 18, u => lerp(0.755, 0.7, u), u => lerp(0.87, 0.835, u), 5, s, 0.012), 0xb01218], [parche(pa, pm, 18, u => lerp(0.873, 0.838, u), u => lerp(0.91, 0.89, u), 3, s, 0.012), 0xe9e6e2], [parche(pm + 0.012, pb, 8, 0.7, 0.79, 3, s, 0.012), 0xb01218], [parche(pm + 0.012, pb, 8, 0.793, 0.86, 3, s, 0.012), 0xdcd8d4]);
-      S.push([cil(0.034, 0.16, 14), 0x8f959a, [-2.2, 0.215, 0.46 + (s > 0 ? 0.1 : 0)], MX], [cil(0.026, 0.165, 12), 0x0c0d0e, [-2.203, 0.215, 0.46 + (s > 0 ? 0.1 : 0)], MX]);
+      // pilotos en dos piezas: la grande en la aleta, con la punta redondeada hacia el costado, y la pequeña en la tapa, más baja; franja clara arriba y rojo debajo
+      const sZf = z => { let a = LL[PL.length - 28], b = TOT; for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (en(m)[1] > z) a = m; else b = m; } return a; }, arc = k => Math.sqrt(1 - (1 - clamp(k, 0, 1)) ** 2), pa = sX(-1.87), corteZ = (y, o) => sZf(lerp(0.475, 0.525, clamp((y - 0.675) / 0.195, 0, 1)) + o);
+      const pil = (n, m, y0, y1, s0, s1, o) => malla(n, m, (u, v) => { const y = lerp(y0(u), y1(u), v); return chapa(lerp(s0(y), s1(y), u), y, o); }, s);
+      const A0 = u => 0.74 - 0.065 * arc(u / 0.16), A1 = u => 0.75 + 0.12 * arc(u / 0.5), AM = u => A1(u) - 0.058 * smooth(0.02, 0.45, u), sA = () => pa, sB = y => corteZ(y, 0.009);
+      const B0 = u => 0.675 + 0.03 * (1 - arc((1 - u) / 0.12)), B1 = u => 0.81 - 0.03 * (1 - arc((1 - u) / 0.22)), BM = () => 0.752, sC = y => corteZ(y, -0.009), sD = () => sZf(0.335);
+      N.push([pil(26, 6, u => A0(u) - 0.007, u => A1(u) + 0.007, () => pa - 0.008, y => corteZ(y, 0.002), 0.009), 0x120709], [pil(12, 5, u => B0(u) - 0.007, u => B1(u) + 0.007, y => corteZ(y, -0.003), () => sZf(0.327), 0.009), 0x120709]);
+      S.push([pil(26, 6, A0, AM, sA, sB, 0.017), 0xc4141b], [pil(26, 3, AM, A1, sA, sB, 0.017), 0xeceae8], [pil(12, 4, B0, BM, sC, sD, 0.017), 0x6d1016], [pil(12, 3, BM, B1, sC, sD, 0.017), 0xe2dfdd]);
+      for (let i = 0; i < 6; i++) { const k = 0.42 + i * 0.09, sk = q => y => lerp(pa, corteZ(y, 0.009), k + q); S.push([pil(1, 4, () => 0.69, () => AM(k) - 0.012, sk(0), sk(0.012), 0.0185), 0x7d0a10]); }
       // pasos de rueda y baquets
       for (const x of EJ) N.push([new T.CylinderGeometry(ARC - 0.005, ARC - 0.005, 0.34, 26, 1, false), 0x0b0c0d, [x, RU + 0.01, s * 0.6], MZ]);
       N.push([rb(0.5, 0.12, 0.44, 0.05), 0x1d1f23, [-0.3, 0.42, s * 0.36], [0, 0, 0.12]], [rb(0.12, 0.62, 0.46, 0.05), 0x1d1f23, [-0.6, 0.74, s * 0.36], [0, 0, 0.2]], [rb(0.1, 0.2, 0.28, 0.04), 0x1d1f23, [-0.68, 1.1, s * 0.36], [0, 0, 0.2]]); for (const k of [-1, 1]) N.push([rb(0.16, 0.4, 0.05, 0.02), 0x1d1f23, [-0.53, 0.76, s * 0.36 + k * 0.215], [0, 0, 0.2]], bar([-0.54, 1.0, s * 0.36 + k * 0.07], [-0.4, 0.5, s * 0.36 + k * 0.08], 0.018, 0x9c1f1f, 6));
@@ -83,8 +108,9 @@ const CUPE = (() => {
     }
     N.push(bar([-0.76, 1.29, -0.5], [-0.76, 1.29, 0.5], 0.02, 0x8d9296), bar([0.12, 1.27, -0.52], [0.12, 1.27, 0.52], 0.016, 0x8d9296));
     // ---- morro y cola: calandra lisa, toma de aire y placa en blanco
-    for (const s of [-1, 1]) N.push([parche(0, sZ(0.27, true), 8, 0.56, 0.62, 2, s, 0.008), NEG], [parche(0, sZ(0.5, true), 14, 0.235, 0.335, 3, s, 0.006), NEG], [parche(TOT, sZ(0.62, false), 14, 0.255, 0.31, 2, s, 0.006), NEG], [parche(TOT, sZ(0.33, false), 8, 0.665, 0.8, 3, s, 0.006), 0x7a0c14]);
-    S.push([rb(0.012, 0.11, 0.5, 0.004), 0xf3f4f2, [XF + 0.045, 0.43, 0]], [rb(0.012, 0.11, 0.5, 0.004), 0xf3f4f2, [XR - 0.022, 0.735, 0]], [cil(0.03, 0.02, 14), 0xd8322a, [XR - 0.045, 0.3, 0.3], MX], [cil(0.04, 0.02, 14), 0xd8322a, [XF + 0.03, 0.27, -0.35], MX]);
+    for (const s of [-1, 1]) N.push([parche(0, sZ(0.27, true), 8, 0.56, 0.62, 2, s, 0.008), NEG], [parche(0, sZ(0.5, true), 14, 0.235, 0.335, 3, s, 0.006), NEG], [parche(TOT, sZ(0.56, false), 14, 0.275, 0.35, 3, s, 0.004), NEG]);
+    S.push([rb(0.012, 0.11, 0.5, 0.004), 0xf3f4f2, [XF + 0.045, 0.43, 0]], [cil(0.04, 0.02, 14), 0xd8322a, [XF + 0.03, 0.27, -0.35], MX]);
+    trasera(P, N, S);
     // ---- por dentro y por debajo
     N.push([rb(3.7, 0.08, 1.3, 0.03), 0x0d0e10, [0, 0.21, 0]], [rb(2.3, 0.05, 1.36, 0.02), 0x222428, [-0.35, 0.3, 0]], [rb(0.9, 0.5, 1.2, 0.05), 0x101113, [1.4, 0.45, 0]], [rb(0.05, 0.62, 1.62, 0.02), 0x0b0c0d, [0.99, 0.52, 0]], [rb(0.8, 0.45, 1.2, 0.05), 0x101113, [-1.75, 0.5, 0]], [rb(0.32, 0.2, 1.42, 0.07), 0x202327, [0.62, 0.83, 0]], [rb(0.3, 0.12, 0.42, 0.05), 0x202327, [0.5, 0.93, -0.36]], [rb(0.8, 0.02, 1.4, 0.008), 0x17191b, [-1.3, 0.87, 0]]);
     for (const s of [-1, 1]) N.push([rb(1.12, 0.5, 0.04, 0.015), 0x1c1e21, [0.18, 0.62, s * 0.76]]);

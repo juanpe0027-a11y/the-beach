@@ -107,13 +107,13 @@ const TRA = [], TR = (() => {
   function gente(dt, t) {
     const cx = camera.position.x, cz = camera.position.z, use = {};
     for (const w of PASEO) { const p = deAqui(w), f = w.f, d = Math.hypot((f ? f.x : p[0]) - cx, (f ? f.z : p[1]) - cz), i = w.k % NB; if (f && d > VISTO + 12) { w.f = null; f.w = null; } else if (!f && d < VISTO && (!use[i] || d < use[i][0])) use[i] = [d, w, p]; }
-    for (const i in use) { const [, w, p] = use[i]; let f = CUERPO[i]; if (f && f.w) continue; if (!f) { if (!puede()) continue; f = CUERPO[i] = monta(LOOK[(i * 3 + 1) % LOOK.length], { pose }); if (!f) continue; } w.f = f; f.w = w; VID.limpia(f); Object.assign(f, { x: p[0], z: p[1], a: p[2], sp: w.sp, go: 0, pro: 0, lt: 0, nc: 0, lad: 0, sl: 0 }); }
+    for (const i in use) { const [, w, p] = use[i]; let f = CUERPO[i]; if (f && f.w) continue; if (!f) { if (!puede()) continue; f = CUERPO[i] = monta(LOOK[(i * 3 + 1) % LOOK.length], { pose }); if (!f) continue; } w.f = f; f.w = w; VID.limpia(f); PEL.limpia(f); Object.assign(f, { x: p[0], z: p[1], a: p[2], sp: w.sp, go: 0, pro: 0, lt: 0, nc: 0, lad: 0, sl: 0 }); }
     for (const f of CUERPO) if (f) {
       if (!f.w) { f.inn.visible = false; if (f.label) f.label.visible = false; continue; } f.inn.visible = true; f.go = Math.max(0, f.go - dt); f.pro = Math.max(0, f.pro - dt); f.par = Math.max(0, (f.par || 0) - dt);
       const w = f.w, p = deAqui(w), dx = p[0] - f.x, dz = p[1] - f.z, d = Math.hypot(dx, dz), n = Math.hypot(R.x - f.x, R.z - f.z), aTi = Math.atan2(R.z - f.z, R.x - f.x);
-      if (VID.npc(f, dt) || aparta(f, dt)); else if (f.par > 0) f.sp = 0; else if (f.go > 0) {
+      if (PEL.rea(f, dt) || aparta(f, dt)); else if (f.par > 0) f.sp = 0; else if (f.go > 0) {
         if (f.go > 1.45) { anda(f, f.ca, 1.7 * dt); f.sp = 1.7; } else { f.sp = lerp(f.sp, 0, clamp(dt * 8, 0, 1)); if (f.go < 1) psTurn(f, aTi, dt, 6); }
-        if (f.nc > 2 && f.go < 0.5) { f.nc = 0; if (n < 2.2 && WK.ph === 'free') { f.sl = 0.02; f.go = 0; f.pro = 0; devuelve(); } } else if (f.go < 0.05) f.pro = 1.6;
+        if (f.go < 0.05) f.pro = 1.6;
       } else if (f.pro > 0 || f.sl > 0) { f.sp = lerp(f.sp, 0, clamp(dt * 8, 0, 1)); psTurn(f, aTi, dt, 6); } else if (d > 45) { f.x = p[0]; f.z = p[1]; }
       else {   // sigue su camino; si se ha quedado atrás aprieta el paso, y rodea lo que haya
         const de = d < 0.6, a = de ? p[2] : Math.atan2(dz, dx); f.ck = (f.ck || 0) - dt; if (f.ck <= 0) { f.ck = 0.5; f.ob = OBST.filter(o => Math.abs(o[0] - f.x) < 6 && Math.abs(o[1] - f.z) < 6 && o[2] > 0 && o[2] < 2.2); }
@@ -124,11 +124,11 @@ const TRA = [], TR = (() => {
       }
       pinta(f, dt, t);
     }
-    for (const f of ECH) if (f.est) echado(f, dt, t);
+    for (const f of ECH) if (f.est) echado(f, dt, t); PEL.vivos(dt, t);
   }
   function pinta(f, dt, t) {
     const d = Math.hypot(camera.position.x - f.x, camera.position.z - f.z); f.sk++; if (f.sl > 0) { f.sl += dt * 1.9; if (f.sl > 1) f.sl = 0; }
-    PSV.W.sl = f.sl || 0; if (d > 55 && f.sk % 3) { f.inn.position.x = f.x; f.inn.position.z = f.z; } else psPose(f, d > 55 ? dt * 3 : dt, t); PSV.W.sl = 0; rotulo(f, f.x, f.inn.position.y + 2.1, f.z, dt);
+    if (d > 55 && f.sk % 3) { f.inn.position.x = f.x; f.inn.position.z = f.z; } else psPose(f, d > 55 ? dt * 3 : dt, t); rotulo(f, f.x, f.inn.position.y + 2.1, f.z, dt);
   }
 
   // ---- a quien le quitas el coche: baja por el otro lado, protesta, corre un poco detrás y se queda allí
@@ -136,12 +136,13 @@ const TRA = [], TR = (() => {
   function echa(c) {
     let f = c.rid; const s = c === CAR ? -(CAR.side || 1) : -1, C = CAR; CAR = c; let [x, z] = carPt(c.K.door[0], s * (c.K.door[1] + 0.25)); if (!pisa(x, z)) [x, z] = carPt(-c.K.l - 0.7, 0); CAR = C;
     if (f) c.rid = null; else { f = ECH.find(q => !q.est); if (!f && ECH.length > 2) f = ECH[0]; if (!f) f = monta(LOOK[1 + (c.quien || 0) % 7], { pose }); if (!f) return; }
-    if (!ECH.includes(f)) ECH.push(f); VID.limpia(f); Object.assign(f, { c, est: 'fuera', te: 0, x, z, a: Math.atan2(c.z - z, c.x - x), sp: 0, go: 0, pro: 2.4, lt: 0, nc: 0, sl: 0 }); f.inn.visible = true; habla(f, MIO, 2.8);
+    if (!ECH.includes(f)) ECH.push(f); VID.limpia(f); PEL.limpia(f); Object.assign(f, { c, est: 'fuera', te: 0, x, z, a: Math.atan2(c.z - z, c.x - x), sp: 0, go: 0, pro: 2.4, lt: 0, nc: 0, sl: 0 }); f.inn.visible = true; habla(f, MIO, 2.8);
   }
   function echado(f, dt, t) {
     f.te += dt; const c = f.c, d = Math.hypot(camera.position.x - f.x, camera.position.z - f.z), n = Math.hypot(c.x - f.x, c.z - f.z), m = Math.hypot(R.x - f.x, R.z - f.z); f.go = Math.max(0, f.go - dt); f.pro = Math.max(0, f.pro - dt);
     if (f.te > 1 && c.onT || f.te > 25 && d > 70 || d > 260) { f.est = null; f.inn.visible = false; if (f.label) f.label.visible = false; return; }
-    if (VID.npc(f, dt) || aparta(f, dt)); else if (f.go > 0) { f.sp = f.go > 1.45 ? 1.5 : 0; if (f.go > 1.45) anda(f, f.ca, 1.6 * dt); }
+    if (f.zira && !(f.zp > 0 || f.zh > 0) && m < 4.5 && PEL.alcance()) PEL.enfada(f);
+    if (PEL.rea(f, dt) || aparta(f, dt)); else if (f.go > 0) { f.sp = f.go > 1.45 ? 1.5 : 0; if (f.go > 1.45) anda(f, f.ca, 1.6 * dt); }
     else if (f.te > 1.4 && f.te < 9 && n > 3.2 && n < 45) { psTurn(f, Math.atan2(c.z - f.z, c.x - f.x), dt, 6); f.sp = lerp(f.sp, 3.9, clamp(dt * 3, 0, 1)); anda(f, f.a, f.sp * dt); f.pro = 0.3; if (Math.random() < dt * 0.5) habla(f, MIO); }
     else { f.sp = lerp(f.sp, 0, clamp(dt * 5, 0, 1)); psTurn(f, Math.atan2((m < n ? R.z : c.z) - f.z, (m < n ? R.x : c.x) - f.x), dt, 5); if (Math.random() < dt * 0.12 && m < 20) { f.pro = 1.5; habla(f, ['¡Devuélvemelo!', 'Llamaré al seguro...', '¡Y ahora me toca andar!', '¡Que tengo prisa!']); } }
     f.inn.visible = d < 160; if (f.inn.visible) pinta(f, dt, t);
@@ -310,7 +311,7 @@ const TRA = [], TR = (() => {
   function blanco() {   // a quién tienes a mano: alguien del paseo, uno de la playa, a quien le has quitado el coche o un amigo de la sala
     if (CO.t > 0 || WK.sl > 0) return null; let b = null, bd = 1.55; const ve = (x, z, o) => { if (VID.fuera(o)) return; const d = Math.hypot(x - R.x, z - R.z); if (d < bd && d > 0.05 && Math.abs(angDiff(R.h, Math.atan2(z - R.z, x - R.x))) < 1.15) { bd = d; b = { x, z, ...o }; } };
     for (const f of CUERPO) if (f && f.w && f.inn.visible) ve(f.x, f.z, { f }); for (const f of ECH) if (f.est && f.inn.visible) ve(f.x, f.z, { f }); for (const g of GENTE) if (Math.abs(g.o.x - R.x) < 2 && Math.abs(g.o.z - R.z) < 2) if (!g.no) ve(g.o.x, g.o.z, { g });
-    for (const id in NET.peers) { const s = NET.peers[id].st; if (s && s.p && s.s === 3 && !s.pa && !s.sw && !(s.j && s.j[10] > 0.5) && performance.now() - NET.peers[id].seen < 4000) ve(s.x, s.z, { id }); } VID.conCoche(ve); return VID.verbo(b);
+    for (const id in NET.peers) { const s = NET.peers[id].st; if (s && s.p && s.s === 3 && !s.pa && !s.sw && !(s.j && s.j[10] > 0.5) && performance.now() - NET.peers[id].seen < 4000) ve(s.x, s.z, { id }); } PEL.mano(ve); VID.conCoche(ve); return VID.verbo(b);
   }
   const plas = v => { sfxBurst(0.07, 7500, 1500, 0.6 * v); sfxBurst(0.13, 2200, 350, 0.3 * v); sfxThump(210, 0.22 * v, 0.07); };
   function colleja(b) {
@@ -323,11 +324,9 @@ const TRA = [], TR = (() => {
   }
   const pum = v => { sfxThump(95, 0.5 * v, 0.09); sfxBurst(0.06, 2600, 700, 0.4 * v); };
   function impacta() {   // cuando la mano llega
-    const { b, a, k } = CO.g; CO.g = null; (k ? plas : pum)(1); if (b.f) recibe(b.f, a); else if (b.g) recibeG(b.g, a); else say('¡' + VID.NOM(k) + ' A ' + SH.nom(b.id).toUpperCase() + '!', 'clean', 1.4); VID.golpe(b, k, a, true); for (let i = 0; i < 4; i++) emit(b.x, R.y + 1.6, b.z, (Math.random() - 0.5) * 1.6, 0.6 + Math.random(), (Math.random() - 0.5) * 1.6, 0.12, 0.35);
+    const { b, a, k } = CO.g; CO.g = null; (k ? plas : pum)(1); if (b.c) PEL.coche(b.c, a, k); else if (b.k) PEL.mar(b.k, a, k); else if (b.f) PEL.dale(b.f, a, k, true); else if (b.g) recibeG(b.g, a); else { const v = NET.peers[b.id]; if (v && v.vis && v.vis.h) { PEL.impacto(v.vis.h, a, v.st.h || 0, k ? 1.15 : 0.9); v.vis.gq = 1; } say('¡' + VID.NOM(k) + ' A ' + SH.nom(b.id).toUpperCase() + '!', 'clean', 1.4); } if (b.f && !b.f.cop && !b.f.bar || b.g) VID.golpe(b, k, a, true); for (let i = 0; i < 4; i++) emit(b.x, R.y + 1.6, b.z, (Math.random() - 0.5) * 1.6, 0.6 + Math.random(), (Math.random() - 0.5) * 1.6, 0.12, 0.35);
   }
-  function recibe(f, a) { f.go = 1.9; f.ca = a; f.nc = (f.nc || 0) + 1; f.lt = 0; habla(f, f.nc > 2 && f.w ? '¡TOMA, PARA TI!' : AY); }
   function recibeG(g, a) { g.t = 1.1; g.a = a; if (!DADOS.includes(g)) DADOS.push(g); g.lt = 0; habla(g, AY); }
-  function devuelve() { setTimeout(() => { pum(0.9); WK.gp = 1; VID.dano(8); say('¡TE LA HAN DEVUELTO!<small>−8 de vida</small>', 'fall', 1.8); }, 200); }
   function playa(dt) {   // los de la playa, que son muñecos fijos, se balancean del golpe
     for (let i = DADOS.length; i--;) {
       const g = DADOS[i], o = g.o, k = Math.sin(clamp(g.t / 1.1, 0, 1) * Math.PI), s = o.s ?? 1; g.t -= dt; rotulo(g, o.x, o.y + 2.1, o.z, dt); if (g.t < -3) { DADOS.splice(i, 1); continue; } if (g.no || g.kk > 0) continue;
@@ -348,13 +347,13 @@ const TRA = [], TR = (() => {
         if (k === 'g') { const o = CARS[a]; if (o && o.tra && o.onT) golpea(o, b, c, d); }
         else if (k === 'm') { const q = MUEB.find(m => Math.abs((m.ob ? m.x0 : m.o.x) - a) < 0.3 && Math.abs((m.ob ? m.z0 : m.o.z) - b) < 0.3); if (q) lanza(q, c, d); }
         else if (k === 'c') {
-          const q = Math.hypot(b - R.x, c - R.z); if (a === NET.id) { WK.gp = 1; (e ? plas : pum)(1); VID.mePegan(id, e || 0, d); continue; } if (q < 30) plas((1 - q / 30) * 0.8); if (a) continue;
-          const f = [...CUERPO, ...ECH].find(f => f && (f.w || f.est) && Math.hypot(f.x - b, f.z - c) < 2.5), g = f ? null : GENTE.find(g => Math.abs(g.o.x - b) < 0.2 && Math.abs(g.o.z - c) < 0.2); if (f) recibe(f, d); else if (g) recibeG(g, d); if (f || g) VID.golpe({ f, g }, e || 0, d, false);
+          const q = Math.hypot(b - R.x, c - R.z); if (a === NET.id) { PEL.impacto(HUMAN, d, inCar() ? CAR.h : R.h, e ? 1.15 : 0.9, !inCar()); WK.gp = 1; (e ? plas : pum)(1); VID.mePegan(id, e || 0, d); continue; } if (q < 30) (e ? plas : pum)((1 - q / 30) * 0.8); if (a) { const v = NET.peers[a] && NET.peers[a].vis; if (v && v.h) PEL.impacto(v.h, d, NET.peers[a].st.h || 0, 0.9); continue; }
+          const f = [...CUERPO, ...ECH, ...PEL.VIVO].find(f => f && (f.w || f.est) && Math.hypot(f.x - b, f.z - c) < 2.5), g = f ? null : GENTE.find(g => Math.abs(g.o.x - b) < 0.2 && Math.abs(g.o.z - c) < 0.2); if (f) PEL.dale(f, d, e || 0, false); else if (g) recibeG(g, d); if (f || g) VID.golpe({ f, g }, e || 0, d, false);
         } else VID.oye(id, k, a, b, c);
       }
     }
   }
-  const solido = (x, z) => [...CUERPO, ...ECH].some(f => f && (f.w || f.est) && f.inn.visible && Math.hypot(f.x - x, f.z - z) < 0.42 && Math.hypot(f.x - R.x, f.z - R.z) > Math.hypot(f.x - x, f.z - z));
-  return { tick, tras, coge, echa, choca, empuja, blanco, colleja, pega, net, solido, RT, PASEO, CUERPO, ECH, MU, en, lanza, golpea, LOOK, monta, pose, sentado, pinta, anda, pisa, habla, coloca, manda, recibeG, devuelve, rotulo, apunta: g => { g.t = 0; if (!DADOS.includes(g)) DADOS.push(g); } };
+  const solido = (x, z) => PEL.solido(x, z) || [...CUERPO, ...ECH].some(f => f && (f.w || f.est) && f.inn.visible && Math.hypot(f.x - x, f.z - z) < 0.42 && Math.hypot(f.x - R.x, f.z - R.z) > Math.hypot(f.x - x, f.z - z));
+  return { tick, tras, coge, echa, choca, empuja, blanco, colleja, pega, net, solido, RT, PASEO, CUERPO, ECH, MU, en, lanza, golpea, LOOK, monta, pose, sentado, pinta, anda, pisa, habla, coloca, manda, recibeG, rotulo, aparta, planta, apunta: g => { g.t = 0; if (!DADOS.includes(g)) DADOS.push(g); } };
 })();
 window.__TR = TR;

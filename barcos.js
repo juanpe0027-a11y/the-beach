@@ -81,7 +81,7 @@ const NAD = (() => {
     const dt = clamp(t - wkLast, 0, 0.05); wkLast = t; const up = 0.95, lift = 0.08 * Math.sin(S.th), k = smooth(0.4, 1.4, S.th); pqt.y.setFromAxisAngle(UP, -R.h).multiply(pqt.z.setFromAxisAngle(pqt.Z, -S.th)); riderRoot.position.set(R.x, R.y + up + lift, R.z).sub(pqt.v.set(0, up, 0).applyQuaternion(pqt.y)); riderRoot.quaternion.copy(pqt.y);
     inner.position.y = -0.9; trick.rotation.set(0, 0, 0); body.rotation.y = Math.PI / 2; bodyLie(body, 0); riderRoot.updateMatrixWorld(true);
     poseWalk(STILL, HUMAN, 'kite', t); for (const [A, E, S_, s, o] of [[J.aF, J.eF, J.sF, 1, 0], [J.aB, J.eB, J.sB, -1, 1.3]]) { const w = t * 2.6 + o; A.set(s * (0.52 + 0.12 * Math.sin(w)), 1.2 + 0.06 * Math.cos(w), 0.3 + 0.12 * Math.cos(w)); E.lerpVectors(S_, A, 0.5); E.y -= 0.07; } J.fF.z += 0.13 * Math.sin(t * 3.4); J.fB.z -= 0.13 * Math.sin(t * 3.4); J.gF = J.gB = 0.2;   // quieto: a flote, moviendo los brazos
-    saveJ(); poseSwim(HUMAN, t); mixJ(k); placeGear(dt); if (HUMAN) poseHuman(HUMAN, J);
+    saveJ(); poseSwim(HUMAN, t); mixJ(k * (1 - (WK.sl > 0 ? 1 : 0))); if (WK.sl > 0) { const u = WK.sl, q = u < 0.36 ? ease(u / 0.36) : 1 - ease((u - 0.36) / 0.64), F = WK.pz, A = F ? J.aF : J.aB, E = F ? J.eF : J.eB, s = F ? 1 : -1; A.lerp(pqt.v.set(s * 0.05, 1.5, 0.66), q); E.lerp(pqt.v.set(s * 0.18, 1.42, 0.34), q); } placeGear(dt); if (HUMAN) poseHuman(HUMAN, J);
   }
   return { on, S, agua, entra, step, place };
 })();
