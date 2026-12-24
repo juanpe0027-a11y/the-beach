@@ -41,6 +41,7 @@ Para jugar a mano sin entrar en la sala: `node pruebas/jugar.mjs --ver`.
 |---|---|
 | `R` | El jugador: posición, rumbo, velocidad y estado |
 | `WK` | A pie o subido a algo. `WK.ph` dice a qué: `free`, `drive`, `nado`, `kayak`, `ketch`, `pesca`, `bbuc`, `buzo`, `boat`… |
+| `ACT` | Las fichas: lo que cada actividad cuenta de sí misma (`actividades.js`) |
 | `CAR`, `CARS` | El vehículo que usas o tienes cerca, y todos. `c.K` es su ficha; `c.m`, su modelo |
 | `J` | La postura del cuerpo |
 | `GAME` | Modo (`kite`, `wing`, `sup`), pausa y reloj |
@@ -71,5 +72,6 @@ Para jugar a mano sin entrar en la sala: `node pruebas/jugar.mjs --ver`.
 
 ## Hacia dónde vamos
 
-Por pasos pequeños, sin parar las novedades: que cada actividad tenga una ficha con sus botones, cámara, música y datos de la sala, para no
-repartir `WK.ph === '…'` por todo el juego; y, más adelante, módulos. No lo hagas de golpe ni de paso con otro cambio.
+Por pasos pequeños, sin parar las novedades: que cada actividad tenga su ficha (`ACT`, en `actividades.js`), para no repartir
+`WK.ph === '…'` por todo el juego; y, más adelante, módulos. **Las actividades nuevas nacen ya con ficha.** Las antiguas se pasan de una en
+una, sin mezclarlo con otro cambio: faltan nadar, barca de wake, pasajero, camilla y conducir.

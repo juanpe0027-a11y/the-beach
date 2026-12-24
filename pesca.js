@@ -330,3 +330,4 @@ const PES = (() => {
 window.__PES = PES;
 { const m = window.__mov; window.__mov = (x, z) => m(x, z) || (!PES.isSelf() && !PES.on.v && PES.inHull(x, z, 0.3) ? 'la barca de pesca' : null); }
 PLACES.push(PES.PLV); bigEl.querySelector('.bmP').insertAdjacentHTML('beforeend', `<button data-i="${PLACES.length - 1}">${PES.PLV[0]}</button>`);
+ACT.pesca = { paso: dt => PES.step(dt), mando: () => PES.on.fish ? 'APUNTAR' : 'TIMÓN', musica: 'sup', marcador: () => marca(PES.hud()) };   // su ficha

@@ -405,3 +405,4 @@ const PIR = (() => {
 window.__mov = (x, z) => KET.isSelf() ? null : KET.inHull(x, z, 0.4) && !KET.on.v ? 'el velero' : PIR.at(x, z) ? 'una piragua' : null;
 window.__KET = KET;
 PLACES.push(KET.PLV); bigEl.querySelector('.bmP').insertAdjacentHTML('beforeend', `<button data-i="${PLACES.length - 1}">${KET.PLV[0]}</button>`);
+ACT.ketch = { paso: dt => KET.step(dt), mando: 'TIMÓN', musica: 'sup', marcador: () => marca(KET.hud()) };   // su ficha (actividades.js)

@@ -16,23 +16,20 @@ Ejemplo pequeño y completo: `quad.js`.
 
 ## Una actividad en la que el jugador va subido a algo
 
-Ejemplo: `kayak.js`. Elige un valor nuevo para `WK.ph` y busca `'kayak'` en todo el código. **Si te dejas un sitio no sale ningún error**:
-solo falla un botón, la cámara o la música.
+Ejemplo: `kayak.js`. Elige un valor nuevo para `WK.ph` y **haz su ficha**: `ACT.kayak = { … }`, al final del archivo de la actividad.
+Los campos están explicados en `actividades.js`. Con la ficha ya funcionan solos el movimiento, el cuerpo, la cámara de a pie, los textos
+de los botones, el marcador, la música y que te traigan el material. **No añadas `WK.ph === '…'` en `andar.js`, `juego.js`, `musica.js`
+ni `recoge.js`**: si necesitas algo que la ficha no tiene, añade un campo a la ficha.
+
+Lo que la ficha todavía no cubre:
 
 | Archivo | Dónde | Para qué |
 |---|---|---|
-| `andar.js` | `AUTO` | Que no lo trate como un movimiento automático |
-| `andar.js` | `updateWalk` | Moverse: llama a tu `step(dt)`. El orden importa: lo que va detrás de `anula()` se puede cancelar |
-| `andar.js` | `placeWalk` | Colocar el cuerpo: `place(t)` |
-| `andar.js` o `juego.js` | cámara de a pie o `updateCamera` | Distancia y altura, o tu propia cámara |
-| `juego.js` | `drawSticks` | Texto del mando y de los botones de acción y de bajar |
-| `juego.js` | `hud` | Marcador |
+| `juego.js` | `updateCamera` | Solo si llevas tu propia cámara |
 | `juego.js` | `frame` | Si algo se mueve aunque no vayas subido: `tick(dt, t)` |
 | `juego.js` | `netSend` | Lo que mandas a los demás, con una clave nueva |
 | `juego.js` | `MOV`, dentro de `NTX` | Añade la clave si cambia sin parar: así gasta menos datos |
 | `juego.js` | `posePeer` | Cómo te ven los demás |
-| `musica.js` | `mood` | Qué música suena |
-| `recoge.js` | lista que empieza por `'free', 'drive'` | Que te traigan el material |
 | `barcos.js` | `NAD.step`, `ABO` | Subirse desde el agua o desde otro barco |
 | `viaje.js` | `travel`, `drawBig` | Viajar con el mapa mientras vas subido, y su punto |
 

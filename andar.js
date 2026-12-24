@@ -7,7 +7,7 @@
 // =====================================================================================
 const WK = { ph: null, t: 0, mix: 0, sp: 0, gait: 0, cr: 0, carry: 0, right: 0, kg: 0, bar: 'hand', grace: 0, gear: null, ks: null, bd: null, wg: null, cy: 0, cp: 0.2, cd: 6, camT: 9, stuck: 0 };
 const ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
-const AUTO = () => WK.ph && WK.ph !== 'free' && WK.ph !== 'drive' && WK.ph !== 'sled' && WK.ph !== 'pass' && WK.ph !== 'pier' && WK.ph !== 'boat' && WK.ph !== 'ketch' && WK.ph !== 'pesca' && WK.ph !== 'nado' && WK.ph !== 'kayak' && WK.ph !== 'bbuc' && WK.ph !== 'buzo';
+const AUTO = () => WK.ph && !ficha() && WK.ph !== 'free' && WK.ph !== 'drive' && WK.ph !== 'sled' && WK.ph !== 'pass' && WK.ph !== 'pier' && WK.ph !== 'boat' && WK.ph !== 'nado';
 // hacia dónde está la tierra desde un punto de la orilla (ángulo)
 function inland(x, z) {
   let sx = 0, sz = 0;
@@ -110,12 +110,9 @@ function placeGear(dt) {
 //  EL PASO: se mueve solo en las transiciones y con el círculo izquierdo cuando vas libre
 // =====================================================================================
 function updateWalk(dt, S) {
-  if (WK.ph === 'ketch') { KET.step(dt); return; }
-  if (WK.ph === 'kayak') { KAY.step(dt); return; }
+  const F = ficha(); if (F) { F.paso(dt); return; }   // lo que tiene ficha (actividades.js)
   if (WK.ph === 'nado') { NAD.step(dt); return; }   // nadando (barcos.js)
   if (anula()) return;   // CANCELAR mientras vas a subirte a algo
-  if (WK.ph === 'pesca') { PES.step(dt); return; }
-  if (WK.ph === 'bbuc' || WK.ph === 'buzo') { BUC.step(dt); return; }   // en la barca de buceo o buceando (buceo.js)
   if (WK.ph === 'boat') { if (window.__TW) __TW.step(dt); return; }   // en la barca de wake (wake.js)
   if (WK.ph === 'pass') { SH.paso(dt); return; }   // de pasajero (compartir.js)
   if (WK.ph === 'sled') { updateSled(dt); return; }
@@ -262,9 +259,9 @@ function poseShore(t) {   // la de a pie, mezclada con la de navegar al bajarse 
 }
 let wkLast = 0;
 function placeWalk(t) {
-  if (WK.ph === 'boat' || WK.ph === 'ketch' || WK.ph === 'pesca' || WK.ph === 'bbuc' || WK.ph === 'buzo') { wkLast = t; riderRoot.position.set(R.x, R.y, R.z); riderRoot.rotation.set(0, -R.h, 0); inner.position.y = 0; return; }
+  const F = ficha(); if (F && F.pon) { F.pon(t); return; }
+  if (WK.ph === 'boat' || F) { wkLast = t; riderRoot.position.set(R.x, R.y, R.z); riderRoot.rotation.set(0, -R.h, 0); inner.position.y = 0; return; }
   if (WK.ph === 'nado') { NAD.place(t); return; }
-  if (WK.ph === 'kayak') { KAY.place(t); return; }
   if (WK.ph === 'pier' && placePier(t)) return;
   if (WK.ph === 'arrest' && CAR.seat > 0) { placeDriver(t); return; }
   if (WK.ph === 'sled') { wkLast = t; placeSled(t); return; }
@@ -297,11 +294,11 @@ function camWalk(dt) {
     const want = kp ? Math.atan2(WK.ks.p.z - R.z, WK.ks.p.x - R.x) + 0.45 : WK.ph === 'in' || WK.ph === 'mount' ? WK.in + Math.PI + 0.5 : WK.ph === 'go' || WK.ph === 'pick' || WK.ph === 'steal' || WK.ph === 'arrest' || inCar() ? WK.cy : WK.in + 0.75;
     WK.cy += angDiff(WK.cy, want) * clamp(dt * 1.6, 0, 1); WK.cp = lerp(WK.cp, kp ? 0.1 : 0.2, clamp(dt * 1.6, 0, 1));
   }
-  const port = camera.aspect < 1, drv = WK.ph === 'drive' || WK.ph === 'sled' || WK.ph === 'pass', dist = (kp ? 10 : drv ? (CAR.K.ski || WK.ph === 'sled' ? 6.6 : CAR.K.quad ? 5.4 : 7.4) + Math.abs(CAR.v) * 0.12 : auto ? 7 : WK.ph === 'kayak' ? 6 : 4.6) * (port ? 1.35 : 1); WK.cd = lerp(WK.cd, dist, clamp(dt * 1.8, 0, 1));
+  const F = ficha(), port = camera.aspect < 1, drv = WK.ph === 'drive' || WK.ph === 'sled' || WK.ph === 'pass', dist = (kp ? 10 : drv ? (CAR.K.ski || WK.ph === 'sled' ? 6.6 : CAR.K.quad ? 5.4 : 7.4) + Math.abs(CAR.v) * 0.12 : auto ? 7 : F && F.cam || 4.6) * (port ? 1.35 : 1); WK.cd = lerp(WK.cd, dist, clamp(dt * 1.8, 0, 1));
   const tx = R.x, ty = WK.ph === 'nado' ? Math.max(0.75, R.y + 1.9) : R.y + (kp ? 2 : drv ? 1.85 : 1.42) - WK.cr * 0.4, tz = R.z, c = Math.cos(WK.cp), dx = -Math.cos(WK.cy) * c, dy = Math.sin(WK.cp), dz = -Math.sin(WK.cy) * c;
   let L = WK.cd; for (let s = 0.6; s < L; s += 0.25) if (groundC(tx + dx * s, tz + dz * s) === G_.BUILD) { L = Math.max(1, s - 0.6); break; }   // no se mete en los edificios
   if (!(WK.cl > 0) || !WK.look) WK.cl = L; L = WK.cl = Math.min(WK.cd, lerp(WK.cl, L, amort(dt, L < WK.cl ? 11 : 2.2)));   // se acerca deprisa y se separa despacio, sin saltos
-  const px = tx + dx * L, pz = tz + dz * L, py = Math.max(ty + dy * L, Math.max(groundH(px, pz), (CAR.K.ski || WK.ph === 'sled') && drv || WK.ph === 'nado' || WK.ph === 'kayak' ? surfaceH(px, pz, GAME.t) + 0.35 : 0) + 0.45, PL.on ? pierCamMin(px, pz) : -9), kc = auto ? 3 : WK.t < 1.2 ? 4 : 14; WK.ck = kc < (WK.ck || 14) ? kc : lerp(WK.ck || kc, kc, amort(dt, 2.5)); const k = amort(dt, WK.ck);
+  const px = tx + dx * L, pz = tz + dz * L, py = Math.max(ty + dy * L, Math.max(groundH(px, pz), (CAR.K.ski || WK.ph === 'sled') && drv || WK.ph === 'nado' || F && F.camAgua ? surfaceH(px, pz, GAME.t) + 0.35 : 0) + 0.45, PL.on ? pierCamMin(px, pz) : -9), kc = auto ? 3 : WK.t < 1.2 ? 4 : 14; WK.ck = kc < (WK.ck || 14) ? kc : lerp(WK.ck || kc, kc, amort(dt, 2.5)); const k = amort(dt, WK.ck);
   engancha(R.x, R.z, camera.position, WK.look);
   CAM.pos.copy(camera.position).lerp(wkT.a.set(px, py, pz), k); WK.look = (WK.look || V3(tx, ty, tz)).lerp(wkT.b.set(tx, ty, tz), amort(dt, auto ? 5 : 16));
   if (WK.look.distanceTo(wkT.b) > 30) { WK.look.copy(wkT.b); CAM.pos.set(px, py, pz); }

@@ -134,7 +134,7 @@ const RCG = (() => {
   }
   // ---- tu material, si te lo dejas y te vas
   let ol = 0; function material(dt) {
-    const g = WK.gear; if (!g || WK.none || LOAD.on || !GAME.running || R.state !== 'walk' || Math.hypot(g.x - R.x, g.z - R.z) < 60 || !['free', 'drive', 'pass', 'ketch', 'boat', 'pesca', 'nado', 'kayak', 'bbuc', 'buzo'].includes(WK.ph)) { ol = 0; return; }
+    const g = WK.gear; if (!g || WK.none || LOAD.on || !GAME.running || R.state !== 'walk' || Math.hypot(g.x - R.x, g.z - R.z) < 60 || !ficha() && !['free', 'drive', 'pass', 'boat', 'nado'].includes(WK.ph)) { ol = 0; return; }
     if ((ol += dt) < 60) return; ol = 0; Object.assign(WK, { gear: null, none: true, ks: BASE.ks || null, bd: { to: 'feet' }, wg: { to: 'ride' }, bar: 'hand', kg: 1, carry: 0, right: 0, item: null, near: false }); nude(); say('TU MATERIAL ESTÁ EN EL PUESTO<small>lo ha recogido un ayudante</small>', 'info', 2.6);
   }
   function tick(dt, t) { pareja(dt); for (const q of L) vehiculo(q, dt); for (const O of OS) mobiliario(dt, t, O); material(dt); }
