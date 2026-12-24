@@ -20,8 +20,8 @@ Los archivos van en el orden en que se cargan. «Lo usan» dice a quién puedes 
 
 ESCENARIO: cielo, luz, agua y piezas básicas. La tierra (playas, edificios, puertos) está en tierra.js, hecha con el mapa real (mapa.js). Todo en metros, a escala 1:1: la costa corre a lo largo de X, el mar está en -Z y la tierra en +Z. +X = sur (Pantalán), -X…
 
-- Ofrece: `clamp` (49), `T` (47), `V3` (42), `TAU` (40), `lerp` (38), `MAT` (35), `camera` (33), `groundH` (32), `scene` (31), `canvasTex` (27), `UP` (25), `smooth` (24), `IS_MOBILE` (22), `G_` (19), `groundC` (19), `surfaceH` (15), `marAt` (11), `shoreZ` (10), `U` (8), `MAR` (7), `renderer` (7), `$` (6), `TERR` (6), `box` (6), `rnd` (4) y 21 más
-- Lo usan: calles.js, tierra.js, nautico.js, humano.js, pelo.js, andar.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, cupe.js, control.js, trafico.js, plataformas.js, acuaticas.js, bar.js, barcos.js, papel.js, pelea.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, fondo.js, buceo.js, gente.js, compartir.js, recoge.js, musica.js, mejoras/graficos.js, mejoras/coches.js, mejoras/vehiculos.js, mejoras/agua.js, mejoras/personas.js, mejoras/plantas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js
+- Ofrece: `clamp` (49), `T` (47), `V3` (42), `TAU` (40), `lerp` (38), `MAT` (35), `camera` (34), `groundH` (32), `scene` (32), `canvasTex` (27), `UP` (25), `smooth` (24), `IS_MOBILE` (22), `G_` (19), `groundC` (19), `surfaceH` (15), `marAt` (11), `shoreZ` (10), `U` (8), `renderer` (8), `MAR` (7), `$` (6), `TERR` (6), `box` (6), `rnd` (4) y 21 más
+- Lo usan: calles.js, tierra.js, nautico.js, humano.js, pelo.js, andar.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, cupe.js, control.js, trafico.js, plataformas.js, acuaticas.js, bar.js, barcos.js, papel.js, pelea.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, fondo.js, buceo.js, gente.js, compartir.js, recoge.js, musica.js, mejoras/graficos.js, mejoras/coches.js, mejoras/vehiculos.js, mejoras/agua.js, mejoras/personas.js, mejoras/plantas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, arranque.js
 - Depende de: mapa.js, siles.js
 
 ## urbe.js (datos generados: no leer ni editar)
@@ -486,8 +486,8 @@ Enciende los gráficos nuevos al terminar de cargar los archivos, antes de la pr
 
 ## arranque.js
 
-EL ARRANQUE: pone el juego en marcha. Es SIEMPRE el último archivo de la lista de index.html: el bucle (frame, en juego.js) usa cosas de todos los demás, y con una conexión lenta empezaba antes de que hubieran llegado los barcos y daba error.
+EL ARRANQUE: pone el juego en marcha. Es SIEMPRE el último archivo de la lista de index.html: el bucle (frame, en juego.js) usa cosas de todos los demás, y con una conexión lenta empezaba antes de que hubieran llegado los barcos y daba error. Antes de la…
 
 - Ofrece: nada
 - Lo usan: nadie
-- Depende de: juego.js
+- Depende de: escenario.js, juego.js

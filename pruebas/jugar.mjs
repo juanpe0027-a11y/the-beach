@@ -84,6 +84,9 @@ async function partida() {
     ['pádel surf', `setMode('sup');const p=nearestSpot(900,-420,seaOK,1500);sailAt(...p)`, 1500, `R.state!=='walk'&&Number.isFinite(R.x)`],
     ['nadar', `setMode('kite');const p=PLACES[0],q=nearestSpot(p[1],p[2]-150,seaOK,900);landAt(p[1],p[2]);NAD.entra(q[0],q[1],0)`, 1200, `WK.ph==='nado'`],
     ['kayak', `KAY.coge(PIR.L[0]);const q=nearestSpot(900,-420,seaOK,1500);Object.assign(KAY.S.k.o,{x:q[0],z:q[1]});IN.kb.KeyW=true`, 2500, `WK.ph==='kayak'&&KAY.S.v>0.5`],
+    // detrás de otro kayak más lento: se tiene que apartar, sin frenazo
+    ['kayak detrás de otro', `const o=KAY.S.k.o,b=PIR.L[1];o.x=b.x-Math.sin(b.a)*8;o.z=b.z-Math.cos(b.a)*8;R.h=Math.PI/2-b.a;KAY.S.v=3;window.__mn=9;
+      window.__va=setInterval(()=>{R.h=Math.atan2(b.z-o.z,b.x-o.x);__mn=Math.min(__mn,KAY.S.v)},20)`, 5000, `(clearInterval(__va),__mn>2)`],
     ['bajar del kayak', `IN.kb.KeyW=false;IN.kb.Enter=true`, 700, `WK.ph!=='kayak'`],
     ['velero', `IN.kb.Enter=false;${sube('KET.S', 'KET')}`, 2500, `WK.ph==='ketch'&&KET.on.v`],
     ['barca de pesca', `KET.leave();${sube('PES.S', 'PES')}`, 2500, `WK.ph==='pesca'&&PES.on.v`],

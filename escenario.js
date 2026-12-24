@@ -10,7 +10,7 @@ T.ColorManagement.enabled = true;   // vendor.js lo apaga para el juego de surf;
 const $ = id => document.getElementById(id);
 // versión: si el móvil tiene guardado un index.html viejo (de otra versión que juego.js), se recarga sin caché
 // (como mucho dos veces seguidas, para no entrar en bucle si la web aún no se ha actualizado)
-const KITE_VER = '93';
+const KITE_VER = '94';
 (() => {
   const m = document.querySelector('meta[name="kite-ver"]');
   try {
@@ -37,7 +37,7 @@ renderer.outputColorSpace = T.SRGBColorSpace;
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.02;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.shadowMap.type = T.PCFShadowMap;   // la «Soft» ya no existe en three.js: la cambiaba por esta en la primera imagen y había que repetir todos los materiales
 
 const scene = new T.Scene();
 const camera = new T.PerspectiveCamera(58, innerWidth / innerHeight, 0.25, 9500);
@@ -153,10 +153,14 @@ const TERR = (() => {
   const tex = new T.DataTexture(px, NX, NZ, T.RGBAFormat); tex.minFilter = tex.magFilter = T.LinearFilter; tex.needsUpdate = true;
   return { ...D, NX, NZ, H, CX, CZ, C, B: i16(D.b), T: i16(D.t), tex };
 })();
+// el rectángulo que encierra un contorno: lo de fuera se descarta sin repasar todos sus lados
+const cajaDe = P => { const c = [1e9, -1e9, 1e9, -1e9]; for (const [x, z] of P) { c[0] = Math.min(c[0], x); c[1] = Math.max(c[1], x); c[2] = Math.min(c[2], z); c[3] = Math.max(c[3], z); } return c; };
+const enCaja = (c, x, z) => x >= c[0] && x <= c[1] && z >= c[2] && z <= c[3];
+const FARC = TERR.f.map(cajaDe);
 function inFar(x, z) {   // tierra de fuera del mapa detallado (Almardà al norte, los muelles del sur)
   if (z > 640 && z < 4096 && x > TERR.x0 && x < TERR.x1) return true;
   let r = false;
-  for (const P of TERR.f) for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if ((b > z) !== (d > z) && x < (c - a) * (z - b) / (d - b) + a) r = !r; }
+  for (let n = 0; n < FARC.length; n++) if (enCaja(FARC[n], x, z)) for (let P = TERR.f[n], i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if ((b > z) !== (d > z) && x < (c - a) * (z - b) / (d - b) + a) r = !r; }
   return r;
 }
 // ---- Puerto Siles al medio metro: 1 agua, 2 muelle, 3 pantalán, 4 barco amarrado (los barcos los apunta nautico.js)
@@ -168,7 +172,11 @@ const MAR = { x0: -748, z0: -266, W: 600, D: 480, H: 2.26, P: 0.78, g: null, pon
   MAR.pont = [...TERR.p.map(P => [P[0], P[P.length - 1], 2.2]), [...MAR.dock, 2.4]];
   for (const x of [-642, -631, -610, -599, -588]) { const z = -218.5 - (x + 642) * 0.1385; MAR.pont.push([[x + 1.2, z + 9], [x, z - 0.6], 1.2]); }   // los dedos cortos del dique
   const g = MAR.g = new Uint8Array(MAR.W * MAR.D), inP = (P, x, z) => { let r = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if ((b > z) !== (d > z) && x < (c - a) * (z - b) / (d - b) + a) r = !r; } return r; };
-  for (let j = 0; j < MAR.D; j++) for (let i = 0; i < MAR.W; i++) { const x = MAR.x0 + (i + 0.5) / 2, z = MAR.z0 + (j + 0.5) / 2; g[j * MAR.W + i] = inP(q, x, z) ? 1 : SILES.s.some(P => inP(P, x, z)) ? 2 : 0; }
+  const cq = cajaDe(q), cs = SILES.s.map(P => [P, cajaDe(P)]);
+  for (let j = 0; j < MAR.D; j++) for (let i = 0; i < MAR.W; i++) {
+    const x = MAR.x0 + (i + 0.5) / 2, z = MAR.z0 + (j + 0.5) / 2;
+    g[j * MAR.W + i] = enCaja(cq, x, z) && inP(q, x, z) ? 1 : cs.some(([P, c]) => enCaja(c, x, z) && inP(P, x, z)) ? 2 : 0;
+  }
   MAR.stamp = (x, z, ux, uz, L, w, k) => { for (let a = -L / 2; a <= L / 2; a += 0.25) for (let b = -w / 2; b <= w / 2; b += 0.25) { const i = Math.floor((x + ux * a - uz * b - MAR.x0) * 2), j = Math.floor((z + uz * a + ux * b - MAR.z0) * 2), m = j * MAR.W + i; if (i >= 0 && j >= 0 && i < MAR.W && j < MAR.D && g[m] === 1) g[m] = k; } };
   for (const p of MAR.pont) { const [a, b, w] = p, L = Math.hypot(b[0] - a[0], b[1] - a[1]); p.L = L; p.ux = (a[0] - b[0]) / L; p.uz = (a[1] - b[1]) / L; MAR.stamp((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, p.ux, p.uz, L, w, 3); }
 }

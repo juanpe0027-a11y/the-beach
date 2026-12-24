@@ -92,6 +92,14 @@ const MAQ = (() => {
     try { renderer.setRenderTarget(rt); pinta(s, c); cuenta.calls = renderer.info.render.calls; cuenta.triangles = renderer.info.render.triangles; renderer.setRenderTarget(rAO); pinta(eA, oc); } finally { renderer.setRenderTarget(null); dentro = false; }
     pinta(eF, oc);
   };
+  // los materiales se preparan para la imagen intermedia en la que se van a dibujar: si no, se preparaban dos veces y la segunda, con parón
+  const compila = renderer.compile; let listas = false; renderer.compile = function (s, c, t) {
+    if (!est.n || !est.ao || (t || s) !== scene || renderer.getRenderTarget()) return compila.call(this, s, c, t);
+    try {
+      if (!listas) { listas = true; renderer.setRenderTarget(rAO); compila.call(this, eA, oc); renderer.setRenderTarget(null); compila.call(this, eF, oc); }
+      renderer.setRenderTarget(rt); return compila.call(this, s, c, t);
+    } finally { renderer.setRenderTarget(null); }
+  };
 
   function pon(n) {
     est.n = n; const si = n > 0, t = n > 1; uSi.value = si ? 1 : 0; bolas.forEach(b => b.visible = !si); setos.forEach(s => s.visible = si);

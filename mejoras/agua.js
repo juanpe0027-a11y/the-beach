@@ -20,6 +20,7 @@
       vec2 q = mat2(0.9, 0.43, -0.43, 0.9) * d.xz / (y + 0.3) * vec2(0.8, 3.4); float v = smoothstep(0.46, 0.86, fbm(q + fbm(q * 0.5, 3) * 1.4 + 5.0, 7)) * smoothstep(0.35, 0.65, fbm(d.xz / (y + 0.3) * 0.8 + 21.0, 3));
       gl_FragColor = vec4(luz, g * smoothstep(0.012, 0.09, y), v * smoothstep(0.02, 0.2, y), 1.0); }` });
   const eN = new T.Scene(), oc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), qN = new T.Mesh(new T.PlaneGeometry(2, 2), mNub); qN.frustumCulled = false; eN.add(qN);
+  renderer.setRenderTarget(nub); renderer.compile(eN, oc); renderer.setRenderTarget(null);   // se va preparando mientras cargan los demás archivos
   const nubes = () => { const rt = renderer.getRenderTarget(); renderer.setRenderTarget(nub); renderer.render(eN, oc); renderer.setRenderTarget(rt); };
 
   // ---- 2. EL CIELO que las usa
