@@ -90,15 +90,15 @@ const NAD = (() => {
 //  DE UN SITIO A OTRO
 // =====================================================================================
 const ABO = {
-  de(yo) {   // desde dónde te subirías ahora: 'pie', 'nado', 'moto', 'tabla', 'tw' (la barca de wake), 'pes' (la de pesca), 'ket' (el velero) o null
+  de(yo) {   // desde dónde te subirías ahora: 'pie', 'nado', 'moto', 'tabla', 'tw' (la barca de wake), 'pes' (la de pesca), 'ket' (el velero), 'buc' (la de buceo) o null
     if (!GAME.running || GAME.paused || BIG.on || PL.on) return null; const T_ = window.__TW, P = window.__PES, K = window.__KET;
     if (T_ && T_.on.v) return yo !== 'tw' && (T_.on.mode === 'pilot' || T_.on.mode === 'pass') ? 'tw' : null; if (P && P.on.v) return yo !== 'pes' && !P.on.fish ? 'pes' : null; if (K && K.on.v) return yo !== 'ket' ? 'ket' : null;
-    if (R.state === 'ride') return R.toShore ? null : 'tabla'; if (R.state !== 'walk') return null; return WK.ph === 'free' ? 'pie' : WK.ph === 'nado' ? 'nado' : onMoto() && CAR.K.ski ? 'moto' : null;
+    if (window.__BUC && BUC.on.v) return yo !== 'buc' && BUC.on.m === 1 ? 'buc' : null; if (R.state === 'ride') return R.toShore ? null : 'tabla'; if (R.state !== 'walk') return null; return WK.ph === 'free' ? 'pie' : WK.ph === 'nado' ? 'nado' : onMoto() && CAR.K.ski ? 'moto' : null;
   },
-  pos(d) { const q = d === 'tw' ? __TW.TRK : d === 'pes' ? __PES.S : d === 'ket' ? KET.S : R; return [q.x, q.z]; },
+  pos(d) { const q = d === 'tw' ? __TW.TRK : d === 'pes' ? __PES.S : d === 'ket' ? KET.S : d === 'buc' ? BUC.B[BUC.on.b] : R; return [q.x, q.z]; },
   deja(d) {   // deja lo que llevabas; la moto se queda flotando y la tabla, en la arena
     if (d === 'moto') { const c = MOTO; c.n = (c.n || 0) + 1; Object.assign(c, { used: true, seat: 0, v: 0, gas: 0, st: 0, lean: 0, pit: 0, tgt: null, off: false }); }
-    else if (d === 'tabla') landAt(KET.DOCK[0], KET.DOCK[1]); else if (d === 'tw') __TW.leave(); else if (d === 'pes') __PES.leave(); else if (d === 'ket') KET.leave(); R.state = 'walk';
+    else if (d === 'tabla') landAt(KET.DOCK[0], KET.DOCK[1]); else if (d === 'tw') __TW.leave(); else if (d === 'pes') __PES.leave(); else if (d === 'ket') KET.leave(); else if (d === 'buc') BUC.leave(); R.state = 'walk';
     return d === 'moto' ? ' · la moto se queda flotando' : d === 'tabla' ? ' · tu material te espera en la arena' : '';
   },
 };

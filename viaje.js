@@ -49,7 +49,7 @@ function drawBig() {
   for (const id in NET.peers) { const P = NET.peers[id]; if (P.st && P.st.p && performance.now() - P.seen < 6000) dot(P.st.x, P.st.z, 7, '#ff9a3c', P.st.n || 'Rider'); }
   for (const L of LADS) dot(...pw(L.u, L.e + 3), 5, '#f2c21a', m < 1.6 ? 'Escalera' : '');
   if (window.__GEN) __GEN.draw(g, bigXY, W, H, 4);
-  if (window.__KET && !KET.on.v) KET.draw(g, bigXY, 11); if (window.__PES && !PES.on.v) PES.draw(g, bigXY, 9);
+  if (window.__KET && !KET.on.v) KET.draw(g, bigXY, 11); if (window.__PES && !PES.on.v) PES.draw(g, bigXY, 9); if (window.__BUC) BUC.draw(g, bigXY, 10);
   vicDots(g, bigXY, W, H, 10, label);
   const [u, v] = bigXY(R.x, R.z); g.save(); g.translate(u, v); g.rotate(Math.atan2(Math.cos(R.h), -Math.sin(R.h))); g.fillStyle = '#c6f432'; g.strokeStyle = '#0d1620'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(17, 0); g.lineTo(-11, 10); g.lineTo(-6, 0); g.lineTo(-11, -10); g.closePath(); g.fill(); g.stroke(); g.restore(); label('Tú', u + 16, v - 10);
 }
@@ -79,7 +79,7 @@ bigCv.addEventListener('pointercancel', e => { BIG.pts.delete(e.pointerId); BIG.
 bigCv.addEventListener('wheel', e => { e.preventDefault(); bigZoom(e.deltaY > 0 ? 1.2 : 1 / 1.2, e.clientX, e.clientY); }, { passive: false });
 bigEl.querySelector('.bmX').onclick = closeMap;
 { const [a, b] = bigEl.querySelectorAll('.bmZ button'); a.onclick = () => bigZoom(1 / 1.5, innerWidth / 2, innerHeight / 2); b.onclick = () => bigZoom(1.5, innerWidth / 2, innerHeight / 2); }
-bigEl.querySelector('.bmP').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = PLACES[b.dataset.i]; if (p[3] && GAME.running) { landAt(p[1], p[2]); WK.cy = R.h = Math.atan2(MAR.n[1], MAR.n[0]) + (p[3] - 1) * 0.5; BIG.was = false; closeMap(); say('EL NÁUTICO<small>acércate y súbete</small>', 'info', 2); } else travel(p[1], p[2]); };   // los del pantalán, directos
+bigEl.querySelector('.bmP').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = PLACES[b.dataset.i]; if (typeof p[3] === 'function') { if (GAME.running) { BIG.was = false; closeMap(); p[3](); } } else if (p[3] && GAME.running) { landAt(p[1], p[2]); WK.cy = R.h = Math.atan2(MAR.n[1], MAR.n[0]) + (p[3] - 1) * 0.5; BIG.was = false; closeMap(); say('EL NÁUTICO<small>acércate y súbete</small>', 'info', 2); } else travel(p[1], p[2]); };   // los del pantalán, directos
 
 // =====================================================================================
 //  VIAJAR

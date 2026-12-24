@@ -10,7 +10,7 @@ T.ColorManagement.enabled = true;   // vendor.js lo apaga para el juego de surf;
 const $ = id => document.getElementById(id);
 // versión: si el móvil tiene guardado un index.html viejo (de otra versión que juego.js), se recarga sin caché
 // (como mucho dos veces seguidas, para no entrar en bucle si la web aún no se ha actualizado)
-const KITE_VER = '87';
+const KITE_VER = '88';
 (() => {
   const m = document.querySelector('meta[name="kite-ver"]');
   try {
@@ -178,6 +178,8 @@ const BARF = (() => { const O = [717.2, 287.2], E = [734.3, 293.3], L = Math.hyp
 MAR.sil4 = (() => { const P = MAR.pont[2], t = P[0], nx = -P.uz, nz = P.ux, s = nz > 0 ? 1 : -1, w = (i, a, d) => { const u = P.L - 3 - i * 2.5 + a, e = P[2] / 2 - 0.12 + d; return [P[1][0] + P.ux * u + nx * s * e, P[1][1] + P.uz * u + nz * s * e]; }; return { w, h: Math.atan2(nz * s, nx * s), p: [0, 1, 2, 3].map(i => w(i, 0, 2.35)), en: (x, z, len) => { const dx = x - P[1][0], dz = z - P[1][1], u = dx * P.ux + dz * P.uz, v = (dx * nx + dz * nz) * s; return v > 0 && v < 9 && u > P.L - 13.6; } }; })();
 // el amarre de la barca de pesca (pesca.js): el hueco del costado del varadero que marcó en el mapa, con la popa al muelle
 MAR.pes = (() => { const q = SILES.q, a = [q[9][0], q[9][1]], b = [q[10][0], q[10][1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, u = (-510.96 - a[0]) * ux + (-170.57 - a[1]) * uz, x = a[0] + ux * u - uz * 3.5, z = a[1] + uz * u + ux * 3.5; return { x, z, h: Math.atan2(-uz, ux), en: (px, pz) => Math.abs((px - x) * ux + (pz - z) * uz) < 3 && Math.abs((pz - z) * ux - (px - x) * uz) < 9 }; })();
+// los dos amarres de las barcas de buceo (buceo.js): en el primer pantalán, por el lado de tierra y de proa a él. u: metros desde el arranque
+MAR.buc = (() => { const P = MAR.pont[0], n = [P.uz, -P.ux], s = n[1] > 0 ? 1 : -1, N = [n[0] * s, n[1] * s], u = [10.4, 15], b = u.map(q => [P[1][0] + P.ux * q + N[0] * 5.7, P[1][1] + P.uz * q + N[1] * 5.7]); return { u, b, n: N, h: Math.atan2(-N[0], -N[1]), en: (x, z) => { const dx = x - P[1][0], dz = z - P[1][1], a = dx * P.ux + dz * P.uz, d = dx * N[0] + dz * N[1]; return d > 0 && d < 13 && a > 5.5 && a < 19; } }; })();
 // las plataformas flotantes de las motos de agua (plataformas.js): dos entre los dedos del dique y una junto al pantalán de la barca de wake.
 // O, el arranque del dedo del que cuelgan; E, a lo ancho; D, hacia el agua. r: los trozos de cubos [e0, e1, a0, a1]; b: las plazas (centro de la moto, proa a tierra)
 MAR.plat = [[TERR.p.length + 3, 0.6, 3.2, 4, 'g', 10.45], [TERR.p.length + 4, 0.6, 3.2, 3, 'g', 10.4], [TERR.p.length, 1.2, 6.2, 3, 'b', 0]].map(([i, e0, a0, n, k, fin]) => {
