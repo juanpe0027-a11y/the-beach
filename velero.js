@@ -253,7 +253,20 @@ const KET = (() => {
     else { on.seat = libre() || 3; toma(); dice(['Ya lo llevo yo', 'Descansa, que sigo yo']); say('LO LLEVA EL PATRÓN', 'info', 1.8); } on.jp = null; man(aboard()); bar();
   }
   // ---- EL PATRÓN al mando fuera de su hora: después de un choque o cuando le devuelves la rueda. Lo calcula uno de la sala y los demás lo siguen
-  const A = { tt: 0, i: 0, free: true, ev: 0, h: 0, hold: 0, ox: 0, oz: 0, oh: 0, stk: 0, far: 0, cd: 0 }, vuelta = d => ((d + PER / 2) % PER + PER) % PER - PER / 2;
+  const A = { tt: 0, i: 0, free: true, ev: 0, h: 0, hold: 0, ox: 0, oz: 0, oh: 0, stk: 0, far: 0, cd: 0, esp: false }, vuelta = d => ((d + PER / 2) % PER + PER) % PER - PER / 2;
+  // Si andas por el puerto y nadie lo usa, está en su amarre: la vuelta dura media hora y casi nunca lo encontrabas. Zarpa al subirte o al irte
+  const PTO = 230, cercaDe = (o, x, z, d) => Math.hypot(o.x - x, o.z - z) < d;
+  function espera() {
+    if (A.esp) {
+      if (on.v || peersOn().length) { A.esp = false; A.tt = -25; engancha(); } else if (!cercaDe(R, BERTH[0], BERTH[1], PTO + 70)) A.esp = on.auto = false;
+      else { Object.assign(S, { x: BERTH[0], z: BERTH[1], h: H0, v: 0, k: 0, steer: 0, moor: true }); on.auto = true; }
+      return A.esp;
+    }
+    if (on.v || !GAME.running || peersOn().length || !cercaDe(R, BERTH[0], BERTH[1], PTO)) return false;
+    const aqui = cercaDe(S, BERTH[0], BERTH[1], 3); if (!aqui && cercaDe(S, R.x, R.z, 300)) return false;   // que no desaparezca a la vista
+    if (!aqui && Object.values(NET.peers).some(P => P.st && P.st.p && cercaDe(P.st, S.x, S.z, 300))) return false;
+    toma(); return A.esp = true;
+  }
   function toma() {
     on.auto = true; on.vT = 0; on.sh = 0; Object.assign(A, { ev: 0, hold: 0, stk: 0, far: 0, free: true }); const now = lugar(reloj(), O3);
     if (Math.hypot(now.x - S.x, now.z - S.z) < 9 && Math.abs(angDiff(now.h, S.h)) < 0.6) { A.tt = reloj(); engancha(); return; }
@@ -330,11 +343,11 @@ const KET = (() => {
     if (on.v && (WK.ph !== 'ketch' || R.state !== 'walk' || !GAME.running)) { const w = WK.ph === 'ketch' && R.state === 'walk'; if (w) { Object.assign(S, { x: BERTH[0], z: BERTH[1], h: H0, k: 0 }); toFoot(DOCK); } else leave(); }
     if (!patLoad.go && d0 < 900 && RIDERS.kai) patLoad(); document.body.classList.toggle('jugando', GAME.running && !GAME.paused && !BIG.on);
     const P = driver(), q = P && P.st.vl;
-    if (P && q[0] === 1) { on.auto = false; if (on.v && !on.seat && P.id < NET.id) { on.seat = libre() || 3; man(aboard()); bar(); say('LO LLEVA ' + String(P.st.n || 'el otro').toUpperCase(), 'info', 2); } }   // dos al timón a la vez: solo uno
-    else if (P && on.auto && P.id < NET.id) on.auto = false;
+    if (P && q[0] === 1) { on.auto = A.esp = false; if (on.v && !on.seat && P.id < NET.id) { on.seat = libre() || 3; man(aboard()); bar(); say('LO LLEVA ' + String(P.st.n || 'el otro').toUpperCase(), 'info', 2); } }   // dos al timón a la vez: solo uno
+    else if (P && on.auto && P.id < NET.id) on.auto = A.esp = false;
     if (!on.v || on.seat) {
       const mio = on.auto && !(P && q[0] === 1); if (!mio && !P && tick.P && d0 < 260) { toma(); }   // quien lo mandaba se ha ido: sigue el patrón desde donde está
-      if (on.auto) { solo(dt); ajenos(); if (d0 > 260 && !on.v && !peersOn().length) { if ((A.far += dt) > 40) on.auto = false; } else A.far = 0; }
+      if (espera()) ajenos(); else if (on.auto) { solo(dt); ajenos(); if (d0 > 260 && !on.v && !peersOn().length) { if ((A.far += dt) > 40) on.auto = false; } else A.far = 0; }
       else if (P) { if (Math.hypot(S.x - q[1], S.z - q[2]) > 30) { S.x = q[1]; S.z = q[2]; S.h = q[3]; } S.v = q[4]; S.steer = q[5]; S.k = lerp(S.k, q[6], clamp(dt * 3, 0, 1)); S.h += angDiff(S.h, q[3]) * clamp(dt * 3, 0, 1); S.x = lerp(S.x + Math.sin(S.h) * S.v * dt, q[1], clamp(dt * 1.5, 0, 1)); S.z = lerp(S.z + Math.cos(S.h) * S.v * dt, q[2], clamp(dt * 1.5, 0, 1)); S.moor = !q[0] && Math.hypot(S.x - BERTH[0], S.z - BERTH[1]) < 0.6 && Math.abs(q[4]) < 0.1; }
       else { sched(tg); for (const n of ['x', 'z', 'h', 'v', 'k', 'moor']) S[n] = tg[n]; S.steer = lerp(S.steer, tg.v > 4.4 ? clamp(angDiff(tick.h || tg.h, tg.h) / Math.max(dt, 0.004) * 4, -1, 1) : tg.steer, clamp(dt * 2, 0, 1)); tick.h = tg.h; }
     }

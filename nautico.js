@@ -11,10 +11,12 @@ const NAUT = { boats: [], g: new T.Group() }; world.add(NAUT.g);
   const planks = canvasTex(256, 256, (c, w, h) => { for (let i = 0; i < 16; i++) { const v = rn(-16, 16); c.fillStyle = `rgb(${158 + v},${136 + v},${106 + v})`; c.fillRect(0, i * 16, w, 15); c.fillStyle = 'rgba(50,38,26,.65)'; c.fillRect(0, i * 16 + 15, w, 1); for (let k = 0; k < 9; k++) { c.fillStyle = `rgba(90,68,44,${rn(0.05, 0.25)})`; c.fillRect(rn(0, w), i * 16 + rn(1, 13), rn(20, 90), 1); } } }, { repeat: true });
 
   // hormigón: el color de la foto aérea, con grano, manchas y las juntas de las losas cada 5 m
-  const slabMat = map => { const m = new T.MeshStandardMaterial({ map, roughness: 0.93, envMapIntensity: 0.6 });
+  const slabMat = map => { const m = new T.MeshStandardMaterial({ map, roughness: 0.93, envMapIntensity: 0.6 }); m.userData.muelle = true;   // hormigón: que no le pongan arena (mejoras/graficos.js)
     m.onBeforeCompile = sh => { sh.uniforms.tNoise = U.tNoise; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vG;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vG = position;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vG; uniform sampler2D tNoise;').replace('#include <color_fragment>', `#include <color_fragment>
         { float k = 1.0 - smoothstep(20.0, 120.0, length(vG - cameraPosition)); float a = texture2D(tNoise, vG.xz * 0.09).r, b = texture2D(tNoise, vG.xz * 1.7).r;
+          float g = dot(diffuseColor.rgb, vec3(0.33)), c = 1.0 - smoothstep(60.0, 260.0, length(vG - cameraPosition));   // de cerca, hormigón: la foto se ve borrosa
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.405, 0.37) + (g - 0.35) * 0.12, 0.88 * c);
           float l = dot(diffuseColor.rgb, vec3(0.33)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l) * vec3(1.02, 1.0, 0.95), 0.6 + 0.3 * k) * (1.0 + k * ((a - 0.5) * 0.35 + (b - 0.5) * 0.3));
           vec2 q = mat2(0.9914, -0.131, 0.131, 0.9914) * vG.xz / 5.0, f = abs(fract(q) - 0.5); float j = smoothstep(0.494, 0.499, max(f.x, f.y)); diffuseColor.rgb *= 1.0 - 0.45 * j * k; }`); }; return m; };
   // ---- la losa de los muelles, con la foto aérea encima
@@ -66,10 +68,23 @@ const NAUT = { boats: [], g: new T.Group() }; world.add(NAUT.g);
   //  LOS BARCOS: cuatro clases (velero, crucero, lancha abierta y lancha con su funda). La proa, hacia +Z; a = 1: del color de cada barco
   // =====================================================================================
   const ST = IS_MOBILE ? 7 : 11, WHITE = [0.96, 0.96, 0.94], NAVY = [0.07, 0.12, 0.2];
-  class BG { constructor() { this.p = []; this.c = []; this.a = []; }
-    tri(a, b, c, col, t) { for (const v of [a, b, c]) { this.p.push(...v); this.c.push(...col); this.a.push(t ? 1 : 0); } }
-    add(geo, col, pos = [0, 0, 0], rot = [0, 0, 0], sc = [1, 1, 1], t = 0) { const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.applyMatrix4(new T.Matrix4().compose(V3(...pos), new T.Quaternion().setFromEuler(new T.Euler(...rot)), V3(...sc))); const P = g.attributes.position, k = new T.Color(col); for (let i = 0; i < P.count; i++) { this.p.push(P.getX(i), P.getY(i), P.getZ(i)); this.c.push(k.r, k.g, k.b); this.a.push(t); } return this; }
-    build() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); g.setAttribute('aT', new T.Float32BufferAttribute(this.a, 1)); g.computeVertexNormals(); return g; } }
+  class BG { constructor() { this.p = []; this.c = []; this.a = []; this.o = []; }
+    tri(a, b, c, col, t) { for (const v of [a, b, c]) { this.p.push(...v); this.c.push(...col); this.a.push(t ? 1 : 0); this.o.push(0, 0, 0); } }
+    // aO: de los tubos y cables finos, lo que se aparta cada punto de su eje; con eso se engordan de lejos para que no se rompan en puntitos
+    ejes(geo, rot) {
+      const q = geo.parameters || {}, r = geo.type === 'CylinderGeometry' ? Math.max(q.radiusTop, q.radiusBottom) : geo.type === 'BoxGeometry' && q.width < 0.03 ? q.width : 1;
+      const P = (geo.index ? geo.toNonIndexed() : geo).attributes.position, e = new T.Euler(...rot), v = V3();
+      for (let i = 0; i < P.count; i++) { v.set(P.getX(i), 0, P.getZ(i)).applyEuler(e); if (r < 0.1) this.o.push(v.x, v.y, v.z); else this.o.push(0, 0, 0); }
+    }
+    add(geo, col, pos = [0, 0, 0], rot = [0, 0, 0], sc = [1, 1, 1], t = 0) { this.ejes(geo, rot); const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.applyMatrix4(new T.Matrix4().compose(V3(...pos), new T.Quaternion().setFromEuler(new T.Euler(...rot)), V3(...sc))); const P = g.attributes.position, k = new T.Color(col); for (let i = 0; i < P.count; i++) { this.p.push(P.getX(i), P.getY(i), P.getZ(i)); this.c.push(k.r, k.g, k.b); this.a.push(t); } return this; }
+    build() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); g.setAttribute('aT', new T.Float32BufferAttribute(this.a, 1)); g.setAttribute('aO', new T.Float32BufferAttribute(this.o, 3)); this.suave(g); return g; }
+    // los cascos y las fundas, redondeados: se promedian las caras que casi miran al mismo lado; las esquinas de verdad siguen vivas
+    suave(g) {
+      g.computeVertexNormals(); const P = g.attributes.position, N = g.attributes.normal, por = new Map(), out = new Float32Array(P.count * 3), v = V3(), w = V3(), s = V3();
+      const k = i => [P.getX(i), P.getY(i), P.getZ(i)].map(q => Math.round(q * 500)).join(); for (let i = 0; i < P.count; i++) { const q = k(i); if (!por.has(q)) por.set(q, []); por.get(q).push(i); }
+      for (const L of por.values()) for (const i of L) { v.fromBufferAttribute(N, i); s.set(0, 0, 0); for (const j of L) { w.fromBufferAttribute(N, j); if (w.dot(v) > 0.78) s.add(w); } s.normalize().toArray(out, i * 3); }
+      g.setAttribute('normal', new T.BufferAttribute(out, 3));
+    } }
   function hull(B, L, W, H, o = {}) {   // casco: quilla, flotación, regala y cubierta o bañera
     const R = []; for (let i = 0; i <= ST; i++) { const t = i / ST, f = t < 0.55 ? lerp(o.st ?? 0.86, 1, Math.sin(t / 0.55 * Math.PI / 2)) : Math.pow(1 - Math.pow((t - 0.55) / 0.45, o.sharp ?? 2.1), 0.75), w = Math.max(0.03, W / 2 * f), y = H * (1 + 0.3 * t * t), z = (t - 0.5) * L, zz = z + (t > 0.9 ? (t - 0.9) * L * 0.5 : 0), well = o.w0 !== undefined && t > o.w0 && t < o.w1 ? o.wd : 0.02;
       R.push([[0, -0.4 * (1 - t * t), z], [w * 0.8, 0.1, z], [w * 0.93, H * 0.55 + 0.1, z + (zz - z) * 0.6], [w * 0.97, H * 0.72 + 0.1, z + (zz - z) * 0.75], [w, y, zz], [w * 0.88, y, zz], [w * 0.84, y - well, zz], [0, y - well, zz]]); }
@@ -124,7 +139,12 @@ const NAUT = { boats: [], g: new T.Group() }; world.add(NAUT.g);
   inst(mergeParts([[bx(0.2, 0.9, 0.5), 0x8a6a48, [0, 0.1, 0]], ...[-1, 1].flatMap(s => [[cy(0.05, 0.05, 1.5, 5), 0x2c5fa0, [s * 0.95, 0.35, 0.9], [0, 0, s * 0.35]], [cy(0.05, 0.05, 1.5, 5), 0x2c5fa0, [s * 0.95, 0.35, -0.9], [0, 0, s * 0.35]]])]), MAT(0xffffff, 0.7, 0.1, { vertexColors: true }), NAUT.boats.filter(b => b.y > 1).map(b => ({ x: b.x, y: b.y > 3 ? MAR.H + 0.35 : b.y - 0.55, z: b.z, ry: b.ry, s: b.L / 8 })), NAUT.g);
   // ---- las mallas: por clases y por zonas, para no dibujar lo que no se ve
   const bm = new T.MeshStandardMaterial({ roughness: 0.32, metalness: 0.03, vertexColors: true, side: T.DoubleSide, envMapIntensity: 0.9 });
-  bm.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aT;').replace('#include <color_vertex>', 'vColor.xyz = aT > 0.5 ? instanceColor.xyz : color.xyz;'); };
+  bm.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aT; attribute vec3 aO; uniform float uPx;').replace('#include <color_vertex>', 'vColor.xyz = aT > 0.5 ? instanceColor.xyz : color.xyz;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        float lo = length(aO); if (lo > 0.0) {   // nunca más finos que un punto de la pantalla; los cables, además, desaparecen de lejos
+          float d = distance((modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz, cameraPosition), m = d * uPx / length(instanceMatrix[0].xyz);
+          transformed += aO * (lo < 0.03 && d > 60.0 ? -1.0 : max(0.0, m / lo - 1.0)); }`); sh.uniforms.uPx = PX; };
+  const PX = { value: 0.001 }; NAUT.px = () => { PX.value = 0.9 * Math.tan(camera.fov * Math.PI / 360) / (innerHeight * Math.max(1, renderer.getPixelRatio())); };
   const by = {}; for (const b of NAUT.boats) (by[b.kind + (b.x < -625 ? 0 : b.x < -545 ? 1 : 2)] ||= []).push(b);
   for (const k in by) { const m = inst(KIND[k.slice(0, -1)].g, bm, by[k], NAUT.g, !IS_MOBILE); m.receiveShadow = false; }
 
@@ -151,7 +171,7 @@ const NAUT = { boats: [], g: new T.Group() }; world.add(NAUT.g);
 // ---- los barcos: de lejos no hacen sombra y, muy lejos, no se dibujan
 {
   let n = 0, st = -1; const L = []; NAUT.g.traverse(o => { if (o.isMesh && o.castShadow) L.push(o); });
-  NAUT.near = () => { if (n++ % 30) return; const d = Math.hypot(R.x + 605, R.z + 150), s = d < 260 ? 0 : d < 1500 ? 1 : 2; if (s === st) return; st = s; for (const o of L) { o.castShadow = s === 0; o.visible = s < 2; } };
+  NAUT.near = () => { if (n++ % 30) return; NAUT.px(); const d = Math.hypot(R.x + 605, R.z + 150), s = d < 260 ? 0 : d < 1500 ? 1 : 2; if (s === st) return; st = s; for (const o of L) { o.castShadow = s === 0; o.visible = s < 2; } };
 }
 // ---- el puerto en el mapa grande: pantalanes y barcos
 function marDibuja(g, XY, m) {

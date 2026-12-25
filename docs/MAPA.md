@@ -28,8 +28,8 @@ LOS ICONOS: un solo juego de dibujos, todos con el mismo trazo, en lugar de emoj
 
 ESCENARIO: cielo, luz, agua y piezas básicas. La tierra (playas, edificios, puertos) está en tierra.js, hecha con el mapa real (mapa.js). Todo en metros, a escala 1:1: la costa corre a lo largo de X, el mar está en -Z y la tierra en +Z. +X = sur (Pantalán), -X…
 
-- Ofrece: `clamp` (52), `T` (49), `V3` (44), `TAU` (41), `lerp` (41), `MAT` (35), `camera` (34), `groundH` (34), `scene` (32), `canvasTex` (27), `smooth` (26), `UP` (25), `IS_MOBILE` (24), `G_` (19), `groundC` (19), `surfaceH` (15), `$` (12), `marAt` (11), `shoreZ` (10), `U` (8), `renderer` (8), `MAR` (7), `TERR` (6), `box` (6), `rnd` (4) y 21 más
-- Lo usan: calles.js, tierra.js, nautico.js, humano.js, pelo.js, actividades.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, cupe.js, control.js, trafico.js, plataformas.js, acuaticas.js, bar.js, barcos.js, papel.js, pelea.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, fondo.js, buceo.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, equipo.js, destinos.js, mejoras/graficos.js, mejoras/coches.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/agua.js, mejoras/personas.js, mejoras/plantas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, arranque.js
+- Ofrece: `clamp` (52), `T` (50), `V3` (44), `TAU` (41), `lerp` (41), `camera` (36), `MAT` (35), `groundH` (34), `scene` (33), `canvasTex` (27), `smooth` (26), `UP` (25), `IS_MOBILE` (24), `G_` (19), `groundC` (19), `surfaceH` (15), `$` (12), `marAt` (11), `renderer` (10), `shoreZ` (10), `U` (8), `MAR` (7), `TERR` (6), `box` (6), `rnd` (4) y 21 más
+- Lo usan: calles.js, tierra.js, nautico.js, humano.js, pelo.js, actividades.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, cupe.js, control.js, trafico.js, plataformas.js, acuaticas.js, bar.js, barcos.js, papel.js, pelea.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, fondo.js, buceo.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, equipo.js, destinos.js, mejoras/graficos.js, mejoras/coches.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/agua.js, mejoras/personas.js, mejoras/plantas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, arranque.js
 - Depende de: mapa.js, siles.js
 
 ## urbe.js (datos generados: no leer ni editar)
@@ -328,8 +328,8 @@ LAS PELEAS · impacto(h, a, H, p): el gesto de recibir, encima de cualquier post
 
 THE BEACH — kitesurf y wing foil en mundo libre por la bahía del Puerto de Sagunto. El escenario es el real a escala 1:1 (mapa.js, escenario.js y tierra.js); andar por la arena está en andar.js. Mar en -Z. Rumbos: +X = sur (Pantalán), -X = norte (Puerto Siles,…
 
-- Ofrece: `R` (39), `GAME` (37), `say` (28), `angDiff` (25), `J` (24), `NET` (20), `sfxThump` (20), `sfxBurst` (18), `IN` (16), `HUMAN` (14), `RIDERS` (14), `SFX` (12), `sfxSplash` (12), `body` (11), `riderRoot` (10), `trick` (9), `solidAt` (8), `RIDER_NAME` (7), `inner` (7), `CAM` (6), `DEG` (6), `KITE` (6), `WIND` (6), `amort` (6), `boardGroup` (5) y 52 más
-- Lo usan: nautico.js, humano.js, actividades.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, salvamento.js, pantalan.js, policia.js, apoyo.js, coches.js, control.js, trafico.js, plataformas.js, bar.js, barcos.js, papel.js, pelea.js, viaje.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, fondo.js, buceo.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, equipo.js, destinos.js, mejoras/graficos.js, mejoras/personas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, arranque.js
+- Ofrece: `R` (39), `GAME` (38), `say` (28), `angDiff` (25), `J` (24), `NET` (20), `sfxThump` (20), `sfxBurst` (18), `IN` (16), `HUMAN` (14), `RIDERS` (14), `SFX` (12), `sfxSplash` (12), `body` (11), `riderRoot` (11), `trick` (9), `solidAt` (8), `RIDER_NAME` (7), `inner` (7), `CAM` (6), `DEG` (6), `KITE` (6), `WIND` (6), `amort` (6), `boardGroup` (5) y 52 más
+- Lo usan: nautico.js, humano.js, actividades.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, salvamento.js, pantalan.js, policia.js, apoyo.js, coches.js, control.js, trafico.js, plataformas.js, bar.js, barcos.js, papel.js, pelea.js, viaje.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, fondo.js, buceo.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, equipo.js, destinos.js, mejoras/graficos.js, mejoras/personas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, arranque.js
 - Depende de: escenario.js, humano.js, base.js, andar.js, rescate.js, puesto.js, socorro.js, papel.js, surf.js, olas.js, tierra.js, jeep.js, pantalan.js, actividades.js, pesca.js, velero.js, barcos.js, compartir.js, policia.js, vuelco.js, buceo.js, iconos.js, pelo.js, kayak.js, control.js, trafico.js, pelea.js, musica.js, acuaticas.js, bar.js, nautico.js, recoge.js, moto.js, torre.js, motores.js, calles.js, voces.js
 
 ## viaje.js
@@ -464,8 +464,8 @@ ACTIVIDADES: la pantalla «¿Qué hacemos?». Tocas una y apareces allí, sin sa
 
 LOS GRÁFICOS NUEVOS. Se cargan después de todo lo demás y cambian el juego en marcha, sin tocar sus archivos. MAQ.pon(n) los enciende o los apaga (con ?revisa en la dirección, también la tecla F8): Las demás piezas (coches.js, plantas.js) se enganchan con…
 
-- Ofrece: `MAQ` (9)
-- Lo usan: mejoras/coches.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/agua.js, mejoras/personas.js, mejoras/plantas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/encendido.js
+- Ofrece: `MAQ` (10)
+- Lo usan: mejoras/coches.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/agua.js, mejoras/personas.js, mejoras/plantas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/previa.js, mejoras/encendido.js
 - Depende de: escenario.js, tierra.js, juego.js
 
 ## mejoras/coches.js
@@ -539,6 +539,14 @@ EL MAPA GRANDE, MÁS CLARO: una lista con cada actividad (nombre, dónde está y
 - Ofrece: `MAPA` (1)
 - Lo usan: equipo.js
 - Depende de: viaje.js, andar.js, juego.js, jeep.js, iconos.js, escenario.js, rescate.js
+
+## mejoras/previa.js
+
+PREVIA: manda a la tarjeta gráfica, poco a poco y antes de que las mires, las piezas que aún no se han dibujado nunca. Al llegar a un sitio con muchas cosas (Puerto Siles) se mandaban todas de golpe al girarte: el juego se paraba varias veces. 1. se piden los…
+
+- Ofrece: nada
+- Lo usan: nadie
+- Depende de: escenario.js, mejoras/graficos.js, juego.js
 
 ## mejoras/encendido.js
 

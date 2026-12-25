@@ -24,7 +24,7 @@ const MAQ = (() => {
   const MW = (TERR.x1 - TERR.x0) / 2, MH = (TERR.z1 - TERR.z0) / 2, mk = new Uint8Array(MW * MH * 4);   // dónde hay arena, cada 2 m
   for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) mk[(j * MW + i) * 4] = groundC(TERR.x0 + i * 2 + 1, TERR.z0 + j * 2 + 1) === G_.SAND ? 255 : 0;
   const tDonde = { value: tx(mk, MW, MH) }, caja = { value: new T.Vector4(TERR.x0, TERR.z0, TERR.x1 - TERR.x0, TERR.z1 - TERR.z0) };
-  const suelos = new Set(); world.traverse(o => { if (o.isMesh && TILES.includes(o.material.map)) suelos.add(o.material); });
+  const suelos = new Set(); world.traverse(o => { if (o.isMesh && TILES.includes(o.material.map) && !o.material.userData.muelle) suelos.add(o.material); });
   for (const m of suelos) {
     const antes = m.onBeforeCompile;
     m.onBeforeCompile = sh => {
