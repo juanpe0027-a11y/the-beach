@@ -1665,3 +1665,5 @@ function poseDriver(turn, t) {
   return { base, on, step, tick, cam, net, peer, drop, mode, getOn, getOff, toPort, load, panel, leave, HOME, TRK, RIDER, IN, PILOT, BOAT, MODULES, CAM: () => CAM, boat, riderRoot, setBoard, inPort, DYN, RB, RO, toca, BV, botWake, shut, pathAt, nearBoat, copyOf, put: (x, z) => { trackSet(x, z, TRK.h, 0); PILOT.vT = 0; } };
 })();
 window.__TW = TW;
+// la ficha (actividades.js)
+ACT.boat = { paso: dt => TW.step(dt), musica: () => TW.on.mode === 'wake' ? 'kite' : 'moto', marcador: () => marca('EN LA BARCA DE WAKE') };

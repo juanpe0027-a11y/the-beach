@@ -356,3 +356,12 @@ function placeDriver(t) {
 }
 // la tabla en la baca (la de foil, boca abajo con el foil hacia arriba)
 function rackTarget(P, Q) { const kite = GAME.mode !== 'wing'; P.set(GAME.mode === 'sup' ? -0.3 : -0.65, kite ? 2.2 : 2.25, -0.18).applyQuaternion(JEEP.q).add(wkT.a.set(JEEP.x, JEEP.y, JEEP.z)); Q.copy(JEEP.q); if (!kite) Q.multiply(wkT.q2.setFromAxisAngle(V3(1, 0, 0), Math.PI)); }
+// la ficha de conducir (actividades.js): coches, quads y motos. Subirse, sentarse y bajarse siguen en updateJeep
+ACT.drive = {
+  paso: updateJeep, pon: placeDriver, cam: () => (CAR.K.ski ? 6.6 : CAR.K.quad ? 5.4 : 7.4) + Math.abs(CAR.v) * 0.12, ojos: () => R.y + 1.85 - WK.cr * 0.4,
+  camAgua: () => CAR.K.ski, mando: 'GIRAR', bajar: 'BAJAR', musica: () => PL.on && PL.moto ? 'moto' : musCoche(),
+  marcador() {
+    const que = CAR.K.ski ? 'EN LA ' + (CAR.K.nm || 'MOTO DE AGUA') + vicHud() : (CAR.K.art === 'LA' ? 'EN LA ' : 'EN EL ') + CAR.K.n + polHud() + CTL.hud();
+    kmh(Math.abs(CAR.v)); puntos(); marca(que + (CAR.load && CAR.K.cap ? ' · CON EL MATERIAL' : ''));
+  },
+};

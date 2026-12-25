@@ -173,3 +173,8 @@ function updateMoto(dt) {
   if (WK.ph === 'drive' && !C.air) { const [x, z] = carPt(-1.2, 0); RIDER.pos.set(x, 0, z); RIDER.vel.set(Math.cos(C.vh) * C.v, 0, Math.sin(C.vh) * C.v); RIDER.edge = 0.4; if (C.v > 1.5) RIDER.state = 'ride'; }
 }
 motoHome(); for (const M of MOTOS) settleMoto(-1, M);
+ACT.sled = {   // la ficha de ir en la camilla (actividades.js)
+  paso: updateSled, pon(t) { wkLast = t; placeSled(t); }, cam: () => 6.6 + Math.abs(CAR.v) * 0.12, ojos: () => R.y + 1.85 - WK.cr * 0.4, camAgua: true,
+  mando: '', bajar: 'BAJAR', pasajero: true, sinMaterial: true, musica: 'moto',
+  marcador() { kmh(R.v); marca('EN LA CAMILLA'); },
+};

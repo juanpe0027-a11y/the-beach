@@ -11,14 +11,14 @@ const MOODS = {   // de aquí se sortea, sin repetir las últimas que han sonado
   moto: ['cloud', 'eighties', 'exhilarate', 'upbeat', 'funkorama', 'shimmy'], poli: ['pursuit', 'eighties', 'exhilarate', 'funkorama', 'cloud'],
 };
 const MUS_CADA = 75;   // segundos que suena cada una antes de pasar a otra
-const MUS_CAR = new Set(['geton', 'push', 'flip', 'sit', 'steal', 'drive', 'sled', 'mount']);
+const MUS_CAR = new Set(['geton', 'push', 'flip', 'sit', 'steal', 'mount']);
+const musCoche = () => CAR.K.ski ? 'moto' : UNITS.some(u => u.cars.includes(CAR)) ? 'poli' : 'coche';
 function mood() {
   if (!GAME.running && !GAME.paused) return 'pie'; if (CTL.caza()) return 'poli';
   if (R.state === 'walk') {
-    const F = ficha(); if (F || WK.ph === 'nado') return F ? F.musica : 'sup';
-    if (WK.ph === 'boat') return window.__TW && __TW.on.mode === 'wake' ? 'kite' : 'moto';
-    if (PL.on && PL.moto || WK.ph === 'sled') return 'moto'; if (WK.ph === 'pass') return CAR.K.ski ? 'moto' : CAR.pol ? 'poli' : 'coche';
-    if (MUS_CAR.has(WK.ph) && !(WK.ph === 'push' && !CAR.used)) return CAR.K.ski ? 'moto' : UNITS.some(u => u.cars.includes(CAR)) ? 'poli' : 'coche';
+    const F = ficha(); if (F) return actTexto(F.musica);
+    if (PL.on && PL.moto) return 'moto';
+    if (MUS_CAR.has(WK.ph) && !(WK.ph === 'push' && !CAR.used)) return musCoche();
     if (WK.ph === 'free' || WK.ph === 'arrest' || WK.ph === 'off') return 'pie';
   }
   return GAME.mode === 'sup' && surfB() ? 'surf' : GAME.mode;

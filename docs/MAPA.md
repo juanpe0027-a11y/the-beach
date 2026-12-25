@@ -86,19 +86,19 @@ EL PELO: capas finas de mechones que salen del cuero cabelludo (con su largo, co
 
 ## actividades.js
 
-LAS FICHAS: cada cosa a la que te subes cuenta aquí lo suyo, y el resto del juego pregunta a la ficha en vez de preguntar «¿va en kayak?». La ficha la apunta el archivo de la actividad, al final: ACT.kayak = { … }. El nombre es el valor de WK.ph. Ya tienen…
+LAS FICHAS: cada cosa a la que te subes cuenta aquí lo suyo, y el resto del juego pregunta a la ficha en vez de preguntar «¿va en kayak?». La ficha la apunta el archivo de la actividad, al final: ACT.kayak = { … }. El nombre es el valor de WK.ph. Tienen ficha…
 
-- Ofrece: `ACT` (4), `ficha` (4), `marca` (4), `actTexto` (1)
-- Lo usan: andar.js, juego.js, kayak.js, velero.js, pesca.js, buceo.js, recoge.js, musica.js
+- Ofrece: `ACT` (9), `marca` (9), `ficha` (4), `kmh` (4), `actTexto` (3), `puntos` (3)
+- Lo usan: andar.js, jeep.js, moto.js, barcos.js, juego.js, wake.js, kayak.js, velero.js, pesca.js, buceo.js, compartir.js, recoge.js, musica.js
 - Depende de: andar.js, escenario.js, juego.js
 
 ## andar.js
 
 A LA ARENA: al llegar a la playa el rider se baja de la tabla, sube andando con el material, posa la cometa (o el ala), deja la tabla en la arena y pasea a pie. Al volver, lo recoge todo, levanta la cometa y entra al agua. Se carga antes que juego.js: aquí…
 
-- Ofrece: `WK` (35), `ease` (22), `canWalk` (16), `poseWalk` (16), `setPh` (16), `gaitRate` (10), `kneeIK` (8), `wkT` (8), `placeGear` (6), `inland` (4), `toBeach` (4), `wkLast` (4), `basisQ` (3), `kiteSpot` (3), `stepTo` (3), `walkOff` (3), `AUTO` (2), `moveGear` (2), `JR` (1), `beginBack` (1), `beginBeach` (1), `boardTarget` (1), `camWalk` (1), `encerrado` (1), `footfall` (1) y 6 más
+- Ofrece: `WK` (35), `ease` (22), `canWalk` (16), `poseWalk` (16), `setPh` (16), `gaitRate` (10), `kneeIK` (8), `wkT` (8), `placeGear` (6), `wkLast` (6), `inland` (4), `toBeach` (4), `basisQ` (3), `kiteSpot` (3), `stepTo` (3), `walkOff` (3), `AUTO` (2), `moveGear` (2), `JR` (1), `beginBack` (1), `beginBeach` (1), `boardTarget` (1), `camWalk` (1), `encerrado` (1), `footfall` (1) y 6 más
 - Lo usan: actividades.js, vuelco.js, jeep.js, moto.js, surf.js, base.js, rescate.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, apoyo.js, coches.js, control.js, trafico.js, bar.js, barcos.js, papel.js, pelea.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, pesca.js, buceo.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, equipo.js, destinos.js, mejoras/personas.js, mejoras/nitidez.js, mejoras/mapa.js
-- Depende de: escenario.js, actividades.js, calles.js, jeep.js, tierra.js, puesto.js, trafico.js, bar.js, juego.js, viaje.js, pantalan.js, base.js, humano.js, surf.js, barcos.js, compartir.js, moto.js, policia.js, papel.js, control.js
+- Depende de: escenario.js, actividades.js, calles.js, jeep.js, tierra.js, puesto.js, trafico.js, bar.js, juego.js, viaje.js, pantalan.js, base.js, humano.js, surf.js, barcos.js, policia.js, papel.js, compartir.js, moto.js, control.js
 
 ## vuelco.js
 
@@ -114,15 +114,15 @@ EL JEEP DE LA PLAYA: aparcado junto al espigón. Te acercas andando, subes, cond
 
 - Ofrece: `CAR` (28), `CARS` (23), `inCar` (15), `JEEP` (8), `mkCar` (7), `carPt` (6), `poseSeat` (6), `settleCar` (6), `QUAD` (5), `carLocal` (5), `CARU` (2), `LOAD` (2), `PED` (2), `carHit` (2), `makeQuad` (2), `placeDriver` (2), `showGear` (2), `beginCar` (1), `bota` (1), `carLook` (1), `carNear` (1), `carReset` (1), `dressJeep` (1), `inCarBox` (1), `loadGear` (1) y 7 más
 - Lo usan: andar.js, vuelco.js, moto.js, base.js, rescate.js, motores.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, control.js, trafico.js, plataformas.js, acuaticas.js, barcos.js, papel.js, pelea.js, juego.js, viaje.js, kayak.js, velero.js, gente.js, compartir.js, recoge.js, musica.js, mandos.js, equipo.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/mapa.js
-- Depende de: escenario.js, tierra.js, andar.js, compartir.js, moto.js, vuelco.js, juego.js, calles.js, base.js, acuaticas.js, control.js, papel.js, policia.js, trafico.js, pelea.js, barcos.js, humano.js, coches.js
+- Depende de: escenario.js, tierra.js, andar.js, compartir.js, moto.js, vuelco.js, juego.js, calles.js, base.js, acuaticas.js, control.js, papel.js, policia.js, trafico.js, pelea.js, barcos.js, humano.js, coches.js, actividades.js, pantalan.js, musica.js, rescate.js
 
 ## moto.js
 
 LA MOTO DE AGUA (blanca, amarillo lima y asiento verde) del puesto de Canet, sobre su remolque de arena. Te acercas, COGER, la empujas hasta el agua, el remolque se queda en la orilla, subes y a correr. Para bajarte, llévala a la arena despacio. Encima lleva…
 
-- Ofrece: `MOTO` (7), `MOTOS` (7), `motoHome` (6), `beginSled` (3), `MOTO_T` (2), `nearSled` (2), `poseProne` (2), `settleMoto` (2), `sledHost` (2), `sledPose` (2), `MOTO_K` (1), `dressSled` (1), `makeMoto` (1), `makeMoto2` (1), `placeSled` (1), `placeSleds` (1), `recolor` (1), `seaward` (1), `slT` (1), `updateMoto` (1), `updateSled` (1)
+- Ofrece: `MOTO` (7), `MOTOS` (7), `motoHome` (6), `beginSled` (3), `MOTO_T` (2), `nearSled` (2), `poseProne` (2), `settleMoto` (2), `sledHost` (2), `sledPose` (2), `MOTO_K` (1), `dressSled` (1), `makeMoto` (1), `makeMoto2` (1), `placeSleds` (1), `recolor` (1), `seaward` (1), `slT` (1), `updateMoto` (1)
 - Lo usan: andar.js, jeep.js, base.js, rescate.js, motores.js, salvamento.js, pantalan.js, policia.js, plataformas.js, acuaticas.js, barcos.js, juego.js, viaje.js, velero.js, gente.js, compartir.js, recoge.js
-- Depende de: tierra.js, jeep.js, escenario.js, andar.js, juego.js, humano.js, viaje.js, base.js, compartir.js, rescate.js, plataformas.js, pantalan.js, barcos.js
+- Depende de: tierra.js, jeep.js, escenario.js, andar.js, juego.js, humano.js, viaje.js, base.js, compartir.js, rescate.js, plataformas.js, pantalan.js, barcos.js, actividades.js
 
 ## surf.js
 
@@ -153,7 +153,7 @@ LA BASE EN LA ARENA: aquí empieza el juego, a pie, con todo el material delante
 EL RESCATE: al coger la moto de agua aparece un círculo rojo en el mapa, cerca de la orilla (en Canet o en el Puerto, según la moto) y cada vez en un sitio. Es alguien que se ahoga: te acercas despacio, nada hasta la camilla y se sube (si llevas a otro detrás,…
 
 - Ofrece: `STILL` (6), `mixJ` (6), `saveJ` (6), `VIC` (3), `poseSwim` (3), `vicDots` (3), `BANISTA` (2), `banBuild` (2), `poseSled` (2), `sledSeat` (2), `vicData` (2), `BAN_P` (1), `VLOOK` (1), `VV` (1), `poseHelp` (1), `updateRescue` (1), `vicDrop` (1), `vicHud` (1), `vicQuien` (1), `vicShow` (1)
-- Lo usan: moto.js, torre.js, puesto.js, salvamento.js, pantalan.js, policia.js, bar.js, barcos.js, papel.js, juego.js, viaje.js, velero.js, mejoras/mapa.js
+- Lo usan: jeep.js, moto.js, torre.js, puesto.js, salvamento.js, pantalan.js, policia.js, bar.js, barcos.js, papel.js, juego.js, viaje.js, velero.js, mejoras/mapa.js
 - Depende de: juego.js, moto.js, salvamento.js, andar.js, escenario.js, viaje.js, humano.js, pelo.js, jeep.js
 
 ## voces.js
@@ -216,8 +216,8 @@ LOS RESCATES DE LOS SOCORRISTAS (Puerto y Canet), de vez en cuando: alguien pide
 
 LAS ESCALERAS DEL PANTALÁN: te acercas con lo que lleves (kite, wing, tabla o moto de agua), SUBIR, y amarras al lado, nadas hasta la escalera y trepas. Arriba se anda por el tablero, la plataforma y la pasarela hasta el faro; en el borde te asomas y SALTAR AL…
 
-- Ofrece: `PL` (9), `LADS` (2), `gearH` (2), `onMoto` (2), `pw` (2), `splash` (2), `pierCamMin` (1), `pierHud` (1), `pierNet` (1), `pierQuit` (1), `pierWatch` (1), `placePier` (1), `poseClimb` (1), `poseLean` (1), `posePL` (1), `pqt` (1), `updatePier` (1)
-- Lo usan: andar.js, moto.js, barcos.js, papel.js, pelea.js, juego.js, viaje.js, velero.js, buceo.js, compartir.js, recoge.js, musica.js
+- Ofrece: `PL` (10), `LADS` (2), `gearH` (2), `onMoto` (2), `pw` (2), `splash` (2), `pierCamMin` (1), `pierHud` (1), `pierNet` (1), `pierQuit` (1), `pierWatch` (1), `placePier` (1), `poseClimb` (1), `poseLean` (1), `posePL` (1), `pqt` (1), `updatePier` (1)
+- Lo usan: andar.js, jeep.js, moto.js, barcos.js, papel.js, pelea.js, juego.js, viaje.js, velero.js, buceo.js, compartir.js, recoge.js, musica.js
 - Depende de: tierra.js, escenario.js, juego.js, andar.js, jeep.js, moto.js, base.js, humano.js, rescate.js, surf.js
 
 ## policia.js
@@ -306,7 +306,7 @@ LOS BARCOS CON SU GENTE, NADAR Y PASAR DE UNO A OTRO · BOTB: la ruta de la barc
 
 - Ofrece: `NAD` (9), `ABO` (4), `BOTB` (4), `fija` (2), `ANU` (1), `anula` (1)
 - Lo usan: andar.js, jeep.js, moto.js, juego.js, wake.js, kayak.js, velero.js, pesca.js, buceo.js, recoge.js, equipo.js
-- Depende de: juego.js, escenario.js, velero.js, andar.js, jeep.js, moto.js, pantalan.js, humano.js, plataformas.js, kayak.js, compartir.js, surf.js, rescate.js, viaje.js, buceo.js
+- Depende de: juego.js, escenario.js, velero.js, andar.js, jeep.js, moto.js, pantalan.js, humano.js, plataformas.js, kayak.js, compartir.js, surf.js, rescate.js, viaje.js, buceo.js, actividades.js
 
 ## papel.js
 
@@ -346,7 +346,7 @@ LA BARCA Y EL WAKE: la barca amarrada en el náutico. Te subes, y o la conduces 
 
 - Ofrece: nada
 - Lo usan: nadie
-- Depende de: escenario.js, andar.js, juego.js, humano.js, barcos.js, viaje.js
+- Depende de: escenario.js, andar.js, juego.js, humano.js, barcos.js, viaje.js, actividades.js
 
 ## kayak.js
 
@@ -410,7 +410,7 @@ LOS VEHÍCULOS SON DE TODOS: en la sala hay un solo jeep, un quad, una moto… Q
 
 - Ofrece: `SH` (11)
 - Lo usan: andar.js, jeep.js, moto.js, salvamento.js, control.js, trafico.js, barcos.js, papel.js, juego.js, kayak.js, recoge.js
-- Depende de: juego.js, escenario.js, jeep.js, andar.js, pantalan.js, viaje.js, base.js, trafico.js, moto.js, policia.js, humano.js, kayak.js, recoge.js
+- Depende de: juego.js, escenario.js, jeep.js, andar.js, pantalan.js, viaje.js, base.js, trafico.js, moto.js, policia.js, humano.js, kayak.js, recoge.js, actividades.js
 
 ## recoge.js
 
@@ -424,9 +424,9 @@ LOS AYUDANTES: lo que se queda tirado vuelve a su sitio · Motos de agua, jeep, 
 
 LA MÚSICA DE FONDO: canciones de Kevin MacLeod (incompetech.com), licencia CC BY 4.0: hay que nombrarle siempre (trabajo/musica/macleod.py) Cada cosa que coges tiene su estilo: al cambiar, la que suena se apaga y entra la otra, por donde se quedó. en Pausa se…
 
-- Ofrece: `MUS` (2)
-- Lo usan: juego.js, menus.js
-- Depende de: juego.js, control.js, actividades.js, andar.js, pantalan.js, jeep.js, policia.js, surf.js, escenario.js
+- Ofrece: `MUS` (2), `musCoche` (1)
+- Lo usan: jeep.js, juego.js, menus.js
+- Depende de: jeep.js, policia.js, juego.js, control.js, actividades.js, pantalan.js, andar.js, surf.js, escenario.js
 
 ## menus.js
 

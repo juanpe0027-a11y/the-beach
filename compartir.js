@@ -83,3 +83,8 @@ const SH = (() => {
   return { tick, sigue, pinta, cerca, letrero, empieza, paso, hereda, coloca, yo, postura, j, manda, live, nom, solo };
 })();
 window.__SH = SH;
+ACT.pass = {   // la ficha de ir de pasajero (actividades.js): cámara y altura, las de conducir
+  paso: SH.paso, pon(t) { wkLast = t; SH.yo(t); }, cam: () => ACT.drive.cam(), ojos: () => ACT.drive.ojos(), camAgua: () => CAR.K.ski,
+  mando: '', bajar: 'BAJAR', pasajero: true, musica: () => CAR.K.ski ? 'moto' : CAR.pol ? 'poli' : 'coche',
+  marcador() { kmh(R.v); marca('DE PASAJERO · ' + CAR.K.n); },
+};
