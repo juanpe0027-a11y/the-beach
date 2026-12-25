@@ -244,7 +244,7 @@ const CTL = (() => {
     p.ac = S.t < 0.7 ? 'mano' : S.t < 5.2 ? 'lee' : 'pase'; if (S.q === 2 && S.t > 1) { S.q = 3; if (en && CAR.K.bug) di(p, 'A ver, a ver... ¿Y este buggy?', 'buggy', 3.4); else di(p, 'A ver... carné, seguro, ITV...', 'mira', 3.4); }
     if (S.t > 5.4 && en && CAR.K.bug) {   // los buggys del circuito llevan el escape sin homologar: denuncia y a seguir
       di(p, '¡Ese tubo de escape no está homologado! ¡Denuncia!', 'tubo', 5);
-      say('¡DENUNCIA!<small>tubo de escape no homologado · 200 € de multa · puedes seguir</small>', 'fall', 3.6);
+      say('¡DENUNCIA!<small>200 € de multa · puedes seguir</small>', 'fall', 3.6);
       R.score = Math.max(0, R.score - 200);
       sfxThump(90, 0.3, 0.2);
       CAR.den = (CAR.den || 0) + 1;
