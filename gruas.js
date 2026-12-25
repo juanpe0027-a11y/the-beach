@@ -223,7 +223,7 @@ const GRUAS = (() => {
   }
   function suelta(q, u, v) {   // dónde cae. Si ahí no se puede, lo dice y no lo suelta
     const pie = q.y - ALTO, du = u - CU[S.k] - CX, dv = v + 4, id = q.box;
-    if (Math.abs(du) < 1.7 && Math.abs(dv) < 0.95 && MUELLE.listo(S.k) && pie < PLAT - Y + 0.6) {
+    if (Math.abs(du) < 6 && Math.abs(dv) < 2.3 && MUELLE.listo(S.k) && pie < PLAT - Y + 1) {   // si está apoyado en el camión, vale: se coloca solo
       const p = 100 + Math.round(50 * (1 - Math.min(1, Math.hypot(du, dv * 1.6) / 1.7)));
       MUELLE.vete(S.k, id);
       suceso(1, u, v, id);
@@ -249,7 +249,7 @@ const GRUAS = (() => {
       say('EN EL MUELLE<small>+40 · en el camión son 100 o más</small>', 'clean', 2);
       return true;
     }
-    return msg(v > 0.6 ? 'AQUÍ NO: AL CAMIÓN O AL MUELLE' : MUELLE.listo(S.k) ? 'BÁJALO SOBRE EL CAMIÓN' : 'ESPERA AL SIGUIENTE CAMIÓN', 1.6);
+    return msg(v > 0.6 ? 'AQUÍ NO: AL CAMIÓN O AL MUELLE' : MUELLE.listo(S.k) ? pie < PLAT - Y + 1 && Math.abs(dv) < 2.3 ? 'CÉNTRALO EN EL CAMIÓN' : 'BÁJALO SOBRE EL CAMIÓN' : 'ESPERA AL SIGUIENTE CAMIÓN', 1.6);
   }
   function accion() {
     const q = yo();
@@ -327,9 +327,9 @@ const GRUAS = (() => {
   }
   function ayuda(q, x, y, dt) {   // al soltar el mando casi encima, se centra sola
     if (q.box ? !MUELLE.listo(q.k) : !S.guia) return;
-    const [u, v] = q.box ? [CU[q.k] + CX, -4] : [S.guia.u, S.guia.v], [a, b] = carg(q), k = q.box ? 2 : 1.6;
-    S.ok = Math.abs(a - u) < 1.1 && Math.abs(b - v) < 0.7 ? 1 : 0;
-    if (Math.hypot(x, y) > 0.15 || Math.abs(a - u) > k || Math.abs(b - v) > k * 0.75) return;
+    const [u, v] = q.box ? [CU[q.k] + CX, -4] : [S.guia.u, S.guia.v], [a, b] = carg(q), k = q.box ? 6 : 1.6, kv = q.box ? 2.3 : 1.2;
+    S.ok = Math.abs(a - u) < (q.box ? 6 : 1.1) && Math.abs(b - v) < (q.box ? 2.3 : 0.7) ? 1 : 0;
+    if (Math.hypot(x, y) > 0.15 || Math.abs(a - u) > k || Math.abs(b - v) > kv) return;
     const U = u - CU[q.k], V = v - GV, f = clamp(dt * 1.5, 0, 1), a0 = q.a, r0 = q.r;
     q.a += angDiff(q.a, Math.atan2(V, U)) * f;
     q.r += (Math.hypot(U, V) - q.r) * f;
@@ -413,7 +413,7 @@ const GRUAS = (() => {
     marca('', 'MUELLE DE CARGA');
     txt(a, `Barco ${cuenta()}/${META}`);
     txt(b, `${Math.max(0, q.y - (q.box ? ALTO : 0) - piso(u, v)).toFixed(1).replace('.', ',')} m`);
-    txt(c, q.box ? (S.ok ? 'Bájalo y suelta' : 'Al camión') : !quieto() ? 'Entra otro barco' : S.cand ? 'Engancha' : S.ok ? 'Baja' : 'Busca un contenedor');
+    txt(c, q.box ? (S.ok ? q.y - ALTO < PLAT - Y + 1 ? '¡Suéltalo!' : 'Bájalo y suelta' : 'Al camión') : !quieto() ? 'Entra otro barco' : S.cand ? 'Engancha' : S.ok ? 'Baja' : 'Busca un contenedor');
     txt(bn.coge.lastChild, q.box ? 'Soltar' : 'Enganchar');
     bn.coge.classList.toggle('ya', !!S.cand || (!!q.box && S.ok > 0));
   }
