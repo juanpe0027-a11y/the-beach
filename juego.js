@@ -28,7 +28,7 @@ function windOf(b) {   // los cuatro vientos barajados de cuatro en cuatro: sale
 function autoWind(sec) {
   if (WCH.off) return; const b = Math.floor(sec / WCH.every), k = clamp((sec - b * WCH.every) / WCH.turn, 0, 1), e = k * k * (3 - 2 * k), N = windOf(b), P = windOf(b - 1);
   [WIND.id, WIND.name] = N.w; WIND.dir = P.w[2] + (((N.w[2] - P.w[2]) % 360 + 540) % 360 - 180) * e; WIND.kn = P.kn + (N.kn - P.kn) * e; WIND.lay = k < 1 ? b - 0.5 : b;
-  if (WCH.b !== b) { if (WCH.b >= 0 && GAME.running) { const e = $('avViento'); e.innerHTML = '🌬️ Cambia el viento<small>' + N.w[1] + ' · ' + N.kn + ' nudos</small>'; e.style.opacity = 1; clearTimeout(WCH.av); WCH.av = setTimeout(() => e.style.opacity = 0, 4500); } WCH.b = b; }
+  if (WCH.b !== b) { if (WCH.b >= 0 && GAME.running) { const e = $('avViento'); e.innerHTML = 'Cambia el viento<small>' + N.w[1] + ' · ' + N.kn + ' nudos</small>'; e.style.opacity = 1; clearTimeout(WCH.av); WCH.av = setTimeout(() => e.style.opacity = 0, 4500); } WCH.b = b; }
 }
 function updateWind(t) {
   autoWind(Date.now() / 1000);
@@ -289,12 +289,9 @@ const KITE = (() => {
   return { g, at, lines, lineGeo, bar, line, ln: 0, cgeo: geo, base: Float32Array.from(pos), NS, NC, az: 0.8, el: 0.6, side: 1, loop: 0, pos: V3(), barC: V3() };
 })();
 
-// por si el móvil trae un index.html viejo: los botones nuevos se crean aquí y lo que falte no para el juego
+// por si el móvil trae un index.html viejo: lo que falte no para el juego
 const DUMMY = {};
 const $el = id => $(id) || DUMMY[id] || (DUMMY[id] = document.createElement('div'));
-for (const [id, txt, lbl] of [['bCrew', '👥', 'Ir con los demás'], ['bWaves', '🏄', 'A las olas'], ['bBeach', '🏖️', 'A la playa'], ['bJeep', '🚙', 'Al jeep']]) {
-  if (!$(id) && $('bSea')) { const b = document.createElement('button'); b.id = id; b.textContent = txt; b.setAttribute('aria-label', lbl); $('bSea').after(b); }
-}
 let HUMAN = null;   // el rider elegido cuando ha cargado
 const RIDERS = {}, RNAMES = { kai: 'Kai', leo: 'Leo', nico: 'Nico' }; for (const v of VLOOK) RNAMES[v.id] = v.nm;
 const RSOCOS = { pau: ['Pau', PS_WHO[0]], nando: ['Nando', PS_WHO.find(w => w.k === 'dentro')], alex: ['Álex', SOC_WHO[1]], rafa: ['Rafa', SOC_WHO[0]], lucas: ['Lucas', SOC_WHO[4]] }; for (const k in RSOCOS) RNAMES[k] = RSOCOS[k][0];   for (const k in RPOLIS) RNAMES[k] = RPOLIS[k][0];   // socorristas y policías de cada playa
@@ -987,7 +984,7 @@ function updateKite(dt) {
 // =====================================================================================
 const CAM = { mode: 0, names: ['VIENTO', 'DETRÁS', 'CERCA', 'ALTA', 'DESDE ARRIBA'], pos: V3(), look: V3(), h: 0, off: null, lookOff: null };
 try { CAM.mode = +(localStorage.getItem('kite-cam2') || 0) % CAM.names.length; } catch (e) {}
-function setCam(i) { CAM.mode = i; $('camBtn').textContent = 'Cámara: ' + CAM.names[i].toLowerCase(); try { localStorage.setItem('kite-cam2', i); } catch (e) {} }
+function setCam(i) { CAM.mode = i; $('camBtn').textContent = CAM.names[i].toLowerCase(); try { localStorage.setItem('kite-cam2', i); } catch (e) {} }
 function nextCam() { setCam((CAM.mode + 1) % CAM.names.length); msg('CÁMARA: ' + CAM.names[CAM.mode], 1.2); }
 // la cámara va enganchada a quien sigue: se mueve lo mismo que él y solo suaviza el encuadre. Así no da tirones aunque los fotogramas lleguen a destiempo
 const amort = (dt, k) => 1 - Math.exp(-dt * k), ENG = { x: 0, z: 0, t: -9 };
@@ -1074,7 +1071,8 @@ function drawMap() {
   for (const id in NET.peers) {
     const P = NET.peers[id]; if (!P.st || !P.st.p || performance.now() - P.seen > 6000) continue;
     let [pu, pv] = mp(P.st.x, P.st.z); pu = clamp(pu, 5, W - 5); pv = clamp(pv, 5, mapCv.height - 5);
-    g.fillStyle = '#ff9a3c'; g.strokeStyle = '#0d1620'; g.lineWidth = 2; g.beginPath(); g.arc(pu, pv, 5, 0, TAU); g.fill(); g.stroke();
+    const eq = window.__EQ && __EQ.color(id);   // los de tu equipo, con su color y más grandes
+    g.fillStyle = eq || '#ff9a3c'; g.strokeStyle = eq ? '#fff' : '#0d1620'; g.lineWidth = 2; g.beginPath(); g.arc(pu, pv, eq ? 8 : 5, 0, TAU); g.fill(); g.stroke();
     g.fillStyle = '#fff'; g.font = '700 10px system-ui'; g.fillText((P.st.n || '?')[0].toUpperCase(), pu + 7, pv + 4);
   }
   for (const L of LADS) { const [a, b] = mp(...pw(L.u, L.e + 3)); if (a > 0 && a < W && b > 0 && b < mapCv.height) { g.fillStyle = '#f2c21a'; g.strokeStyle = '#0d1620'; g.lineWidth = 1.5; g.beginPath(); g.arc(a, b, 4, 0, TAU); g.fill(); g.stroke(); } }   // las escaleras del Pantalán
@@ -1102,7 +1100,7 @@ function sfxInit() {
 }
 function sfxUpdate() {
   if (!SFX.ctx) return;
-  SFX.master.gain.value = SFX.on && GAME.running && !GAME.paused && !document.hidden ? 0.6 * (MIC.duck || 1) : 0;   // en el menú, solo la música
+  SFX.master.gain.value = SFX.on && GAME.running && !GAME.paused && !document.hidden ? 0.6 * (SFX.vol ?? 1) * (MIC.duck || 1) : 0;   // en el menú, solo la música
   const tt = SFX.ctx.currentTime;
   // parado no zumba: se oye el mar que va y viene; el viento, solo al coger velocidad
   const go = clamp((R.state === 'ride' ? R.v : 0) / 14, 0, 1), sea = Math.max(0, Math.sin(tt * 0.62) * 0.6 + Math.sin(tt * 0.37 + 1) * 0.4) ** 1.6;
@@ -1127,14 +1125,14 @@ function sfxThump(f, gain, dur) {
   o.connect(g).connect(SFX.master); o.start(t); o.stop(t + dur);
 }
 function sfxSplash(k) { sfxBurst(0.5 + 0.4 * k, 2600, 300, 0.2 + 0.25 * Math.min(k, 1.5)); sfxThump(70, 0.2 * k, 0.25); }
-$el('bSnd').onclick = () => { SFX.on = !SFX.on; $('bSnd').textContent = SFX.on ? '🔊' : '🔇'; try { localStorage.setItem('kite-sound', SFX.on ? 'on' : 'off'); } catch (e) {} sfxInit(); };
-$('bSnd').textContent = SFX.on ? '🔊' : '🔇';
+$el('bSnd').onclick = () => { SFX.on = !SFX.on; try { localStorage.setItem('kite-sound', SFX.on ? 'on' : 'off'); } catch (e) {} sfxInit(); };
+try { const v = parseFloat(localStorage.getItem('kite-sfxvol')); if (v >= 0 && v <= 1) SFX.vol = v; } catch (e) {}
 
 // =====================================================================================
 //  MENÚ
 // =====================================================================================
 function applyWind(id, kn) { WCH.off = true; const p = WINDS.find(x => x[0] === id); if (p) [WIND.id, WIND.name, WIND.dir] = p; if (kn) WIND.kn = kn; WIND.lay = id; }   // viento fijo: solo para las pruebas
-const windLine = () => { const el = $('windNow'), h = `🌬️ Viento ahora: <b>${WIND.name} · ${WIND.kn.toFixed(0)} nudos</b><br>Olas de ${Math.max(0, ...SPOTS.flatMap(P => waveSet(P, Math.floor(Date.now() / 1000 / WAVES.cyc)).map(v => v.amp))).toFixed(1).replace('.', ',')} m en el náutico y el Pantalán<br>Cambia todo solo y es lo mismo para todos`; if (windLine.h !== h) el.innerHTML = windLine.h = h; }; setInterval(() => { if (!GAME.running) windLine(); }, 1000);
+const windLine = () => { const el = $('windNow'), h = `${ICO.svg('wind')} ${WIND.name}, ${WIND.kn.toFixed(0)} nudos <span>${ICO.svg('ripple')} Olas de ${Math.max(0, ...SPOTS.flatMap(P => waveSet(P, Math.floor(Date.now() / 1000 / WAVES.cyc)).map(v => v.amp))).toFixed(1).replace('.', ',')} m</span>`; if (windLine.h !== h) el.innerHTML = windLine.h = h; }; setInterval(() => { if (!GAME.running) windLine(); }, 1000);
 document.querySelectorAll('#modes .opt').forEach(b => b.onclick = () => setMode(b.dataset.m));
 function showPanel(id) { for (const p of ['pMain', 'pControls', 'pGear', 'pStats']) if ($(p)) $(p).hidden = p !== id; }
 // material: diseñador del ala (como el de las caras del wake), con una vista de cada diseño
@@ -1172,13 +1170,13 @@ function gearSum() {
   if (!$('riderName')) return;
   $('avatar').style.backgroundImage = `url(rider-${RIDER_NAME}.jpg?v=3)`;
   $('riderName').textContent = RNAMES[RIDER_NAME];
-  $('riderSub').textContent = 'El material te espera en la arena'; VID.menu(); return; GAME.mode === 'kite' ? 'Tabla ' + KITE_BOARDS[GEAR.kb].name.toLowerCase() + ' · cometa Levante'
+  $('riderSub').hidden = true; VID.menu(); return; GAME.mode === 'kite' ? 'Tabla ' + KITE_BOARDS[GEAR.kb].name.toLowerCase() + ' · cometa Levante'
     : 'Foil ' + FOIL_BOARDS[GEAR.fb].name.toLowerCase() + ' · ala ' + WING_DESIGNS[WING.design].name.toLowerCase();
 }
 $el('toGear').onclick = () => showPanel('pGear'); $el('gearOk').onclick = () => showPanel('pMain');
 $el('toControls').onclick = () => showPanel('pControls'); $el('controlsOk').onclick = () => showPanel('pMain');
 $el('camBtn').onclick = () => setCam((CAM.mode + 1) % CAM.names.length);
-function togglePause() { if (!GAME.running || GAME.menu) return; GAME.paused = !GAME.paused; msg(GAME.paused ? 'PAUSA' : ''); sfxUpdate(); }
+function togglePause() { if (!GAME.running || GAME.menu) return; if (window.__MEN) { __MEN.pausa(); return; } GAME.paused = !GAME.paused; msg(GAME.paused ? 'PAUSA' : ''); sfxUpdate(); }
 $el('bPause').onclick = togglePause; $el('bCam').onclick = nextCam;
 // mar adentro: te lleva al punto del mapa más lejos de la costa, navegando al través
 function toOpenSea() {
@@ -1211,7 +1209,7 @@ addEventListener('keydown', e => { if (e.code === 'KeyO' && GAME.running) toWave
 $el('bBeach').onclick = () => toBeach(); $el('bJeep').onclick = toJeep;
 // el menú es una pausa: la partida se queda donde estaba y con «Continuar» sigues desde ahí
 $el('bMenu').onclick = () => { try { recSave(); } catch (e) {} GAME.menu = GAME.paused = true; VID.abre(); $('hud').hidden = true; $('menu').hidden = false; document.body.classList.add('enmenu'); showPanel('pMain'); msg(''); goTxt(); sfxUpdate(); };
-function goTxt() { const s = GAME.menu && !VID.nuevo(); $('go').textContent = s ? 'Continuar' : 'A la playa'; $('otra').hidden = !s; }
+function goTxt() { const s = GAME.menu && !VID.nuevo(); $('go').textContent = s ? 'Seguir' : 'Jugar'; $('otra').hidden = !s; }
 function sigue() { GAME.menu = GAME.paused = false; $('menu').hidden = true; $('hud').hidden = false; document.body.classList.remove('enmenu'); touches.clear(); IN.kb = {}; clock.getDelta(); if (SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume(); sfxUpdate(); PANT.entra(); }
 $el('otra').onclick = () => { deNuevo(); $('go').onclick(); };
 function deNuevo() { GAME.menu = GAME.paused = GAME.running = false; document.body.classList.remove('enmenu'); beginShore(); goTxt(); }
@@ -1270,7 +1268,8 @@ async function loadModels() {
   if (!RIDERS[RIDER_NAME]) RIDER_NAME = hj ? 'kai' : 'leo';
   setRider(RIDER_NAME);
   $('go').disabled = !(hj || hd);
-  $('loadLine').textContent = hj && hd ? '✅ Personajes listos' : hj || hd ? '⚠️ No han cargado todos los personajes' : '⚠️ No se han podido cargar los riders: recarga la página';
+  $('loadLine').classList.toggle('mal', !(hj && hd));   // si algo ha fallado, el aviso se queda a la vista (menus.css)
+  $('loadLine').textContent = hj && hd ? 'Personajes listos' : hj || hd ? 'No han cargado todos los personajes' : 'No se han podido cargar los riders: recarga la página';
 }
 
 // =====================================================================================
@@ -1285,7 +1284,7 @@ $el('nick').addEventListener('input', () => { try { localStorage.setItem('kite-n
 const myName = () => ($('nick').value.trim() || 'Rider').slice(0, 16);
 function loadScript(src) { return new Promise((res, rej) => { const e = document.createElement('script'); e.src = src; e.onload = res; e.onerror = rej; document.head.appendChild(e); }); }
 (async function netStart() {
-  const mp = $('mpMenu');
+  const mp = $el('mpMenu');
   try {
     if (!window.firebase) { await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js'); await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js'); }
     firebase.initializeApp(FIREBASE_CONFIG); NET.db = firebase.database();
@@ -1297,8 +1296,8 @@ function loadScript(src) { return new Promise((res, rej) => { const e = document
     recLoad();
     pl.on('child_added', v => peerData(v.key, v.val())); pl.on('child_changed', v => peerData(v.key, v.val())); pl.on('child_removed', v => peerGone(v.key));
     addEventListener('pagehide', () => { NTX.S.full = true; try { NET.me.remove(); } catch (e) {} });
-    mp.textContent = '🌊 Conectando a la sala…';
-  } catch (e) { mp.textContent = '🌊 Sin conexión: navegas solo'; }
+    mp.textContent = 'Conectando a la sala…';
+  } catch (e) { mp.textContent = 'Sin conexión: juegas solo'; }
 })();
 function peerData(id, v) {
   if (id === NET.id || !v || !v.st) return;
@@ -1322,7 +1321,7 @@ function roomOpen() { return !!roomHost(); }
 NET.lastIn = Date.now();
 for (const e of ['pointerdown', 'pointermove', 'keydown']) addEventListener(e, () => { NET.lastIn = Date.now(); }, { passive: true });
 function roomCfg() {   // el viento y las olas son los mismos para todos: ya no hay nada que elegir
-  const H = roomHost(), h = H ? `🏠 Ya hay gente en la playa: <b>${esc(H.st.n || 'otro rider')}</b>. Sales con ellos` : ''; if (roomCfg.h !== h) { $el('roomLine').innerHTML = roomCfg.h = h; $el('roomLine').hidden = !h; }
+  const H = roomHost(), h = H ? `Ya hay gente en la playa: <b>${esc(H.st.n || 'otro rider')}</b>` : ''; if (roomCfg.h !== h) { $el('roomLine').innerHTML = roomCfg.h = h; $el('roomLine').hidden = !h; }
 }
 function roomJoinOrCreate() { NET.myStart = Date.now(); }
 setInterval(() => { try { roomCfg(); } catch (e) {} }, 1500);
@@ -1330,11 +1329,7 @@ function peerGone(id) { const P = NET.peers[id]; if (!P) return; dropPeerVis(P);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function netMenu() {
   const ps = Object.values(NET.peers).filter(P => P.st);
-  const names = ps.map(P => esc(P.st.n || 'Rider') + (P.st.p ? '' : ' (en el menú)'));
-  if (NET.connected) $('mpMenu').innerHTML = ps.length ? `🌊 Sala online · ${ps.length + 1} conectados: tú, ${names.join(', ')}` : '🌊 Sala online · de momento solo tú: pasa el enlace a tus amigos y entrad a la vez';
-  let box = $('mpList');
-  if (!box) { box = document.createElement('div'); box.id = 'mpList'; box.style.cssText = 'position:absolute;right:max(14px,env(safe-area-inset-right));top:168px;text-align:right;font:700 12px/1.45 system-ui,sans-serif;letter-spacing:.04em;text-shadow:0 1px 4px rgba(0,0,0,.7);pointer-events:none'; $('hud').appendChild(box); }
-  box.innerHTML = ps.filter(P => P.st.p).map(P => `${esc(P.st.n || 'Rider')} · ${(P.st.sc || 0).toLocaleString('es-ES')}`).join('<br>');
+  if (NET.connected) $el('mpMenu').textContent = ps.length ? `${ps.length + 1} conectados` : 'Solo tú de momento';
 }
 const nt = { p: V3(), q: new T.Quaternion(), v: V3() };
 function netSend(dt) {
@@ -1347,7 +1342,7 @@ function netSend(dt) {
   if (NET.lp && el > 0.03 && el < 1) nt.v.subVectors(nt.p, NET.lp).divideScalar(el); else nt.v.set(0, 0, 0);
   NET.lp = (NET.lp || V3()).copy(nt.p); NET.lt = now;
   const st = {
-    n: myName(), m: GAME.mode, kb: GEAR.kb, fb: GEAR.fb, sb: GEAR.sb, w: WING.design, no: WK.none ? 1 : 0, pd: r2((R.pad || 0) % (TAU * 100)), pk: r2(R.padK || 0), ps: R.padS || 1, p: GAME.running ? 1 : 0, sc: R.score,
+    n: myName(), m: GAME.mode, kb: GEAR.kb, fb: GEAR.fb, sb: GEAR.sb, w: WING.design, no: WK.none ? 1 : 0, pd: r2((R.pad || 0) % (TAU * 100)), pk: r2(R.padK || 0), ps: R.padS || 1, p: GAME.running && !GAME.menu ? 1 : 0, sc: R.score,
     x: r2(nt.p.x), y: r2(nt.p.y), z: r2(nt.p.z), vx: r2(nt.v.x), vy: r2(nt.v.y), vz: r2(nt.v.z), q: [r3(nt.q.x), r3(nt.q.y), r3(nt.q.z), r3(nt.q.w)],
     t: Math.round(Date.now() / 500), rc: Date.now() - NET.lastIn > 90000 ? null : { w: WIND.id, kn: Math.round(WIND.kn), o: WAVES.on ? 1 : 0, t: NET.myStart || Date.now() },   // si lleva minuto y medio sin tocar nada, deja de mandar en la sala
       // cambia siempre: así los demás saben que sigues ahí aunque estés quieto
@@ -1365,7 +1360,8 @@ function netSend(dt) {
     st.wk = [r2(WK.sp), r2(WK.gait % (2 * TAU)), r2(WK.cr), r2(WK.carry), r2(WK.right), r2(WK.mix), r2(WK.kg), r2(WK.pu || 0), r2(WK.sl || 0), r2(WK.gp || 0), WK.ph === 'arrest' && WK.t > 0.9 ? 1 : 0, WK.pz || 0]; st.vd = VID.vista(); if (VID.kind() && WK.ph === 'free') st.ob = VID.kind(); { const q = TR.net(); if (q) st.tv = q; } st.b = w3(boardGroup); if (GAME.mode !== 'kite') st.g = w3(handObj());
   }
   if (GAME.mode === 'kite') { const k = KITE.pos, q = KITE.g.quaternion; st.k = [r2(k.x), r2(k.y), r2(k.z)]; st.kq = [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; }
-  else { const p = handObj().position, q = handObj().quaternion; st.wl = [r3(p.x), r3(p.y), r3(p.z)]; st.wq = [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; }
+  if (window.__EQ) Object.assign(st, __EQ.net());
+  if (GAME.mode !== 'kite') { const p = handObj().position, q = handObj().quaternion; st.wl = [r3(p.x), r3(p.y), r3(p.z)]; st.wq = [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; }
   NTX.manda(st, now);
 }
 // ---- a la sala solo va lo que ha cambiado desde lo último que se mandó. Los demás siguen teniendo la ficha entera (la junta Firebase), así que para ellos no cambia nada.
@@ -1475,7 +1471,7 @@ function updatePeers(dt, t) {
   }
 }
 
-// ---- IR CON LOS DEMÁS: el mundo es grande; el botón 👥 (o la J) te pone a navegar junto a alguien de la sala
+// ---- IR CON LOS DEMÁS: el mundo es grande; el panel de amigos (o la J) te pone junto a alguien de la sala
 function crewList() { return Object.values(NET.peers).filter(P => P.st && P.st.p && performance.now() - P.seen < 6000); }
 function crewNear() { const l = crewList(); return l.length ? Math.min(...l.map(P => Math.hypot(P.st.x - R.x, P.st.z - R.z))) : 0; }
 function toCrew(quiet) {
@@ -1526,9 +1522,9 @@ function recShow() {
   $('recAll').innerHTML = list.length ? list.map((v, i) => `<span><b>${i + 1}. ${esc(RNAMES[v.r] ? v.nm || 'Rider' : /^(juan ?p|david)/i.test(v.nm || '') ? 'Rider' : v.nm || 'Rider')}${v.me ? ' (tú)' : ''}</b>${v.bt ? '<br><small>' + esc(v.bt) + '</small>' : ''}</span><span class="pts">${fmt(v.best)}</span>`).join('') : '<b>Vacío</b><span>Nadie ha puntuado todavía</span>';
 }
 
-// ---- NOTAS DE VOZ (como en el wake): mantener pulsado 🎤, hablar y soltar (máx. 8 s). Las oyen todos los de la sala
+// ---- NOTAS DE VOZ (como en el wake): mantener pulsado el micro, hablar y soltar (máx. 8 s). Las oyen todos los de la sala
 const voiceEl = document.createElement('audio'); voiceEl.setAttribute('playsinline', ''); document.body.appendChild(voiceEl);
-const micBtn = document.createElement('button'); micBtn.id = 'bMic'; micBtn.textContent = '🎤'; micBtn.setAttribute('aria-label', 'Mantén pulsado para grabar una nota de voz');
+const micBtn = document.createElement('button'); micBtn.id = 'bMic'; ICO.pon(micBtn, 'microphone'); micBtn.setAttribute('aria-label', 'Mantén pulsado para grabar una nota de voz');
 $('hud').appendChild(micBtn);
 const voiceLog = document.createElement('div'); voiceLog.id = 'voiceLog'; $('hud').appendChild(voiceLog);
 function logVoice(text) {
@@ -1552,17 +1548,17 @@ async function startRec(e) {
     const vivo = MIC.st && MIC.st.getAudioTracks().some(t => t.readyState === 'live' && !t.muted);
     if (!vivo) MIC.st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
   } catch (err) { MIC.quiere = false; micLook(''); logVoice(err && err.name === 'NotAllowedError' ? 'Da permiso al micrófono en el navegador' : 'No encuentro el micrófono'); return; }
-  if (!MIC.quiere) { micLook(''); micOff(); logVoice('Mantén pulsado 🎤 y habla'); return; }   // soltaste antes de que estuviera listo
+  if (!MIC.quiere) { micLook(''); micOff(); logVoice('Mantén pulsado el micro y habla'); return; }   // soltaste antes de que estuviera listo
   const mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '', trozos = []; let rec;
   try { rec = new MediaRecorder(MIC.st, mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : undefined); } catch (err) { rec = new MediaRecorder(MIC.st); }
   MIC.rec = rec; const t1 = performance.now(); rec.ondataavailable = ev => { if (ev.data && ev.data.size) trozos.push(ev.data); };
   rec.onerror = () => { MIC.quiere = false; MIC.rec = null; micLook(''); MIC.st = null; logVoice('El micro ha fallado: prueba otra vez'); };
-  rec.onstop = () => { MIC.rec = null; MIC.quiere = false; micLook(''); vozBaja(); micOff(); if (performance.now() - t1 < 450) { logVoice('Muy corto: mantén pulsado 🎤 y habla'); return; } enviaVoz(new Blob(trozos, { type: rec.mimeType || mime || 'audio/webm' })); };
+  rec.onstop = () => { MIC.rec = null; MIC.quiere = false; micLook(''); vozBaja(); micOff(); if (performance.now() - t1 < 450) { logVoice('Muy corto: mantén pulsado el micro y habla'); return; } enviaVoz(new Blob(trozos, { type: rec.mimeType || mime || 'audio/webm' })); };
   rec.start(250); micLook('rec'); vozBaja(); if (navigator.vibrate) try { navigator.vibrate(30); } catch (q) {}
   clearTimeout(MIC.fin); MIC.fin = setTimeout(stopRec, 12000);
 }
 function soltar() {
-  if (!MIC.quiere) return; if (performance.now() - MIC.t0 < 350 && !MIC.toque && MIC.t0 > 0) { MIC.toque = true; logVoice('🔴 Grabando: toca otra vez para enviar'); return; }
+  if (!MIC.quiere) return; if (performance.now() - MIC.t0 < 350 && !MIC.toque && MIC.t0 > 0) { MIC.toque = true; logVoice('Grabando: toca otra vez para enviar'); return; }
   if (!MIC.rec) { MIC.quiere = false; return; } setTimeout(stopRec, 180);   // un pelín más, para no comerse la última sílaba
 }
 function stopRec() { clearTimeout(MIC.fin); if (MIC.rec && MIC.rec.state === 'recording') MIC.rec.stop(); }
@@ -1590,16 +1586,17 @@ async function masa(blob) {
 async function enviaVoz(blob) {
   try { blob = await masa(blob); if (!blob) { logVoice('No se te oye: acércate al micro'); return; } } catch (e) { if (blob.size < 1500 || blob.size > 280000) { logVoice('No se ha podido grabar'); return; } }
   const fr = new FileReader(); fr.onload = async () => {
-    const ref = NET.base.child('msgs').push(), dato = { au: String(fr.result), id: NET.id, nm: myName(), at: firebase.database.ServerValue.TIMESTAMP }; logVoice(NET.connected ? '🎤 Enviando…' : '🎤 Sin cobertura: se enviará al volver');
-    for (let i = 0; i < 3; i++) try { await ref.set(dato); logVoice('🎤 Enviada'); setTimeout(() => ref.remove().catch(() => {}), 60000); return; } catch (e) { await new Promise(r => setTimeout(r, 700)); }   // se borra al minuto
+    const ref = NET.base.child('msgs').push(), dato = { au: String(fr.result), id: NET.id + (window.__EQ ? __EQ.voz() : ''), nm: myName(), at: firebase.database.ServerValue.TIMESTAMP }; logVoice(NET.connected ? 'Enviando…' : 'Sin cobertura: se enviará al volver');
+    for (let i = 0; i < 3; i++) try { await ref.set(dato); logVoice('Enviada'); setTimeout(() => ref.remove().catch(() => {}), 60000); return; } catch (e) { await new Promise(r => setTimeout(r, 700)); }   // se borra al minuto
     logVoice('No se ha podido enviar');
   }; fr.readAsDataURL(blob);
 }
 // las que llegan: en fila, una detrás de otra, y mientras suenan bajan la música y los ruidos
 function onVoice(m, key) {
-  if (!m || m.id === NET.id || typeof m.au !== 'string' || !/^data:audio\/[a-z0-9.+;=-]+;base64,/i.test(m.au)) return;
+  if (!m || typeof m.id !== 'string' || m.id.split('~')[0] === NET.id || typeof m.au !== 'string' || !/^data:audio\/[a-z0-9.+;=-]+;base64,/i.test(m.au)) return;
   if (key) { if (MIC.vistas.has(key)) return; MIC.vistas.add(key); }
   if (typeof m.at === 'number' && Date.now() + MIC.off - m.at > 20000) return;
+  if (m.id.includes('~') && !(window.__EQ && __EQ.mia(m.id.split('~')[1]))) return;   // es solo para otro equipo
   MIC.cola.push(m); if (MIC.cola.length > 5) MIC.cola.shift(); suena();
 }
 function vozBaja() {   // mientras alguien habla, la música y los ruidos se quedan en un hilo; luego vuelven poco a poco
@@ -1615,7 +1612,7 @@ function vozSalida(C) {
 }
 const VOZ_G = 3.6;
 async function suena() {
-  if (MIC.sona || !MIC.cola.length) return; const m = MIC.sona = MIC.cola.shift(); if (MIC.st && !MIC.quiere) { MIC.st.getTracks().forEach(t => t.stop()); MIC.st = null; } vozBaja(); logVoice('🔊 ' + (m.nm || 'Rider'));
+  if (MIC.sona || !MIC.cola.length) return; const m = MIC.sona = MIC.cola.shift(); if (MIC.st && !MIC.quiere) { MIC.st.getTracks().forEach(t => t.stop()); MIC.st = null; } vozBaja(); logVoice('Habla ' + (m.nm || 'Rider'));
   try {
     const C = SFX.ctx; if (C && C.state !== 'running') await Promise.race([C.resume(), new Promise(r => setTimeout(r, 600))]);
     if (!C || C.state !== 'running') throw 0; const s = atob(m.au.slice(m.au.indexOf(',') + 1)), b = Uint8Array.from(s, c => c.charCodeAt(0)); let buf;
@@ -1722,7 +1719,7 @@ function frame() {
     updateTrail(dt, t);
     if (GAME.running) { hud(); drawSticks(); drawMap(); }
     sfxUpdate(); VOZ.sigue();
-  }
+  } else netSend(dt);   // en pausa también: así los demás te siguen viendo y te llegan las invitaciones
   if (!window.__freeCam) updateCamera(dt);
   const rp = riderRoot.position;
   waterNear.position.set(Math.round(rp.x / 2) * 2, 0, Math.round(rp.z / 2) * 2);

@@ -142,7 +142,7 @@ function polToma(c) { const u = c.pol; if (VID.rol() === 'poli') { polSirve(c); 
 function polSirve(c, sale) {
   const u = c.pol; if (u.m === 'ser') { u.c = c; return; } if (u.hid || u.m === 'pat') polPlantilla(u); u.hid = null; for (const k of u.cars) { k.hid = false; if (k !== c) k.v = 0; } Object.assign(u, { m: 'ser', c, t: 0, v: 0, apo: false, ap: null, free: false, near: false, pull: null, tr: [], lejos: 0 });
   const D = u.cops.find(p => p.car === c && p.seat <= 0), K = u.cars.find(k => k !== c); if (D) { if (sale) D.oc = 1; else if (K) { D.car = K; D.seat = 0; D.tr = 1; if (D.s === 'seat') { [D.x, D.z] = copDoor(c, 1); setCop(D, 'run'); } } else { D.tr = 1; } }   // al salir ocupas tú su sitio; si subes en la playa, te lo deja y pasa atrás
-  for (const p of u.cops) { p.em = 0; if (p.s !== 'seat' && p.s !== 'run') setCop(p, 'run'); } if (!sale) say('VAS CON LOS TUYOS<small>son tus compañeros · 🚨 pone la sirena</small>', 'clean', 2.6);
+  for (const p of u.cops) { p.em = 0; if (p.s !== 'seat' && p.s !== 'run') setCop(p, 'run'); } if (!sale) say('VAS CON LOS TUYOS<small>son tus compañeros · la sirena, junto al corazón</small>', 'clean', 2.6);
 }
 function polServicio(u, dt) {
   const c = u.c, dentro = CAR === c && inCar(), dc = Math.hypot(R.x - c.x, R.z - c.z), pie = !dentro && R.state === 'walk' && WK.ph === 'free' && dc < 60, conmigo = Object.values(NET.peers).some(P => P.st && P.st.pa && P.st.pa[0] === NET.id && performance.now() - P.seen < 4000);

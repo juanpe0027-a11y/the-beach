@@ -168,7 +168,7 @@ const AG = (() => {
   //  LOS ANIMALES. Van con la hora; x, z desde el centro del sitio
   // =====================================================================================
   const BIC = {   // los que se apuntan al verlos de cerca: dibujo, nombre, puntos y a qué distancia
-    delfin: ['🐬', 'DELFINES', 300, 13], manta: ['💠', 'MANTA', 300, 11], caballito: ['🌿', 'CABALLITO DE MAR', 250, 3.2], tortuga: ['🐢', 'TORTUGA', 250, 9], pulpo: ['🐙', 'PULPO', 200, 4.5], morena: ['〰️', 'MORENA', 200, 4.5], mero: ['🐟', 'MERO', 150, 7], medusa: ['🎐', 'MEDUSA', 100, 5] };
+    delfin: ['', 'DELFINES', 300, 13], manta: ['', 'MANTA', 300, 11], caballito: ['', 'CABALLITO DE MAR', 250, 3.2], tortuga: ['', 'TORTUGA', 250, 9], pulpo: ['', 'PULPO', 200, 4.5], morena: ['', 'MORENA', 200, 4.5], mero: ['', 'MERO', 150, 7], medusa: ['', 'MEDUSA', 100, 5] };
   const GEO = {}, geo = (k, f) => GEO[k] ||= f(), MATS = {}, mat_ = (k, f) => MATS[k] ||= f();
   const sA = new T.Color(), sB = new T.Color(), mez = (a, b, u) => sA.set(a).lerp(sB.set(b), clamp(u, 0, 1)).getHex();
   function fauna(S, r) {

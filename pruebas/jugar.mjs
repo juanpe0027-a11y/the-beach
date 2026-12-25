@@ -13,7 +13,7 @@ import { dirname, extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = normalize(join(dirname(fileURLToPath(import.meta.url)), '..')), hay = a => process.argv.includes(a), espera = ms => new Promise(r => setTimeout(r, ms));
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json', '.jpg': 'image/jpeg', '.png': 'image/png', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webmanifest': 'application/manifest+json', '.jpg': 'image/jpeg', '.png': 'image/png', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg' };
 const SIN_SALA = "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'self' data: blob:";
 
 // ---- el servidor: sirve la carpeta del juego y puede retener un archivo hasta que se le diga
@@ -105,9 +105,32 @@ async function partida() {
     di(ok, n, nota);
   }
   di(await js('return MAQ.est.n===1&&FLU.info.bloques>0&&!!NIT.info'), 'gráficos y fluidez encendidos');
+  await menus();
   const e0 = errores.length; await js('IN.kb.KeyW=false;setPh("free")');
   for (const i of await js('return PLACES.map((p,i)=>i)')) { await js(`const p=PLACES[${i}];if(p[3])landAt(p[1],p[2]);else travel(p[1],p[2])`); await espera(450); }
   const t = await js('return GAME.t'); await espera(500); di(errores.length === e0 && await js('return GAME.t') > t, 'viajar a todos los sitios del mapa', [...new Set(errores.slice(e0))].join(' · '));
+}
+
+// la pausa y los equipos, con un amigo de mentira: se le mete en la sala a mano, sin conectarse a nada
+async function menus() {
+  const antes = errores.length, abierta = id => `getComputedStyle(document.getElementById('${id}')).display!=='none'`;
+  await js(`setPh('free');landAt(PLACES[0][1],PLACES[0][2]);document.getElementById('hMenu').click()`);
+  di(await js(`return GAME.paused&&${abierta('pausa')}`), 'abrir la pausa');
+  await js(`document.querySelector('#pausa .cx').click()`); di(await js(`return !GAME.paused&&!(${abierta('pausa')})`), 'seguir jugando');
+  await js(`window.__mc=NET.connected;NET.connected=true;const p=PLACES[0];
+    window.__am={ch:'sergi',st:{n:'Amigo',m:'kite',kb:GEAR.kb,fb:GEAR.fb,sb:GEAR.sb,w:'roja',no:1,p:1,sc:10,x:p[1]+4,y:1,z:p[2]+3,vx:0,vy:0,vz:0,
+      q:[0,0,0,1],yw:0,s:3,wk:[0,0,0,0,0,1,1,0,0,0,0,0],vd:80,v:0,pw:.5,c:0,t:1,fi:'amigoamigo'}};
+    window.__ma=()=>peerData('amigo',JSON.parse(JSON.stringify(__am)));__ma();window.__mi=setInterval(__ma,400)`);
+  await js(`document.getElementById('hAmigos').click()`); await espera(500);
+  di(await hasta(`document.querySelector('#amigos [data-i="amigo"]')`, 3000), 'ver quién está conectado');
+  await js(`document.querySelector('#amigos [data-i="amigo"]').click();__am.st.eq=[EQUIPO.mio.e,Date.now()]`);
+  di(await js(`return EQUIPO.net().iv.some(a=>a[1]==='amigo'&&a[2]==='e')`), 'invitar al equipo');
+  di(await hasta('EQUIPO.otros().length===1', 4000), 'el amigo entra en el equipo');
+  await js(`document.querySelector('#amigos .cx').click();__am.st.iv=[[1,EQUIPO.mio.e,'a','buceo',0,0]]`);
+  const llega = await hasta(`document.querySelector('#aviso .ya')`, 9000); if (llega) await js(`document.querySelector('#aviso .ya').click()`);
+  di(llega && await hasta('BUC.on.v', 5000), 'aceptar una invitación a bucear');
+  await js(`clearInterval(__mi);EQUIPO.sal();BUC.leave();NET.connected=__mc;peerGone('amigo')`);
+  if (errores.length > antes) di(false, 'menús y equipos sin errores', [...new Set(errores.slice(antes))].join(' · '));
 }
 
 // con conexión lenta se puede entrar a jugar antes de que llegue el último archivo: no puede dar error

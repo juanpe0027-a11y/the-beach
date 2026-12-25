@@ -351,7 +351,7 @@ const KET = (() => {
     if (CAM.pos.distanceTo(want) > 60) { CAM.pos.copy(want); WK.look = null; } engancha(S.x, S.z, CAM.pos, WK.look); CAM.pos.lerp(want, amort(dt, c2 ? 9 : 3)); WK.look = (WK.look || look.clone()).lerp(look, amort(dt, 6)); camera.position.copy(CAM.pos); camera.lookAt(WK.look);
   }
   const r2 = v => Math.round(v * 100) / 100, net = () => { const e = [r2(S.x), r2(S.z), Math.round(S.h * 1000) / 1000, r2(S.v), r2(S.steer), r2(S.k)]; return on.v && !on.seat ? [1, ...e] : on.auto ? [0, ...e, on.v ? on.seat : 0] : on.v ? [2, on.seat] : null; };
-  const PLV = ['⛵ El velero', DOCK[0], DOCK[1]];
+  const PLV = ['El velero', DOCK[0], DOCK[1]];
   const hud = () => { if (on.seat) return otroLleva() ? 'A BORDO DEL VELERO' : 'A BORDO · LO LLEVA EL PATRÓN'; const w = twa(), n = S.k > 0.5 ? on.sh < -0.4 ? 'ESCOTA SUELTA' : w < 32 ? 'DE CARA AL VIENTO' : w < 65 ? 'CEÑIDA' : w < 115 ? 'TRAVÉS' : w < 155 ? 'LARGO' : 'EMPOPADA' : on.vT < 0 ? 'MARCHA ATRÁS' : on.vT > 0.1 ? 'A MOTOR' : 'PARADO'; return 'EL VELERO · ' + n + (S.k > 0.5 ? ' · SOLO VIENTO' : ''); };
   function draw(gc, XY, r) { const [u, v] = XY(S.x, S.z); if (u < -20 || v < -20 || u > gc.canvas.width + 20 || v > gc.canvas.height + 20) return; gc.fillStyle = '#fff'; gc.strokeStyle = '#16365e'; gc.lineWidth = 1.8; gc.beginPath(); gc.moveTo(u, v - r * 1.5); gc.lineTo(u + r, v + r * 0.4); gc.lineTo(u, v + r * 0.4); gc.closePath(); gc.fill(); gc.stroke(); gc.fillStyle = '#16365e'; gc.fillRect(u - r, v + r * 0.6, r * 2.1, r * 0.55); }
   const put = (x, z) => { S.x = x; S.z = z; S.v = 0; on.vT = 0; WK.look = null; };

@@ -151,13 +151,13 @@ function carNear() {   // el más cercano que se pueda coger: ni los que lleva o
   if (WK.ph !== 'free') return false; const d = c => Math.hypot(R.x - c.x, R.z - c.z) + 1 - c.K.l / 2 + (c.tra && c.onT && Math.abs(c.v) > 1 ? 1.5 : 0) - (c === CAR ? 0.5 : 0), L = CARS.filter(c => !c.who && !VUELCO.suelto(c) && (!c.ctl || CTL.deja(c)) && VID.puede(c) && !(c.hid && (!c.pol || polOcc(c)))); if (!L.length) return false; CAR = L.reduce((a, b) => d(b) < d(a) ? b : a); return Math.hypot(R.x - CAR.x, R.z - CAR.z) < CAR.K.l + 1.4;
 }
 function beginCar() { if (WK.ph !== 'free') return; if (CAR.K.ski) MOTO = CAR; CAR.n = (CAR.n || 0) + 1; CAR.tgt = null; CAR.side = carLocal(R.x, R.z)[1] < 0 ? -1 : 1; if (Math.abs(carLocal(R.x, R.z)[1]) < 0.9) CAR.side = -1; if (CAR.tra && CAR.onT) { TR.coge(CAR); PEL.roba(CAR); } setPh('geton'); WK.stuck = 0; fija(CAR); WK.pe = true; }
-// el botón 🚙 (o la V): te lleva hasta el jeep; en el agua, sales a la arena por el pasillo más cercano a él
+// la tecla V: te lleva hasta el jeep; en el agua, sales a la arena por el pasillo más cercano a él
 function toJeep() {
   if (!GAME.running) return;
   if (WK.ph === 'free') {
     CAR = JEEP; if (Math.hypot(R.x - CAR.x, R.z - CAR.z) > 3.4) { const s = [-1, 1].find(k => { const [x, z] = carPt(-0.3, k * 1.8); return canWalk(x, z); }) || -1; [R.x, R.z] = carPt(-0.3, s * 1.8); if (WK.gear && !CAR.load) loadGear(); }
     say('EL JEEP<small>toca SUBIR AL JEEP</small>', 'info', 1.8);
-  } else if (R.state !== 'walk') { toBeach(JEEP.x); say('A POR EL JEEP<small>sales a la arena y vuelve a tocar 🚙</small>', 'info', 2.4); }
+  } else if (R.state !== 'walk') { toBeach(JEEP.x); say('A POR EL JEEP<small>sales a la arena y búscalo en el mapa</small>', 'info', 2.4); }
 }
 
 // los mandos de todo lo que se conduce: izquierda gira · círculo derecho pulsado, gas (y arrastrando, la vista) · FRENAR: frena (y cruza el culo) y, si sigues pisando ya parado, marcha atrás · BAJAR · en las motos, pisando el gas y tirando del dedo hacia abajo, caballito

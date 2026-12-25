@@ -5,27 +5,27 @@
 const MAPA = (() => {
   // [cómo empieza en PLACES, icono, nombre, dónde, qué se hace, grupo]
   const FICHAS = [
-    ['🏁 Material Puerto', '🪁', 'Kite, wing y pádel', 'Playa del Puerto', 'Coge el material en la arena y sal a navegar', 'Agua'],
-    ['🏁 Material Canet', '🪁', 'Kite, wing y pádel', 'Playa de Canet', 'Coge el material en la arena y sal a navegar', 'Agua'],
-    ['🏄 Tablas de surf', '🏄', 'Surf', 'Playa sur del Puerto', 'Coge una tabla y entra a las olas', 'Agua'],
-    ['🏄 Tablas Pantalán', '🏄', 'Surf', 'Pantalán', 'Coge una tabla y entra a las olas', 'Agua'],
-    ['🏄 Olas Pantalán', '🌊', 'Directo a las olas', 'Pantalán', 'Apareces ya en el agua', 'Agua'],
-    ['🏄 Olas Náutico', '🌊', 'Directo a las olas', 'Náutico', 'Apareces ya en el agua', 'Agua'],
-    ['🤿', '🤿', 'Buceo', 'Náutico', 'Sube a la barca y baja al fondo', 'Agua'],
-    ['🚤 Motos de agua Náutico', '🚤', 'Motos de agua', 'Náutico', 'Varios modelos en el muelle', 'Motor'],
-    ['🟡 Moto de agua Canet', '🚤', 'Moto de rescate', 'Playa de Canet', 'La moto amarilla de los socorristas', 'Motor'],
-    ['🟡 Moto de agua Puerto', '🚤', 'Moto de rescate', 'Playa del Puerto', 'La moto amarilla de los socorristas', 'Motor'],
-    ['🛥️', '🛥️', 'Wakeboard', 'Náutico', 'Llévala tú o haz wake detrás', 'Motor'],
-    ['⛵', '⛵', 'Velero', 'Náutico', 'Sube a bordo y navega', 'Barcos'],
-    ['🎣', '🎣', 'Barca de pesca', 'Náutico', 'Lleva la barca o echa la caña', 'Barcos'],
-    ['🪜', '🪜', 'Escaleras del Pantalán', 'Pantalán', 'Sube y camina por encima del mar', 'Sitios'],
-    ['Playa del Puerto', '🏖️', 'Playa del Puerto', '', '', 'Sitios'], ['Playa sur', '🏖️', 'Playa sur', 'Puerto', '', 'Sitios'], ['Desembocadura', '🏞️', 'Desembocadura', 'Río Palancia', '', 'Sitios'], ['Náutico', '⚓', 'Náutico', 'Canet', '', 'Sitios'],
-    ['Canet · torre 1', '🏖️', 'Canet, torre 1', '', '', 'Sitios'], ['Canet · torre 2', '🏖️', 'Canet, torre 2', '', '', 'Sitios'], ['Canet · torre 3', '🏖️', 'Canet, torre 3', '', '', 'Sitios'], ['Almardà', '🏖️', 'Almardà', '', '', 'Sitios'], ['Mar adentro', '🌅', 'Mar adentro', '', '', 'Sitios'],
+    ['Material Puerto', 'kite', 'Kite, wing y pádel', 'Playa del Puerto', 'Coge el material en la arena y sal a navegar', 'Agua'],
+    ['Material Canet', 'kite', 'Kite, wing y pádel', 'Playa de Canet', 'Coge el material en la arena y sal a navegar', 'Agua'],
+    ['Tablas de surf', 'surf', 'Surf', 'Playa sur del Puerto', 'Coge una tabla y entra a las olas', 'Agua'],
+    ['Tablas Pantalán', 'surf', 'Surf', 'Pantalán', 'Coge una tabla y entra a las olas', 'Agua'],
+    ['Olas Pantalán', 'ripple', 'Directo a las olas', 'Pantalán', 'Apareces ya en el agua', 'Agua'],
+    ['Olas Náutico', 'ripple', 'Directo a las olas', 'Náutico', 'Apareces ya en el agua', 'Agua'],
+    ['Buceo', 'scuba-mask', 'Buceo', 'Náutico', 'Sube a la barca y baja al fondo', 'Agua'],
+    ['Motos de agua Náutico', 'jetski', 'Motos de agua', 'Náutico', 'Varios modelos en el muelle', 'Motor'],
+    ['Moto de agua Canet', 'jetski', 'Moto de rescate', 'Playa de Canet', 'La moto amarilla de los socorristas', 'Motor'],
+    ['Moto de agua Puerto', 'jetski', 'Moto de rescate', 'Playa del Puerto', 'La moto amarilla de los socorristas', 'Motor'],
+    ['Barca de wake', 'wake', 'Wakeboard', 'Náutico', 'Llévala tú o haz wake detrás', 'Motor'],
+    ['El velero', 'sailboat', 'Velero', 'Náutico', 'Sube a bordo y navega', 'Barcos'],
+    ['La barca de pesca', 'fish-hook', 'Barca de pesca', 'Náutico', 'Lleva la barca o echa la caña', 'Barcos'],
+    ['Escaleras Pantalán', 'ladder', 'Escaleras del Pantalán', 'Pantalán', 'Sube y camina por encima del mar', 'Sitios'],
+    ['Playa del Puerto', 'beach', 'Playa del Puerto', '', '', 'Sitios'], ['Playa sur', 'beach', 'Playa sur', 'Puerto', '', 'Sitios'], ['Desembocadura', 'ripple', 'Desembocadura', 'Río Palancia', '', 'Sitios'], ['Náutico', 'anchor', 'Náutico', 'Canet', '', 'Sitios'],
+    ['Canet · torre 1', 'beach', 'Canet, torre 1', '', '', 'Sitios'], ['Canet · torre 2', 'beach', 'Canet, torre 2', '', '', 'Sitios'], ['Canet · torre 3', 'beach', 'Canet, torre 3', '', '', 'Sitios'], ['Almardà', 'beach', 'Almardà', '', '', 'Sitios'], ['Mar adentro', 'ripple', 'Mar adentro', '', '', 'Sitios'],
   ], GRUPOS = [['Agua', 'En el agua', '#19b5d8'], ['Motor', 'A motor', '#ff8a2b'], ['Barcos', 'Barcos', '#7b6cf0'], ['Tierra', 'Por tierra', '#e2582a'], ['Sitios', 'Sitios', '#5f7a86']], COLOR = Object.fromEntries(GRUPOS.map(g => [g[0], g[2]]));
   const junto = c => () => { const d = (c.K.door ? c.K.door[1] : 0.8) + 0.9, q = [1, -1].map(s => [c.x + Math.sin(c.h) * d * s, c.z - Math.cos(c.h) * d * s]).find(p => footOK(...p)) || nearestSpot(c.x + 1.5, c.z + 1.5, footOK, 40); if (!q) return; BIG.was = false; closeMap(); landAt(...q); WK.cy = R.h = Math.atan2(c.z - q[1], c.x - q[0]); };
   function lista() {   // todo lo que hay ahora, con su ficha
-    const L = PLACES.map((p, i) => { const f = FICHAS.find(f => p[0].startsWith(f[0])), m = p[0].match(/^(\P{L}+?)\s+(.*)$/u); return { id: 'p' + i, x: p[1], z: p[2], ic: f ? f[1] : m ? m[1] : '📍', n: f ? f[2] : m ? m[2] : p[0], d: f ? f[3] : '', q: f ? f[4] : '', g: f ? f[5] : m ? 'Agua' : 'Sitios', ir: () => { const b = bigEl.querySelector(`.bmP button[data-i="${i}"]`); if (b) b.click(); } }; });
-    for (const [id, c, ic, n] of [['jeep', JEEP, '🚙', '4x4'], ['quad', CARS.find(c => c.K === QUAD.K), '🛻', 'Quad']]) if (c && !c.who && !(c === CAR && inCar())) L.push({ id, x: c.x, z: c.z, ic, n, d: 'Donde esté aparcado', q: 'Apareces al lado: súbete con el botón naranja', g: 'Tierra', ir: junto(c) });
+    const L = PLACES.map((p, i) => { const f = FICHAS.find(f => p[0].startsWith(f[0])), m = p[0].match(/^(\P{L}+?)\s+(.*)$/u); return { id: 'p' + i, x: p[1], z: p[2], ic: f ? f[1] : 'map-pin', n: f ? f[2] : m ? m[2] : p[0], d: f ? f[3] : '', q: f ? f[4] : '', g: f ? f[5] : m ? 'Agua' : 'Sitios', ir: () => { const b = bigEl.querySelector(`.bmP button[data-i="${i}"]`); if (b) b.click(); } }; });
+    for (const [id, c, ic, n] of [['jeep', JEEP, 'car-4wd', '4x4'], ['quad', CARS.find(c => c.K === QUAD.K), 'quad', 'Quad']]) if (c && !c.who && !(c === CAR && inCar())) L.push({ id, x: c.x, z: c.z, ic, n, d: 'Donde esté aparcado', q: 'Apareces al lado: súbete con el botón naranja', g: 'Tierra', ir: junto(c) });
     return L;
   }
 
@@ -46,11 +46,11 @@ const MAPA = (() => {
   const centra = (x, z, k = 1) => { const [a, b, c, d] = libre(); BIG.z = z + ((a + c) / 2 - innerWidth / 2) * BIG.m; BIG.x = x - ((b + d) / 2 - innerHeight / 2) * BIG.m * k; bigClamp(); };
   function pinta() {
     L = lista(); pan.innerHTML = '<h2>¿Adónde vas?<small>Elige aquí o toca el mapa</small></h2>'; for (const [g, t] of GRUPOS) { const F = L.filter(o => o.g === g); if (!F.length) continue; const h = document.createElement('h3'); h.textContent = t; pan.append(h);
-      for (const o of F) { const b = document.createElement('button'); b.dataset.id = o.id; b.innerHTML = `<span class="ic" style="background:${COLOR[g]}"></span><span class="tx"><b></b><i></i></span><span class="km"></span>`; b.querySelector('.ic').textContent = o.ic; b.querySelector('b').textContent = o.n; b.querySelector('i').textContent = o.d; b.querySelector('.km').textContent = dist(o); b.onclick = () => elige(o.id, true); pan.append(b); } }
+      for (const o of F) { const b = document.createElement('button'); b.dataset.id = o.id; b.innerHTML = `<span class="ic" style="background:${COLOR[g]}"></span><span class="tx"><b></b><i></i></span><span class="km"></span>`; b.querySelector('.ic').innerHTML = ICO.svg(o.ic); b.querySelector('b').textContent = o.n; b.querySelector('i').textContent = o.d; b.querySelector('.km').textContent = dist(o); b.onclick = () => elige(o.id, true); pan.append(b); } }
   }
   function elige(id, mueve) {
     sel = id; const o = L.find(o => o.id === id); for (const b of pan.querySelectorAll('button')) { const s = b.dataset.id === id; b.classList.toggle('si', s); if (s && !mueve) b.scrollIntoView({ block: 'nearest' }); }
-    fic.hidden = !o; if (!o) { drawBig(); return; } fic.innerHTML = '<div><b></b><span></span></div><button>IR</button>'; fic.querySelector('b').textContent = o.ic + ' ' + o.n; fic.querySelector('span').textContent = [o.d, o.q].filter(Boolean).join(' · ') || 'A ' + dist(o); fic.querySelector('button').onclick = () => { if (GAME.running) o.ir(); };
+    fic.hidden = !o; if (!o) { drawBig(); return; } fic.innerHTML = '<div><b></b><span></span></div><button>IR</button>'; fic.querySelector('b').textContent = o.n; fic.querySelector('span').textContent = [o.d, o.q].filter(Boolean).join(' · ') || 'A ' + dist(o); fic.querySelector('button').onclick = () => { if (GAME.running) o.ir(); };
     if (mueve) { BIG.m = Math.min(BIG.m, 1.6); centra(o.x, o.z); } drawBig();
   }
 
@@ -62,7 +62,7 @@ const MAPA = (() => {
     const oc = G.map(q => [q.u - 17, q.v - 17, 34, 34]), choca = c => oc.some(o => c[0] < o[0] + o[2] && c[0] + c[2] > o[0] && c[1] < o[1] + o[3] && c[1] + c[3] > o[1]); PIN = [];
     g.textBaseline = 'middle'; for (const q of G) {
       const o = q.L[0], n = q.L.length, s = q.L.some(o => o.id === sel), r = s ? 20 : 15, sit = o.g === 'Sitios' && n === 1; g.lineWidth = s ? 4 : 2.5; g.strokeStyle = s ? '#c6f432' : '#fff'; g.fillStyle = COLOR[o.g]; g.beginPath(); g.arc(q.u, q.v, sit && !s ? 11 : r, 0, TAU); g.fill(); g.stroke();
-      g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = (n > 1 && !s ? '800 15px' : (sit && !s ? 12 : r + 2) + 'px') + ' system-ui, Arial'; g.fillText(n > 1 && !s ? n : o.ic, q.u, q.v + 1);
+      g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = (n > 1 && !s ? '800 15px' : (sit && !s ? 12 : r + 2) + 'px') + ' system-ui, Arial'; if (n > 1 && !s) g.fillText(n, q.u, q.v + 1); else ICO.pinta(g, o.ic, q.u, q.v, sit && !s ? 14 : r + 5);
       const e = s ? L.find(o => o.id === sel) : o, t = n > 1 && !s ? (new Set(q.L.map(o => o.d)).size === 1 && o.d ? o.d : o.n) + ' +' + (n - 1) : e.n; g.font = '700 13px system-ui, Arial'; const w = g.measureText(n > 1 && !s && t.startsWith(o.d || '\0') ? (q.t = o.d + ': ' + n + ' actividades') : (q.t = t)).width + 14;
       const p = [[q.u + r + 4, q.v - 11], [q.u - r - 4 - w, q.v - 11], [q.u - w / 2, q.v + r + 4], [q.u - w / 2, q.v - r - 26]].map(([x, y]) => [x, y, w, 22]).find(c => !choca(c)) || (s ? [q.u + r + 4, q.v - 11, w, 22] : null);
       if (p) { oc.push(p); g.fillStyle = s ? '#c6f432' : 'rgba(8,20,30,.88)'; caja(g, ...p, 6); g.fill(); g.textAlign = 'left'; g.fillStyle = s ? '#0d1f2a' : '#fff'; g.fillText(q.t, p[0] + 7, p[1] + 11.5); } PIN.push({ u: q.u, v: q.v, L: q.L, p });

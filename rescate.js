@@ -19,7 +19,7 @@ function vicSpawn() {
   if (!MOTO.zone) return;   // las del puerto no son de salvamento
   for (let i = 0; i < 300; i++) {
     const x = MOTO.zone[0] + Math.random() * (MOTO.zone[1] - MOTO.zone[0]), z = shoreZ(x) - 40 - Math.random() * 95; if (!seaOK(x, z) || Math.hypot(x - MOTO.x, z - MOTO.z) < 130 || Math.hypot(x - VIC.lx, z - VIC.lz) < 220) continue;
-    Object.assign(VIC, { on: true, x, z, s: 0, t: 0, lx: x, lz: z, cap: vicQuien(), hint: 0, h: Math.random() * TAU }); say('🆘 ALGUIEN SE AHOGA<small>ve al círculo rojo del mapa</small>', 'fall', 3.4); return;
+    Object.assign(VIC, { on: true, x, z, s: 0, t: 0, lx: x, lz: z, cap: vicQuien(), hint: 0, h: Math.random() * TAU }); say('ALGUIEN SE AHOGA<small>ve al círculo rojo del mapa</small>', 'fall', 3.4); return;
   }
 }
 // la figura: sin camiseta y en bermudas, con su pelo. El torso y las bermudas vienen aparte (banista.glb), porque los riders no tienen cuerpo debajo del neopreno
@@ -128,6 +128,6 @@ function updateRescue(dt, t) {
 // ---- el círculo rojo de los mapas
 const vicAll = () => { const L = []; if (VIC.on && VIC.s === 0) L.push([VIC.x, VIC.z]); for (const S of SVS) if (S.on && S.V && S.vp === 0 && S.V[2] === 0) L.push([S.V[0], S.V[1]]); for (const id in NET.peers) { const P = NET.peers[id], q = P.st && P.st.p && performance.now() - P.seen < 6000 && P.st.vi; if (q && q[2] === 0) L.push([q[0], q[1]]); } return L; };
 function vicDots(g, xy, W, H, r, txt) {
-  const k = (performance.now() / 1100) % 1; for (const [x, z] of vicAll()) { let [u, v] = xy(x, z); u = clamp(u, r + 3, W - r - 3); v = clamp(v, r + 3, H - r - 3); g.lineWidth = 3; g.strokeStyle = `rgba(255,40,30,${1 - k})`; g.beginPath(); g.arc(u, v, r + k * r * 1.8, 0, TAU); g.stroke(); g.fillStyle = '#ff2318'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(u, v, r, 0, TAU); g.fill(); g.stroke(); if (txt) txt('🆘 Socorro', u + r + 6, v + 5); }
+  const k = (performance.now() / 1100) % 1; for (const [x, z] of vicAll()) { let [u, v] = xy(x, z); u = clamp(u, r + 3, W - r - 3); v = clamp(v, r + 3, H - r - 3); g.lineWidth = 3; g.strokeStyle = `rgba(255,40,30,${1 - k})`; g.beginPath(); g.arc(u, v, r + k * r * 1.8, 0, TAU); g.stroke(); g.fillStyle = '#ff2318'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(u, v, r, 0, TAU); g.fill(); g.stroke(); if (txt) txt('Socorro', u + r + 6, v + 5); }
 }
-const vicHud = () => !VIC.on ? '' : VIC.s === 0 ? ' · 🆘 A ' + Math.hypot(VIC.x - MOTO.x, VIC.z - MOTO.z).toFixed(0) + ' M' : VIC.s === 1 ? ' · SUBIENDO' : VIC.s === 2 ? ' · LLÉVALO A LA ARENA' : '';
+const vicHud = () => !VIC.on ? '' : VIC.s === 0 ? ' · SOCORRO A ' + Math.hypot(VIC.x - MOTO.x, VIC.z - MOTO.z).toFixed(0) + ' M' : VIC.s === 1 ? ' · SUBIENDO' : VIC.s === 2 ? ' · LLÉVALO A LA ARENA' : '';

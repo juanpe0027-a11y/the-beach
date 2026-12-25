@@ -1,0 +1,1221 @@
+/* LOS MENÚS Y LOS BOTONES DE LA PANTALLA: inicio, partida, pausa, ayuda y amigos. Va después de los estilos de index.html y manda sobre ellos.
+   Pocos botones a la vez, grandes y con dibujo (iconos.js). El amarillo es para lo que puedes hacer ahora; el coral, para lo principal de cada pantalla. */
+.ico {
+  width: 1em;
+  height: 1em;
+  display: block;
+  flex: none;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  --osc: rgba(13, 22, 32, 0.72);
+  --pl: max(16px, env(safe-area-inset-left));
+  --pr: max(16px, env(safe-area-inset-right));
+  --pt: calc(12px + env(safe-area-inset-top));
+  --mapa: 132px;
+  --mapaH: 98px;
+}
+button {
+  font-family: var(--mbody);
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+
+/* ---------- durante la partida: arriba */
+.bb {
+  display: none !important;
+}
+.tl {
+  left: var(--pl);
+  top: var(--pt);
+}
+.tl #place {
+  font: 400 17px/1.05 var(--display);
+  letter-spacing: 0.02em;
+}
+.tl #modeLbl {
+  display: none;
+}
+.tl #spd {
+  font: 400 32px/1 var(--display);
+  letter-spacing: 0.01em;
+}
+.tl #spd em {
+  font: 700 13px var(--mbody);
+  letter-spacing: 0.02em;
+}
+.tl #windLbl {
+  font: 700 13px var(--mbody);
+  letter-spacing: 0.02em;
+}
+.tl #sail {
+  font: 700 14px var(--mbody);
+  letter-spacing: 0.02em;
+  border-radius: 7px;
+  background: var(--osc);
+}
+#hud.pie .tl #place {
+  font-size: 28px;
+}
+#hud.pie .tl :is(#windLbl, #sail) {
+  display: none;
+}
+#hud.pie .tl #spd {
+  font-size: 20px;
+}
+#hud.pie.nada .tl #spd {
+  display: none;
+}
+.meter span {
+  display: none;
+}
+.tr {
+  right: var(--pr);
+  top: var(--pt);
+  gap: 4px;
+}
+#map {
+  width: var(--mapa);
+  height: var(--mapaH);
+  border-radius: 12px;
+  border: 2px solid #fff;
+}
+.tr .mapw::after {
+  display: none;
+}
+.tr > button,
+#bMic {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--osc);
+  color: #fff;
+  font-size: 24px;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tr > button {
+  position: absolute;
+  top: 0;
+}
+#hMenu {
+  right: calc(var(--mapa) + 12px);
+}
+#hAmigos {
+  right: calc(var(--mapa) + 68px);
+}
+.num {
+  position: absolute;
+  right: -4px;
+  top: -5px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 11px;
+  background: var(--lima);
+  color: var(--mink);
+  font: 700 14px/21px var(--mbody);
+  text-align: center;
+}
+#bMic {
+  position: absolute;
+  left: auto;
+  right: var(--pr);
+  top: calc(var(--pt) + var(--mapaH) + 10px);
+  transform: none;
+  touch-action: none;
+}
+#bMic.rec {
+  animation: micro 0.45s ease-in-out infinite alternate;
+}
+@keyframes micro {
+  to {
+    transform: scale(1.15);
+  }
+}
+body.buz #bMic {
+  right: calc(var(--pr) + var(--mapa) + 12px);
+  top: calc(var(--pt) + 58px);
+}
+.tr > div:last-child {
+  margin: 12px 58px 0 0;
+}
+.tr #score {
+  font: 400 22px/1 var(--display);
+}
+.tr small {
+  font: 700 13px var(--mbody);
+  letter-spacing: 0;
+  text-transform: lowercase;
+}
+#hud.cero .tr > div:last-child {
+  visibility: hidden;
+}
+#avViento {
+  right: calc(var(--pr) + var(--mapa) + 128px);
+  border-radius: 9px;
+  font-size: 14px;
+}
+#avViento small {
+  font-size: 13px;
+}
+#vid {
+  left: var(--pl);
+  gap: 7px;
+}
+#vid i {
+  color: #fff;
+  font-size: 17px;
+  filter: drop-shadow(0 1px 2px #000);
+}
+#vid span {
+  height: 7px;
+  box-shadow: none;
+  background: rgba(13, 22, 32, 0.6);
+}
+#vid button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 40px;
+  min-width: 40px;
+  justify-content: center;
+  border: 0;
+  border-radius: 20px;
+  background: var(--osc);
+  font: 700 14px var(--mbody);
+}
+#vid button .ico {
+  font-size: 21px;
+}
+#vid button span {
+  all: unset;
+}
+#objs {
+  left: var(--pl);
+  background: rgba(13, 22, 32, 0.93);
+  border-radius: 14px;
+}
+#objs b {
+  font: 700 14px var(--mbody);
+  letter-spacing: 0;
+}
+#objs button {
+  min-height: 42px;
+  font: 700 14px var(--mbody);
+  text-transform: lowercase;
+}
+#mpEq {
+  position: absolute;
+  left: var(--pl);
+  display: grid;
+  gap: 5px;
+  pointer-events: none;
+}
+#mpEq div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: max-content;
+  padding: 3px 11px 3px 4px;
+  border-radius: 20px;
+  background: rgba(13, 22, 32, 0.62);
+  font: 700 14px/1.1 var(--mbody);
+}
+#mpEq .cara {
+  width: 29px;
+  height: 29px;
+}
+#mpEq span {
+  display: block;
+  max-width: 92px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#mpEq u {
+  display: block;
+  width: 72px;
+  height: 4px;
+  margin-top: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+#mpEq u b {
+  display: block;
+  height: 100%;
+  background: var(--lima);
+}
+#mpEq small {
+  font-size: 13px;
+  color: #dfe8ed;
+}
+body.buz #mpEq {
+  left: calc(var(--pl) + 118px);
+}
+#voiceLog {
+  font: 700 15px var(--mbody);
+}
+
+/* ---------- durante la partida: los mandos. El dibujo va de fondo (--ico) porque el juego cambia el texto de los botones */
+#hud :is(#bJump, #bExit, #bRun, #bArena) {
+  position: absolute;
+  padding: 36px 5px 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  display: block;
+  pointer-events: auto;
+  touch-action: none;
+  font: 700 14px/1 var(--mbody);
+  letter-spacing: 0;
+  text-transform: lowercase;
+  background:
+    var(--ico, none) center 15%/27px no-repeat,
+    var(--osc);
+}
+#hud :is(#bJump, #bExit, #bRun, #bArena)::first-letter {
+  text-transform: uppercase;
+}
+#hud :is(#bJump, #bExit, #bRun, #bArena).on {
+  transform: scale(0.94);
+}
+#hud:not(.sube) #bExit,
+#hud.pasaj #bJump {
+  display: none;
+}
+#hud #bJump {
+  width: 80px;
+  height: 80px;
+}
+#hud:not(.walk) #bJump {
+  background:
+    var(--ico, none) center 15%/27px no-repeat,
+    radial-gradient(circle, rgba(198, 244, 50, 0.75) calc(var(--c, 0) * 70%), transparent calc(var(--c, 0) * 70% + 1%)),
+    var(--osc);
+}
+#hud #bExit {
+  width: 84px;
+  height: 84px;
+  margin: 0;
+}
+#hud #bRun,
+#hud #bArena {
+  width: 66px;
+  height: 66px;
+  padding-top: 34px;
+  font-size: 13px;
+  background-size: 25px, auto;
+}
+#hud.pie #bJump {
+  right: calc(var(--pr) + 14px);
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  width: 104px;
+  height: 104px;
+  padding-top: 47px;
+  font-size: 16px;
+  background-size: 36px, auto;
+  background-position:
+    center 17%,
+    center;
+}
+#hud.walk.pie #bJump.take {
+  background:
+    var(--ico, none) center 17%/36px no-repeat,
+    var(--sun);
+  color: var(--mink);
+  border: 3px solid #fff;
+}
+#hud.walk.sube #bExit,
+#hud.walk.sube:not(.drive) #bExit {
+  background:
+    var(--ico, none) center 15%/28px no-repeat,
+    var(--sun);
+  color: var(--mink);
+  border: 3px solid #fff;
+  width: 84px;
+  height: 84px;
+  margin: 0;
+  padding: 38px 5px 0;
+  font-size: 14px;
+}
+#hud #bRun {
+  right: calc(var(--pr) + 130px);
+  bottom: calc(26px + env(safe-area-inset-bottom));
+}
+#hud.pie #bExit {
+  right: calc(var(--pr) + 130px);
+  bottom: calc(100px + env(safe-area-inset-bottom));
+}
+#hud.pie #stR {
+  visibility: hidden;
+}
+#hud.pie .wkS path,
+#hud.pie #wkTxt {
+  display: none;
+}
+.stick svg .rim {
+  fill: rgba(13, 22, 32, 0.26);
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 2;
+}
+.stick svg text {
+  font: 700 11px var(--mbody);
+  letter-spacing: 0;
+}
+.stick .knob {
+  font: 700 12px var(--mbody);
+}
+.wkS #wkKnob {
+  fill: rgba(255, 255, 255, 0.88);
+  stroke: none;
+}
+#stL {
+  left: var(--pl);
+}
+#stR {
+  right: var(--pr);
+}
+#tricks button {
+  height: 44px;
+  border: 2px solid #fff;
+  border-radius: 12px;
+  background: var(--osc);
+  font: 700 14px var(--mbody);
+  text-transform: lowercase;
+}
+#tricks button.on {
+  background: var(--sun);
+  color: var(--mink);
+}
+#hud.drive #bJump {
+  border-color: #fff;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #hud:not(.pie) #bJump {
+    right: calc(var(--pr) + 152px);
+    bottom: calc(26px + env(safe-area-inset-bottom));
+  }
+  #hud:not(.pie) #bExit {
+    right: calc(var(--pr) + 150px);
+    bottom: calc(116px + env(safe-area-inset-bottom));
+  }
+  #hud #bArena {
+    right: calc(var(--pr) + 159px);
+    bottom: calc(118px + env(safe-area-inset-bottom));
+  }
+}
+@media (orientation: landscape) and (min-height: 521px), (min-width: 521px) and (orientation: portrait) {
+  #hud #bArena {
+    right: calc(var(--pr) + 150px);
+    bottom: calc(26px + env(safe-area-inset-bottom));
+  }
+}
+#hud.inAir:not(.walk) #bJump,
+#hud.inAir #bArena,
+#hud.walk #tricks {
+  display: none;
+}
+#hud.walk.inAir:not(.pasaj) #bJump {
+  display: block;
+}
+/* subirse a un barco, las escaleras y la documentación */
+:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc) {
+  padding: 13px 20px 13px 50px !important;
+  border: 3px solid #fff !important;
+  border-radius: 16px !important;
+  color: var(--mink) !important;
+  font: 700 17px/1.1 var(--mbody) !important;
+  letter-spacing: 0 !important;
+  background: var(--ico, none) 15px center/27px no-repeat var(--sun) !important;
+}
+/* lo que se puede hacer en cada barco: abajo, entre los dos mandos (en la barca de wake, arriba) */
+:is(#ketBar, #pesBar, #bucBar) {
+  top: auto !important;
+  bottom: calc(18px + env(safe-area-inset-bottom)) !important;
+  max-width: min(420px, 94vw) !important;
+}
+#pesMed {
+  bottom: calc(84px + env(safe-area-inset-bottom)) !important;
+}
+:is(#ketBar, #pesBar, #bucBar, .wbt) button {
+  min-height: 44px;
+  padding: 6px 13px 6px 38px !important;
+  border: 0 !important;
+  border-radius: 11px !important;
+  color: #fff !important;
+  font: 700 15px/1.1 var(--mbody) !important;
+  letter-spacing: 0 !important;
+  text-transform: lowercase;
+  background: var(--ico, none) 10px center/22px no-repeat rgba(13, 22, 32, 0.82) !important;
+}
+:is(#ketBar, #pesBar, #bucBar, .wbt) button::first-letter {
+  text-transform: uppercase;
+}
+#trick small {
+  font: 700 17px/1.2 var(--mbody);
+  letter-spacing: 0;
+  white-space: normal;
+  max-width: min(560px, 62vw);
+  margin-inline: auto;
+}
+.wbt {
+  left: 43.5% !important;
+}
+#bigmap .bmX {
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  background: var(--coral);
+}
+
+/* ---------- el inicio */
+#menu {
+  padding: 0;
+  background: linear-gradient(to top, rgba(13, 22, 32, 0.85), rgba(13, 22, 32, 0.12) 62%);
+}
+#menu:has(#pMain[hidden]) {
+  background: rgba(13, 22, 32, 0.88);
+  padding: 14px var(--pr) calc(14px + env(safe-area-inset-bottom)) var(--pl);
+  justify-content: center;
+}
+#pMain {
+  position: absolute;
+  inset: 0;
+  max-width: none;
+  max-height: none;
+  display: block;
+  padding: 0;
+}
+#pMain > * {
+  position: absolute;
+}
+#pMain .logo {
+  left: var(--pl);
+  top: var(--pt);
+}
+.logo .a {
+  font-size: 44px !important;
+}
+.iInfo {
+  right: var(--pr);
+  top: var(--pt);
+  display: flex;
+  gap: 8px;
+  font: 700 15px/1.15 var(--mbody);
+}
+.iInfo > * {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 4px 13px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--osc);
+  color: #fff;
+  font: inherit;
+}
+.iInfo .ico {
+  font-size: 20px;
+}
+#iGente {
+  color: var(--lima);
+}
+#windNow span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+}
+.iYo {
+  left: var(--pl);
+  top: calc(var(--pt) + 74px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px 7px 8px;
+  border-radius: 14px;
+  background: var(--osc);
+}
+#avatar,
+.cara {
+  flex: none;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: #345 center 12%/165% no-repeat;
+}
+#avatar {
+  width: 52px;
+  height: 52px;
+  cursor: pointer;
+}
+.iYo .nickrow {
+  display: block;
+  font: 600 14px/1.2 var(--mbody);
+  text-shadow: none;
+}
+.iYo .nickrow input {
+  width: 176px;
+  padding: 5px 9px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+  font: 700 18px var(--mbody);
+}
+.iYo .nickrow small {
+  display: block;
+  margin: 4px 0 0 2px;
+  font-size: 14px;
+}
+#pMain #salida {
+  left: var(--pl);
+  top: calc(var(--pt) + 166px);
+  padding: 6px 8px 6px 12px;
+  border-radius: 12px;
+  background: var(--osc);
+  font: 700 15px var(--mbody);
+}
+#pMain #salida[hidden] {
+  display: none;
+}
+#salida button {
+  min-height: 38px;
+  border-radius: 9px;
+  font: 700 15px var(--mbody);
+}
+#roomLine {
+  right: var(--pr);
+  top: calc(var(--pt) + 54px);
+  max-width: 300px;
+  text-align: right;
+  font: 600 15px var(--mbody);
+  text-shadow: 0 1px 4px #000;
+}
+#iEquipo {
+  right: var(--pr);
+  bottom: calc(104px + env(safe-area-inset-bottom));
+  text-align: center;
+  font: 700 16px var(--mbody);
+  text-shadow: 0 1px 4px #000;
+}
+#iEquipo > div {
+  display: flex;
+  gap: 9px;
+  margin-top: 7px;
+  justify-content: flex-end;
+}
+#iEquipo :is(.cara, button) {
+  width: 54px;
+  height: 54px;
+}
+#iEquipo button {
+  display: grid;
+  place-items: center;
+  border: 2px dashed rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: rgba(13, 22, 32, 0.5);
+  color: #fff;
+  font-size: 23px;
+  cursor: pointer;
+}
+.iJugar {
+  right: var(--pr);
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.btn {
+  border-radius: 12px;
+  transform: none;
+  box-shadow: 0 4px 0 #b9352b;
+  text-transform: uppercase;
+}
+.btn:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.iJugar .btn {
+  min-width: 190px;
+  padding: 14px 30px 16px;
+  font-size: 32px;
+  line-height: 1;
+}
+.iJugar .mbtn {
+  min-height: 44px;
+  border-radius: 10px;
+  box-shadow: none;
+  font: 700 16px var(--mbody);
+}
+.loadline {
+  font: 700 15px var(--mbody);
+}
+.loadline:has(#loadPct) {
+  width: 180px;
+}
+.loadline:not(:has(#loadPct)):not(.mal) {
+  display: none;
+}
+.loadbar {
+  width: 100%;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.iMenu {
+  left: var(--pl);
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 9px;
+}
+.iMenu button,
+.pMenu button,
+.acts button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 12px;
+  color: #fff;
+  cursor: pointer;
+  background: var(--osc);
+  font: 700 15px/1 var(--mbody);
+}
+.iMenu button {
+  width: 86px;
+  height: 68px;
+}
+.iMenu .ico {
+  font-size: 26px;
+}
+.iMenu .num {
+  right: -5px;
+  top: -6px;
+}
+
+/* ---------- pausa y amigos: una caja encima de la partida o del inicio */
+.capa {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(13, 22, 32, 0.62);
+  color: #fff;
+  padding: calc(12px + env(safe-area-inset-top)) var(--pr) calc(12px + env(safe-area-inset-bottom)) var(--pl);
+  font: 600 16px/1.25 var(--mbody);
+}
+.caja {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  width: min(700px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  touch-action: pan-y;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(13, 22, 32, 0.96);
+  scrollbar-width: thin;
+}
+.caja header,
+.caja footer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.caja h2 {
+  flex: 1;
+  margin: 0;
+  font: 400 25px/1 var(--display);
+}
+.caja footer {
+  justify-content: space-between;
+}
+.caja footer .si {
+  min-width: 140px;
+}
+.cx {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 24px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.bo {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff;
+  font: 700 16px/1.1 var(--mbody);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.bo .ico {
+  font-size: 20px;
+}
+.bo.si {
+  background: var(--coral);
+}
+.bo.ya {
+  background: var(--lima);
+  color: var(--mink);
+}
+.bo:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.pMenu {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.pMenu button {
+  height: 70px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.pMenu .ico {
+  font-size: 26px;
+}
+.pMenu .num {
+  right: 7px;
+  top: 6px;
+}
+#pausa.inicio #paMapa {
+  display: none;
+}
+#pausa.inicio .pMenu {
+  grid-template-columns: repeat(4, 1fr);
+}
+.ajustes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px 26px;
+}
+.ajustes > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  min-width: 0;
+}
+.ajustes span {
+  width: 62px;
+  flex: none;
+}
+.ajustes input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  accent-color: var(--sun);
+  touch-action: none;
+}
+.ajustes > div > .bo {
+  flex: 1;
+  min-width: 0;
+}
+.ajustes .bo b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 700;
+}
+#camBtn::first-letter {
+  text-transform: uppercase;
+}
+#camBtn {
+  display: block;
+}
+.ajustes i,
+#musBtn,
+#sonBtn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font-size: 23px;
+}
+#musBtn,
+#sonBtn {
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff;
+  cursor: pointer;
+}
+#musBtn.no,
+#sonBtn.no {
+  color: #ff9c94;
+}
+.cred {
+  font-size: 12px;
+  line-height: 1.3;
+  color: #a9b8c2;
+}
+.cred a {
+  color: inherit;
+}
+
+#amigos .caja {
+  width: min(820px, 100%);
+  height: 100%;
+}
+.fEq {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.fEq > span {
+  min-width: 82px;
+}
+.fEq small {
+  display: block;
+  font-size: 14px;
+  color: #c3d0d8;
+}
+.fEq div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 3px 11px 3px 5px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.fEq div button {
+  width: 36px;
+  height: 40px;
+  margin-right: -9px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.fEq .crown {
+  color: var(--sun);
+}
+.cara {
+  width: 38px;
+  height: 38px;
+  display: block;
+}
+.fLi {
+  flex: 1;
+  min-height: 60px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  display: grid;
+  gap: 5px;
+  align-content: start;
+}
+.fLi > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 5px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.fLi > div > div {
+  flex: 1;
+  min-width: 0;
+}
+.fLi b {
+  display: block;
+  font-size: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fLi small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 15px;
+  color: #c3d0d8;
+}
+.fLi em {
+  font-style: normal;
+  color: var(--lima);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+}
+.fLi > p {
+  margin: 14px 6px;
+  color: #c3d0d8;
+}
+.fLi .lejos {
+  opacity: 0.6;
+}
+.acts {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.acts button {
+  height: 78px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.acts .ico {
+  font-size: 29px;
+}
+.acts .sel {
+  background: var(--sun);
+  color: var(--mink);
+}
+#aviso {
+  position: fixed;
+  z-index: 50;
+  right: calc(var(--pr) + var(--mapa) + 126px);
+  top: var(--pt);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: min(400px, 94vw);
+  padding: 9px 11px;
+  border-radius: 14px;
+  background: rgba(13, 22, 32, 0.97);
+  color: #fff;
+  font: 600 15px/1.2 var(--mbody);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+}
+#aviso div {
+  flex: 1;
+  min-width: 0;
+}
+#aviso div b {
+  display: block;
+  font-size: 17px;
+}
+#aviso.nota {
+  right: auto;
+  left: 50%;
+  top: auto;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: var(--lima);
+  color: var(--mink);
+  pointer-events: none;
+}
+.rgrupo,
+.psub,
+.h2 {
+  font: 700 16px var(--mbody);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ---------- la ayuda, por temas */
+#pControls {
+  max-width: 760px;
+}
+.ptitle {
+  text-shadow: none;
+}
+.ctl {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  padding: 0;
+  background: none;
+}
+.ctl details {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.ctl details[open] {
+  background: rgba(255, 255, 255, 0.13);
+}
+.ctl summary {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 50px;
+  padding: 0 14px;
+  font: 700 18px var(--mbody);
+  cursor: pointer;
+  list-style: none;
+}
+.ctl summary::-webkit-details-marker {
+  display: none;
+}
+.ctl summary .ico {
+  font-size: 24px;
+}
+.ctl details p {
+  margin: 0;
+  padding: 0 16px 14px 49px;
+  font: 500 16px/1.4 var(--mbody);
+  max-width: 66ch;
+}
+.ctl details p:has(kbd) {
+  opacity: 0.85;
+}
+.opt,
+.portrait {
+  border-radius: 10px;
+}
+.rec {
+  border-radius: 12px;
+}
+
+@media (max-width: 700px) {
+  .pMenu,
+  #pausa.inicio .pMenu {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .acts {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .ajustes {
+    grid-template-columns: 1fr;
+  }
+}
+@media (orientation: portrait) and (max-width: 520px) {
+  :root {
+    --mapa: 112px;
+    --mapaH: 84px;
+  }
+  #place {
+    max-width: calc(100vw - 260px);
+  }
+  #avViento {
+    top: calc(var(--pt) + 150px);
+    right: var(--pr);
+  }
+  #hud:not(.pie) #bJump {
+    right: calc(var(--pr) + 20px);
+    bottom: calc(158px + env(safe-area-inset-bottom));
+  }
+  #hud:not(.pie) #bExit {
+    right: calc(var(--pr) + 110px);
+    bottom: calc(158px + env(safe-area-inset-bottom));
+  }
+  #hud #bArena {
+    right: calc(var(--pr) + 112px);
+    bottom: calc(165px + env(safe-area-inset-bottom));
+  }
+  #hud.pie #bExit {
+    right: calc(var(--pr) + 24px);
+    bottom: calc(142px + env(safe-area-inset-bottom));
+  }
+  #aviso {
+    right: 3vw;
+    width: 94vw;
+    top: calc(var(--pt) + 158px);
+  }
+  #aviso.nota {
+    width: max-content;
+    bottom: calc(140px + env(safe-area-inset-bottom));
+    top: auto;
+  }
+  #voiceLog {
+    top: 140px;
+  }
+  .tr #hAmigos {
+    right: calc(var(--mapa) + 12px);
+    top: 56px;
+  }
+  #trick small {
+    max-width: 90vw;
+  }
+  .wbt {
+    left: 50% !important;
+  }
+  #windNow span {
+    display: none;
+  }
+  :is(#ketBar, #pesBar, #bucBar) {
+    bottom: calc(180px + env(safe-area-inset-bottom)) !important;
+  }
+  .wbt {
+    top: calc(var(--pt) + 158px) !important;
+  }
+  .iInfo {
+    top: calc(var(--pt) + 74px);
+    left: var(--pl);
+    right: auto;
+  }
+  .iYo {
+    top: calc(var(--pt) + 130px);
+  }
+  #pMain #salida {
+    top: calc(var(--pt) + 222px);
+  }
+  #roomLine {
+    display: none;
+  }
+  #iEquipo {
+    left: var(--pl);
+    right: var(--pr);
+    bottom: calc(202px + env(safe-area-inset-bottom));
+  }
+  #iEquipo > div {
+    justify-content: center;
+  }
+  .iJugar {
+    left: var(--pl);
+    right: var(--pr);
+    bottom: calc(106px + env(safe-area-inset-bottom));
+    justify-content: center;
+  }
+  .iJugar .btn {
+    flex: 1;
+    min-width: 0;
+  }
+  .iMenu {
+    right: var(--pr);
+  }
+  .iMenu button {
+    flex: 1;
+    width: auto;
+  }
+  .fLi > div {
+    flex-wrap: wrap;
+  }
+  .fLi > div > div {
+    min-width: 60%;
+  }
+}
+.estrella {
+  display: inline-block;
+  font-size: 15px;
+  color: var(--sun);
+}

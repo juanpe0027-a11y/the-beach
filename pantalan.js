@@ -168,7 +168,7 @@ function pierTop(dt, hit, cx) {
   const k = IN.kb, ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), iy = clamp(IN.L.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1), m = Math.min(1, Math.hypot(ix, iy)); let want = 0, dir = R.h;
   WK.mix = 1; PL.th = 0; WK.cy += cx * 2.4 * dt; WK.cp = clamp(WK.cp - IN.R.y * 1.4 * dt, -0.05, 1.1); PL.edge = edgeAt();
   if (hit && PL.edge !== null) { PL.a = PL.edge; PL.vy = 3.1; PL.sp = 3; PL.wt = 0; PL.lean = 0; PL.edge = null; WK.sp = 0; R.h = PL.a; setPl('dive'); sfxBurst(0.25, 700, 200, 0.12); return; }
-  if (m > 0.12) { dir = WK.cy + Math.atan2(ix, iy); want = k.ShiftLeft || k.ShiftRight || IN.btn.jump && PL.edge === null ? 4.3 : 0.5 + 1.25 * m; if (WK.camT > 1.2 && Math.abs(angDiff(WK.cy, dir)) < 2.2) WK.cy += angDiff(WK.cy, dir) * clamp(dt * 0.9, 0, 1) * smooth(0.22, 0.6, Math.abs(ix)); }
+  if (m > 0.12) { dir = WK.cy + Math.atan2(ix, iy); want = k.ShiftLeft || k.ShiftRight || IN.btn.corre || IN.btn.jump && PL.edge === null ? 4.3 : 0.5 + 1.25 * m; if (WK.camT > 1.2 && Math.abs(angDiff(WK.cy, dir)) < 2.2) WK.cy += angDiff(WK.cy, dir) * clamp(dt * 0.9, 0, 1) * smooth(0.22, 0.6, Math.abs(ix)); }
   R.h += clamp(angDiff(R.h, dir), -6 * dt, 6 * dt); WK.sp = lerp(WK.sp, want, clamp(dt * 6, 0, 1)); if (WK.sp < 0.03) WK.sp = 0;
   if (WK.sp > 0.05) {
     let ok = false; const d = WK.sp * dt, a = m > 0.12 ? dir : R.h; for (const q of [0, 0.5, -0.5, 1, -1, 1.45, -1.45]) { const x = R.x + Math.cos(a + q) * d, z = R.z + Math.sin(a + q) * d; if (topH(...pl(x, z)) !== null) { R.x = x; R.z = z; ok = true; break; } }
