@@ -47,7 +47,8 @@ export async function navegador() {
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(p => p && existsSync(p));
   if (!exe) { console.error('No encuentro Chrome: pon su ruta en la variable CHROME'); process.exit(2); }
   const perfil = mkdtempSync(join(tmpdir(), 'playa-'));
-  const chrome = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${perfil}`, '--no-first-run', '--no-default-browser-check', '--mute-audio', '--disable-background-timer-throttling',
+  // con la gráfica integrada, si hay dos: con la buena, dos pruebas a la vez coincidieron con un pantallazo azul (25-12-2026). Mejor de una en una
+  const chrome = spawn(exe, ['--headless=new', '--force_low_power_gpu', '--remote-debugging-port=0', `--user-data-dir=${perfil}`, '--no-first-run', '--no-default-browser-check', '--mute-audio', '--disable-background-timer-throttling',
     '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--window-size=1280,720', 'about:blank'], { stdio: 'ignore' });
   const f = join(perfil, 'DevToolsActivePort'); for (let i = 0; i < 150 && !existsSync(f); i++) await espera(100); await espera(200);
   const [puerto, camino] = readFileSync(f, 'utf8').split('\n'), lista = async () => (await (await fetch(`http://127.0.0.1:${puerto}/json`)).json()).filter(p => p.type === 'page');
