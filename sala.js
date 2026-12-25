@@ -88,6 +88,7 @@ function netSend(dt) {
     { const q = window.__CRO && CRONO.net(); if (q) st.bg = q; }
     if (window.__GRU) GRUAS.net(st);
     if (window.__CAR) CARRES.net(st);
+    if (window.__EST) ESTIB.net(st);
     if (VIC.on) st.vi = vicData();
     st.wk = [r2(WK.sp), r2(WK.gait % (2 * TAU)), r2(WK.cr), r2(WK.carry), r2(WK.right), r2(WK.mix), r2(WK.kg), r2(WK.pu || 0), r2(WK.sl || 0), r2(WK.gp || 0), WK.ph === 'arrest' && WK.t > 0.9 ? 1 : 0, WK.pz || 0]; st.vd = VID.vista(); if (VID.kind() && WK.ph === 'free') st.ob = VID.kind(); { const q = TR.net(); if (q) st.tv = q; } st.b = w3(boardGroup); if (GAME.mode !== 'kite') st.g = w3(handObj());
   }

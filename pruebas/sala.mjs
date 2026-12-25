@@ -133,7 +133,7 @@ async function puerto() {
   const e0 = A.errores.length + B.errores.length, hay2 = await B.js('return !!window.__CAR');
   for (const p of hay2 ? [A, B] : [A]) await p.js(`IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');GRUAS.llega()`);
   await A.juega(1500);
-  await A.js(`GRUAS.entra(0);{const G=GRUAS,q=G.G[0],i=[...Array(80).keys()].reverse().find(i=>!G.falta(i)&&Math.abs(G.donde(i)[0]-G.CU[0])<9),p=G.donde(i);
+  await A.js(`GRUAS.entra(0);GRUAS.G[0].box=0;{const G=GRUAS,q=G.G[0],i=[...Array(80).keys()].reverse().find(i=>!G.falta(i)&&Math.abs(G.donde(i)[0]-G.CU[0])<9),p=G.donde(i);
     window.__i=i;window.__pg=(u,v,y)=>Object.assign(q,{a:Math.atan2(v+12,u-G.CU[0]),r:Math.hypot(u-G.CU[0],v+12),y,su:0,sv:0,va:0,vr:0});__pg(p[0],p[1],p[2]+2.62)}`);
   await A.hasta('GRUAS.S.cand', 3000); await A.js('GRUAS.accion()'); await A.js('__pg(GRUAS.CU[0]+4,-30,9)'); await A.juega(2000);
   const i = await A.js('return __i');

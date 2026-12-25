@@ -288,7 +288,11 @@ const CARRES = (() => {
       if (agua(a, b, r) || b < -70 || b > 900 || a < -750 || a > 92 || !URB_libre(a, b) || CARGA.choca(a, b, r * 0.92)) return true;
       if (OBST.some(o => !o.cg && Math.abs(o[0] - x) < 6 && Math.hypot(o[0] - x, o[1] - z) < o[2] + r)) return true;
       if (L.some(o => o !== c && Math.hypot(o.u - a, o.v - b) < r + o.q.R + 0.6)) return true;
-      for (const q of TRU) for (const t of q.T2) if (Math.hypot(t.cab.position.x - a, t.cab.position.z - b) < r + 1.5 || (t.cn && Math.abs(b - t.cn[1]) < r + 1.2 && Math.abs(a - t.cn[0]) < r + 5.6 && Math.abs(Math.sin(t.pla.rotation.y)) < 0.3)) return true;
+      for (const q of TRU) for (const t of q.T2) if (Math.hypot(t.cc[0] - a, t.cc[1] - b) < r + 1.5 || (t.cn && Math.abs(b - t.cn[1]) < r + 1.2 && Math.abs(a - t.cn[0]) < r + 5.6 && Math.abs(Math.sin(t.pla.rotation.y)) < 0.3)) return true;
+    }
+    if (c.q.cont && c.y - (c.tr ? ALTO : 0) < 4) {   // ni la cabina de un camión, ni su caja
+      const a = u + Math.cos(h) * c.q.d, b = v + Math.sin(h) * c.q.d, k = Math.abs(Math.sin(h)), s = Math.abs(Math.cos(h));
+      if (MUELLE.bulto(a, b, 6.1 * k + 1.22 * s, 1.22 * k + 6.1 * s) > c.y - (c.tr ? ALTO : 0) + 0.12) return true;
     }
     if (c.tr && c.tr.t === 0 && c.y - ALTO < 2) {   // con el contenedor bajo, que no atraviese los del suelo
       const a = u + Math.cos(h) * c.q.d, b = v + Math.sin(h) * c.q.d;
@@ -315,7 +319,16 @@ const CARRES = (() => {
     c.giro += (c.vel * dt) / 0.8;
     // la herramienta: no baja más que lo que tiene debajo
     const [a, b] = punta(c), base = c.tr ? CARGA.apoyo(c.tr.t, a, b, giroDe(c)) || 0 : 0, t = camion(c);
-    const min = c.tr ? (t >= 0 && c.y - (q.cont ? ALTO : 0) > P0 - 0.3 ? P0 : base) + (q.cont ? ALTO : 0) : q.cont ? techo(a, b, c) : 0;
+    let min = c.tr ? (t >= 0 && c.y - (q.cont ? ALTO : 0) > P0 - 0.3 ? P0 : base) + (q.cont ? ALTO : 0) : q.cont ? techo(a, b, c) : 0;
+    if (q.cont) {   // ni baja a través de un camión; y delante de uno que espera, el marco se corre de lado hasta su sitio
+      const k = Math.abs(Math.sin(c.h)), s = Math.abs(Math.cos(c.h)), alto = MUELLE.bulto(a, b, 6.1 * k + 1.22 * s, 1.22 * k + 6.1 * s) + (c.tr ? ALTO : 0);
+      if (c.y > alto - 0.4) min = Math.max(min, alto);
+      const n = c.tr ? DE[0].find(n => MUELLE.listo(n) && Math.abs(a - TRU[n].sit[0]) < 3 && Math.abs(b - TRU[n].sit[1]) < 7) : undefined;
+      if (n !== undefined && k > 0.94 && Math.abs(c.vel) < 4) {
+        const nu = c.u + clamp(TRU[n].sit[0] - a, -1, 1) * Math.min(1, dt * 1.2);
+        if (!topa(c, nu, c.v, c.h)) c.u = nu;
+      }
+    }
     c.vy += (E.sube * (c.tr ? 1.5 : 2.1) - c.vy) * clamp(dt * 5, 0, 1);
     c.y = clamp(c.y + c.vy * dt, min, Math.max(min, q.alto + (q.cont && c.tr ? 1 : 0)));
     busca(c);

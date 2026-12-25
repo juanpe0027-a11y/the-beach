@@ -127,14 +127,25 @@ async function buggys() {
 async function puerto() {
   await js(`landAt(...PLACES.find(p=>/Grúas/.test(p[0])).slice(1))`);
   di(await hasta(`WK.ph==='free'&&RIDERS.leo&&MUELLE.listo(1)`, 30000), 'el sitio del mapa deja en el muelle');
-  await js(`GRUAS.entra(1);{const G=GRUAS,q=G.G[1],i=[...Array(80).keys()].reverse().find(i=>!G.falta(i)&&Math.abs(G.donde(i)[0]-G.CU[1])<9),p=G.donde(i);
+  await js(`GRUAS.entra(1);GRUAS.G[1].box=0;{const G=GRUAS,q=G.G[1],i=[...Array(80).keys()].reverse().find(i=>!G.falta(i)&&Math.abs(G.donde(i)[0]-G.CU[1])<9),p=G.donde(i);
     window.__pg=(u,v,y)=>{Object.assign(q,{a:Math.atan2(v+12,u-G.CU[1]),r:Math.hypot(u-G.CU[1],v+12),y,su:0,sv:0,va:0,vr:0})};__pg(p[0],p[1],p[2]+2.62)}`);
   const co = await hasta('GRUAS.S.cand', 3000); await js('GRUAS.accion()'); const lleva = await js('return GRUAS.G[1].box>0');
   di(co && lleva, 'la grúa engancha un contenedor del barco');
-  await js('__pg(MUELLE.TRU[1].cu+MUELLE.CX,-4,MUELLE.PLAT-MUELLE.Y+2.62);GRUAS.accion()');
+  await hasta('MUELLE.listo(1)', 45000); await js('__pg(MUELLE.TRU[1].cu+MUELLE.CX,-4,MUELLE.PLAT-MUELLE.Y+2.62);GRUAS.accion()');
   di(await hasta('GRUAS.S.n===1&&!GRUAS.G[1].box', 2000), 'y lo deja en el camión');
   di(await js(`return [...document.querySelectorAll('#gruB button,#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`), 'los botones de la grúa se dejan tocar');
   await js('GRUAS.sal()'); await espera(400);
+  // los camiones no se atraviesan, y la gente del muelle tampoco: trabaja, se le pega y se le ayuda con las cajas
+  await hasta('MUELLE.listo(1)', 45000);
+  di(await js(`const q=MUELLE.TRU[1].sit;landAt(...MUELLE.mundo(q[0],q[1]-5));for(let i=0;i<200;i++){const p=MUELLE.mundo(q[0],q[1]+4);stepTo(Math.atan2(p[1]-R.z,p[0]-R.x),.05)}
+    return Math.abs(MUELLE.local(R.x,R.z)[1]-q[1])>.9`), 'andando no se atraviesa un camión');
+  await js(`GRUAS.llega()`); di(await hasta(`ESTIB.FIG.some(f=>f.lleva)`, 30000), 'los estibadores llevan cajas');
+  await js(`const q=ESTIB.PIL.find(q=>q.l.length);landAt(...MUELLE.mundo(q.u,q.v+1.2))`); await hasta(`$('bCaj').style.display==='block'`, 3000); await js(`$('bCaj').click()`);
+  const caja = await js('return !!ESTIB.mia'); await js(`const q=ESTIB.PIL.find(q=>q.l.length<8);landAt(...MUELLE.mundo(q.u,q.v+1.4))`); await espera(500); await js(`$('bCaj').click()`);
+  di(caja && await js('return !ESTIB.mia'), 'coges una caja y la colocas en un palé');
+  await js(`const f=ESTIB.FIG[2];landAt(f.x+.9,f.z);R.h=Math.PI`); await espera(200); await js('TR.pega()');
+  di(await hasta('ESTIB.FIG[2].zs0', 3000), 'a un portuario se le puede pegar'); await js(`setRider('cuello')`); await espera(300);
+  di(await js(`return RIDER_NAME==='cuello'&&HUMAN.cue&&HUMAN.cue.visible`), 'el Cuello, de personaje'); await js(`setRider('kai')`);
   for (const [k, t, m, n] of [[0, 0, 0, 'la portacontenedores'], [1, 1, 3, 'la de bobinas'], [2, 2, 3, 'la de palés'], [3, 0, 4, 'la roja del patio'], [4, 1, 4, 'la del gancho']]) {   // t, lo que lleva; m, su camión
     await js(`CARRES.entra(${k});{const c=CARRES.L[${k}],e=CARGA.S.L.find(e=>e.t===${t}&&!CARGA.encima(e)&&e.v>300===${k > 2});Object.assign(c,{h:-Math.PI/2,u:e.u,v:e.v+c.q.d,y:e.y${t ? '' : '+CARGA.ALTO'},vel:0})}`);
     const v = await hasta('CARRES.E.cand', 3000); await js('CARRES.accion()');

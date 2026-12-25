@@ -211,7 +211,7 @@ const MENUS = (() => {
 
   // ---- mientras se juega: el dibujo de cada botón según lo que pone, y qué se ve
   const GRANDES = ['bJump', 'bExit', 'bRun', 'bArena'],
-    SUBIR = ['bLad', 'bWake', 'bKet', 'bPes', 'bBuc', 'bDoc', 'bFut', 'bGru', 'bCar'],
+    SUBIR = ['bLad', 'bWake', 'bKet', 'bPes', 'bBuc', 'bDoc', 'bFut', 'bGru', 'bCar', 'bCaj'],
     BARRAS = '#ketBar button, #pesBar button, #bucBar button, .wbt button',
     OSC = '#0d1620';
   const EN_MARCHA = new Set(['drive', 'pass', 'sled', 'ketch', 'pesca', 'bbuc', 'buzo', 'boat']);

@@ -16,7 +16,7 @@ const GRUAS = (() => {
     const [a, r, y] = REP[k];
     return { m, k, a, r, y, su: 0, sv: 0, vu: 0, vv: 0, va: 0, vr: 0, vy: 0, box: 0, op: null, q: null };
   });
-  const S = { on: false, k: 0, cam: 0, sube: 0, n: 0, pts: 0, ron: 0, visto: false, ev: [0, 0, 0, 0, 0, 0], otro: null, ceCar: -1, cand: null, guia: null, ok: 0, ce: -1, quita: [0, 0, 0] };
+  const S = { on: false, k: 0, cam: 0, sube: 0, n: 0, pts: 0, ron: 0, visto: false, ev: [0, 0, 0, 0, 0, 0], otro: null, ceCar: -1, cand: null, guia: null, ok: 0, ce: -1, quita: [0, 0, 0], car: () => (window.__CAR ? CARRES.L : []) };
   const yo = () => G[S.k];
 
   // =====================================================================================
@@ -78,9 +78,9 @@ const GRUAS = (() => {
   //  QUÉ HAY DEBAJO: la altura de lo más alto bajo una caja puesta en (u, v)
   // =====================================================================================
   const enBarco = (u, v) => quieto() && v > 0.4 && v < 24 && Math.abs(u) < 80;
-  function piso(u, v) {
+  function piso(u, v, kg = S.k) {
     let h = v > 0.6 ? AGUA : 0;
-    if (enBarco(u, v)) {
+    if ([0, 1.22].some(w => [-6, 0, 6].some(a => enBarco(u + a, v + w))) && v > -0.9) {   // con lo que ocupa la caja, no solo su centro
       h = u < -57 ? 17 : HAT - Y - 0.4;
       for (let i = 0; i < N; i++) {
         if (falta(i)) continue;
@@ -88,10 +88,14 @@ const GRUAS = (() => {
         if (Math.abs(a - u) < 11.9 && Math.abs(b - v) < 2.3) h = Math.max(h, y + ALTO);
       }
     }
-    if (Math.abs(v + 4) < 2.3) TRU.forEach((q, k) => {
-      const d = u - q.cu - CX;
-      if (MUELLE.listo(k) && Math.abs(d) < 11) h = Math.max(h, PLAT - Y, d > 9 ? 3.4 : 0);
+    h = Math.max(h, MUELLE.bulto(u, v));
+    CU.forEach((c, k) => {   // el chasis y las patas de las grúas; y la torre de las otras
+      const a = Math.abs(u - c), b = Math.abs(v - GV);
+      if (a < 14 && b < 3.8) h = Math.max(h, k !== kg && a < 9 ? 30 : 4.7);
+      else if (a < 14.2 && b < 8) h = Math.max(h, 1.7);
     });
+    for (const c of S.car()) if (Math.abs(c.u - u) < 8.4 && Math.abs(c.v - v) < 3.6) h = Math.max(h, c.q.R > 1.5 ? 5 : 3);   // las carretillas
+    if (v < -20 && [-6, 0, 6].some(a => [-1.2, 1.2].some(w => groundC(...mundo(u + a, v + w)) === G_.BUILD))) h = Math.max(h, 14);
     for (const e of CARGA.S.L) {
       if (e.t > 8 || v > 2) continue;
       const k = Math.abs(Math.sin(e.h)) > 0.5, [a, b] = CARGA.MED[e.t];
@@ -249,7 +253,7 @@ const GRUAS = (() => {
       say('EN EL MUELLE<small>+40 · en el camión son 100 o más</small>', 'clean', 2);
       return true;
     }
-    return msg(v > 0.6 ? 'AQUÍ NO: AL CAMIÓN O AL MUELLE' : MUELLE.listo(S.k) ? pie < PLAT - Y + 1 && Math.abs(dv) < 2.3 ? 'CÉNTRALO EN EL CAMIÓN' : 'BÁJALO SOBRE EL CAMIÓN' : 'ESPERA AL SIGUIENTE CAMIÓN', 1.6);
+    return msg(v > 0.6 ? 'AQUÍ NO: AL CAMIÓN O AL MUELLE' : MUELLE.listo(S.k) ? pie < 5 && du > 0.4 && du < 9 && Math.abs(dv) < 2.5 ? 'ESTÁ SOBRE LA CABINA: UN POCO ATRÁS' : 'BÁJALO SOBRE EL CAMIÓN' : 'ESPERA AL SIGUIENTE CAMIÓN', 1.6);
   }
   function accion() {
     const q = yo();
@@ -279,19 +283,19 @@ const GRUAS = (() => {
     q.a = clamp(q.a + q.va * dt, -1.2, 4.4);
     q.r = clamp(q.r + q.vr * dt, m.r0, m.r1);
     let [u, v] = carg(q);
-    if (!m.puede(q.r, q.y) || piso(u, v) > q.y - alt + 0.12) {   // no llega, o daría contra algo
-      if (Math.abs(q.vr) + Math.abs(q.va) * 20 > 2.5 && m.puede(q.r, q.y) && GAME.t - (S.toc || 0) > 0.6) {
+    if (!m.puede(q.r, q.y) || piso(u, v, q.k) > q.y - alt + 0.12) {   // no llega, o daría contra algo
+      if (Math.abs(q.vr) + Math.abs(q.va) * 20 > 2.5 && m.puede(q.r, q.y) && GAME.t - (S.toc || 0) > 0.6 && S.on) {
         S.toc = GAME.t;
         golpe(0.5);
       }
       Object.assign(q, { a: a0, r: r0, va: q.va * -0.15, vr: q.vr * -0.15, vu: 0, vv: 0 });
       [u, v] = carg(q);
     }
-    const suelo = piso(u, v) + alt, h = q.y - suelo, vy = s * (q.box ? 6.5 : 9);
+    const suelo = piso(u, v, q.k) + alt, h = q.y - suelo, vy = s * (q.box ? 6.5 : 9);
     q.vy += ((s < 0 ? Math.max(vy, -1.2 - Math.max(0, h) * 1.6) : vy) - q.vy) * clamp(dt * 3, 0, 1);
-    q.y = clamp(q.y + q.vy * dt, suelo, Math.max(suelo, m.tope(q.r)));
+    q.y = q.y < suelo - 0.02 ? Math.min(suelo, q.y + 9 * dt) : clamp(q.y + q.vy * dt, suelo, Math.max(suelo, m.tope(q.r)));   // si llega un camión por debajo, la sube
     if (q.y <= suelo + 0.001 && q.vy < 0) {
-      if (q.vy < -2) golpe(0.4);
+      if (q.vy < -2 && q === yo() && S.on) golpe(0.4);
       q.vy = 0;
     }
     if (!m.puede(q.r, q.y)) {
@@ -308,7 +312,7 @@ const GRUAS = (() => {
     q.ux = vx;
     q.uz = vz;
     const nu = clamp(q.su + q.vu * dt, -3, 3), nv = clamp(q.sv + q.vv * dt, -3, 3);
-    if (piso(u - q.su + nu, v - q.sv + nv) > q.y - alt + 0.12) q.vu = q.vv = 0;
+    if (piso(u - q.su + nu, v - q.sv + nv, q.k) > q.y - alt + 0.12) q.vu = q.vv = 0;
     else [q.su, q.sv] = [nu, nv];
   }
   function busca(q) {   // el contenedor que tiene debajo, del barco o del muelle, y si ya lo puede coger. y: lo alto de la caja
@@ -327,7 +331,7 @@ const GRUAS = (() => {
   }
   function ayuda(q, x, y, dt) {   // al soltar el mando casi encima, se centra sola
     if (q.box ? !MUELLE.listo(q.k) : !S.guia) return;
-    const [u, v] = q.box ? [CU[q.k] + CX, -4] : [S.guia.u, S.guia.v], [a, b] = carg(q), k = q.box ? 6 : 1.6, kv = q.box ? 2.3 : 1.2;
+    const [u, v] = q.box ? [CU[q.k] + CX, -4] : [S.guia.u, S.guia.v], [a, b] = carg(q), k = q.box ? 6 : 1.6, kv = q.box ? 3.2 : 1.2;
     S.ok = Math.abs(a - u) < (q.box ? 6 : 1.1) && Math.abs(b - v) < (q.box ? 2.3 : 0.7) ? 1 : 0;
     if (Math.hypot(x, y) > 0.15 || Math.abs(a - u) > k || Math.abs(b - v) > kv) return;
     const U = u - CU[q.k], V = v - GV, f = clamp(dt * 1.5, 0, 1), a0 = q.a, r0 = q.r;
@@ -445,50 +449,48 @@ const GRUAS = (() => {
   }
 
   // =====================================================================================
-  //  LA GENTE DEL MUELLE: tres estibadores, el Cuello (un forzudo inventado, con un cuello que no es normal), y quien vaya dentro de cada grúa
+  //  QUIÉN VA DENTRO DE CADA GRÚA, y el oficio: las que no lleva nadie las manejan ellos, poco a poco (la gente de abajo: estibadores.js)
   // =====================================================================================
-  const BOTS = [[-11, -19, 0, 'pol3', 0, 1], [-30, -20, 0.6, 'leo', 1], [-22, -22.5, 2.6, 'pol2', 0], [27, -19, 1.4, 'kai', 0]].slice(0, IS_MOBILE ? 3 : 4).map(([u, v, h, cara, sena, fuerte]) => ({ u, v, h, cara, sena, fuerte, f: null }));
-  let espera = 0;
+  const PAUSA = 75;   // un contenedor cada tantos segundos. Va con la hora, y así en todos los móviles cogen el mismo
+  function oficio(q, dt, t) {
+    const o = q.of ||= { fase: 'para', n: -1 }, T0 = Date.now() / 1000 + q.k * 27, n = Math.floor(T0 / PAUSA);
+    const ir = (u, v, y, listo) => {   // sube, va y baja
+      const U = u - CU[q.k], V = v - GV, da = angDiff(q.a, Math.atan2(V, U)), dr = Math.hypot(U, V) - q.r, enc = Math.abs(da) < 0.03 && Math.abs(dr) < 0.6, pie = q.y - (q.box ? ALTO : 0), alto = pie < 14 && !enc;
+      mueve(q, alto || enc ? clamp(da * 3, -0.3, 0.3) * (enc ? 1 : 0) : clamp(da * 6, -0.7, 0.7), alto ? 0 : clamp(dr * 0.6, enc ? -0.2 : -0.7, enc ? 0.2 : 0.7), alto ? 0.8 : enc && Math.abs(q.su) + Math.abs(q.sv) < 0.9 && listo ? -0.7 : 0, dt);
+      return enc && Math.abs(pie - y) < 0.12;
+    };
+    if (o.fase === 'para') {
+      if (q.y < q.m.tope(q.r) * 0.55) q.y += 2 * dt;
+      q.su *= 1 - clamp(dt * 0.6, 0, 1);
+      q.sv *= 1 - clamp(dt * 0.6, 0, 1);
+      if (n === o.n || !quieto() || !MUELLE.listo(q.k) || T0 % PAUSA > 20) return;
+      o.n = n;
+      o.i = -1;
+      for (let i = N - 1; i >= 0; i--) if (!falta(i) && (i % 2 || falta(i + 1)) && Math.abs(donde(i)[0] - CU[q.k]) < 14) {
+        o.i = i;
+        break;
+      }
+      if (o.i >= 0) Object.assign(o, { fase: 'coge', t });
+    } else if (o.fase === 'coge') {
+      const [u, v, y] = donde(o.i);
+      if (falta(o.i) || !quieto() || t - o.t > 60) o.fase = 'para';   // se lo han llevado antes
+      else if (ir(u, v, y + ALTO, true)) {
+        S.quita[Math.floor(o.i / 27)] |= 1 << (o.i % 27);
+        q.box = o.i + 1;
+        pinta();
+        Object.assign(o, { fase: 'deja', t });
+      }
+    } else if (ir(CU[q.k] + CX, -4, PLAT - Y, !!MUELLE.listo(q.k)) && MUELLE.listo(q.k)) {
+      MUELLE.vete(q.k, q.box);
+      q.box = 0;
+      o.fase = 'para';
+      if (cuenta() >= META) ronda(S.ron + 1);
+    }
+  }
   function gente(t, d) {
     const cer = d < 230 && RIDERS.leo;
-    for (const b of BOTS) {
-      if (!b.f && cer && GAME.t > espera) {
-        espera = GAME.t + 0.6;   // de uno en uno, sin tirones
-        b.f = GRUMOD.estibador(b.cara);
-        if (b.f) {
-          g.add(b.f.inn);
-          b.f.inn.position.set(b.u, Y, b.v);
-          b.f.inn.rotation.y = b.h;
-        }
-      }
-      if (!b.f) continue;
-      b.f.inn.visible = d < 260;
-      if (b.fuerte) {   // te mira cuando te acercas
-        const [ru, rv] = MUELLE.local(R.x, R.z);
-        if (d < 120 && Math.hypot(ru - b.u, rv - b.v) < 25) b.f.inn.rotation.y += angDiff(b.f.inn.rotation.y, -Math.atan2(rv - b.v, ru - b.u)) * 0.06;
-        GRUMOD.cachas(b.f, false);
-      }
-      if (d < 120) GRUMOD.postura(b.f, () => {
-        poseWalk({ ...STILL }, b.f.h, 'kite', t + b.u);
-        if (b.fuerte) {   // saca bola, descansa y otra vez
-          const k = smooth(-0.1, 0.35, Math.sin(t * 0.9)), a = 0.03 * Math.sin(t * 7) * k;
-          for (const [s, e, m] of [[1, J.eF, J.aF], [-1, J.eB, J.aB]]) {
-            e.lerp(cu.set(s * 0.52, 1.5, 0.02), k);
-            m.lerp(cu.set(s * 0.4, 1.78 + a, 0.08), k);
-          }
-          J.gF = J.gB = 1;
-          return;
-        }
-        if (!b.sena) return;
-        const s = Math.sin(t * 2.2);   // hace señas al de la grúa
-        J.aF.set(0.42, 1.78 + 0.1 * s, 0.22);
-        J.eF.set(0.42, 1.46, 0.1);
-        J.gF = 0;
-      });
-      if (b.fuerte) GRUMOD.cachas(b.f, true);
-    }
     for (const q of G) {
-      const mia = S.on && S.k === q.k, den = mia || q.q;
+      const mia = S.on && S.k === q.k, den = mia || q.q || d < 230;
       if (den && !q.op && cer) {
         q.op = GRUMOD.estibador(['kai', 'leo', 'pol2'][q.k]);
         if (q.op) {
@@ -571,10 +573,9 @@ const GRUAS = (() => {
     if (!MUELLE.cerca()) return;
     for (const q of G) {
       if (!q.q && !(S.on && S.k === q.k)) {   // sin nadie: sube el enganche y se queda quieta
-        q.box = 0;
-        if (q.y < q.m.tope(q.r) * 0.55) q.y += 3 * dt;
-        q.su *= 1 - clamp(dt * 0.6, 0, 1);
-        q.sv *= 1 - clamp(dt * 0.6, 0, 1);
+        if (q.of && q.of.fase === 'deja' && !q.box) q.of.fase = 'para';
+        if (q.box && !(q.of && q.of.fase === 'deja')) q.of = { fase: 'deja', n: -1 };   // la ha dejado alguien a medias: acaban ellos
+        oficio(q, dt, t);
       }
       q.m.pon(q.a, q.r, q.y, q.su, q.sv);
       pon(q.caja, q.box);

@@ -345,7 +345,7 @@ const MUELLE = (() => {
     }
     for (const v of [-2.2, -6]) P.push(caja(420, 0.03, 0.14, 0xe2c14a, -130, Y + 0.03, v));
     for (const v of [-9.6, -20.4]) P.push(caja(420, 0.05, 0.12, 0x4a4742, -130, Y + 0.03, v));   // los raíles
-    for (const cu of [-48, 0, 48]) for (const [a, b] of [[7.6, 0.16], [22.4, 0.16]]) P.push(caja(b, 0.03, 3.8, 0xf1ede2, cu + a, Y + 0.035, -4));
+    for (const cu of [-48, 0, 48]) for (const [a, b] of [[7.6, 0.16], [24.4, 0.16]]) P.push(caja(b, 0.03, 3.8, 0xf1ede2, cu + a, Y + 0.035, -4));
     pon(P, g).castShadow = false;
     for (const o of [fondo, sur]) {
       const q = [];
@@ -405,11 +405,7 @@ const MUELLE = (() => {
   // =====================================================================================
   //  LOS CAMIONES: tres por grúa, tres en la punta para las bobinas y los palés, y tres en cada patio de carpas. Uno espera en el canto; al cargarlo se va y entra el siguiente
   // =====================================================================================
-  const PLAT = Y + 1.38, CX = 15;   // la altura de la plataforma y dónde para, a partir de la grúa
-  const cabG = (c => mergeParts([[rb(2.3, 2.7, 2.45, 0.22), c, [1.5, 2.15, 0]], caja(0.1, 1.05, 2.1, 0x1b2730, 2.63, 2.75, 0), caja(1.0, 0.85, 2.48, 0x1b2730, 1.75, 2.75, 0), caja(6, 0.35, 0.9, 0x23262a, -0.4, 0.95, 0), caja(0.2, 0.7, 2.4, 0x2c3034, 2.66, 0.95, 0),
-    ...[1.6, -1.7, -2.9].flatMap(x => [-1, 1].map(s => [cil(0.5, 0.36, 18), 0x17181a, [x, 0.5, s * 1.05], [Math.PI / 2, 0, 0]])), ...[-1, 1].map(s => caja(0.06, 0.28, 0.4, 0xfff4d0, 2.72, 0.98, s * 0.85))]));
-  const plaG = mergeParts([caja(12.4, 0.28, 0.5, 0x35393d, -4.5, 1.2, 0.5), caja(12.4, 0.28, 0.5, 0x35393d, -4.5, 1.2, -0.5), ...[-10.4, -7, -3, 1.4].map(x => caja(0.3, 0.2, 2.44, 0xc98a1c, x, 1.28, 0)), ...[-7.4, -8.7, -10].flatMap(x => [-1, 1].map(s =>
-    [cil(0.5, 0.42, 18), 0x17181a, [x, 0.5, s * 1.02], [Math.PI / 2, 0, 0]])), caja(0.1, 0.3, 2.4, 0xb3202e, -10.75, 1.1, 0)]);
+  const PLAT = Y + 1.38, CX = 15, ADEL = 1.8;   // la altura de la plataforma y dónde para, a partir de la grúa
   function ruta(p) {   // una línea con las esquinas redondeadas, medida
     const P = [p[0]];
     for (let i = 1; i < p.length - 1; i++) {
@@ -494,10 +490,12 @@ const MUELLE = (() => {
     const [sit, va, viene] = SITIO(k), a = va[va.length - 1], n = Math.hypot(sit[0] - a[0], sit[1] - a[1]), K = [0, 1].map(i => sit[i] + ((sit[i] - a[i]) / n) * 4.5);
     const ent = ruta([...va, K]), sal = ruta([K, ...viene]), p0 = ruta(va.slice(0, 3)).L - 25;
     const T2 = [0, 1, 2].map(i => {
-      const m = new T.MeshStandardMaterial().copy(VC), cab = new T.Mesh(cabG(COL[k][i]), m), pla = new T.Mesh(plaG, VC);
+      const cab = CAMOD.cabina(COL[k][i]), pla = new T.Mesh(CAMOD.plataforma, CAMOD.mat);
       cab.castShadow = pla.castShadow = true;
       g.add(cab, pla);
-      return { cab, pla, r: ent, s: [ent.L, ent.L - 46, p0][i], v: 0, box: null };
+      const ob = [1.4, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3].map(r => Object.assign([0, 0, r], { cg: true }));   // para que no se atraviesen andando ni en coche
+      OBST.push(...ob);
+      return { cab, pla, ob, cc: [0, 0], r: ent, s: [ent.L, ent.L - 46, p0][i], v: 0, box: null };
     });
     return { cu: sit[0] - CX, sit, ent, sal, p0, T2, n: 0 };
   });
@@ -533,18 +531,48 @@ const MUELLE = (() => {
       }
       if (sale && d < 0.1) Object.assign(t, { r: q.ent, s: 0, v: 20, box: null });
       const p = t.r.en(t.s), cola = t.r.en(t.s - 9);
-      coloca(t.cab, t.r.en(t.s + 1.6), t.r.en(t.s - 1.6));
-      t.cab.position.set(p[0], Y, p[1]);
+      const n = t.r.en(t.s + ADEL);   // la cabina, por delante de la caja sin tocarla
+      coloca(t.cab, t.r.en(t.s + ADEL + 1.6), t.r.en(t.s + ADEL - 1.6));
+      t.cab.position.set(n[0], Y, n[1]);
+      t.cc = t.r.en(t.s + ADEL + 1.55);
       coloca(t.pla, p, cola);
       t.cn = t.r.en(t.s - 4.5);
+      [t.cc, ...[1.3, -0.9, -3.1, -5.3, -7.5, -9.6].map(e => t.r.en(t.s + e))].forEach((e, j) => {
+        [t.ob[j][0], t.ob[j][1]] = mundo(...e);
+      });
     });
+  }
+  // lo más alto de los camiones debajo de una caja puesta en (u, v), de medio largo a y medio ancho w. Los que se mueven cuentan ya algo más adelante
+  const CAB = 3.98;
+  function bulto(u, v, a = 6.1, w = 1.22) {
+    let h = 0;
+    for (const q of TRU) for (const t of q.T2) {
+      if (!t.cn || Math.abs(t.cn[0] - u) > 24 || Math.abs(t.cn[1] - v) > 24) continue;
+      const f = t.v > 0.3 ? 2.5 : 0, da = [t.cab, t.pla].map(o => [Math.cos(o.rotation.y), -Math.sin(o.rotation.y)]);
+      const da_ = ([c, s], [x, z], L) => Math.abs(x + c * f - u) < a + Math.abs(c) * (L + f) + Math.abs(s) * 1.25 && Math.abs(z + s * f - v) < w + Math.abs(s) * (L + f) + Math.abs(c) * 1.25;
+      if (da_(da[0], t.cc, 1.2)) h = Math.max(h, CAB);
+      if (da_(da[1], t.cn, 6.15)) h = Math.max(h, PLAT - Y + (!t.box ? 0 : t.box < 1000 ? 2.6 : 1.95));
+    }
+    return h;
+  }
+  function empuja() {   // si un camión te alcanza andando, te aparta
+    if (R.state !== 'walk' || WK.ph !== 'free' || !GAME.running) return;
+    for (const q of TRU) for (const t of q.T2) for (const o of t.ob) {
+      const x = R.x - o[0], z = R.z - o[1], d = Math.hypot(x, z), r = o[2] + 0.3;
+      if (d > r) continue;
+      R.x = o[0] + (x / (d || 1)) * r;
+      R.z = o[1] + (z / (d || 1)) * r;
+    }
   }
   let ver = true;
   function tick(dt) {
     const d = Math.hypot(camera.position.x - O[0], camera.position.z - O[1]);
     ver = d < (NM ? 900 : 1800);
     g.visible = ver;
-    if (d < 1100) mueve(dt);
+    if (d < 1100) {
+      mueve(dt);
+      empuja();
+    }
     pasan(dt);
     relevo(dt);
     aparta();
@@ -559,6 +587,6 @@ const MUELLE = (() => {
     if (x > 1845 && x < 2045) return 'PUERTO PESQUERO';
     return x > 2045 && x < 2400 ? 'ASTILLERO' : null;
   }
-  return { g, Y, zona, HAT, V0, PC, PLAT, nave, BAR, barco, casco, cambia, relevo: CAM_, PASA, pasan, fondo, sur, CX, TRU, mundo, local, patio, enBarco, listo, vete, tick, pon, caja, choca, estorba: () => false, cerca: () => ver };
+  return { g, Y, zona, HAT, V0, PC, PLAT, nave, BAR, barco, casco, cambia, relevo: CAM_, PASA, pasan, fondo, sur, CX, TRU, mundo, local, patio, enBarco, listo, vete, bulto, tick, pon, caja, choca, estorba: () => false, cerca: () => ver };
 })();
 window.__MUE = MUELLE;

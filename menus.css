@@ -431,7 +431,7 @@ body.buz #mpEq {
   display: block;
 }
 /* subirse a un barco, las escaleras y la documentación */
-:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut, #bGru, #bCar) {
+:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut, #bGru, #bCar, #bCaj) {
   padding: 13px 20px 13px 50px !important;
   border: 3px solid #fff !important;
   border-radius: 16px !important;
@@ -1531,7 +1531,8 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 /* ---------- El fútbol (futbol-mando.js) */
 #bFut,
 #bGru,
-#bCar {
+#bCar,
+#bCaj {
   position: fixed;
   z-index: 4;
   left: 50%;
@@ -1544,10 +1545,14 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 }
 #bFut::first-letter,
 #bGru::first-letter,
-#bCar::first-letter {
+#bCar::first-letter,
+#bCaj::first-letter {
   text-transform: uppercase;
 }
 #hud:is(.fut, .gru) :is(#bJump, #stR, #bRun, #vid, #bArena) {
+  display: none !important;
+}
+#hud.concaja :is(#bGru, #bCar) {
   display: none !important;
 }
 /* la crono de los buggys (crono.js) */
@@ -1900,7 +1905,8 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   }
   #bFut,
   #bGru,
-  #bCar {
+  #bCar,
+  #bCaj {
     bottom: calc(300px + env(safe-area-inset-bottom));
   }
   #hud:is(.fut, .gru) #trick {

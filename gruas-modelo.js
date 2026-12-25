@@ -280,7 +280,7 @@ const GRUMOD = (() => {
     m.customProgramCacheKey = () => 'estibador-' + nombre;
     return m;
   }
-  function estibador(cara = 'leo') {
+  function estibador(cara = 'leo', fuerte = 0, co = 0xf2c21a) {
     const src = RIDERS.leo || RIDERS.kai;
     if (!src) return null;
     const h = setupHuman({ scene: T.SkeletonUtils.clone(src.sc0 || src.sc) });
@@ -303,6 +303,18 @@ const GRUMOD = (() => {
       body.add(o);
       body.updateMatrixWorld(true);
       h.b[s + 'Foot'].attach(o);
+    }
+    if (fuerte) {
+      h.sc.userData.fort = 1;   // se copia con el cuerpo: también se ve así en la pantalla de los demás
+      const gu = MAT(0x2a2d31, 0.8, 0);
+      h.sc.traverse(o => { if (o.isMesh && /guante/.test(o.name)) o.material = gu; });
+    } else {
+      const o = casco(co), p = h.b.Head.getWorldPosition(V3());
+      o.position.set(p.x, p.y + 0.092, p.z + 0.012);
+      o.scale.setScalar(0.98);
+      body.add(o);
+      body.updateMatrixWorld(true);
+      h.b.Head.attach(o);
     }
     body.rotation.y = Math.PI / 2;
     inn.updateMatrixWorld(true);
@@ -340,36 +352,51 @@ const GRUMOD = (() => {
     o.castShadow = o.receiveShadow = true;
     return o;
   }
-  function casco() {
-    const o = new T.Group(), W = 0xf4f3ee;
+  function casco(W = 0xf4f3ee) {
+    const o = new T.Group();
     malla([[new T.SphereGeometry(1, 26, 12, 0, TAU, 0, Math.PI / 2), W, [0, 0, 0], [0, 0, 0], [0.108, 0.122, 0.13]], [new T.CylinderGeometry(1, 1.03, 0.012, 26), W, [0, 0, 0.012], [0, 0, 0], [0.12, 1, 0.152]],
       [rb(0.035, 0.03, 0.2, 0.012), W, [0, 0.114, -0.005]], ...[-1, 1].map(s => [rb(0.012, 0.035, 0.19, 0.005), W, [s * 0.045, 0.102, -0.005], [0, 0, -s * 0.4]]), [new T.CylinderGeometry(0.112, 0.112, 0.012, 24), 0xf07a1c, [0, 0.022, 0], [0, 0, 0], [1, 1, 1.2]]], o);
     return o;
   }
-  const e1 = V3(), e2 = V3();
-  function cachas(q, si) {
-    const b = q.h.b;
+  const e1 = V3(), e2 = V3(), GX = 1.42, GY = 0.95, GZ = 1.36;
+  function hincha(h, si) {   // h: el cuerpo (setupHuman). Se quita antes de cada postura y se vuelve a poner después
+    const b = h.b, oculta = b.Head.scale.x < 0.1;   // en primera persona no lleva cabeza
     for (const [n, w, l] of GORDO) {
+      if (n === 'Head' && oculta) continue;
       const p = si && GORDO.find(e => e[0] === PADRE[n]);
       if (si) b[n].scale.set(w / (p ? p[1] : 1), l / (p ? p[2] : 1), w / (p ? p[1] : 1));
       else b[n].scale.set(1, 1, 1);
     }
-    q.body.scale.set(1.42, 0.95, 1.36);
+    h.root.scale.set(GX, GY, GZ);
     if (!si) return;
-    if (!q.cue) {
-      q.inn.add(q.cue = pescuezo(), q.cas = casco());
-      const gu = MAT(0x2a2d31, 0.8, 0);   // guantes
-      q.h.sc.traverse(o => { if (o.isMesh && /guante/.test(o.name)) o.material = gu; });
-    }
-    q.inn.updateMatrixWorld(true);
-    q.inn.worldToLocal(b.Neck.getWorldPosition(e1));
-    q.inn.worldToLocal(b.Head.getWorldPosition(e2));
-    q.cue.position.set(e1.x - 0.012, e1.y, e1.z);
-    q.cue.scale.y = e2.y - e1.y - 0.015;
-    q.cue.rotation.set(0, Math.PI / 2, 0);   // la figura mira a +X
-    q.cas.position.set(e2.x + 0.026, e2.y + 0.118, e2.z);
-    q.cas.rotation.set(0, Math.PI / 2, 0);
+    if (!h.cue) h.root.add(h.cue = pescuezo(), h.cas = casco());
+    h.cue.visible = h.cas.visible = !oculta;
+    h.root.updateMatrixWorld(true);
+    h.root.worldToLocal(b.Neck.getWorldPosition(e1));
+    h.root.worldToLocal(b.Head.getWorldPosition(e2));
+    h.cue.position.set(e1.x, e1.y, e1.z - 0.012 / GZ);
+    h.cue.scale.set(1 / GX, e2.y - e1.y - 0.015, 1 / GZ);
+    h.cas.position.set(e2.x, e2.y + 0.118 / GY, e2.z + 0.026 / GZ);
+    h.cas.scale.set(1 / GX, 1 / GY, 1 / GZ);
   }
+  // con una caja en las manos (h.lleva: estibadores.js), los brazos van delante
+  function agarra(j) {
+    for (const [A, E, S, s] of [[j.aF, j.eF, j.sF, 1], [j.aB, j.eB, j.sB, -1]]) {
+      A.set(s * 0.27, j.ch.y - 0.3, j.ch.z + 0.36);
+      E.lerpVectors(S, A, 0.5);
+      E.x += s * 0.08;
+      E.y -= 0.12;
+    }
+    j.gF = j.gB = 0.6;
+  }
+  const pone = poseHuman;
+  poseHuman = function (h, j) {
+    const F = h.sc.userData.fort;
+    if (F) hincha(h, false);
+    if (h.lleva) agarra(j);
+    pone(h, j);
+    if (F) hincha(h, true);
+  };
   function postura(q, f) {
     const J0 = {};
     for (const k in J) J0[k] = J[k] && J[k].isVector3 ? J[k].clone() : J[k];
@@ -379,5 +406,13 @@ const GRUMOD = (() => {
     for (const k in J0) if (J0[k] && J0[k].isVector3) J[k].copy(J0[k]);
     else J[k] = J0[k];
   }
-  return { cables, brazo, estibador, postura, cachas, cabina, marco };
+  return { cables, brazo, estibador, postura, cabina, marco };
 })();
+window.__MOD = GRUMOD;
+{   // si el personaje guardado es un portuario, puede que los modelos hayan llegado antes que este archivo
+  let r = null;
+  try {
+    r = localStorage.getItem('kite-rider');
+  } catch (e) { /* sin memoria */ }
+  if (RESTIB[r] && HUMAN && RIDERS[r]) setRider(r);
+}
