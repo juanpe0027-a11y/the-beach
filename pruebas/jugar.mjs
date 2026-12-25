@@ -30,6 +30,9 @@ async function partida() {
       const arco=(a,b)=>{ev('pointerdown',a);for(let i=1;i<=12;i++)ev('pointermove',a+(b-a)*i/12);ev('pointerup',b);const c=IN.R.circleEv;IN.R.circleEv=0;return c};
       window.__gi=[arco(0,3.4),arco(3.4,6),arco(0,6.2)]`, 300, `__gi.join()==='0,0,1'`],
     ['wing foil', `setMode('wing');const p=nearestSpot(900,-420,seaOK,1500);sailAt(...p)`, 2500, `R.state!=='walk'&&Number.isFinite(R.x)&&R.v>0.5`],
+    // cargar hasta el momento verde y tirar justo antes de caer: aterrizaje perfecto
+    ['salto con aterrizaje perfecto', `SALTO.ultimo=null;IN.kb.Space=true;window.__sa=setInterval(()=>{if(SALTO.momento()==='verde'&&IN.kb.Space){IN.kb.Space=false;IN.kbRel=true}
+      if(R.air&&R.air.pide)IN.kb.KeyR=true},15)`, 6500, `(clearInterval(__sa),IN.kb.KeyR=IN.kb.Space=false,SALTO.ultimo&&SALTO.ultimo.como==='perfecto')`],
     ['pádel surf', `setMode('sup');const p=nearestSpot(900,-420,seaOK,1500);sailAt(...p)`, 1500, `R.state!=='walk'&&Number.isFinite(R.x)`],
     ['nadar', `setMode('kite');const p=PLACES[0],q=nearestSpot(p[1],p[2]-150,seaOK,900);landAt(p[1],p[2]);NAD.entra(q[0],q[1],0)`, 1200, `WK.ph==='nado'`],
     ['kayak', `KAY.coge(PIR.L[0]);const q=nearestSpot(900,-420,seaOK,1500);Object.assign(KAY.S.k.o,{x:q[0],z:q[1]});IN.kb.KeyW=true`, 2500, `WK.ph==='kayak'&&KAY.S.v>0.5`],

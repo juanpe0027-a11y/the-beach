@@ -10,7 +10,7 @@ function getUp() {
 }
 function fall(why) {
   R.state = 'fallen'; R.fallT = 0; R.v = 0; R.vy = 0; R.charge = 0; R.air = null; R.foil = 0; R.foilOn = false;
-  say(why, 'fall', 2.2); sfxSplash(1.2);
+  SALTO.corta(); say(why, 'fall', 2.2); sfxSplash(1.2);
 }
 function maneuver(twa) {
   const gybe = twa > 90;
@@ -116,14 +116,17 @@ function updateRider(dt, S) {
     R.foil = lerp(R.foil, R.foilOn ? 1 + 0.45 * R.wave : 0, clamp(dt * 1.6, 0, 1));
     // cargar el salto (o el pump) con el centro del círculo derecho
     if (S.R.hold) R.charge = Math.min(1, R.charge + dt * 1.4);
+    SALTO.carga(dt, !!S.R.hold);
     if (S.R.rel) {
-      const c = R.charge; R.charge = 0;
+      const c = R.charge, salta = (vy, lift) => {
+        const q = SALTO.on ? SALTO.salida(vy, lift) : { vy, lift }; startAir(q.vy, q.lift);
+        if (q.verde) say('¡JUSTO!', 'clean', 0.8); else if (GAME.mode === 'wing') say('¡SALTO!', 'clean', 0.8);
+      };
       if (GAME.mode === 'kite') {
-        if (R.v > 3) startAir(2 + c * (1.8 + 0.42 * WIND.ms) + 0.12 * R.v, 0.55);
+        if (R.v > 3) salta(2 + c * (1.8 + 0.42 * WIND.ms) + 0.12 * R.v, 0.55);
         else say('MÁS VELOCIDAD PARA SALTAR', 'info', 1.2);
       } else if (R.foilOn || R.v > 5) {   // wing: volando o planeando rápido, salto de verdad; el ala tira hacia arriba en el aire
-        startAir(2.4 + c * (2 + 0.3 * WIND.ms) + 0.14 * R.v, 0.45);
-        say('¡SALTO!', 'clean', 0.8);
+        salta(2.4 + c * (2 + 0.3 * WIND.ms) + 0.14 * R.v, 0.45);
       }
       else {   // pump: los seguidos (menos de 1 s) empujan más; cuanto más rápido, menos aporta
         const chain = GAME.t - (R.pumpT || -9) < 1 ? 1.35 : 1; R.pumpT = GAME.t;
@@ -159,6 +162,7 @@ function updateRider(dt, S) {
       A.grab = lerp(A.grab, S.L.on ? 1 : 0, clamp(dt * 6, 0, 1)); if (A.grab > 0.7) A.grabT += dt;
       if (S.R.circle && !A.loop) { A.loop = true; KITE.loop = 1; R.vy += 2.5; R.v += 3; A.lift += 0.25; say('KITELOOP', 'clean', 1); }
     }
+    if (SALTO.on) SALTO.vuela(S.L.y, surf);
     trick.rotation.set(-R.s * A.roll.a, A.spin.a, 0, 'YXZ');
     if (R.y <= surf && R.vy < 0) land(surf);
   }
@@ -186,14 +190,15 @@ function updateRider(dt, S) {
 }
 function startAir(vy, lift) {
   R.state = 'air'; R.vy = vy; R.foilOn = R.foil > 0.5;
-  R.air = { t: 0, lift, maxY: 0, roll: { a: 0, v: 0 }, spin: { a: 0, v: 0 }, grab: 0, grabT: 0, loop: false };
+  R.air = { t: 0, lift, v0: R.v, maxY: 0, roll: { a: 0, v: 0 }, spin: { a: 0, v: 0 }, grab: 0, grabT: 0, loop: false };
   sfxThump(120, 0.3, 0.15);
 }
 function land(surf) {
   const A = R.air;
   const rollN = Math.round(A.roll.a / TAU), rr = Math.abs(A.roll.a - rollN * TAU);
   const step = GAME.mode === 'kite' ? Math.PI : TAU, spinN = Math.round(A.spin.a / step), sr = Math.abs(A.spin.a - spinN * step);
-  const ok = rr < 0.6 && sr < 0.6 && A.roll.v === 0 && A.spin.v === 0;
+  const como = SALTO.on ? SALTO.aterriza(A, Math.max(rr, sr)) : '';
+  const ok = SALTO.on ? como !== 'caida' : rr < 0.6 && sr < 0.6 && A.roll.v === 0 && A.spin.v === 0;
   trick.rotation.set(0, 0, 0);
   R.y = surf; R.vy = 0; R.air = null;
   if (!ok) { fall('¡CAÍDA!<small>acaba los giros antes de tocar el agua</small>'); return; }
@@ -203,10 +208,17 @@ function land(surf) {
   if (spinN) parts.push(Math.abs(spinN) * (step === Math.PI ? 180 : 360) + '');
   if (A.loop) parts.push('Kiteloop');
   if (A.grabT > 0.3) parts.push('Grab');
-  const pts = Math.round(H * 40 + Math.abs(rollN) * 300 + Math.abs(spinN) * (step === Math.PI ? 150 : 300) + (A.loop ? 400 : 0) + (A.grabT > 0.3 ? 150 + A.grabT * 100 : 0));
+  let pts = Math.round(H * 40 + Math.abs(rollN) * 300 + Math.abs(spinN) * (step === Math.PI ? 150 : 300) + (A.loop ? 400 : 0) + (A.grabT > 0.3 ? 150 + A.grabT * 100 : 0));
+  let fin = '';
+  if (SALTO.on) {
+    const q = SALTO.puntos(pts, parts.join(' + '), como, H); pts = q.pts;
+    if (como === 'perfecto') { R.v = Math.max(R.v, A.v0); R.surge = 1; } else if (como === 'feo') R.v *= 0.55;
+    fin = (q.mult > 1 ? ' · x' + q.mult : '') + (q.rep < 1 ? ' · REPETIDO' : '') + (como === 'perfecto' ? '<br>ATERRIZAJE PERFECTO' : como === 'feo' ? '<br>ATERRIZAJE FEO' : '');
+  }
+  SALTO.ultimo = { alto: H, pts, como, tiempo: A.t };
   if (GAME.running) R.score += pts;
   if (GAME.running && pts > (REC.bestTrickPts || 0)) { REC.bestTrickPts = pts; REC.bestTrick = parts.length ? parts.join(' + ') : 'Salto'; }
-  say((parts.length ? parts.join(' + ') : (GAME.mode === 'kite' ? 'Salto' : 'Saltito')) + `<small>${H.toFixed(1)} M · +${pts}</small>`, 'clean', 1.8);
+  say((parts.length ? parts.join(' + ') : (GAME.mode === 'kite' ? 'Salto' : 'Saltito')) + `<small>${H.toFixed(1)} M · +${pts}${fin}</small>`, como === 'feo' ? 'info' : 'clean', 1.8);
   sfxSplash(0.3 + H * 0.08);
   if (GAME.mode !== 'kite' && R.foilOn) R.foil = 1;
 }

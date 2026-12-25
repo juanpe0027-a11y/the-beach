@@ -305,6 +305,38 @@ body.buz #mpEq {
     radial-gradient(circle, rgba(198, 244, 50, 0.75) calc(var(--c, 0) * 70%), transparent calc(var(--c, 0) * 70% + 1%)),
     var(--osc);
 }
+/* saltos.js: el momento justo de soltar, el aviso de tirar de la barra al caer y el multiplicador */
+#hud:not(.walk) #bJump.verde {
+  border-color: #c6f432;
+  box-shadow:
+    0 0 0 5px rgba(198, 244, 50, 0.85),
+    0 0 26px 8px rgba(198, 244, 50, 0.6);
+}
+#hud:not(.walk) #bJump.tarde {
+  border-color: #ff9d2e;
+}
+#hud #stL.tira {
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 4px rgba(198, 244, 50, 0.85),
+    0 0 24px 6px rgba(198, 244, 50, 0.5);
+}
+#cadena {
+  position: absolute;
+  left: 50%;
+  top: calc(12px + env(safe-area-inset-top));
+  transform: translateX(-50%);
+  padding: 3px 14px 6px;
+  border-radius: 12px;
+  color: #fff;
+  font: 700 19px/1.1 var(--mbody);
+  background:
+    linear-gradient(#c6f432, #c6f432) left bottom / calc(var(--q, 1) * 100%) 4px no-repeat,
+    var(--osc);
+}
+#cadena[hidden] {
+  display: none;
+}
 #hud #bExit {
   width: 84px;
   height: 84px;
