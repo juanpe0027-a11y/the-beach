@@ -97,6 +97,9 @@ async function partida() {
     ['volcar con el quad', `IN.kb.KeyW=false;const c=QUAD,p=nearestSpot(-1600,-5,canWalk,300);landAt(...p);Object.assign(c,{x:p[0],z:p[1],h:0,vh:0,v:13,used:true,seat:1});CAR=c;
       setPh('drive');settleCar(-1);IN.kb.KeyW=IN.kb.KeyD=true`, 6500, `(IN.kb.KeyW=IN.kb.KeyD=false,WK.ph==='free'&&VUELCO.tumbado(QUAD))`],
     ['darle la vuelta al quad', `R.x=QUAD.x+Math.sin(QUAD.h)*2;R.z=QUAD.z-Math.cos(QUAD.h)*2;CAR=QUAD;beginCar()`, 6500, `WK.ph==='drive'&&!VUELCO.tumbado(QUAD)`],
+    // entre un coche aparcado y un quad no se queda uno encerrado
+    ['salir de entre los coches', `setPh('free');R.state='walk';Object.assign(QUAD,{x:408.45,z:238.32,h:5.84,vh:5.84,v:0});VUELCO.quita(QUAD);R.x=408.1;R.z=236.19;R.y=groundH(R.x,R.z);
+      IN.kb.KeyW=true`, 3500, `(IN.kb.KeyW=false,canWalk(R.x,R.z)&&!encerrado(R.x,R.z)&&Math.hypot(R.x-408.1,R.z-236.19)>1)`],
   ];
   for (const [n, haz, ms, bien] of P) {
     const antes = errores.length; let ok = false, nota = '';

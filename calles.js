@@ -17,6 +17,13 @@ const URB = (() => {
 })();
 for (let i = 0; i < URBE_DATA.pista.length; i++) { const q = URBE_DATA.pista[i]; for (const f of [-0.2, 0, 0.25, 0.5, 0.75, 1, 1.2]) for (const d of [-2, 0, 2]) { const k = Math.floor((q[1] + (q[3] - q[1]) * f + d - TERR.z0) / 2) * TERR.CX + Math.floor((q[0] + (q[2] - q[0]) * f + d - TERR.x0) / 2); if (TERR.C[k] === G_.LAG) TERR.C[k] = G_.SCRUB; } }   // la pista pasa por la orilla de la laguna: firme
 const PAVE = [0, 0.04, 0.12, 0, 0, 0.05, 0.04, 0.03], gH0 = groundH; groundH = (x, z) => gH0(x, z) + (z > -120 ? PAVE[URB.cls(x, z)] : 0);
+// los coches aparcados con su forma entera: la cuadrícula solo marca lo que pisa la calzada, y por la acera te metías dentro
+URB.autos = new Map(); URB.kAuto = (x, z) => Math.floor(x / 8) * 10000 + Math.floor(z / 8);
+const enAuto = (x, z, m = 0) => {
+  for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const [X, Z, c, s] of URB.autos.get(URB.kAuto(x + i * 8, z + j * 8)) || [])
+    if (Math.abs(c * (x - X) + s * (z - Z)) < 2.1 + m && Math.abs(c * (z - Z) - s * (x - X)) < 0.88 + m) return true;
+  return false;
+};
 const urbSolid = (x, z) => { const c = URB.cls(x, z); return c === 3 || c === 6; };
 const nearAcc = (x, z, r) => URB.acc.some(l => { for (let i = 1; i < l.length; i++) { const [a, b] = l[i - 1], [c, d] = l[i], u = c - a, v = d - b, k = clamp(((x - a) * u + (z - b) * v) / (u * u + v * v), 0, 1); if (Math.hypot(a + u * k - x, b + v * k - z) < r) return true; } return false; });
 
@@ -151,6 +158,7 @@ function buildCalles() {
   URB.cup = [1082, 503, 527, 3033, 1543, 81, 215, 206, 176].map(i => ({ x: B4[i * 5] / 10, z: B4[i * 5 + 1] / 10, h: B4[i * 5 + 2] / 1000 })).filter(q => !estorba(q.x, q.z, q.h)); const deCupe = (x, z) => URB.cup.some(q => { const dx = x - q.x, dz = z - q.z, c = Math.cos(q.h), s = Math.sin(q.h); return Math.abs(-s * dx + c * dz) < 1.3 && Math.abs(c * dx + s * dz) < 7; });
   for (let i = 0; i < B4.length; i += 5) {
     const x = B4[i] / 10, z = B4[i + 1] / 10, a = B4[i + 2] / 1000; if (estorba(x, z, a) || deCupe(x, z)) continue; { const [q, d] = BARF.inv(x, z); if (d > 0 && d < 11.5 && q > 0.5 && q < 18.5) continue; } if (IS_MOBILE && (z > 330 || (i / 5) % 3 === 2)) continue; cl[B4[i + 3]].push({ x, y: gH0(x, z) + 0.04, z, ry: -a, c: PC[B4[i + 4]] });
+    { const k = URB.kAuto(x, z); if (!URB.autos.has(k)) URB.autos.set(k, []); URB.autos.get(k).push([x, z, Math.cos(a), Math.sin(a)]); }
     const c = Math.cos(a), s = Math.sin(a); for (let u = -1.7; u <= 1.8; u += 0.85) for (const v of [-0.45, 0.45]) { const X = x + c * u - s * v, Z = z + s * u + c * v; if (cls(X, Z) === 1) URB.inCell(X, Z, 6); }
   }
   const cm = new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.15, clearcoat: 0.6, clearcoatRoughness: 0.15 }); 

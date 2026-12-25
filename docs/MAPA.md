@@ -48,8 +48,8 @@ ESCENARIO: cielo, luz, agua y piezas básicas. La tierra (playas, edificios, pue
 
 LA CALLE: calzadas, aceras, los dos paseos marítimos, tapias, piscinas, coches aparcados y terrazas, con sus medidas reales (urbe.js). Va antes de tierra.js: el suelo sube en las aceras y las tapias y los coches paran a quien anda y conduce. cuadrícula de 1 m:…
 
-- Ofrece: `URB` (7), `urbSolid` (4), `buildCalles` (1), `gH0` (1), `nearAcc` (1), `updateCalles` (1)
-- Lo usan: tierra.js, nautico.js, andar.js, jeep.js, motores.js, salvamento.js, trafico.js, juego.js, recoge.js, mejoras/coches.js
+- Ofrece: `URB` (7), `urbSolid` (4), `enAuto` (2), `buildCalles` (1), `gH0` (1), `nearAcc` (1), `updateCalles` (1)
+- Lo usan: tierra.js, nautico.js, andar.js, vuelco.js, jeep.js, motores.js, salvamento.js, trafico.js, juego.js, recoge.js, mejoras/coches.js
 - Depende de: urbe.js, escenario.js, tierra.js, rutas.js
 
 ## tierra.js
@@ -96,9 +96,9 @@ LAS FICHAS: cada cosa a la que te subes cuenta aquí lo suyo, y el resto del jue
 
 A LA ARENA: al llegar a la playa el rider se baja de la tabla, sube andando con el material, posa la cometa (o el ala), deja la tabla en la arena y pasea a pie. Al volver, lo recoge todo, levanta la cometa y entra al agua. Se carga antes que juego.js: aquí…
 
-- Ofrece: `WK` (33), `ease` (22), `canWalk` (16), `poseWalk` (16), `setPh` (16), `gaitRate` (10), `kneeIK` (8), `wkT` (8), `placeGear` (6), `inland` (4), `wkLast` (4), `basisQ` (3), `kiteSpot` (3), `stepTo` (3), `toBeach` (3), `walkOff` (3), `AUTO` (2), `moveGear` (2), `JR` (1), `beginBack` (1), `beginBeach` (1), `boardTarget` (1), `camWalk` (1), `footfall` (1), `kiteToGround` (1) y 5 más
+- Ofrece: `WK` (33), `ease` (22), `canWalk` (16), `poseWalk` (16), `setPh` (16), `gaitRate` (10), `kneeIK` (8), `wkT` (8), `placeGear` (6), `inland` (4), `wkLast` (4), `basisQ` (3), `kiteSpot` (3), `stepTo` (3), `toBeach` (3), `walkOff` (3), `AUTO` (2), `moveGear` (2), `JR` (1), `beginBack` (1), `beginBeach` (1), `boardTarget` (1), `camWalk` (1), `encerrado` (1), `footfall` (1) y 6 más
 - Lo usan: actividades.js, vuelco.js, jeep.js, moto.js, surf.js, base.js, rescate.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, apoyo.js, coches.js, control.js, trafico.js, bar.js, barcos.js, papel.js, pelea.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, pesca.js, buceo.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, equipo.js, mejoras/personas.js, mejoras/nitidez.js, mejoras/mapa.js
-- Depende de: escenario.js, actividades.js, calles.js, jeep.js, tierra.js, puesto.js, trafico.js, bar.js, juego.js, pantalan.js, base.js, humano.js, surf.js, barcos.js, compartir.js, moto.js, policia.js, papel.js, control.js
+- Depende de: escenario.js, actividades.js, calles.js, jeep.js, tierra.js, puesto.js, trafico.js, bar.js, juego.js, viaje.js, pantalan.js, base.js, humano.js, surf.js, barcos.js, compartir.js, moto.js, policia.js, papel.js, control.js
 
 ## vuelco.js
 
@@ -106,7 +106,7 @@ EL VUELCO DE LOS QUADS: si giras fuerte y rápido se levantan dos ruedas, puedes
 
 - Ofrece: `VUELCO` (2)
 - Lo usan: jeep.js, juego.js
-- Depende de: escenario.js, humano.js, juego.js, jeep.js, andar.js, viaje.js, papel.js, tierra.js
+- Depende de: escenario.js, humano.js, juego.js, jeep.js, andar.js, calles.js, viaje.js, papel.js, tierra.js
 
 ## jeep.js
 
@@ -336,8 +336,8 @@ THE BEACH — kitesurf y wing foil en mundo libre por la bahía del Puerto de Sa
 
 EL MAPA EN GRANDE: se abre al tocar el pequeño. Se arrastra, se acerca con dos dedos (o la rueda, o + y −) y, al pinchar un sitio, te lleva: a la arena o a la calle, andando y con tu material; al agua, navegando; y si vas en el jeep o en el quad, con él.
 
-- Ofrece: `nearestSpot` (8), `PLACES` (5), `landAt` (5), `BIG` (4), `bigEl` (4), `seaOK` (3), `footOK` (2), `bigClamp` (1), `bigCv` (1), `bigG` (1), `bigXY` (1), `closeMap` (1), `drawBig` (1), `openMap` (1), `sailAt` (1)
-- Lo usan: vuelco.js, moto.js, rescate.js, salvamento.js, barcos.js, papel.js, wake.js, kayak.js, velero.js, pesca.js, buceo.js, compartir.js, recoge.js, menus.js, equipo.js, mejoras/mapa.js
+- Ofrece: `nearestSpot` (9), `PLACES` (5), `landAt` (5), `BIG` (4), `bigEl` (4), `seaOK` (3), `footOK` (2), `bigClamp` (1), `bigCv` (1), `bigG` (1), `bigXY` (1), `closeMap` (1), `drawBig` (1), `openMap` (1), `sailAt` (1)
+- Lo usan: andar.js, vuelco.js, moto.js, rescate.js, salvamento.js, barcos.js, papel.js, wake.js, kayak.js, velero.js, pesca.js, buceo.js, compartir.js, recoge.js, menus.js, equipo.js, mejoras/mapa.js
 - Depende de: base.js, surf.js, tierra.js, escenario.js, pantalan.js, iconos.js, juego.js, nautico.js, olas.js, plataformas.js, acuaticas.js, moto.js, jeep.js, papel.js, policia.js, control.js, quad.js, velero.js, pesca.js, buceo.js, rescate.js, andar.js, humano.js
 
 ## wake.js

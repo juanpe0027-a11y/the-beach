@@ -59,8 +59,8 @@ const VUELCO = (() => {
   function tira(c) {
     const v = c.vu, s = Math.sign(v.a) || 1, k = Math.abs(c.v); lado(c, s * B - apoyo(v.a).z); Object.assign(v, { l: true, t: true, m: 0, y: 0, vy: 0, v: c.v, dir: c.vh, gh: s * 0.09 * k, n: apoyo(v.a).n, q: 0, tt: 0 });
     v.w = s * Math.max(Math.abs(v.w), 1.6 + k * 0.32); c.v = 0; c.gas = 0; c.hb = 0; c.slip = 0; c.st *= 0.4;
-    const a = c.vh + s * 0.55 + (v.v < 0 ? Math.PI : 0); let p = null; for (const d of [1.5, 1.1, 2, 0.7]) { const q = carPt(0.2, s * d); if (canWalk(...q)) { p = q; break; } }
-    [R.x, R.z] = p || nearestSpot(c.x, c.z, canWalk, 60, 0.5) || [c.x, c.z]; R.y = groundH(R.x, R.z); c.seat = 0; c.p0 = [R.x, R.z]; c.used = true; WK.sp = 0; WK.press = true; WK.look = null; setPh('free'); VID.cae(1.5, a, Math.min(7, k * 0.6)); VID.dano(Math.min(18, k * 1.2), a);
+    const a = c.vh + s * 0.55 + (v.v < 0 ? Math.PI : 0); let p = null; for (const d of [1.5, 1.1, 2, 0.7]) { const q = carPt(0.2, s * d); if (canWalk(...q) && !enAuto(...q, 0.3) && !encerrado(...q)) { p = q; break; } }
+    [R.x, R.z] = p || nearestSpot(c.x, c.z, (x, z) => canWalk(x, z) && !enAuto(x, z, 0.3), 60, 0.5) || [c.x, c.z]; R.y = groundH(R.x, R.z); c.seat = 0; c.p0 = [R.x, R.z]; c.used = true; WK.sp = 0; WK.press = true; WK.look = null; setPh('free'); VID.cae(1.5, a, Math.min(7, k * 0.6)); VID.dano(Math.min(18, k * 1.2), a);
     sfxThump(50, 0.6, 0.35); sfxBurst(0.35, 900, 150, 0.3); polvo(c, 16); say('¡VUELCO!<small>acércate al quad y dale la vuelta</small>', 'fall', 2.4);
   }
   // ---- suelto: resbala, da vueltas y se queda como caiga

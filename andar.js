@@ -18,12 +18,22 @@ function canWalk(x, z) {
   const c = groundC(x, z); if (c === G_.BUILD || c === G_.ROCK || c === G_.BASIN || groundH(x, z) < -0.8 || urbSolid(x, z)) return false;
   if (!inCar() && inCarBox(x, z, 0.25) || WK.ph === 'geton' && inCarBox(x, z, 0.1)) return false;
   for (const o of OBST) { const dx = o[0] - x, dz = o[1] - z; if (Math.abs(dx) < 5 && dx * dx + dz * dz < (o[2] + 0.28) ** 2) return false; }
-  return !(WK.ph === 'free' && (psSolid(x, z) || window.__TR && TR.solido(x, z) || TERRAZA.solido(x, z)));
+  return !(WK.ph === 'free' && (enAuto(x, z, 0.15) || psSolid(x, z) || window.__TR && TR.solido(x, z) || TERRAZA.solido(x, z)));
 }
 // un paso en la dirección a: si hay algo delante, resbala por el lado
 function stepTo(a, d) {
   for (const k of [0, 0.5, -0.5, 1.0, -1.0, 1.45, -1.45]) { const x = R.x + Math.cos(a + k) * d, z = R.z + Math.sin(a + k) * d; if (canWalk(x, z) || !canWalk(R.x, R.z)) { R.x = x; R.z = z; WK.stuck = 0; return a + k; } }
   WK.stuck += 1; return a;
+}
+// ¿es un hueco cerrado entre vehículos? Se recorre lo que se puede andar desde ahí: si son menos de cuatro metros cuadrados, no hay salida
+function encerrado(x, z) {
+  if (!canWalk(x, z) || !inCarBox(x, z, 1.5) && !enAuto(x, z, 1.5)) return false; const P = 0.3, V = new Set(['0,0']), L = [[0, 0]];
+  while (L.length) { const [i, j] = L.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (i + a) + ',' + (j + b); if (V.has(k) || !canWalk(x + (i + a) * P, z + (j + b) * P)) continue; V.add(k); L.push([i + a, j + b]); if (V.size > 44) return false; } }
+  return true;
+}
+// si te has quedado en uno, te deja en el sitio libre más cercano
+function libera() {
+  if (!encerrado(R.x, R.z)) return; const p = nearestSpot(R.x, R.z, (a, b) => canWalk(a, b) && !encerrado(a, b), 15, 0.4); if (p) { [R.x, R.z] = p; R.y = groundH(...p); }
 }
 // hacia qué lado sale: la amura que más se aleja de la playa
 function leaveSide(s) { const phi = Math.atan2(WIND.F.z, WIND.F.x), sc = sd => Math.cos(angDiff(phi + sd * 100 * DEG, s + Math.PI)); return sc(1) > sc(-1) ? 1 : -1; }
@@ -186,6 +196,7 @@ function updateWalk(dt, S) {
   // giro del cuerpo y avance
   R.h += clamp(angDiff(R.h, dir), -turn * dt, turn * dt); WK.sp = lerp(WK.sp, want, clamp(dt * 6, 0, 1)); if (WK.sp < 0.03) WK.sp = 0;
   if (WK.sp > 0.05) {
+    if (WK.ph === 'free' && (WK.enT = (WK.enT || 0) + dt) > 0.8) { if (WK.en && Math.hypot(R.x - WK.en[0], R.z - WK.en[1]) < 0.4) libera(); WK.en = [R.x, R.z]; WK.enT = 0; }   // empujas y no avanzas
     const a = stepTo(AUTO() ? dir : R.h, WK.sp * dt); if (WK.stuck > 0) WK.sp *= 0.6; else if (AUTO()) R.h += angDiff(R.h, a) * clamp(dt * 4, 0, 1);
     const g0 = WK.gait; WK.gait += gaitRate(WK.sp) * dt; if (Math.floor(g0 / Math.PI) !== Math.floor(WK.gait / Math.PI)) footfall(Math.floor(WK.gait / Math.PI) % 2 ? 1 : -1);
   }
