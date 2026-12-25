@@ -1546,6 +1546,63 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #hud.fut :is(#bJump, #stR, #bRun, #vid, #bArena) {
   display: none !important;
 }
+/* la crono de los buggys (crono.js) */
+#croM {
+  position: absolute;
+  left: 50%;
+  top: calc(10px + env(safe-area-inset-top));
+  transform: translateX(-50%);
+  display: flex;
+  overflow: hidden;
+  border-radius: 9px;
+  background: rgba(13, 22, 32, 0.86);
+  color: #fff;
+  font: 700 15px/34px var(--mbody);
+  white-space: nowrap;
+}
+#croM[hidden],
+#croM i[hidden] {
+  display: none;
+}
+#croM > * {
+  padding: 0 11px;
+  font-style: normal;
+  text-decoration: none;
+}
+#croM b {
+  background: #ffc266;
+  color: #1c1405;
+}
+#croM u {
+  min-width: 62px;
+  text-align: center;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+#croM i {
+  background: rgba(255, 255, 255, 0.14);
+}
+#croM .va {
+  background: #2f8f4a;
+}
+#croM .no {
+  background: #b3362c;
+}
+@media (max-height: 430px) {
+  #croM {
+    left: 47%;
+    font-size: 12px;
+    line-height: 28px;
+  }
+  #croM > * {
+    padding: 0 7px;
+  }
+}
+@media (orientation: portrait) and (max-width: 620px) {
+  #croM {
+    top: calc(162px + env(safe-area-inset-top));
+  }
+}
 #futM {
   position: absolute;
   left: 50%;

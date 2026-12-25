@@ -93,7 +93,33 @@ async function menus() {
   di(llega && await hasta('BUC.on.v', 5000), 'aceptar una invitación a bucear');
   await js(`clearInterval(__mi);EQUIPO.sal();BUC.leave();NET.connected=__mc;peerGone('amigo')`);
   await mandos();
+  await buggys();
   if (errores.length > antes) di(false, 'menús y equipos sin errores', [...new Set(errores.slice(antes))].join(' · '));
+}
+
+// los buggys del circuito: subirse, saltar, el barro, la crono de tres vueltas, y el control, que los denuncia por la ITV
+const enPista = (i, s, v = 0) => `setPh('free');R.state='walk';{const c=BUGGYS.L[${i}],p=TRAZO.punto(${s});
+  Object.assign(c,{x:p[0],z:p[1],h:p[2],vh:p[2],v:${v},used:true,seat:1,off:false,hb:0});c.bu=null;CAR=c;BUGGYS.posa(c,-1);setPh('drive')}`;
+async function buggys() {
+  await js(`landAt(...PLACES.find(p=>/buggys/.test(p[0])).slice(1))`);
+  di(await hasta(`WK.ph==='free'&&BUGGYS.L.some(c=>Math.hypot(c.x-R.x,c.z-R.z)<6)`, 3000), 'el sitio del mapa deja al lado de los buggys');
+  await js(`${enPista(1, 262, 14)};IN.kb.KeyW=true`);
+  di(await hasta('BUGGYS.L[1].bu.air>.25', 6000), 'el buggy salta');
+  await js(`IN.kb.KeyW=false;${enPista(0, 318, 9)};IN.kb.KeyW=true`);
+  di(await hasta('BUGGYS.L[0].bu.lodo>.05', 6000), 'el buggy se llena de barro');
+  await js(`IN.kb.KeyW=false;${enPista(1, -4)};CRONO.S.sale=false`);
+  di(await hasta(`CRONO.S.f==='corre'`, 9000), 'parado en la salida empieza la crono');
+  await js(`${enPista(1, -14, 8)};CRONO.S.pr=3*TRAZO.LARGO-15;IN.kb.KeyW=true`);
+  di(await hasta(`CRONO.S.f==='fin'&&CRONO.S.v.length===3`, 6000), 'a las tres vueltas acaba');
+  await js(`IN.kb.KeyW=false;${enPista(0, -4)};CRONO.para();CRONO.S.sale=false`); await hasta(`CRONO.S.f==='corre'`, 9000);
+  await js(`Object.assign(CAR,{x:-60,z:290,v:3})`);
+  di(await hasta(`CRONO.S.f==='no'`, 6000), 'si te alejas del recorrido, la crono para');
+  await js(`const S=CTL.SITIOS[0];CTL.coloca(S);S.imm=0;setPh('free');Object.assign(BUGGYS.L[0],{x:S.x-32,z:S.z,h:0,vh:0,v:4,itv:0,used:true,seat:1,off:false});
+    CAR=BUGGYS.L[0];BUGGYS.posa(CAR,-1);setPh('drive')`);
+  const alto = await hasta(`CTL.SITIOS[0].f==='alto'`, 5000); await js('window.__fr=setInterval(()=>{CAR.v=0},30)');
+  const pide = alto && await hasta(`CTL.SITIOS[0].f==='pide'&&CTL.SITIOS[0].q`, 25000); if (pide) await js('CTL.da()');
+  di(pide && await hasta('BUGGYS.L[0].itv===1', 12000), 'en el control lo denuncian por la ITV', await js('return CTL.SITIOS[0].f'));
+  await js(`clearInterval(__fr);setPh('free');landAt(PLACES[0][1],PLACES[0][2])`);
 }
 
 // volante, pedales y palanca (mandos.js) y la pantalla Actividades (destinos.js), pulsando de verdad cada botón

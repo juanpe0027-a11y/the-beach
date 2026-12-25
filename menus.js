@@ -173,6 +173,7 @@ const MENUS = (() => {
     [/rescate/, 'first-aid-kit'],
     [/buceo/, 'scuba-mask'],
     [/fútbol/, 'ball-football'],
+    [/buggy/i, 'car-4wd'],
     [/kayak/, 'kayak'],
     [/ocorrista/, 'first-aid-kit'],
     [/Música/, 'music'],

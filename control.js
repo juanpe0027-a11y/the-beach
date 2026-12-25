@@ -242,6 +242,16 @@ const CTL = (() => {
       if (S.q) { S.t2 += dt; if (S.t2 > 9) { S.t2 = 0; di(p, ['¿Me deja la documentación?', 'Los papeles, por favor'][Math.random() * 2 | 0]); } } return;
     }
     p.ac = S.t < 0.7 ? 'mano' : S.t < 5.2 ? 'lee' : 'pase'; if (S.q === 2 && S.t > 1) { S.q = 3; di(p, 'A ver... carné, seguro, ITV...', 'mira', 3.4); }
+    if (S.t > 5.4 && en && CAR.K.bug) {   // los buggys del circuito no tienen la ITV: denuncia y a seguir
+      di(p, 'Este buggy no tiene la ITV. Le tengo que denunciar.', '', 5);
+      say('DENUNCIA POR LA ITV<small>200 € de multa · puedes seguir</small>', 'fall', 3.6);
+      R.score = Math.max(0, R.score - 200);
+      sfxThump(90, 0.3, 0.2);
+      CAR.itv = (CAR.itv || 0) + 1;
+      vuelve(S, 90);
+      S.pase = { p, t: 3 };
+      return;
+    }
     if (S.t > 5.4) { di(p, 'Todo en orden. ¡Buen viaje!', 'ok', 3.4); say('PUEDES PASAR<small>todo en orden</small>', 'clean', 2.4); vuelve(S, 90); S.pase = { p, t: 3 }; }
   }
   // ---- también paran a los que circulan: uno detrás de otro, los papeles y a seguir

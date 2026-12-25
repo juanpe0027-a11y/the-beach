@@ -10,7 +10,7 @@ T.ColorManagement.enabled = true;   // vendor.js lo apaga para el juego de surf;
 const $ = id => document.getElementById(id);
 // versión: si el móvil tiene guardado un index.html viejo (de otra versión que juego.js), se recarga sin caché
 // (como mucho dos veces seguidas, para no entrar en bucle si la web aún no se ha actualizado)
-const KITE_VER = '111';
+const KITE_VER = '112';
 (() => {
   const m = document.querySelector('meta[name="kite-ver"]');
   try {
@@ -208,7 +208,7 @@ function groundH(x, z) {
   const u = (x - TERR.x0) / 4, v = (z - TERR.z0) / 4, i = Math.floor(u), j = Math.floor(v);
   if (i < 0 || j < 0 || i >= TERR.NX - 1 || j >= TERR.NZ - 1) return z < TERR.z0 && x > TERR.x0 && x < TERR.x1 ? -3 : inFar(x, z) ? 2.2 : -3;
   const f = u - i, g = v - j, H = TERR.H, k = j * TERR.NX + i;
-  return ((H[k] * (1 - f) + H[k + 1] * f) * (1 - g) + (H[k + TERR.NX] * (1 - f) + H[k + TERR.NX + 1] * f) * g) * 0.04 - 3;
+  return ((H[k] * (1 - f) + H[k + 1] * f) * (1 - g) + (H[k + TERR.NX] * (1 - f) + H[k + TERR.NX + 1] * f) * g) * 0.04 - 3 + TRAZO.alto(x, z);   // los saltos y peraltes del circuito
 }
 function groundC(x, z) {
   { const m = marAt(x, z); if (m === 1 || m === 4) return G_.BASIN; if (m === 3) return G_.QUAY; if (m === 2) { const c = TERR.C[Math.floor((z - TERR.z0) / 2) * TERR.CX + Math.floor((x - TERR.x0) / 2)]; return c === G_.BUILD ? c : G_.QUAY; } }

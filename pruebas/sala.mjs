@@ -104,10 +104,29 @@ async function juegan() {
     } catch (e) { nota = e.message.split('\n')[0]; }
     const err = [...A.unicos(a0).map(e => 'Ana: ' + e), ...B.unicos(b0).map(e => 'Beto: ' + e)]; if (err.length) { ok = false; nota += ' ' + err.join(' · '); } di(ok, 'Beto ve a Ana: ' + n, nota);
   }
-  if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('pasajero')) await pasajero(); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
+  if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('pasajero')) await pasajero(); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
   di(!raras.size, 'los datos de la sala no han cambiado de forma', [...raras].join(' · '));
   const nuevas = Object.keys(vista).filter(k => !CONOCIDA[k]);
   if (hay('--apunta')) { const t = { ...CONOCIDA }; for (const k in vista) t[k] = junta(t[k], vista[k]); writeFileSync(FICHA, JSON.stringify(Object.fromEntries(Object.entries(t).sort(([a], [b]) => a < b ? -1 : 1)), null, 1) + '\n'); console.log('Apuntadas en sala.json: ' + (nuevas.join(' ') || 'ninguna nueva')); } else if (nuevas.length) console.log('AVISO  claves nuevas en la sala: ' + nuevas.join(' ') + ' · si son a propósito, pasa --apunta');
+}
+// el circuito: Beto ve el buggy de Ana, se paran los dos en la salida y es uno contra otro; luego se sube con ella
+async function buggys() {
+  const e0 = A.errores.length + B.errores.length, hay2 = await B.js('return !!window.__CRO');
+  const sale = (i, d) => `IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');R.state='walk';{const c=BUGGYS.L[${i}],p=TRAZO.punto(-4,${d});
+    Object.assign(c,{x:p[0],z:p[1],h:p[2],vh:p[2],v:0,used:true,seat:1,off:false,hb:0,n:(c.n||0)+1});c.bu=null;CAR=c;BUGGYS.posa(c,-1);setPh('drive')}CRONO.S.sale=false`;
+  if (!hay2) { await A.js(sale(0, -2)); await A.juega(1500); }
+  if (!hay2) { di(A.errores.length + B.errores.length === e0, 'Beto, con la versión vieja, no se rompe con el buggy', B.unicos().join(' · ')); await A.js(`setPh('free')`); return; }
+  await Promise.all([A.js(sale(0, -2)), B.js(sale(1, 2))]); const f = p => p.hasta(`CRONO.S.f==='corre'&&CRONO.S.riv`, 20000), [a, b] = await Promise.all([f(A), f(B)]);
+  di(a && b, 'los dos en la salida: uno contra otro', JSON.stringify(await Promise.all([A, B].map(p => p.js('return [CRONO.S.f,CRONO.S.riv]')))));
+  await A.js('CRONO.S.pr=3*TRAZO.LARGO-1;CAR.v=6'); await A.hasta(`CRONO.S.f==='fin'`, 6000); await espera(1500);
+  await B.js('CRONO.S.pr=3*TRAZO.LARGO-1;CAR.v=6'); const g = p => p.hasta(`CRONO.S.f==='fin'&&CRONO.S.dicho`, 6000), [c, d] = await Promise.all([g(A), g(B)]);
+  const t = await Promise.all([A, B].map(p => p.js(`return CRONO.S.tot`))), [ga, gb] = await Promise.all([A, B].map(p => p.js(`return $('trick').textContent`)));
+  di(c && d && t[0] < t[1] && /HAS GANADO/.test(ga) && /GANA ANA/.test(gb), 'los dos saben quién ha ganado', JSON.stringify([t, ga, gb]));
+  await B.js(`CAR.v=0;setPh('free');const q=BUGGYS.L[0];landAt(q.x-Math.sin(q.h)*1.6,q.z+Math.cos(q.h)*1.6)`); await A.js('CAR.v=0'); await espera(800);
+  const sube2 = await B.hasta('SH.cerca()', 6000); if (sube2) await B.js('SH.empieza(SH.cerca())'); await A.js('IN.kb.KeyW=true'); await A.juega(2000);
+  di(sube2 && await B.js(`return WK.ph==='pass'&&CAR===BUGGYS.L[0]`), 'Beto va en el buggy de Ana'); await A.js('IN.kb.KeyW=false;CAR.v=0');
+  di(A.errores.length + B.errores.length === e0, 'el circuito, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
+  await B.js(`setPh('free');const p=PLACES[0];landAt(p[1]+3,p[2])`); await A.js(`setPh('free')`);
 }
 // los dos en el mismo partido: cada uno ve a la futbolista del otro, el mismo balón y a los mismos bots
 async function futbol() {

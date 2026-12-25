@@ -28,6 +28,11 @@ const urbSolid = (x, z) => { const c = URB.cls(x, z); return c === 3 || c === 6;
 const nearAcc = (x, z, r) => URB.acc.some(l => { for (let i = 1; i < l.length; i++) { const [a, b] = l[i - 1], [c, d] = l[i], u = c - a, v = d - b, k = clamp(((x - a) * u + (z - b) * v) / (u * u + v * v), 0, 1); if (Math.hypot(a + u * k - x, b + v * k - z) < r) return true; } return false; });
 
 const HUECO = [-1273.9, -1265.2]; for (let x = Math.ceil(HUECO[0]) - 0.5; x < HUECO[1]; x++) for (let z = 97.5; z < 104; z++) if (URB.cls(x, z) === 3) URB.inCell(x, z, 2);
+// por el circuito de buggys (pista-trazado.js) no pasa ningún camino
+for (let x = -140.5; x < 70; x++) for (let z = 95.5; z < 225; z++) {
+  const c = URB.cls(x, z);
+  if (c && c !== 7 && TRAZO.en(x, z, 3)) URB.inCell(x, z, 0);
+}
 function buildCalles() {
   const { D, i16, u32, cls } = URB, K = i => clamp(Math.floor((i + 2560) / 512), 0, 9);
   const shade = (c, a, r) => { for (let i = 0; i < a; i++) { c.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,255,255'},${(Math.random() * r).toFixed(3)})`; const s = 1 + Math.random() * 3; c.fillRect(Math.random() * 1024, Math.random() * 1024, s, s); } }, RP = { repeat: true };
