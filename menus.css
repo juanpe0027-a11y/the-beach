@@ -463,7 +463,7 @@ body.buz #mpEq {
   display: block;
 }
 /* subirse a un barco, las escaleras y la documentación */
-:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut) {
+:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut, #bGru, #bCar, #bCaj) {
   padding: 13px 20px 13px 50px !important;
   border: 3px solid #fff !important;
   border-radius: 16px !important;
@@ -1561,7 +1561,10 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   }
 }
 /* ---------- El fútbol (futbol-mando.js) */
-#bFut {
+#bFut,
+#bGru,
+#bCar,
+#bCaj {
   position: fixed;
   z-index: 4;
   left: 50%;
@@ -1572,13 +1575,76 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   display: none;
   text-transform: lowercase;
 }
-#bFut::first-letter {
+#bFut::first-letter,
+#bGru::first-letter,
+#bCar::first-letter,
+#bCaj::first-letter {
   text-transform: uppercase;
 }
-#hud.fut :is(#bJump, #stR, #bRun, #vid, #bArena) {
+#hud:is(.fut, .gru) :is(#bJump, #stR, #bRun, #vid, #bArena) {
   display: none !important;
 }
-#futM {
+#hud.concaja :is(#bGru, #bCar) {
+  display: none !important;
+}
+/* la crono de los buggys (crono.js) */
+#croM {
+  position: absolute;
+  left: 50%;
+  top: calc(10px + env(safe-area-inset-top));
+  transform: translateX(-50%);
+  display: flex;
+  overflow: hidden;
+  border-radius: 9px;
+  background: rgba(13, 22, 32, 0.86);
+  color: #fff;
+  font: 700 15px/34px var(--mbody);
+  white-space: nowrap;
+}
+#croM[hidden],
+#croM i[hidden] {
+  display: none;
+}
+#croM > * {
+  padding: 0 11px;
+  font-style: normal;
+  text-decoration: none;
+}
+#croM b {
+  background: #ffc266;
+  color: #1c1405;
+}
+#croM u {
+  min-width: 62px;
+  text-align: center;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+#croM i {
+  background: rgba(255, 255, 255, 0.14);
+}
+#croM .va {
+  background: #2f8f4a;
+}
+#croM .no {
+  background: #b3362c;
+}
+@media (max-height: 430px) {
+  #croM {
+    left: 47%;
+    font-size: 12px;
+    line-height: 28px;
+  }
+  #croM > * {
+    padding: 0 7px;
+  }
+}
+@media (orientation: portrait) and (max-width: 620px) {
+  #croM {
+    top: calc(162px + env(safe-area-inset-top));
+  }
+}
+:is(#futM, #gruM) {
   position: absolute;
   left: 50%;
   top: calc(10px + env(safe-area-inset-top));
@@ -1591,20 +1657,23 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   font: 700 15px/34px var(--mbody);
 }
 #futM[hidden],
-#futB[hidden] {
+#futB[hidden],
+#gruM[hidden],
+#gruB[hidden] {
   display: none;
 }
-#futM > * {
+:is(#futM, #gruM) > * {
   padding: 0 11px;
   font-style: normal;
   text-decoration: none;
 }
-#futM i {
+:is(#futM, #gruM) i {
   font-size: 19px;
   background: rgba(255, 255, 255, 0.14);
 }
-#futM u {
+:is(#futM, #gruM) u {
   min-width: 60px;
+  white-space: nowrap;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -1615,7 +1684,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #futM .ra {
   background: linear-gradient(90deg, #c4202f 0 22%, #20409a 22% 78%, #c4202f 78%);
 }
-#futB button {
+:is(#futB, #gruB) button {
   position: absolute;
   padding: 0;
   border: 2px solid #fff;
@@ -1633,31 +1702,45 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   font: 700 14px/1 var(--mbody);
   background: var(--osc);
 }
-#futB button.on {
+:is(#futB, #gruB) button.on {
   transform: scale(0.94);
 }
-#futB button.no {
+:is(#futB, #gruB) button.no {
   opacity: 0.4;
 }
-#futB svg {
+/* el dedo siempre toca el botón, no el dibujo, que cambia al coger o perder el balón */
+:is(#futB, #gruB) button > * {
+  pointer-events: none;
+}
+:is(#futB, #gruB) svg {
   width: 27px;
   height: 27px;
 }
-#futB .tiro {
+#futB .corre {
   right: calc(var(--pr) + 8px);
   bottom: calc(24px + env(safe-area-inset-bottom));
   width: 100px;
   height: 100px;
   font-size: 16px;
+  border-width: 3px;
+  background:
+    linear-gradient(0deg, rgba(120, 200, 70, 0.6) calc(var(--c, 1) * 100%), transparent 0),
+    var(--osc);
+}
+#futB .corre svg {
+  width: 36px;
+  height: 36px;
+}
+#futB .tiro {
+  right: calc(var(--pr) + 16px);
+  bottom: calc(134px + env(safe-area-inset-bottom));
+  width: 84px;
+  height: 84px;
   color: var(--mink);
   border-width: 3px;
   background:
     linear-gradient(0deg, #ff5a3c calc(var(--c, 0) * 100%), transparent 0),
     var(--sun);
-}
-#futB .tiro svg {
-  width: 36px;
-  height: 36px;
 }
 #futB .pase {
   right: calc(var(--pr) + 118px);
@@ -1665,30 +1748,50 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   width: 84px;
   height: 84px;
 }
-#futB .corre {
-  right: calc(var(--pr) + 18px);
-  bottom: calc(134px + env(safe-area-inset-bottom));
-  width: 80px;
-  height: 80px;
-  background:
-    linear-gradient(0deg, rgba(120, 200, 70, 0.5) calc(var(--c, 1) * 100%), transparent 0),
-    var(--osc);
-}
 #futB .cambia {
-  right: calc(var(--pr) + 112px);
+  right: calc(var(--pr) + 110px);
   bottom: calc(118px + env(safe-area-inset-bottom));
-  width: 68px;
-  height: 68px;
+  width: 76px;
+  height: 76px;
   font-size: 12px;
 }
-#hud.walk.sube.fut #bExit {
-  right: calc(var(--pr) + 212px);
-  bottom: calc(24px + env(safe-area-inset-bottom));
+/* salir, lejos de los demás: arriba a la izquierda, bajo el nombre */
+#hud.walk.sube:is(.fut, .gru) #bExit {
+  right: auto;
+  left: var(--pl);
+  bottom: auto;
+  top: calc(78px + env(safe-area-inset-top));
   width: 62px;
   height: 62px;
   padding-top: 32px;
   font-size: 12px;
   background-size: 22px, auto;
+}
+#hud:is(.fut, .gru) #mpEq {
+  left: calc(var(--pl) + 74px);
+}
+.fNiv {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+}
+.fNiv button {
+  min-height: 38px;
+  padding: 0 15px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  background: none;
+  color: #fff;
+  font: 700 14px/1 var(--mbody);
+}
+.fNiv button.on {
+  border-color: var(--sun);
+  background: var(--sun);
+  color: var(--mink);
+}
+.fNiv button:disabled:not(.on) {
+  opacity: 0.35;
 }
 #futbol .caja {
   width: min(900px, 100%);
@@ -1704,7 +1807,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 .fCam {
   position: relative;
   aspect-ratio: 1.95;
-  max-height: calc(100vh - 135px);
+  max-height: calc(100vh - 180px);
   border-radius: 10px;
   background: repeating-linear-gradient(90deg, #3f8a3c 0 10%, #489644 10% 20%);
 }
@@ -1813,7 +1916,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   /* de pie, el campo también */
   .fCam {
     aspect-ratio: 0.62;
-    max-height: calc(100vh - 175px);
+    max-height: calc(100vh - 225px);
     background: repeating-linear-gradient(0deg, #3f8a3c 0 10%, #489644 10% 20%);
   }
   .fCam button {
@@ -1832,32 +1935,30 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
     inset: 0 20% 86%;
     border-width: 0 2px 2px;
   }
-  #bFut {
+  #bFut,
+  #bGru,
+  #bCar,
+  #bCaj {
     bottom: calc(300px + env(safe-area-inset-bottom));
   }
-  #hud.fut #trick {
+  #hud:is(.fut, .gru) #trick {
     top: calc(215px + env(safe-area-inset-top)) !important;
   }
-  #futM {
+  :is(#futM, #gruM) {
     top: calc(162px + env(safe-area-inset-top));
     font-size: 13px;
   }
-  #hud.walk.sube.fut #bExit {
-    right: calc(var(--pr) + 24px);
-    bottom: calc(226px + env(safe-area-inset-bottom));
+  #hud.walk.sube:is(.fut, .gru) #bExit {
+    top: calc(212px + env(safe-area-inset-top));
   }
 }
 /* el fútbol en pantallas muy bajas, como un iPhone tumbado con la barra de Safari */
 @media (max-height: 350px) {
-  #futB .tiro {
+  #futB .corre {
     bottom: calc(10px + env(safe-area-inset-bottom));
     width: 80px;
     height: 80px;
     font-size: 14px;
-  }
-  #futB .tiro svg {
-    width: 28px;
-    height: 28px;
   }
   #futB .pase {
     right: calc(var(--pr) + 96px);
@@ -1865,34 +1966,118 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
     width: 68px;
     height: 68px;
   }
-  #futB .corre {
+  #futB .tiro {
     right: calc(var(--pr) + 12px);
     bottom: calc(96px + env(safe-area-inset-bottom));
-    width: 64px;
-    height: 64px;
-    font-size: 12px;
+    width: 66px;
+    height: 66px;
   }
   #futB .cambia {
     right: calc(var(--pr) + 86px);
     bottom: calc(86px + env(safe-area-inset-bottom));
-    width: 58px;
-    height: 58px;
+    width: 62px;
+    height: 62px;
     font-size: 11px;
   }
-  #futB button:not(.tiro) svg {
+  :is(#futB, #gruB) button svg {
     width: 22px;
     height: 22px;
   }
-  #hud.walk.sube.fut #bExit {
-    right: calc(var(--pr) + 172px);
-    bottom: calc(10px + env(safe-area-inset-bottom));
+  #hud.walk.sube:is(.fut, .gru) #bExit {
+    top: calc(68px + env(safe-area-inset-top));
     width: 54px;
     height: 54px;
     padding-top: 30px;
     font-size: 11px;
   }
-  #hud.fut #bMic {
+  #hud:is(.fut, .gru) #bMic {
     top: calc(var(--pt) + 54px);
     right: calc(var(--pr) + var(--mapa) + 12px);
+  }
+  #futbol .caja {
+    padding: 8px 14px;
+  }
+  .fNiv {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  #futbol .caja {
+    position: relative;
+  }
+  #futbol p {
+    display: none;
+  }
+  .fCam {
+    max-height: calc(100vh - 92px);
+  }
+}
+/* ---------- Las grúas del puerto (gruas.js) */
+#gruM b {
+  background: #17357f;
+}
+#gruM i {
+  min-width: 74px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#gruM u {
+  min-width: 150px;
+}
+#gruB .sube,
+#gruB .baja {
+  right: calc(var(--pr) + 12px);
+  width: 86px;
+  height: 86px;
+  border-width: 3px;
+}
+#gruB .baja {
+  bottom: calc(24px + env(safe-area-inset-bottom));
+}
+#gruB .sube {
+  bottom: calc(120px + env(safe-area-inset-bottom));
+}
+#gruB .coge {
+  right: calc(var(--pr) + 112px);
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  width: 96px;
+  height: 96px;
+  border-width: 3px;
+}
+#gruB .coge.ya {
+  background: #1f9a48;
+}
+#gruB .cam {
+  right: calc(var(--pr) + 122px);
+  bottom: calc(132px + env(safe-area-inset-bottom));
+  width: 70px;
+  height: 70px;
+  font-size: 12px;
+}
+@media (max-height: 350px) {
+  #gruB .sube,
+  #gruB .baja {
+    width: 70px;
+    height: 70px;
+  }
+  #gruB .baja {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  #gruB .sube {
+    bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  #gruB .coge {
+    right: calc(var(--pr) + 94px);
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    width: 78px;
+    height: 78px;
+    font-size: 12px;
+  }
+  #gruB .cam {
+    right: calc(var(--pr) + 102px);
+    bottom: calc(98px + env(safe-area-inset-bottom));
+    width: 60px;
+    height: 60px;
+    font-size: 11px;
   }
 }

@@ -106,6 +106,13 @@ VLOOK.forEach((v, i) => { let h = null; Object.defineProperty(RIDERS, v.id, { ge
 for (const k in RSOCOS) { let h = null; Object.defineProperty(RIDERS, k, { get: () => h ||= RIDERS.kai ? psViste(RSOCOS[k][1]) : null }); }
 for (const k in RPOLIS) { let h = null; Object.defineProperty(RIDERS, k, { get: () => h ||= RIDERS.kai ? poliViste(RPOLIS[k][1]) : null }); }
 // fotos ni nombres de personas reales
+for (const k in RESTIB) {
+  let h = null;
+  Object.defineProperty(RIDERS, k, { get: () => {
+    if (!h && window.__MOD && RIDERS.leo) h = GRUMOD.estibador(...RESTIB[k].slice(1))?.h;
+    return h;
+  } });
+}
 function setRider(n) {
   RIDER_NAME = n; try { localStorage.setItem('kite-rider', n); } catch (e) {}
   document.querySelectorAll('#riders .opt').forEach(b => b.classList.toggle('sel', b.dataset.r === n));

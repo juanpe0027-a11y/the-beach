@@ -158,6 +158,30 @@ function loadProgress() {
   const pct = b ? Math.round(a / b * 100) : 0;
   $('loadBar').style.width = pct + '%'; $('loadPct').textContent = pct + ' %';
 }
+// en los móviles justos, los dibujos de los personajes y las barcas, a la mitad
+function encoge(o) {
+  const F = new Set();
+  o.traverse(q => {
+    for (const m of [].concat(q.material || [])) for (const k in m) {
+      const t = m[k], i = t && t.isTexture && t.image, w = i && i.width, A = (w || 0) * ((i && i.height) || 0);
+      if (A <= 262144 || i.data || F.has(t.source)) continue;
+      F.add(t.source);
+      const c = document.createElement('canvas'), e = Math.sqrt(262144 / A);
+      c.width = Math.round(w * e);
+      c.height = Math.round(i.height * e);
+      c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+      t.source.data = c;
+      if (i.close) i.close();
+    }
+  });
+}
+if (FLOJO) {   // todos los modelos pasan por aquí
+  const carga = loader.load.bind(loader);
+  loader.load = (u, ya, va, mal) => carga(u, g => {
+    encoge(g.scene);
+    ya(g);
+  }, va, mal);
+}
 function loadGLB(url, size) {
   LOADP[url] = [0, size];
   // a veces una descarga se queda colgada sin dar error, y no se podía entrar a jugar nunca. Si pasa un rato sin avanzar (con el juego a la

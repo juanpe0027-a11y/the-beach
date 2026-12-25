@@ -80,6 +80,7 @@ function solidAt(x, z, mode) {
   if (c === G_.BASIN && mode === 'moto') { const m = window.__mov && __mov(x, z); return m || (marAt(x, z) === 4 ? 'un barco amarrado' : null); }   // la moto de agua sí anda por dentro del puerto
   if (c === G_.QUAY || c === G_.BUILD || c === G_.BASIN) return x < 0 ? 'el muelle del náutico' : 'el muelle del puerto';
   if (groundH(x, z) > (mode === 'wing' ? -0.4 : -0.25)) return 'playa';
+  if (window.__MUE && x > 1500) { const m = MUELLE.enBarco(x, z, 1); if (m) return m; }   // los mercantes, los pesqueros y los yates (muelle.js)
   if (window.__mov) { const m = __mov(x, z); if (m) return m; }   // el velero y las piraguas (velero.js)
   const dx = x - PIER.x, dz = z - PIER.z, u = dx * PIER.ax + dz * PIER.az, v = Math.abs(dx * PIER.az - dz * PIER.ax);   // a lo largo y a lo ancho del Pantalán
   if (u > PIER.h0 && u < PIER.h1 && v < 11 && Math.abs(((u - PIER.h0 - 5) % 12 + 18) % 12 - 6) < 1.1) return 'un pilar del Pantalán';   // por debajo se pasa, entre fila y fila de pilares
@@ -95,6 +96,8 @@ function zoneName(x, z) {
   if (off > 1500 || x < -3600 || x > 3000) return 'MAR ABIERTO';
   if (off > 560) return 'EN MEDIO DE LA BAHÍA';
   if (enCampo(x, z, 5)) return 'CAMPO DE FÚTBOL';
+  if (TRAZO.libre(x, z, 6)) return 'CIRCUITO DE BUGGYS';
+  if (window.__MUE) { const n = MUELLE.zona(x, z); if (n) return n; }
   if (x < -1840) return 'PLAYA DE ALMARDÀ';
   if (x < -790) return on ? 'PASEO MARÍTIMO · CANET' : 'PLAYA DE CANET';
   if (x < -330) return 'NÁUTICO · CANET';

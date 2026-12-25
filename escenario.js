@@ -10,7 +10,7 @@ T.ColorManagement.enabled = true;   // vendor.js lo apaga para el juego de surf;
 const $ = id => document.getElementById(id);
 // versión: si el móvil tiene guardado un index.html viejo (de otra versión que juego.js), se recarga sin caché
 // (como mucho dos veces seguidas, para no entrar en bucle si la web aún no se ha actualizado)
-const KITE_VER = '109';
+const KITE_VER = '117';
 (() => {
   const m = document.querySelector('meta[name="kite-ver"]');
   try {
@@ -27,11 +27,28 @@ const UP = V3(0, 1, 0);
 let seed = 20261024;
 const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * (seed - 1) / 2147483646; };
 const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && innerWidth < 1100);
+// FLOJO: móviles con poca memoria, donde el navegador cierra la página si se llena. 0 = no · 1 = iPhone, iPad o 4 GB · 2 = la última vez se cerró solo jugando
+// Los dibujos van a la mitad y no se prepara lo que está lejos; con 2, además, menos resolución y sombras más sencillas
+const FLOJO = (() => {
+  if (!IS_MOBILE) return 0;
+  const M = localStorage, dia = 864e5, base = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) || (navigator.deviceMemory || 8) <= 4 ? 1 : 0;
+  try {
+    if (Date.now() - (+M.getItem('kite-vivo') || 0) < 6e5) M.setItem('kite-flojo', Date.now());   // seguía «vivo»: no se cerró bien
+    M.removeItem('kite-vivo');
+    const fin = () => { try { M.removeItem('kite-vivo'); } catch (e) { /* sin memoria */ } };
+    addEventListener('pagehide', fin);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) fin(); });
+    setInterval(() => { if (!document.hidden && GAME.running) M.setItem('kite-vivo', Date.now()); }, 4000);
+    return Date.now() - (+M.getItem('kite-flojo') || 0) < 7 * dia ? 2 : base;
+  } catch (e) {   // en privado no deja guardar
+    return base;
+  }
+})();
 
 // ---------------------------------------------------------------- render
 const canvas = $('c');
 const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, IS_MOBILE ? 1.5 : 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, FLOJO > 1 ? 1 : IS_MOBILE ? 1.5 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = T.SRGBColorSpace;
 renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -103,8 +120,9 @@ scene.add(sun, sun.target);
 
 // ---------------------------------------------------------------- texturas procedurales
 function canvasTex(w, h, draw, opt = {}) {
-  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-  draw(cv.getContext('2d'), w, h);
+  const cv = document.createElement('canvas'), k = FLOJO && w * h > 140000 ? 0.5 : 1, c = (cv.width = Math.ceil(w * k), cv.height = Math.ceil(h * k), cv.getContext('2d'));
+  if (k < 1) c.scale(k, k);   // en los móviles justos, a la mitad
+  draw(c, w, h);
   const t = new T.CanvasTexture(cv);
   t.colorSpace = opt.data ? T.NoColorSpace : T.SRGBColorSpace;
   t.anisotropy = 8;
@@ -158,7 +176,7 @@ const cajaDe = P => { const c = [1e9, -1e9, 1e9, -1e9]; for (const [x, z] of P) 
 const enCaja = (c, x, z) => x >= c[0] && x <= c[1] && z >= c[2] && z <= c[3];
 const FARC = TERR.f.map(cajaDe);
 function inFar(x, z) {   // tierra de fuera del mapa detallado (Almardà al norte, los muelles del sur)
-  if (z > 640 && z < 4096 && x > TERR.x0 && x < TERR.x1) return true;
+  if (z > 640 && z < 4096 && x > TERR.x0 && x < TERR.x1) return !((z - 634) < 0.3525 * (x - 1678.5) && (z - 838) < -2.622 * (x - 2268) && x > 1676);   // menos la dársena del puerto
   let r = false;
   for (let n = 0; n < FARC.length; n++) if (enCaja(FARC[n], x, z)) for (let P = TERR.f[n], i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if ((b > z) !== (d > z) && x < (c - a) * (z - b) / (d - b) + a) r = !r; }
   return r;
@@ -208,7 +226,7 @@ function groundH(x, z) {
   const u = (x - TERR.x0) / 4, v = (z - TERR.z0) / 4, i = Math.floor(u), j = Math.floor(v);
   if (i < 0 || j < 0 || i >= TERR.NX - 1 || j >= TERR.NZ - 1) return z < TERR.z0 && x > TERR.x0 && x < TERR.x1 ? -3 : inFar(x, z) ? 2.2 : -3;
   const f = u - i, g = v - j, H = TERR.H, k = j * TERR.NX + i;
-  return ((H[k] * (1 - f) + H[k + 1] * f) * (1 - g) + (H[k + TERR.NX] * (1 - f) + H[k + TERR.NX + 1] * f) * g) * 0.04 - 3;
+  return ((H[k] * (1 - f) + H[k + 1] * f) * (1 - g) + (H[k + TERR.NX] * (1 - f) + H[k + TERR.NX + 1] * f) * g) * 0.04 - 3 + TRAZO.alto(x, z);   // los saltos y peraltes del circuito
 }
 function groundC(x, z) {
   { const m = marAt(x, z); if (m === 1 || m === 4) return G_.BASIN; if (m === 3) return G_.QUAY; if (m === 2) { const c = TERR.C[Math.floor((z - TERR.z0) / 2) * TERR.CX + Math.floor((x - TERR.x0) / 2)]; return c === G_.BUILD ? c : G_.QUAY; } }

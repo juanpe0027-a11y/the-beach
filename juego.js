@@ -19,7 +19,7 @@ const PANT = {
   visto: () => { try { return localStorage.getItem('kite-guia') === '1'; } catch (e) { return false; } },
   guia(entrando) { if (entrando) GAME.paused = true; PANT.pa = !!entrando; $('guia').hidden = false; $('guiaIos').hidden = !PANT.ios; $('guiaAnd').hidden = PANT.ios; },
   cierra() { $('guia').hidden = true; if (PANT.pa) GAME.paused = false; PANT.pa = false; if ($('guiaNo').checked) try { localStorage.setItem('kite-guia', '1'); } catch (e) {} },
-  mide() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); sprayMat.uniforms.uScale.value = innerHeight * 0.5; },
+  mide() { const v = renderer.getSize(new T.Vector2()); if (v.x === innerWidth && v.y === innerHeight) return; renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); sprayMat.uniforms.uScale.value = innerHeight * 0.5; },
 };
 for (const n of ['pointerup', 'touchend', 'click']) addEventListener(n, e => { if (GAME.running && !(e.target.closest && e.target.closest('#menu, #guia'))) PANT.entra(); }, true);
 for (const n of ['fullscreenchange', 'webkitfullscreenchange', 'orientationchange']) (n[0] === 'o' ? window : document).addEventListener(n, () => { for (const t of [80, 350, 900]) setTimeout(PANT.mide, t); QUAL.z = 2.5; });
@@ -70,7 +70,7 @@ let somN = 0; function sombras() {   // en el móvil las sombras se recalculan u
   if (!IS_MOBILE) return; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = ++somN % (QUAL.k > 1 ? 4 : 2) === 0;
 }
 // lo que aún no se ha dibujado se prepara antes y poco a poco: así no hay parones al llegar a un sitio nuevo
-const PREP = { m: new Set(), x: new Set(), q: [], t: 2, i: 0, max: IS_MOBILE ? 512 : 1024 };
+const PREP = { m: new Set(), x: new Set(), q: [], t: 2, i: 0, max: FLOJO ? 0 : IS_MOBILE ? 512 : 1024 }   // en los justos, cada dibujo se manda cuando se ve;
 function prepara(dt) {
   if ((PREP.t -= dt) < 0) {
     PREP.t = 4; let n = 0; scene.traverse(o => { if (!o.material) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) { if (!m || PREP.m.has(m)) continue; PREP.m.add(m); n++; for (const k in m) { const x = m[k]; if (x && x.isTexture && !x.isRenderTargetTexture && !x.isVideoTexture && !PREP.x.has(x)) { PREP.x.add(x); PREP.q.push(x); } } } });
@@ -92,7 +92,12 @@ function frame() {
     placeRider(t); if (window.__TW) __TW.tick(dt, t); SILMOT.tick(); TERRAZA.tick(dt, t); if (window.__KET) { KET.tick(dt, t); PIR.tick(dt, t); } if (window.__FI) __FI.tick(dt, t); if (window.__PES) PES.tick(dt, t); if (window.__BUC) BUC.tick(dt, t); if (NAUT.near) NAUT.near();
     updateKite(dt);
     netSend(dt); updatePeers(dt, t); if (window.__GEN) __GEN.tick(dt, t); if (window.__FUT) FUT.tick(dt, t);
-    updatePolicia(dt); CTL.tick(dt); TR.tick(dt, t); VID.tick(dt, t); if (window.__RCG) RCG.tick(dt, t); settleJeep(dt); TR.tras(dt, t); if (window.__RCG) RCG.tras(dt, t); placeSleds(t); updateRescue(dt, t); updateTorre(dt, t); updatePuesto(dt, t); showPolicia(dt, t); CTL.show(dt, t); VID.show(dt, t); sfxJeep(dt); updateCalles(); updateBase(); updateTubes(dt, t);
+    CRONO.tick(dt);
+    if (window.__GRU) { MUELLE.tick(dt); ASTILLERO.tick(dt, t); PRACTICOS.tick(dt); GRUAS.tick(dt, t); }
+    if (window.__CAR) CARRES.tick(dt, t);
+    if (window.__EST) ESTIB.tick(dt, t);
+    updatePolicia(dt); CTL.tick(dt); TR.tick(dt, t); VID.tick(dt, t); if (window.__RCG) RCG.tick(dt, t); settleJeep(dt);
+    BUGGYS.tick(dt); PISTA.tick(dt); TR.tras(dt, t); if (window.__RCG) RCG.tras(dt, t); placeSleds(t); updateRescue(dt, t); updateTorre(dt, t); updatePuesto(dt, t); showPolicia(dt, t); CTL.show(dt, t); VID.show(dt, t); sfxJeep(dt); updateCalles(); updateBase(); updateTubes(dt, t);
     updateSpray(dt);
     updateTrail(dt, t);
     if (GAME.running) { hud(); drawSticks(); SALTO.tick(dt); if (window.__MAN) __MAN.tick(); drawMap(); }

@@ -322,6 +322,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
   for (let i = 0; i < Q.length; i += 3) {
     if (IS_MOBILE && (i / 3) % 5 > 2) continue; { const c = URB.cls(Q[i] / 4, Q[i + 1] / 4); if (c === 1 || c === 4 || c === 2 && Q[i + 2] >> 8) continue; const x = Q[i] / 4, z = Q[i + 1] / 4, r = (Q[i + 2] & 255) / 20 * 1.15 + 0.3; if (x > -420 && x < 345 && [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r], [r * 0.7, -r * 0.7], [-r * 0.7, -r * 0.7]].some(([a, b]) => URB.cls(x + a, z + b) === 7)) continue; }   // la pista, despejada
     if (enCampo(Q[i] / 4, Q[i + 1] / 4, 5 + (Q[i + 2] & 255) / 20)) continue;
+    if (TRAZO.libre(Q[i] / 4, Q[i + 1] / 4, 5 + (Q[i + 2] & 255) / 16)) continue;   // ni en el circuito de buggys
     const x = Q[i] / 4, z = Q[i + 1] / 4, r = (Q[i + 2] & 255) / 20, bush = Q[i + 2] >> 8, y = groundH(x, z), k = (i * 7 % 13) / 13;
     if (bush) bushes.push({ x, y: y + r * 0.35, z, ry: k * 6, sx: r * 1.25, sy: r * (0.7 + 0.3 * k), sz: r * 1.25, c: greens[(i / 3) % 5] });
     else { const h = r * 1.5 + 1.6 + k * 1.5; trees.push({ x, y: y + h, z, ry: k * 6, sx: r * 1.15, sy: r * (0.85 + 0.35 * k), sz: r * 1.15, c: greens[(i / 3) % 5] }); trunks.push({ x, y, z, sx: 0.12 + r * 0.05, sy: h, sz: 0.12 + r * 0.05 }); if (z < 420) OBST.push([x, z, 0.3]); }
@@ -554,13 +555,8 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
     inst(mergeParts([[new T.BoxGeometry(0.06, 1.05, 0.06), 0x6a7076, [0, 0.52, 0]], ...[0.35, 0.7, 1.05].map(y => [new T.BoxGeometry(2.5, 0.05, 0.05), 0x8a9096, [0, y, 0]])]), MAT(0xffffff, 0.5, 0.5, { vertexColors: true }), rail);
   }
 
-  // ---- el puerto comercial: un carguero en el muelle, grúas, contenedores y los tanques de gas del sur
+  // ---- el puerto comercial: grúas y contenedores del muelle sur y los tanques de gas. Los barcos y las grúas que se manejan, en muelle.js y gruas.js
   {
-    const g = new T.Group(); g.position.set(1797, 0, 258); g.rotation.y = 1.22; world.add(g);   // el eje X del grupo, a lo largo del muelle
-    const red = MAT(0x7c2b25, 0.6), wh = MAT(0xe9e8e2, 0.6), dk = MAT(0x9a5a3a, 0.8), cr = MAT(0xd9b23a, 0.6), nav = MAT(0x24313c, 0.6);
-    box(150, 9, 24, nav, 0, 5, 0, g); box(150, 1.6, 24.2, red, 0, 0.6, 0, g); const bow = new T.Mesh(new T.CylinderGeometry(12, 9, 9, 3), nav); bow.rotation.y = Math.PI / 2; bow.scale.set(1, 1, 1.5); bow.position.set(82, 5, 0); g.add(bow);
-    box(16, 17, 22, wh, -64, 17, 0, g); box(17, 2, 26, MAT(0x22303a, 0.2, 0.3), -64, 23, 0, g); box(6, 8, 6, red, -70, 29, 0, g);
-    for (let k = 0; k < 4; k++) { box(20, 1.6, 16, dk, -38 + k * 27, 10.3, 0, g); if (k < 3) { box(1.6, 14, 1.6, cr, -24 + k * 27, 16, 0, g); const a = box(20, 1, 1, cr, -16 + k * 27, 23, 0, g); a.rotation.z = 0.25; } }
     const crane = MAT(0x2c5f9e, 0.6, 0.3); for (const [x, z] of [[2440, 430], [2398, 520]]) { const c = new T.Group(); c.position.set(x, 2.2, z); c.rotation.y = 1.3; world.add(c); for (const [a, b] of [[-7, -7], [7, -7], [-7, 7], [7, 7]]) box(1.2, 26, 1.2, crane, a, 13, b, c); box(16, 2, 16, crane, 0, 26, 0, c); box(3, 16, 3, crane, 0, 35, 0, c); const ar = box(3, 2, 52, crane, 0, 42, -14, c); ar.rotation.x = -0.18; }
     const cc = [0xa2433a, 0x2d6688, 0xc89b3b, 0x3b7a4e, 0xd9d5cc, 0x7a2f2a], con = []; for (let i = 0; i < 150; i++) { const col = Math.floor(i / 3); con.push({ x: 2520 + (col % 10) * 13, y: 3.5 + 2.6 * (i % 3), z: 560 + Math.floor(col / 10) * 6, c: cc[(i * 7) % 6] }); } inst(new T.BoxGeometry(12.2, 2.5, 2.4), MAT(0xffffff, 0.7, 0.2), con);
     const tk = MAT(0xf3f2ee, 0.5); for (const [x, z] of [[3890, 15], [3968, 10], [3905, 128], [3985, 108]]) { const t = new T.Mesh(new T.CylinderGeometry(38, 38, 38, 40), tk); t.position.set(x, 21, z); world.add(t); const d = new T.Mesh(new T.SphereGeometry(58, 40, 10, 0, TAU, 0, 0.715), tk); d.position.set(x, -3.8, z); world.add(d); }

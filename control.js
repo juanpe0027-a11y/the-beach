@@ -241,7 +241,17 @@ const CTL = (() => {
       p.ac = ok ? 'mano' : 'nada'; if (ok && !S.q) { S.q = 1; S.t2 = 0; di(p, 'Documentación, por favor', 'doc', 4); say('DOCUMENTACIÓN<small>dásela, o acelera y date a la fuga</small>', 'info', 3.4); }
       if (S.q) { S.t2 += dt; if (S.t2 > 9) { S.t2 = 0; di(p, ['¿Me deja la documentación?', 'Los papeles, por favor'][Math.random() * 2 | 0]); } } return;
     }
-    p.ac = S.t < 0.7 ? 'mano' : S.t < 5.2 ? 'lee' : 'pase'; if (S.q === 2 && S.t > 1) { S.q = 3; di(p, 'A ver... carné, seguro, ITV...', 'mira', 3.4); }
+    p.ac = S.t < 0.7 ? 'mano' : S.t < 5.2 ? 'lee' : 'pase'; if (S.q === 2 && S.t > 1) { S.q = 3; if (en && CAR.K.bug) di(p, 'A ver, a ver... ¿Y este buggy?', 'buggy', 3.4); else di(p, 'A ver... carné, seguro, ITV...', 'mira', 3.4); }
+    if (S.t > 5.4 && en && CAR.K.bug) {   // los buggys del circuito llevan el escape sin homologar: denuncia y a seguir
+      di(p, '¡Ese tubo de escape no está homologado! ¡Denuncia!', 'tubo', 5);
+      say('¡DENUNCIA!<small>200 € de multa · puedes seguir</small>', 'fall', 3.6);
+      R.score = Math.max(0, R.score - 200);
+      sfxThump(90, 0.3, 0.2);
+      CAR.den = (CAR.den || 0) + 1;
+      vuelve(S, 90);
+      S.pase = { p, t: 3 };
+      return;
+    }
     if (S.t > 5.4) { di(p, 'Todo en orden. ¡Buen viaje!', 'ok', 3.4); say('PUEDES PASAR<small>todo en orden</small>', 'clean', 2.4); vuelve(S, 90); S.pase = { p, t: 3 }; }
   }
   // ---- también paran a los que circulan: uno detrás de otro, los papeles y a seguir
@@ -275,7 +285,7 @@ const CTL = (() => {
     turnos(dt); let bot = false; for (const S of SITIOS) {
       if (S.pase) { S.pase.t -= dt; if (S.pase.t < 0) S.pase = null; } const w = S.pase && S.f === 'vuelve' ? S.pase.p : null; paso(S, dt); if (w) { w.ac = 'pase'; } bot ||= S.f === 'pide' && !!S.q && GAME.running;
       for (const c of S.cars) { if (c.who) c.fuera = 1; if (c.fuera) recupera(S, c); const suelto = c.fuera || S.f === 'caza' || S.f === 'preso' || S.host || S.f === 'vuelve' && !enCasa(S, c); [-1, 0, 1].forEach((k, i) => { c.ob[i][0] = c.x + Math.cos(c.h) * k * 1.2; c.ob[i][1] = c.z + Math.sin(c.h) * k * 1.2; c.ob[i][2] = suelto ? 0 : 0.86; }); }
-      if (!precarga && GAME.running && SFX.ctx && Math.hypot(R.x - S.x, R.z - S.z) < 160) { precarga = true; VOZ.pre(['a', 'b'].flatMap(k => ['para', 'doc', 'mira', 'ok', 'fuga'].map(n => 'ctl-' + k + '-' + n))); VOZ.pre(POL_V); }
+      if (!precarga && GAME.running && SFX.ctx && Math.hypot(R.x - S.x, R.z - S.z) < 160) { precarga = true; VOZ.pre(['a', 'b'].flatMap(k => ['para', 'doc', 'mira', 'ok', 'fuga', 'buggy', 'tubo'].map(n => 'ctl-' + k + '-' + n))); VOZ.pre(POL_V); }
     }
     if (bot !== bv) { bv = bot; bt.style.display = bot ? 'block' : 'none'; }
   }

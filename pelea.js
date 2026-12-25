@@ -119,6 +119,7 @@ const PEL = (() => {
   // ---- a quién más tienes a mano: ve(x, z, quién) lo pone trafico.js
   const cop = (p, S) => { const q = p.fig.zc ||= { cop: p, h: p.fig.h, inn: p.fig.inn }; q.S = S; q.x = p.x; q.z = p.z; q.a = p.h; return q; };
   function mano(ve) {
+    if (window.__EST) for (const f of ESTIB.FIG) (f.ps = 1, WK.ph !== 'nado' && f.inn.visible && ve(f.x, f.z, { f }));   // los del muelle
     const nada = WK.ph === 'nado', v2 = f => f && f.inn.visible && !f.oculto && ve(f.x, f.z, { f });
     for (const f of VIVO) if (f.est) v2(f);
     if (!nada) {
@@ -133,7 +134,7 @@ const PEL = (() => {
       const P = NET.peers[id], s = P.st; if (!s || !s.p || performance.now() - P.seen > 4000 || s.s === 3 && !(s.j && s.j[10] > 0.5) && !s.pa && !s.sw || Math.hypot(s.x - R.x, s.z - R.z) > 3.2 || s.s === 3 && s.j && Math.abs(s.j[8]) > 4.2) continue; const d = Math.atan2(s.z - R.z, s.x - R.x); ve(R.x + Math.cos(d), R.z + Math.sin(d), { id });
     }
   }
-  const solido = (x, z) => VIVO.some(f => f.est && f.inn.visible && !(f.ko > 0) && Math.hypot(f.x - x, f.z - z) < 0.42 && dR(f) > Math.hypot(f.x - x, f.z - z));
-  return { impacto, gesto, dale, rea, ps, med, coche, roba, enfada, mar, marQuieto, marPose, vivos, VIVO, mano, solido, limpia, meDan, alcance };
+  const solido = (x, z) => window.__EST && ESTIB.solido(x, z) || VIVO.some(f => f.est && f.inn.visible && !(f.ko > 0) && Math.hypot(f.x - x, f.z - z) < 0.42 && dR(f) > Math.hypot(f.x - x, f.z - z));
+  return { impacto, gesto, dale, rea, ps, paso, med, coche, roba, enfada, mar, marQuieto, marPose, vivos, VIVO, mano, solido, limpia, meDan, alcance };
 })();
 window.__PEL = PEL;

@@ -5,7 +5,7 @@
 //  2. cuando la tarjeta avisa de que están listos (sin quedarse esperando), se dibuja una vez en una imagen diminuta que no se ve
 // En el menú de inicio va más deprisa. Se apaga con MAQ.pon(0).
 const PREVIA = (() => {
-  const CERCA = 900, hechas = new WeakMap(), info = { hechas: 0, faltan: 0 }, c = new T.Vector3();
+  const CERCA = FLOJO ? 220 : 900, hechas = new WeakMap(), info = { hechas: 0, faltan: 0 }, c = new T.Vector3();
   const rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType }), corte = new T.Vector4();
   const intermedia = () => MAQ.est.n > 0 && MAQ.est.ao;   // el móvil dibuja directo en pantalla: sus programas son otros
   let si = false, cola = [], pedidas = [], nuevas = [], espera = 0;
@@ -58,7 +58,7 @@ const PREVIA = (() => {
     }
   }
   function tick() {
-    if (!si || document.hidden || PREVIA.para || !HUMAN) return;   // mientras cargan los personajes, no estorba
+    if (!si || document.hidden || PREVIA.para || FLOJO > 1 || !HUMAN) return;   // mientras cargan los personajes, no estorba
     const t0 = performance.now(), jugando = GAME.running && !GAME.paused;
     if (!cola.length && !pedidas.length && !nuevas.length) { if (t0 < espera) return; busca(); espera = t0 + 2500; return; }
     const tope = jugando ? 2.5 : 12, queda = () => performance.now() - t0 < tope;
@@ -70,7 +70,11 @@ const PREVIA = (() => {
     }
     info.faltan = cola.length + pedidas.length;
   }
-  const f0 = frame; frame = function (ts) { f0(ts); tick(); };
+  const f0 = frame; frame = function (ts) {
+    const n = renderer.info.render.frame;
+    f0(ts);
+    if (renderer.info.render.frame !== n) tick();   // si nitidez.js se ha saltado esta imagen, no se toca la pantalla: ya está borrada y saldría en negro
+  };
   MAQ.al(n => { si = n > 0; }); MAQ.info.previa = info;
   return { info, busca, tick, para: false };
 })();

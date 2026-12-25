@@ -1,0 +1,226 @@
+'use strict';
+// =====================================================================================
+//  LA CRONO DEL CIRCUITO: con un buggy te paras en la salida, el semáforo cuenta tres y son tres vueltas. Solo contra el reloj o, si hay otro
+//  jugador parado también en la salida, uno contra otro: los dos con el mismo semáforo y gana quien haga menos tiempo.
+//  Si te alejas del recorrido conduciendo, o te bajas, deja de contar. Atajando no se suman metros: hay que volver por donde ibas.
+//  En la sala: st.bg = [fase, número de crono, metros recorridos, tiempo en décimas, con quién, mejor vuelta]. Las fases, en FASE.
+// =====================================================================================
+const CRONO = (() => {
+  const { W, LARGO } = TRAZO, FASE = { no: 0, linea: 1, cuenta: 2, corre: 3, fin: 4 }, VUELTAS = 3, LEJOS = 20, GUARDA = 'beach-crono';
+  const S = { f: 'no', n: 0, t: 0, tq: 0, pr: 0, vt: 0, vuelta: 0, tv: 0, v: [], tot: 0, riv: null, sale: true, fuera: 0, mal: 0, x: 0, z: 0, h: 0, verde: 0 };
+  let MEJOR = { tot: 0, vuelta: 0 };
+  try {
+    MEJOR = { ...MEJOR, ...JSON.parse(localStorage.getItem(GUARDA) || '{}') };
+  } catch (e) { /* sin memoria del navegador, el récord dura lo que la partida */ }
+  const mt = s => {
+    const d = Math.round(s * 10);
+    return `${Math.floor(d / 600)}:${String(Math.floor(d / 10) % 60).padStart(2, '0')}.${d % 10}`;
+  };
+  const caja = document.createElement('div');
+  caja.id = 'croM';
+  caja.hidden = true;
+  caja.innerHTML = '<b></b><u></u><i></i>';
+  $('hud').append(caja);
+  const [eV, eT, eR] = caja.children;
+
+  // ---- los demás
+  const vivo = P => P && P.st && P.st.p && performance.now() - P.seen < 4500;
+  const suya = id => {
+    const P = NET.peers[id];
+    return vivo(P) && P.st.bg || null;
+  };
+  const nom = id => String((NET.peers[id] && NET.peers[id].st && NET.peers[id].st.n) || 'el otro').slice(0, 12);
+  const enLinea = () => Object.keys(NET.peers).sort().find(id => (suya(id) || [])[0] === FASE.linea);
+  // otro que viene hacia la salida con su buggy: se le espera un poco
+  const viene = () => Object.values(NET.peers).find(P => vivo(P) && P.st.j && P.st.j[14] && (CARS[P.st.j[11]] || {}).K && CARS[P.st.j[11]].K.bug &&
+    !(P.st.bg && P.st.bg[0] > 1) && Math.hypot(P.st.j[0] - PX[0], P.st.j[2] - PX[1]) < 60);
+  const PX = TRAZO.punto(-5);
+
+  const llevo = () => WK.ph === 'drive' && CAR.K.bug && !CAR.off && R.state === 'walk' && GAME.running;
+  const cambia = f => {
+    S.f = f;
+    S.t = 0;
+  };
+  function lejos(x, z) {   // metros a la pista
+    let b = 1e9;
+    for (let i = 0; i < TRAZO.M; i += 4) b = Math.min(b, (TRAZO.SX[i] - x) ** 2 + (TRAZO.SZ[i] - z) ** 2);
+    return Math.sqrt(b);
+  }
+  function para(txt) {
+    cambia('no');
+    S.riv = null;
+    S.sale = true;
+    PISTA.semaforo(0);
+    if (txt) say('CRONO PARADA<small>' + txt + '</small>', 'info', 2.4);
+  }
+  // ¿está parado detrás de la línea y mirando hacia delante?
+  function sitio() {
+    const q = TRAZO.donde(CAR.x, CAR.z);
+    if (!q || Math.abs(q[1]) > W || q[0] < LARGO - 16 && q[0] > 1.5) return null;
+    return Math.abs(angDiff(CAR.h, TRAZO.punto(q[0])[2])) < 0.9 ? 'bien' : 'reves';
+  }
+  function cuenta(n, riv) {
+    Object.assign(S, { n, riv, x: CAR.x, z: CAR.z, h: CAR.h });
+    cambia('cuenta');
+    say(riv ? `CONTRA ${esc(nom(riv)).toUpperCase()}<small>tres vueltas</small>` : 'CRONO A 3 VUELTAS<small>contra el reloj</small>', 'info', 1.4);
+  }
+  function sal() {
+    const q = TRAZO.donde(CAR.x, CAR.z);
+    cambia('corre');
+    Object.assign(S, { pr: q ? q[0] > LARGO / 2 ? q[0] - LARGO : q[0] : 0, vuelta: 0, tv: 0, v: [], tot: 0, fuera: 0, mal: 0, verde: 2.5, sale: true });
+    PISTA.semaforo(0, true);
+    sfxBurst(0.3, 900, 1500, 0.2);
+    say('¡YA!', 'clean', 0.9);
+  }
+  function acaba() {
+    S.tot = S.t;
+    const v = Math.min(...S.v), rec = !MEJOR.tot || S.tot < MEJOR.tot, r = S.riv && suya(S.riv);
+    MEJOR = { tot: rec ? S.tot : MEJOR.tot, vuelta: MEJOR.vuelta ? Math.min(MEJOR.vuelta, v) : v };
+    try {
+      localStorage.setItem(GUARDA, JSON.stringify(MEJOR));
+    } catch (e) { /* da igual */ }
+    cambia('fin');
+    S.dicho = !S.riv;
+    if (GAME.running) R.score += 300;
+    sfxBurst(0.5, 700, 1800, 0.2);
+    if (r && r[0] >= FASE.corre) resultado();
+    else say(`${mt(S.tot)}<small>${rec ? '¡récord tuyo!' : 'tu récord: ' + mt(MEJOR.tot)} · mejor vuelta ${mt(v)}</small>`, 'clean', 5);
+  }
+  function resultado() {   // uno contra otro: gana el de menos tiempo, no el primero que llega a la pantalla
+    const r = suya(S.riv), n = esc(nom(S.riv)).toUpperCase();
+    if (S.dicho) return;
+    if (r && r[0] === FASE.fin && r[1] === S.n) {
+      const d = r[3] / 10 - S.tot;
+      say(d >= 0 ? `¡HAS GANADO A ${n}!<small>${mt(S.tot)} · por ${mt(d)}</small>` : `GANA ${n}<small>${mt(r[3] / 10)} · tú, ${mt(S.tot)}</small>`, d >= 0 ? 'clean' : 'fall', 6);
+    } else if (!r || r[0] !== FASE.corre || r[1] !== S.n) say(`${mt(S.tot)}<small>${n} se ha ido: ganas tú</small>`, 'clean', 5);
+    else if (S.t < 0.1) {
+      say(`${mt(S.tot)}<small>¡primero en llegar!</small>`, 'clean', 4);
+      return;
+    } else return;
+    S.dicho = true;
+  }
+
+  // =====================================================================================
+  const paso = {
+    no() {
+      if (!llevo()) return;
+      const q = sitio();
+      if (!q) {
+        if (Math.hypot(CAR.x - PX[0], CAR.z - PX[1]) > 24) S.sale = false;
+        return;
+      }
+      if (S.sale || Math.abs(CAR.v) > 0.6) return;   // recién acabada, hay que salir de la zona y volver
+      if (q === 'reves') {
+        msg('DALE LA VUELTA AL BUGGY PARA LA CRONO', 1);
+        return;
+      }
+      cambia('linea');
+    },
+    linea(dt) {
+      if (!llevo() || sitio() !== 'bien' || Math.abs(CAR.v) > 1.2) {
+        para();
+        S.sale = false;
+        return;
+      }
+      // si el otro ya ha empezado la cuenta conmigo, me uno a ella
+      const m = Object.keys(NET.peers).find(id => (suya(id) || [])[0] === FASE.cuenta && suya(id)[4] === NET.id);
+      if (m) {
+        cuenta(suya(m)[1], m);
+        return;
+      }
+      const o = enLinea(), v = viene();
+      if (o && S.t > 0.8) {
+        if (NET.id < o || S.t > 4) cuenta(Math.max(S.n, suya(o)[1] || 0) + 1, o);   // la pone en marcha uno de los dos
+      } else if (v && S.t < 12) msg(`ESPERANDO A ${nom(v.id).toUpperCase()}… ${Math.ceil(12 - S.t)}`, 0.5);
+      else if (!o && S.t > 1.3) cuenta(S.n + 1, null);
+    },
+    cuenta() {   // quieto en la línea, dando gas si quieres
+      if (!llevo()) {
+        para('te has bajado');
+        return;
+      }
+      Object.assign(CAR, { x: S.x, z: S.z, h: S.h, vh: S.h, v: 0 });
+      const n = Math.floor(S.t - 0.6);
+      if (n !== S.luz && n >= 0 && n < 3) {
+        PISTA.semaforo(n + 1);
+        sfxBurst(0.16, 620, 600, 0.2);
+        say(String(3 - n), 'info', 0.8);
+      }
+      S.luz = n;
+      if (S.t > 3.6) sal();
+    },
+    corre(dt) {
+      if (!llevo()) {
+        para('te has bajado del buggy');
+        return;
+      }
+      const q = TRAZO.donde(CAR.x, CAR.z), L = q ? 0 : lejos(CAR.x, CAR.z);
+      S.fuera = L > LEJOS ? S.fuera + dt : 0;
+      if (S.fuera > 2.5 || L > 70) {
+        para('te has ido del recorrido');
+        return;
+      }
+      if (L > LEJOS) msg('VUELVE AL RECORRIDO', 0.4);
+      let bien = false;
+      if (q) {
+        const a = ((S.pr % LARGO) + LARGO) % LARGO, d = ((q[0] - a + LARGO * 1.5) % LARGO) - LARGO / 2;
+        bien = Math.abs(d) < 32;
+        if (bien) S.pr += d;
+      }
+      S.mal = bien || !q ? 0 : S.mal + dt;
+      if (S.mal > 1) msg('POR AHÍ NO: VUELVE DONDE TE SALISTE', 0.4);
+      if (S.pr >= (S.vuelta + 1) * LARGO) {
+        const v = S.t - S.tv;
+        S.v.push(v);
+        S.tv = S.t;
+        S.vuelta++;
+        if (S.vuelta >= VUELTAS) {
+          acaba();
+          return;
+        }
+        say(`VUELTA ${S.vuelta} · ${mt(v)}<small>${S.vuelta === VUELTAS - 1 ? '¡última vuelta!' : 'quedan ' + (VUELTAS - S.vuelta)}</small>`, 'clean', 2);
+        sfxBurst(0.2, 1200, 1500, 0.16);
+      }
+    },
+    fin() {
+      if (S.riv) resultado();
+      if (S.t > 40 && S.dicho || S.t > 240) para();
+      else if (llevo() && S.dicho && S.t > 6) {   // otra: se sale de la zona, se vuelve y a la salida
+        if (Math.hypot(CAR.x - PX[0], CAR.z - PX[1]) > 24) S.sale = false;
+        else if (!S.sale && sitio() && Math.abs(CAR.v) < 0.6) cambia('no');
+      }
+    },
+  };
+  function pinta() {
+    const on = S.f === 'corre' || S.f === 'fin' && S.t < 8;
+    if (caja.hidden === on) {
+      caja.hidden = !on;
+      $('hud').classList.toggle('cro', on);
+    }
+    if (!on) return;
+    eV.textContent = `Vuelta ${Math.min(VUELTAS, S.vuelta + 1)}/${VUELTAS}`;
+    eT.textContent = mt(S.f === 'fin' ? S.tot : S.t);
+    const r = S.riv && suya(S.riv);
+    let t = MEJOR.tot ? 'Récord ' + mt(MEJOR.tot) : '';
+    if (r && r[1] === S.n && r[0] === FASE.corre) {
+      const d = Math.round(S.pr - r[2]);
+      t = `${nom(S.riv)} ${d >= 0 ? 'a ' + d + ' m' : 'te saca ' + -d + ' m'}`;
+      eR.className = d >= 0 ? 'va' : 'no';
+    } else eR.className = '';
+    eR.textContent = t;
+    eR.hidden = !t;
+  }
+  let c = 0;
+  function tick(dt) {
+    S.t += dt;
+    paso[S.f](dt);
+    if (S.verde > 0 && (S.verde -= dt) <= 0) PISTA.semaforo(0);
+    if (c++ % 4 === 0 || S.f === 'fin') pinta();
+  }
+  const net = () => (S.f === 'no' ? null : [FASE[S.f], S.n, Math.round(S.pr), Math.round((S.f === 'fin' ? S.tot : S.t) * 10), S.riv || '', Math.round(MEJOR.vuelta * 10)]);
+  return { S, tick, net, para, sitio, mejor: () => MEJOR };
+})();
+window.__CRO = CRONO;
+// el sitio en el mapa y en Actividades: al lado de los buggys
+PLACES.push(['Circuito de buggys', PISTA.box(1)[0] + 2.1, PISTA.box(1)[1] - 3.4]);
+bigEl.querySelector('.bmP').insertAdjacentHTML('beforeend', `<button data-i="${PLACES.length - 1}">Circuito de buggys</button>`);

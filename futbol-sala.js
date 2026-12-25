@@ -3,7 +3,7 @@
 //  EL PARTIDO POR LA SALA: quién lleva a cada futbolista, quién mueve a los bots y dónde está el balón, para que todos vean el mismo partido.
 //  Son tres claves nuevas:
 //    fu  tu jugadora: [cuál, u, v, hacia dónde mira, velocidad, gesto, pide el balón, desde cuándo]
-//    fj  el balón y el marcador; solo lo manda el último que lo ha tocado
+//    fj  el balón, el marcador, la parte y la dificultad; solo lo manda el último que lo ha tocado
 //    fq  las 22, siete letras cada una; solo las manda quien manda (el identificador más bajo de los que juegan), cuatro veces por segundo
 //  Quien tiene una versión anterior no conoce esas claves y te ve corriendo por el campo, con tu ropa de siempre.
 // =====================================================================================
@@ -30,7 +30,7 @@ const FUTSALA = (() => {
     const p = P[S.i], o = { fu: [p.i, r2(p.u), r2(p.v), r2(vuelta(p.h)), r1(p.sp), p.act, p.pide > 0 ? 1 : 0, S.t0] };
     if (M.de === 'yo') {
       o.fj = [M.n, FASES.indexOf(M.fase), M.eq, M.quien, M.g[0], M.g[1], Math.round(M.reloj), r2(B.u), r2(B.v), r2(B.y), r1(B.vu), r1(B.vv), r1(B.vy),
-        B.who, B.ult, B.esp, r1(M.ft), r1(M.pu), r1(M.pv), Math.max(0, FASES.indexOf(M.sig)), M.gola, B.mano ? 1 : 0];
+        B.who, B.ult, B.esp, r1(M.ft), r1(M.pu), r1(M.pv), Math.max(0, FASES.indexOf(M.sig)), M.gola, B.mano ? 1 : 0, M.parte, M.nivel, M.primero || 0];
     }
     if (E.manda && hayCerca()) {
       const n = performance.now();
@@ -75,6 +75,12 @@ const FUTSALA = (() => {
     const nuevo = M.n !== q[0], fase = FASES[q[1]] || 'juego', otra = M.fase !== fase, iba = B.who;
     Object.assign(M, { n: q[0], de: id, fase, eq: q[2], quien: q[3], reloj: q[6], pu: q[17], pv: q[18], sig: FASES[q[19]], gola: q[20] });
     M.g = [q[4], q[5]];
+    M.nivel = q[23] ?? M.nivel;
+    M.primero = q[24] || 0;
+    if (q[22] && q[22] !== M.parte) {   // cambio de campo
+      PARTIDO.ponParte(q[22]);
+      PARTIDO.aSuSitio();
+    }
     if (otra || Math.abs(M.ft - q[16]) > 0.6) M.ft = q[16];
     if (otra && fase === 'gol') E.suena('gol', 1);
     if (otra && (PAR.has(fase) || fase === 'fuera')) E.suena('pito', 0);
