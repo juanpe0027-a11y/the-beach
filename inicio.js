@@ -126,7 +126,22 @@ function faceSkin(sc, id) {
       { vec2 f = vec2(1.0 - (vMapUv.y * 700.0 - 262.0) / 200.0, (vMapUv.x * 700.0 - 480.0) / 220.0), e = smoothstep(vec2(0.0), vec2(0.05), f) * smoothstep(vec2(0.0), vec2(0.05), 1.0 - f); vec3 c = texture2D(tCara, vec2(f.x, 1.0 - f.y)).rgb; diffuseColor.rgb = mix(diffuseColor.rgb, dc0 * c, e.x * e.y * kCara); }`); };
     m.customProgramCacheKey = () => 'cara'; });
 }
+// si algo falla al montar un personaje, se dice y se puede reintentar: antes el botón se quedaba apagado para siempre
 async function loadModels() {
+  try { await montaModelos(); } catch (e) {
+    console.warn('personajes', e); if (RIDERS.kai || RIDERS.leo) try { if (!RIDERS[RIDER_NAME]) RIDER_NAME = RIDERS.kai ? 'kai' : 'leo'; setRider(RIDER_NAME); } catch (q) {}
+    finCarga(!!HUMAN, false, String(e && e.message || e).slice(0, 80));
+  }
+}
+function finCarga(puede, todos, por = '') {
+  $('go').disabled = !puede; const l = $('loadLine');
+  l.classList.toggle('mal', !todos);   // si algo ha fallado, el aviso se queda a la vista (menus.css)
+  l.textContent = todos ? 'Personajes listos' : puede ? 'No han cargado todos los personajes' : 'No se han podido cargar los personajes. ';
+  if (puede) return;
+  const b = document.createElement('button'); b.className = 'bo'; b.textContent = 'Reintentar'; b.onclick = () => location.reload(); l.append(b);
+  if (por) l.append(' (' + por + ')');
+}
+async function montaModelos() {
   const [gj, gd] = await Promise.all([loadGLB('rider1.glb?v=1', 2.8e6), loadGLB('rider2.glb?v=1', 3.5e6), BAN_P]);
   const hj = gj && setupHuman(gj), hd = gd && setupHuman(gd);
   if (hj) { faceSkin(hj.sc, 'kai'); hj.sc.traverse(o => { if (o.isMesh && /^(dilatacion|ceja_|cartilago)/.test(o.name)) o.visible = false; }); }
@@ -139,7 +154,5 @@ async function loadModels() {
   }
   if (!RIDERS[RIDER_NAME]) RIDER_NAME = hj ? 'kai' : 'leo';
   setRider(RIDER_NAME);
-  $('go').disabled = !(hj || hd);
-  $('loadLine').classList.toggle('mal', !(hj && hd));   // si algo ha fallado, el aviso se queda a la vista (menus.css)
-  $('loadLine').textContent = hj && hd ? 'Personajes listos' : hj || hd ? 'No han cargado todos los personajes' : 'No se han podido cargar los riders: recarga la página';
+  finCarga(!!(hj || hd), !!(hj && hd));
 }

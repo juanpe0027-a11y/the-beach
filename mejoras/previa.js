@@ -58,7 +58,8 @@ const PREVIA = (() => {
     }
   }
   function tick() {
-    if (!si || document.hidden || PREVIA.para) return; const t0 = performance.now(), jugando = GAME.running && !GAME.paused;
+    if (!si || document.hidden || PREVIA.para || !HUMAN) return;   // mientras cargan los personajes, no estorba
+    const t0 = performance.now(), jugando = GAME.running && !GAME.paused;
     if (!cola.length && !pedidas.length && !nuevas.length) { if (t0 < espera) return; busca(); espera = t0 + 2500; return; }
     const tope = jugando ? 2.5 : 12, queda = () => performance.now() - t0 < tope;
     while (nuevas.length && queda()) { const o = nuevas.shift(); if (o.parent && !(o.isSkinnedMesh && !o.skeleton)) pide(o); }

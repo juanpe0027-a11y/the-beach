@@ -153,15 +153,32 @@ function updateTrail(dt, t) {
 const loader = new T.GLTFLoader();
 const LOADP = {};
 function loadProgress() {
+  if (!$('loadPct')) return;   // el aviso ya dice otra cosa
   let a = 0, b = 0; for (const k in LOADP) { a += LOADP[k][0]; b += LOADP[k][1]; }
   const pct = b ? Math.round(a / b * 100) : 0;
   $('loadBar').style.width = pct + '%'; $('loadPct').textContent = pct + ' %';
 }
 function loadGLB(url, size) {
   LOADP[url] = [0, size];
-  return new Promise(res => loader.load(url, g => { LOADP[url][0] = LOADP[url][1]; loadProgress(); res(g); },
-    e => { if (e.total) LOADP[url][1] = e.total; LOADP[url][0] = e.loaded; loadProgress(); }, () => res(null)));
+  // a veces una descarga se queda colgada sin dar error, y no se podía entrar a jugar nunca. Si pasa un rato sin avanzar (con el juego a la
+  // vista), se pide otra vez; vale la primera que llegue. Si tampoco, se sigue sin ese modelo
+  return new Promise(res => {
+    let quieto = 0, veces = 0, fallos = 0, ultimo = 0; const fin = g => { clearInterval(reloj); res(g); };
+    const pide = () => {
+      veces++;
+      loader.load(url + (veces > 1 ? '&otra=' + veces : ''), g => { LOADP[url][0] = LOADP[url][1]; loadProgress(); fin(g); },
+        e => { quieto = 0; if (e.total) LOADP[url][1] = e.total; LOADP[url][0] = e.loaded; loadProgress(); },
+        () => { if (++fallos < veces) return; if (veces < 2) pide(); else fin(null); });
+    };
+    const reloj = setInterval(() => {
+      const n = performance.now(), d = n - (ultimo || n); ultimo = n; if (document.hidden) return;
+      quieto += Math.min(d, 1000);   // si el móvil está ocupado, un parón largo no cuenta entero
+      if (quieto < loadGLB.tope) return; quieto = 0; if (veces < 2) pide(); else fin(null);
+    }, 500);
+    pide();
+  });
 }
+loadGLB.tope = 15000;
 const H_ALIAS = {   // nombres de huesos: esqueleto «game engine» de MakeHuman y Mixamo
   Hips: ['pelvis', 'mixamorigHips', 'Hips'], Spine: ['spine_01', 'mixamorigSpine'], Spine1: ['spine_02', 'mixamorigSpine1'], Spine2: ['spine_03', 'mixamorigSpine2'],
   Neck: ['neck_01', 'mixamorigNeck'], Head: ['head', 'mixamorigHead'],

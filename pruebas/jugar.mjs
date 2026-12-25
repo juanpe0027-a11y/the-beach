@@ -3,6 +3,7 @@
 //   node pruebas/jugar.mjs --movil         lo mismo con pantalla, dedo y ajustes de móvil (no imita su potencia)
 //   node pruebas/jugar.mjs --lento         conexión lenta: retiene los últimos archivos uno a uno y entra a jugar sin ellos (unos minutos)
 //   node pruebas/jugar.mjs --lento pesca.js      solo ese archivo;  --lento --parte 1/2, la mitad (para lanzar dos a la vez)
+//   node pruebas/jugar.mjs --colgado       un personaje que no acaba de descargarse: se tiene que poder jugar igual (medio minuto)
 //   node pruebas/jugar.mjs --ver           deja el juego abierto en http://localhost:8124, sin sala, para probarlo a mano
 // NUNCA entra en la sala real: la página no puede conectarse a nada de fuera, y si aun así cargara Firebase, la prueba se para.
 import { readFileSync } from 'node:fs';
@@ -129,6 +130,21 @@ async function lento() {
   }
 }
 
-try { await (hay('--lento') ? lento() : partida()); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
+// un personaje que no acaba de descargarse, o que falla al montarlo, no puede dejar el botón JUGAR apagado para siempre
+async function colgado() {
+  const carga = async (n, f, veces, romper, espero) => {
+    if (f) servidor.retiene(f, veces); await abre(); await hasta(`typeof loadGLB==='function'`, 20000);
+    await js(`loadGLB.tope=2500;${romper}`);
+    const bien = await hasta(espero, 30000); if (f) servidor.suelta();
+    di(bien, n, bien ? '' : await js(`return document.getElementById('loadLine').textContent`));
+  };
+  const go = `!document.getElementById('go').disabled&&typeof document.getElementById('go').onclick==='function'`, dice = t => `document.getElementById('loadLine').textContent.includes('${t}')`;
+  await carga('personaje colgado una vez: se pide otra vez', 'rider2.glb', 1, '', `${go}&&${dice('Personajes listos')}`);
+  await carga('personaje colgado del todo: se juega con el otro', 'rider2.glb', Infinity, '', `${go}&&${dice('No han cargado todos')}`);
+  await entra(); di(await hasta('GAME.running&&GAME.t>0.5', 15000), 'y se puede jugar');
+  await carga('si falla al montarlos, avisa y deja reintentar', 'banista.glb', 1, `T.SkeletonUtils.clone=()=>{throw new Error('de prueba')}`, `document.querySelector('#loadLine button')||${go}`);
+}
+
+try { await (hay('--colgado') ? colgado() : hay('--lento') ? lento() : partida()); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
 console.log(`\n${cuantosFallos() ? 'HAY FALLOS: no lo publiques así' : 'TODO BIEN'}`);
 await chrome.cierra(); servidor.cierra(); process.exit(cuantosFallos() ? 1 : 0);
