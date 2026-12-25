@@ -104,6 +104,8 @@ const FUT = (() => {
     if (!ya) {
       Object.assign(WK, { near: false, car: false, item: null, ps: null, ns: null, press: true, pe: true, sp: 0, cr: 0, mix: 1 });
       setPh('futbol');
+      MEMO.suelta();   // para los móviles con poca memoria
+      MEMO.quieta(true);
       WK.look = null;
       if (!S.gente.length) {   // no había nadie jugando: empieza el partido
         E.manda = true;
@@ -123,6 +125,7 @@ const FUT = (() => {
     yo().c = '';
     S.el = null;
     body.visible = true;
+    MEMO.quieta(false);
     pantalla(false);
   }
   function sal() {
@@ -306,19 +309,23 @@ const FUT = (() => {
     placeGear(dt);
     body.visible = false;   // en su lugar está la futbolista
   }
-  // la cámara: detrás de tu equipo, mirando siempre a la portería contraria. Se aleja para que se vea el balón
+  // la cámara: detrás de tu equipo, hacia la portería contraria. Se aleja para que se vea el balón
   const cu = V3(), cl = V3();
   function camara(dt) {
     const p = yo(), v = camera.aspect < 1, fov = v ? 66 : 52, d = PARTIDO.di(p, B.u, B.v), D = clamp(9.5 + d * 0.42, 10, 25) * (v ? 1.35 : 1);
     // mira entre la tuya y el balón, sin perderla de vista; junto a una raya, un poco hacia dentro: así se ve el área desde el córner
-    const mu = clamp((B.u - p.u) * 0.45, -5, 6), mv = v ? 3 : 7;
+    const mu = clamp((B.u - p.u) * 0.45, -5, 6), mv = v || saco() ? 3 : 7;
     const fu = p.s * clamp(p.s * (p.u + mu), p.s * p.u - 6, L - 9), fv = clamp(p.v + clamp((B.v - p.v) * 0.45, -mv, mv), Math.min(-W + 10, p.v + mv),
       Math.max(W - 10, p.v - mv));
     if (camera.fov !== fov) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
-    const [x, z] = aMundo(fu - p.s * D * 0.84, fv * 0.95), [a, b] = aMundo(fu + p.s * 4.5, fv);
+    // gira hacia el lado al que corres; el círculo sigue mandando igual: arriba es siempre la portería contraria
+    const base = p.s > 0 ? 0 : Math.PI, giro = 0.78 * Math.sin(angDiff(base, p.h)) * (saco() ? 0.5 : clamp(p.sp / 4, 0, 1));
+    S.giro = WK.look ? lerp(S.giro || 0, giro, amort(dt, 2.4)) : giro;
+    const fx = Math.cos(base + S.giro), fy = Math.sin(base + S.giro);
+    const [x, z] = aMundo(fu - fx * D * 0.84, clamp(fv - fy * D * 0.84, -W - 3, W + 3)), [a, b] = aMundo(fu + fx * 4.5, fv + fy * 4.5);
     cu.set(x, CAMPO.Y + D * 0.5, z);
     cl.set(a, CAMPO.Y + 0.6, b);
     if (!WK.look || CAM.pos.distanceTo(cu) > 45) {

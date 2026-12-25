@@ -105,7 +105,11 @@ function frame() {
   U.uNear.value.set(waterNear.position.x, waterNear.position.z);
   sun.position.copy(rp).addScaledVector(SUN_DIR, 90); sun.target.position.copy(rp); sun.target.updateMatrixWorld();
   sky.position.copy(camera.position); sombras();
-  if (window.__BUC && BUC.bajo()) BUC.pintaTodo(); else renderer.render(scene, camera);   // bajo el agua se dibuja el fondo del mar
+  try {
+    if (window.__BUC && BUC.bajo()) BUC.pintaTodo(); else renderer.render(scene, camera);   // bajo el agua se dibuja el fondo del mar
+  } catch (e) {   // si el móvil acaba de apagar la gráfica, se espera a que vuelva (mejoras/memoria.js)
+    if (!renderer.getContext().isContextLost()) throw e;
+  }
   requestAnimationFrame(frame);
 }
 setMode(GAME.mode); setCam(CAM.mode);

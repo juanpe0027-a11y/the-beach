@@ -28,8 +28,8 @@ LOS ICONOS: un solo juego de dibujos, todos con el mismo trazo, en lugar de emoj
 
 ESCENARIO: cielo, luz, agua y piezas básicas. La tierra (playas, edificios, puertos) está en tierra.js, hecha con el mapa real (mapa.js). Todo en metros, a escala 1:1: la costa corre a lo largo de X, el mar está en -Z y la tierra en +Z. +X = sur (Pantalán), -X…
 
-- Ofrece: `clamp` (68), `T` (61), `V3` (53), `TAU` (52), `lerp` (52), `groundH` (43), `camera` (42), `MAT` (38), `scene` (36), `smooth` (30), `canvasTex` (29), `UP` (27), `IS_MOBILE` (26), `$` (22), `G_` (21), `groundC` (21), `surfaceH` (17), `marAt` (11), `renderer` (11), `shoreZ` (11), `U` (10), `MAR` (7), `box` (7), `rnd` (7), `TERR` (6) y 21 más
-- Lo usan: calles.js, tierra.js, nautico.js, humano.js, pelo.js, actividades.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, cupe.js, control.js, trafico.js, plataformas.js, acuaticas.js, bar.js, barcos.js, papel.js, pelea.js, viento.js, material.js, estado.js, controles.js, fisica.js, postura.js, camara.js, minimapa.js, sonido.js, inicio.js, sala.js, notas.js, juego.js, viaje.js, wake-agua.js, wake-tabla.js, wake-postura.js, wake-efectos.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, fondo.js, buceo.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol-campo.js, futbol.js, futbol-figuras.js, futbol-sala.js, futbol-mando.js, equipo.js, destinos.js, mejoras/graficos.js, mejoras/coches.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/agua.js, mejoras/personas.js, mejoras/plantas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, arranque.js
+- Ofrece: `clamp` (68), `T` (61), `V3` (53), `TAU` (52), `lerp` (52), `groundH` (43), `camera` (42), `MAT` (38), `scene` (37), `smooth` (30), `canvasTex` (29), `IS_MOBILE` (28), `UP` (27), `$` (22), `G_` (21), `groundC` (21), `surfaceH` (17), `renderer` (12), `marAt` (11), `shoreZ` (11), `U` (10), `MAR` (7), `box` (7), `rnd` (7), `TERR` (6) y 21 más
+- Lo usan: calles.js, tierra.js, nautico.js, humano.js, pelo.js, actividades.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, cupe.js, control.js, trafico.js, plataformas.js, acuaticas.js, bar.js, barcos.js, papel.js, pelea.js, viento.js, material.js, estado.js, controles.js, fisica.js, postura.js, camara.js, minimapa.js, sonido.js, inicio.js, sala.js, notas.js, juego.js, viaje.js, wake-agua.js, wake-tabla.js, wake-postura.js, wake-efectos.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, fondo.js, buceo.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol-campo.js, futbol.js, futbol-figuras.js, futbol-sala.js, futbol-mando.js, equipo.js, destinos.js, mejoras/graficos.js, mejoras/coches.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/agua.js, mejoras/personas.js, mejoras/plantas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, mejoras/memoria.js, arranque.js
 - Depende de: mapa.js, siles.js
 
 ## urbe.js (datos generados: no leer ni editar)
@@ -424,8 +424,8 @@ LAS NOTAS DE VOZ: mantener pulsado el micro, hablar y soltar. Las oyen todos los
 
 THE BEACH — kitesurf, wing foil y mucho más, en mundo libre por la bahía del Puerto de Sagunto. El escenario es el real a escala 1:1 (mapa.js, escenario.js y tierra.js); andar por la arena está en andar.js. Mar en -Z. Rumbos: +X = sur (Pantalán), -X = norte…
 
-- Ofrece: `clock` (4), `frame` (4), `PANT` (1), `QUAL` (1), `quality` (1), `sombras` (1)
-- Lo usan: inicio.js, menus.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/previa.js, arranque.js
+- Ofrece: `clock` (4), `frame` (4), `QUAL` (2), `PANT` (1), `quality` (1), `sombras` (1)
+- Lo usan: inicio.js, menus.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/previa.js, mejoras/memoria.js, arranque.js
 - Depende de: escenario.js, estado.js, humano.js, controles.js, material.js, viento.js, actividades.js, pantalan.js, andar.js, jeep.js, olas.js, surf.js, compartir.js, vuelco.js, fisica.js, postura.js, acuaticas.js, bar.js, velero.js, pesca.js, buceo.js, nautico.js, sala.js, futbol-mando.js, policia.js, control.js, trafico.js, papel.js, recoge.js, moto.js, rescate.js, torre.js, puesto.js, motores.js, calles.js, base.js, minimapa.js, sonido.js, voces.js, camara.js, inicio.js
 
 ## viaje.js
@@ -634,7 +634,7 @@ JUGAR AL FÚTBOL: eliges a una de las 22 y juegas con ella; las demás son bots 
 
 - Ofrece: `FUT` (2)
 - Lo usan: sala.js, juego.js
-- Depende de: futbol.js, futbol-campo.js, futbol-sala.js, sonido.js, escenario.js, estado.js, iconos.js, sala.js, menus.js, andar.js, tierra.js, viaje.js, material.js, controles.js, viento.js, humano.js, surf.js, camara.js, actividades.js, futbol-figuras.js
+- Depende de: futbol.js, futbol-campo.js, futbol-sala.js, sonido.js, escenario.js, estado.js, iconos.js, sala.js, menus.js, andar.js, tierra.js, viaje.js, mejoras/memoria.js, material.js, controles.js, viento.js, humano.js, surf.js, camara.js, actividades.js, futbol-figuras.js
 
 ## equipo.js
 
@@ -736,9 +736,17 @@ EL MAPA GRANDE, MÁS CLARO: una lista con cada actividad (nombre, dónde está y
 
 PREVIA: manda a la tarjeta gráfica, poco a poco y antes de que las mires, las piezas que aún no se han dibujado nunca. Al llegar a un sitio con muchas cosas (Puerto Siles) se mandaban todas de golpe al girarte: el juego se paraba varias veces. 1. se piden los…
 
-- Ofrece: nada
-- Lo usan: nadie
+- Ofrece: `PREVIA` (1)
+- Lo usan: mejoras/memoria.js
 - Depende de: escenario.js, mejoras/graficos.js, material.js, estado.js, juego.js
+
+## mejoras/memoria.js
+
+MEMORIA: que la tarjeta gráfica de los móviles justos (un iPhone X, por ejemplo) no se llene y apague el dibujo. 1. MEMO.suelta() borra de la gráfica las piezas y los dibujos: lo que se ve se vuelve a mandar solo, y lo de la otra punta del mapa ya no ocupa. Se…
+
+- Ofrece: `MEMO` (1)
+- Lo usan: futbol-mando.js
+- Depende de: escenario.js, mejoras/previa.js, juego.js
 
 ## mejoras/encendido.js
 

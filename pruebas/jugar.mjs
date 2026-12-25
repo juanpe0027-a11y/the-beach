@@ -51,7 +51,7 @@ async function partida() {
       IN.kb.KeyW=true`, 3500, `(IN.kb.KeyW=false,canWalk(R.x,R.z)&&!encerrado(R.x,R.z)&&Math.hypot(R.x-408.1,R.z-236.19)>1)`],
     ['elegir futbolista', `setPh('free');FUT.llega();document.querySelector('.fCam .ca').click();IN.kb.KeyW=true`, 4500, `(IN.kb.KeyW=false,WK.ph==='futbol'&&FIGFUT.D.length===22&&FUT.yo().dor===15&&!GAME.paused)`],
     ['tirar a puerta y marcar', `const P=__PAR,p=FUT.yo();P.J[11].v=20;Object.assign(p,{u:36,v:0,h:0,cd:0,stun:0});P.M.fase='juego';P.coge(p);P.tiro(p,.5,-.6)`, 1500, `__PAR.M.g[0]===1&&__PAR.M.fase==='gol'`],
-    ['el partido sigue con los bots', ``, 9000, `__PAR.M.reloj<296&&__PAR.J.every(p=>Number.isFinite(p.u+p.v+p.h))`],
+    ['tras el gol, el partido sigue', `window.__r0=__PAR.M.reloj`, 11000, `__PAR.M.reloj<__r0-1&&__PAR.J.every(p=>Number.isFinite(p.u+p.v+p.h))`],
     ['salir del campo', `IN.kb.Enter=true`, 700, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible)`],
   ];
   for (const [n, haz, ms, bien] of P) {

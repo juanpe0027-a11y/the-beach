@@ -349,7 +349,9 @@ const CAMPO = (() => {
   }
   function ropa(q) {   // el lienzo de una jugadora
     const E = ROPA[q.por ? q.eq + 2 : q.eq], B = q.cap ? BOTA_C : BOTAS[q.bota % BOTAS.length];
-    return canvasTex(N, N, c => {
+    const NM = IS_MOBILE ? N / 2 : N;   // en el móvil, la mitad: son 22
+    return canvasTex(NM, NM, c => {
+      c.scale(NM / N, NM / N);
       const R4 = (u0, v0, u1, v1, col) => {
         c.fillStyle = col;
         c.fillRect(X(u0), Yv(v1), X(u1 - u0), Yv(v0) - Yv(v1));
@@ -476,6 +478,9 @@ const CAMPO = (() => {
     const fuera = [];
     h.sc.traverse(m => { if (m.isMesh && !m.visible) fuera.push(m); });
     for (const m of fuera) m.removeFromParent();
+    const uno = [];   // todas sus piezas comparten los huesos, en vez de llevar cada una los suyos
+    h.sc.traverse(m => { if (m.isSkinnedMesh) uno.push(m); });
+    for (const m of uno) if (m.skeleton.bones.every((b, i) => b === uno[0].skeleton.bones[i])) m.skeleton = uno[0].skeleton;
     g.add(o);
     return { h, o, cerca, sh: true, ce: true };
   }

@@ -1541,7 +1541,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #bFut::first-letter {
   text-transform: uppercase;
 }
-#hud.fut :is(#bJump, #stR, #bRun, #vid) {
+#hud.fut :is(#bJump, #stR, #bRun, #vid, #bArena) {
   display: none !important;
 }
 #futM {
@@ -1811,5 +1811,54 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   #hud.walk.sube.fut #bExit {
     right: calc(var(--pr) + 24px);
     bottom: calc(226px + env(safe-area-inset-bottom));
+  }
+}
+/* el fútbol en pantallas muy bajas, como un iPhone tumbado con la barra de Safari */
+@media (max-height: 350px) {
+  #futB .tiro {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    width: 80px;
+    height: 80px;
+    font-size: 14px;
+  }
+  #futB .tiro svg {
+    width: 28px;
+    height: 28px;
+  }
+  #futB .pase {
+    right: calc(var(--pr) + 96px);
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    width: 68px;
+    height: 68px;
+  }
+  #futB .corre {
+    right: calc(var(--pr) + 12px);
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    width: 64px;
+    height: 64px;
+    font-size: 12px;
+  }
+  #futB .cambia {
+    right: calc(var(--pr) + 86px);
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    width: 58px;
+    height: 58px;
+    font-size: 11px;
+  }
+  #futB button:not(.tiro) svg {
+    width: 22px;
+    height: 22px;
+  }
+  #hud.walk.sube.fut #bExit {
+    right: calc(var(--pr) + 172px);
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    width: 54px;
+    height: 54px;
+    padding-top: 30px;
+    font-size: 11px;
+  }
+  #hud.fut #bMic {
+    top: calc(var(--pt) + 54px);
+    right: calc(var(--pr) + var(--mapa) + 12px);
   }
 }
