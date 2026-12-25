@@ -148,7 +148,7 @@ function carReset() { CAR.load = false; for (const c of CARS) { VUELCO.quita(c);
 
 // ---- subir y bajar
 function carNear() {   // el más cercano que se pueda coger: ni los que lleva otro ni una patrulla que otro esté robando
-  if (WK.ph !== 'free') return false; const d = c => Math.hypot(R.x - c.x, R.z - c.z) + 1 - c.K.l / 2 + (c.tra && c.onT && Math.abs(c.v) > 1 ? 1.5 : 0) - (c === CAR ? 0.5 : 0), L = CARS.filter(c => !c.who && (!c.ctl || CTL.deja(c)) && VID.puede(c) && !(c.hid && (!c.pol || polOcc(c)))); if (!L.length) return false; CAR = L.reduce((a, b) => d(b) < d(a) ? b : a); return Math.hypot(R.x - CAR.x, R.z - CAR.z) < CAR.K.l + 1.4;
+  if (WK.ph !== 'free') return false; const d = c => Math.hypot(R.x - c.x, R.z - c.z) + 1 - c.K.l / 2 + (c.tra && c.onT && Math.abs(c.v) > 1 ? 1.5 : 0) - (c === CAR ? 0.5 : 0), L = CARS.filter(c => !c.who && !VUELCO.suelto(c) && (!c.ctl || CTL.deja(c)) && VID.puede(c) && !(c.hid && (!c.pol || polOcc(c)))); if (!L.length) return false; CAR = L.reduce((a, b) => d(b) < d(a) ? b : a); return Math.hypot(R.x - CAR.x, R.z - CAR.z) < CAR.K.l + 1.4;
 }
 function beginCar() { if (WK.ph !== 'free') return; if (CAR.K.ski) MOTO = CAR; CAR.n = (CAR.n || 0) + 1; CAR.tgt = null; CAR.side = carLocal(R.x, R.z)[1] < 0 ? -1 : 1; if (Math.abs(carLocal(R.x, R.z)[1]) < 0.9) CAR.side = -1; if (CAR.tra && CAR.onT) { TR.coge(CAR); PEL.roba(CAR); } setPh('geton'); WK.stuck = 0; fija(CAR); WK.pe = true; }
 // el botón 🚙 (o la V): te lleva hasta el jeep; en el agua, sales a la arena por el pasillo más cercano a él
@@ -276,7 +276,7 @@ function updateJeep(dt) {
       if (aw > 0.3 && (!CAR.wm || sw === CAR.wd)) { CAR.wm = (CAR.wm || 0) + CAR.v * dt; CAR.wd = sw; } else if (CAR.wm) { if (aw < 0.08 || sw !== CAR.wd) { sfxThump(95, 0.22, 0.1); if (CAR.wm > (CAR.wd < 0 ? 5 : 8)) { const n = Math.round(CAR.wm); if (GAME.running) R.score += n; say((CAR.wd < 0 ? '¡INVERTIDO DE ' : '¡CABALLITO DE ') + n + ' METROS!<small>+' + n + '</small>', 'clean', 1.8); } CAR.wm = 0; } }
     }
     const stT = ix * 0.6 / (1 + Math.abs(CAR.v) * 0.09) * (1 - 0.5 * clamp(Math.abs(CAR.wh || 0) / 0.7, 0, 1)); CAR.st = lerp(CAR.st, stT, clamp(dt * 5, 0, 1)); if (der) CAR.st = st1;
-    const yr = CAR.v * Math.tan(CAR.st) / (CAR.K.bike ? Math.max(1.5, CAR.K.ax * 2.2) : CAR.K.quad ? 1.7 : 2.5), ym = VUELCO.agarre(CAR, Math.abs(CAR.v), hard, ix) / Math.max(1, Math.abs(CAR.v));
+    const yr = CAR.v * Math.tan(CAR.st) / (CAR.K.bike ? Math.max(1.5, CAR.K.ax * 2.2) : CAR.K.quad ? 1.7 : 2.5), ym = VUELCO.agarre(CAR, Math.abs(CAR.v), hard, CAR.st * (1 + Math.abs(CAR.v) * 0.09) / 0.6, iy) / Math.max(1, Math.abs(CAR.v));
     // freno de mano: se bloquean las ruedas de atrás y el culo se cruza hacia fuera hasta un ángulo que manda el volante; al soltar, agarra y se endereza solo
     const dri = CAR.K.dri && (hard || c !== G_.SAND), pw = !der && !!CAR.K.rwd && !bk && !CAR.off && iy > (dri ? 0.25 : 0.5) && CAR.v > (dri ? CAR.pw ? 2.4 : 3.6 : CAR.pw ? 3.2 : 5) && Math.abs(ix) > (CAR.pw ? dri ? 0.07 : 0.12 : dri ? 0.3 : 0.5); CAR.pw = pw;   // tracción trasera: a gas y con el volante girado, el culo se va solo y se aguanta cruzado
     const dr = bk && CAR.v > 1.5 && !CAR.inv || pw; if (dr && !CAR.dr) CAR.ds = Math.abs(ix) > 0.12 ? Math.sign(ix) : Math.sign(CAR.st) || (Math.random() < 0.5 ? -1 : 1); CAR.dr = dr; if (Math.abs(ix) > 0.12) CAR.ds = Math.sign(ix);

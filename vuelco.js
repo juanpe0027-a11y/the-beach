@@ -8,7 +8,7 @@
 //  En la sala: st.vq = [qué quad, ángulo], solo mientras está tumbado. Las versiones de antes no lo miran y lo ven de pie.
 // =====================================================================================
 const VUELCO = (() => {
-  const G = 9.8, B = 0.55, ALTO = 0.74, INER = 1.6, CAE = 1.05;   // media vía, altura del peso (con piloto), inercia y ángulo del que ya no se vuelve
+  const G = 9.8, B = 0.55, ALTO = 0.74, INER = 2.1, CAE = 1.05;   // media vía, altura del peso (con piloto), inercia y ángulo del que ya no se vuelve
   const PERFIL = [[0, B], [0.3, 0.6], [0.95, 0.48], [1.27, 0.4]].flatMap(([y, z]) => [[y, z], [y, -z]]);   // [alto, ancho] de lo que puede tocar el suelo
   const vale = c => !!(c.K.quad === true && !c.K.ski && !c.K.bike && c.m && c.m.wheels && c.m.wheels.length === 4);
   const nuevo = c => ({ a: 0, w: 0, l: false, t: false, y: 0, vy: 0, n: 0, m: 0, aire: 0, r: 0, q0: c.q.clone(), y0: c.y });
@@ -27,16 +27,19 @@ const VUELCO = (() => {
   const polvo = (c, n) => { for (let i = 0; i < n; i++) emit(c.x + rnd2(), groundH(c.x, c.z) + 0.15, c.z + rnd2(), rnd2() * 2, 0.6 + Math.random() * 1.4, rnd2() * 2, 0.4, 0.8); };
   const rnd2 = () => (Math.random() - 0.5) * 1.6;
 
-  // cuánto puede tirar de él una curva: despacio, o sin girar a fondo, no llega a levantarse
-  const agarre = (c, v, duro, giro) => vale(c) ? lerp(6.4, duro ? 10.2 : 8.5, smooth(5, 12, v) * smooth(0.72, 1, Math.abs(giro))) : 7;
+  // Lo bruto que vas, de 0 a 1. Hace falta el volante a fondo y mantenido (un toque o girar un poco no cuentan) y además correr mucho,
+  // o ir a medio correr con el gas a fondo. Por debajo de eso el quad gira con normalidad y no levanta ruedas.
+  const bruto = (v, giro, gas) => smooth(0.8, 0.97, Math.abs(giro)) * Math.max(smooth(7.5, 10, v), smooth(7.5, 10.5, v) * smooth(0.6, 0.95, gas));
+  // cuánto puede tirar de él una curva
+  const agarre = (c, v, duro, giro, gas) => vale(c) ? lerp(6.4, duro ? 9.4 : 8.6, c.br = bruto(v, giro, gas)) : 7;
 
   // ---- conduciendo: dt, cuánto ha girado el morro en esta imagen y lo más que agarran las ruedas (al rozar una pared no gira: no cuenta como curva)
   function conduce(c, dt, dh, tope) {
     if (!vale(c) || dt <= 0) return; const v = c.vu || (c.vu = nuevo(c)); v.t = v.l = false;
-    v.yr = lerp(v.yr || 0, v.y > 0 ? 0 : clamp(dh / dt, -4, 4), clamp(dt * 9, 0, 1)); const f = clamp(-c.v * v.yr, -tope, tope) - G * v.r * 0.8;
+    v.yr = lerp(v.yr || 0, v.y > 0 ? 0 : clamp(dh / dt, -4, 4), clamp(dt * 9, 0, 1)); const f = (clamp(-c.v * v.yr, -tope, tope) - G * v.r * 0.8) * lerp(0.4, 1, c.br) - Math.sign(v.a) * 4 * (1 - c.br);   // al aflojar, el piloto lo baja con el cuerpo
     // en el suelo con las cuatro ruedas, solo se levanta si la curva puede con el peso
     if (v.a || Math.abs(f) * ALTO > G * B) {
-      const a0 = v.a; v.w += giro(v, f) * dt; v.w *= Math.exp(-0.5 * dt); v.a += v.w * dt;
+      const a0 = v.a; v.w += giro(v, f) * dt; v.w *= Math.exp(-1.1 * dt); v.a += v.w * dt;
       if (a0 && a0 * v.a <= 0) { if (Math.abs(v.w) > 0.7) sfxThump(80, 0.25, 0.12); v.a = 0; v.w = 0; }   // vuelve a caer sobre las cuatro
     } else v.w = 0;
     dosRuedas(c, v, dt); salto(c, v, dt); if (Math.abs(v.a) > CAE) tira(c);
@@ -78,7 +81,7 @@ const VUELCO = (() => {
 
   // ---- antes de subirse hay que ponerlo de pie: true mientras no lo esté
   function levanta(c, dt) {
-    const v = c.vu; if (!v || !v.t) return false; if (v.l) return true; v.w = lerp(v.w, 2.6, clamp(dt * 4, 0, 1)); const s = Math.sign(v.a), z = apoyo(v.a).z; v.a = s * Math.max(0, Math.abs(v.a) - v.w * dt); lado(c, z - apoyo(v.a).z);
+    const v = c.vu; if (!v || !v.t) return false; if (v.l) return true; v.w = lerp(v.w, 2.6, clamp(dt * 4, 0, 1)); const s = Math.sign(v.a), z = apoyo(v.a).z; v.a = s * Math.max(0, Math.abs(v.a) - v.w * dt); lado(c, z - apoyo(v.a).z); if (WK.dst && WK.dst.c === c) { WK.dst.x = c.x; WK.dst.z = c.z; }
     WK.cr = 0.6 * Math.sin(Math.min(1, Math.abs(v.a) / 1.5) * Math.PI); if (v.a) return true; c.vu = null; WK.cr = 0; sfxThump(70, 0.4, 0.2); polvo(c, 6); return false;
   }
 
@@ -97,5 +100,5 @@ const VUELCO = (() => {
     const m = new Map(); for (const id in NET.peers) { const P = NET.peers[id], q = P.st && P.st.vq; if (q && CARS[q[0]] && vale(CARS[q[0]]) && performance.now() - P.seen < 4500) m.set(CARS[q[0]], [id, +q[1] || 0]); }
     for (const c of CARS) { const q = m.get(c), v = c.vu; if (q && !(CAR === c && inCar()) && (!v || v.de)) { if (v) v.a = lerp(v.a, q[1], 0.2); else c.vu = { ...nuevo(c), a: q[1], t: true, de: q[0] }; } else if (v && v.de && !q && !(CAR === c && inCar())) c.vu = null; }
   }
-  return { vale, agarre, conduce, levanta, antes, despues, quita, net, sala, tumbado: c => !!(c.vu && c.vu.t) };
+  return { vale, agarre, conduce, levanta, antes, despues, quita, net, sala, suelto: c => !!(c.vu && c.vu.l), tumbado: c => !!(c.vu && c.vu.t) };
 })();
