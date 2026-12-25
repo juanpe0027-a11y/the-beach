@@ -78,6 +78,6 @@ Para jugar a mano sin entrar en la sala: `node pruebas/jugar.mjs --ver`.
 
 ## Hacia dónde vamos
 
-Por pasos pequeños, sin parar las novedades: que cada actividad tenga su ficha (`ACT`, en `actividades.js`), para no repartir
-`WK.ph === '…'` por todo el juego; y, más adelante, módulos. **Las actividades nuevas nacen ya con ficha.** Las antiguas se pasan de una en
-una, sin mezclarlo con otro cambio: faltan nadar, barca de wake, pasajero, camilla y conducir.
+Por pasos pequeños, sin parar las novedades. Todas las actividades tienen ya su ficha (`ACT`, en `actividades.js`): **las nuevas nacen con ella**.
+No añadas `WK.ph === '…'` en `andar.js`, `juego.js`, `musica.js` ni `recoge.js`: si falta algo, ponle un campo a la ficha.
+Lo siguiente: archivos más pequeños, cada uno con un solo tema, y más adelante módulos.

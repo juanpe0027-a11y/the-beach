@@ -102,3 +102,7 @@ const ABO = {
     return d === 'moto' ? ' · la moto se queda flotando' : d === 'tabla' ? ' · tu material te espera en la arena' : '';
   },
 };
+ACT.nado = {   // su ficha (actividades.js)
+  paso: NAD.step, pon: NAD.place, ojos: () => Math.max(0.75, R.y + 1.9), camAgua: true, mando: 'NADAR', bajar: () => NAD.S.lab, accion: 'DEPRISA', musica: 'sup',
+  marcador() { $('spd').innerHTML = 'NADANDO'; puntos(); marca(NAD.S.moto ? 'JUNTO A LA MOTO' : 'EN EL AGUA'); },
+};

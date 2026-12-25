@@ -78,5 +78,5 @@ const KAY = (() => {
 window.__KAY = KAY;
 ACT.kayak = {   // su ficha (actividades.js)
   paso: KAY.step, pon: KAY.place, cam: 6, camAgua: true, mando: 'REMAR', bajar: 'BAJAR', accion: 'DEPRISA', musica: 'sup',
-  marcador() { $('spd').innerHTML = `${(R.v * 3.6).toFixed(0)}<em>KM/H</em>`; $('score').textContent = R.score.toLocaleString('es-ES'); marca('EN EL KAYAK'); },
+  marcador() { kmh(R.v); puntos(); marca('EN EL KAYAK'); },
 };
