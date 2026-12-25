@@ -5,77 +5,21 @@
 //   node pruebas/jugar.mjs --lento pesca.js      solo ese archivo;  --lento --parte 1/2, la mitad (para lanzar dos a la vez)
 //   node pruebas/jugar.mjs --ver           deja el juego abierto en http://localhost:8124, sin sala, para probarlo a mano
 // NUNCA entra en la sala real: la página no puede conectarse a nada de fuera, y si aun así cargara Firebase, la prueba se para.
-import { spawn } from 'node:child_process';
-import { createServer } from 'node:http';
-import { createReadStream, existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, extname, join, normalize, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { RAIZ, cuantosFallos, di, espera, hay, navegador, sirve, sube } from './navegador.mjs';
 
-const RAIZ = normalize(join(dirname(fileURLToPath(import.meta.url)), '..')), hay = a => process.argv.includes(a), espera = ms => new Promise(r => setTimeout(r, ms));
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webmanifest': 'application/manifest+json', '.jpg': 'image/jpeg', '.png': 'image/png', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg' };
-const SIN_SALA = "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src 'self' data: blob:";
-
-// ---- el servidor: sirve la carpeta del juego y puede retener un archivo hasta que se le diga
-const reten = { archivo: '', suelta: null, promesa: null };
-function retiene(archivo) { reten.archivo = archivo; reten.promesa = new Promise(r => { reten.suelta = r; }); }
-const servidor = createServer(async (req, res) => {
-  let ruta; try { ruta = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); } catch { res.writeHead(400).end(); return; }
-  const archivo = normalize(join(RAIZ, ruta === '/' ? 'index.html' : ruta));
-  if (!archivo.startsWith(RAIZ) || archivo.split(sep).includes('.git')) { res.writeHead(403).end(); return; }
-  let info; try { info = statSync(archivo); } catch { res.writeHead(404).end(); return; }
-  if (!info.isFile()) { res.writeHead(404).end(); return; }
-  if (reten.archivo && ruta === '/' + reten.archivo) await reten.promesa;
-  res.writeHead(200, { 'Content-Type': TIPOS[extname(archivo).toLowerCase()] || 'application/octet-stream', 'Content-Length': info.size, 'Cache-Control': 'no-store', 'Content-Security-Policy': SIN_SALA });
-  createReadStream(archivo).pipe(res);
-});
-await new Promise((ok, mal) => { servidor.on('error', mal); servidor.listen(hay('--ver') ? 8124 : 0, '127.0.0.1', ok); });
-const PUERTO = servidor.address().port;
-if (hay('--ver')) { console.log(`The Beach, sin sala, en http://localhost:${PUERTO} (Ctrl+C para cerrar)`); await new Promise(() => {}); }
-
-// ---- Chrome
-const CHROME = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(p => p && existsSync(p));
-if (!CHROME) { console.error('No encuentro Chrome: pon su ruta en la variable CHROME'); process.exit(2); }
-const perfil = mkdtempSync(join(tmpdir(), 'playa-'));
-const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${perfil}`, '--no-first-run', '--no-default-browser-check', '--mute-audio', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--window-size=1280,720', 'about:blank'], { stdio: 'ignore' });
-
-let ws, id = 0, errores = [], fallos = 0; const pend = new Map();
-const cdp = (method, params = {}) => new Promise((ok, mal) => { const n = ++id, t = setTimeout(() => { pend.delete(n); mal(new Error('el navegador no responde: ' + method)); }, 60000); pend.set(n, { ok, mal, t }); ws.send(JSON.stringify({ id: n, method, params })); });
-const js = async codigo => { const r = await cdp('Runtime.evaluate', { expression: `(async()=>{${codigo}})()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
-const hasta = async (cond, ms) => { const f = Date.now() + ms; while (Date.now() < f) { try { if (await js(`return !!(${cond})`)) return true; } catch { /* aún no existe */ } await espera(150); } return false; };
-// tiempo del juego, no del reloj: en un ordenador cargado el juego va más lento y las pruebas fallarían sin motivo
-const juega = async ms => { const t = await js('return GAME.t'); if (!await hasta(`GAME.t>=${t + ms / 1000}`, ms * 8 + 5000)) throw new Error('el juego se ha quedado parado'); };
-const di = (ok, que, nota = '') => { if (!ok) fallos++; console.log(`${ok ? 'BIEN ' : 'FALLO'}  ${que}${nota ? '  ' + nota : ''}`); };
-
-async function conecta() {
-  const f = join(perfil, 'DevToolsActivePort'); for (let i = 0; i < 150 && !existsSync(f); i++) await espera(100); await espera(200);
-  const puerto = readFileSync(f, 'utf8').split('\n')[0], pestana = (await (await fetch(`http://127.0.0.1:${puerto}/json`)).json()).find(p => p.type === 'page');
-  ws = new WebSocket(pestana.webSocketDebuggerUrl); await new Promise((ok, mal) => { ws.onopen = ok; ws.onerror = mal; });
-  ws.onmessage = e => {
-    const m = JSON.parse(e.data);
-    if (m.id) { const p = pend.get(m.id); if (p) { pend.delete(m.id); clearTimeout(p.t); m.error ? p.mal(new Error(m.error.message)) : p.ok(m.result); } }
-    else if (m.method === 'Runtime.exceptionThrown') { const d = m.params.exceptionDetails; errores.push((d.exception?.description || d.text).split('\n').slice(0, 2).join(' ').slice(0, 260)); }
-    else if (m.method === 'Network.responseReceived' && m.params.response.status >= 400 && !/favicon/.test(m.params.response.url)) errores.push(m.params.response.status + ' ' + m.params.response.url);
-  };
-  for (const d of ['Runtime', 'Page', 'Network']) await cdp(d + '.enable');
-  if (hay('--movil')) {
-    await cdp('Emulation.setDeviceMetricsOverride', { width: 844, height: 390, deviceScaleFactor: 2, mobile: true }); await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-    await cdp('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36' });
-  }
-}
-const abre = async () => { errores = []; await cdp('Page.navigate', { url: `http://localhost:${PUERTO}/?revisa&t=${Date.now()}` }); };
-const entra = () => js(`const n=document.getElementById('nick');n.value='Prueba';n.dispatchEvent(new Event('input'));document.getElementById('go').click()`);
-const unicos = () => [...new Set(errores)];
+const servidor = await sirve({ puerto: hay('--ver') ? 8124 : 0 });
+if (hay('--ver')) { console.log(`The Beach, sin sala, en http://localhost:${servidor.puerto} (Ctrl+C para cerrar)`); await new Promise(() => {}); }
+const chrome = await navegador(), pag = await chrome.pagina(), { js, hasta, juega, entra, unicos, errores } = pag, abre = () => pag.abre(servidor.puerto);
+if (hay('--movil')) await pag.movil();
 
 async function partida() {
   await abre();
-  if (!await hasta(`document.readyState==='complete'&&window.__game&&window.__RCG&&!document.getElementById('go').disabled`, 60000)) { di(false, 'cargar', unicos().join(' · ')); return; }
+  if (!await pag.cargado(60000)) { di(false, 'cargar', unicos().join(' · ')); return; }
   if (await js('return !!window.firebase')) throw new Error('se ha cargado Firebase: la prueba tiene que ir sin sala');
   di(!errores.length, 'cargar', unicos().join(' · '));
   await entra(); di(await hasta('GAME.running&&GAME.t>0.2', 15000), 'entrar a jugar'); await espera(1500);
-  // los barcos van y vienen: se intenta desde al lado, a pie y nadando, hasta que se dejan coger
-  const sube = (sitio, barco) => `for(let i=0;i<40&&!${barco}.on.v;i++){const[dx,dz]=[[2,0],[0,2],[-3,3],[3,-3]][i%4];R.state==='walk'&&WK.ph!=='free'&&setPh('free');landAt(${sitio}.x+dx,${sitio}.z+dz);if(i&4)NAD.entra(${sitio}.x+dx,${sitio}.z+dz,0,'',0);${barco}.getOn();await new Promise(r=>setTimeout(r,200))}`;
   // cada prueba: qué se hace, cuánto se espera y qué tiene que cumplirse
   const P = [
     ['andar por la playa', `const p=PLACES[0];landAt(p[1],p[2])`, 1200, `WK.ph==='free'`],
@@ -142,7 +86,7 @@ async function mandos() {
   const pulsa = (s, v) => js(`document.querySelector('${s}').dispatchEvent(new PointerEvent('pointer${v ? 'down' : 'up'}',{bubbles:true,pointerId:9}))`);
   await js(`setPh('free');const p=nearestSpot(-1600,-5,canWalk,300);landAt(...p);Object.assign(JEEP,{x:p[0],z:p[1],h:0,vh:0,used:true,seat:1,v:0});
     CAR=JEEP;setPh('drive');settleCar(-1)`);
-  di(await hasta(`document.querySelector('#pFre b').textContent==='Marcha atrás'`, 3000), 'parado, el freno es la marcha atrás');
+  di(await hasta(`document.getElementById('hud').dataset.mando==='ped'&&document.querySelector('#pFre b').textContent==='Marcha atrás'`, 3000), 'parado, el freno es la marcha atrás');
   await pulsa('#pGas', 1); di(await hasta('JEEP.v>3', 6000), 'pedal de acelerar'); await pulsa('#pGas', 0);
   await pulsa('#pFre', 1); di(await hasta('JEEP.v<-.5', 9000), 'pedal de frenar y marcha atrás'); await pulsa('#pFre', 0);
   for (const [k, va] of [['velero', 'KET.on.v'], ['mar', `R.state==='ride'&&!KET.on.v`], ['playa', `R.toShore||R.state==='walk'`]]) {
@@ -152,7 +96,7 @@ async function mandos() {
       await js('KET.timon();KET.on.sails=false'); await hasta(`document.getElementById('hud').dataset.mando==='pal'`, 3000);
       await js(`const b=document.getElementById('mPal');b.setPointerCapture=()=>{};const e=(t,y)=>b.dispatchEvent(new PointerEvent(t,{pointerId:9,clientY:y}));
         e('pointerdown',300);e('pointermove',200);await new Promise(r=>setTimeout(r,400));e('pointerup',200)`);
-      await espera(600); di(await js('return KET.on.vT>4'), 'la palanca del velero se queda puesta');
+      di(await hasta('KET.on.vT>4', 4000), 'la palanca del velero se queda puesta');
     }
   }
 }
@@ -162,18 +106,15 @@ async function lento() {
   const L = readFileSync(join(RAIZ, 'index.html'), 'utf8').match(/for \(const \w+ of \[([^\]]+)\]/)[1].match(/'([^']+)'/g).map(s => s.slice(1, -1)), solo = process.argv[process.argv.indexOf('--lento') + 1];
   const [parte, partes] = (process.argv[process.argv.indexOf('--parte') + 1].match(/^\d+\/\d+$/)?.[0] || '1/1').split('/').map(Number);
   for (const f of L.slice(L.indexOf('juego.js') + 1).filter(f => !solo?.endsWith('.js') || f === solo).filter((_, i) => i % partes === parte - 1)) {
-    retiene(f); await abre();
+    servidor.retiene(f); await abre();
     const puede = await hasta(`document.getElementById('go')&&!document.getElementById('go').disabled&&typeof document.getElementById('go').onclick==='function'`, 60000);
-    if (puede) await entra(); await espera(1500); reten.archivo = ''; reten.suelta();
+    if (puede) await entra(); await espera(1500); servidor.suelta();
     const llega = await hasta(`window.__RCG&&window.__game&&document.readyState==='complete'&&GAME.t>0`, 60000); if (llega && !await js('return GAME.running')) await entra();
     const anda = llega && await hasta('GAME.running&&GAME.t>0.5', 15000); await espera(800);
     di(anda && !errores.length, `${f} llega tarde`, [anda ? '' : 'el juego no arranca', ...unicos()].filter(Boolean).join(' · '));
   }
 }
 
-try { await conecta(); await (hay('--lento') ? lento() : partida()); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
-console.log(`\n${fallos ? 'HAY FALLOS: no lo publiques así' : 'TODO BIEN'}`);
-try { await Promise.race([cdp('Browser.close'), espera(2000)]); } catch { /* ya cerrado */ }
-chrome.kill(); servidor.closeAllConnections(); servidor.close(); await espera(500);
-try { rmSync(perfil, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch { /* Windows aún lo tiene cogido */ }
-process.exit(fallos ? 1 : 0);
+try { await (hay('--lento') ? lento() : partida()); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
+console.log(`\n${cuantosFallos() ? 'HAY FALLOS: no lo publiques así' : 'TODO BIEN'}`);
+await chrome.cierra(); servidor.cierra(); process.exit(cuantosFallos() ? 1 : 0);

@@ -1,0 +1,130 @@
+// DOS JUGADORES EN UNA SALA DE MENTIRA: Ana hace cosas y Beto mira si las ve. La sala vive en este programa: nunca se conecta a la de verdad.
+//   node pruebas/sala.mjs                    los dos con el código de esta carpeta (un par de minutos)
+//   node pruebas/sala.mjs --contra HEAD      Beto lleva otra versión, la de ese commit: comprueba que la nueva y la vieja se entienden
+//   node pruebas/sala.mjs --contra HEAD --al-reves     Ana lleva la vieja
+//   node pruebas/sala.mjs --solo jeep,kayak     solo las que lleven esas palabras (también: pasajero, tarde, se va)
+//   node pruebas/sala.mjs --apunta           guarda en sala.json la forma de los datos nuevos (cuando has añadido una clave a propósito)
+// Pásala si tocas algo de la sala (netSend, updatePeers, posePeer, compartir.js, equipo.js) o cómo se sube uno a las cosas.
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { RAIZ, cuantosFallos, di, espera, hay, navegador, sirve, sube } from './navegador.mjs';
+
+// =====================================================================================
+//  LA SALA: un árbol de datos en memoria que se comporta como la de Firebase
+// =====================================================================================
+const RETRASO = 60;   // milésimas que tarda un mensaje, como en la vida real
+let datos = {}; const oyentes = new Map();
+const partes = r => r.split('/').filter(Boolean);
+// Firebase no guarda vacíos: ni null, ni listas ni objetos sin nada
+function limpia(v) {
+  if (v == null) return null; if (typeof v !== 'object') return v; if (v['.sv']) return Date.now();
+  if (Array.isArray(v)) { const l = v.map(limpia); while (l.length && l[l.length - 1] === null) l.pop(); return l.length ? l : null; }
+  const o = {}; let n = 0; for (const k in v) { const x = limpia(v[k]); if (x !== null) { o[k] = x; n++; } } return n ? o : null;
+}
+function pon(ops) {
+  ops = ops.map(([r, v]) => [r, limpia(v)]);
+  for (const [r, v] of ops) { const P = partes(r), u = P.pop(); let o = datos; for (const k of P) o = o[k] && typeof o[k] === 'object' ? o[k] : (o[k] = {}); if (v === null) delete o[u]; else o[u] = v; if (/tatanka\/players\/[^/]+(\/st.*)?$/.test(r)) apunta(r, v); }
+  const m = `data: ${JSON.stringify({ ops })}\n\n`; setTimeout(() => { for (const o of oyentes.values()) o.res.write(m); }, RETRASO);
+}
+function antes(req, res) {
+  const u = new URL(req.url, 'http://localhost'); if (!u.pathname.startsWith('/__sala/')) return false;
+  if (u.pathname === '/__sala/oye') {
+    const yo = u.searchParams.get('yo'); res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' }); res.write(`data: ${JSON.stringify({ todo: datos })}\n\n`); oyentes.set(yo, { res, cortar: new Set() });
+    req.on('close', () => { const o = oyentes.get(yo); oyentes.delete(yo); if (o && o.cortar.size) pon([...o.cortar].map(r => [r, null])); });
+  } else { let t = ''; req.on('data', d => { t += d; }); req.on('end', () => { const d = JSON.parse(t), o = oyentes.get(d.yo); if (d.alCortar && o) o.cortar.add(d.alCortar); if (d.ops.length) pon(d.ops); res.writeHead(200).end(); }); }
+  return true;
+}
+
+// ---- la forma de lo que se manda: conviven versiones distintas, así que una clave no puede cambiar de tipo ni sus listas de orden
+const FICHA = join(RAIZ, 'pruebas/sala.json'), CONOCIDA = existsSync(FICHA) ? JSON.parse(readFileSync(FICHA, 'utf8')) : {}, vista = {}, raras = new Set();
+const tipo = v => v === null ? '-' : Array.isArray(v) ? 'l' : typeof v === 'object' ? 'o' : typeof v === 'number' || typeof v === 'boolean' ? 'n' : 's';
+const forma = v => tipo(v) === 'l' ? 'l' + v.map(tipo).join('') : tipo(v);
+const junta = (a = '', b) => { if (a[0] !== 'l' || b[0] !== 'l') return b; let s = 'l'; for (let i = 1; i < Math.max(a.length, b.length); i++) s += (a[i] || '-') === '-' ? b[i] || '-' : a[i]; return s; };
+const choca = (a, b) => a[0] !== b[0] || a[0] === 'l' && [...a].some((c, i) => i && b[i] && c !== '-' && b[i] !== '-' && c !== b[i]);
+function apunta(r, v) {
+  const P = partes(r), i = P.indexOf('st'), st = i < 0 ? v && v.st : i === P.length - 1 ? v : { [P[i + 1]]: v }; if (!st || i >= 0 && P.length > i + 2) return;
+  for (const [k, x] of Object.entries(st)) { if (x === null) continue; const f = forma(x); if (CONOCIDA[k] && choca(CONOCIDA[k], f)) raras.add(`${k}: era ${CONOCIDA[k]} y ahora ${f}`); vista[k] = junta(vista[k], f); }
+}
+
+// =====================================================================================
+//  LOS DOS JUEGOS
+// =====================================================================================
+const cual = hay('--contra') && process.argv[process.argv.indexOf('--contra') + 1]; let vieja = null;
+if (cual) {   // la otra versión se saca aparte, sin tocar esta carpeta
+  vieja = mkdtempSync(join(tmpdir(), 'playa-vieja-')); const zip = join(vieja, 'v.tar');
+  execFileSync('git', ['archive', '--format=tar', '-o', zip, cual], { cwd: RAIZ }); execFileSync('tar', ['-xf', 'v.tar'], { cwd: vieja }); rmSync(zip);
+}
+// la página puede pedir la Firebase de Google, pero quien responde es esta prueba; y no puede conectarse a ninguna base de datos de fuera
+const GOOGLE = 'https://www.gstatic.com', permiso = `default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: ${GOOGLE}; connect-src 'self' data: blob:`;
+const nuevo = await sirve({ antes, permiso }), otro = vieja ? await sirve({ antes, permiso, raiz: vieja }) : nuevo, [casaA, casaB] = hay('--al-reves') ? [otro, nuevo] : [nuevo, otro];
+const chrome = await navegador(), A = await chrome.pagina(), B = await chrome.pagina(), falsa = readFileSync(join(RAIZ, 'pruebas/firebase-falsa.js'), 'utf8');
+for (const p of [A, B]) {   // pantalla pequeña: son dos juegos a la vez en el mismo ordenador
+  p.oye(m => { if (m.method === 'Fetch.requestPaused') p.cdp('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/javascript' }],
+    body: Buffer.from(/firebase-app/.test(m.params.request.url) ? falsa : '').toString('base64') }).catch(() => {}); });
+  await p.cdp('Fetch.enable', { patterns: [{ urlPattern: GOOGLE + '/*' }] }); await p.cdp('Emulation.setDeviceMetricsOverride', { width: 640, height: 360, deviceScaleFactor: 1, mobile: false });
+}
+async function entra(p, casa, nombre) {
+  await p.abre(casa.puerto); if (!await p.cargado(90000)) throw new Error(nombre + ' no carga: ' + p.unicos().join(' · '));
+  if (!await p.hasta('window.firebase', 9000) || !await p.js('return firebase.deMentira===true')) throw new Error('se ha cargado la Firebase de verdad: la prueba se para');
+  await p.entra(nombre); if (!await p.hasta('GAME.running&&GAME.t>0.3&&NET.connected', 20000)) throw new Error(nombre + ' no entra en la sala');
+}
+
+// lo que Beto sabe de Ana
+const ANA = `Object.values(NET.peers).find(P=>P.st&&P.st.n==='Ana')`, cerca = (a, b, m) => a && b && a.every(Number.isFinite) && b.every(Number.isFinite) && Math.hypot(a[0] - b[0], a[1] - b[1]) < m;
+// [qué, lo que hace Ana, cuánto espera (ms de juego), dónde está en casa de Ana, dónde lo ve Beto, qué más tiene que ver Beto, metros de margen]
+const yoA = '[R.x,R.z]', ella = `(P=>P&&P.vis&&[P.pos.x,P.pos.z])(${ANA})`, coche = c => [`[${c}.x,${c}.z]`, `[${c}.x,${c}.z]`, `${c}.who===(${ANA}).id`];
+const alMar = m => `setMode('${m}');const p=nearestSpot(900,-420,seaOK,1500);sailAt(...p)`;
+const conduce = c => `const p=nearestSpot(-1600,-5,canWalk,300);landAt(...p);VUELCO.quita(${c});Object.assign(${c},{x:p[0],z:p[1],h:0,vh:0,v:3,used:true,seat:1,off:false,hb:0,n:(${c}.n||0)+1});CAR=${c};setPh('drive');settleCar(-1)`;
+const COSAS = [
+  ['andar', `const p=PLACES[0];landAt(p[1],p[2]);IN.kb.KeyW=true`, 1800, yoA, ella, `(${ANA}).st.s===3`, 4],
+  ['kitesurf', `IN.kb.KeyW=false;${alMar('kite')}`, 2500, yoA, ella, `(${ANA}).vis.kite`, 9],
+  ['wing foil', alMar('wing'), 2500, yoA, ella, `(${ANA}).vis.wing`, 9],
+  ['pádel surf', alMar('sup'), 2000, yoA, ella, `(${ANA}).st.m==='sup'`, 6],
+  ['nadar', `setMode('kite');const p=PLACES[0],q=nearestSpot(p[1],p[2]-150,seaOK,900);landAt(p[1],p[2]);NAD.entra(q[0],q[1],0)`, 1500, yoA, ella, `(${ANA}).st.sw`, 4],
+  ['kayak', `KAY.coge(PIR.L[0]);const q=nearestSpot(900,-420,seaOK,1500);Object.assign(KAY.S.k.o,{x:q[0],z:q[1]});IN.kb.KeyW=true`, 2500, '[KAY.S.k.o.x,KAY.S.k.o.z]', '[PIR.L[0].x,PIR.L[0].z]', `PIR.L[0].o&&PIR.L[0].o.de===(${ANA}).id`, 5],
+  ['velero', `IN.kb.KeyW=false;IN.kb.Enter=true;await new Promise(r=>setTimeout(r,700));IN.kb.Enter=false;${sube('KET.S', 'KET')}`, 3000, '[KET.S.x,KET.S.z]', '[KET.S.x,KET.S.z]', `(${ANA}).st.vl`, 9],
+  ['barca de pesca', `KET.leave();${sube('PES.S', 'PES')}`, 3000, '[PES.S.x,PES.S.z]', '[PES.S.x,PES.S.z]', `(${ANA}).st.pe`, 9],
+  ['barca de buceo', `PES.leave();const p=PLACES[0];landAt(p[1],p[2]);BUC.monta(BUC.B[0])`, 2500, '[BUC.B[0].x,BUC.B[0].z]', '[BUC.B[0].x,BUC.B[0].z]', `(${ANA}).st.bu`, 12],
+  ['barca de wake', `BUC.leave();${sube('__TW.TRK', '__TW')}`, 3000, '[__TW.TRK.x,__TW.TRK.z]', '[__TW.TRK.x,__TW.TRK.z]', `(${ANA}).st.tw`, 9],
+  ['conducir el jeep', `__TW.leave();${conduce('JEEP')};IN.kb.KeyW=true`, 2500, ...coche('JEEP'), 9],
+  ['volcar con el quad', `IN.kb.KeyW=false;carReset();setPh('free');${conduce('QUAD')};QUAD.v=13;IN.kb.KeyW=IN.kb.KeyD=true`, 6500, '[QUAD.x,QUAD.z]', '[QUAD.x,QUAD.z]', 'VUELCO.tumbado(QUAD)', 5],
+];
+const solo = hay('--solo') && process.argv[process.argv.indexOf('--solo') + 1], toca = n => !solo || solo.split(',').some(p => n.includes(p));
+async function juegan() {
+  await entra(A, casaA, 'Ana'); await entra(B, casaB, 'Beto'); await B.js('const p=PLACES[0];landAt(p[1]+3,p[2])');
+  di(await A.hasta(`Object.values(NET.peers).some(P=>P.vis&&P.st.n==='Beto')`, 9000) && await B.hasta(`(${ANA})&&(${ANA}).vis`, 9000), 'se ven el uno al otro');
+  for (const [n, haz, ms, enA, enB, ademas, margen] of COSAS.filter(c => toca(c[0]))) {
+    const a0 = A.errores.length, b0 = B.errores.length; let ok = false, nota = '';
+    try {
+      await A.js(haz); await A.juega(ms); let a, b;
+      for (let i = 0; i < 25 && !ok; i++) { [a, b] = await Promise.all([A.js(`return ${enA}`), B.js(`return ${enB}`)]); ok = cerca(a, b, margen) && await B.js(`return !!(${ademas})`); if (!ok) await espera(200); }
+      if (!ok) nota = `Ana ${JSON.stringify(a?.map(Math.round))}, Beto lo ve en ${JSON.stringify(b && b.map?.(Math.round))}; lo demás: ${await B.js(`return !!(${ademas})`)}`;
+    } catch (e) { nota = e.message.split('\n')[0]; }
+    const err = [...A.unicos(a0).map(e => 'Ana: ' + e), ...B.unicos(b0).map(e => 'Beto: ' + e)]; if (err.length) { ok = false; nota += ' ' + err.join(' · '); } di(ok, 'Beto ve a Ana: ' + n, nota);
+  }
+  if (toca('pasajero')) await pasajero(); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
+  di(!raras.size, 'los datos de la sala no han cambiado de forma', [...raras].join(' · '));
+  const nuevas = Object.keys(vista).filter(k => !CONOCIDA[k]);
+  if (hay('--apunta')) { const t = { ...CONOCIDA }; for (const k in vista) t[k] = junta(t[k], vista[k]); writeFileSync(FICHA, JSON.stringify(Object.fromEntries(Object.entries(t).sort(([a], [b]) => a < b ? -1 : 1)), null, 1) + '\n'); console.log('Apuntadas en sala.json: ' + (nuevas.join(' ') || 'ninguna nueva')); } else if (nuevas.length) console.log('AVISO  claves nuevas en la sala: ' + nuevas.join(' ') + ' · si son a propósito, pasa --apunta');
+}
+// Beto se sube con Ana, van juntos, y cuando ella se baja lo lleva él
+async function pasajero() {
+  await A.js(`IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');${conduce('JEEP')};JEEP.v=0`); await A.juega(1500);
+  const listo = await B.hasta(`JEEP.who&&(landAt(JEEP.x+Math.sin(JEEP.h)*2.4,JEEP.z-Math.cos(JEEP.h)*2.4),SH.cerca())`, 9000); if (listo) await B.js('SH.empieza(SH.cerca())');
+  await A.js('IN.kb.KeyW=true'); await A.juega(2500); const [a, b] = [await A.js('return [JEEP.x,JEEP.z]'), await B.js('return [R.x,R.z]')];
+  di(listo && await B.js(`return WK.ph==='pass'`) && cerca(a, b, 12), 'Beto va de pasajero con Ana', listo ? `Ana ${a.map(Math.round)}, Beto ${b.map(Math.round)}` : 'no ha podido subir');
+  await A.js(`IN.kb.KeyW=false;JEEP.v=0;JEEP.off=true`); await A.hasta(`WK.ph==='free'`, 9000); di(await B.hasta(`WK.ph==='drive'&&CAR===JEEP`, 9000) && await A.hasta('!!JEEP.who', 9000), 'Ana se baja y lo lleva Beto');
+}
+// quien llega tarde tiene que ver cómo están las cosas
+async function tarde() {
+  await B.js(`if(WK.ph==='drive'){JEEP.v=0;JEEP.off=true}`); await B.hasta(`WK.ph==='free'`, 9000); await A.hasta('!JEEP.who', 5000); await A.js(`${conduce('JEEP')};JEEP.v=0`); await A.juega(1500); await entra(B, casaB, 'Beto');
+  const ok = await B.hasta(`(${ANA})&&JEEP.who===(${ANA}).id`, 12000); await espera(1500); const [a, b] = [await A.js('return [JEEP.x,JEEP.z]'), await B.js('return [JEEP.x,JEEP.z]')]; di(ok && cerca(a, b, 4), 'Beto vuelve a entrar y ve a Ana en el jeep', ok && cerca(a, b, 4) ? '' : JSON.stringify([await A.js('return [WK.ph,JEEP.who,JEEP.n]'), await B.js(`const P=${ANA};return [JEEP.who,JEEP.n,P&&P.st.j,P&&Math.round(performance.now()-P.seen)]`), a, b]));
+}
+async function seVa() { await A.cdp('Page.navigate', { url: 'about:blank' }); di(await B.hasta(`!(${ANA})&&!JEEP.who`, 9000), 'Ana se va y desaparece'); di(await B.js('return GAME.running') && !B.errores.length, 'Beto sigue jugando sin errores', B.unicos().join(' · ')); }
+
+try { await juegan(); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
+console.log(`\n${cuantosFallos() ? 'HAY FALLOS: no lo publiques así' : 'TODO BIEN'}`);
+await chrome.cierra(); nuevo.cierra(); if (otro !== nuevo) otro.cierra(); if (vieja) try { rmSync(vieja, { recursive: true, force: true }); } catch { /* Windows aún lo tiene cogido */ }
+process.exit(cuantosFallos() ? 1 : 0);

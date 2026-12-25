@@ -25,6 +25,9 @@ node pruebas/jugar.mjs       juega solo una partida corta y mira si hay errores 
 - Si sale **AVISO**, puedes publicar, pero mira si se puede evitar.
 - Si has tocado la lista de carga o algo que se ejecuta al cargar: `node pruebas/jugar.mjs --lento`.
 - Si has tocado mandos o pantalla: `node pruebas/jugar.mjs --movil`.
+- Si has tocado algo que se ve entre jugadores (`netSend`, `updatePeers`, `compartir.js`, cómo se sube uno a las cosas): `node pruebas/sala.mjs`.
+  Son dos jugadores en una sala de mentira, uno hace cosas y el otro mira si las ve. Tarda unos dos minutos; `--solo jeep,kayak` prueba solo eso.
+  Con `--contra origin/main`, el segundo lleva la versión publicada: así sabes que la tuya y la de quien aún no ha recargado se entienden.
 - Sube la versión en los dos sitios, con el mismo número: `KITE_VER` en `escenario.js` y `kite-ver` en `index.html`.
 - Incluye `docs/MAPA.md` en el cambio: lo actualiza el revisor.
 - Al terminar, di qué has probado y qué no.
