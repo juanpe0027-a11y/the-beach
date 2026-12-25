@@ -28,8 +28,8 @@ LOS ICONOS: un solo juego de dibujos, todos con el mismo trazo, en lugar de emoj
 
 ESCENARIO: cielo, luz, agua y piezas básicas. La tierra (playas, edificios, puertos) está en tierra.js, hecha con el mapa real (mapa.js). Todo en metros, a escala 1:1: la costa corre a lo largo de X, el mar está en -Z y la tierra en +Z. +X = sur (Pantalán), -X…
 
-- Ofrece: `clamp` (60), `T` (55), `V3` (49), `TAU` (47), `lerp` (45), `groundH` (41), `camera` (40), `MAT` (36), `scene` (35), `smooth` (28), `canvasTex` (27), `UP` (25), `IS_MOBILE` (24), `$` (21), `G_` (21), `groundC` (21), `surfaceH` (17), `marAt` (11), `renderer` (11), `shoreZ` (11), `U` (10), `MAR` (7), `TERR` (6), `box` (6), `rnd` (4) y 21 más
-- Lo usan: calles.js, tierra.js, nautico.js, humano.js, pelo.js, actividades.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, cupe.js, control.js, trafico.js, plataformas.js, acuaticas.js, bar.js, barcos.js, papel.js, pelea.js, viento.js, material.js, estado.js, controles.js, fisica.js, postura.js, camara.js, minimapa.js, sonido.js, inicio.js, sala.js, notas.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, fondo.js, buceo.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, equipo.js, destinos.js, mejoras/graficos.js, mejoras/coches.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/agua.js, mejoras/personas.js, mejoras/plantas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, arranque.js
+- Ofrece: `clamp` (64), `T` (59), `TAU` (50), `V3` (50), `lerp` (47), `groundH` (41), `camera` (40), `MAT` (37), `scene` (36), `smooth` (29), `canvasTex` (28), `UP` (25), `IS_MOBILE` (24), `$` (21), `G_` (21), `groundC` (21), `surfaceH` (17), `marAt` (11), `renderer` (11), `shoreZ` (11), `U` (10), `MAR` (7), `box` (7), `rnd` (7), `TERR` (6) y 21 más
+- Lo usan: calles.js, tierra.js, nautico.js, humano.js, pelo.js, actividades.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, cupe.js, control.js, trafico.js, plataformas.js, acuaticas.js, bar.js, barcos.js, papel.js, pelea.js, viento.js, material.js, estado.js, controles.js, fisica.js, postura.js, camara.js, minimapa.js, sonido.js, inicio.js, sala.js, notas.js, juego.js, viaje.js, wake-agua.js, wake-tabla.js, wake-postura.js, wake-efectos.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, fondo.js, buceo.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, equipo.js, destinos.js, mejoras/graficos.js, mejoras/coches.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/agua.js, mejoras/personas.js, mejoras/plantas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, arranque.js
 - Depende de: mapa.js, siles.js
 
 ## urbe.js (datos generados: no leer ni editar)
@@ -344,8 +344,8 @@ EL MATERIAL QUE SE VE: el esqueleto de grupos del rider, las tablas, el ala de m
 
 EL ESTADO DE LA PARTIDA: el jugador (R), la pausa y el reloj (GAME), las olas, la costa con sus obstáculos y los mensajes en pantalla.
 
-- Ofrece: `R` (48), `GAME` (47), `say` (31), `solidAt` (11), `SPOT` (6), `WAVES` (5), `zoneName` (4), `SPOTS` (3), `setMode` (3), `waveSet` (3), `msg` (2), `updateWaves` (2), `waveRide` (2), `waveSide` (2), `waveTo` (2), `waveUnder` (2)
-- Lo usan: nautico.js, actividades.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, salvamento.js, pantalan.js, policia.js, control.js, trafico.js, plataformas.js, bar.js, barcos.js, papel.js, pelea.js, viento.js, controles.js, fisica.js, postura.js, camara.js, minimapa.js, sonido.js, inicio.js, sala.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, buceo.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, equipo.js, destinos.js, mejoras/graficos.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js
+- Ofrece: `GAME` (49), `R` (48), `say` (31), `solidAt` (11), `SPOT` (6), `WAVES` (5), `zoneName` (4), `SPOTS` (3), `setMode` (3), `waveSet` (3), `msg` (2), `updateWaves` (2), `waveRide` (2), `waveSide` (2), `waveTo` (2), `waveUnder` (2)
+- Lo usan: nautico.js, actividades.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, salvamento.js, pantalan.js, policia.js, control.js, trafico.js, plataformas.js, bar.js, barcos.js, papel.js, pelea.js, viento.js, controles.js, fisica.js, postura.js, camara.js, minimapa.js, sonido.js, inicio.js, sala.js, juego.js, viaje.js, wake-postura.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, buceo.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, equipo.js, destinos.js, mejoras/graficos.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js
 - Depende de: viento.js, material.js, base.js, andar.js, escenario.js, surf.js, inicio.js, olas.js, tierra.js
 
 ## controles.js
@@ -436,13 +436,69 @@ EL MAPA EN GRANDE: se abre al tocar el pequeño. Se arrastra, se acerca con dos 
 - Lo usan: andar.js, vuelco.js, moto.js, rescate.js, salvamento.js, barcos.js, papel.js, wake.js, kayak.js, velero.js, pesca.js, buceo.js, compartir.js, recoge.js, menus.js, equipo.js, destinos.js, mejoras/mapa.js
 - Depende de: base.js, surf.js, tierra.js, escenario.js, pantalan.js, iconos.js, minimapa.js, nautico.js, estado.js, olas.js, plataformas.js, acuaticas.js, moto.js, jeep.js, papel.js, policia.js, control.js, quad.js, sala.js, velero.js, pesca.js, buceo.js, rescate.js, sonido.js, controles.js, andar.js, humano.js, material.js, viento.js, camara.js, postura.js
 
+## wake-pantalla.js
+
+LA PANTALLA DEL WAKE: sus marcadores y sus botones, con sus estilos. Lo usa solo wake.js, que le pasa lo que necesita: ahí dentro R, IN, CAM… son los del wake, no los del resto del juego.
+
+- Ofrece: `WAKE_PANTALLA` (1)
+- Lo usan: wake.js
+- Depende de: nada
+
+## wake-agua.js
+
+EL AGUA DEL WAKE: el circuito de la barca y la forma de la estela que deja, que es por donde se salta. Lo usa solo wake.js, que le pasa lo que necesita: ahí dentro R, IN, CAM… son los del wake, no los del resto del juego.
+
+- Ofrece: `WAKE_AGUA` (1)
+- Lo usan: wake.js
+- Depende de: escenario.js
+
+## wake-tabla.js
+
+LAS TABLAS DE WAKE: las cuatro, con sus botas. Primero de cajas y, cuando llega equipo.glb, las de Blender. Lo usa solo wake.js, que le pasa lo que necesita: ahí dentro R, IN, CAM… son los del wake, no los del resto del juego.
+
+- Ofrece: `WAKE_TABLA` (1)
+- Lo usan: wake.js
+- Depende de: escenario.js
+
+## wake-postura.js
+
+LA POSTURA HACIENDO WAKE: cómo dobla las piernas, coge la maneta y agarra la tabla. Lo usa solo wake.js, que le pasa lo que necesita: ahí dentro R, IN, CAM… son los del wake, no los del resto del juego.
+
+- Ofrece: `WAKE_POSTURA` (1)
+- Lo usan: wake.js
+- Depende de: estado.js, escenario.js
+
+## wake-efectos.js
+
+EL AGUA QUE LEVANTA LA TABLA: las cortinas del canto y el rastro de espuma. Lo usa solo wake.js, que le pasa lo que necesita: ahí dentro R, IN, CAM… son los del wake, no los del resto del juego.
+
+- Ofrece: `WAKE_EFECTOS` (1)
+- Lo usan: wake.js
+- Depende de: escenario.js
+
+## wake-mandos.js
+
+LOS MANDOS DEL WAKE: los dos círculos (con sus vueltas y toques) y las teclas, y cómo se dibujan. Lo usa solo wake.js, que le pasa lo que necesita: ahí dentro R, IN, CAM… son los del wake, no los del resto del juego.
+
+- Ofrece: `WAKE_MANDOS` (1)
+- Lo usan: wake.js
+- Depende de: escenario.js, estado.js
+
+## wake-trucos.js
+
+LOS TRUCOS: qué agarre es según hacia dónde va el dedo, cuánto vale cada truco y cómo se llama. Lo usa solo wake.js, que le pasa lo que necesita: ahí dentro R, IN, CAM… son los del wake, no los del resto del juego.
+
+- Ofrece: `WAKE_TRUCOS` (1)
+- Lo usan: wake.js
+- Depende de: nada
+
 ## wake.js
 
 LA BARCA Y EL WAKE: la barca amarrada en el náutico. Te subes, y o la conduces o haces wake detrás de ella. La física de la estela, la cuerda, los saltos y los trucos es la del juego de wakeboard, tal cual (este archivo lo monta trabajo/mapa/wake.py a partir…
 
 - Ofrece: nada
 - Lo usan: nadie
-- Depende de: escenario.js, andar.js, estado.js, material.js, sonido.js, camara.js, sala.js, humano.js, viento.js, barcos.js, viaje.js, actividades.js
+- Depende de: escenario.js, andar.js, estado.js, material.js, sonido.js, camara.js, sala.js, wake-pantalla.js, wake-agua.js, wake-tabla.js, wake-postura.js, wake-efectos.js, wake-mandos.js, humano.js, wake-trucos.js, viento.js, barcos.js, viaje.js, actividades.js
 
 ## kayak.js
 

@@ -62,7 +62,8 @@ Para jugar a mano sin entrar en la sala: `node pruebas/jugar.mjs --ver`.
 
 ## Reglas
 
-- **`wake.js` se edita directamente.** No lo vuelvas a generar con `wake.py`: borraría cambios hechos después.
+- **`wake.js` y sus trozos (`wake-*.js`) se editan directamente.** No los vuelvas a generar con `wake.py`: borraría cambios hechos después.
+  Dentro de ellos, `R`, `IN`, `RIDER`, `CAM`, `say`… son los del wake: si un trozo necesita algo más de `wake.js`, pásaselo en su llamada.
 - **Si GitHub rechaza tu subida** porque hay cambios nuevos: `git pull`, conserva los dos trabajos, usa el siguiente número de versión, repite las
   pruebas y sube. Nunca `git push --force`.
 - **Un cambio, un tema.** No reordenes de paso lo que no te han pedido.
