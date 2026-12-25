@@ -256,6 +256,10 @@ const KET = (() => {
   const A = { tt: 0, i: 0, free: true, ev: 0, h: 0, hold: 0, ox: 0, oz: 0, oh: 0, stk: 0, far: 0, cd: 0, esp: false }, vuelta = d => ((d + PER / 2) % PER + PER) % PER - PER / 2;
   // Si andas por el puerto y nadie lo usa, está en su amarre: la vuelta dura media hora y casi nunca lo encontrabas. Zarpa al subirte o al irte
   const PTO = 230, cercaDe = (o, x, z, d) => Math.hypot(o.x - x, o.z - z) < d;
+  const enVista = () => {   // con margen: los palos asoman antes que el casco
+    camera.getWorldDirection(cA); const dx = S.x - camera.position.x, dz = S.z - camera.position.z, d = Math.hypot(dx, dz) || 1;
+    return d < 25 || (cA.x * dx + cA.z * dz) / (d * (Math.hypot(cA.x, cA.z) || 1)) > 0.45;
+  };
   function espera() {
     if (A.esp) {
       if (on.v || peersOn().length) { A.esp = false; A.tt = -25; engancha(); } else if (!cercaDe(R, BERTH[0], BERTH[1], PTO + 70)) A.esp = on.auto = false;
@@ -263,7 +267,7 @@ const KET = (() => {
       return A.esp;
     }
     if (on.v || !GAME.running || peersOn().length || !cercaDe(R, BERTH[0], BERTH[1], PTO)) return false;
-    const aqui = cercaDe(S, BERTH[0], BERTH[1], 3); if (!aqui && cercaDe(S, R.x, R.z, 300)) return false;   // que no desaparezca a la vista
+    const aqui = cercaDe(S, BERTH[0], BERTH[1], 3); if (!aqui && cercaDe(S, R.x, R.z, 300) && enVista()) return false;   // que no desaparezca a la vista
     if (!aqui && Object.values(NET.peers).some(P => P.st && P.st.p && cercaDe(P.st, S.x, S.z, 300))) return false;
     toma(); return A.esp = true;
   }

@@ -89,7 +89,7 @@ async function mandos() {
   di(await hasta(`document.getElementById('hud').dataset.mando==='ped'&&document.querySelector('#pFre b').textContent==='Marcha atrás'`, 3000), 'parado, el freno es la marcha atrás');
   await pulsa('#pGas', 1); di(await hasta('JEEP.v>3', 6000), 'pedal de acelerar'); await pulsa('#pGas', 0);
   await pulsa('#pFre', 1); di(await hasta('JEEP.v<-.5', 9000), 'pedal de frenar y marcha atrás'); await pulsa('#pFre', 0);
-  await js(`setPh('free');landAt(...KET.DOCK)`);
+  await js(`setPh('free');landAt(...KET.DOCK);WK.cy=1.57;WK.look=null;WK.camT=0`);   // mirando a tierra
   di(await hasta('KET.S.moor&&Math.hypot(KET.S.x-KET.BERTH[0],KET.S.z-KET.BERTH[1])<1&&!KET.on.v', 4000), 'en el puerto, el velero está en su amarre');
   for (const [k, va] of [['velero', 'KET.on.v'], ['mar', `R.state==='ride'&&!KET.on.v`], ['playa', `R.toShore||R.state==='walk'`]]) {
     await js(`document.getElementById('hMenu').click();document.getElementById('paActs').click();document.querySelector('#destinos [data-k=${k}]').click()`);
