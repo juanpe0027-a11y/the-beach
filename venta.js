@@ -217,8 +217,8 @@ const VENTA = (() => {
   // =====================================================================================
   //  LA ESCENA: [quién, qué voz, rótulo, segundos] o el nombre de lo que hace
   // =====================================================================================
-  const GUION = [['v', 'a', '¡La chapa es peso! Ahora va más aligerado', 5.6], ['v', 'b', '¡Desde dentro casi ni se ve el golpe!', 2.9], ['c', 'c', 'Pero... está muy mal el coche', 3.2], ['v', 'd', '¡Mira, que te lo arranco!', 4.1],
-    ['sube'], ['arranca', 3.7], ['v', 'e', '¡Es una pasada! ¡Aún tiene la radio de casa!', 3.6], ['humea', 5.4], ['baja'], ['descansa', 45]];
+  const GUION = [['v', 'a', 'Que no, hombre, que la chapa es peso. Ahora va más aligerado', 6.7], ['v', 'b', 'Y desde dentro casi ni se ve el golpe', 2.8], ['c', 'c', 'Ya... pero es que está muy mal el coche, ¿no?', 3.9], ['v', 'd', '¡Qué va, hombre! Espera, que te lo arranco', 4.1],
+    ['sube'], ['arranca', 3.7], ['v', 'e', '¡Buah, es una pasada! ¡Y aún tiene la radio de casa!', 3.6], ['humea', 5.4], ['baja'], ['descansa', 45]];
   const Q = { i: -1, t: 0, n: 0, pu: 0 }; let me = 0;
   function pasa() {
     Q.i = (Q.i + 1) % GUION.length; Q.t = 0; Q.n = 0; const p = GUION[Q.i];

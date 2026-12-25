@@ -59,6 +59,10 @@ async function partida() {
     ['tras el gol, el partido sigue', `window.__r0=__PAR.M.reloj`, 11000, `__PAR.M.reloj<__r0-1&&__PAR.J.every(p=>Number.isFinite(p.u+p.v+p.h))`],
     ['salir del campo', `IN.kb.Enter=true`, 700, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible)`],
     ['el botón de jugar al fútbol se deja tocar', ``, 700, `(()=>{const b=document.getElementById('bFut'),r=b.getBoundingClientRect();return r.width>0&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()`],
+    ['tenis: sacar y que bote en su cuadro', `TENIS.llega();document.querySelector('#tenis .jugar').click();TENIS.saca(0,.6,0)`, 1300,
+      `WK.ph==='tenis'&&TENIS.M.falta===0&&(TENIS.M.botes===1||TENIS.M.de===1)`],
+    ['los botones del tenis se dejan tocar', ``, 300, `[...document.querySelectorAll('#tenB button:not(.no),#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`],
+    ['salir del tenis', `IN.kb.Enter=true`, 900, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible&&camera.near<1&&canWalk(R.x,R.z))`],
   ];
   for (const [n, haz, ms, bien] of P) {
     const antes = errores.length; let ok = false, nota = '';

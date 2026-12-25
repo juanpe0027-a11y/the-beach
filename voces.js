@@ -3,7 +3,7 @@
 const VOZ = {
   buf: {}, src: null, fin: 0, o: null,
   vol: d => d > 60 ? 0 : 1.5 / (1 + (d / 10) ** 2) * Math.min(1, (60 - d) / 15),   // al lado, entera; a 10 m la mitad; a 30 m, un hilo; a 60 m, nada
-  pre(l) { if (SFX.ctx) for (const n of l) if (!VOZ.buf[n]) VOZ.buf[n] = fetch(`voz-${n}.mp3?v=1`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => new Promise((ok, no) => SFX.ctx.decodeAudioData(b, ok, no))).catch(() => null); },
+  pre(l) { if (SFX.ctx) for (const n of l) if (!VOZ.buf[n]) VOZ.buf[n] = fetch(`voz-${n}.mp3?v=2`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => new Promise((ok, no) => SFX.ctx.decodeAudioData(b, ok, no))).catch(() => null); },
   di(n, o) {   // o = quien habla: {x, z}, y se le sigue mientras habla
     if (!SFX.on || !SFX.ctx) return; VOZ.pre([n]); const c = SFX.ctx, t0 = c.currentTime;
     VOZ.buf[n].then(b => {

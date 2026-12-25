@@ -251,6 +251,7 @@ const EQUIPO = (() => {
     jeep: ['car-4wd', '4x4', /^4x4/],
     quad: ['quad', 'Quad', /^Quad/],
     futbol: ['ball-football', 'Fútbol', /^Fútbol/],
+    tenis: ['ball-tennis', 'Tenis', /^Tenis/],
     buggy: ['car-4wd', 'Buggys', /^Buggys/],
     grua: ['crane', 'Grúas', /^Grúas/],
   };

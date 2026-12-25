@@ -115,11 +115,11 @@ const CTL = (() => {
     const pl = L.flatMap(c => [[c, -1, 0], [c, 1, 0]]); if (L.length < 2) pl.push([A, -1, 1], [A, 1, 1]);   // si solo queda un coche, van los cuatro en él
     const sen = S.cops.filter(p => p.s === 'seat' && L.includes(p.car)); for (const p of sen) { const k = pl.findIndex(q => q[0] === p.car && q[1] === p.seat && q[2] === (p.tr || 0)); if (k >= 0) pl.splice(k, 1); }
     S.cops.filter(p => !sen.includes(p)).sort((a, b) => d(a) - d(b)).forEach(p => { [p.car, p.seat, p.tr] = pl.shift() || [A, 1, 1]; p.stuck = 0; if (p.s !== 'run') setCop(p, 'run'); }); for (const p of S.cops) p.ac = 'nada';
-    di(cerca(S), '¡Que se escapa! ¡A por él!', 'fuga'); say('¡FUGA!<small>' + txt + ' · piérdelos de vista</small>', 'fall', 3); sfxThump(80, 0.35, 0.25);
+    di(cerca(S), '¡Oye, que se va! ¡Que se nos escapa!', 'fuga'); say('¡FUGA!<small>' + txt + ' · piérdelos de vista</small>', 'fall', 3); sfxThump(80, 0.35, 0.25);
   }
   function detiene(S, p) {
     const en = montado(); if (en) { CAR.v = 0; CAR.gas = 0; CAR.st = 0; if (WK.ph !== 'drive') CAR.seat = Math.max(CAR.seat, 0.01); const s = carLocal(p.x, p.z)[1] < 0 ? -1 : 1, d = [s, -s].map(q => copDoor(CAR, q)).find(q => canWalk(...q)) || copDoor(CAR, s); CAR.p0 = d; } else CAR.seat = 0;
-    for (const q of S.cops) if (q.s === 'run') setCop(q, q === p ? 'hold' : 'run'); p.at = en ? CAR.p0 : [R.x, R.z]; for (const c of S.cars) c.v = 0; CTL.preso = { cops: S.cops, imm: 0, free: false, fin: 'MULTA PUESTA<small>la próxima vez, para y enseña los papeles</small>' }; WK.mix = 1; WK.press = true; setPh('arrest'); fase(S, 'preso'); di(p, 'Se acabó. Queda detenido.', 'pol-preso'); say('¡DETENIDO!<small>te han cogido los del control</small>', 'fall', 3.4); sfxThump(80, 0.4, 0.25);
+    for (const q of S.cops) if (q.s === 'run') setCop(q, q === p ? 'hold' : 'run'); p.at = en ? CAR.p0 : [R.x, R.z]; for (const c of S.cars) c.v = 0; CTL.preso = { cops: S.cops, imm: 0, free: false, fin: 'MULTA PUESTA<small>la próxima vez, para y enseña los papeles</small>' }; WK.mix = 1; WK.press = true; setPh('arrest'); fase(S, 'preso'); di(p, 'Bueno, pues ya está. Quedas detenido.', 'pol-preso'); say('¡DETENIDO!<small>te han cogido los del control</small>', 'fall', 3.4); sfxThump(80, 0.4, 0.25);
   }
   function reparte(S) {   // tras detenerte: dos se llevan el coche robado y los otros dos, el suyo
     const D = S.cars.find(c => c.fuera && !c.who && dJ(c) < 45 && !(CAR === c && montado())); if (D) {
@@ -216,7 +216,7 @@ const CTL = (() => {
       if (CAR.ctl && alVolante() && GAME.running && R.state === 'walk' && VID.rol() !== 'poli' && !CTL.preso && !S.imm && d < S.r + 14) { S.tr.length = 0; fuga(S, 'es el coche que les robaste'); return; }
       bots(S, dt);
       S.cops.forEach((p, i) => { if (S.b && S.b.p === p) return; const q = S.post[i], n = dJ(p), a = q[2] + 0.5 * Math.sin(S.t * 0.4 + i); p.ac = 'jarras'; if (Math.hypot(q[0] - p.x, q[1] - p.z) > 0.6 && p.stuck < 3) { p.ac = 'nada'; copGo(p, q[0], q[1], 1.6, dt); } else copFace(p, n < 16 ? R.x : p.x + Math.cos(a), n < 16 ? R.z : p.z + Math.sin(a), dt); if (alVolante()) copDodge(p, dt); else if (n < 6 && !p.hola && WK.ph === 'free' && GAME.running) { p.hola = true; di(p, (VID.rol() === 'poli' ? ['¡Hombre, compañero!', '¿Te quedas al control?', 'Hoy hay faena', 'Échanos una mano'] : ['¡Buenas!', '¿Todo bien?', 'Circule, circule', 'Vaya sol, ¿eh?'])[i], i % 2 ? null : 'pol-hola', 2.4); } if (n > 30) p.hola = false; });
-      if (u && (d < S.r + 14 && viene || d < S.r - 3)) { fase(S, 'alto'); S.b = null; S.tr.length = 0; S.dm = d; S.dq = S.q = 0; S.p = cerca(S); di(S.p, '¡Alto! Control de policía', 'para', 3.6); say('CONTROL DE POLICÍA<small>frena y para al lado del agente</small>', 'info', 3.2); } return;
+      if (u && (d < S.r + 14 && viene || d < S.r - 3)) { fase(S, 'alto'); S.b = null; S.tr.length = 0; S.dm = d; S.dq = S.q = 0; S.p = cerca(S); di(S.p, 'Buenas... Pare aquí, por favor', 'para', 4.2); say('CONTROL DE POLICÍA<small>frena y para al lado del agente</small>', 'info', 3.2); } return;
     }
     const p = S.p, en = montado();
     if (S.f === 'preso') { for (const q of S.cops) if (!anda(q, dt)) { if (dJ(q) > 3) copGo(q, R.x + Math.cos(q.i * 1.6) * 2.4, R.z + Math.sin(q.i * 1.6) * 2.4, q.tipo.v, dt); else copFace(q, R.x, R.z, dt); q.ac = q.sp < 0.4 ? 'jarras' : 'nada'; } if (WK.ph !== 'arrest') { CTL.preso = null; vuelve(S, 60); } return; }
@@ -238,12 +238,12 @@ const CTL = (() => {
     if (Math.hypot(R.x - S.a[0], R.z - S.a[1]) > (en ? 4.5 : 9) || en && v > 4) { fuga(S, S.f === 'mira' ? 'te has dejado los papeles' : 'sin enseñar los papeles'); return; }
     const [x, z] = en ? ventana(p) : [R.x + Math.cos(R.h) * 1.1, R.z + Math.sin(R.h) * 1.1], ok = Math.hypot(x - p.x, z - p.z) < 0.5 || S.t > 5; if (ok) copFace(p, R.x, R.z, dt); else copGo(p, x, z, 2.4, dt);
     if (S.f === 'pide') {
-      p.ac = ok ? 'mano' : 'nada'; if (ok && !S.q) { S.q = 1; S.t2 = 0; di(p, 'Documentación, por favor', 'doc', 4); say('DOCUMENTACIÓN<small>dásela, o acelera y date a la fuga</small>', 'info', 3.4); }
+      p.ac = ok ? 'mano' : 'nada'; if (ok && !S.q) { S.q = 1; S.t2 = 0; di(p, 'Hola, buenas. ¿Me deja la documentación?', 'doc', 4.2); say('DOCUMENTACIÓN<small>dásela, o acelera y date a la fuga</small>', 'info', 3.4); }
       if (S.q) { S.t2 += dt; if (S.t2 > 9) { S.t2 = 0; di(p, ['¿Me deja la documentación?', 'Los papeles, por favor'][Math.random() * 2 | 0]); } } return;
     }
-    p.ac = S.t < 0.7 ? 'mano' : S.t < 5.2 ? 'lee' : 'pase'; if (S.q === 2 && S.t > 1) { S.q = 3; if (en && CAR.K.bug) di(p, 'A ver, a ver... ¿Y este buggy?', 'buggy', 3.4); else di(p, 'A ver... carné, seguro, ITV...', 'mira', 3.4); }
+    p.ac = S.t < 0.7 ? 'mano' : S.t < 5.2 ? 'lee' : 'pase'; if (S.q === 2 && S.t > 1) { S.q = 3; if (en && CAR.K.bug) di(p, 'Uy, uy, uy... ¿Y este buggy de dónde sale?', 'buggy', 4); else di(p, 'El carné, el seguro... Vale. ¿Y la ITV?', 'mira', 4.2); }
     if (S.t > 5.4 && en && CAR.K.bug) {   // los buggys del circuito llevan el escape sin homologar: denuncia y a seguir
-      di(p, '¡Ese tubo de escape no está homologado! ¡Denuncia!', 'tubo', 5);
+      di(p, 'Hombre... ese escape no está homologado, ¿eh? Pues nada, denuncia', 'tubo', 5);
       say('¡DENUNCIA!<small>200 € de multa · puedes seguir</small>', 'fall', 3.6);
       R.score = Math.max(0, R.score - 200);
       sfxThump(90, 0.3, 0.2);
@@ -252,7 +252,7 @@ const CTL = (() => {
       S.pase = { p, t: 3 };
       return;
     }
-    if (S.t > 5.4) { di(p, 'Todo en orden. ¡Buen viaje!', 'ok', 3.4); say('PUEDES PASAR<small>todo en orden</small>', 'clean', 2.4); vuelve(S, 90); S.pase = { p, t: 3 }; }
+    if (S.t > 5.4) { di(p, 'Pues nada, todo en orden. ¡Buen viaje!', 'ok', 3.4); say('PUEDES PASAR<small>todo en orden</small>', 'clean', 2.4); vuelve(S, 90); S.pase = { p, t: 3 }; }
   }
   // ---- también paran a los que circulan: uno detrás de otro, los papeles y a seguir
   const quita = c => { c.alto = 0; };

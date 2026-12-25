@@ -188,4 +188,4 @@ function buildCalles() {
     for (const q of along(P, 3.6, off)) if (q.x > xa && q.x < xb && cls(q.x, q.z) === 2 && groundC(q.x, q.z) !== G_.BUILD && !OBST.some(o => Math.hypot(o[0] - q.x, o[1] - q.z) < 1.4)) { tt.push({ x: q.x, y: groundH(q.x, q.z), z: q.z, ry: -q.a }); OBST.push([q.x, q.z, 1.05]); }
   tt.mv = { r: 1, ma: 34, tu: 4, al: 0.4 }; instChunks(mergeParts(st), MAT(0xffffff, 0.75, 0, V), tt, true); return hg;
 }
-function updateCalles() { const p = camera.position, d = IS_MOBILE ? 95 : 150, h = p.y > 60; for (const [m, x, z] of URB.near) m.visible = !h && Math.abs(x - p.x) < d && Math.abs(z - p.z) < d; }
+function updateCalles() { const p = camera.position, d = IS_MOBILE ? 95 : 150, h = p.y > 60; for (const [m, x, z, r = d] of URB.near) m.visible = !h && Math.abs(x - p.x) < r && Math.abs(z - p.z) < r; }
