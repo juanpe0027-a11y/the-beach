@@ -180,6 +180,7 @@ function updateKite(dt) {
   if (el < elReq) { el = elReq; KITE.pos.copy(KITE.barC).addScaledVector(dir, LINE * Math.cos(el)); KITE.pos.y += LINE * Math.sin(el); Z.subVectors(KITE.pos, KITE.barC).normalize(); }
   KITE.g.position.copy(KITE.pos);
   KITE.g.updateMatrixWorld(true);
+  KITE.forma(KITE.g, wk ? clamp(WK.kg * 2 - 1, 0, 1) : 0);
   if (wk) { kiteToGround(); Z.subVectors(KITE.pos, KITE.barC).normalize(); }
   // barra y líneas: las delanteras salen del centro, las traseras de los extremos
   const bd = KITE.barDir, c = KITE.barC;
@@ -189,10 +190,10 @@ function updateKite(dt) {
   KITE.ln = 0;
   KITE.line(c, split, 0, 0, 0);
   if (!wk || WK.bar === 'hand') KITE.line(body.localToWorld(V3().addVectors(J.hF, J.hB).multiplyScalar(0.5).add(V3(0, 0.08, 0.12))), c, 0, 0, 0);   // arnés: le tira de la cintura
-  KITE.line(split, KITE.g.localToWorld(V3().copy(KITE.at.fl)), sag, t * 23, 0);
-  KITE.line(split, KITE.g.localToWorld(V3().copy(KITE.at.fr)), sag, t * 23 + 2, 0);
-  KITE.line(V3().copy(c).addScaledVector(bd, -0.26), KITE.g.localToWorld(V3().copy(KITE.at.bl)), sag * 1.1, t * 19 + 4, 1);
-  KITE.line(V3().copy(c).addScaledVector(bd, 0.26), KITE.g.localToWorld(V3().copy(KITE.at.br)), sag * 1.1, t * 19 + 6, 2);
+  KITE.line(split, KITE.g.localToWorld(KITE.ancla(KITE.g, 'fl')), sag, t * 23, 0);
+  KITE.line(split, KITE.g.localToWorld(KITE.ancla(KITE.g, 'fr')), sag, t * 23 + 2, 0);
+  KITE.line(V3().copy(c).addScaledVector(bd, -0.26), KITE.g.localToWorld(KITE.ancla(KITE.g, 'bl')), sag * 1.1, t * 19 + 4, 1);
+  KITE.line(V3().copy(c).addScaledVector(bd, 0.26), KITE.g.localToWorld(KITE.ancla(KITE.g, 'br')), sag * 1.1, t * 19 + 6, 2);
   KITE.lineGeo.setDrawRange(0, KITE.ln);
   KITE.lineGeo.attributes.position.needsUpdate = true; KITE.lineGeo.attributes.color.needsUpdate = true;
   // la tela tiembla en el borde de salida, más con poca tensión

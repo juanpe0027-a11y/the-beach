@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="kite-ver" content="118">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
+<meta name="kite-ver" content="119">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -375,9 +375,9 @@
   // en la web, los archivos se guardan entre visitas hasta que cambia la versión; probando en el ordenador, siempre se leen de nuevo
   const V_ = /^(localhost|127\.)/.test(location.hostname) || !location.protocol.startsWith('http') ? Date.now() : document.querySelector('meta[name="kite-ver"]').content;
   for (const s of ['iconos.js', 'mapa.js', 'siles.js', 'pista-trazado.js', 'escenario.js', 'urbe.js', 'rutas.js', 'calles.js', 'tierra.js', 'nautico.js', 'humano.js', 'pelo.js', 'actividades.js', 'andar.js', 'vuelco.js', 'jeep.js', 'moto.js', 'surf.js', 'olas.js', 'base.js', 'rescate.js', 'voces.js', 'motores.js', 'torre.js', 'puesto.js', 'socorro.js', 'ambulancia.js', 'salvamento.js', 'pantalan.js', 'policia.js', 'quad.js', 'apoyo.js', 'coches.js', 'cupe.js', 'control.js', 'trafico.js', 'plataformas.js', 'acuaticas.js', 'bar.js', 'barcos.js', 'papel.js', 'pelea.js',
-  'viento.js', 'material.js', 'estado.js', 'controles.js', 'fisica.js', 'postura.js', 'camara.js', 'minimapa.js', 'sonido.js', 'inicio.js', 'sala.js', 'notas.js', 'juego.js',
+  'viento.js', 'material.js', 'cometas.js', 'estado.js', 'controles.js', 'fisica.js', 'postura.js', 'camara.js', 'minimapa.js', 'sonido.js', 'inicio.js', 'sala.js', 'notas.js', 'juego.js',
   'viaje.js',
-  'wake-pantalla.js', 'wake-agua.js', 'wake-tabla.js', 'wake-postura.js', 'wake-efectos.js', 'wake-mandos.js', 'wake-trucos.js', 'wake.js', 'kayak.js', 'velero.js', 'fiesta.js', 'pesca.js', 'fondo.js', 'buceo.js', 'gente.js', 'compartir.js', 'recoge.js', 'musica.js', 'menus.js', 'mandos.js',
+  'wake-pantalla.js', 'wake-agua.js', 'wake-tabla.js', 'wake-postura.js', 'wake-efectos.js', 'wake-mandos.js', 'wake-trucos.js', 'wake.js', 'kayak.js', 'velero.js', 'fiesta.js', 'pesca.js', 'fondo.js', 'buceo.js', 'kiters.js', 'gente.js', 'compartir.js', 'recoge.js', 'musica.js', 'menus.js', 'mandos.js',
   'futbol-campo.js', 'futbol.js', 'futbol-figuras.js', 'futbol-sala.js', 'futbol-mando.js', 'pista.js', 'buggys-modelo.js', 'buggys.js', 'crono.js', 'camion-modelo.js', 'muelle.js', 'astillero.js', 'practicos.js', 'carpas.js', 'gruas-modelo.js', 'carga.js', 'gruas.js', 'carretillas.js', 'estibadores.js', 'equipo.js', 'destinos.js',
   'mejoras/graficos.js', 'mejoras/coches.js', 'mejoras/vehiculos.js', 'mejoras/todoterreno.js', 'mejoras/agua.js', 'mejoras/personas.js', 'mejoras/plantas.js', 'mejoras/fluidez.js', 'mejoras/nitidez.js', 'mejoras/mapa.js', 'mejoras/previa.js', 'mejoras/memoria.js', 'mejoras/encendido.js', 'arranque.js']) document.write('<script src="' + s + '?v=' + V_ + '"><\/script>');</script>
 </body>

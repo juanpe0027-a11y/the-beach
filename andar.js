@@ -69,17 +69,18 @@ function toBeach(fx) {
 }
 
 // ---- dónde se posa la cometa: a un lado del rider, dentro de la ventana de viento, sobre arena y sin sombrillas
-function kiteSpot() {
+function kiteSpot(ya) {   // ya: sitios que ya tienen cometa
   const D = WIND.D, E = WIND.E0; let best = null;
-  for (const [a, pen] of [[1.45, 0], [-1.45, 0], [1.15, 1], [-1.15, 1], [0.8, 2], [-0.8, 2], [0.4, 3], [-0.4, 3], [1.9, 3], [-1.9, 3], [2.5, 5], [-2.5, 5]]) for (const L of [20.5, 15, 11]) {
+  for (const [a, pen] of [[1.45, 0], [-1.45, 0], [1.15, 1], [-1.15, 1], [0.8, 2], [-0.8, 2], [0.4, 3], [-0.4, 3], [1.9, 3], [-1.9, 3], [2.5, 5], [-2.5, 5]]) for (const L of ya ? [20.5, 17.5, 15, 13, 11, 24, 28] : [20.5, 15, 11]) {
     const x = R.x + (D.x * Math.cos(a) + E.x * Math.sin(a)) * L, z = R.z + (D.z * Math.cos(a) + E.z * Math.sin(a)) * L; let s = pen + (L < 20 ? 2 : 0);
     for (const [u, v] of [[0, 0], [4, 0], [-4, 0], [0, 3], [0, -3]]) { const h = groundH(x + u, z + v), c = groundC(x + u, z + v); if (h < 0.35 || c === G_.BUILD || c === G_.ROCK) s += 20; }
     for (const o of OBST) if ((o[0] - x) ** 2 + (o[1] - z) ** 2 < (o[2] + 4.6) ** 2) s += 3;
     for (const o of [...BASE.items, ...CARS]) if ((o.x - x) ** 2 + (o.z - z) ** 2 < 36) s += 4;
+    if (ya) for (const o of ya) { const d = Math.hypot(o.x - x, o.z - z); if (d < 9) s += 2 * (9 - d); }
     if (!best || s < best.s) best = { s, x, z };
   }
-  const F = WIND.F, Y = V3(F.x, 0, F.z).normalize(), Z = V3(0, -1, 0), X = V3().crossVectors(Y, Z);   // apoyada en el borde de ataque, con las puntas hacia arriba
-  return { p: V3(best.x, groundH(best.x, best.z) + 0.34, best.z), q: new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, Z)) };
+  // apoyada en todo el borde de ataque, con la tela y las puntas hacia arriba
+  return { p: V3(best.x, groundH(best.x, best.z), best.z), q: COMETAS.qSuelo(WIND.F, new T.Quaternion()) };
 }
 
 // =====================================================================================
@@ -135,12 +136,13 @@ function updateWalk(dt, S) {
     if (WK.v < 0.5 || t > 1.3) { R.v = 0; setPh('up'); WK.x0 = R.x; WK.z0 = R.z; moveGear('bd', boardGroup, 'hand', 0.9); if (!kite) moveGear('wg', handObj(), 'hand', 0.9); }
   } else if (WK.ph === 'up') {   // coge la tabla y sube por la playa
     WK.mix = ease(t / 0.8); WK.carry = ease((t - 0.2) / 0.6); WK.right = WK.carry; WK.cr = 0.75 * Math.sin(Math.PI * clamp(t / 0.95, 0, 1));
-    dir = WK.in; if (t > 0.8) want = 2.0; const far = Math.hypot(R.x - WK.x0, R.z - WK.z0);
+    dir = WK.in; if (t > 0.8) want = 2.0; if (kite && t > 1 && t - dt <= 1 && window.__KTR) KITERS.llama(kiteSpot().p); const far = Math.hypot(R.x - WK.x0, R.z - WK.z0);
     if (t > 2 && (groundH(R.x, R.z) > 0.85 && far > 5 || far > 24 || WK.stuck > 20 || t > 14)) { if (kite) { WK.ks = kiteSpot(); setPh('kite'); } else { setPh('drop'); } }
-  } else if (WK.ph === 'kite') {   // baja la cometa a la arena
-    dir = Math.atan2(WK.ks.p.z - R.z, WK.ks.p.x - R.x); turn = 3; WK.kg = ease((t - 0.3) / 2.6); WK.cr = 0.12 * WK.kg;
-    if (WK.kg > 0.93 && !WK.dust) { WK.dust = true; for (let i = 0; i < 26; i++) emit(WK.ks.p.x + (Math.random() - 0.5) * 6, WK.ks.p.y, WK.ks.p.z + (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, 0.6 + Math.random() * 1.2, (Math.random() - 0.5) * 2, 0.3, 0.8); sfxBurst(0.4, 900, 200, 0.18); }
-    if (t > 3.1) { WK.dust = false; setPh('drop'); }
+  } else if (WK.ph === 'kite') {   // baja la cometa: quien ayuda la coge por el borde de ataque y la deja en la arena
+    if (t <= dt * 1.5) { WK.esp = 0; if (window.__KTR) KITERS.llama(WK.ks.p); } if (t > 0.2 && t < 0.35 && window.__KTR && !KITERS.listo() && (WK.esp += dt) < 5) WK.t = 0.2;
+    dir = Math.atan2(WK.ks.p.z - R.z, WK.ks.p.x - R.x); turn = 3; WK.kg = COMETAS.baja(Math.max(0, WK.t - 0.3)) / 2;
+    if (WK.kg > 0.9 && !WK.dust) { WK.dust = true; for (let i = 0; i < 26; i++) emit(WK.ks.p.x + (Math.random() - 0.5) * 6, WK.ks.p.y, WK.ks.p.z + (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, 0.6 + Math.random() * 1.2, (Math.random() - 0.5) * 2, 0.3, 0.8); sfxBurst(0.4, 900, 200, 0.18); }
+    if (WK.t > 5.5) { WK.dust = false; WK.kg = 1; if (window.__KTR) { KITERS.dice(['¡Buena sesión!', '¡Ya la tienes!', '¡Vaya saltos!']); KITERS.suelta(); } setPh('drop'); }
   } else if (WK.ph === 'drop') {   // se agacha y lo deja todo en el suelo
     if (!WK.gear) {
       const s = Math.sin(R.h), c = Math.cos(R.h), x = R.x + c * 0.55 + s * 0.35, z = R.z + s * 0.55 - c * 0.35;
@@ -163,17 +165,22 @@ function updateWalk(dt, S) {
     const sube = !!(IN.btn.exit || k.Enter), se = sube && !WK.pe && WK.t > 0.25; WK.pe = sube; if (se) { if (WK.ps) { SH.empieza(WK.ps); return; } if (WK.ns) { beginSled(WK.ns); return; } if (car) { beginCar(); WK.press = true; return; } }   // el botón naranja: subir
     const act = IN.btn.jump || k.Enter; if (act && !WK.press) { if (near) { beginBack(); fija(null); WK.pe = true; } else if (item) takeItem(item); else if (col) VID.actua(col); else if (WK.obj) VID.coge(WK.obj); } WK.press = act; if (WK.sl > 0) want = 0; if (WK.gp > 0.5) want = Math.min(want, 0.6);
   } else if (WK.ph === 'go') {
+    if (kite && t <= dt * 1.5 && window.__KTR) KITERS.llama(WK.ks.p);
     const G = WK.gear, c = Math.cos(G.a - 0.5), s = Math.sin(G.a - 0.5), gx = G.x - c * 0.55 - s * 0.35, gz = G.z - s * 0.55 + c * 0.35, d = Math.hypot(gx - R.x, gz - R.z);
     if (d < 0.2 || t > 4) WK.arr = true;
     if (WK.arr) { dir = Math.atan2(G.z - R.z, G.x - R.x); if (Math.abs(angDiff(R.h, dir)) < 0.25 || t > 9) { WK.arr = false; setPh('pick'); } }
     else { dir = Math.atan2(gz - R.z, gx - R.x); want = Math.min(3.4, d * 2.5 + 0.25); turn = 9; }
   } else if (WK.ph === 'pick') {
-    WK.cr = Math.sin(Math.PI * clamp(t / 1.6, 0, 1)); if (t > 0.6 && WK.bd.to === 'ground') { moveGear('bd', boardGroup, 'hand', 0.7); if (!kite) moveGear('wg', handObj(), 'hand', 0.8); WK.bar = 'hand'; }
-    if (t > 0.6) WK.carry = WK.right = ease((t - 0.6) / 0.6);
+    WK.cr = Math.sin(Math.PI * clamp(t / 1.6, 0, 1)); if (t > 0.6 && WK.bar === 'ground') { if (!kite) { moveGear('bd', boardGroup, 'hand', 0.7); moveGear('wg', handObj(), 'hand', 0.8); } WK.bar = 'hand'; }   // con la cometa, primero la barra
+    if (t > 0.6) { WK.right = ease((t - 0.6) / 0.6); WK.carry = kite ? 0 : WK.right; }
     if (t > 1.65) { WK.cr = 0; WK.in = inland(R.x, R.z); if (Math.abs(groundH(R.x, R.z)) > 1.3) { const z = shoreZ(R.x); WK.in = z < 400 ? Math.PI / 2 : WK.in; } if (kite) { setPh('launch'); snapKite(); KITE.el = 0.9; } else setPh('in'); }
-  } else if (WK.ph === 'launch') {   // la cometa se levanta de la arena
-    dir = Math.atan2(WK.ks.p.z - R.z, WK.ks.p.x - R.x); turn = 3; WK.kg = 1 - ease((t - 0.2) / 2.4); if (t > 0.3 && !WK.dust) { WK.dust = true; for (let i = 0; i < 22; i++) emit(WK.ks.p.x + (Math.random() - 0.5) * 6, WK.ks.p.y, WK.ks.p.z + (Math.random() - 0.5) * 2, WIND.D.x * 2, 0.8 + Math.random() * 1.4, WIND.D.z * 2, 0.3, 0.9); sfxBurst(0.7, 1400, 300, 0.2); }
-    if (t > 2.7) { WK.kg = 0; WK.dust = false; KITE.qSave = null; setPh('in'); }
+  } else if (WK.ph === 'launch') {   // entre dos: la sujetan de pie, le haces la señal con el pulgar, la sueltan y sube
+    if (t <= dt * 1.5) { WK.esp = 0; if (window.__KTR) KITERS.llama(WK.ks.p); } if (t > 0.2 && t < 0.35 && window.__KTR && !KITERS.listo() && (WK.esp += dt) < 6) WK.t = 0.2;
+    const q = WK.t - 0.3, S = (a, b) => smooth(a, a + 0.4, q) * (1 - smooth(b, b + 0.4, q)); dir = Math.atan2(WK.ks.p.z - R.z, WK.ks.p.x - R.x); turn = 3; WK.kg = COMETAS.sube(Math.max(0, q)) / 2; WK.pul = S(2.1, 3.5);
+    if (window.__KTR) KITERS.senal(S(1.7, 3.1));
+    if (q > 3.6 && !WK.dust) { WK.dust = true; if (window.__KTR) { KITERS.suelta(); KITERS.dice(['¡Arriba!', '¡Va!', '¡Buen viento!']); } for (let i = 0; i < 22; i++) emit(WK.ks.p.x + (Math.random() - 0.5) * 6, WK.ks.p.y, WK.ks.p.z + (Math.random() - 0.5) * 2, WIND.D.x * 2, 0.8 + Math.random() * 1.4, WIND.D.z * 2, 0.3, 0.9); sfxBurst(0.7, 1400, 300, 0.2); }
+    WK.cr = Math.sin(Math.PI * clamp((q - 4.8) / 1.2, 0, 1)); if (q > 5.3 && WK.bd.to === 'ground') moveGear('bd', boardGroup, 'hand', 0.6); WK.carry = ease((q - 5.3) / 0.6);   // y recoge la tabla del suelo
+    if (q > 6.1) { WK.kg = WK.cr = WK.pul = 0; WK.carry = 1; WK.dust = false; KITE.qSave = null; setPh('in'); }
   } else if (WK.ph === 'in') {   // baja hasta el agua
     if (!WK.side) WK.side = leaveSide(WK.in);
     { const P = postNear(); if (Math.hypot(R.x - P.x, R.z - P.z) < 45) WK.in = Math.atan2(R.z - P.out[1], R.x - P.out[0]); }   // desde la base, directo al agua
@@ -261,7 +268,7 @@ function poseWalk(W, h, mode, t) {
 const JR = {};
 function poseShore(t) {   // la de a pie, mezclada con la de navegar al bajarse y al subirse
   if (WK.mix < 0.999) { R.state = 'ride'; computePose(t); R.state = 'walk'; for (const k in J) if (J[k].isVector3) (JR[k] ||= V3()).copy(J[k]); }
-  poseWalk(WK, HUMAN, GAME.mode, t); VID.pose(t); if (PL.lean > 0) poseLean(PL.lean, t); if (WK.ph === 'steal' || WK.ph === 'arrest') poseRobo(t);
+  poseWalk(WK, HUMAN, GAME.mode, t); VID.pose(t); if (WK.pul > 0.01 && WK.ph === 'launch') { J.aF.lerp(wkT.a.set(0.36, 1.62, 0.4), WK.pul); J.eF.lerp(wkT.b.lerpVectors(J.sF, J.aF, 0.5).add(wkT.a.set(0.08, -0.13, 0)), WK.pul); J.gF = lerp(J.gF, 1, WK.pul); } if (PL.lean > 0) poseLean(PL.lean, t); if (WK.ph === 'steal' || WK.ph === 'arrest') poseRobo(t);
   if (WK.mix < 0.999) for (const k in JR) J[k].lerpVectors(JR[k], wkT.b.copy(J[k]), WK.mix);
 }
 let wkLast = 0;
@@ -277,7 +284,7 @@ function placeWalk(t) {
   const wr = GAME.mode !== 'kite' && WK.wg && WK.wg.to === 'ride' && WK.ph === 'mount';
   if (wr) { const k = ease(WK.t / 0.9), o = handObj(), p = o.position.clone(), q = o.quaternion.clone(), sup = GAME.mode === 'sup'; wkT.p.set(-0.34, sup ? 1.12 : 1.98, sup ? 0.16 : -0.12); o.position.lerpVectors(wkT.p, p, k); o.quaternion.copy(sup ? wkT.q2.identity() : Q_WHAND).slerp(q, k); }
   placeGear(dt);
-  if (HUMAN) poseHuman(HUMAN, J);
+  if (HUMAN) { poseHuman(HUMAN, J); if (WK.pul > 0.3 && WK.ph === 'launch' && window.__KTR) KITERS.pulgar(HUMAN, 'l'); }
 }
 
 // ---- la cometa en tierra: se llama desde updateKite cuando ya está calculada la posición de vuelo
@@ -285,6 +292,7 @@ function kiteToGround() {
   if (WK.kg <= 0 || !WK.ks) return;
   const k = WK.kg, C = KITE.barC, g = KITE.g, a = wkT.a.subVectors(g.position, C), b = wkT.b.subVectors(WK.ks.p, C), L = lerp(a.length(), b.length(), k);
   KITE.qSave = g.quaternion.clone();   // la orientación de vuelo sigue su cuenta por debajo
+  if (WK.ph === 'kite' || WK.ph === 'launch') { COMETAS.posa(g, k * 2, C, WK.ks.p, WIND.F); KITE.pos.copy(g.position); return; }
   if (k >= 0.999) g.position.copy(WK.ks.p); else { a.normalize().lerp(b.normalize(), k).normalize(); g.position.copy(C).addScaledVector(a, L); }
   g.quaternion.slerp(WK.ks.q, ease(k * 1.15 - 0.1)); KITE.pos.copy(g.position); g.updateMatrixWorld(true);
 }
