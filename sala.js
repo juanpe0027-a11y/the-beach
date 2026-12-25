@@ -84,7 +84,7 @@ function netSend(dt) {
     if (window.__TW) { const q = __TW.net(), b = __TW.base(); if (q) st.tw = q; if (b) st.tb = b; }
     if (window.__PES) { const q = PES.net(); if (q) { st.pe = q; if (q[0]) st.hid = 1; } } if (window.__BUC) { const q = BUC.net(); if (q) { st.bu = q; st.hid = 1; } }
     if (window.__KET) { const q = KET.net(); if (q) { st.vl = q; if (q[0] || q[7]) st.hid = 1; } }
-    if (WK.ph === 'sled' && WK.sled) st.sl = WK.sled; { const q = pierNet(); if (q) st.sw = q; else if (NAD.on()) st.sw = [1, 0]; } { const q = KAY.net(); if (q) st.kj = q; } { const q = polNet(); if (q) st.pc = q; } { const q = CTL.net(); if (q) st.ct = q; } { const q = VUELCO.net(); if (q) st.vq = q; }
+    if (WK.ph === 'sled' && WK.sled) st.sl = WK.sled; { const q = pierNet(); if (q) st.sw = q; else if (NAD.on()) st.sw = [1, 0]; } { const q = KAY.net(); if (q) st.kj = q; } { const q = polNet(); if (q) st.pc = q; } { const q = CTL.net(); if (q) st.ct = q; } { const q = VUELCO.net(); if (q) st.vq = q; } { const q = window.__FUT && FUT.net(); if (q) Object.assign(st, q); }
     if (VIC.on) st.vi = vicData();
     st.wk = [r2(WK.sp), r2(WK.gait % (2 * TAU)), r2(WK.cr), r2(WK.carry), r2(WK.right), r2(WK.mix), r2(WK.kg), r2(WK.pu || 0), r2(WK.sl || 0), r2(WK.gp || 0), WK.ph === 'arrest' && WK.t > 0.9 ? 1 : 0, WK.pz || 0]; st.vd = VID.vista(); if (VID.kind() && WK.ph === 'free') st.ob = VID.kind(); { const q = TR.net(); if (q) st.tv = q; } st.b = w3(boardGroup); if (GAME.mode !== 'kite') st.g = w3(handObj());
   }
@@ -96,7 +96,7 @@ function netSend(dt) {
 // ---- a la sala solo va lo que ha cambiado desde lo último que se mandó. Los demás siguen teniendo la ficha entera (la junta Firebase), así que para ellos no cambia nada.
 // Cerca de alguien, al ritmo de siempre; lejos de todos, menos veces: entre mensaje y mensaje cada uno sigue por donde iba. Una acción sale siempre al momento
 const NTX = (() => {
-  const MOV = new Set('x y z vx vy vz q yw sf tk pd pk pw v c wk b g k kq wl wq j tw bu vl pe kj pc ct'.split(' ')), TOL = { x: 0.015, y: 0.015, z: 0.015, vx: 0.04, vy: 0.04, vz: 0.04, v: 0.1, pw: 0.03, yw: 0.012, pd: 0.03, wl: 0.012, q: 0.004, kq: 0.004, wq: 0.004 }, OCULTO = ['k', 'kq', 'b', 'g', 'wl', 'wq'];
+  const MOV = new Set('x y z vx vy vz q yw sf tk pd pk pw v c wk b g k kq wl wq j tw bu vl pe kj pc ct fu fj fq'.split(' ')), TOL = { x: 0.015, y: 0.015, z: 0.015, vx: 0.04, vy: 0.04, vz: 0.04, v: 0.1, pw: 0.03, yw: 0.012, pd: 0.03, wl: 0.012, q: 0.004, kq: 0.004, wq: 0.004 }, OCULTO = ['k', 'kq', 'b', 'g', 'wl', 'wq'];
   const S = { L: null, ch: '', full: true, solo: false, tm: -1e9, tf: -1e9, ts: -1e9, tc: -1e9, cs: null };
   // 0 igual · 1 se ha movido · 2 ha pasado algo
   function dif(a, b, t) {

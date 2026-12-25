@@ -11,6 +11,7 @@
 //    pon(t)      colocar el cuerpo. Sin ella, va de pie donde diga R
 //    cam         a qué distancia va la cámara de a pie (o función), y camAgua: true para que no se meta bajo las olas (o función)
 //    ojos()      a qué altura mira esa cámara. Con cámara propia no hace falta ninguna de las tres
+//    camara(dt)  si lleva la suya propia, esta la coloca entera
 //    mando       qué pone en el círculo izquierdo (texto o función). Vacío, nada; sin ella, ANDAR
 //    bajar       qué pone en el botón de bajar, si usa el de siempre (texto o función)
 //    pasajero    true si te llevan: no tienes mandos

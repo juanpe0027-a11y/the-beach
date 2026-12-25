@@ -172,6 +172,7 @@ const MENUS = (() => {
     [/velero/, 'sailboat'],
     [/rescate/, 'first-aid-kit'],
     [/buceo/, 'scuba-mask'],
+    [/fútbol/, 'ball-football'],
     [/kayak/, 'kayak'],
     [/ocorrista/, 'first-aid-kit'],
     [/Música/, 'music'],
@@ -207,7 +208,7 @@ const MENUS = (() => {
 
   // ---- mientras se juega: el dibujo de cada botón según lo que pone, y qué se ve
   const GRANDES = ['bJump', 'bExit', 'bRun', 'bArena'],
-    SUBIR = ['bLad', 'bWake', 'bKet', 'bPes', 'bBuc', 'bDoc'],
+    SUBIR = ['bLad', 'bWake', 'bKet', 'bPes', 'bBuc', 'bDoc', 'bFut'],
     BARRAS = '#ketBar button, #pesBar button, #bucBar button, .wbt button',
     OSC = '#0d1620';
   const EN_MARCHA = new Set(['drive', 'pass', 'sled', 'ketch', 'pesca', 'bbuc', 'buzo', 'boat']);
@@ -232,7 +233,7 @@ const MENUS = (() => {
     }
     for (const id of SUBIR) {
       const b = $(id);
-      if (b && !b.hidden) ICO.fondo(b, id === 'bDoc' ? 'id' : ICO.segun(b.textContent) || 'arrow-up', OSC);
+      if (b && !b.hidden) ICO.fondo(b, id === 'bDoc' ? 'id' : id === 'bFut' ? 'ball-football' : ICO.segun(b.textContent) || 'arrow-up', OSC);
     }
     if (++n % 4) return; // lo que cambia poco, cada medio segundo
     for (const b of document.querySelectorAll(BARRAS))
