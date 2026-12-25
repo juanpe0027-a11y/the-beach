@@ -252,6 +252,7 @@ const EQUIPO = (() => {
     quad: ['quad', 'Quad', /^Quad/],
     futbol: ['ball-football', 'Fútbol', /^Fútbol/],
     buggy: ['car-4wd', 'Buggys', /^Buggys/],
+    grua: ['crane', 'Grúas', /^Grúas/],
   };
   const cerca = (L, x, z) => L.sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
   function sitioDe(k, x, z) {

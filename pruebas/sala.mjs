@@ -104,7 +104,7 @@ async function juegan() {
     } catch (e) { nota = e.message.split('\n')[0]; }
     const err = [...A.unicos(a0).map(e => 'Ana: ' + e), ...B.unicos(b0).map(e => 'Beto: ' + e)]; if (err.length) { ok = false; nota += ' ' + err.join(' · '); } di(ok, 'Beto ve a Ana: ' + n, nota);
   }
-  if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('pasajero')) await pasajero(); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
+  if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('grua') && await A.js('return !!window.__CAR')) await puerto(); if (toca('pasajero')) await pasajero(); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
   di(!raras.size, 'los datos de la sala no han cambiado de forma', [...raras].join(' · '));
   const nuevas = Object.keys(vista).filter(k => !CONOCIDA[k]);
   if (hay('--apunta')) { const t = { ...CONOCIDA }; for (const k in vista) t[k] = junta(t[k], vista[k]); writeFileSync(FICHA, JSON.stringify(Object.fromEntries(Object.entries(t).sort(([a], [b]) => a < b ? -1 : 1)), null, 1) + '\n'); console.log('Apuntadas en sala.json: ' + (nuevas.join(' ') || 'ninguna nueva')); } else if (nuevas.length) console.log('AVISO  claves nuevas en la sala: ' + nuevas.join(' ') + ' · si son a propósito, pasa --apunta');
@@ -127,6 +127,27 @@ async function buggys() {
   di(sube2 && await B.js(`return WK.ph==='pass'&&CAR===BUGGYS.L[0]`), 'Beto va en el buggy de Ana'); await A.js('IN.kb.KeyW=false;CAR.v=0');
   di(A.errores.length + B.errores.length === e0, 'el circuito, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
   await B.js(`setPh('free');const p=PLACES[0];landAt(p[1]+3,p[2])`); await A.js(`setPh('free')`);
+}
+// el puerto: Beto ve moverse la grúa y la carretilla de Ana, el contenedor que falta en el barco y lo que ella deja en el suelo
+async function puerto() {
+  const e0 = A.errores.length + B.errores.length, hay2 = await B.js('return !!window.__CAR');
+  for (const p of hay2 ? [A, B] : [A]) await p.js(`IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');GRUAS.llega()`);
+  await A.juega(1500);
+  await A.js(`GRUAS.entra(0);{const G=GRUAS,q=G.G[0],i=[...Array(80).keys()].reverse().find(i=>!G.falta(i)&&Math.abs(G.donde(i)[0]-G.CU[0])<9),p=G.donde(i);
+    window.__i=i;window.__pg=(u,v,y)=>Object.assign(q,{a:Math.atan2(v+12,u-G.CU[0]),r:Math.hypot(u-G.CU[0],v+12),y,su:0,sv:0,va:0,vr:0});__pg(p[0],p[1],p[2]+2.62)}`);
+  await A.hasta('GRUAS.S.cand', 3000); await A.js('GRUAS.accion()'); await A.js('__pg(GRUAS.CU[0]+4,-30,9)'); await A.juega(2000);
+  const i = await A.js('return __i');
+  if (hay2) {
+    di(await B.hasta(`GRUAS.falta(${i})&&GRUAS.G[0].box===${i + 1}&&GRUAS.G[0].q&&Math.abs(GRUAS.G[0].r-${await A.js('return GRUAS.G[0].r')})<.5`, 8000), 'Beto ve la grúa de Ana con el contenedor');
+    await B.js('GRUAS.entra(0)'); di(await B.js(`return WK.ph!=='grua'`), 'Beto no puede subirse a la grúa que lleva Ana');
+  }
+  await A.js('GRUAS.sal()'); await A.juega(500); await A.js(`CARRES.entra(1);{const c=CARRES.L[1],e=CARGA.S.L.find(e=>e.t===1);Object.assign(c,{h:-Math.PI/2,u:e.u,v:e.v+c.q.d,y:0,vel:0})}`);
+  await A.hasta('CARRES.E.cand', 3000); await A.js('CARRES.accion();Object.assign(CARRES.L[1],{u:-60,v:-28,h:1.2})'); await A.juega(1500);
+  if (hay2) di(await B.hasta(`CARRES.L[1].quien&&CARRES.L[1].tr&&CARRES.L[1].tr.t===1&&Math.hypot(CARRES.L[1].u+60,CARRES.L[1].v+28)<1.5`, 8000), 'Beto ve la carretilla de Ana con la bobina');
+  await A.js('CARRES.L[1].y=0;CARRES.accion()'); const n = await A.js('CARRES.sal();return [CARGA.S.L.length,CARGA.S.L.filter(e=>e.t===1).map(e=>e.u)]');
+  if (hay2) di(await B.hasta(`CARGA.S.L.length===${n[0]}&&CARGA.S.L.filter(e=>e.t===1).every((e,i)=>Math.abs(e.u-${JSON.stringify(n[1])}[i])<.02)&&!CARRES.L[1].quien`, 8000), 'y la bobina donde la ha dejado');
+  di(A.errores.length + B.errores.length === e0, 'el puerto, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
+  for (const p of [A, B]) await p.js(`setPh('free');const p=PLACES[0];landAt(p[1]+3,p[2])`);
 }
 // los dos en el mismo partido: cada uno ve a la futbolista del otro, el mismo balón y a los mismos bots
 async function futbol() {

@@ -4,6 +4,7 @@
 //   1. MEMO.suelta() borra de la gráfica las piezas y los dibujos: lo que se ve se vuelve a mandar solo, y lo de la otra punta del mapa ya no ocupa.
 //      Se llama al llegar a un sitio donde se pasa un buen rato, como el campo de fútbol.
 //   2. MEMO.quieta(true) deja de preparar por adelantado lo que hay lejos (previa.js), que es lo que la iba llenando.
+//      En los móviles justos (FLOJO, en escenario.js) también se llama al irse lejos.
 //   3. si aun así el móvil apaga el dibujo, el juego espera a que vuelva y sigue más ligero; si no vuelve, sale un botón para recargar.
 // =====================================================================================
 const MEMO = (() => {
@@ -28,6 +29,7 @@ const MEMO = (() => {
   };
   canvas.addEventListener('webglcontextlost', () => {
     info.caidas++;
+    try { localStorage.setItem('kite-flojo', Date.now()); } catch (e) { /* en privado no deja */ }
     quieta(true);
     quita();
     reloj = setTimeout(() => {
@@ -46,5 +48,13 @@ const MEMO = (() => {
     renderer.setPixelRatio(QUAL.pr);
     document.getElementById('err').style.display = 'none';
   });
+  // en los justos, al irse lejos se suelta lo del sitio anterior si ya hay mucho acumulado
+  let sx = 0, sz = 0;
+  if (FLOJO) setInterval(() => {
+    if (!GAME.running || document.hidden || Math.hypot(R.x - sx, R.z - sz) < 900 || renderer.info.memory.geometries < 650) return;
+    sx = R.x;
+    sz = R.z;
+    suelta();
+  }, 3000);
   return { suelta, quieta, info, perdida: () => gl.isContextLost() };
 })();

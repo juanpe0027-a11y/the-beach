@@ -39,9 +39,9 @@ const NIT = (() => {
   };
 
   // ---- 4. el ritmo: si la pantalla va a más de 85 Hz y se pierden muchas imágenes, se pinta una de cada dos
-  let ant = 0, per = 0, F = [], tope = 0, salta = false, hasta = 0; const f1 = frame; frame = function (ts) {
+  let an = 0, al = 0, ant = 0, per = 0, F = [], tope = 0, salta = false, hasta = 0; const f1 = frame; frame = function (ts) {   // an y al: si acaba de cambiar el tamaño, la pantalla está borrada y hay que pintar
     const d = ts - ant; ant = ts; if (!si || !(d > 0) || document.hidden) return f1(ts);
-    if (tope) { if (ts > hasta) { tope = info.tope = 0; F = []; } else { salta = !salta; if (salta && d < per * 1.5) { requestAnimationFrame(frame); return; } salta = false; return f1(ts); } }
+    if (tope) { if (ts > hasta) { tope = info.tope = 0; F = []; } else { salta = !salta; if (salta && d < per * 1.5 && canvas.width === an && canvas.height === al) { requestAnimationFrame(frame); return; } salta = false; an = canvas.width; al = canvas.height; return f1(ts); } }
     if (d < 250) F.push(d); if (F.length >= 240) { const o = F.slice().sort((a, b) => a - b); per = o[12]; const mal = F.filter(x => x > per * 1.5).length / F.length; F = []; if (per < 11.8 && mal > 0.12) { tope = info.tope = 1; salta = false; hasta = ts + 45000; } }
     return f1(ts);
   };
