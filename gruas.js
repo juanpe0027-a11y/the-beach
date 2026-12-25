@@ -1,49 +1,70 @@
 'use strict';
 // =====================================================================================
-//  MANEJAR LAS GRÚAS DEL MUELLE: subes a una de las tres, giras, alargas el brazo, bajas el enganche hasta un contenedor del barco,
+//  MANEJAR LAS GRÚAS DEL MUELLE: subes a una de las cinco, giras, alargas el brazo, bajas el enganche hasta un contenedor del barco,
 //  lo coges y lo dejas en el camión. A los veinte, el barco se va y entra otro. Cada uno lleva una grúa y todos descargan el mismo barco.
 //  El muelle, los barcos y los camiones están en muelle.js; cómo son las grúas, en gruas-modelo.js.
 //  Medidas en el sistema del muelle (u, v) y alturas desde el suelo del muelle. a: hacia dónde apunta el brazo; r: a qué distancia; y: el enganche
 // =====================================================================================
 const GRUAS = (() => {
-  const { g, Y, HAT, V0, PLAT, CX, TRU, nave, mundo, relevo } = MUELLE, GV = -12, ALTO = 2.6, META = 20, AGUA = -Y, r2 = n => Math.round(n * 100) / 100, r3 = n => Math.round(n * 1000) / 1000;
-  const NOM = ['LA GRÚA 400', 'LA GRÚA 300', 'LA GRÚA 420'], CU = TRU.slice(0, 3).map(q => q.cu), REP = [[0.35, 20, 9], [2.8, 22, 9], [2.7, 20, 9]];
-  const G = [GRUMOD.cables(400), GRUMOD.brazo(), GRUMOD.cables(420)].map((m, k) => {
+  const { g, Y, HAT, V0, PLAT, CX, TRU, nave, nave2, OESTE, TUR, mundo } = MUELLE, GV = -12, ALTO = 2.6, AGUA = -Y, r2 = n => Math.round(n * 100) / 100, r3 = n => Math.round(n * 1000) / 1000;
+  const NOM = ['LA GRÚA 400', 'LA GRÚA 300', 'LA GRÚA 420', 'LA GRÚA 360', 'LA GRÚA 280'], TK = [0, 1, 2, 6, 7], CU = TK.map(k => TRU[k].cu), REP = [[0.35, 20, 9], [2.8, 22, 9], [2.7, 20, 9], [0.35, 20, 9], [2.8, 22, 9]];   // TK: los camiones de cada una
+  // los dos barcos. id: el número de su primer contenedor; q: los que ya no están, en trozos de 27; META: con cuántos está despachado; casa: hasta dónde llega
+  const BQ = [{ i: 0, id: 0, N: 80, u: 0, x0: -45.85, L: 80, casa: -57, META: 20, nave }, { i: 1, id: 100, N: 50, u: OESTE, x0: -27.5, L: 56, casa: -39.5, META: 15, nave: nave2 }];
+  for (const b of BQ) Object.assign(b, { ron: 0, visto: false, tu: TUR[b.i], q: Array(Math.ceil(b.N / 27)).fill(0) });
+  const G = [GRUMOD.cables(400), GRUMOD.brazo(), GRUMOD.cables(420), GRUMOD.cables(360), GRUMOD.brazo()].map((m, k) => {
     m.G.position.set(CU[k], Y, GV);
     g.add(m.G);
     for (const x of [-7, -3.5, 0, 3.5, 7]) MUELLE.choca(CU[k] + x, GV, 2.4);
     for (const x of [-6.5, 6.5]) for (const z of [-5.3, 5.3]) MUELLE.choca(CU[k] + x, GV + z, 1.3);
     const [a, r, y] = REP[k];
-    return { m, k, a, r, y, su: 0, sv: 0, vu: 0, vv: 0, va: 0, vr: 0, vy: 0, box: 0, op: null, q: null };
+    return { m, k, tk: TK[k], b: BQ[k > 2 ? 1 : 0], a, r, y, su: 0, sv: 0, vu: 0, vv: 0, va: 0, vr: 0, vy: 0, box: 0, op: null, q: null };
   });
-  const S = { on: false, k: 0, cam: 0, sube: 0, n: 0, pts: 0, ron: 0, visto: false, ev: [0, 0, 0, 0, 0, 0], otro: null, ceCar: -1, cand: null, guia: null, ok: 0, ce: -1, quita: [0, 0, 0], car: () => (window.__CAR ? CARRES.L : []) };
+  const S = { on: false, k: 0, cam: 0, sube: 0, n: 0, pts: 0, ev: [0, 0, 0, 0, 0, 0], ev2: [0, 0, 0, 0, 0, 0], otro: null, ceCar: -1, cand: null, guia: null, ok: 0, ce: -1, car: () => (window.__CAR ? CARRES.L : []) };
   const yo = () => G[S.k];
 
   // =====================================================================================
-  //  LOS CONTENEDORES: ochenta, en ocho bodegas de cinco filas y dos alturas. quita: los que ya no están, en tres números
+  //  LOS CONTENEDORES: ochenta en el primer barco y cincuenta en el del oeste, en bodegas de cinco filas y dos alturas
   // =====================================================================================
-  const { color, chapa } = CARGA, N = 80, cg = new T.BoxGeometry(12.19, 2.56, 2.44), Q = new T.Object3D(), cc = new T.Color();
-  const donde = i => [-45.85 + 13.1 * Math.floor(i / 10), V0 + ((Math.floor(i / 2) % 5) - 2) * 2.62, HAT - Y + (i % 2) * ALTO];   // u, v y el suelo de la caja
-  const falta = i => (S.quita[Math.floor(i / 27)] >> (i % 27)) & 1, cuenta = () => S.quita.reduce((a, m) => {
+  const { color, chapa } = CARGA, cg = new T.BoxGeometry(12.19, 2.56, 2.44), Q = new T.Object3D(), cc = new T.Color(), deB = i => BQ[i >= 100 ? 1 : 0];
+  const donde = i => {   // u, v y el suelo de la caja
+    const b = deB(i), j = i - b.id;
+    return [b.u + b.x0 + 13.1 * Math.floor(j / 10), V0 + ((Math.floor(j / 2) % 5) - 2) * 2.62, HAT - Y + (j % 2) * ALTO];
+  };
+  const falta = i => {
+    const b = deB(i), j = i - b.id;
+    return (b.q[Math.floor(j / 27)] >> (j % 27)) & 1;
+  };
+  function saca(i) {
+    const b = deB(i), j = i - b.id;
+    b.q[Math.floor(j / 27)] |= 1 << (j % 27);
+    pinta(b);
+  }
+  const cuenta = (b = BQ[0]) => b.q.reduce((a, m) => {
     for (; m; m &= m - 1) a++;
     return a;
   }, 0);
-  const carga = new T.InstancedMesh(cg, chapa, N);
-  carga.castShadow = carga.receiveShadow = true;
-  carga.frustumCulled = false;
-  nave.add(carga);
-  function pinta() {
-    for (let i = 0; i < N; i++) {
-      const [u, v, y] = donde(i);
-      Q.position.set(u, y + Y + ALTO / 2, v - V0);
-      Q.scale.setScalar(falta(i) ? 0 : 1);
-      Q.updateMatrix();
-      carga.setMatrixAt(i, Q.matrix);
-      carga.setColorAt(i, cc.set(color(i)));
-    }
-    carga.instanceMatrix.needsUpdate = carga.instanceColor.needsUpdate = true;
+  for (const b of BQ) {
+    b.carga = new T.InstancedMesh(cg, chapa, b.N);
+    b.carga.castShadow = b.carga.receiveShadow = true;
+    b.carga.frustumCulled = false;
+    b.nave.add(b.carga);
+    pinta(b);
   }
-  pinta();
+  function pinta(b) {
+    for (let j = 0; j < b.N; j++) {
+      const [u, v, y] = donde(b.id + j);
+      Q.position.set(u - b.u, y + Y + ALTO / 2, v - V0);
+      Q.scale.setScalar(falta(b.id + j) ? 0 : 1);
+      Q.updateMatrix();
+      b.carga.setMatrixAt(j, Q.matrix);
+      b.carga.setColorAt(j, cc.set(color(b.id + j)));
+    }
+    b.carga.instanceMatrix.needsUpdate = b.carga.instanceColor.needsUpdate = true;
+  }
+  const libres = (b, f) => {   // los que se pueden coger: los de arriba, y los de abajo si ya no tienen nada encima
+    if (quieto(b)) for (let j = b.N - 1, i; j >= 0; j--) if (!falta(i = b.id + j) && (j % 2 || falta(i + 1)) && f(i)) return i;
+    return -1;
+  };
   function malla(padre) {   // los que cuelgan, los de los camiones y los del suelo, sueltos
     const o = new T.Mesh(cg, new T.MeshStandardMaterial().copy(chapa));
     o.castShadow = o.receiveShadow = true;
@@ -56,7 +77,7 @@ const GRUAS = (() => {
     if (id > 0) o.material.color.set(color(id - 1));
   };
   for (const q of G) q.caja = malla(q.m.G);
-  for (const q of TRU.slice(0, 3)) for (const t of q.T2) {
+  for (const q of TRU.filter(e => e.gr)) for (const t of q.T2) {
     t.cj = malla(t.pla);
     t.cj.position.set(-4.5, PLAT - Y + ALTO / 2, 0);
   }
@@ -66,26 +87,28 @@ const GRUAS = (() => {
     Object.assign(s, { t: 9, u, v, y: AGUA - 0.6 });
     pon(s.o, id);
   }
-  const quieto = () => relevo.t > relevo.T;   // el barco, atracado
-  function ronda(n) {   // despachado: se va y entra otro cargado
-    MUELLE.cambia();
-    S.ron = n;
-    S.quita = [0, 0, 0];
-    pinta();
+  const quieto = b => b.tu.t > b.tu.T;   // el barco, atracado
+  function ronda(n, b = BQ[0]) {   // despachado: se va y entra otro cargado
+    MUELLE.cambia(b.i);
+    b.ron = n;
+    b.q.fill(0);
+    pinta(b);
   }
 
   // =====================================================================================
   //  QUÉ HAY DEBAJO: la altura de lo más alto bajo una caja puesta en (u, v)
   // =====================================================================================
-  const enBarco = (u, v) => quieto() && v > 0.4 && v < 24 && Math.abs(u) < 80;
+  const enBarco = (u, v) => (v > 0.4 && v < 24 && BQ.find(b => quieto(b) && Math.abs(u - b.u) < b.L)) || null;
   function piso(u, v, kg = S.k) {
     let h = v > 0.6 ? AGUA : 0;
-    if ([0, 1.22].some(w => [-6, 0, 6].some(a => enBarco(u + a, v + w))) && v > -0.9) {   // con lo que ocupa la caja, no solo su centro
-      h = u < -57 ? 17 : HAT - Y - 0.4;
-      for (let i = 0; i < N; i++) {
+    let b = null;   // con lo que ocupa la caja, no solo su centro
+    if (v > -0.9) for (const a of [-6, 0, 6]) b ||= enBarco(u + a, v) || enBarco(u + a, v + 1.22);
+    if (b) {
+      h = u - b.u < b.casa ? 17 : HAT - Y - 0.4;
+      for (let i = b.id; i < b.id + b.N; i++) {
         if (falta(i)) continue;
-        const [a, b, y] = donde(i);
-        if (Math.abs(a - u) < 11.9 && Math.abs(b - v) < 2.3) h = Math.max(h, y + ALTO);
+        const [a, c, y] = donde(i);
+        if (Math.abs(a - u) < 11.9 && Math.abs(c - v) < 2.3) h = Math.max(h, y + ALTO);
       }
     }
     h = Math.max(h, MUELLE.bulto(u, v));
@@ -108,7 +131,7 @@ const GRUAS = (() => {
   // =====================================================================================
   //  SUBIR Y BAJAR
   // =====================================================================================
-  const ocupa = k => Object.values(NET.peers).find(P => P.st && P.st.p && P.st.gr && P.st.gr[0] === k), alAgua = () => Math.atan2(Math.cos(g.rotation.y), Math.sin(g.rotation.y));
+  const ocupa = k => Object.values(NET.peers).find(P => P.st && P.st.p && (P.st.gr || P.st.hr) && (P.st.gr || P.st.hr)[0] === k), alAgua = () => Math.atan2(Math.cos(g.rotation.y), Math.sin(g.rotation.y));
   function entra(k) {
     if (S.on || !GAME.running || ocupa(k)) return;
     Object.assign(S, { k, on: true, n: 0, pts: 0, sube: 0 });
@@ -144,9 +167,9 @@ const GRUAS = (() => {
     });
     return b;
   }
-  function llega() {
+  function llega(u = -6) {
     if (S.on) deja();
-    const p = mundo(-6, -22);
+    const p = mundo(typeof u === 'number' ? u : -6, -22);
     landAt(...(nearestSpot(...p, canWalk, 80) || p));
     WK.cy = R.h = alAgua();
   }
@@ -207,7 +230,11 @@ const GRUAS = (() => {
     sfxThump(90, 0.4 * f, 0.18);
     sfxBurst(0.12, 1900, 500, 0.12 * f);
   }
-  const suceso = (tipo, u, v, id, k = S.k) => { S.ev = [S.ev[0] + 1, tipo, r2(u), r2(v), id, k]; };
+  // lo de los camiones del oeste va aparte (hv): la versión 116 y las de antes no los tienen
+  const suceso = (tipo, u, v, id, k = yo().tk) => {
+    const e = k > 5 ? 'ev2' : 'ev';
+    S[e] = [S[e][0] + 1, tipo, r2(u), r2(v), id, k];
+  };
   function suma(n) {
     S.pts += n;
     R.score = Math.max(0, R.score + n);
@@ -217,9 +244,8 @@ const GRUAS = (() => {
       q.box = i.e.id + 1;
       CARGA.quita(i.e);
     } else {
-      S.quita[Math.floor(i.i / 27)] |= 1 << (i.i % 27);
       q.box = i.i + 1;
-      pinta();
+      saca(i.i);
     }
     S.cand = S.guia = null;
     golpe(1);
@@ -227,9 +253,9 @@ const GRUAS = (() => {
   }
   function suelta(q, u, v) {   // dónde cae. Si ahí no se puede, lo dice y no lo suelta
     const pie = q.y - ALTO, du = u - CU[S.k] - CX, dv = v + 4, id = q.box;
-    if (Math.abs(du) < 6 && Math.abs(dv) < 2.3 && MUELLE.listo(S.k) && pie < PLAT - Y + 1) {   // si está apoyado en el camión, vale: se coloca solo
+    if (Math.abs(du) < 6 && Math.abs(dv) < 2.3 && MUELLE.listo(q.tk) && pie < PLAT - Y + 1) {   // si está apoyado en el camión, vale: se coloca solo
       const p = 100 + Math.round(50 * (1 - Math.min(1, Math.hypot(du, dv * 1.6) / 1.7)));
-      MUELLE.vete(S.k, id);
+      MUELLE.vete(q.tk, id);
       suceso(1, u, v, id);
       suma(p);
       S.n++;
@@ -253,22 +279,22 @@ const GRUAS = (() => {
       say('EN EL MUELLE<small>+40 · en el camión son 100 o más</small>', 'clean', 2);
       return true;
     }
-    return msg(v > 0.6 ? 'AQUÍ NO: AL CAMIÓN O AL MUELLE' : MUELLE.listo(S.k) ? pie < 5 && du > 0.4 && du < 9 && Math.abs(dv) < 2.5 ? 'ESTÁ SOBRE LA CABINA: UN POCO ATRÁS' : 'BÁJALO SOBRE EL CAMIÓN' : 'ESPERA AL SIGUIENTE CAMIÓN', 1.6);
+    return msg(v > 0.6 ? 'AQUÍ NO: AL CAMIÓN O AL MUELLE' : MUELLE.listo(q.tk) ? pie < 5 && du > 0.4 && du < 9 && Math.abs(dv) < 2.5 ? 'ESTÁ SOBRE LA CABINA: UN POCO ATRÁS' : 'BÁJALO SOBRE EL CAMIÓN' : 'ESPERA AL SIGUIENTE CAMIÓN', 1.6);
   }
   function accion() {
     const q = yo();
     if (!q.box) {
       if (S.cand) engancha(q, S.cand);
-      else msg(!quieto() ? 'ESTÁ ENTRANDO EL BARCO' : S.guia ? 'BAJA HASTA TOCARLO' : 'PONTE ENCIMA DE UN CONTENEDOR', 1.6);
+      else msg(!quieto(q.b) ? 'ESTÁ ENTRANDO EL BARCO' : S.guia ? 'BAJA HASTA TOCARLO' : 'PONTE ENCIMA DE UN CONTENEDOR', 1.6);
       return;
     }
     if (suelta(q, ...carg(q)) !== true) return;
     q.box = 0;
     golpe(0.8);
-    if (cuenta() >= META) {
+    if (cuenta(q.b) >= q.b.META) {
       suma(500);
       say('¡BARCO DESPACHADO!<small>+500 · se va y entra otro</small>', 'clean', 4);
-      ronda(S.ron + 1);
+      ronda(q.b.ron + 1, q.b);
     }
   }
 
@@ -324,13 +350,13 @@ const GRUAS = (() => {
       const k = Math.hypot(a - u, (b - v) * 2);
       if (k < d) [S.guia, d] = [{ u: a, v: b, y: y + ALTO, i, e }, k];
     };
-    if (quieto()) for (let i = 0; i < N; i++) if (!falta(i) && (i % 2 || falta(i + 1))) mira(...donde(i), i);
+    libres(q.b, i => mira(...donde(i), i));
     for (const e of CARGA.S.L) if (e.t === 0 && Math.abs(Math.sin(e.h)) < 0.12 && Math.hypot(e.u - CU[q.k], e.v - GV) < q.m.r1 && !CARGA.encima(e) && v < 1) mira(e.u, e.v, e.y, -1, e);
     const p = S.guia;
     if (p && Math.abs(p.u - u) < 1.3 && Math.abs(p.v - v) < 0.8 && Math.abs(q.y - p.y) < 0.5) S.cand = p;
   }
   function ayuda(q, x, y, dt) {   // al soltar el mando casi encima, se centra sola
-    if (q.box ? !MUELLE.listo(q.k) : !S.guia) return;
+    if (q.box ? !MUELLE.listo(q.tk) : !S.guia) return;
     const [u, v] = q.box ? [CU[q.k] + CX, -4] : [S.guia.u, S.guia.v], [a, b] = carg(q), k = q.box ? 6 : 1.6, kv = q.box ? 3.2 : 1.2;
     S.ok = Math.abs(a - u) < (q.box ? 6 : 1.1) && Math.abs(b - v) < (q.box ? 2.3 : 0.7) ? 1 : 0;
     if (Math.hypot(x, y) > 0.15 || Math.abs(a - u) > k || Math.abs(b - v) > kv) return;
@@ -415,9 +441,9 @@ const GRUAS = (() => {
     $('spd').innerHTML = `${S.n}<em>${S.n === 1 ? 'CONTENEDOR' : 'CONTENEDORES'}</em>`;
     puntos();
     marca('', 'MUELLE DE CARGA');
-    txt(a, `Barco ${cuenta()}/${META}`);
+    txt(a, `Barco ${cuenta(q.b)}/${q.b.META}`);
     txt(b, `${Math.max(0, q.y - (q.box ? ALTO : 0) - piso(u, v)).toFixed(1).replace('.', ',')} m`);
-    txt(c, q.box ? (S.ok ? q.y - ALTO < PLAT - Y + 1 ? '¡Suéltalo!' : 'Bájalo y suelta' : 'Al camión') : !quieto() ? 'Entra otro barco' : S.cand ? 'Engancha' : S.ok ? 'Baja' : 'Busca un contenedor');
+    txt(c, q.box ? (S.ok ? q.y - ALTO < PLAT - Y + 1 ? '¡Suéltalo!' : 'Bájalo y suelta' : 'Al camión') : !quieto(q.b) ? 'Entra otro barco' : S.cand ? 'Engancha' : S.ok ? 'Baja' : 'Busca un contenedor');
     txt(bn.coge.lastChild, q.box ? 'Soltar' : 'Enganchar');
     bn.coge.classList.toggle('ya', !!S.cand || (!!q.box && S.ok > 0));
   }
@@ -463,36 +489,31 @@ const GRUAS = (() => {
       if (q.y < q.m.tope(q.r) * 0.55) q.y += 2 * dt;
       q.su *= 1 - clamp(dt * 0.6, 0, 1);
       q.sv *= 1 - clamp(dt * 0.6, 0, 1);
-      if (n === o.n || !quieto() || !MUELLE.listo(q.k) || T0 % PAUSA > 20) return;
+      if (n === o.n || !quieto(q.b) || !MUELLE.listo(q.tk) || T0 % PAUSA > 20) return;
       o.n = n;
-      o.i = -1;
-      for (let i = N - 1; i >= 0; i--) if (!falta(i) && (i % 2 || falta(i + 1)) && Math.abs(donde(i)[0] - CU[q.k]) < 14) {
-        o.i = i;
-        break;
-      }
+      o.i = libres(q.b, i => Math.abs(donde(i)[0] - CU[q.k]) < 14);
       if (o.i >= 0) Object.assign(o, { fase: 'coge', t });
     } else if (o.fase === 'coge') {
       const [u, v, y] = donde(o.i);
-      if (falta(o.i) || !quieto() || t - o.t > 60) o.fase = 'para';   // se lo han llevado antes
+      if (falta(o.i) || !quieto(q.b) || t - o.t > 60) o.fase = 'para';   // se lo han llevado antes
       else if (ir(u, v, y + ALTO, true)) {
-        S.quita[Math.floor(o.i / 27)] |= 1 << (o.i % 27);
         q.box = o.i + 1;
-        pinta();
+        saca(o.i);
         Object.assign(o, { fase: 'deja', t });
       }
-    } else if (ir(CU[q.k] + CX, -4, PLAT - Y, !!MUELLE.listo(q.k)) && MUELLE.listo(q.k)) {
-      MUELLE.vete(q.k, q.box);
+    } else if (ir(CU[q.k] + CX, -4, PLAT - Y, !!MUELLE.listo(q.tk)) && MUELLE.listo(q.tk)) {
+      MUELLE.vete(q.tk, q.box);
       q.box = 0;
       o.fase = 'para';
-      if (cuenta() >= META) ronda(S.ron + 1);
+      if (cuenta(q.b) >= q.b.META) ronda(q.b.ron + 1, q.b);
     }
   }
-  function gente(t, d) {
-    const cer = d < 230 && RIDERS.leo;
+  function gente() {
     for (const q of G) {
+      const [x, z] = mundo(CU[q.k], GV), d = Math.hypot(camera.position.x - x, camera.position.z - z), cer = d < 230 && RIDERS.leo;
       const mia = S.on && S.k === q.k, den = mia || q.q || d < 230;
       if (den && !q.op && cer) {
-        q.op = GRUMOD.estibador(['kai', 'leo', 'pol2'][q.k]);
+        q.op = GRUMOD.estibador(['kai', 'leo', 'pol2', 'kai', 'leo'][q.k]);
         if (q.op) {
           q.m.cab.add(q.op.inn);
           q.op.inn.position.set(-0.4, 0.04, 0);
@@ -509,49 +530,53 @@ const GRUAS = (() => {
   function net(st) {
     if (S.on) {
       const q = yo();
-      st.gr = [S.k, r3(q.a), r2(q.r), r2(q.y), r2(q.su), r2(q.sv), q.box];
+      st[S.k > 2 ? 'hr' : 'gr'] = [S.k, r3(q.a), r2(q.r), r2(q.y), r2(q.su), r2(q.sv), q.box];
       st.hid = 1;
     }
     if (S.ev[0]) st.gv = S.ev;
-    if (S.ron || cuenta()) st.gb = [S.ron, ...S.quita];
+    if (S.ev2[0]) st.hv = S.ev2;
+    for (const [n, b] of [['gb', BQ[0]], ['hb', BQ[1]]]) if (b.ron || cuenta(b)) st[n] = [b.ron, ...b.q];
   }
-  function junta([n, ...m]) {
-    if (n > S.ron) {
-      if (S.visto && MUELLE.cerca()) ronda(n);
-      S.ron = n;
-      S.quita = [0, 0, 0];
-      pinta();
+  function junta([n, ...m], b) {
+    if (n > b.ron) {
+      if (b.visto && MUELLE.cerca()) ronda(n, b);
+      b.ron = n;
+      b.q.fill(0);
+      pinta(b);
     }
-    if (n === S.ron && m.some((v, i) => (v | S.quita[i]) !== S.quita[i])) {
-      S.quita = S.quita.map((v, i) => v | m[i]);
-      pinta();
+    if (n === b.ron && m.some((v, i) => (v | b.q[i]) !== b.q[i])) {
+      b.q = b.q.map((v, i) => v | m[i]);
+      pinta(b);
     }
-    S.visto = true;
+    b.visto = true;
   }
   function recibe(dt) {
     for (const q of G) q.q = null;
     for (const id in NET.peers) {
       const P = NET.peers[id], st = P.st;
       if (!st || !st.p) continue;
-      if (st.gb && P.gbS !== P.seen) {
+      if (P.gbS !== P.seen) {
         P.gbS = P.seen;
-        junta(st.gb);
+        if (st.gb) junta(st.gb, BQ[0]);
+        if (st.hb) junta(st.hb, BQ[1]);
       }
-      if (st.gv && P.gvN !== st.gv[0]) {   // algo que ha soltado
-        const [n, tipo, u, v, i, k] = st.gv;
-        if (P.gvN != null && tipo === 1) MUELLE.vete(k, i);
-        else if (P.gvN != null) alAgua_(i, u, v);
-        P.gvN = n;
-      } else P.gvN ??= 0;
-      const q = st.gr && G[st.gr[0]];
+      for (const n of ['gv', 'hv']) {   // algo que ha soltado
+        const vi = n + 'N', e = st[n];
+        if (e && P[vi] !== e[0]) {
+          if (P[vi] != null && e[1] === 1) MUELLE.vete(e[5], e[4]);
+          else if (P[vi] != null) alAgua_(e[4], e[2], e[3]);
+          P[vi] = e[0];
+        } else P[vi] ??= 0;
+      }
+      const gr = st.gr || st.hr, q = gr && G[gr[0]];
       if (!q || (S.on && S.k === q.k)) continue;
-      const [, a, r, y, su, sv, box] = st.gr, k = clamp(dt * 7, 0, 1);
+      const [, a, r, y, su, sv, box] = gr, k = clamp(dt * 7, 0, 1);
       q.q = id;
       q.a += angDiff(q.a, a) * k;
       for (const [n, w] of [['r', r], ['y', y], ['su', su], ['sv', sv]]) q[n] += (w - q[n]) * k;
       q.box = box;
     }
-    if (GAME.t > 6) S.visto = true;
+    if (GAME.t > 6) for (const b of BQ) b.visto = true;
   }
 
   // =====================================================================================
@@ -581,7 +606,7 @@ const GRUAS = (() => {
       pon(q.caja, q.box);
       q.caja.position.set(q.r * Math.cos(q.a) + q.su, q.y - ALTO / 2, q.r * Math.sin(q.a) + q.sv);
     }
-    for (const q of TRU.slice(0, 3)) for (const o of q.T2) pon(o.cj, o.box || 0);
+    for (const q of TRU) if (q.gr) for (const o of q.T2) pon(o.cj, o.box || 0);
     for (const s of SU) if (s.t > 0) {
       s.t -= dt;
       s.y -= dt * 0.32;
@@ -589,14 +614,14 @@ const GRUAS = (() => {
       s.o.rotation.z = 0.12 * Math.sin(s.t * 1.3);
       if (s.t <= 0) s.o.visible = false;
     }
-    gente(t, Math.hypot(camera.position.x - 1787, camera.position.z - 265));
+    gente();
     guias(t);
   }
-  return { S, G, tick, net, entra, sal, llega, accion, pulsa, paso, ponlo, camara, marcador, cuenta, falta, donde, carg, piso, ocupa, CU, ronda, suceso, pantalla, bn, mar };
+  return { S, G, BQ, tick, net, entra, sal, llega, accion, pulsa, paso, ponlo, camara, marcador, cuenta, falta, donde, carg, piso, ocupa, CU, ronda, suceso, pantalla, bn, mar };
 })();
 window.__GRU = GRUAS;
-PLACES.push(['Grúas del puerto', ...MUELLE.mundo(-6, -22), GRUAS.llega], ['Puerto pesquero', 1935, 26], ['Astillero', ...ASTILLERO.mundo(140, -52)], ['Carpas del puerto', ...MUELLE.mundo(...MUELLE.patio(-180, -33))]);
-bigEl.querySelector('.bmP').insertAdjacentHTML('beforeend', [4, 3, 2, 1].map(i => `<button data-i="${PLACES.length - i}">${PLACES[PLACES.length - i][0]}</button>`).join(''));
+PLACES.push(['Grúas del puerto', ...MUELLE.mundo(-6, -22), GRUAS.llega], ['Grúas del oeste', ...MUELLE.mundo(MUELLE.OESTE - 4, -22), () => GRUAS.llega(MUELLE.OESTE - 4)], ['Puerto pesquero', 1935, 26], ['Astillero', ...ASTILLERO.mundo(140, -52)], ['Carpas del puerto', ...MUELLE.mundo(...MUELLE.patio(-180, -33))]);
+bigEl.querySelector('.bmP').insertAdjacentHTML('beforeend', [5, 4, 3, 2, 1].map(i => `<button data-i="${PLACES.length - i}">${PLACES[PLACES.length - i][0]}</button>`).join(''));
 ACT.grua = {   // su ficha (actividades.js)
   paso: GRUAS.paso, pon: GRUAS.ponlo, camara: GRUAS.camara, marcador: GRUAS.marcador, mando: 'MOVER', bajar: 'BAJAR', accion: '', musica: 'pie', sinMaterial: true,
 };

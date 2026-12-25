@@ -734,7 +734,7 @@ LA CARGA QUE HAY POR EL MUELLE: contenedores, bobinas de acero y palés, que se 
 
 ## gruas.js
 
-MANEJAR LAS GRÚAS DEL MUELLE: subes a una de las tres, giras, alargas el brazo, bajas el enganche hasta un contenedor del barco, lo coges y lo dejas en el camión. A los veinte, el barco se va y entra otro. Cada uno lleva una grúa y todos descargan el mismo…
+MANEJAR LAS GRÚAS DEL MUELLE: subes a una de las cinco, giras, alargas el brazo, bajas el enganche hasta un contenedor del barco, lo coges y lo dejas en el camión. A los veinte, el barco se va y entra otro. Cada uno lleva una grúa y todos descargan el mismo…
 
 - Ofrece: `GRUAS` (4)
 - Lo usan: sala.js, juego.js, carretillas.js, estibadores.js
@@ -754,7 +754,7 @@ LA GENTE DEL MUELLE: estibadores con cuerpo que trabajan poco a poco. Unos lleva
 
 - Ofrece: `ESTIB` (3)
 - Lo usan: pelea.js, sala.js, juego.js
-- Depende de: muelle.js, escenario.js, tierra.js, postura.js, estado.js, gruas-modelo.js, papel.js, pelea.js, puesto.js, material.js, trafico.js, andar.js, sonido.js, gruas.js, sala.js
+- Depende de: muelle.js, escenario.js, tierra.js, estado.js, postura.js, gruas-modelo.js, papel.js, pelea.js, puesto.js, material.js, trafico.js, andar.js, sonido.js, gruas.js, sala.js
 
 ## equipo.js
 

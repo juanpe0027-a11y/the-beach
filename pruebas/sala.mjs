@@ -141,7 +141,14 @@ async function puerto() {
     di(await B.hasta(`GRUAS.falta(${i})&&GRUAS.G[0].box===${i + 1}&&GRUAS.G[0].q&&Math.abs(GRUAS.G[0].r-${await A.js('return GRUAS.G[0].r')})<.5`, 8000), 'Beto ve la grúa de Ana con el contenedor');
     await B.js('GRUAS.entra(0)'); di(await B.js(`return WK.ph!=='grua'`), 'Beto no puede subirse a la grúa que lleva Ana');
   }
-  await A.js('GRUAS.sal()'); await A.juega(500); await A.js(`CARRES.entra(1);{const c=CARRES.L[1],e=CARGA.S.L.find(e=>e.t===1);Object.assign(c,{h:-Math.PI/2,u:e.u,v:e.v+c.q.d,y:0,vel:0})}`);
+  await A.js('GRUAS.sal()'); await A.juega(500);
+  // el barco del oeste. Una versión de antes no lo tiene, y no le pasa nada
+  await A.js(`GRUAS.BQ&&(GRUAS.llega(MUELLE.OESTE),GRUAS.entra(3),Object.assign(GRUAS.G[3],{box:150,a:.5,r:21,y:15}),GRUAS.BQ[1].q[1]|=1<<22)`); await A.juega(2000);
+  if (hay2 && await A.js('return !!GRUAS.BQ') && await B.js('return !!GRUAS.BQ')) {
+    di(await B.hasta('GRUAS.falta(149)&&GRUAS.G[3].box===150&&!!GRUAS.G[3].q&&GRUAS.cuenta()<9', 8000), 'Beto ve la grúa del oeste de Ana y lo que falta de ese barco');
+    await B.js('GRUAS.entra(3)'); di(await B.js(`return WK.ph!=='grua'`), 'y tampoco puede subirse a ella');
+  }
+  await A.js('if(GRUAS.S.on){GRUAS.sal();GRUAS.llega()}'); await A.juega(500); await A.js(`CARRES.entra(1);{const c=CARRES.L[1],e=CARGA.S.L.find(e=>e.t===1);Object.assign(c,{h:-Math.PI/2,u:e.u,v:e.v+c.q.d,y:0,vel:0})}`);
   await A.hasta('CARRES.E.cand', 3000); await A.js('CARRES.accion();Object.assign(CARRES.L[1],{u:-60,v:-28,h:1.2})'); await A.juega(1500);
   if (hay2) di(await B.hasta(`CARRES.L[1].quien&&CARRES.L[1].tr&&CARRES.L[1].tr.t===1&&Math.hypot(CARRES.L[1].u+60,CARRES.L[1].v+28)<1.5`, 8000), 'Beto ve la carretilla de Ana con la bobina');
   await A.js('CARRES.L[1].y=0;CARRES.accion()'); const n = await A.js('CARRES.sal();return [CARGA.S.L.length,CARGA.S.L.filter(e=>e.t===1).map(e=>e.u)]');

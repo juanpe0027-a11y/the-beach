@@ -49,7 +49,7 @@ const CARGA = (() => {
     return { o: malla(g), b };
   });
   const bobinas = () => Array.from({ length: 8 }, (_, i) => ({ t: 1, id: i % 5 === 2 ? 1 : 0, u: -116 - (i % 4) * 3.2, v: -12 - Math.floor(i / 4) * 4, y: 0, h: 0 }));
-  const pales = () => Array.from({ length: 6 }, (_, i) => ({ t: 2, id: i % 3, u: -52 + (i % 3) * 2.6, v: -37 - Math.floor(i / 3) * 3, y: 0, h: 0 }));
+  const pales = () => Array.from({ length: 12 }, (_, i) => ({ t: 2, id: i % 3, u: (i < 6 ? -52 : MUELLE.OESTE + 38) + (i % 3) * 2.6, v: -37 - (Math.floor(i / 3) % 2) * 3, y: 0, h: 0 }));   // la mitad, junto al barco del oeste
   // el patio de las carpas: contenedores a tres alturas y bobinas en pirámide
   const P = MUELLE.patio, piramides = () => [-174, -162, -150, -138].flatMap((x, i) => [[-0.97, 0], [0.97, 0], [0, 1.66]].map(([a, y]) => {
     const [u, v] = P(x, -50);
@@ -59,7 +59,7 @@ const CARGA = (() => {
     const [u, v] = P(-206 + (i % 2) * 13.4, -62 - (Math.floor(i / 2) % 2) * 3.2);
     return { t: 0, id: 84 + i, u, v, y: Math.floor(i / 4) * ALTO, h: 0 };
   });
-  S.L = [...[[6, -38, 80], [20, -38, 81], [34, -38, 82], [20, -43, 83]].map(([u, v, id]) => ({ t: 0, id, u, v, y: 0, h: 0 })), ...bobinas(), ...pales(), ...pilas(), ...piramides()];
+  S.L = [...[[6, -38, 80], [20, -38, 81], [34, -38, 82], [20, -43, 83], ...[[0, -40, 96], [14, -40, 97], [0, -45, 98], [14, -45, 99]].map(([u, v, id]) => [MUELLE.OESTE + u, v, id])].map(([u, v, id]) => ({ t: 0, id, u, v, y: 0, h: 0 })), ...bobinas(), ...pales(), ...pilas(), ...piramides()];
   function pinta() {
     HUE.forEach((q, i) => {
       const e = S.L.filter(c => c.t < 9)[i], n = e && e.y < 1 ? (e.t ? 1 : 3) : 0;

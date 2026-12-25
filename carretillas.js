@@ -6,15 +6,17 @@
 //  Por cómo son, siguen las fotos del puerto, sin nombres de marcas. En el sistema del muelle: u, v y h (hacia dónde miran); la herramienta, delante
 // =====================================================================================
 const CARRES = (() => {
-  const { g, Y, TRU, PLAT, mundo, caja, pon } = MUELLE, { rb, bar, cil } = COCHES, { ALTO, ALT } = CARGA, NG = 0x1a1c1e, GR = 0xb7bcbf, KB = 3, P0 = PLAT - Y, S = GRUAS.S, r2 = n => Math.round(n * 100) / 100;
+  const { g, Y, TRU, PLAT, mundo, caja, pon } = MUELLE, { rb, bar, cil } = COCHES, { ALTO, ALT } = CARGA, NG = 0x1a1c1e, GR = 0xb7bcbf, KB = 3, P0 = PLAT - Y, S = GRUAS.S, OE = MUELLE.OESTE, r2 = n => Math.round(n * 100) / 100;
   const VC = MAT(0xffffff, 0.55, 0.12, { vertexColors: true });
-  const PA = MUELLE.patio(-200, -45), PB = MUELLE.patio(-156, -37), DE = [[0, 1, 2, 4], [KB, 4, 5], [KB, 4, 5]];   // DE: a qué camiones va cada clase de carga
+  const PA = MUELLE.patio(-200, -45), PB = MUELLE.patio(-156, -37), DE = [[0, 1, 2, 4, 6, 7], [KB, 4, 5], [KB, 4, 5]];   // DE: a qué camiones va cada clase de carga
   const TIPO = [   // t: lo que lleva; d: a cuánto queda la herramienta por delante; R: radio del cuerpo; ej: del centro a cada extremo; vm: a tope; b: batalla; alto: hasta dónde sube
     { nom: 'LA PORTACONTENEDORES', c: 0x24413a, d: 7.2, R: 1.75, ej: 2.6, vm: 7, b: 5.3, alto: 8.6, cont: true, t: 0, u: -16, v: -38 },
     { nom: 'LA CARRETILLA DE BOBINAS', ay: 'Mete el espolón por el agujero y llévala al camión de la punta', c: 0xd8401f, d: 4.6, R: 1.35, ej: 2, vm: 6.5, b: 3.8, alto: 3.6, t: 1, u: -28, v: -38 },
     { nom: 'LA CARRETILLA AZUL', ay: 'Lleva los palés al camión de la punta', c: 0x24459a, d: 2.7, R: 0.85, ej: 1, vm: 5.5, b: 2, alto: 3.4, k: 0.58, t: 2, u: -38, v: -38 },
     { nom: 'LA ROJA DEL PATIO', ay: 'Apila contenedores o súbelos al camión', c: 0xc9291f, br: 0x6d7276, num: '13', d: 7.2, R: 1.75, ej: 2.6, vm: 7, b: 5.3, alto: 8.6, cont: true, t: 0, u: PA[0], v: PA[1] },
     { nom: 'LA DEL GANCHO', ay: 'Lleva las bobinas al camión o a la carpa', c: 0x24413a, num: '4', gan: true, d: 7.2, R: 1.75, ej: 2.6, vm: 7, b: 5.3, alto: 5.4, t: 1, u: PB[0], v: PB[1] },
+    { nom: 'LA PORTACONTENEDORES AMARILLA', c: 0xd9a21b, num: '7', d: 7.2, R: 1.75, ej: 2.6, vm: 7, b: 5.3, alto: 8.6, cont: true, t: 0, u: OE - 16, v: -40 },   // las del barco del oeste
+    { nom: 'LA CARRETILLA VERDE', ay: 'Lleva los palés al camión de las bobinas', c: 0x2f7d55, d: 2.7, R: 0.85, ej: 1, vm: 5.5, b: 2, alto: 3.4, k: 0.58, t: 2, u: OE + 34, v: -39 },
   ];
 
   // =====================================================================================
@@ -133,14 +135,14 @@ const CARRES = (() => {
     } };
   }
   const L = TIPO.map((q, k) => {
-    const m = [verde, bobinera, unas, verde, verde][k](q), c = { k, q, m, u: q.u, v: q.v, h: Math.PI / 2, y: q.cont ? 4.6 : 0.3, vel: 0, st: 0, tr: null, vy: 0, giro: 0, quien: null, op: null, caja: CARGA.malla(m.G), t: 0 };
+    const m = [verde, bobinera, unas, verde, verde, verde, unas][k](q), c = { k, q, m, u: q.u, v: q.v, h: Math.PI / 2, y: q.cont ? 4.6 : 0.3, vel: 0, st: 0, tr: null, vy: 0, giro: 0, quien: null, op: null, caja: CARGA.malla(m.G), t: 0 };
     c.b = [-1, 1].map(() => Object.assign([9e4, 9e4, q.R], { cg: true }));
     OBST.push(...c.b);
     g.add(m.G);
     return c;
   });
   // las cosas que se llevan los camiones de la punta y los del patio
-  for (const t of TRU.slice(KB).flatMap(q => q.T2)) {
+  for (const t of TRU.filter(q => !q.gr).flatMap(q => q.T2)) {
     t.cj = CARGA.malla(t.pla);
     t.cj.position.set(-4.5, P0, 0);
   }
@@ -357,7 +359,7 @@ const CARRES = (() => {
       camera.updateProjectionMatrix();
     }
     if (E.cam) {
-      cu.set(0.05, c.k === 2 ? 2.1 : 1.45, 0);
+      cu.set(0.05, c.q.t === 2 ? 2.1 : 1.45, 0);
       c.m.cab.updateWorldMatrix(true, false);
       c.m.cab.localToWorld(cu);
       cl.set(a, Y + Math.max(1, c.y * 0.6), b);
@@ -461,17 +463,17 @@ const CARRES = (() => {
       c.caja.rotation.y = c.q.t < 2 ? -Math.PI / 2 : 0;
       c.b.forEach((b, i) => { [b[0], b[1]] = mundo(c.u + Math.cos(c.h) * (i ? 1 : -1) * c.q.ej * 0.6, c.v + Math.sin(c.h) * (i ? 1 : -1) * c.q.ej * 0.6); });
       if ((mia || c.quien) && !c.op && RIDERS.leo && Math.hypot(cx - c.u, cz - c.v) < 120) {
-        c.op = GRUMOD.estibador(['leo', 'kai', 'pol2', 'kai', 'leo'][c.k]);
+        c.op = GRUMOD.estibador(['leo', 'kai', 'pol2', 'kai', 'leo', 'pol2', 'kai'][c.k]);
         if (c.op) {
           cab.add(c.op.inn);
-          c.op.inn.position.set(c.k === 2 ? -0.5 : -0.4, 0.04, 0);
-          c.op.inn.scale.setScalar(c.k === 2 ? 1 / 0.58 : 1);
+          c.op.inn.position.set(c.q.t === 2 ? -0.5 : -0.4, 0.04, 0);
+          c.op.inn.scale.setScalar(c.q.t === 2 ? 1 / 0.58 : 1);
           GRUMOD.postura(c.op, () => poseSeat(0, 0));
         }
       }
       if (c.op) c.op.inn.visible = (mia && !E.cam) || !!c.quien;
     }
-    for (const t of TRU.slice(KB).flatMap(q => q.T2)) {
+    for (const t of TRU.filter(q => !q.gr).flatMap(q => q.T2)) {
       if (t.box && t.box < 1000) t.cj.viste(0, t.box - 1);
       else t.cj.viste(t.box ? Math.floor((t.box - 1000) / 10) : -1, t.box ? t.box % 10 : 0);
     }

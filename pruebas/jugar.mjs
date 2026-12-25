@@ -154,6 +154,16 @@ async function puerto() {
     await espera(150); await js('CARRES.accion()'); di(v && espera1 && await js('return CARRES.E.n===1&&!CARRES.L[CARRES.E.k].tr'), n + ' coge su carga y la sube al camión'); await js('CARRES.sal()'); await espera(300);
     if (k === 4) di(await hasta(`MUELLE.TRU[4].n!==__n0&&MUELLE.TRU[4].T2[__n0].s>20&&MUELLE.listo(4)`, 45000), 'el camión cargado sale y entra el siguiente, que para y espera');
   }
+  // el segundo barco, el del oeste: su grúa, su camión y sus carretillas
+  await js(`PLACES.find(p=>/oeste/.test(p[0]))[3]()`);
+  di(await hasta(`WK.ph==='free'&&MUELLE.listo(6)&&MUELLE.zona(R.x,R.z)==='MUELLE DE CARGA'`, 45000), 'el sitio del mapa deja en el barco del oeste');
+  await js(`GRUAS.entra(3);GRUAS.G[3].box=0;{const G=GRUAS,q=G.G[3],i=[...Array(50).keys()].map(i=>149-i).find(i=>!G.falta(i)&&Math.abs(G.donde(i)[0]-G.CU[3])<9),p=G.donde(i);
+    window.__pg=(u,v,y)=>{Object.assign(q,{a:Math.atan2(v+12,u-G.CU[3]),r:Math.hypot(u-G.CU[3],v+12),y,su:0,sv:0,va:0,vr:0})};__pg(p[0],p[1],p[2]+2.62)}`);
+  const c3 = await hasta('GRUAS.S.cand', 3000); await js('GRUAS.accion()'); await hasta('MUELLE.listo(6)', 45000); await js('__pg(MUELLE.TRU[6].cu+MUELLE.CX,-4,MUELLE.PLAT-MUELLE.Y+2.62);GRUAS.accion()');
+  di(c3 && await hasta('GRUAS.S.n===1&&!GRUAS.G[3].box&&GRUAS.cuenta(GRUAS.BQ[1])>0', 2000), 'su grúa carga su camión'); await js('GRUAS.sal()'); await espera(300);
+  for (const k of [5, 6]) {
+    await js(`CARRES.entra(${k})`); const de = await hasta(`WK.ph==='carretilla'&&CARRES.E.k===${k}`, 3000); await js('CARRES.sal()'); await espera(300); di(de, 'la carretilla ' + k + ' se deja llevar');
+  }
   await js('MUELLE.cambia()'); await espera(1500);
   di(await js('return MUELLE.relevo.t<MUELLE.relevo.T&&!!MUELLE.relevo.va&&[MUELLE.nave.position.x,MUELLE.nave.position.z].every(Number.isFinite)'), 'sale el barco y entra otro navegando');
 }
