@@ -10,7 +10,7 @@
 //  A los bots los mueve quien manda (E.manda); los demás los ven por la sala.
 // =====================================================================================
 const PARTIDO = (() => {
-  const { L, W, GW, GH, FONDO, RB } = CAMPO, DURA = 300;
+  const { L, W, GW, GH, FONDO, RB } = CAMPO, DURA = 240;   // cada parte, en segundos: son dos, y en la segunda se cambia de campo
   // el dibujo, 4-3-3: [qué hace, dónde a lo largo, dónde a lo ancho, nombre] (de -1, tu portería, a 1, la contraria)
   const DIB = [['por', -0.96, 0, 'Portera'], ['def', -0.6, -0.64, 'Lateral'], ['def', -0.68, -0.22, 'Central'], ['def', -0.68, 0.22, 'Central'], ['def',
     -0.6, 0.64, 'Lateral'],
@@ -27,8 +27,11 @@ const PARTIDO = (() => {
   });
   const B = { u: 0, v: 0, y: RB, vu: 0, vv: 0, vy: 0, w: 0, who: -1, ult: -1, esp: -1 };
   // fases: juego, y las que paran el balón. quien: la que saca; eq: su equipo
-  const FASES = ['juego', 'saque', 'banda', 'corner', 'puerta', 'gol', 'fuera', 'fin'];
-  const M = { n: 0, de: '', fase: 'saque', ft: 0, eq: 0, quien: 9, g: [0, 0], reloj: DURA, pu: 0, pv: 0, sig: '', gola: -1 };
+  const FASES = ['juego', 'saque', 'banda', 'corner', 'puerta', 'gol', 'fuera', 'fin', 'descanso'];
+  const M = { n: 0, de: '', fase: 'saque', ft: 0, eq: 0, quien: 9, g: [0, 0], reloj: DURA, pu: 0, pv: 0, sig: '', gola: -1, parte: 1, nivel: 1 };
+  // la dificultad, solo para los bots que juegan contra personas: lo que corren, lo que roban, lo que fallan, lo que tardan en decidir y en tirarse
+  const NIVEL = [[0.84, 0.45, 1.5, 1.7, 2.1, 0.78], [1, 1, 1, 1, 1, 1], [1.13, 1.6, 0.6, 0.65, 0.6, 1.14]], humanos = [0, 0];
+  const niv = (p, k) => (p.c || !humanos[1 - p.eq] ? 1 : NIVEL[M.nivel][k]);
   const E = { manda: true, toma: () => {}, suena: () => {} };   // lo rellenan futbol-sala.js y futbol-mando.js
   const mia = p => p.c === 'yo' || (p.c === '' && E.manda);   // la muevo yo: es la mía o es un bot y mando
   const soy = () => M.de === '' || M.de === 'yo';
@@ -186,7 +189,7 @@ const PARTIDO = (() => {
     return b && { q: b, n: bn };
   }
   function pase(p, dir, alto) {
-    const r = receptora(p, dir, alto), q = r && r.q, manos = M.fase === 'banda' && M.quien === p.i, err = p.c ? 0 : 1.2;
+    const r = receptora(p, dir, alto), q = r && r.q, manos = M.fase === 'banda' && M.quien === p.i, err = p.c ? 0 : 1.2 * niv(p, 2);
     let tu, tv;
     if (q) {
       const d = di(p, q.u, q.v), t = alto ? 0.62 + d * 0.031 : d / (7.5 + d * 0.36);   // al hueco, donde estará
@@ -214,7 +217,7 @@ const PARTIDO = (() => {
     const ug = GOLA(p.s), d = Math.max(3, di(p, ug, 0)), por = J_[p.eq ? 0 : 11];
     let l = lado;
     if (l == null) l = Math.sign(-por.v || Math.random() - 0.5) * (0.66 + Math.random() * 0.2);   // al palo que deja la portera
-    const mal = (p.c ? 0.16 + 0.35 * Math.max(0, c - 0.8) : 1.05) * (0.55 + d / 26) * (p.sp > 5.5 ? 1.35 : 1);
+    const mal = (p.c ? 0.16 + 0.35 * Math.max(0, c - 0.8) : 1.05 * niv(p, 2)) * (0.55 + d / 26) * (p.sp > 5.5 ? 1.35 : 1);
     const tv = l * (GW - 0.42) + (Math.random() - 0.5) * 2 * mal * 1.5, vel = lerp(cabeza ? 10 : 14, cabeza ? 17 : 30, c);
     const alto = c > 0.92 ? 2.1 + (c - 0.92) * 11 * Math.random() : lerp(0.25, 2.05, c * c) + (Math.random() - 0.5) * mal * 1.3;
     const a = Math.atan2(tv - p.v, ug - p.u), t = Math.hypot(tv - p.v, ug - p.u) / (vel * 0.94), y0 = cabeza ? B.y : RB;
@@ -255,14 +258,29 @@ const PARTIDO = (() => {
     }
     E.suena('pito', fase === 'saque' ? 1 : 0);
   }
+  function ponParte(n) {   // en la segunda, cada equipo ataca hacia el otro lado
+    M.parte = n;
+    for (const p of J_) p.s = (p.eq ? -1 : 1) * (n === 2 ? -1 : 1);
+  }
+  function aSuSitio() {   // las que muevo yo, colocadas para sacar de centro
+    for (const p of J_) if (mia(p)) Object.assign(p, { u: p.s * Math.min(-1.5, p.hu * L), v: p.s * p.hv * W, h: p.s > 0 ? 0 : Math.PI, sp: 0, act: 0 });
+  }
+  function segunda() {
+    ponParte(2);
+    M.reloj = DURA;
+    aSuSitio();
+    para('saque', 1 - M.primero, 0, 0);
+  }
   function nuevo() {
     M.g = [0, 0];
     M.reloj = DURA;
-    para('saque', Math.random() < 0.5 ? 0 : 1, 0, 0);
+    ponParte(1);
+    M.primero = Math.random() < 0.5 ? 0 : 1;
+    para('saque', M.primero, 0, 0);
   }
   function fuera() {
     if (M.fase !== 'juego') return;
-    const au = Math.abs(B.u), s = Math.sign(B.u), eqD = s > 0 ? 1 : 0;   // eqD: quien defiende esa portería
+    const au = Math.abs(B.u), s = Math.sign(B.u), eqD = s === J_[11].s ? 0 : 1;   // eqD: quien defiende esa portería
     if (au > L + RB) {
       if (Math.abs(B.v) < GW && B.y < GH && B.red) {
         const a = 1 - eqD;
@@ -291,7 +309,7 @@ const PARTIDO = (() => {
       fuera();
       if (M.reloj <= 0 && M.fase === 'juego') {
         M.reloj = 0;
-        M.fase = 'fin';
+        M.fase = M.parte === 1 ? 'descanso' : 'fin';
         M.ft = 0;
         B.who = -1;
         E.suena('final', 1);
@@ -312,7 +330,11 @@ const PARTIDO = (() => {
     if (!soy()) return;
     if (M.fase === 'fuera' && M.ft > 1) para(M.sig, M.eq, M.pu, M.pv);
     else if (M.fase === 'gol' && M.ft > 5) para('saque', M.eq, 0, 0);
-    else if (M.fase === 'fin' && M.ft > 8) nuevo();
+    else if (M.fase === 'descanso' && M.ft > 5) segunda();
+    else if (M.fase === 'fin' && M.ft > 8) {
+      nuevo();
+      aSuSitio();
+    }
   }
   function saca(p) {
     if (M.fase === 'corner') {   // al área, a la que llega de cara
@@ -344,7 +366,7 @@ const PARTIDO = (() => {
   // moverse hacia un sitio, con la inercia de quien corre
   function ve(p, tu, tv, max, dt, mira) {
     const du = tu - p.u, dv = tv - p.v, d = Math.hypot(du, dv);
-    let q = d < 0.25 ? 0 : Math.min(max, d * 1.6);
+    let q = d < 0.25 ? 0 : Math.min(max * niv(p, 0), d * 1.6);
     if (p.stun > 0) q = 0;
     p.sp += clamp(q - p.sp, -11 * dt, 7.5 * dt);
     const quiere = d > 0.6 && p.sp > 0.4 ? Math.atan2(dv, du) : (mira ?? Math.atan2(B.v - p.v, B.u - p.u));
@@ -396,7 +418,7 @@ const PARTIDO = (() => {
       }
     }
     if (p.pien <= 0) {
-      p.pien = 0.36 + Math.random() * 0.3;
+      p.pien = (0.36 + Math.random() * 0.3) * niv(p, 3);
       p.lleva = (p.lleva || 0) + 1;
       const ang = Math.abs(p.v) / Math.max(4, Math.abs(gu - p.u));
       if (dg < 27 && ang < 1.4 && Math.random() < (dg < 12 ? 0.7 : dg < 18 ? 0.3 : 0.08)) {
@@ -499,11 +521,11 @@ const PARTIDO = (() => {
       if (t < 1.3 && Math.abs(q.v) < GW + 1.2 && q.y < GH + 0.7) {
         p.re = (p.re || 0) + dt;
         const dv = q.v - p.v;
-        if (p.re === dt) p.tarde = 0.16 + Math.random() * clamp((vel - 8) / 32, 0.03, 0.26);   // a los tiros fuertes llega tarde más veces
+        if (p.re === dt) p.tarde = (0.16 + Math.random() * clamp((vel - 8) / 32, 0.03, 0.26)) * niv(p, 4);   // a los tiros fuertes llega tarde más veces
         if (p.re > p.tarde && t < 0.62 && Math.abs(dv) > 0.75 && p.act !== 4) {   // se tira
           const lado = Math.sign(-Math.cos(p.h) * dv) || 1;
           hace(p, 4, lado);
-          p.vd = clamp(dv / Math.max(0.3, t), -5.4, 5.4) * (0.72 + Math.random() * 0.3);
+          p.vd = clamp(dv / Math.max(0.3, t), -5.4, 5.4) * (0.72 + Math.random() * 0.3) * niv(p, 5);
         }
         if (p.act !== 4 && p.re > p.tarde) p.v += clamp(dv, -3.4 * dt, 3.4 * dt);
         p.sp = Math.min(p.sp, 1);
@@ -537,7 +559,7 @@ const PARTIDO = (() => {
       return;
     }
     if (p.act === 5) p.act = 0;
-    if (M.fase === 'fin') {
+    if (M.fase === 'fin' || M.fase === 'descanso') {
       ve(p, p.s * -3 - Math.floor((p.i % 11) / 6) * p.s * 1.2, ((p.i % 11) - 5) * 1.5, 2.2, dt);
       return;
     }
@@ -579,7 +601,7 @@ const PARTIDO = (() => {
       } else if (J_[B.who].eq !== p.eq) {   // a quitárselo, por el lado de su portería
         const q = J_[B.who], k = di(p, B.u, B.v) > 3 ? 0.35 : 0;
         ve(p, B.u + Math.cos(q.h) * q.sp * k - p.s * 0.4, B.v + Math.sin(q.h) * q.sp * k, q.sp > 5.6 ? 6.1 : 5.6, dt);
-        if (!B.mano && p.cd <= 0 && p.stun <= 0 && di(p, B.u, B.v) < 1.15) roba(p, q.c ? 0.3 : 0.36);
+        if (!B.mano && p.cd <= 0 && p.stun <= 0 && di(p, B.u, B.v) < 1.15) roba(p, (q.c ? 0.3 : 0.36) * niv(p, 1));
       } else {
         sitio(p, T1);
         ve(p, T1.u, T1.v, 4.8, dt);
@@ -610,6 +632,8 @@ const PARTIDO = (() => {
   function paso(dt) {
     if ((cad -= dt) < 0) {
       cad = 0.16;
+      humanos[0] = humanos[1] = 0;
+      for (const p of J_) if (p.c) humanos[p.eq] = 1;
       reparte();
     }
     for (const p of J_) {
@@ -666,6 +690,7 @@ const PARTIDO = (() => {
       p.v = clamp(p.v, -W - 2, W + 2);
     }
   }
-  return { J: J_, B, M, E, DUR, DURA, FASES, PAR, mia, soy, di, paso, pase, tiro, receptora, roba, coge, hace, golpea, luego, nuevo, para, saca, GOLA };
+  return { J: J_, B, M, E, DUR, DURA, FASES, PAR, mia, soy, di, paso, pase, tiro, receptora, roba, coge, hace, golpea, luego, nuevo, para, saca, segunda,
+    ponParte, aSuSitio, GOLA };
 })();
 window.__PAR = PARTIDO;

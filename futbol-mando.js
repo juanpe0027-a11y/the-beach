@@ -53,6 +53,7 @@ const FUT = (() => {
   caja.id = 'futbol';
   caja.hidden = true;
   caja.innerHTML = `<div class="caja"><header><h2>Elige jugadora</h2><button class="cx" aria-label="Cerrar">${ICO.svg('x')}</button></header>
+    <div class="fNiv"><span>Dificultad</span><button>Fácil</button><button>Media</button><button>Difícil</button></div>
     <div class="fCam"><i></i><i></i><i></i></div><p><b class="bl">Blancas</b> contra <b class="ra">rojiazules</b>. Las que no elija nadie las lleva el juego.</p></div>`;
   $('destinos').after(caja);
   const cam = caja.querySelector('.fCam');
@@ -66,8 +67,26 @@ const FUT = (() => {
     b.setAttribute('aria-label', `${p.nom}, número ${p.dor}, ${eqN(p.eq)}`);
     return b;
   }));
+  // la dificultad: la pone quien manda en los bots; a los demás les sale la que hay
+  const niv = [...caja.querySelectorAll('.fNiv button')], guarda = 'beach-futbol-nivel';
+  function ponNivel(n) {
+    M.nivel = n;
+    niv.forEach((b, i) => b.classList.toggle('on', i === n));
+  }
+  niv.forEach((b, i) => {
+    b.onclick = () => {
+      ponNivel(i);
+      if (S.on && M.de !== 'yo') E.toma();
+      try { localStorage.setItem(guarda, i); } catch { /* sin guardar */ }
+    };
+  });
+  let mio = 1;
+  try { mio = clamp(Math.round(+(localStorage.getItem(guarda) ?? 1)) || 0, 0, 2); } catch { /* la media */ }
+  ponNivel(mio);
   function abre() {
     FUTSALA.mira();
+    ponNivel(M.nivel);
+    for (const b of niv) b.disabled = S.gente.length > 0 && !(S.on && E.manda);
     for (const b of cam.querySelectorAll('button')) {
       const p = P[b.dataset.i], q = p.c && p.c !== 'yo' && NET.peers[p.c];
       b.disabled = !!q;
@@ -111,11 +130,11 @@ const FUT = (() => {
         E.manda = true;
         E.toma();
         PARTIDO.nuevo();
-        for (const q of P) [q.u, q.v, q.sp, q.act] = [q.s * Math.min(-1.5, q.hu * L), q.s * q.hv * W, 0, 0];
+        PARTIDO.aSuSitio();
       }
     }
     if (B.who === i || (M.quien === i && PAR.has(M.fase))) E.toma();
-    const tec = IS_MOBILE ? '' : ' · E pasa, espacio tira o roba, Mayús corre, Q cambia';
+    const tec = IS_MOBILE ? '' : ' · E pasa, espacio tira o roba, Mayús corre, Q cambia o pasa alto';
     say(`${p.nom.toUpperCase()} · ${p.dor}<small>${eqN(p.eq)}${tec}</small>`, 'clean', 2.6);
     pantalla(true);
   }
@@ -150,7 +169,7 @@ const FUT = (() => {
   bar.id = 'futB';
   mar.id = 'futM';
   bar.hidden = mar.hidden = true;
-  for (const [k, ic] of [['tiro', 'ball-football'], ['pase', 'arrow-up-right'], ['corre', 'run'], ['cambia', 'refresh']]) {
+  for (const [k, ic] of [['tiro', 'ball-football'], ['pase', 'hand-stop'], ['corre', 'run'], ['cambia', 'refresh']]) {
     const b = bn[k] = document.createElement('button');
     b.className = k;
     b.innerHTML = `${ICO.svg(ic)}<span></span>`;
@@ -162,13 +181,14 @@ const FUT = (() => {
     if (!S.on || GAME.paused) return;
     if (k === 'corre') S.corre = v;
     else if (k === 'cambia') {
-      if (v) cambia();
-    } else if (v && conmigo()) S[k] = 0;
+      if (v && conmigo()) pasa(true);
+      else if (v && GAME.t - S.tuvo > 0.5) cambia();   // recién perdido el balón, el dedo iba a pasar
+    } else if (v && conmigo()) S[k] = 0;   // con el balón se suelta al levantar el dedo: así se ajusta la fuerza
     else if (v) (k === 'tiro' ? sinBalon : pide)();
     else if (S[k] != null) {
       const t = S[k];
       S[k] = null;
-      if (conmigo()) (k === 'tiro' ? tira : pasa)(t);
+      if (conmigo()) k === 'tiro' ? tira(t) : pasa(false);
     }
   }
   for (const k in bn) {
@@ -206,9 +226,9 @@ const FUT = (() => {
   }
   const CARGA = 0.75, palo = q => (q.m > 0.2 && Math.abs(q.x) > 0.22 ? clamp(q.x * 1.05, -0.96, 0.96) * yo().s : null);
   const tira = t => PARTIDO.tiro(yo(), clamp(0.18 + t / CARGA, 0.18, 1), palo(apunta()));
-  function pasa(t) {
+  function pasa(alto) {
     const q = apunta();
-    PARTIDO.pase(yo(), q.m > 0.2 ? q.a : yo().h, t > 0.3);
+    PARTIDO.pase(yo(), q.m > 0.2 ? q.a : yo().h, alto);
   }
   function sinBalon() {
     const p = yo(), d = PARTIDO.di(p, B.u, B.v), q = B.who >= 0 && P[B.who];
@@ -252,7 +272,8 @@ const FUT = (() => {
     }
     for (const n of ['tiro', 'pase']) if (S[n] != null) S[n] += dt;
     S.manos = B.mano && B.who === p.i ? (S.manos || 0) + dt : 0;   // la portera no se queda el balón para siempre
-    if (S.manos > 8) pasa(0.5);
+    if (S.manos > 8) pasa(true);
+    if (conmigo()) S.tuvo = GAME.t;
     if (saco()) coloca(p, q, dt);
     else corre(p, q, dt);
     p.pide = Math.max(p.pide, S.pide -= dt);
@@ -346,12 +367,20 @@ const FUT = (() => {
     marca('', 'CAMPO DE FÚTBOL');
     pon(a, M.g[0]);
     pon(b, M.g[1]);
-    pon(t, min(M.reloj));
+    pon(t, `${M.parte}ª ${min(M.reloj)}`);
+    if (M.parte !== S.parte) {   // en la segunda se ataca hacia el otro lado: la cámara se da la vuelta
+      S.parte = M.parte;
+      WK.look = null;
+    }
     pon(bn.tiro.lastChild, con || sue ? 'Tirar' : p.por ? 'Parar' : 'Robar');
-    pon(bn.pase.lastChild, con ? (S.pase > 0.3 ? 'Largo' : 'Pasar') : 'Pedir');
+    pon(bn.pase.lastChild, con ? 'Pasar' : 'Pedir');
     pon(bn.corre.lastChild, 'Correr');
-    pon(bn.cambia.lastChild, 'Cambiar');
-    bn.cambia.classList.toggle('no', con);
+    pon(bn.cambia.lastChild, con ? 'Pase elevado' : 'Cambiar');
+    if (con !== S.con) {
+      S.con = con;
+      bn.cambia.firstChild.outerHTML = ICO.svg(con ? 'arrow-up-right' : 'refresh');
+      bn.pase.firstChild.outerHTML = ICO.svg(con ? 'arrow-right' : 'hand-stop');
+    }
     bn.tiro.style.setProperty('--c', S.tiro != null ? clamp(S.tiro / CARGA, 0, 1).toFixed(2) : 0);
     bn.corre.style.setProperty('--c', p.ener.toFixed(2));
     if (M.fase !== S.era) {
@@ -360,7 +389,7 @@ const FUT = (() => {
     }
   }
   function avisa(p) {   // lo que va pasando
-    const g = P[M.gola], d = (M.g[0] - M.g[1]) * p.s, res = `${M.g[0]} - ${M.g[1]}`;
+    const g = P[M.gola], d = (M.g[0] - M.g[1]) * (p.eq ? -1 : 1), res = `${M.g[0]} - ${M.g[1]}`;
     if (M.fase === 'gol') {
       const suyo = g && g.eq !== M.eq;
       say(`¡GOL!<small>${suyo ? `${g.nom.toLowerCase()} ${g.dor} · ` : ''}${eqN(1 - M.eq)} · ${res}</small>`, M.eq === p.eq ? 'info' : 'clean', 3.4);
@@ -368,7 +397,8 @@ const FUT = (() => {
     } else if (M.fase === 'fin') {
       if (d > 0) R.score += 500;
       say(`${d > 0 ? '¡HABÉIS GANADO!' : d < 0 ? 'HABÉIS PERDIDO' : 'EMPATE'}<small>${res} · enseguida empieza otro</small>`, d < 0 ? 'info' : 'clean', 5);
-    } else if (LET[M.fase]) msg(M.quien === S.i ? `${LET[M.fase].toUpperCase()}: SACAS TÚ` : `${LET[M.fase]} · ${eqN(M.eq)}`, 2);
+    } else if (M.fase === 'descanso') say(`DESCANSO<small>${res} · cambio de campo</small>`, 'clean', 4);
+    else if (LET[M.fase]) msg(M.quien === S.i ? `${LET[M.fase].toUpperCase()}: SACAS TÚ` : `${LET[M.fase]} · ${eqN(M.eq)}`, 2);
   }
 
   // =====================================================================================
@@ -392,7 +422,7 @@ const FUT = (() => {
     if (S.on) {
       lleva(yo());
       if (B.who === S.i) {
-        const q = apunta(), r = PARTIDO.receptora(yo(), q.m > 0.2 ? q.a : yo().h, S.pase > 0.3);
+        const q = apunta(), r = PARTIDO.receptora(yo(), q.m > 0.2 ? q.a : yo().h, false);
         S.el = r && r.q;
       }
     }

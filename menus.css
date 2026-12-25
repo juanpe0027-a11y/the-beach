@@ -1573,6 +1573,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 }
 #futM u {
   min-width: 60px;
+  white-space: nowrap;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -1611,21 +1612,31 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   width: 27px;
   height: 27px;
 }
-#futB .tiro {
+#futB .corre {
   right: calc(var(--pr) + 8px);
   bottom: calc(24px + env(safe-area-inset-bottom));
   width: 100px;
   height: 100px;
   font-size: 16px;
+  border-width: 3px;
+  background:
+    linear-gradient(0deg, rgba(120, 200, 70, 0.6) calc(var(--c, 1) * 100%), transparent 0),
+    var(--osc);
+}
+#futB .corre svg {
+  width: 36px;
+  height: 36px;
+}
+#futB .tiro {
+  right: calc(var(--pr) + 16px);
+  bottom: calc(134px + env(safe-area-inset-bottom));
+  width: 84px;
+  height: 84px;
   color: var(--mink);
   border-width: 3px;
   background:
     linear-gradient(0deg, #ff5a3c calc(var(--c, 0) * 100%), transparent 0),
     var(--sun);
-}
-#futB .tiro svg {
-  width: 36px;
-  height: 36px;
 }
 #futB .pase {
   right: calc(var(--pr) + 118px);
@@ -1633,30 +1644,50 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   width: 84px;
   height: 84px;
 }
-#futB .corre {
-  right: calc(var(--pr) + 18px);
-  bottom: calc(134px + env(safe-area-inset-bottom));
-  width: 80px;
-  height: 80px;
-  background:
-    linear-gradient(0deg, rgba(120, 200, 70, 0.5) calc(var(--c, 1) * 100%), transparent 0),
-    var(--osc);
-}
 #futB .cambia {
-  right: calc(var(--pr) + 112px);
+  right: calc(var(--pr) + 110px);
   bottom: calc(118px + env(safe-area-inset-bottom));
-  width: 68px;
-  height: 68px;
+  width: 76px;
+  height: 76px;
   font-size: 12px;
 }
+/* salir, lejos de los demás: arriba a la izquierda, bajo el nombre */
 #hud.walk.sube.fut #bExit {
-  right: calc(var(--pr) + 212px);
-  bottom: calc(24px + env(safe-area-inset-bottom));
+  right: auto;
+  left: var(--pl);
+  bottom: auto;
+  top: calc(78px + env(safe-area-inset-top));
   width: 62px;
   height: 62px;
   padding-top: 32px;
   font-size: 12px;
   background-size: 22px, auto;
+}
+#hud.fut #mpEq {
+  left: calc(var(--pl) + 74px);
+}
+.fNiv {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+}
+.fNiv button {
+  min-height: 38px;
+  padding: 0 15px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  background: none;
+  color: #fff;
+  font: 700 14px/1 var(--mbody);
+}
+.fNiv button.on {
+  border-color: var(--sun);
+  background: var(--sun);
+  color: var(--mink);
+}
+.fNiv button:disabled:not(.on) {
+  opacity: 0.35;
 }
 #futbol .caja {
   width: min(900px, 100%);
@@ -1672,7 +1703,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 .fCam {
   position: relative;
   aspect-ratio: 1.95;
-  max-height: calc(100vh - 135px);
+  max-height: calc(100vh - 180px);
   border-radius: 10px;
   background: repeating-linear-gradient(90deg, #3f8a3c 0 10%, #489644 10% 20%);
 }
@@ -1781,7 +1812,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   /* de pie, el campo también */
   .fCam {
     aspect-ratio: 0.62;
-    max-height: calc(100vh - 175px);
+    max-height: calc(100vh - 225px);
     background: repeating-linear-gradient(0deg, #3f8a3c 0 10%, #489644 10% 20%);
   }
   .fCam button {
@@ -1811,21 +1842,16 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
     font-size: 13px;
   }
   #hud.walk.sube.fut #bExit {
-    right: calc(var(--pr) + 24px);
-    bottom: calc(226px + env(safe-area-inset-bottom));
+    top: calc(212px + env(safe-area-inset-top));
   }
 }
 /* el fútbol en pantallas muy bajas, como un iPhone tumbado con la barra de Safari */
 @media (max-height: 350px) {
-  #futB .tiro {
+  #futB .corre {
     bottom: calc(10px + env(safe-area-inset-bottom));
     width: 80px;
     height: 80px;
     font-size: 14px;
-  }
-  #futB .tiro svg {
-    width: 28px;
-    height: 28px;
   }
   #futB .pase {
     right: calc(var(--pr) + 96px);
@@ -1833,27 +1859,25 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
     width: 68px;
     height: 68px;
   }
-  #futB .corre {
+  #futB .tiro {
     right: calc(var(--pr) + 12px);
     bottom: calc(96px + env(safe-area-inset-bottom));
-    width: 64px;
-    height: 64px;
-    font-size: 12px;
+    width: 66px;
+    height: 66px;
   }
   #futB .cambia {
     right: calc(var(--pr) + 86px);
     bottom: calc(86px + env(safe-area-inset-bottom));
-    width: 58px;
-    height: 58px;
+    width: 62px;
+    height: 62px;
     font-size: 11px;
   }
-  #futB button:not(.tiro) svg {
+  #futB button svg {
     width: 22px;
     height: 22px;
   }
   #hud.walk.sube.fut #bExit {
-    right: calc(var(--pr) + 172px);
-    bottom: calc(10px + env(safe-area-inset-bottom));
+    top: calc(68px + env(safe-area-inset-top));
     width: 54px;
     height: 54px;
     padding-top: 30px;
@@ -1862,5 +1886,22 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   #hud.fut #bMic {
     top: calc(var(--pt) + 54px);
     right: calc(var(--pr) + var(--mapa) + 12px);
+  }
+  #futbol .caja {
+    padding: 8px 14px;
+  }
+  .fNiv {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  #futbol .caja {
+    position: relative;
+  }
+  #futbol p {
+    display: none;
+  }
+  .fCam {
+    max-height: calc(100vh - 92px);
   }
 }

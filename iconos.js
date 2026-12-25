@@ -13,6 +13,7 @@ const ICO = (() => {
     anchor: 'M12 9v12m-8 -8a8 8 0 0 0 16 0m1 0h-2m-14 0h-2M9 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
     'arrow-back-up': 'M9 14l-4 -4l4 -4M5 10h11a4 4 0 1 1 0 8h-1',
     'arrow-down': 'M12 5l0 14M18 13l-6 6M6 13l6 6',
+    'arrow-right': 'M5 12l14 0M13 18l6 -6M13 6l6 6',
     'arrow-up': 'M12 5l0 14M18 11l-6 -6M6 11l6 -6',
     'arrow-up-right': 'M17 7l-10 10M8 7h9v9',
     'ball-football': 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 7l4.76 3.45l-1.76 5.55h-6l-1.76 -5.55zM12 7v-4M15 16l2.5 3'
