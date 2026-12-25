@@ -97,7 +97,7 @@ async function menus() {
   if (errores.length > antes) di(false, 'menús y equipos sin errores', [...new Set(errores.slice(antes))].join(' · '));
 }
 
-// los buggys del circuito: subirse, saltar, el barro, la crono de tres vueltas, y el control, que los denuncia por la ITV
+// los buggys del circuito: subirse, saltar, el barro, la crono de tres vueltas, y el control, que los denuncia por el tubo de escape
 const enPista = (i, s, v = 0) => `setPh('free');R.state='walk';{const c=BUGGYS.L[${i}],p=TRAZO.punto(${s});
   Object.assign(c,{x:p[0],z:p[1],h:p[2],vh:p[2],v:${v},used:true,seat:1,off:false,hb:0});c.bu=null;CAR=c;BUGGYS.posa(c,-1);setPh('drive')}`;
 async function buggys() {
@@ -114,11 +114,11 @@ async function buggys() {
   await js(`IN.kb.KeyW=false;${enPista(0, -4)};CRONO.para();CRONO.S.sale=false`); await hasta(`CRONO.S.f==='corre'`, 9000);
   await js(`Object.assign(CAR,{x:-60,z:290,v:3})`);
   di(await hasta(`CRONO.S.f==='no'`, 6000), 'si te alejas del recorrido, la crono para');
-  await js(`const S=CTL.SITIOS[0];CTL.coloca(S);S.imm=0;setPh('free');Object.assign(BUGGYS.L[0],{x:S.x-32,z:S.z,h:0,vh:0,v:4,itv:0,used:true,seat:1,off:false});
+  await js(`const S=CTL.SITIOS[0];CTL.coloca(S);S.imm=0;setPh('free');Object.assign(BUGGYS.L[0],{x:S.x-32,z:S.z,h:0,vh:0,v:4,den:0,used:true,seat:1,off:false});
     CAR=BUGGYS.L[0];BUGGYS.posa(CAR,-1);setPh('drive')`);
   const alto = await hasta(`CTL.SITIOS[0].f==='alto'`, 5000); await js('window.__fr=setInterval(()=>{CAR.v=0},30)');
   const pide = alto && await hasta(`CTL.SITIOS[0].f==='pide'&&CTL.SITIOS[0].q`, 25000); if (pide) await js('CTL.da()');
-  di(pide && await hasta('BUGGYS.L[0].itv===1', 12000), 'en el control lo denuncian por la ITV', await js('return CTL.SITIOS[0].f'));
+  di(pide && await hasta('BUGGYS.L[0].den===1', 12000), 'en el control lo denuncian por el tubo de escape', await js('return CTL.SITIOS[0].f'));
   await js(`clearInterval(__fr);setPh('free');landAt(PLACES[0][1],PLACES[0][2])`);
 }
 
