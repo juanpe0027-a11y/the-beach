@@ -1608,6 +1608,10 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #futB button.no {
   opacity: 0.4;
 }
+/* el dedo siempre toca el botón, no el dibujo, que cambia al coger o perder el balón */
+#futB button > * {
+  pointer-events: none;
+}
 #futB svg {
   width: 27px;
   height: 27px;

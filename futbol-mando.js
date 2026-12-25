@@ -5,7 +5,7 @@
 // =====================================================================================
 const FUT = (() => {
   const { J: P, B, M, E, PAR } = PARTIDO, { W, L, aMundo } = CAMPO, S = FUTSALA.S, yo = () => P[S.i], eqN = e => (e ? 'rojiazules' : 'blancas');
-  Object.assign(S, { tiro: null, pase: null, corre: false, el: null, pide: 0, era: '' });
+  Object.assign(S, { tiro: null, pase: null, corre: false, el: null, pide: 0, era: '', tuvo: -9 });
 
   // =====================================================================================
   //  LOS SONIDOS
@@ -182,7 +182,7 @@ const FUT = (() => {
     if (k === 'corre') S.corre = v;
     else if (k === 'cambia') {
       if (v && conmigo()) pasa(true);
-      else if (v && GAME.t - S.tuvo > 0.5) cambia();   // recién perdido el balón, el dedo iba a pasar
+      else if (v && GAME.t - S.tuvo > 0.35) cambia();   // recién perdido el balón, el dedo iba a pasar
     } else if (v && conmigo()) S[k] = 0;   // con el balón se suelta al levantar el dedo: así se ajusta la fuerza
     else if (v) (k === 'tiro' ? sinBalon : pide)();
     else if (S[k] != null) {
