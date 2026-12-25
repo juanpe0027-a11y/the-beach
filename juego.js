@@ -422,6 +422,7 @@ function trackCircle(s) {
   } else if (r < 0.3) { s.ang = null; s.turn = 0; }
 }
 function moveStick(t, e) {
+  if (t.side === 'L' && window.__MAN && __MAN.lleva()) { __MAN.gira(e.clientX - t.x0, e.clientY - t.y0); return; }   // el volante (mandos.js)
   if (R.state === 'walk' || GAME.mode === 'sup' && t.side === 'L') { const q = V3((e.clientX - t.x0) / 52, -(e.clientY - t.y0) / 52, 0); if (q.length() > 1) q.normalize(); if (q.length() < 0.15) q.set(0, 0, 0); IN[t.side].x = q.x; IN[t.side].y = q.y; return; }   // andando: círculos normales
   if (t.side === 'L') {   // barra: horizontal = girar (sensible), vertical = potencia (más recorrido)
     const dz = v => Math.sign(v) * Math.max(0, Math.abs(v) - 0.1) / 0.9;
@@ -449,7 +450,7 @@ addEventListener('pointerdown', e => {
   // en la barra, tocar en el extremo rojo (izquierda) o azul (derecha) es coger ese lado de la barra
   if (side === 'L' && R.state !== 'walk' && GAME.mode !== 'sup' && e.clientY > b.top - 20 && e.clientY < b.bottom + 20) { const rel = (e.clientX - b.left) / b.width; if (rel < 0.33) t.end = -1; else if (rel > 0.67) t.end = 1; }
   touches.set(e.pointerId, t);
-  const s = IN[side]; s.on = true; if (side === 'R') s.gas = R.state === 'walk' && WK.ph === 'drive' && Math.hypot(e.clientX - cx, e.clientY - cy) < rad * 1.25;   // al volante, pulsar el círculo es el gas; fuera de él, solo mirar s.x = s.y = 0; s.ang = null; s.turn = 0;
+  const s = IN[side]; s.on = true; if (side === 'R') s.gas = !window.__MAN && R.state === 'walk' && WK.ph === 'drive' && Math.hypot(e.clientX - cx, e.clientY - cy) < rad * 1.25;   // al volante, pulsar el círculo es el gas; fuera de él, solo mirar s.x = s.y = 0; s.ang = null; s.turn = 0;
   $(side === 'L' ? 'stL' : 'stR').classList.add('on');
   if (abs || t.end) moveStick(t, e);
 });
@@ -1717,7 +1718,7 @@ function frame() {
     updatePolicia(dt); CTL.tick(dt); TR.tick(dt, t); VID.tick(dt, t); if (window.__RCG) RCG.tick(dt, t); settleJeep(dt); TR.tras(dt, t); if (window.__RCG) RCG.tras(dt, t); placeSleds(t); updateRescue(dt, t); updateTorre(dt, t); updatePuesto(dt, t); showPolicia(dt, t); CTL.show(dt, t); VID.show(dt, t); sfxJeep(dt); updateCalles(); updateBase(); updateTubes(dt, t);
     updateSpray(dt);
     updateTrail(dt, t);
-    if (GAME.running) { hud(); drawSticks(); drawMap(); }
+    if (GAME.running) { hud(); drawSticks(); if (window.__MAN) __MAN.tick(); drawMap(); }
     sfxUpdate(); VOZ.sigue();
   } else netSend(dt);   // en pausa también: así los demás te siguen viendo y te llegan las invitaciones
   if (!window.__freeCam) updateCamera(dt);

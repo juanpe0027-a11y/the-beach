@@ -1433,12 +1433,13 @@ function poseDriver(turn, t) {
     if (on.helm) { remStep(dt); return; } if (on.bot === 1) { botStep(dt); return; }
     let st = 0, gy = 0;
     if (on.v && on.mode === 'pilot' && GAME.running) {
-      const k = IN.kb, sx = clamp(IN.L.x + (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0), -1, 1); gy = clamp(IN.R.y + (k.ArrowUp || k.KeyW ? 1 : 0) - (k.ArrowDown || k.KeyS ? 1 : 0), -1, 1);
-      if (TRK.v < 0.4 && gy < -0.3) PILOT.vT = -2.4; else if (PILOT.vT < 0) PILOT.vT = gy < -0.3 ? -2.4 : 0; else PILOT.vT = clamp(PILOT.vT + gy * (PILOT.vT < 6 ? 5 : 2.6) * dt, 0, VMAX);   // el gas se queda donde lo dejas
+      const k = IN.kb, sx = clamp(IN.L.x + (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0), -1, 1); gy = clamp((window.__MAN ? 0 : IN.R.y) + (k.ArrowUp || k.KeyW ? 1 : 0) - (k.ArrowDown || k.KeyS ? 1 : 0), -1, 1);
+      const pl = window.__MAN ? __MAN.palanca(PILOT.vT, VMAX, -2.4, gy) : null;   // la palanca (mandos.js)
+      if (pl !== null) PILOT.vT = pl; else if (TRK.v < 0.4 && gy < -0.3) PILOT.vT = -2.4; else if (PILOT.vT < 0) PILOT.vT = gy < -0.3 ? -2.4 : 0; else PILOT.vT = clamp(PILOT.vT + gy * (PILOT.vT < 6 ? 5 : 2.6) * dt, 0, VMAX);   // el gas se queda donde lo dejas
       st = -sx; PILOT.look = lerp(PILOT.look, IN.R.x, clamp(dt * 4, 0, 1));
       if (Math.hypot(TRK.x, TRK.z) > 5200 || TRK.z < -4000) st = clamp(angDiff(TRK.h, Math.atan2(-TRK.x, -400 - TRK.z)) * 2, -1, 1);
     } else if (on.v && on.mode === 'wake') st = skipper(); else PILOT.vT = 0;
-    TRK.steer = lerp(TRK.steer, st, clamp(dt * 3.5, 0, 1)); TRK.v = lerp(TRK.v, PILOT.vT, clamp(dt * (gy < -0.3 && TRK.v > 0 ? 1.1 : 0.8), 0, 1)); if (Math.abs(TRK.v) < 0.03 && !PILOT.vT) TRK.v = 0;
+    TRK.steer = lerp(TRK.steer, st, clamp(dt * 3.5, 0, 1)); TRK.v = lerp(TRK.v, PILOT.vT, clamp(dt * ((gy < -0.3 || PILOT.vT < TRK.v - 0.5) && TRK.v > 0 ? 1.1 : 0.8), 0, 1)); if (Math.abs(TRK.v) < 0.03 && !PILOT.vT) TRK.v = 0;
     const v = TRK.v, rate = v / lerp(7, 26, clamp(Math.abs(v) / 9, 0, 1));   // planeando gira en 26 m, como siempre; despacio, en mucho menos
     const h = TRK.h + TRK.steer * rate * dt, x = TRK.x + Math.sin(h) * v * dt, z = TRK.z + Math.cos(h) * v * dt, c = v || TRK.steer ? hits(x, z, h) : null;
     if (c) {   // un golpe: rebota un poco y se aparta
@@ -1597,7 +1598,7 @@ function poseDriver(turn, t) {
   function step(dt) {   // en lugar de andar
     if (!menu.hidden && on.mode !== 'menu') return;   // leyendo los trucos: todo espera
     const t = GAME.t; boatStep(dt); boatShow(dt, t);
-    if (on.mode === 'wake') { updateRider(dt, t); updateTrail(dt, t); rideBtns(); OR.x = RIDER.pos.x; OR.z = RIDER.pos.z; OR.y = RIDER.y; } else { OR.x = TRK.x; OR.z = TRK.z; OR.y = 0; if (on.mode === 'pilot') drawSticks({ L: IN.L, R: IN.R }); else if (on.mode === 'pass') PILOT.look = lerp(PILOT.look, IN.R.x || IN.L.x, clamp(dt * 4, 0, 1)); }
+    if (on.mode === 'wake') { updateRider(dt, t); updateTrail(dt, t); rideBtns(); OR.x = RIDER.pos.x; OR.z = RIDER.pos.z; OR.y = RIDER.y; } else { OR.x = TRK.x; OR.z = TRK.z; OR.y = 0; if (on.mode === 'pilot') { if (window.__MAN) __MAN.x = IN.L.x; else drawSticks({ L: IN.L, R: IN.R }); } else if (on.mode === 'pass') PILOT.look = lerp(PILOT.look, IN.R.x || IN.L.x, clamp(dt * 4, 0, 1)); }
     OR.h = Math.PI / 2 - TRK.h; OR.v = Math.abs(TRK.v);
     if ((step.n = (step.n || 0) + 1) % 6 === 0) { $('speed').textContent = `${(Math.abs(TRK.v) * 3.6).toFixed(0)} KM/H` + (on.mode === 'pass' ? '' : on.mode === 'pilot' ? TRK.v < -0.2 ? ' · ATRÁS' : '' : ' · CUERDA 23 M'); { const b = $('bOff'), v = on.mode === 'pilot' || on.mode === 'pass', w = Math.abs(TRK.v) < 2.6 && footNear() ? 'BAJAR' : 'AL AGUA'; b.hidden = !v; if (b.textContent !== w) b.textContent = w; } if (on.mode !== 'menu') MODG.visible = !inPort(); const w = swapTxt(); if ($('bSwap').textContent !== w) $('bSwap').textContent = w; }
   }

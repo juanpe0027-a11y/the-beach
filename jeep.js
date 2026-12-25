@@ -166,20 +166,20 @@ function toJeep() {
 const LOOK = { x: 0, y: 0 };
 function carLook(dt) {
   const k = IN.kb, tira = WK.ph === 'drive' && CAR.K.bike && !CAR.K.pie && IN.R.gas && IN.R.y < 0, f = (v, d) => Math.sign(v) * (Math.max(0, Math.abs(v) - d) / (1 - d)) ** 1.7, q = clamp(dt * 6, 0, 1);
-  LOOK.x = lerp(LOOK.x, clamp(f(IN.R.x, 0.35) + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0), -1, 1), q); LOOK.y = lerp(LOOK.y, tira ? 0 : f(IN.R.y, 0.5), q);
+  LOOK.x = lerp(LOOK.x, clamp(f(IN.R.x, IN.R.gas ? 0.35 : 0.12) + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0), -1, 1), q); LOOK.y = lerp(LOOK.y, tira ? 0 : f(IN.R.y, IN.R.gas ? 0.5 : 0.2), q);
   return [Math.abs(LOOK.x) < 0.02 ? 0 : LOOK.x, Math.abs(LOOK.y) < 0.02 ? 0 : LOOK.y];
 }
 // caballito en las motos: el gas pisado y, sin soltarlo, el dedo hacia abajo (en el teclado, gas y abajo a la vez, o Mayús)
 function caba(C) {
   const k = IN.kb; if (!C.K.bike || C.K.pie) return false;
-  return !!(IN.R.gas && Math.min(IN.R.y, IN.L.y + 0.1) < (C.up ? -0.3 : -0.5) || (k.KeyW || k.ArrowUp) && (k.KeyS || k.ArrowDown) || k.ShiftLeft);
+  return !!(IN.R.gas && Math.min(IN.R.y, IN.L.y + 0.1) < (C.up ? -0.3 : -0.5) || (k.KeyW || k.ArrowUp) && (k.KeyS || k.ArrowDown) || k.ShiftLeft || IN.btn.caba);
 }
 // y el invertido: frenando y con el círculo hacia delante (en el teclado, espacio y arriba), se levanta de atrás
 const inver = (C, bk) => !!(bk && C.K.bike && !C.K.pie && (Math.max(IN.L.y, IN.R.y) > (C.inv ? 0.3 : 0.5) || IN.kb.KeyW || IN.kb.ArrowUp));
 const PED = { gas: 0, stop: false, rev: false, q: 0 };
 function pedals(C, dt) {
   const k = IN.kb, b = IN.btn, ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), dn = (k.KeyS || k.ArrowDown) && !caba(C), slow = Math.abs(C.v) < 0.7 || C.v < 0;
-  PED.gas = IN.R.gas || k.KeyW || k.ArrowUp ? Math.min(1, PED.gas + dt * 4) : 0;
+  PED.gas = IN.R.gas || b.gas || b.caba || k.KeyW || k.ArrowUp ? Math.min(1, PED.gas + dt * 4) : 0;
   // el mismo botón: frena y, parado del todo un momento, marcha atrás hasta que lo sueltas
   PED.q = b.jump && slow ? PED.q + dt : 0; if (!b.jump) PED.rev = false; else if (PED.q > 0.3 || !PED.b && slow) PED.rev = true; PED.b = !!b.jump;
   const brake = !!(b.jump && !PED.rev || k.Space || dn && C.v > 0.7 && !PED.kr); PED.kr = !!dn && (PED.kr || slow);

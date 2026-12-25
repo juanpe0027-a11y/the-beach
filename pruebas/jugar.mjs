@@ -133,7 +133,28 @@ async function menus() {
   const llega = await hasta(`document.querySelector('#aviso .ya')`, 9000); if (llega) await js(`document.querySelector('#aviso .ya').click()`);
   di(llega && await hasta('BUC.on.v', 5000), 'aceptar una invitación a bucear');
   await js(`clearInterval(__mi);EQUIPO.sal();BUC.leave();NET.connected=__mc;peerGone('amigo')`);
+  await mandos();
   if (errores.length > antes) di(false, 'menús y equipos sin errores', [...new Set(errores.slice(antes))].join(' · '));
+}
+
+// volante, pedales y palanca (mandos.js) y la pantalla Actividades (destinos.js), pulsando de verdad cada botón
+async function mandos() {
+  const pulsa = (s, v) => js(`document.querySelector('${s}').dispatchEvent(new PointerEvent('pointer${v ? 'down' : 'up'}',{bubbles:true,pointerId:9}))`);
+  await js(`setPh('free');const p=nearestSpot(-1600,-5,canWalk,300);landAt(...p);Object.assign(JEEP,{x:p[0],z:p[1],h:0,vh:0,used:true,seat:1,v:0});
+    CAR=JEEP;setPh('drive');settleCar(-1)`);
+  di(await hasta(`document.querySelector('#pFre b').textContent==='Marcha atrás'`, 3000), 'parado, el freno es la marcha atrás');
+  await pulsa('#pGas', 1); di(await hasta('JEEP.v>3', 6000), 'pedal de acelerar'); await pulsa('#pGas', 0);
+  await pulsa('#pFre', 1); di(await hasta('JEEP.v<-.5', 9000), 'pedal de frenar y marcha atrás'); await pulsa('#pFre', 0);
+  for (const [k, va] of [['velero', 'KET.on.v'], ['mar', `R.state==='ride'&&!KET.on.v`], ['playa', `R.toShore||R.state==='walk'`]]) {
+    await js(`document.getElementById('hMenu').click();document.getElementById('paActs').click();document.querySelector('#destinos [data-k=${k}]').click()`);
+    di(await hasta(`!GAME.paused&&(${va})`, 8000), 'Actividades: ' + k);
+    if (k === 'velero') {
+      await js('KET.timon();KET.on.sails=false'); await hasta(`document.getElementById('hud').dataset.mando==='pal'`, 3000);
+      await js(`const b=document.getElementById('mPal');b.setPointerCapture=()=>{};const e=(t,y)=>b.dispatchEvent(new PointerEvent(t,{pointerId:9,clientY:y}));
+        e('pointerdown',300);e('pointermove',200);await new Promise(r=>setTimeout(r,400));e('pointerup',200)`);
+      await espera(600); di(await js('return KET.on.vT>4'), 'la palanca del velero se queda puesta');
+    }
+  }
 }
 
 // con conexión lenta se puede entrar a jugar antes de que llegue el último archivo: no puede dar error

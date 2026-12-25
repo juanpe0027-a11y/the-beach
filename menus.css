@@ -677,7 +677,7 @@ body.buz #mpEq {
   left: var(--pl);
   bottom: calc(22px + env(safe-area-inset-bottom));
   display: flex;
-  gap: 9px;
+  gap: 7px;
 }
 .iMenu button,
 .pMenu button,
@@ -695,7 +695,7 @@ body.buz #mpEq {
   font: 700 15px/1 var(--mbody);
 }
 .iMenu button {
-  width: 86px;
+  width: 82px;
   height: 68px;
 }
 .iMenu .ico {
@@ -794,7 +794,7 @@ body.buz #mpEq {
 }
 .pMenu {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 8px;
 }
 .pMenu button {
@@ -812,7 +812,7 @@ body.buz #mpEq {
   display: none;
 }
 #pausa.inicio .pMenu {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 .ajustes {
   display: grid;
@@ -1218,4 +1218,313 @@ body.buz #mpEq {
   display: inline-block;
   font-size: 15px;
   color: var(--sun);
+}
+
+/* ---------- los mandos de lo que se conduce (mandos.js). Medio transparentes: se marcan al tocarlos */
+.mando {
+  position: absolute;
+  display: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font: 700 14px/1.05 var(--mbody);
+}
+#hud[data-mando] #stR,
+#hud:is([data-mando='ped'], [data-mando='pal'], [data-mando='vela'], [data-mando='mira']) #stL,
+#hud[data-mando] #bJump {
+  display: none;
+}
+#wkHud.pilot .stick {
+  display: none !important;
+}
+#hud:is([data-mando='ped'], [data-mando='pal'], [data-mando='vela']) #mVol,
+#hud[data-mando='pal'] #mPal,
+#hud[data-mando='ped'] :is(#pGas, #pFre) {
+  display: block;
+}
+#hud[data-mando='ped'] #mCab:not([hidden]),
+#hud[data-mando='vela'] #mVela {
+  display: grid;
+}
+#mVol {
+  left: calc(var(--pl) + 14px);
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  width: 212px;
+  height: 80px;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 40px;
+  background: rgba(13, 22, 32, 0.32);
+  pointer-events: none;
+}
+#mVol span {
+  position: absolute;
+  inset: -20px 0 auto;
+  text-align: center;
+  text-shadow: 0 1px 4px #000;
+}
+#mVol b {
+  position: absolute;
+  top: 22px;
+  left: 15px;
+  font-size: 26px;
+}
+#mVol b + b {
+  left: auto;
+  right: 15px;
+}
+#mVol i {
+  position: absolute;
+  left: calc(50% - 30px);
+  top: 8px;
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--mink);
+  font-size: 34px;
+}
+#pGas {
+  right: calc(var(--pr) + 14px);
+  bottom: calc(34px + env(safe-area-inset-bottom));
+  width: 62px;
+  height: 121px;
+}
+#pFre {
+  right: calc(var(--pr) + 98px);
+  bottom: calc(34px + env(safe-area-inset-bottom));
+  width: 82px;
+  height: 86px;
+}
+:is(#pGas, #pFre) svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0.52;
+  transform-origin: 50% 0;
+  transition:
+    transform 0.09s,
+    opacity 0.09s;
+}
+:is(#pGas, #pFre) b {
+  position: absolute;
+  inset: auto -14px -20px;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px #000;
+}
+:is(#pGas, #pFre)::before {
+  content: '';
+  position: absolute;
+  inset: 9px -2px 0;
+  border-radius: 15px;
+  opacity: 0;
+  box-shadow:
+    0 0 0 3px var(--luz),
+    0 0 14px 3px var(--luz);
+}
+#pGas {
+  --luz: var(--lima);
+}
+#pFre {
+  --luz: var(--coral);
+}
+#pFre.atras {
+  --luz: #fff;
+}
+#pFre.atras b {
+  color: var(--sun);
+}
+:is(#pGas, #pFre):is(.on, .pisa) svg {
+  opacity: 0.85;
+  transform: perspective(420px) rotateX(-17deg) scale(0.97);
+}
+:is(#pGas, #pFre):is(.on, .pisa)::before {
+  opacity: 1;
+}
+:is(#mCab, #mVela) {
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--osc);
+}
+:is(#mCab, #mVela).on {
+  background: var(--sun);
+  color: var(--mink);
+}
+#mCab {
+  right: calc(var(--pr) + 102px);
+  bottom: calc(132px + env(safe-area-inset-bottom));
+  width: 74px;
+  height: 74px;
+  font-size: 13px;
+}
+#mCab .ico {
+  font-size: 26px;
+}
+#mVela {
+  right: calc(var(--pr) + 20px);
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  width: 100px;
+  height: 100px;
+}
+#mVela .ico {
+  font-size: 32px;
+}
+#mPal {
+  right: calc(var(--pr) + 20px);
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  width: 70px;
+  height: 196px;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  border-radius: 35px;
+  background: rgba(13, 22, 32, 0.38);
+}
+#mPal span {
+  position: absolute;
+  right: 80px;
+  top: 14px;
+  text-shadow: 0 1px 4px #000;
+}
+#mPal span:nth-of-type(2) {
+  top: 90px;
+}
+#mPal span:nth-of-type(3) {
+  top: auto;
+  bottom: 14px;
+}
+#mPal i {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  top: calc(50% - 22px);
+  height: 44px;
+  border-radius: 22px;
+  background: rgba(198, 244, 50, 0.82);
+}
+#mPal.on i {
+  background: var(--lima);
+}
+/* BAJAR, solo casi parado; en las motos deja sitio al caballito, que solo sirve en marcha */
+#hud.drive.rapido #bExit {
+  display: none;
+}
+#hud.drive:not(.rapido) #mCab {
+  display: none !important;
+}
+#hud.walk.drive.sube #bExit {
+  right: calc(var(--pr) + 105px);
+  bottom: calc(134px + env(safe-area-inset-bottom));
+  width: 68px;
+  height: 68px;
+  padding-top: 34px;
+  background-size: 25px, auto;
+}
+/* SALIR guarda dentro «al puerto» y «al agua» */
+:is(#ketBar, #pesBar, .wbt):not(.sale, .uno) :is([data-a='port'], [data-a='off']),
+:is(#ketBar, #pesBar, .wbt).uno [data-a='port'],
+:is(#ketBar, #pesBar, .wbt).sale button:not([data-a='port'], [data-a='off'], .salir),
+:is(#ketBar, #pesBar, .wbt) .salir[hidden] {
+  display: none;
+}
+/* ---------- Actividades */
+#destinos .caja {
+  width: min(820px, 100%);
+}
+#destinos .acts {
+  grid-template-columns: repeat(8, 1fr);
+}
+#destinos .acts button {
+  height: 92px;
+  line-height: 1.1;
+}
+#iActs {
+  background: var(--sun) !important;
+  color: var(--mink) !important;
+}
+@media (max-width: 800px) and (orientation: landscape) {
+  .iMenu button {
+    width: 72px;
+    font-size: 13px;
+  }
+  .iJugar .btn {
+    min-width: 150px;
+  }
+  #destinos .acts {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+@media (orientation: portrait) and (max-width: 520px) {
+  #destinos .acts {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .iMenu button {
+    width: auto;
+    flex: 1;
+    font-size: 12px;
+  }
+  #mVol {
+    left: var(--pl);
+    width: 150px;
+  }
+  :is(#ketBar, #pesBar),
+  #wkHud.pilot .wbt {
+    top: auto !important;
+    bottom: calc(252px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* llevando la barca de wake, sus botones van abajo, como en los demás barcos */
+#wkHud.pilot .wbt {
+  left: 50% !important;
+  top: auto !important;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+}
+#wkHud.pilot #w_bHelp,
+body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
+  display: none;
+}
+.iMenu #iActs {
+  width: 100px;
+}
+@media (max-width: 900px) and (orientation: landscape) {
+  .iJugar .mbtn {
+    width: 92px;
+    padding-inline: 6px;
+    white-space: normal;
+    line-height: 1.1;
+  }
+}
+@media (max-width: 800px) and (orientation: landscape) {
+  .iMenu #iActs {
+    width: 88px;
+  }
+  .iMenu button {
+    width: 66px;
+  }
+}
+@media (orientation: portrait) and (max-width: 520px) {
+  .iMenu #iActs {
+    width: auto;
+    flex: 1.25;
+  }
+  #hud .tl #place {
+    max-width: calc(100vw - 210px);
+  }
+}
+@media (max-height: 380px) and (orientation: landscape) {
+  #mPal {
+    height: 168px;
+  }
+  #mPal span:nth-of-type(2) {
+    top: 76px;
+  }
 }

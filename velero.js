@@ -173,11 +173,11 @@ const KET = (() => {
   const polar = tw => smo(29, 47, tw) * (0.82 + 0.3 * smo(55, 100, tw) - 0.38 * smo(120, 180, tw));
   function step(dt) {
     if (on.seat) { on.look = lerp(on.look, IN.R.x || IN.L.x, clamp(dt * 4, 0, 1)); R.x = S.x; R.z = S.z; R.y = 0; R.h = Math.PI / 2 - S.h; R.v = Math.abs(S.v); if ((step.n = (step.n || 0) + 1) % 8 === 0) bar(); return; }
-    const k = IN.kb, sx = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), gy = clamp(IN.R.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1), vela = on.sails && S.k > 0.02;
+    const k = IN.kb, sx = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), gy = clamp((window.__MAN ? 0 : IN.R.y) + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown || IN.btn.vela ? 1 : 0), -1, 1), vela = on.sails && S.k > 0.02;
     on.look = lerp(on.look, IN.R.x, clamp(dt * 4, 0, 1)); S.k = clamp(S.k + (on.sails ? 1 : -1) * dt / 7, 0, 1); const tw = twa(), gust = 1 + 0.13 * Math.sin(GAME.t * 0.31) + 0.07 * Math.sin(GAME.t * 0.83 + 2); let want, ac;
     if (vela) {   // a vela: el motor, apagado. Lo que anda depende del viento, del rumbo y de la escota
       on.vT = 0; on.sh = lerp(on.sh, Math.abs(gy) > 0.2 ? gy : 0, clamp(dt * 2.5, 0, 1)); const p = polar(tw); want = Math.min(6.4, WIND.knNow * 0.5144 * 0.68 * gust * p) * S.k * (on.sh < 0 ? Math.max(0, 1 + on.sh * 1.1) : 1 + 0.07 * on.sh); if (p < 0.02) want = -0.35 * S.k; ac = want > S.v ? 0.2 : on.sh < -0.3 ? 0.28 : 0.13;
-    } else { on.sh = 0; on.vT = Math.abs(gy) > 0.2 ? on.vT < 0.05 && gy < 0 && S.v < 0.4 ? -1.4 : clamp(on.vT + gy * 1.9 * dt, 0, 4.4) : on.vT < 0 ? 0 : on.vT; want = on.vT; ac = gy < -0.3 && S.v > 0 ? 0.6 : 0.3; }
+    } else { on.sh = 0; const pl = window.__MAN ? __MAN.palanca(on.vT, 4.4, -1.4, gy) : null; on.vT = pl !== null ? pl : Math.abs(gy) > 0.2 ? on.vT < 0.05 && gy < 0 && S.v < 0.4 ? -1.4 : clamp(on.vT + gy * 1.9 * dt, 0, 4.4) : on.vT < 0 ? 0 : on.vT; want = on.vT; ac = (gy < -0.3 || want < S.v - 0.3) && S.v > 0 ? 0.6 : 0.3; }
     S.v = lerp(S.v, want, clamp(dt * ac, 0, 1)); if (Math.abs(S.v) < 0.02 && !want) S.v = 0; S.steer = lerp(S.steer, -sx, clamp(dt * 2, 0, 1));
     if (Math.hypot(S.x, S.z) > 5000 || S.z < -3900) S.steer = clamp(angDiff(S.h, Math.atan2(-S.x, -400 - S.z)) * 2, -1, 1);
     const rate = S.v / lerp(8, 17, clamp(Math.abs(S.v) / 6, 0, 1)) + (Math.abs(on.vT) > 0.4 ? 0.07 * Math.sign(on.vT) : vela && S.v < 1.2 ? 0.075 : 0), h = S.h + S.steer * rate * dt, ab = vela ? 0.3 * S.k * Math.sin(tw * DEG) : 0, x = S.x + Math.sin(h) * S.v * dt + WIND.D.x * ab * dt, z = S.z + Math.cos(h) * S.v * dt + WIND.D.z * ab * dt, c = hits(x, z, h);
@@ -249,7 +249,7 @@ const KET = (() => {
     say('¡A BORDO!<small>' + (otroLleva() ? 'lo lleva ' + esc(P.st.n || 'otro jugador') : 'lo lleva el patrón; si quieres, llévalo tú') + (on.tow ? ' · ' + (bar_ ? 'la barca' : 'la moto') + ' va detrás, a remolque' : '') + '</small>', 'info', 3.6); if (!otroLleva()) dice(on.tow ? ['¡Menudo salto! Bienvenido', '¡Agárrate, que ya te tengo!'] : ['¡Bienvenido a bordo!', '¡Sube, que hay buen viento!']);
   }
   function timon() {   // coger la rueda o devolvérsela al patrón
-    if (!on.v) return; if (on.seat) { if (otroLleva()) { say('LO LLEVA OTRO JUGADOR', 'info', 1.6); return; } on.seat = 0; on.auto = false; on.sails = S.k > 0.5; on.vT = on.sails ? 0 : Math.max(0, S.v); on.sh = 0; S.moor = false; dice(['Todo tuyo. ¡Con cuidado!', 'Venga, llévalo tú']); say('LLEVAS EL VELERO<small>izquierda, el timón · ' + (on.sails ? 'derecha, la escota: solo te lleva el viento' : 'derecha, el motor · iza las velas y a navegar') + '</small>', 'info', 3.6); }
+    if (!on.v) return; if (on.seat) { if (otroLleva()) { say('LO LLEVA OTRO JUGADOR', 'info', 1.6); return; } on.seat = 0; on.auto = false; on.sails = S.k > 0.5; on.vT = on.sails ? 0 : Math.max(0, S.v); on.sh = 0; S.moor = false; dice(['Todo tuyo. ¡Con cuidado!', 'Venga, llévalo tú']); say('LLEVAS EL VELERO<small>izquierda, el timón · ' + (on.sails ? 'solo te lleva el viento; para frenar, suelta la vela' : 'derecha, el motor · iza las velas y a navegar') + '</small>', 'info', 3.6); }
     else { on.seat = libre() || 3; toma(); dice(['Ya lo llevo yo', 'Descansa, que sigo yo']); say('LO LLEVA EL PATRÓN', 'info', 1.8); } on.jp = null; man(aboard()); bar();
   }
   // ---- EL PATRÓN al mando fuera de su hora: después de un choque o cuando le devuelves la rueda. Lo calcula uno de la sala y los demás lo siguen
@@ -303,7 +303,7 @@ const KET = (() => {
   function aLaMoto() {
     const w = on.tow; if (!w || !on.v) return; on.tow = null; cabo.visible = false; const vv = Math.max(0, S.v); leave(); dice(['¡Hasta luego!', '¡Buena proa!']);
     if (w === __TW) { Object.assign(R, { x: w.TRK.x, z: w.TRK.z, y: 0, v: 0, state: 'walk' }); setPh('free'); w.on.v = false; w.getOn(); if (w.on.v) w.mode('pilot'); return; }
-    CAR = MOTO = w; w.n = (w.n || 0) + 1; Object.assign(w, { used: true, seat: 1, v: vv, vh: w.h, off: false, hb: 0, gas: 0, fol: false, tgt: null, lean: 0, vy: 0, say: 0 }); PL.keep = false; Object.assign(R, { x: w.x, z: w.z, y: w.y, state: 'walk' }); Object.assign(WK, { press: true, look: null, camT: 9, cy: w.h, cp: 0.2 }); setPh('drive'); say('¡A FONDO!<small>derecha: pulsa para acelerar</small>', 'clean', 2);
+    CAR = MOTO = w; w.n = (w.n || 0) + 1; Object.assign(w, { used: true, seat: 1, v: vv, vh: w.h, off: false, hb: 0, gas: 0, fol: false, tgt: null, lean: 0, vy: 0, say: 0 }); PL.keep = false; Object.assign(R, { x: w.x, z: w.z, y: w.y, state: 'walk' }); Object.assign(WK, { press: true, look: null, camT: 9, cy: w.h, cp: 0.2 }); setPh('drive'); say('¡A FONDO!<small>el pedal de la derecha acelera</small>', 'clean', 2);
   }
   const shore = () => { if (Math.abs(S.v) > 1.8) return null; if (Math.hypot(S.x - BERTH[0], S.z - BERTH[1]) < 9) return DOCK; for (let r = 2; r <= 60; r += r < 9 ? 1 : 6) for (let k = 0; k < 24; k++) { const a = k / 24 * TAU, x = S.x + Math.cos(a) * r, z = S.z + Math.sin(a) * r; if (groundH(x, z) > 0.2 && canWalk(x, z) && (r < 9 || groundC(x, z) === G_.SAND)) return [x, z]; } return null; };
   const B_ = {}; for (const b of barE.children) B_[b.dataset.a] = b; const pon = (b, w, on_) => { if (b.textContent !== w) b.textContent = w; if (b.hidden !== !on_) b.hidden = !on_; };

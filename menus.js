@@ -67,6 +67,8 @@ const MENUS = (() => {
   };
 
   const ACCESOS = {
+    paActs: ['flag', 'Actividades'],
+    iActs: ['flag', 'Actividades'],
     paMapa: ['map-2', 'Mapa'],
     paAmigos: ['users', 'Amigos'],
     paGear: ['hanger-2', 'Personaje'],
@@ -119,7 +121,7 @@ const MENUS = (() => {
       pinta();
     }
   };
-  for (const id of ['pausa', 'amigos'])
+  for (const id of ['pausa', 'amigos', 'destinos'])
     $(id).addEventListener('click', e => {
       if (e.target.id === id) cierra();
     }); // tocando fuera, se cierra

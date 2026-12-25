@@ -183,12 +183,18 @@ const PES = (() => {
   const hits = (x, z, h) => { const s = Math.sin(h), c = Math.cos(h); let r = null; self = true; for (const [a, b] of HULL) if (__TW.shut(x + c * a + s * b, z - s * a + c * b)) { r = [c * a + s * b, -s * a + c * b]; break; } self = false; return r; };
   const inHull = (x, z, m = 0) => { const dx = x - S.x, dz = z - S.z; if (dx * dx + dz * dz > 60) return false; const s = Math.sin(S.h), c = Math.cos(S.h), a = c * dx - s * dz, b = s * dx + c * dz; return b > -2.9 - m && b < 2.6 + m && Math.abs(a) < 1.05 + m; };
   const pal = (m, h) => document.getElementById(m);
-  function mandos() { const k = IN.kb; return { x: clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), y: clamp(IN.R.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1) }; }
+  function mandos() { const k = IN.kb; return { x: clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), y: gasDe(clamp((window.__MAN ? 0 : IN.R.y) + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1)) }; }
+  // la palanca (mandos.js) se queda donde la dejas; con el teclado, sueltas y se para
+  function gasDe(y) {
+    if (!window.__MAN || on.seat || on.fish || on.brk) { on.pal = 0; return y; }
+    const p = __MAN.palanca(y || on.pal || 0, 1, -1, y); if (y) on.pal = 0; else if (p !== null) on.pal = p;
+    return y || on.pal || 0;
+  }
   function mueve(dt, x, y) {   // timón y gas; sueltas y se para
     if (Math.abs(y) < 0.15) y = 0; S.gas = lerp(S.gas, y, clamp(dt * 3, 0, 1)); const want = y > 0 ? VMAX * y : y < 0 ? S.v > 0.6 ? 0 : 2.4 * y : 0, ac = y > 0 ? 0.55 : y < 0 ? 1.4 : on.brk ? 1.5 : 0.7; S.v = lerp(S.v, want, clamp(dt * ac, 0, 1)); if (!want && Math.abs(S.v) < 0.12) S.v = 0;
     S.steer = lerp(S.steer, -x, clamp(dt * 3.2, 0, 1)); if (Math.hypot(S.x, S.z) > 5000 || S.z < -3900) S.steer = clamp(angDiff(S.h, Math.atan2(-S.x, -400 - S.z)) * 2, -1, 1);
     const av = Math.abs(S.v), rate = (av > 0.15 ? 0.2 + 0.85 * smooth(0, 6, av) * (1 - 0.35 * av / VMAX) : 0) * Math.sign(S.v || 1) + (av < 1.5 && S.gas ? 0.25 * Math.sign(S.gas) : 0), h = S.h + S.steer * rate * dt, nx = S.x + Math.sin(h) * S.v * dt, nz = S.z + Math.cos(h) * S.v * dt, c = hits(nx, nz, h);
-    if (c && !hits(S.x, S.z, S.h)) { const l = Math.hypot(...c) || 1, ax = S.x - c[0] / l * 0.06, az = S.z - c[1] / l * 0.06; if (!hits(ax, az, S.h)) { S.x = ax; S.z = az; } if (av > 1.4) { sfxThump(65, clamp(av / 9, 0.15, 0.6), 0.3); if (av > 3) say('¡GOLPE!<small>más despacio en el puerto</small>', 'fall', 1.2); } S.v *= -0.28; } else { S.x = nx; S.z = nz; S.h = h; }
+    if (c && !hits(S.x, S.z, S.h)) { const l = Math.hypot(...c) || 1, ax = S.x - c[0] / l * 0.06, az = S.z - c[1] / l * 0.06; if (!hits(ax, az, S.h)) { S.x = ax; S.z = az; } if (av > 1.4) { sfxThump(65, clamp(av / 9, 0.15, 0.6), 0.3); if (av > 3) { on.pal = 0; say('¡GOLPE!<small>más despacio en el puerto</small>', 'fall', 1.2); } } S.v *= -0.28; } else { S.x = nx; S.z = nz; S.h = h; }
     if (av > 0.3 || S.gas) S.moor = false; if (Math.hypot(S.x - B0.x, S.z - B0.z) > 0.6) S.moor = false;
   }
   function step(dt) {
@@ -262,13 +268,13 @@ const PES = (() => {
   function getOn() {
     if (!near()) return; if (S.bot === 1 && S.moor) S.bot = 0; const s = libre(); if (s === undefined) { say('LA BARCA VA LLENA', 'info', 1.8); return; }
     const dj = ABO.deja(ABO.de('pes')); Object.assign(WK, { near: false, car: false, item: null, ns: null, press: true, look: null, sp: 0, cr: 0 }); setPh('pesca'); Object.assign(on, { v: true, seat: s, fish: false, brk: false, look: 0, t: 0, cam: 0 }); if (!s) { S.n++; S.mia = true; } body.visible = false; man(aBordo()); document.body.classList.add('pes'); barE.hidden = false; btn.hidden = true; CAM.pos.copy(camera.position); (WK.look = V3()).copy(g.position); sfxThump(110, 0.2, 0.18); st(0); bar();
-    say(s && S.bot === 1 ? 'A BORDO<small>la llevan ellos: cuando paren, saca tu caña' + dj + '</small>' : s ? 'A BORDO<small>si queréis pescar, saca una caña cuando esté parada</small>' : 'LA BARCA DE PESCA<small>izquierda, el timón · derecha, el gas; al soltar se para · PESCAR para la barca y saca la caña</small>', 'info', 4.2);
+    say(s && S.bot === 1 ? 'A BORDO<small>la llevan ellos: cuando paren, saca tu caña' + dj + '</small>' : s ? 'A BORDO<small>si queréis pescar, saca una caña cuando esté parada</small>' : 'LA BARCA DE PESCA<small>izquierda, el timón · derecha, la palanca del motor · PESCAR para la barca y saca la caña</small>', 'info', 4.2);
   }
   const DOCK = [B0.x + Math.sin(B0.h) * -4.3, B0.z + Math.cos(B0.h) * -4.3];
   const shore = () => { if (Math.abs(S.v) > 1.8) return null; if (Math.hypot(S.x - B0.x, S.z - B0.z) < 5) return DOCK; for (let r = 2; r <= 46; r += r < 7 ? 1 : 6) for (let k = 0; k < 24; k++) { const a = k / 24 * TAU, x = S.x + Math.cos(a) * r, z = S.z + Math.sin(a) * r; if (groundH(x, z) > 0.2 && canWalk(x, z) && (r < 7 || groundC(x, z) === G_.SAND)) return [x, z]; } return null; };
   const B_ = {}; for (const b of barE.children) B_[b.dataset.a] = b; const pon = (b, w, v) => { if (b.textContent !== w) b.textContent = w; if (b.hidden !== !v) b.hidden = !v; };
   function bar() { pon(B_.fish, on.brk ? 'PARANDO…' : 'PESCAR', !on.fish); pon(B_.helm, on.fish ? on.seat ? 'GUARDAR LA CAÑA' : 'AL TIMÓN' : 'LLEVARLA YO', on.fish || on.seat > 0 && !lleva()); pon(B_.port, 'AL PUERTO', !on.seat && !on.fish && !S.moor); pon(B_.off, shore() ? 'BAJAR' : 'AL AGUA', !on.fish); }
-  function leave() { if (!on.v) return; on.v = false; on.fish = on.brk = false; st(0); body.visible = true; if (!on.seat) S.gas = 0; man(aBordo()); document.body.classList.remove('pes', 'pesca'); barE.hidden = true; fade.style.opacity = 0; }
+  function leave() { if (!on.v) return; on.v = false; on.pal = 0; on.fish = on.brk = false; st(0); body.visible = true; if (!on.seat) S.gas = 0; man(aBordo()); document.body.classList.remove('pes', 'pesca'); barE.hidden = true; fade.style.opacity = 0; }
   function toFoot(p) { leave(); Object.assign(R, { x: p[0], z: p[1], y: groundH(...p), v: 0, h: Math.atan2(S.z - p[1], S.x - p[0]), state: 'walk' }); Object.assign(WK, { press: true, look: null, camT: 9, stuck: 0, cy: R.h, cp: 0.2 }); setPh('free'); }
   const casa = () => Object.assign(S, { x: B0.x, z: B0.z, h: B0.h, v: 0, steer: 0, gas: 0, moor: true });
   function pescar() { if (!on.v || on.fish) return; if (on.seat ? Math.abs(S.v) > 1.5 : Math.abs(S.v) > 0.8) { if (on.seat) { say('ESPERA A QUE PARE LA BARCA', 'info', 1.6); return; } on.brk = true; bar(); say('PARANDO LA BARCA…', 'info', 1.4); return; } saca(); }

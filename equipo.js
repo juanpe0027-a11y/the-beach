@@ -518,6 +518,7 @@ const EQUIPO = (() => {
     sal,
     con,
     ve,
+    dentro,
     llama,
     otros,
     vivos,
