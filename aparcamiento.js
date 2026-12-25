@@ -11,16 +11,16 @@ const APARCA = (() => {
   // el contorno de la isleta, con la banda donde se aparcaba alrededor
   const POL = [[389.2, 182.7], [387.9, 186.5], [386.5, 192.2], [385, 198], [384.3, 201.5], [384.6, 205.8], [387.5, 206.6], [394.3, 204.5], [399.1, 202.2], [405, 200.2], [411, 199.8], [418, 200.2], [424, 201.8], [430.3, 201.3], [430.8, 198], [429.5, 195.3], [422.5, 192.6], [406.7, 187.6]];
   const dentro = (x, z) => { let d = false; for (let i = 0, j = POL.length - 1; i < POL.length; j = i++) { const [a, b] = POL[i], [c, e] = POL[j]; if ((b > z) !== (e > z) && x < (c - a) * (z - b) / (e - b) + a) d = !d; } return d; };
-  const X0 = 380, X1 = 432, Z0 = 178, Z1 = 210; for (let x = X0 + 0.5; x < X1; x++) for (let z = Z0 + 0.5; z < Z1; z++) if (dentro(x, z)) URB.inCell(x, z, 1);
+  const X0 = 380, X1 = 434, Z0 = 178, Z1 = 210; for (let x = X0 + 0.5; x < X1; x++) for (let z = Z0 + 0.5; z < Z1; z++) if (dentro(x, z) || x > 423 && URB.cls(x, z) === 2 && z > 190 && z < 203) URB.inCell(x, z, 1);   // y la punta de la isleta, que dejaba una palmera en medio de la calle
   // las filas: [u, v del centro, giro respecto a la avenida]; a = hacia dónde mira el morro
   const FILA = { mar: Array.from({ length: 13 }, (_, i) => [8.2 - i * 2.75, 2.7]), sur: [], este: [] }, GI = { mar: 1.16, sur: 1.72, este: 0.5 };
   for (const [u, v] of [[1.4, -12.2], [-1.5, -9.7], [-4.4, -7.4], [-7.3, -5.3], [-10.2, -3.8], [-13.1, -2.7]]) FILA.sur.push([u, v]);
   for (let i = 0; i < 4; i++) FILA.este.push([8.9, -14.9 + i * 3.1]);
   const rumbo = f => { const c = Math.cos(GI[f]), s = Math.sin(GI[f]); return Math.atan2(U[1] * c + V[1] * s, U[0] * c + V[0] * s); };
   // qué hay en cada plaza: [fila, plaza, qué, color, cuánto se mete hacia dentro, al revés]
-  const AUTOS = [['mar', 1, 'auto', 0, 0.9], ['mar', 4, 'auto', 1, 0.9], ['mar', 0, 'capu', 0, 0.9], ['mar', 3, 'integral', 0, 0.9], ['mar', 6, 'camper', 0xffffff, 0.3], ['mar', 8, 'camper', 0xb9bfc3, 0.3], ['sur', 0, 'camper', 0xffffff, 0, 1], ['este', 2, 'camper', 0x6f777c, 0, 1],
-    ['mar', 2, 0, 0], ['mar', 5, 1, 8], ['mar', 9, 0, 7], ['sur', 3, 2, 9], ['este', 0, 1, 2]].map(([f, i, k, c, m = 0, r]) => {
-    const [u, v] = FILA[f][i], h = rumbo(f), [x, z] = at(u, v); return { k, c, x: x - Math.cos(h) * m, z: z - Math.sin(h) * m, h: h + (r ? Math.PI : 0), l: k === 'camper' ? 2.75 : k.length ? 3.3 : 2.1, w: k === 'camper' ? 1.03 : k.length ? 1.14 : 0.88 };
+  const AUTOS = [['mar', 1, 'auto', 0, 0.9], ['mar', 4, 'auto', 1, 0.9], ['mar', 0, 'capu', 0, 0.9], ['mar', 3, 'integral', 0, 0.9], ['mar', 6, 'camper', 0xffffff, 0.3], ['mar', 8, 'camper', 0xb9bfc3, 0.3], ['sur', 0, 'camper', 0xffffff, 0, 1], ['este', 3, 'camper', 0x6f777c, 0, 1],
+    ['mar', 2, 0, 0], ['mar', 5, 1, 8], ['mar', 9, 0, 7], ['sur', 3, 2, 9], ['sur', 4, 1, 2], ['este', 1, 'venta', 0, 0.5, 1]].map(([f, i, k, c, m = 0, r]) => {
+    const [u, v] = FILA[f][i], h = rumbo(f), [x, z] = at(u, v); return { k, c, x: x - Math.cos(h) * m, z: z - Math.sin(h) * m, h: h + (r ? Math.PI : 0), l: k === 'camper' ? 2.75 : k === 'venta' ? 2.2 : k.length ? 3.3 : 2.1, w: k === 'camper' ? 1.03 : k === 'venta' ? 0.9 : k.length ? 1.14 : 0.88 };
   });
 
   // =====================================================================================
@@ -64,9 +64,9 @@ const APARCA = (() => {
   }
   // ---- el dibujo, dos veces: el color y lo que brilla cada cosa
   const COL = { chapa: ['#f0f1f0', 0.3], negro: ['#101214', 0.32], luna: ['#0b1216', 0.05], cerco: ['#050607', 0.5], plas: ['#1d1f21', 0.72], junta: ['#6d7376', 0.7], faro: ['#dfe8ec', 0.08], farod: ['#4a5459', 0.1], rojo: ['#a80f12', 0.12], ambar: ['#e07a12', 0.2], placa: ['#f1f1ec', 0.5], plata: ['#b9bfc2', 0.3], blanco: ['#f7f8f8', 0.35], gris: ['#5a6166', 0.35], naranja: ['#e2902a', 0.4], tela: ['#2c3236', 0.12], crema: ['#e9dfc6', 0.4], tierra: ['#7a5236', 0.4], ocre: ['#c99a5b', 0.4], hueco: ['#040405', 0.95] };
-  function pinta(e, dib) {
-    const W = IS_MOBILE ? 1024 : 2048, k = W / 2, hoja = b => canvasTex(W, W, c => {
-      const f = n => b ? `rgb(0,${COL[n][1] * 255 | 0},0)` : COL[n][0]; c.fillStyle = f('chapa'); c.fillRect(0, 0, W, W);
+  function hoja(e, dib, b, fondo = 'chapa') {   // b: lo que brilla, en vez del color. fondo: null, transparente (venta.js)
+    const W = IS_MOBILE ? 1024 : 2048, k = W / 2; return canvasTex(W, W, c => {
+      const f = n => b ? `rgb(0,${COL[n][1] * 255 | 0},0)` : COL[n][0]; c.clearRect(0, 0, W, W); if (fondo) { c.fillStyle = f(fondo); c.fillRect(0, 0, W, W); }
       const D = {
         zona(x, y, w, h, fn) { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); fn(); c.restore(); },
         pol(n, P, g = 0, m) { c.beginPath(); P.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](...q)); c.closePath(); if (g) { c.lineWidth = g; c.lineJoin = 'round'; c.strokeStyle = f(m || n); c.stroke(); } c.fillStyle = f(n); c.fill(); },
@@ -74,13 +74,17 @@ const APARCA = (() => {
         cir(n, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = f(n); c.fill(); },
         lin(n, P, g = 0.012) { c.beginPath(); P.forEach((q, i) => c[i ? 'lineTo' : 'moveTo'](...q)); c.strokeStyle = f(n); c.lineWidth = g; c.lineJoin = 'round'; c.stroke(); },
         aro(n, x, y, r, g) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.strokeStyle = f(n); c.lineWidth = g; c.stroke(); },
+        libre(fn) { c.save(); fn(c); c.restore(); }, quita(P) { c.save(); c.globalCompositeOperation = 'destination-out'; D.pol('chapa', P); c.restore(); },
+        mancha(x, y, w) { const g = c.createRadialGradient(x, y, 0, x, y, w); g.addColorStop(0, 'rgba(92,80,62,.34)'); g.addColorStop(1, 'rgba(92,80,62,0)'); c.fillStyle = g; c.fillRect(x - w, y - w, 2 * w, 2 * w); },
         vent(x, y, w, h) { D.caja('cerco', x - 0.03, y - 0.03, w + 0.06, h + 0.06, 0.09); D.caja('luna', x, y, w, h, 0.07); if (!b) { const g = c.createLinearGradient(x, y + h, x + w, y); g.addColorStop(0, 'rgba(150,185,205,.05)'); g.addColorStop(0.45, 'rgba(170,205,225,.32)'); g.addColorStop(0.6, 'rgba(150,185,205,.06)'); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, w, h, 0.07); c.fill(); } }
       };
       const { L, H } = e, lado = (fn, x0, y0, sx, sy, ox) => { c.save(); c.translate(x0 + ox * sx, y0); c.scale(sx, -sy); fn(D); c.restore(); };
       D.zona(0, 0, W, k, () => lado(dib.lado, 0, k, W / (2 * L), k / H, L)); D.zona(0, k, W / 3, k, () => lado(dib.frente, 0, W, W / 3 / 2.4, k / H, 1.2));
       D.zona(W / 3, k, W / 3, k, () => { c.save(); c.translate(W / 3 + W / 6, W); c.scale(-W / 3 / 2.4, -k / H); dib.cola(D); c.restore(); });
     }, { data: !!b });
-    const map = hoja(0), rug = hoja(1); return MAT(0xffffff, 1, 0, { map, roughnessMap: rug });
+  }
+  function pinta(e, dib) {
+    const map = hoja(e, dib, 0), rug = hoja(e, dib, 1); return MAT(0xffffff, 1, 0, { map, roughnessMap: rug });
   }
   const ruedas = (D, e) => { for (const x of e.ejes) { D.cir('plas', x, e.rr, e.rr + 0.12); D.cir('hueco', x, e.rr, e.rr + 0.075); D.caja('hueco', x - e.rr - 0.075, 0, 2 * e.rr + 0.15, e.rr, 0); } };
   // una rosa de los vientos, dibujada aquí
@@ -193,7 +197,7 @@ const APARCA = (() => {
     const seg = ([a, b], [c, d]) => { const l = Math.hypot(c - a, d - b), N = Math.ceil(l / 1.2); for (let i = 0; i < N; i++) raya(a + (c - a) * (i + 0.5) / N, b + (d - b) * (i + 0.5) / N, Math.atan2(d - b, c - a), l / N / 2, 0.05); };
     for (const f in FILA) { const h = rumbo(f), c = Math.cos(h), s = Math.sin(h), Q = FILA[f], paso = i => { const a = at(...Q[Math.max(0, i - 1)]), b = at(...Q[Math.min(Q.length - 1, Math.max(0, i - 1) + 1)]); return [(b[0] - a[0]) / 2, (b[1] - a[1]) / 2]; }; for (let i = 0; i <= Q.length; i++) { const [px, pz] = paso(i), q = at(...Q[Math.min(i, Q.length - 1)]), k = i < Q.length ? -1 : 1, x = q[0] + px * k, z = q[1] + pz * k; seg([x - c * 2.4, z - s * 2.4], [x + c * 2.4, z + s * 2.4]); } }
     // ---- autocaravanas y campers (los coches los pone calles.js con los demás)
-    const y = o => { let a = -9; for (const u of [-1, 0, 1]) a = Math.max(a, gH0(o.x + Math.cos(o.h) * u * o.l * 0.6, o.z + Math.sin(o.h) * u * o.l * 0.6)); return a + 0.055; }, L = AUTOS.filter(o => o.k.length).map(o => ({ ...o, y: y(o), ry: -o.h })), sm = !IS_MOBILE, xm = MAT(0xffffff, 0.45, 0.1, { vertexColors: true }), pm = MAT(0xffffff, 0.15, 0.1, { map: placaT() });
+    const y = o => { let a = -9; for (const u of [-1, 0, 1]) a = Math.max(a, gH0(o.x + Math.cos(o.h) * u * o.l * 0.6, o.z + Math.sin(o.h) * u * o.l * 0.6)); return a + 0.055; }, L = AUTOS.filter(o => o.k in TIPO).map(o => ({ ...o, y: y(o), ry: -o.h })), sm = !IS_MOBILE, xm = MAT(0xffffff, 0.45, 0.1, { vertexColors: true }), pm = MAT(0xffffff, 0.15, 0.1, { map: placaT() });
     inst(bicis(), xm, [{ ...L.find(o => o.k === 'camper'), c: 0xffffff }], world, sm);
     for (const k in TIPO) {
       const l = L.filter(o => o.k === k), g = cuerpo(TIPO[k]), top = TIPO[k].P[TIPO[k].P.length - 1][0], ps = new T.PlaneGeometry(0.72, 1.36); ps.rotateX(-Math.PI / 2); ps.rotateY(Math.PI / 2); ps.translate(TIPO[k].sol, top + 0.062, 0);
@@ -201,5 +205,5 @@ const APARCA = (() => {
       inst(extras(k), xm, l.map(o => ({ ...o, c: 0xffffff })), world, sm); inst(ps, pm, l.map(o => ({ ...o, c: 0xffffff })), world);
     }
   }
-  return { POL, dentro, AUTOS, FILA, at, uv, pon };
+  return { SITIO: AUTOS.find(o => o.k === 'venta'), cuerpo, hoja, POL, dentro, AUTOS, FILA, at, uv, pon };
 })();
