@@ -16,6 +16,11 @@ function updateCamera(dt) {
   if (window.__TW && __TW.on.v) { __TW.cam(dt); return; }
   if (window.__KET && KET.on.v) { KET.cam(dt); return; }
   if (window.__PES && PES.on.v) { PES.cam(dt); return; } if (window.__BUC && BUC.on.v) { BUC.cam(dt); return; }
+  const F = R.state === 'walk' && GAME.running && ficha();
+  if (F && F.camara) {   // la que trae su propia cámara (actividades.js)
+    F.camara(dt);
+    return;
+  }
   const portrait = camera.aspect < 1, far = portrait ? 1.4 : 1;
   const fov = portrait ? 72 : 58; if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   const rp = tmp.a.set(R.x, R.state === 'air' ? R.y : riderRoot.position.y, R.z), D = WIND.D;

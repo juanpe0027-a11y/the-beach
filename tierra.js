@@ -34,6 +34,12 @@ class Geo {
   }
 }
 // piezas = [[geometría, color, posición, giro, escala]…] → una geometría con colores por vértice
+// el solar del campo de fútbol (futbol-campo.js): centro, giro y media medida. enCampo dice si un punto cae dentro, con m metros de margen
+const SOLAR = { x: 1326, z: 470, a: 0.434, l: 44, w: 28 };
+function enCampo(x, z, m = 0) {
+  const c = Math.cos(SOLAR.a), s = Math.sin(SOLAR.a), dx = x - SOLAR.x, dz = z - SOLAR.z;
+  return Math.abs(dx * c + dz * s) < SOLAR.l + m && Math.abs(dz * c - dx * s) < SOLAR.w + m;
+}
 function mergeParts(parts) {
   const G = new Geo(), m = new T.Matrix4(), nm = new T.Matrix3(), v = V3(), q = new T.Quaternion(), col = new T.Color();
   for (const [g, c, pos = [0, 0, 0], rot = [0, 0, 0], sc = [1, 1, 1]] of parts) {
@@ -311,9 +317,11 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
     return G.build();
   }
   const leafM = MAT(0xffffff, 0.9, 0, { map: leafT, alphaTest: 0.42, side: T.DoubleSide, vertexColors: true });
+  // (dentro del campo de fútbol no crece nada)
   const trees = [], trunks = [], bushes = [], greens = [0xe2ecc2, 0xd2e0b0, 0xc4d8b4, 0xf0f0cc, 0xd8dcaa], Q = TERR.T;
   for (let i = 0; i < Q.length; i += 3) {
     if (IS_MOBILE && (i / 3) % 5 > 2) continue; { const c = URB.cls(Q[i] / 4, Q[i + 1] / 4); if (c === 1 || c === 4 || c === 2 && Q[i + 2] >> 8) continue; const x = Q[i] / 4, z = Q[i + 1] / 4, r = (Q[i + 2] & 255) / 20 * 1.15 + 0.3; if (x > -420 && x < 345 && [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r], [r * 0.7, -r * 0.7], [-r * 0.7, -r * 0.7]].some(([a, b]) => URB.cls(x + a, z + b) === 7)) continue; }   // la pista, despejada
+    if (enCampo(Q[i] / 4, Q[i + 1] / 4, 5 + (Q[i + 2] & 255) / 20)) continue;
     const x = Q[i] / 4, z = Q[i + 1] / 4, r = (Q[i + 2] & 255) / 20, bush = Q[i + 2] >> 8, y = groundH(x, z), k = (i * 7 % 13) / 13;
     if (bush) bushes.push({ x, y: y + r * 0.35, z, ry: k * 6, sx: r * 1.25, sy: r * (0.7 + 0.3 * k), sz: r * 1.25, c: greens[(i / 3) % 5] });
     else { const h = r * 1.5 + 1.6 + k * 1.5; trees.push({ x, y: y + h, z, ry: k * 6, sx: r * 1.15, sy: r * (0.85 + 0.35 * k), sz: r * 1.15, c: greens[(i / 3) % 5] }); trunks.push({ x, y, z, sx: 0.12 + r * 0.05, sy: h, sz: 0.12 + r * 0.05 }); if (z < 420) OBST.push([x, z, 0.3]); }

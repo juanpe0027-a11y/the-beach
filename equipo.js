@@ -79,7 +79,7 @@ const EQUIPO = (() => {
     if (s.s === 3) {
       const c = s.j && s.j[10] > 0.5 && CARS[s.j[11]];
       if (c) return c.K.ski ? ['jetski', 'Moto de agua'] : c.K.quad ? ['quad', 'Quad'] : ['car-4wd', 'Conduciendo'];
-      return s.kj ? ['kayak', 'Kayak'] : s.sw ? ['swimming', 'Nadando'] : ['walk', 'A pie'];
+      return s.fu ? ['ball-football', 'Fútbol'] : s.kj ? ['kayak', 'Kayak'] : s.sw ? ['swimming', 'Nadando'] : ['walk', 'A pie'];
     }
     return s.m === 'kite' ? ['kite', 'Kite'] : s.m === 'wing' ? ['wing', 'Wing foil'] : isSurf(s.sb) ? ['surf', 'Surf'] : ['sup', 'Pádel surf'];
   }
@@ -250,6 +250,7 @@ const EQUIPO = (() => {
     kayak: ['kayak', 'Kayak'],
     jeep: ['car-4wd', '4x4', /^4x4/],
     quad: ['quad', 'Quad', /^Quad/],
+    futbol: ['ball-football', 'Fútbol', /^Fútbol/],
   };
   const cerca = (L, x, z) => L.sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
   function sitioDe(k, x, z) {

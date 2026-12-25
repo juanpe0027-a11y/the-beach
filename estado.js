@@ -94,6 +94,7 @@ function zoneName(x, z) {
   const on = R.state === 'walk' && groundC(x, z) >= G_.QUAY, off = Math.min(shoreZ(clamp(x, -2500, 1650)), 300) - z;
   if (off > 1500 || x < -3600 || x > 3000) return 'MAR ABIERTO';
   if (off > 560) return 'EN MEDIO DE LA BAHÍA';
+  if (enCampo(x, z, 5)) return 'CAMPO DE FÚTBOL';
   if (x < -1840) return 'PLAYA DE ALMARDÀ';
   if (x < -790) return on ? 'PASEO MARÍTIMO · CANET' : 'PLAYA DE CANET';
   if (x < -330) return 'NÁUTICO · CANET';

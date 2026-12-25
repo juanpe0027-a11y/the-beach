@@ -3,6 +3,7 @@
 //   node pruebas/jugar.mjs --movil         lo mismo con pantalla, dedo y ajustes de móvil (no imita su potencia)
 //   node pruebas/jugar.mjs --lento         conexión lenta: retiene los últimos archivos uno a uno y entra a jugar sin ellos (unos minutos)
 //   node pruebas/jugar.mjs --lento pesca.js      solo ese archivo;  --lento --parte 1/2, la mitad (para lanzar dos a la vez)
+//   node pruebas/jugar.mjs --colgado       un personaje que no acaba de descargarse: se tiene que poder jugar igual (medio minuto)
 //   node pruebas/jugar.mjs --ver           deja el juego abierto en http://localhost:8124, sin sala, para probarlo a mano
 // NUNCA entra en la sala real: la página no puede conectarse a nada de fuera, y si aun así cargara Firebase, la prueba se para.
 import { readFileSync } from 'node:fs';
@@ -52,6 +53,13 @@ async function partida() {
     // entre un coche aparcado y un quad no se queda uno encerrado
     ['salir de entre los coches', `setPh('free');R.state='walk';Object.assign(QUAD,{x:408.45,z:238.32,h:5.84,vh:5.84,v:0});VUELCO.quita(QUAD);R.x=408.1;R.z=236.19;R.y=groundH(R.x,R.z);
       IN.kb.KeyW=true`, 3500, `(IN.kb.KeyW=false,canWalk(R.x,R.z)&&!encerrado(R.x,R.z)&&Math.hypot(R.x-408.1,R.z-236.19)>1)`],
+    ['elegir futbolista', `setPh('free');FUT.llega();document.querySelector('.fCam .ca').click();IN.kb.KeyW=true`, 4500, `(IN.kb.KeyW=false,WK.ph==='futbol'&&FIGFUT.D.length===22&&FUT.yo().dor===15&&!GAME.paused)`],
+    // lo que hay debajo del dedo en cada botón es el botón
+    ['los botones del fútbol se dejan tocar', ``, 300, `[...document.querySelectorAll('#futB button,#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`],
+    ['tirar a puerta y marcar', `const P=__PAR,p=FUT.yo();P.J[11].v=20;Object.assign(p,{u:36,v:0,h:0,cd:0,stun:0});P.M.fase='juego';P.coge(p);P.tiro(p,.5,-.6)`, 1500, `__PAR.M.g[0]===1&&__PAR.M.fase==='gol'`],
+    ['tras el gol, el partido sigue', `window.__r0=__PAR.M.reloj`, 11000, `__PAR.M.reloj<__r0-1&&__PAR.J.every(p=>Number.isFinite(p.u+p.v+p.h))`],
+    ['salir del campo', `IN.kb.Enter=true`, 700, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible)`],
+    ['el botón de jugar al fútbol se deja tocar', ``, 700, `(()=>{const b=document.getElementById('bFut'),r=b.getBoundingClientRect();return r.width>0&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()`],
   ];
   for (const [n, haz, ms, bien] of P) {
     const antes = errores.length; let ok = false, nota = '';
@@ -125,6 +133,21 @@ async function lento() {
   }
 }
 
-try { await (hay('--lento') ? lento() : partida()); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
+// un personaje que no acaba de descargarse, o que falla al montarlo, no puede dejar el botón JUGAR apagado para siempre
+async function colgado() {
+  const carga = async (n, f, veces, romper, espero) => {
+    if (f) servidor.retiene(f, veces); await abre(); await hasta(`typeof loadGLB==='function'`, 20000);
+    await js(`loadGLB.tope=2500;${romper}`);
+    const bien = await hasta(espero, 30000); if (f) servidor.suelta();
+    di(bien, n, bien ? '' : await js(`return document.getElementById('loadLine').textContent`));
+  };
+  const go = `!document.getElementById('go').disabled&&typeof document.getElementById('go').onclick==='function'`, dice = t => `document.getElementById('loadLine').textContent.includes('${t}')`;
+  await carga('personaje colgado una vez: se pide otra vez', 'rider2.glb', 1, '', `${go}&&${dice('Personajes listos')}`);
+  await carga('personaje colgado del todo: se juega con el otro', 'rider2.glb', Infinity, '', `${go}&&${dice('No han cargado todos')}`);
+  await entra(); di(await hasta('GAME.running&&GAME.t>0.5', 15000), 'y se puede jugar');
+  await carga('si falla al montarlos, avisa y deja reintentar', 'banista.glb', 1, `T.SkeletonUtils.clone=()=>{throw new Error('de prueba')}`, `document.querySelector('#loadLine button')||${go}`);
+}
+
+try { await (hay('--colgado') ? colgado() : hay('--lento') ? lento() : partida()); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
 console.log(`\n${cuantosFallos() ? 'HAY FALLOS: no lo publiques así' : 'TODO BIEN'}`);
 await chrome.cierra(); servidor.cierra(); process.exit(cuantosFallos() ? 1 : 0);

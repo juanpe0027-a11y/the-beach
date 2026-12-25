@@ -20,7 +20,7 @@ export const cuantosFallos = () => fallos;
 
 // ---- el servidor: sirve la carpeta del juego y puede retener un archivo hasta que se le diga. «antes» atiende otras direcciones (la sala de mentira)
 export async function sirve({ raiz = RAIZ, puerto = 0, antes, permiso = SIN_SALA } = {}) {
-  const reten = { archivo: '', suelta: null, promesa: null };
+  const reten = { archivo: '', suelta: null, promesa: null, veces: 0 };
   const servidor = createServer(async (req, res) => {
     if (antes && antes(req, res)) return;
     let ruta; try { ruta = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); } catch { res.writeHead(400).end(); return; }
@@ -28,14 +28,15 @@ export async function sirve({ raiz = RAIZ, puerto = 0, antes, permiso = SIN_SALA
     if (!archivo.startsWith(raiz) || archivo.split(sep).includes('.git')) { res.writeHead(403).end(); return; }
     let info; try { info = statSync(archivo); } catch { res.writeHead(404).end(); return; }
     if (!info.isFile()) { res.writeHead(404).end(); return; }
-    if (reten.archivo && ruta === '/' + reten.archivo) await reten.promesa;
+    if (reten.archivo && ruta === '/' + reten.archivo && reten.veces-- > 0) await reten.promesa;
     res.writeHead(200, { 'Content-Type': TIPOS[extname(archivo).toLowerCase()] || 'application/octet-stream', 'Content-Length': info.size, 'Cache-Control': 'no-store', 'Content-Security-Policy': permiso });
     createReadStream(archivo).pipe(res);
   });
   await new Promise((ok, mal) => { servidor.on('error', mal); servidor.listen(puerto, '127.0.0.1', ok); });
   return {
     puerto: servidor.address().port,
-    retiene(archivo) { reten.archivo = archivo; reten.promesa = new Promise(r => { reten.suelta = r; }); },
+    // veces: cuántas peticiones se quedan esperando; las siguientes pasan
+    retiene(archivo, veces = Infinity) { reten.archivo = archivo; reten.veces = veces; reten.promesa = new Promise(r => { reten.suelta = r; }); },
     suelta() { reten.archivo = ''; reten.suelta(); },
     cierra() { servidor.closeAllConnections(); servidor.close(); },
   };

@@ -1,0 +1,50 @@
+'use strict';
+// =====================================================================================
+//  MEMORIA: que la tarjeta gráfica de los móviles justos (un iPhone X, por ejemplo) no se llene y apague el dibujo.
+//   1. MEMO.suelta() borra de la gráfica las piezas y los dibujos: lo que se ve se vuelve a mandar solo, y lo de la otra punta del mapa ya no ocupa.
+//      Se llama al llegar a un sitio donde se pasa un buen rato, como el campo de fútbol.
+//   2. MEMO.quieta(true) deja de preparar por adelantado lo que hay lejos (previa.js), que es lo que la iba llenando.
+//   3. si aun así el móvil apaga el dibujo, el juego espera a que vuelva y sigue más ligero; si no vuelve, sale un botón para recargar.
+// =====================================================================================
+const MEMO = (() => {
+  const info = { sueltas: 0, caidas: 0 }, gl = renderer.getContext();
+  let aviso = null, reloj = 0;
+  function suelta() {
+    if (!IS_MOBILE) return;
+    const G = new Set(), X = new Set();
+    scene.traverse(o => {
+      if (!o.isMesh || !o.geometry) return;
+      G.add(o.geometry);
+      for (const m of [].concat(o.material || [])) for (const k in m) if (m[k] && m[k].isTexture && !m[k].isRenderTargetTexture) X.add(m[k]);
+    });
+    for (const q of [...G, ...X]) q.dispose();
+    info.sueltas++;
+  }
+  const quieta = v => { PREVIA.para = IS_MOBILE && (v || info.caidas > 0); };
+  const quita = () => {
+    clearTimeout(reloj);
+    if (aviso) aviso.remove();
+    aviso = null;
+  };
+  canvas.addEventListener('webglcontextlost', () => {
+    info.caidas++;
+    quieta(true);
+    quita();
+    reloj = setTimeout(() => {
+      aviso = document.createElement('div');
+      aviso.className = 'capa';
+      aviso.innerHTML = '<div class="caja"><h2>El móvil se ha quedado sin memoria</h2><p>Cierra otras pestañas o aplicaciones y vuelve a cargar el juego.</p>'
+        + '<footer><button class="btn si">Recargar</button></footer></div>';
+      aviso.querySelector('button').onclick = () => location.reload();
+      document.body.append(aviso);
+    }, 4000);
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    quita();
+    QUAL.pr0 = Math.min(QUAL.pr0, 1);   // al volver, con menos resolución
+    QUAL.pr = Math.min(QUAL.pr, 1);
+    renderer.setPixelRatio(QUAL.pr);
+    document.getElementById('err').style.display = 'none';
+  });
+  return { suelta, quieta, info, perdida: () => gl.isContextLost() };
+})();

@@ -18,6 +18,7 @@ const MAPA = (() => {
     ['Barca de wake', 'wake', 'Wakeboard', 'Náutico', 'Llévala tú o haz wake detrás', 'Motor'],
     ['El velero', 'sailboat', 'Velero', 'Náutico', 'Sube a bordo y navega', 'Barcos'],
     ['La barca de pesca', 'fish-hook', 'Barca de pesca', 'Náutico', 'Lleva la barca o echa la caña', 'Barcos'],
+    ['Campo de fútbol', 'ball-football', 'Fútbol', 'Puerto, junto a la rotonda', 'Elige jugadora: once contra once', 'Tierra'],
     ['Escaleras Pantalán', 'ladder', 'Escaleras del Pantalán', 'Pantalán', 'Sube y camina por encima del mar', 'Sitios'],
     ['Playa del Puerto', 'beach', 'Playa del Puerto', '', '', 'Sitios'], ['Playa sur', 'beach', 'Playa sur', 'Puerto', '', 'Sitios'], ['Desembocadura', 'ripple', 'Desembocadura', 'Río Palancia', '', 'Sitios'], ['Náutico', 'anchor', 'Náutico', 'Canet', '', 'Sitios'],
     ['Canet · torre 1', 'beach', 'Canet, torre 1', '', '', 'Sitios'], ['Canet · torre 2', 'beach', 'Canet, torre 2', '', '', 'Sitios'], ['Canet · torre 3', 'beach', 'Canet, torre 3', '', '', 'Sitios'], ['Almardà', 'beach', 'Almardà', '', '', 'Sitios'], ['Mar adentro', 'ripple', 'Mar adentro', '', '', 'Sitios'],

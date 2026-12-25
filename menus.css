@@ -463,7 +463,7 @@ body.buz #mpEq {
   display: block;
 }
 /* subirse a un barco, las escaleras y la documentación */
-:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc) {
+:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut) {
   padding: 13px 20px 13px 50px !important;
   border: 3px solid #fff !important;
   border-radius: 16px !important;
@@ -1558,5 +1558,341 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   }
   #mPal span:nth-of-type(2) {
     top: 76px;
+  }
+}
+/* ---------- El fútbol (futbol-mando.js) */
+#bFut {
+  position: fixed;
+  z-index: 4;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(34px + env(safe-area-inset-bottom));
+  pointer-events: auto;
+  touch-action: manipulation;
+  display: none;
+  text-transform: lowercase;
+}
+#bFut::first-letter {
+  text-transform: uppercase;
+}
+#hud.fut :is(#bJump, #stR, #bRun, #vid, #bArena) {
+  display: none !important;
+}
+#futM {
+  position: absolute;
+  left: 50%;
+  top: calc(10px + env(safe-area-inset-top));
+  transform: translateX(-50%);
+  display: flex;
+  overflow: hidden;
+  border-radius: 9px;
+  background: rgba(13, 22, 32, 0.86);
+  color: #fff;
+  font: 700 15px/34px var(--mbody);
+}
+#futM[hidden],
+#futB[hidden] {
+  display: none;
+}
+#futM > * {
+  padding: 0 11px;
+  font-style: normal;
+  text-decoration: none;
+}
+#futM i {
+  font-size: 19px;
+  background: rgba(255, 255, 255, 0.14);
+}
+#futM u {
+  min-width: 60px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#futM .bl {
+  background: #fff;
+  color: #1d2a4d;
+}
+#futM .ra {
+  background: linear-gradient(90deg, #c4202f 0 22%, #20409a 22% 78%, #c4202f 78%);
+}
+#futB button {
+  position: absolute;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font: 700 14px/1 var(--mbody);
+  background: var(--osc);
+}
+#futB button.on {
+  transform: scale(0.94);
+}
+#futB button.no {
+  opacity: 0.4;
+}
+#futB svg {
+  width: 27px;
+  height: 27px;
+}
+#futB .tiro {
+  right: calc(var(--pr) + 8px);
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  width: 100px;
+  height: 100px;
+  font-size: 16px;
+  color: var(--mink);
+  border-width: 3px;
+  background:
+    linear-gradient(0deg, #ff5a3c calc(var(--c, 0) * 100%), transparent 0),
+    var(--sun);
+}
+#futB .tiro svg {
+  width: 36px;
+  height: 36px;
+}
+#futB .pase {
+  right: calc(var(--pr) + 118px);
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  width: 84px;
+  height: 84px;
+}
+#futB .corre {
+  right: calc(var(--pr) + 18px);
+  bottom: calc(134px + env(safe-area-inset-bottom));
+  width: 80px;
+  height: 80px;
+  background:
+    linear-gradient(0deg, rgba(120, 200, 70, 0.5) calc(var(--c, 1) * 100%), transparent 0),
+    var(--osc);
+}
+#futB .cambia {
+  right: calc(var(--pr) + 112px);
+  bottom: calc(118px + env(safe-area-inset-bottom));
+  width: 68px;
+  height: 68px;
+  font-size: 12px;
+}
+#hud.walk.sube.fut #bExit {
+  right: calc(var(--pr) + 212px);
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  width: 62px;
+  height: 62px;
+  padding-top: 32px;
+  font-size: 12px;
+  background-size: 22px, auto;
+}
+#futbol .caja {
+  width: min(900px, 100%);
+  gap: 8px;
+}
+#futbol p {
+  margin: 0;
+  font-size: 14px;
+}
+#futbol .ra {
+  color: #ff8d86;
+}
+.fCam {
+  position: relative;
+  aspect-ratio: 1.95;
+  max-height: calc(100vh - 135px);
+  border-radius: 10px;
+  background: repeating-linear-gradient(90deg, #3f8a3c 0 10%, #489644 10% 20%);
+}
+/* las rayas: la de en medio y las dos áreas */
+.fCam i {
+  position: absolute;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  inset: 0 50% 0 0;
+  border-width: 0 2px 0 0;
+}
+.fCam i:nth-child(2) {
+  inset: 24% 85% 24% 0;
+  border-width: 2px 2px 2px 0;
+}
+.fCam i:nth-child(3) {
+  inset: 24% 0 24% 85%;
+  border-width: 2px 0 2px 2px;
+}
+.fCam button {
+  position: absolute;
+  left: var(--u);
+  top: calc(3% + var(--v) * 0.94);
+  transform: translate(-50%, -50%);
+  width: 62px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1d2a4d;
+  font: 700 11px/1 var(--mbody);
+}
+.fCam svg {
+  display: block;
+  margin: 0 auto 1px;
+  width: 41px;
+  height: 41px;
+  fill: #fff;
+  stroke: #1d2a4d;
+  stroke-width: 1.2;
+}
+.fCam b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 15px;
+  text-align: center;
+  font-size: 14px;
+}
+.fCam small {
+  display: block;
+  font-size: 11px;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #000;
+}
+.fCam .ra svg {
+  fill: #c4202f;
+  stroke: #fff;
+}
+.fCam .ra b {
+  color: #fff;
+}
+.fCam .bl.po svg {
+  fill: #ffd84a;
+}
+.fCam .ra.po svg {
+  fill: #2f9e6b;
+}
+.fCam .ca svg {
+  stroke: #1767d8;
+  stroke-width: 2.4;
+}
+.fCam .ca small {
+  color: #ffe04a;
+}
+.fCam .yo svg {
+  stroke: var(--sun);
+  stroke-width: 2.6;
+}
+.fCam button:disabled {
+  opacity: 0.55;
+}
+@media (max-height: 430px) {
+  #futM {
+    left: 47%;
+    font-size: 12px;
+    line-height: 28px;
+  }
+  #futM > * {
+    padding: 0 7px;
+  }
+  .fCam button {
+    width: 54px;
+    height: 44px;
+  }
+  .fCam svg {
+    width: 32px;
+    height: 32px;
+  }
+  .fCam b {
+    top: 11px;
+    font-size: 12px;
+  }
+}
+@media (orientation: portrait) and (max-width: 620px) {
+  /* de pie, el campo también */
+  .fCam {
+    aspect-ratio: 0.62;
+    max-height: calc(100vh - 175px);
+    background: repeating-linear-gradient(0deg, #3f8a3c 0 10%, #489644 10% 20%);
+  }
+  .fCam button {
+    left: calc(5% + var(--v) * 0.9);
+    top: calc(98% - var(--u) * 0.96);
+  }
+  .fCam i {
+    inset: 0 0 50%;
+    border-width: 0 0 2px;
+  }
+  .fCam i:nth-child(2) {
+    inset: 86% 20% 0;
+    border-width: 2px 2px 0;
+  }
+  .fCam i:nth-child(3) {
+    inset: 0 20% 86%;
+    border-width: 0 2px 2px;
+  }
+  #bFut {
+    bottom: calc(300px + env(safe-area-inset-bottom));
+  }
+  #hud.fut #trick {
+    top: calc(215px + env(safe-area-inset-top)) !important;
+  }
+  #futM {
+    top: calc(162px + env(safe-area-inset-top));
+    font-size: 13px;
+  }
+  #hud.walk.sube.fut #bExit {
+    right: calc(var(--pr) + 24px);
+    bottom: calc(226px + env(safe-area-inset-bottom));
+  }
+}
+/* el fútbol en pantallas muy bajas, como un iPhone tumbado con la barra de Safari */
+@media (max-height: 350px) {
+  #futB .tiro {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    width: 80px;
+    height: 80px;
+    font-size: 14px;
+  }
+  #futB .tiro svg {
+    width: 28px;
+    height: 28px;
+  }
+  #futB .pase {
+    right: calc(var(--pr) + 96px);
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    width: 68px;
+    height: 68px;
+  }
+  #futB .corre {
+    right: calc(var(--pr) + 12px);
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    width: 64px;
+    height: 64px;
+    font-size: 12px;
+  }
+  #futB .cambia {
+    right: calc(var(--pr) + 86px);
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    width: 58px;
+    height: 58px;
+    font-size: 11px;
+  }
+  #futB button:not(.tiro) svg {
+    width: 22px;
+    height: 22px;
+  }
+  #hud.walk.sube.fut #bExit {
+    right: calc(var(--pr) + 172px);
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    width: 54px;
+    height: 54px;
+    padding-top: 30px;
+    font-size: 11px;
+  }
+  #hud.fut #bMic {
+    top: calc(var(--pt) + 54px);
+    right: calc(var(--pr) + var(--mapa) + 12px);
   }
 }

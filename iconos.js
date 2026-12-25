@@ -14,6 +14,9 @@ const ICO = (() => {
     'arrow-back-up': 'M9 14l-4 -4l4 -4M5 10h11a4 4 0 1 1 0 8h-1',
     'arrow-down': 'M12 5l0 14M18 13l-6 6M6 13l6 6',
     'arrow-up': 'M12 5l0 14M18 11l-6 -6M6 11l6 -6',
+    'arrow-up-right': 'M17 7l-10 10M8 7h9v9',
+    'ball-football': 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 7l4.76 3.45l-1.76 5.55h-6l-1.76 -5.55zM12 7v-4M15 16l2.5 3'
+      + 'M16.76 10.45l3.74 -1.45M9.06 16.05l-2.56 2.95M7.24 10.45l-3.74 -1.45',
     backpack: 'M5 18v-6a6 6 0 0 1 6 -6h2a6 6 0 0 1 6 6v6a3 3 0 0 1 -3 3h-8a3 3 0 0 1 -3 -3M10 6v-1a2 2 0 1 1 4 0v1M9 21v-4'
       + 'a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4M11 10h2',
     beach: 'M17.553 16.75a7.5 7.5 0 0 0 -10.606 0M18 3.804a6 6 0 0 0 -8.196 2.196l10.392 6a6 6 0 0 0 -2.196 -8.196'
@@ -77,6 +80,7 @@ const ICO = (() => {
       + 'M3 12c1 -2 4 -2.500 6 -1h5l2 -4h-3M16 7l1.500 4c2 0 3.500 1 4 2.500M4 9.500h6',
     ripple: 'M3 7c3 -2 6 -2 9 0s6 2 9 0M3 17c3 -2 6 -2 9 0s6 2 9 0M3 12c3 -2 6 -2 9 0s6 2 9 0',
     rotate: 'M19.95 11a8 8 0 1 0 -.5 4m.5 5v-5h-5',
+    refresh: 'M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4',
     run: 'M11.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M4 17l5 1l.75 -1.5M15 21v-4l-4 -3l1 -6M7 12v-3l5 -1l3 3l3 1',
     sailboat: 'M2 20a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1'
       + 'a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1M4 18l-1 -3h18l-1 3M11 12h7l-7 -9v9M8 7l-2 5',
@@ -120,6 +124,7 @@ const ICO = (() => {
     walk: 'M11 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M7 21l3 -4M16 21l-2 -4l-3 -3l1 -6M6 12l2 -3l4 -1l3 3l3 1',
     wind: 'M5 8h8.5a2.5 2.5 0 1 0 -2.34 -3.24M3 12h15.5a2.5 2.5 0 1 1 -2.34 3.24M4 16h5.5a2.5 2.5 0 1 1 -2.34 3.24',
     wing: 'M3 13C6 5 14 2 21 4C20 9 17 13 11 14.500C8 15 5 14.500 3 13ZM12 8.500l-1.500 6M5 20h13M12 20v-2.500',
+    shirt: 'M15 4l6 2v5h-3v8a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1v-8h-3v-5l6 -2a3 3 0 0 0 6 0',
     x: 'M18 6l-12 12M6 6l12 12',
   };
   const cabeza = 'viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"', CAMINO = {}, URL_ = {};
@@ -135,7 +140,7 @@ const ICO = (() => {
   // qué dibujo le toca a un botón según lo que pone
   const PONE = [[/PONERSE|QUITARSE|EQUIPO/, 'scuba-mask'], [/KITE/, 'kite'], [/WING/, 'wing'], [/PÁDEL/, 'sup'], [/COGER TABLA|SURF/, 'surf'], [/MATERIAL/, 'hanger-2'], [/CORRER|DEPRISA|SPRINT/, 'run'],
     [/VELERO|VELAS/, 'sailboat'], [/KAYAK/, 'kayak'], [/PANTALÁN/, 'ladder'], [/QUAD/, 'quad'], [/WAKE/, 'wake'], [/MOTO|CAMILLA/, 'jetski'], [/BARCA/, 'speedboat'],
-    [/JEEP|BUGGY|4X4/, 'car-4wd'], [/COCHE|CUPÉ|BERLINA|PATRULLA|SUBIR/, 'steering-wheel'], [/FRENAR/, 'hand-stop'], [/ATRÁS/, 'arrow-back-up'], [/BAJAR/, 'logout'],
+    [/JEEP|BUGGY|4X4/, 'car-4wd'], [/COCHE|CUPÉ|BERLINA|PATRULLA|SUBIR/, 'steering-wheel'], [/FRENAR/, 'hand-stop'], [/ATRÁS/, 'arrow-back-up'], [/BAJAR|^SALIR$/, 'logout'],
     [/AGUA/, 'swimming'], [/CANCELAR/, 'x'], [/VUELTA/, 'rotate'], [/SALTO|PUMP|SALTAR/, 'salto'], [/TRUCO/, 'star'], [/CURAR|LEVANTAR/, 'first-aid-kit'],
     [/DETENER/, 'shield'], [/PESCAR/, 'fish-hook'], [/COGER/, 'hand-grab']];
   const segun = t => { for (const [r, n] of PONE) if (r.test(t)) return n; return ''; };

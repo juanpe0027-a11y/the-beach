@@ -104,10 +104,27 @@ async function juegan() {
     } catch (e) { nota = e.message.split('\n')[0]; }
     const err = [...A.unicos(a0).map(e => 'Ana: ' + e), ...B.unicos(b0).map(e => 'Beto: ' + e)]; if (err.length) { ok = false; nota += ' ' + err.join(' · '); } di(ok, 'Beto ve a Ana: ' + n, nota);
   }
-  if (toca('pasajero')) await pasajero(); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
+  if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('pasajero')) await pasajero(); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
   di(!raras.size, 'los datos de la sala no han cambiado de forma', [...raras].join(' · '));
   const nuevas = Object.keys(vista).filter(k => !CONOCIDA[k]);
   if (hay('--apunta')) { const t = { ...CONOCIDA }; for (const k in vista) t[k] = junta(t[k], vista[k]); writeFileSync(FICHA, JSON.stringify(Object.fromEntries(Object.entries(t).sort(([a], [b]) => a < b ? -1 : 1)), null, 1) + '\n'); console.log('Apuntadas en sala.json: ' + (nuevas.join(' ') || 'ninguna nueva')); } else if (nuevas.length) console.log('AVISO  claves nuevas en la sala: ' + nuevas.join(' ') + ' · si son a propósito, pasa --apunta');
+}
+// los dos en el mismo partido: cada uno ve a la futbolista del otro, el mismo balón y a los mismos bots
+async function futbol() {
+  const elige = i => `IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');FUT.llega();document.querySelector('.fCam [data-i="${i}"]').click()`, e0 = A.errores.length + B.errores.length;
+  await A.js(elige(5)); await A.juega(1500); await B.js(elige(14)); await B.juega(1500);
+  const veB = await A.hasta('__PAR.J[14].c.length>3', 6000), veA = await B.hasta('__PAR.J[5].c.length>3', 6000), manda = await Promise.all([A, B].map(p => p.js('return __PAR.E.manda')));
+  di(veA && veB && manda[0] !== manda[1], 'Ana y Beto juegan al fútbol y manda uno solo', JSON.stringify([veA, veB, manda]));
+  const foto = p => p.js('return JSON.stringify({b:[__PAR.B.u,__PAR.B.v],j:__PAR.J.map(p=>[p.u,p.v]),g:__PAR.M.g,n:__PAR.M.n})').then(JSON.parse); let peor = 0, mal = 0;
+  for (let i = 0; i < 12; i++) {
+    await espera(400); const [a, b] = await Promise.all([foto(A), foto(B)]), d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+    peor = Math.max(peor, ...a.j.map((p, k) => d(p, b.j[k]))); if (d(a.b, b.b) > 6) mal++;
+  }
+  di(peor < 7 && mal < 5, 'ven el mismo partido', `la que más se separa, ${peor.toFixed(1)} m; el balón, lejos ${mal} de 12 veces`);
+  await B.js(`const P=__PAR,p=P.J[14];P.M.fase='juego';Object.assign(p,{u:-30,v:0,h:Math.PI,stun:0});P.coge(p);Object.assign(P.B,{who:-1,u:-43.5,v:0,y:.3,vu:-15,vv:0,vy:1,red:false})`);
+  di(await A.hasta('__PAR.M.g[1]===1', 6000), 'el gol de Beto le sube a Ana', await A.js('return JSON.stringify([__PAR.M.g,__PAR.M.fase])'));
+  await A.js('FUT.sal()'); di(await B.hasta(`__PAR.J[5].c===''&&__PAR.E.manda`, 6000) && A.errores.length + B.errores.length === e0, 'Ana sale y Beto sigue el partido', [...A.unicos(), ...B.unicos()].join(' · '));
+  await B.js(`FUT.sal();const p=PLACES[0];landAt(p[1]+3,p[2])`);
 }
 // Beto se sube con Ana, van juntos, y cuando ella se baja lo lleva él
 async function pasajero() {
