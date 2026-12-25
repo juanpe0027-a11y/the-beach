@@ -1,7 +1,7 @@
 'use strict';
 // =====================================================================================
 //  LOS AMIGOS: quién está conectado, equipos de hasta cuatro, invitaciones (al equipo o a una actividad), el enlace para mandar y la voz del equipo.
-//  Todos siguen en la misma sala. Cada uno manda en sus datos (juego.js, netSend) tres claves nuevas, que las versiones de antes no miran:
+//  Todos siguen en la misma sala. Cada uno manda en sus datos (sala.js, netSend) tres claves nuevas, que las versiones de antes no miran:
 //    st.fi  quién es este móvil (un número al azar que no cambia: sirve para reconocer a los amigos sin cuentas)
 //    st.eq  [equipo, cuándo entró]
 //    st.iv  los avisos que acaba de mandar: [número, para quién, qué, …]. Duran 15 segundos

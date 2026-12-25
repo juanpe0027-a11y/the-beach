@@ -18,18 +18,18 @@ Ejemplo pequeño y completo: `quad.js`.
 
 Ejemplo: `kayak.js`. Elige un valor nuevo para `WK.ph` y **haz su ficha**: `ACT.kayak = { … }`, al final del archivo de la actividad.
 Los campos están explicados en `actividades.js`. Con la ficha ya funcionan solos el movimiento, el cuerpo, la cámara de a pie, los textos
-de los botones, el marcador, la música y que te traigan el material. **No añadas `WK.ph === '…'` en `andar.js`, `juego.js`, `musica.js`
+de los botones, el marcador, la música y que te traigan el material. **No añadas `WK.ph === '…'` en `andar.js`, `controles.js`, `juego.js`, `musica.js`
 ni `recoge.js`**: si necesitas algo que la ficha no tiene, añade un campo a la ficha.
 
 Lo que la ficha todavía no cubre:
 
 | Archivo | Dónde | Para qué |
 |---|---|---|
-| `juego.js` | `updateCamera` | Solo si llevas tu propia cámara |
+| `camara.js` | `updateCamera` | Solo si llevas tu propia cámara |
 | `juego.js` | `frame` | Si algo se mueve aunque no vayas subido: `tick(dt, t)` |
-| `juego.js` | `netSend` | Lo que mandas a los demás, con una clave nueva |
-| `juego.js` | `MOV`, dentro de `NTX` | Añade la clave si cambia sin parar: así gasta menos datos |
-| `juego.js` | `posePeer` | Cómo te ven los demás |
+| `sala.js` | `netSend` | Lo que mandas a los demás, con una clave nueva |
+| `sala.js` | `MOV`, dentro de `NTX` | Añade la clave si cambia sin parar: así gasta menos datos |
+| `sala.js` | `posePeer` | Cómo te ven los demás |
 | `barcos.js` | `NAD.step`, `ABO` | Subirse desde el agua o desde otro barco |
 | `viaje.js` | `travel`, `drawBig` | Viajar con el mapa mientras vas subido, y su punto |
 
@@ -38,7 +38,7 @@ Después, una línea en la lista `P` de `pruebas/jugar.mjs` para que se pruebe s
 ## Una zona o un sitio al que viajar
 
 1. `viaje.js`, `PLACES`: el destino del mapa. La prueba rápida lo visita sola.
-2. `juego.js`, `zoneName`: el nombre que sale en el marcador.
+2. `estado.js`, `zoneName`: el nombre que sale en el marcador.
 3. Lo que choca va en `OBST`; por dónde se puede andar lo decide `canWalk`.
 
 ## Un modelo, una foto o un sonido

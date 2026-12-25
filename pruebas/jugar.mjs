@@ -107,7 +107,7 @@ async function mandos() {
 async function lento() {
   const L = readFileSync(join(RAIZ, 'index.html'), 'utf8').match(/for \(const \w+ of \[([^\]]+)\]/)[1].match(/'([^']+)'/g).map(s => s.slice(1, -1)), solo = process.argv[process.argv.indexOf('--lento') + 1];
   const [parte, partes] = (process.argv[process.argv.indexOf('--parte') + 1].match(/^\d+\/\d+$/)?.[0] || '1/1').split('/').map(Number);
-  for (const f of L.slice(L.indexOf('juego.js') + 1).filter(f => !solo?.endsWith('.js') || f === solo).filter((_, i) => i % partes === parte - 1)) {
+  for (const f of (solo?.endsWith('.js') ? [solo] : L.slice(L.indexOf('juego.js') + 1)).filter((_, i) => i % partes === parte - 1)) {
     servidor.retiene(f); await abre();
     const puede = await hasta(`document.getElementById('go')&&!document.getElementById('go').disabled&&typeof document.getElementById('go').onclick==='function'`, 60000);
     if (puede) await entra(); await espera(1500); servidor.suelta();

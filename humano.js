@@ -4,7 +4,7 @@
 //  y el montaje del personaje (esqueleto de MakeHuman) con su postura por articulaciones
 // =====================================================================================
 const BOARD_LEN = 1.41, BOARD_W = 0.43;
-// estado del rider: lo rellena juego.js (la estela de la tabla lo lee)
+// estado del rider: lo rellena fisica.js (la estela de la tabla lo lee)
 const RIDER = { pos: V3(), vel: V3(), edge: 0, state: 'ride' };
 function makeBoardMesh(style) {
   const g = new T.Group();

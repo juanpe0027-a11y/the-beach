@@ -7,7 +7,7 @@
 //  c.tra = es de la calle · c.onT = va circulando con su conductor · c.tt = por dónde va de su vuelta, en segundos
 // =====================================================================================
 const TRA = [], TR = (() => {
-  const angDiff = (a, b) => { const d = (b - a) % TAU; return d > Math.PI ? d - TAU : d < -Math.PI ? d + TAU : d; };   // (el de juego.js aún no existe al cargar esto)
+  const angDiff = (a, b) => { const d = (b - a) % TAU; return d > Math.PI ? d - TAU : d < -Math.PI ? d + TAU : d; };   // (el de viento.js aún no existe al cargar esto)
   const sel = l => l[Math.random() * l.length | 0], mod = (a, n) => ((a % n) + n) % n, ahora = () => Date.now() / 1000, V1 = V3(), Q1 = new T.Quaternion(), Q2 = new T.Quaternion(), M1 = new T.Matrix4(), S1 = V3();
   const LEJOS = IS_MOBILE ? 220 : 340, r2 = v => Math.round(v * 100) / 100;
   // ---- los pasos de cebra (urbe.js): centro, rumbo de la calle y media anchura. Se llega despacio y, si cruza alguien, se para antes de la línea

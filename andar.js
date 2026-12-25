@@ -2,7 +2,7 @@
 // =====================================================================================
 //  A LA ARENA: al llegar a la playa el rider se baja de la tabla, sube andando con el material, posa la cometa
 //  (o el ala), deja la tabla en la arena y pasea a pie. Al volver, lo recoge todo, levanta la cometa y entra al agua.
-//  Se carga antes que juego.js: aquí solo hay funciones que usan R, KITE, WING… cuando ya existen.
+//  Se carga antes que estado.js, postura.js y material.js: aquí solo hay funciones que usan R, KITE, WING… cuando ya existen.
 //  Fases (WK.ph): glide → up → kite → drop → free (andar libre) → go → pick → launch → in → mount
 // =====================================================================================
 const WK = { ph: null, t: 0, mix: 0, sp: 0, gait: 0, cr: 0, carry: 0, right: 0, kg: 0, bar: 'hand', grace: 0, gear: null, ks: null, bd: null, wg: null, cy: 0, cp: 0.2, cd: 6, camT: 9, stuck: 0 };

@@ -38,6 +38,9 @@ Para jugar a mano sin entrar en la sala: `node pruebas/jugar.mjs --ver`.
 
 - Archivos normales, sin compilar. Se cargan en el orden de la lista de `index.html` y **comparten los mismos nombres globales**.
 - Un archivo nuevo va en esa lista, antes de `arranque.js`, que es siempre el último: pone el juego en marcha cuando ya está todo.
+- Lo que era `juego.js` está repartido por temas: `viento.js`, `material.js`, `estado.js` (`R`, `GAME`, olas, costa), `controles.js` (`IN`),
+  `fisica.js`, `postura.js` (`J`), `camara.js`, `minimapa.js`, `sonido.js`, `inicio.js` (JUGAR), `sala.js` (`NET`) y `notas.js`. En `juego.js` queda el
+  bucle (`frame`): qué se hace en cada fotograma y en qué orden.
 - Ejes: +X sur, -X norte, -Z mar, +Z tierra. Todo en metros.
 
 | Nombre | Qué es |
@@ -79,5 +82,5 @@ Para jugar a mano sin entrar en la sala: `node pruebas/jugar.mjs --ver`.
 ## Hacia dónde vamos
 
 Por pasos pequeños, sin parar las novedades. Todas las actividades tienen ya su ficha (`ACT`, en `actividades.js`): **las nuevas nacen con ella**.
-No añadas `WK.ph === '…'` en `andar.js`, `juego.js`, `musica.js` ni `recoge.js`: si falta algo, ponle un campo a la ficha.
+No añadas `WK.ph === '…'` en `andar.js`, `controles.js`, `juego.js`, `musica.js` ni `recoge.js`: si falta algo, ponle un campo a la ficha.
 Lo siguiente: archivos más pequeños, cada uno con un solo tema, y más adelante módulos.
