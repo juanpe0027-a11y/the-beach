@@ -24,6 +24,11 @@ async function partida() {
   const P = [
     ['andar por la playa', `const p=PLACES[0];landAt(p[1],p[2])`, 1200, `WK.ph==='free'`],
     ['kitesurf', `setMode('kite');const p=nearestSpot(900,-420,seaOK,1500);sailAt(...p)`, 2500, `R.state!=='walk'&&Number.isFinite(R.x)&&R.v>0.5`],
+    // media vuelta con el dedo, levantarlo y otra media no es una vuelta entera; una vuelta seguida, sí
+    ['girar el dedo en el círculo', `const b=$('stR').getBoundingClientRect(),X=b.left+b.width/2,Y=b.top+b.height/2,r=b.width*.42;IN.R.circleEv=0;
+      const ev=(t,a)=>$('stR').dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:7,clientX:X+r*Math.cos(a),clientY:Y+r*Math.sin(a)}));
+      const arco=(a,b)=>{ev('pointerdown',a);for(let i=1;i<=12;i++)ev('pointermove',a+(b-a)*i/12);ev('pointerup',b);const c=IN.R.circleEv;IN.R.circleEv=0;return c};
+      window.__gi=[arco(0,3.4),arco(3.4,6),arco(0,6.2)]`, 300, `__gi.join()==='0,0,1'`],
     ['wing foil', `setMode('wing');const p=nearestSpot(900,-420,seaOK,1500);sailAt(...p)`, 2500, `R.state!=='walk'&&Number.isFinite(R.x)&&R.v>0.5`],
     ['pádel surf', `setMode('sup');const p=nearestSpot(900,-420,seaOK,1500);sailAt(...p)`, 1500, `R.state!=='walk'&&Number.isFinite(R.x)`],
     ['nadar', `setMode('kite');const p=PLACES[0],q=nearestSpot(p[1],p[2]-150,seaOK,900);landAt(p[1],p[2]);NAD.entra(q[0],q[1],0)`, 1200, `WK.ph==='nado'`],

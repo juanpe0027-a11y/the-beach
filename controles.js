@@ -42,7 +42,8 @@ addEventListener('pointerdown', e => {
   // en la barra, tocar en el extremo rojo (izquierda) o azul (derecha) es coger ese lado de la barra
   if (side === 'L' && R.state !== 'walk' && GAME.mode !== 'sup' && e.clientY > b.top - 20 && e.clientY < b.bottom + 20) { const rel = (e.clientX - b.left) / b.width; if (rel < 0.33) t.end = -1; else if (rel > 0.67) t.end = 1; }
   touches.set(e.pointerId, t);
-  const s = IN[side]; s.on = true; if (side === 'R') s.gas = !window.__MAN && R.state === 'walk' && WK.ph === 'drive' && Math.hypot(e.clientX - cx, e.clientY - cy) < rad * 1.25;   // al volante, pulsar el círculo es el gas; fuera de él, solo mirar s.x = s.y = 0; s.ang = null; s.turn = 0;
+  const s = IN[side]; s.on = true; s.x = s.y = 0; s.ang = null; s.turn = 0;   // cada dedo empieza de cero
+  if (side === 'R') s.gas = !window.__MAN && R.state === 'walk' && WK.ph === 'drive' && Math.hypot(e.clientX - cx, e.clientY - cy) < rad * 1.25;   // al volante, pulsar el círculo es el gas; fuera de él, solo mirar
   $(side === 'L' ? 'stL' : 'stR').classList.add('on');
   if (abs || t.end) moveStick(t, e);
 });
