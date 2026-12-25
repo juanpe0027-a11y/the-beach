@@ -267,6 +267,7 @@ const PARTIDO = (() => {
       if (Math.abs(B.v) < GW && B.y < GH && B.red) {
         const a = 1 - eqD;
         M.g[a]++;
+        M.n += 3;   // el gol vale aunque otro haya tocado el balón a la vez
         M.fase = 'gol';
         M.ft = 0;
         M.eq = eqD;
