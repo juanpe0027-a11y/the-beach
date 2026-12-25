@@ -3,7 +3,7 @@
 //  LOS CONTROLES: círculos, botones y teclado. Lo apuntan todo en IN, y drawSticks dibuja qué pone en cada botón.
 // =====================================================================================
 const mkStick = () => ({ x: 0, y: 0, on: false, ang: null, turn: 0, circleEv: 0, relEv: false });
-const IN = { L: mkStick(), R: mkStick(), kb: {}, btn: {} };
+const IN = { L: mkStick(), R: mkStick(), M: mkStick(), kb: {}, btn: {} };
 const touches = new Map();
 function trackCircle(s) {
   const r = Math.hypot(s.x, s.y);
@@ -14,6 +14,7 @@ function trackCircle(s) {
   } else if (r < 0.3) { s.ang = null; s.turn = 0; }
 }
 function moveStick(t, e) {
+  if (t.side === 'M') { RUMBO.mira(e.clientX - t.x0, e.clientY - t.y0); t.x0 = e.clientX; t.y0 = e.clientY; return; }   // la cámara
   if (t.side === 'L' && window.__MAN && __MAN.lleva()) { __MAN.gira(e.clientX - t.x0, e.clientY - t.y0); return; }   // el volante (mandos.js)
   if (R.state === 'walk' || GAME.mode === 'sup' && t.side === 'L') { const q = V3((e.clientX - t.x0) / 52, -(e.clientY - t.y0) / 52, 0); if (q.length() > 1) q.normalize(); if (q.length() < 0.15) q.set(0, 0, 0); IN[t.side].x = q.x; IN[t.side].y = q.y; return; }   // andando: círculos normales
   if (t.side === 'L') {   // barra: horizontal = girar (sensible), vertical = potencia (más recorrido)
@@ -33,14 +34,15 @@ function moveStick(t, e) {
 }
 addEventListener('pointerdown', e => {
   if (!GAME.running || GAME.paused || e.target.closest('button')) return;
-  const side = e.clientX < innerWidth / 2 ? 'L' : 'R';
+  const ru = RUMBO.navega(), side = ru ? RUMBO.zona(e.clientX, e.clientY) : e.clientX < innerWidth / 2 ? 'L' : 'R';
   for (const [id, t] of touches) if (t.side === side) touches.delete(id);
+  if (side === 'M') { touches.set(e.pointerId, { side, x0: e.clientX, y0: e.clientY }); IN.M.on = true; return; }
   // el dedo va por posición sobre el círculo; si se toca lejos, cuenta desde donde se puso
   const b = $(side === 'L' ? 'stL' : 'stR').getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, rad = b.width * 0.47;
   const abs = side === 'R' && R.state !== 'walk' && Math.hypot(e.clientX - cx, e.clientY - cy) < rad * 1.5;
   const t = abs ? { side, x0: cx, y0: cy, rad } : { side, x0: e.clientX, y0: e.clientY, rad: 56 };
   // en la barra, tocar en el extremo rojo (izquierda) o azul (derecha) es coger ese lado de la barra
-  if (side === 'L' && R.state !== 'walk' && GAME.mode !== 'sup' && e.clientY > b.top - 20 && e.clientY < b.bottom + 20) { const rel = (e.clientX - b.left) / b.width; if (rel < 0.33) t.end = -1; else if (rel > 0.67) t.end = 1; }
+  if (side === 'L' && !ru && R.state !== 'walk' && GAME.mode !== 'sup' && e.clientY > b.top - 20 && e.clientY < b.bottom + 20) { const rel = (e.clientX - b.left) / b.width; if (rel < 0.33) t.end = -1; else if (rel > 0.67) t.end = 1; }
   touches.set(e.pointerId, t);
   const s = IN[side]; s.on = true; s.x = s.y = 0; s.ang = null; s.turn = 0;   // cada dedo empieza de cero
   if (side === 'R') s.gas = !window.__MAN && R.state === 'walk' && WK.ph === 'drive' && Math.hypot(e.clientX - cx, e.clientY - cy) < rad * 1.25;   // al volante, pulsar el círculo es el gas; fuera de él, solo mirar
@@ -50,7 +52,7 @@ addEventListener('pointerdown', e => {
 addEventListener('pointermove', e => { const t = touches.get(e.pointerId); if (t) moveStick(t, e); });
 const endTouch = e => {
   const t = touches.get(e.pointerId); if (!t) return; touches.delete(e.pointerId);
-  const s = IN[t.side]; s.on = false; s.x = s.y = 0; s.relEv = true; s.gas = false;
+  const s = IN[t.side]; s.on = false; s.x = s.y = 0; s.relEv = true; s.gas = false; if (t.side === 'M') return;
   $(t.side === 'L' ? 'stL' : 'stR').classList.remove('on');
 };
 addEventListener('pointerup', endTouch); addEventListener('pointercancel', endTouch);
@@ -75,7 +77,8 @@ function readSticks() {
     C: IN.R.y,                                                  // mando derecho: abajo ceñir más (hacia el viento), arriba ceñir menos
     R: { x: 0, y: 0, hold: !!b.jump || !!k.Space, rel: false, circle: b.loopEv || IN.kbLoop },   // salto y trucos
   };
-  if (k.KeyA || k.ArrowLeft) S.L.x = -1; if (k.KeyD || k.ArrowRight) S.L.x = 1; if (k.KeyR) S.L.y = 1; if (k.KeyF) S.L.y = -1;
+  const fl = !RUMBO.navega();   // con los mandos de rumbo.js, las flechas llevan la tabla y A y D la cometa
+  if (k.KeyA || fl && k.ArrowLeft) S.L.x = -1; if (k.KeyD || fl && k.ArrowRight) S.L.x = 1; if (k.KeyR) S.L.y = 1; if (k.KeyF) S.L.y = -1;
   if (k.ArrowUp) S.C = 1; if (k.ArrowDown) S.C = -1;
   S.SX = IN.R.x; if (k.ArrowLeft) S.SX = -1; if (k.ArrowRight) S.SX = 1;   // surfeando la ola: izquierda o derecha de la pantalla
   if (b.back || k.KeyW) S.R.y = 1; if (b.front || k.KeyS) S.R.y = -1; if (b.spinL || k.KeyQ) S.R.x = -1; if (b.spinR || k.KeyE) S.R.x = 1;

@@ -321,6 +321,76 @@ body.buz #mpEq {
     0 0 0 4px rgba(198, 244, 50, 0.85),
     0 0 24px 6px rgba(198, 244, 50, 0.5);
 }
+/* rumbo.js: el viento en el círculo de la tabla y la ventana de la cometa encima de la barra */
+.ruS {
+  display: none;
+}
+#hud.ru #stR .ruS {
+  display: block;
+}
+#hud.ru #stR > svg:not(.ruS) {
+  display: none;
+}
+.ruS .no {
+  fill: rgba(255, 80, 66, 0.6);
+}
+.ruS .fl {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.ruS .ru {
+  stroke: #c6f432;
+  stroke-width: 5;
+}
+.ruS .pu {
+  fill: #c6f432;
+}
+#ventana {
+  position: absolute;
+  left: calc(var(--pl) + 38px);
+  bottom: calc(152px + env(safe-area-inset-bottom));
+  width: 144px;
+  pointer-events: none;
+}
+#ventana[hidden] {
+  display: none;
+}
+#ventana svg {
+  display: block;
+  width: 100%;
+}
+#ventana .rim {
+  fill: rgba(13, 22, 32, 0.4);
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 2;
+}
+#ventana .si {
+  fill: rgba(198, 244, 50, 0.45);
+}
+#ventana .li {
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+#ventana circle {
+  fill: #c6f432;
+  stroke: #fff;
+  stroke-width: 2.5;
+}
+#ventana .medio {
+  fill: #ffb02e;
+}
+#ventana .mal {
+  fill: #ff5042;
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  #ventana {
+    left: calc(var(--pl) + 31px);
+    bottom: calc(136px + env(safe-area-inset-bottom));
+    width: 128px;
+  }
+}
 #cadena {
   position: absolute;
   left: 50%;

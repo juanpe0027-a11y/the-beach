@@ -51,14 +51,16 @@ function updateRider(dt, S) {
     const phi = Math.atan2(F.z, F.x);
     // con la cometa manda ella: si pasa al otro lado de la ventana, trasluchada y sales hacia ese lado
     const led = !!(R.toShore || R.leave > 0);   // a la playa o saliendo de ella: va solo
-    if (kite && !led && !R.gybe && !((R.surf || 0) > 0.5) && Math.abs(KITE.kx) > 0.15 && Math.sign(KITE.kx) !== sideOfS(R.s)) R.gybe = -R.s;
+    const man = RUMBO.manda(); RUMBO.barra(dt, S.L.x);   // rumbo.js: el jugador lleva la tabla por un lado y la cometa por otro
+    if (kite && !man && !led && !R.gybe && !((R.surf || 0) > 0.5) && Math.abs(KITE.kx) > 0.15 && Math.sign(KITE.kx) !== sideOfS(R.s)) R.gybe = -R.s;
     // con el wing, la barra mantenida hacia el otro lado de la pantalla hace la trasluchada
-    if (!kite && !led && !((R.surf || 0) > 0.5)) { const rdir = H.dot(WIND.E0) >= 0 ? 1 : -1; R.gyT = Math.abs(S.L.x) > 0.5 && Math.sign(S.L.x) !== rdir ? (R.gyT || 0) + dt : 0; if (R.gyT > 0.35 && !R.gybe) R.gybe = -R.s; }
+    if (!kite && !man && !led && !((R.surf || 0) > 0.5)) { const rdir = H.dot(WIND.E0) >= 0 ? 1 : -1; R.gyT = Math.abs(S.L.x) > 0.5 && Math.sign(S.L.x) !== rdir ? (R.gyT || 0) + dt : 0; if (R.gyT > 0.35 && !R.gybe) R.gybe = -R.s; }
     if (S.want && S.want !== R.s && !R.gybe) R.gybe = S.want;   // el piloto del menú
     // ceñir: el mando derecho fija el rumbo respecto al viento (abajo ceñir más, arriba ceñir menos; suelto, al través)
     const C0 = clamp(S.C || 0, -1, 1), twaT = 100 + (C0 < 0 ? 76 : 45) * C0;   // ceñir a tope: a 24° del viento
     let st;
-    if (R.gybe) {   // trasluchada: primero hacia popa, luego al rumbo de la otra amura
+    if (man) { R.gybe = 0; st = RUMBO.guia(); }
+    else if (R.gybe) {   // trasluchada: primero hacia popa, luego al rumbo de la otra amura
       const hd = Math.atan2(D.z, D.x);
       if (R.s !== R.gybe) st = Math.sign(angDiff(R.h, hd)) || 1;
       else { const e = angDiff(R.h, phi + R.s * twaT * DEG); st = clamp(e * 2, -1, 1); if (Math.abs(e) < 0.12) R.gybe = 0; }
@@ -78,7 +80,7 @@ function updateRider(dt, S) {
     const inp = st;
     const maxRate = kite ? 0.52 + 0.07 * Math.min(R.v, 10) : 0.6 + (R.foilOn ? 0.07 : 0.04) * Math.min(R.v, 10);
     R.turn = lerp(R.turn, inp, clamp(dt * 5, 0, 1));
-    R.yr += (R.turn * maxRate * (R.gybe ? 1.6 : 1) * ((R.surf || 0) > 0.5 ? 1.7 : 1) - R.yr) * clamp(dt * (kite ? 3.4 : 2.8), 0, 1);
+    R.yr += (R.turn * maxRate * (man ? RUMBO.giro() : R.gybe ? 1.6 : 1) * ((R.surf || 0) > 0.5 ? 1.7 : 1) - R.yr) * clamp(dt * (kite ? 3.4 : 2.8), 0, 1);
     R.h += R.yr * dt;
     R.v -= Math.abs(R.yr) * R.v * (kite ? 0.1 : 0.06) * dt;     // trazar curvas cuesta velocidad
     // velocidad objetivo: viento × polar × potencia (con poco viento la cometa o el ala no tira)
@@ -86,13 +88,14 @@ function updateRider(dt, S) {
     let vt = WIND.ms * polar(R.twa) * pf * M.k;
     if (M.foil && !R.foilOn) vt *= 0.6;                         // sin volar, el casco frena
     // la cometa tira más metida en la zona de potencia; si la pasas al otro lado, frena
-    if (kite) vt *= Math.abs(KITE.kx) > 0.15 && Math.sign(KITE.kx) !== sideOfS(R.s) ? 0.5 : 0.75 + 0.45 * (1 - KITE.e) + 0.45 * KITE.vk / 1.5;   // la cometa corriendo por el centro tira más; aparcada en el borde, menos
+    if (man) vt *= RUMBO.tira();
+    else if (kite) vt *= Math.abs(KITE.kx) > 0.15 && Math.sign(KITE.kx) !== sideOfS(R.s) ? 0.5 : 0.75 + 0.45 * (1 - KITE.e) + 0.45 * KITE.vk / 1.5;   // la cometa corriendo por el centro tira más; aparcada en el borde, menos
     vt = Math.min(vt, 22);
     // inercia: acelera más despacio que frena; volando en el foil se planea y frena poco
     const acc = 0.6, dec = kite ? 0.9 : R.foilOn ? 0.45 : 1.1;
     R.v += (vt - R.v) * (vt > R.v ? acc : dec) * dt;
     if (led) R.v = lerp(R.v, R.toShore ? 8 : 6, clamp(dt * 1.5, 0, 1));
-    if (R.twa < 12 && !led && !((R.surf || 0) > 0.5)) { R.v = Math.max(0, R.v - 1.4 * dt); if (R.v < 1.5) R.h += R.s * 0.7 * dt; }   // proa al viento: te para y te hace caer
+    if (R.twa < 12 && !led && !((R.surf || 0) > 0.5)) { R.v = Math.max(0, R.v - 1.4 * dt); if (R.v < 1.5 && !man) R.h += R.s * 0.7 * dt; }   // proa al viento: te para y te hace caer
     if (M.foil) {
       if (!R.foilOn && R.v > M.takeoff + 0.3) { R.foilOn = true; say('¡VOLANDO!', 'clean', 1.2); }
       if (R.foilOn && R.v < M.takeoff - 0.9) { R.foilOn = false; say('AL AGUA', 'info', 1); sfxSplash(0.4); }

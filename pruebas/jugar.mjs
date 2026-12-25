@@ -31,6 +31,11 @@ async function partida() {
       const arco=(a,b)=>{ev('pointerdown',a);for(let i=1;i<=12;i++)ev('pointermove',a+(b-a)*i/12);ev('pointerup',b);const c=IN.R.circleEv;IN.R.circleEv=0;return c};
       window.__gi=[arco(0,3.4),arco(3.4,6),arco(0,6.2)]`, 300, `__gi.join()==='0,0,1'`],
     ['wing foil', `setMode('wing');const p=nearestSpot(900,-420,seaOK,1500);sailAt(...p)`, 2500, `R.state!=='walk'&&Number.isFinite(R.x)&&R.v>0.5`],
+    // el círculo lleva la tabla a donde se señala, y la barra cruza la cometa: a la vez, cambio perfecto
+    ['kite: tabla y cometa por separado', `setMode('kite');const p=nearestSpot(1400,-1500,seaOK,3000);sailAt(...p);R.leave=0;window.__n0=RUMBO.perfectos;
+      setTimeout(()=>{const d=Math.cos(R.h)*WIND.E0.x+Math.sin(R.h)*WIND.E0.z>0;IN.kb[d?'ArrowLeft':'ArrowRight']=IN.kb[d?'KeyA':'KeyD']=true;window.__l0=d},900)`, 3400,
+      `(IN.kb.ArrowLeft=IN.kb.ArrowRight=IN.kb.KeyA=IN.kb.KeyD=false,RUMBO.perfectos===__n0+1&&Math.cos(R.h)*WIND.E0.x+Math.sin(R.h)*WIND.E0.z>0!==__l0)`],
+    ['volver al wing', `setMode('wing');sailAt(...nearestSpot(900,-420,seaOK,1500))`, 2500, `R.state==='ride'&&RUMBO.acuerdo()>.9`],
     // cargar hasta el momento verde y tirar justo antes de caer: aterrizaje perfecto
     ['salto con aterrizaje perfecto', `SALTO.ultimo=null;IN.kb.Space=true;window.__sa=setInterval(()=>{if(SALTO.momento()==='verde'&&IN.kb.Space){IN.kb.Space=false;IN.kbRel=true}
       if(R.air&&R.air.pide)IN.kb.KeyR=true},15)`, 6500, `(clearInterval(__sa),IN.kb.KeyR=IN.kb.Space=false,SALTO.ultimo&&SALTO.ultimo.como==='perfecto')`],
