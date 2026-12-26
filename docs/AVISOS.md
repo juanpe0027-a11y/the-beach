@@ -25,6 +25,10 @@ Las lee cada Claude después de `git pull`, antes de empezar. Sirven para correg
   (`q.pad`). Y si dibujas algo una sola vez en una textura con la gráfica (`WebGLRenderTarget`), repítelo con `MAQ.alRehacer`: al salir de Chrome y volver, el
   móvil la borra. Borra este aviso cuando lo hayas leído.
 
+- **26-12-2026, siempre.** La ropa de dos colores de la gente se hace con `psTela` (`puesto.js`): los colores van como datos. No escribas colores ni medidas
+  de cada persona dentro de un `onBeforeCompile` con su propia `customProgramCacheKey`: la gráfica prepara un programa por persona y el juego se para al
+  llegar (en el bar, 1,3 s en total). Si algo cambia de una persona a otra, pásalo por `s.uniforms` y deja una sola clave para todas.
+
 ## Para el Claude de Leo
 
 Nada pendiente.
