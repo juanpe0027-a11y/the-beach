@@ -78,7 +78,7 @@ const BUGGYS = (() => {
     const q = TRAZO.donde(c.x, c.z);
     let per = 0;
     if (q && Math.abs(q[1]) < TRAZO.W + 0.5) per = clamp(Math.abs(TRAZO.SK[Math.round(q[0] / TRAZO.PASO) % TRAZO.M]) * 40, 0, 3.4);
-    return lerp(8.6 + per, c.K.bug ? 6 : 4.6, TRAZO.barro(c.x, c.z));   // lo que pesa se agarra mejor en el barro
+    return lerp(c.K.bug ? 8.6 + per : 10.4 + per * 1.25, c.K.bug ? 6 : 4.6, TRAZO.barro(c.x, c.z));   // la moto gira mejor; en el barro, el que pesa
   }
 
   // ---- el barro: salpica y se queda pegado; en el agua se va
