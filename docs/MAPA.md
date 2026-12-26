@@ -384,7 +384,7 @@ LAS PELEAS · impacto(h, a, H, p): el gesto de recibir, encima de cualquier post
 
 EL VIENTO Y LOS MODOS: de dónde sopla, con qué fuerza, y lo que cambia entre kite, wing y pádel surf. Es el primero de los que antes formaban juego.js. Aquí están también los vectores de usar y tirar (tmp).
 
-- Ofrece: `angDiff` (41), `WIND` (18), `DEG` (13), `tmp` (5), `FOIL_H` (4), `MODES` (4), `WCH` (2), `windRnd` (2), `WINDS` (1), `compass` (1), `polar` (1), `sailName` (1), `updateWind` (1), `windOf` (1)
+- Ofrece: `angDiff` (41), `WIND` (18), `DEG` (13), `tmp` (5), `FOIL_H` (4), `MODES` (4), `WCH` (2), `windRnd` (2), `WINDS` (1), `compass` (1), `polar` (1), `polarTabla` (1), `sailName` (1), `updateWind` (1), `windOf` (1)
 - Lo usan: andar.js, vuelco.js, jeep.js, moto.js, olas.js, base.js, rescate.js, torre.js, puesto.js, salvamento.js, pantalan.js, policia.js, control.js, plataformas.js, barcos.js, papel.js, material.js, estado.js, controles.js, rumbo.js, fisica.js, postura.js, camara.js, minimapa.js, inicio.js, sala.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, pesca.js, fondo.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, futbol.js, futbol-sala.js, futbol-mando.js, tenis.js, basquet.js, buggys.js, crono.js, practicos.js, gruas.js, carretillas.js, venta.js
 - Depende de: escenario.js, estado.js
 

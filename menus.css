@@ -334,6 +334,11 @@ body.buz #mpEq {
 .ruS .no {
   fill: rgba(255, 80, 66, 0.6);
 }
+.ruS .mx {
+  fill: none;
+  stroke: #47b6ff;
+  stroke-width: 7;
+}
 .ruS .fl {
   fill: none;
   stroke: #fff;

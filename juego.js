@@ -49,7 +49,7 @@ function hud() {
     $('place').textContent = zoneName(R.x, R.z); $('score').textContent = R.score.toLocaleString('es-ES'); return;
   }
   if (GAME.mode === 'sup') { $('sail').textContent = R.sw ? surfWord() : R.surf > 0.5 ? 'SURFEANDO' : R.padK > 0.3 ? 'REMANDO' : surfB() ? 'TABLA DE SURF' : 'PÁDEL SURF'; $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); $('powM').style.width = (R.power * 100).toFixed(0) + '%'; $('score').textContent = R.score.toLocaleString('es-ES'); return; }
-  const sn = sailName(R.twa), el = $('sail'); el.textContent = R.state === 'fallen' ? 'EN EL AGUA' : MODES[GAME.mode].foil && R.state === 'ride' ? sn + (R.foilOn ? ' · VOLANDO' : '') : sn; el.className = R.twa < 12 ? 'nogo' : '';
+  const sn = sailName(R.twa), el = $('sail'); el.textContent = R.state === 'fallen' ? 'EN EL AGUA' : MODES[GAME.mode].foil && R.state === 'ride' ? sn + (R.foilOn ? ' · VOLANDO' : '') : sn; el.className = R.twa < 30 ? 'nogo' : '';
   $('place').textContent = zoneName(R.x, R.z);
   $('powM').style.width = (R.power * 100).toFixed(0) + '%';
   $('score').textContent = R.score.toLocaleString('es-ES');

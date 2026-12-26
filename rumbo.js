@@ -10,7 +10,7 @@
 //  fisica.js, postura.js, controles.js y camara.js preguntan aquí. Con RUMBO.on = false vuelven los mandos de antes, donde al cruzar
 //  la cometa giraba la tabla sola: de momento solo lo usa la copia de prueba, para comparar.
 const RUMBO = (() => {
-  const HP = Math.PI / 2, RADIO = 0.9, TOPE = 1.36, IDEAL = 0.87, VERDE = 0.42, CONTRA = 24, JUNTOS = 1.1;
+  const HP = Math.PI / 2, RADIO = 0.9, TOPE = 1.36, IDEAL = 0.87, VERDE = 0.42, CONTRA = 35, JUNTOS = 1.1;
   const S = { on: true, th: 0, meta: null, yaw: 0, pit: 0, quieto: 9, perfectos: 0 };
   const G = { x: null, z: 0, lado: 0, ladoK: 0, tb: -9, tk: -9, v0: 0, mal: 0, proa: 0, avT: -99, avP: -99, ptsT: -99, listo: false, bx: 0, dicho: false };
   const navega = () => S.on && GAME.running && R.state !== 'walk' && (GAME.mode === 'kite' || GAME.mode === 'wing');
@@ -35,7 +35,7 @@ const RUMBO = (() => {
 
   // un rumbo que no quede contra el viento: es el que se mantiene al soltar el círculo
   function posible(h) {
-    const w = Math.atan2(WIND.F.z, WIND.F.x), d = angDiff(w, h), m = (CONTRA + 8) * DEG;
+    const w = Math.atan2(WIND.F.z, WIND.F.x), d = angDiff(w, h), m = (CONTRA + 6) * DEG;
     return Math.abs(d) < m ? w + (Math.sign(d) || 1) * m : h;
   }
   // el giro de la tabla, de -1 a 1
@@ -86,7 +86,7 @@ const RUMBO = (() => {
         say('CAMBIO PERFECTO' + (pts ? '<small>+' + pts + '</small>' : ''), 'clean', 1.4);
       }
     }
-    G.mal = !surfea() && s !== q && Math.abs(a) > 0.4 && acuerdo() < 0.2 ? G.mal + dt : 0; G.proa = R.twa < 20 && R.v < 2 ? G.proa + dt : 0;
+    G.mal = !surfea() && s !== q && Math.abs(a) > 0.4 && acuerdo() < 0.2 ? G.mal + dt : 0; G.proa = R.twa < 32 && R.v < 2 ? G.proa + dt : 0;
     if (G.mal > 1.3 && t - G.avT > 9) { G.avT = t; say(GAME.mode === 'kite' ? 'CRUZA LA COMETA' : 'CRUZA EL ALA', 'info', 1.6); }
     if (G.proa > 0.8 && t - G.avP > 9) { G.avP = t; say('CONTRA EL VIENTO NO AVANZAS<small>sal de la zona roja del círculo</small>', 'info', 2); }
   }
@@ -131,9 +131,11 @@ const RUMBO = (() => {
   let D = null;
   const arco = (r, a) => (r * Math.sin(a)).toFixed(1) + ',' + (-r * Math.cos(a)).toFixed(1);
   const cuna = (r, a) => `M0,0 L${arco(r, -a)} A${r},${r} 0 0 1 ${arco(r, a)} Z`;
+  const banda = (r, a, b) => `M${arco(r, a * DEG)} A${r},${r} 0 0 1 ${arco(r, b * DEG)}`;   // en azul, los dos rumbos donde más se corre
   function monta() {
     $('stR').insertAdjacentHTML('beforeend', `<svg class="ruS" viewBox="-70 -70 140 140" aria-hidden="true"><circle r="66" class="rim"/>
-      <g id="ruV"><path class="no" d="${cuna(65, CONTRA * DEG)}"/><path class="fl" d="M0,-60 V-38 M-7,-46 L0,-37 L7,-46"/></g>
+      <g id="ruV"><path class="no" d="${cuna(65, CONTRA * DEG)}"/>
+        <path class="mx" d="${banda(62, 110, 148)}"/><path class="mx" d="${banda(62, 212, 250)}"/><path class="fl" d="M0,-60 V-38 M-7,-46 L0,-37 L7,-46"/></g>
       <g id="ruH"><path class="ru" d="M0,-24 V-52"/><path class="pu" d="M-7,-50 L0,-63 L7,-50 Z"/></g></svg>`);
     const e = document.createElement('div'); e.id = 'ventana'; e.hidden = true;
     e.innerHTML = `<svg viewBox="-76 -72 152 78" aria-hidden="true"><path class="rim" d="M-70,0 A70,70 0 0 1 70,0 Z"/>
