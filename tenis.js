@@ -5,7 +5,8 @@
 //
 //  u va de fondo a fondo y v de lado a lado, en metros desde la red. Tú estás siempre en u < 0 y el rival en u > 0; tu derecha es +v.
 //  B es la pelota y M, el partido: M.de dice quién le ha dado (0 tú, 1 el rival) y M.botes, los que lleva desde entonces.
-//  Es solo de este jugador: los demás de la sala te ven correr por la pista, pero no ven la pelota.
+//  Si otro de la sala entra en la misma pista, se juega contra él (LOS DOS DE LA SALA, más abajo): cada uno se ve a sí mismo en u < 0,
+//  así que lo que llega del otro lleva la u y la v cambiadas de signo. Los golpes y los puntos van numerados y manda el que recibe la pelota.
 // =====================================================================================
 const TENIS = (() => {
   const L = 11.885, W = 4.115, WD = 5.485, SAQ = 6.4, RB = 0.045, G = 11;
@@ -28,9 +29,9 @@ const TENIS = (() => {
     return y + 0.075;
   };
   let Y = alto(C0);
-  function usa(n) {
+  function usa(n, delOtroLado) {
     C0 = PS[n];
-    AN = C0.a + Math.PI;
+    AN = C0.a + (delOtroLado ? 0 : Math.PI);
     ce = Math.cos(AN);
     se = Math.sin(AN);
     Y = alto(C0);
@@ -81,7 +82,7 @@ const TENIS = (() => {
         }
         PG.quad(k, k + 1, k + 2, k + 3);
       };
-      const rojo = [[0.62, 0.33, 0.24], [0.66, 0.2, 0.15], [0.6, 0.25, 0.19], [0.66, 0.27, 0.2]][n], bl = [0.95, 0.95, 0.92], e = 0.028;
+      const rojo = [[0.62, 0.33, 0.24], [0.66, 0.2, 0.15], [0.6, 0.25, 0.19], [0.66, 0.27, 0.2]][n], bl = [1, 1, 0.98], e = 0.045;
       rect(-L - 0.9, L + 0.9, -WD - 0.7, WD + 0.7, 0, rojo);
       const ra = (u0, u1, v0, v1) => rect(u0, u1, v0, v1, 0.006, bl);
       for (const v of [-WD, -W, W, WD]) ra(-L, L, v - e, v + e);
@@ -99,7 +100,7 @@ const TENIS = (() => {
           const k = p0 + i * 2;
           RG.quad(k - 2, k, k + 1, k - 1);
           const v0 = v - (2 * WD + 0.8) / N, [xa, za] = W_(0, v - (v - v0) / 2), hm = (h + redH(v0)) / 2, l = v - v0;
-          M_.push([new T.BoxGeometry(0.03, 0.07, Math.hypot(l, h - redH(v0)) + 0.01), 0xf4f4f0, [xa, y + hm, za], [0, -P.a, 0]]);
+          M_.push([new T.BoxGeometry(0.035, 0.1, Math.hypot(l, h - redH(v0)) + 0.01), 0xffffff, [xa, y + hm, za], [0, -P.a, 0]]);
         }
         const X = Math.floor(x), Z = Math.floor(z);
         for (const q of [0, 0.5]) URB.inCell(X + q, Z + q, 3);
@@ -163,9 +164,14 @@ const TENIS = (() => {
     return r;
   }
   const RQ = [raqueta(0xd8352a), raqueta(0x2458a8)];
-  const pelota = new T.Mesh(new T.SphereGeometry(RB * 1.35, 14, 10), MAT(0xd9ee3a, 0.75, 0, { emissive: 0x5a6a08 }));   // un poco más grande: se ve mejor
+  const pelota = new T.Mesh(new T.SphereGeometry(RB * 1.35, 14, 10), new T.MeshBasicMaterial({ color: 0xe6ff24, toneMapped: false }));   // crece con la distancia: tick()
   pelota.castShadow = true;
   pelota.frustumCulled = false;   // que ligero.js no la quite por pequeña
+  // la estela: por dónde acaba de pasar
+  const NE = 14, estela = new T.InstancedMesh(new T.SphereGeometry(RB * 1.35, 8, 6), new T.MeshBasicMaterial({ color: 0xe6ff24, toneMapped: false, transparent: true, opacity: 0.34, depthWrite: false }), NE);
+  const huellas = [], E4 = new T.Matrix4();
+  estela.frustumCulled = estela.visible = false;
+  scene.add(estela);
   const marca_ = (r0, r1, c, o) => {
     const m = new T.Mesh(new T.RingGeometry(r0, r1, 28), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false,
       polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -16 }));
@@ -174,7 +180,7 @@ const TENIS = (() => {
     scene.add(m);
     return m;
   };
-  const somb = marca_(0, 0.11, 0x000000, 0.4), cae = marca_(0.34, 0.44, 0xffd23d, 0.95), yoM = marca_(0.5, 0.58, 0xffffff, 0.6);
+  const somb = marca_(0, 0.11, 0x000000, 0.55), cae = marca_(0.34, 0.47, 0xffe03d, 1), yoM = marca_(0.5, 0.6, 0xffffff, 0.7);
   pelota.visible = false;
   scene.add(pelota);
 
@@ -183,7 +189,7 @@ const TENIS = (() => {
   // =====================================================================================
   const NIV = [   // el rival: lo que corre, lo que falla, a qué velocidad le da y cuánto te ayuda a ti a llegar
     { v: 4.3, falla: 0.15, t: 14.5, ayuda: 0.85, sesgo: 0.35 }, { v: 5.3, falla: 0.075, t: 17.5, ayuda: 0.45, sesgo: 0.6 }, { v: 6.4, falla: 0.03, t: 21, ayuda: 0, sesgo: 0.85 }];
-  const B = { u: 0, y: 1, v: 0, vu: 0, vy: 0, vv: 0 }, S = { on: false, nivel: 1, tiro: null, busca: 0, que: 'tiro' };
+  const B = { u: 0, y: 1, v: 0, vu: 0, vy: 0, vv: 0 }, S = { on: false, nivel: 1, tiro: null, busca: 0, que: 'tiro', con: null, N: 0, ev: null, tk: 0, ctk: 0, tc: 0, tv: 0 };
   const M = { fase: 'nada', t: 0, saca: 0, de: 0, botes: 0, saque: false, falta: 0, pts: [0, 0], jue: [0, 0], punt: 0 };
   const jug = s => ({ s, u: s * 12.6, v: 0, sp: 0, h: 0, gait: 0, act: '', at: 9, lado: 1, vu: 0, vv: 0 }), P = [jug(-1), jug(1)];
   const suena = (q, k = 1) => {
@@ -242,8 +248,14 @@ const TENIS = (() => {
     p.at = 0.2;
     M.va = espera(P[1 - quien]);
   }
-  function punto(q, txt) {   // el punto es para q
+  const TXT = ['A LA RED', 'FUERA', 'PUNTO DEL RIVAL', '¡PUNTO!', 'DOBLE FALTA'], MAL = ['a la red', 'se ha ido fuera'];
+  function punto(q, k) {   // lo decide este jugador: si hay otro en la pista, se le dice cómo queda
     if (M.fase === 'punto' || M.fase === 'fin') return;
+    apuntaPunto(q, k);
+    avisa(2, q, k, ...M.pts, ...M.jue, M.saca);
+  }
+  function apuntaPunto(q, k) {   // el punto es para q
+    const txt = TXT[k];
     M.fase = 'punto';
     M.t = 0;
     M.falta = 0;
@@ -296,19 +308,20 @@ const TENIS = (() => {
     vuela(tu, tv, 14 + 15 * Math.min(1, fuerza), 0.12);
     da(q, 'saque');
     M.saque = true;
+    if (!q) golpeMio();
     suena('golpe', 1);
   }
-  function falta(txt) {
-    if (M.falta) {
-      const q = 1 - M.saca;
-      punto(q, 'DOBLE FALTA');
+  function falta(k, suya) {
+    if (M.falta && !suya) {
+      punto(1 - M.saca, 4);
       return;
     }
+    if (!suya) avisa(3, k);
     M.falta = 1;
     M.fase = 'otra';
     M.t = 0;
     cae.visible = false;
-    say(`FALTA<small>${txt}</small>`, 'info', 1.2);
+    say(`FALTA<small>${MAL[k]}</small>`, 'info', 1.2);
   }
   function bota() {
     B.y = RB;
@@ -318,16 +331,20 @@ const TENIS = (() => {
     B.vv *= 0.8;
     if (M.fase !== 'juego') return;
     M.botes++;
+    if (S.con && M.de === 0) {   // esta la juzga el otro
+      M.saque = false;
+      return;
+    }
     const s = P[M.de].s, otro = 1 - M.de;
     if (M.botes === 1) {
       const su = B.u * s > 0, largo = Math.abs(B.u) > L + RB, ancho = Math.abs(B.v) > W + RB;
       if (M.saque) {
         const mal = su || Math.abs(B.u) > SAQ + RB || ancho || B.v * M.cruz < -RB;
         M.saque = false;
-        if (mal) falta(su ? 'a la red' : 'se ha ido fuera');
+        if (mal) falta(su ? 0 : 1);
         else M.falta = 0;
-      } else if (su || largo || ancho) punto(otro, su ? 'A LA RED' : 'FUERA');
-    } else punto(M.de, M.de ? 'PUNTO DEL RIVAL' : '¡PUNTO!');
+      } else if (su || largo || ancho) punto(otro, su ? 0 : 1);
+    } else punto(M.de, M.de ? 2 : 3);
   }
   function pelotaVa(dt) {
     for (let i = 0; i < 3; i++) {
@@ -387,6 +404,7 @@ const TENIS = (() => {
     else if (S.que === 'dejada') vuela(2.6 + azar(err), x * 2.9 + azar(err), 8.5, 0.22);
     else vuela(clamp(8.6 + y * 2, 5.5, L - 0.7) + azar(err), x * 3.35 + azar(err), alto ? 27 : 17 + 6 * bien, 0.18);
     da(0);
+    golpeMio();
     S.busca = 0;
     suena('golpe', S.que === 'tiro' ? 1 : 0.5);
   }
@@ -448,19 +466,103 @@ const TENIS = (() => {
     M.t += dt;
     const sac = P[M.saca];
     if (M.fase === 'saque') {   // la pelota, en la mano o por el aire
-      const k = M.saca ? clamp((M.t - 0.9) / 0.75, 0, 1) : S.tiro == null ? 0 : clamp(S.tiro / 0.7, 0, 1);
+      const k = M.saca && S.con ? clamp(S.tv / 0.7, 0, 1) : M.saca ? clamp((M.t - 0.9) / 0.75, 0, 1) : S.tiro == null ? 0 : clamp(S.tiro / 0.7, 0, 1);
       Object.assign(B, { u: sac.u - sac.s * 0.35, v: sac.v + sac.s * 0.2 * (1 - k), y: 1.15 + 2.1 * Math.sin(Math.min(1, k) * 1.9) * (k > 0 ? 1 : 0), vu: 0, vy: 0, vv: 0 });
       if (k > 0 && sac.act !== 'lanza') Object.assign(sac, { act: 'lanza', at: 0 });
-      if (M.saca && M.t > 1.65) saca(1, Math.random() < NIV[S.nivel].falla * 1.6 ? 1.3 : 0.3 + S.nivel * 0.2 + Math.random() * 0.2, azar(0.9));
-    } else pelotaVa(dt);
-    if (M.fase === 'juego' && M.t > 9) punto(1 - M.de, 'FUERA');   // por si se queda en alguna parte
+      if (M.saca && !S.con && M.t > 1.65) saca(1, Math.random() < NIV[S.nivel].falla * 1.6 ? 1.3 : 0.3 + S.nivel * 0.2 + Math.random() * 0.2, azar(0.9));
+    } else pelotaVa(dt * ritmo());
+    if (M.fase === 'juego' && M.t > (S.con && !M.de ? 16 : 9)) punto(1 - M.de, 1);   // por si se queda en alguna parte
     if (M.fase === 'otra' && M.t > 1.3) aSacar();
     if (M.fase === 'punto' && M.t > 2) aSacar();
     if (M.fase === 'fin' && M.t > 4.6) nuevo();
   }
   function nuevo() {
-    Object.assign(M, { pts: [0, 0], jue: [0, 0], saca: 0, falta: 0 });
+    Object.assign(M, { pts: [0, 0], jue: [0, 0], saca: S.con && NET.id > S.con ? 1 : 0, falta: 0 });
     aSacar();
+  }
+
+  // =====================================================================================
+  //  LOS DOS DE LA SALA. Lo que se manda (net): [pista, contra quién, si está lanzando la pelota, mi clave, la suya, nº de aviso, qué, datos...]
+  //  Avisos: 1 un golpe (cómo sale la pelota), 2 un punto (y cómo queda el marcador), 3 una falta.
+  //  La clave es nueva cada vez que se entra: así no se hace caso a lo de un partido de antes.
+  // =====================================================================================
+  const clave = () => 1 + Math.floor(Math.random() * 1e6), r3 = v => Math.round(v * 1000) / 1000;
+  const nombre = id => String((NET.peers[id] && NET.peers[id].st || {}).n || 'el otro');
+  function suyo(id) {   // lo que manda otro que está en esta misma pista
+    const p = NET.peers[id], s = p && p.st;
+    return s && s.p && s.te && s.te[0] === C0.n && performance.now() - p.seen < 6000 ? s.te : null;
+  }
+  function avisa(...a) {
+    if (!S.con) return;
+    S.ev = [++S.N, ...a];
+    NET.sendT = 0;   // sale ya, sin esperar turno
+  }
+  const golpeMio = () => avisa(1, ...[B.u, B.y, B.v, B.vu, B.vy, B.vv].map(r3), M.saque ? 1 : 0, P[0].lado);
+  const net = () => S.on ? [C0.n, S.con || '', S.tiro == null ? 0 : 1, S.tk, S.ctk, ...(S.con && S.ev || [0])] : null;
+  // lo que tarda en llegar se disimula: la suya sale algo más deprisa y la tuya, al pasar la red, más despacio
+  const ritmo = () => !S.con || M.fase !== 'juego' ? 1 : M.de ? M.t < 0.5 ? 1.3 : 1 : B.u > 0 ? 0.78 : 1;
+  function cambia(id) {   // empieza contra otro (o, sin nadie, contra el del juego)
+    Object.assign(S, { con: id, N: 0, ev: null, tc: 0, tv: 0, ctk: id ? suyo(id)[3] : 0 });
+    if (!id) S.tk = clave();
+    usa(C0.n, !!id && NET.id > id);
+    P.forEach(p => { p.h = p.s < 0 ? 0 : Math.PI; });
+    WK.look = null;
+    huellas.length = 0;
+    pon(mar.lastChild, id ? nombre(id).slice(0, 10) : 'Rival');
+    nuevo();
+  }
+  function pareja(dt) {
+    if (!S.con) {
+      for (const id in NET.peers) {
+        const q = suyo(id);
+        if (!q || q[1] && q[1] !== NET.id) continue;
+        cambia(id);
+        say(`CONTRA ${esc(nombre(id).toUpperCase())}<small>${M.saca ? 'saca ' + esc(nombre(id)) : 'sacas tú'} · gana quien haga cuatro juegos</small>`, 'clean', 2.6);
+        return;
+      }
+      return;
+    }
+    const q = suyo(S.con), ya = q && q[1] === NET.id;
+    S.tc = ya ? 0 : S.tc + dt;
+    if (!q || q[3] !== S.ctk || q[1] && !ya || S.tc > 6) {
+      const n = nombre(S.con);
+      cambia(null);
+      say(`${esc(n.toUpperCase())} SE HA IDO<small>sigues contra el rival del juego</small>`, 'info', 2.4);
+      return;
+    }
+    S.tv = q[2] && M.fase === 'saque' && M.saca ? S.tv + dt : 0;
+    if (ya && q[4] === S.tk && q[5] > S.N) recibe(q.slice(5));
+  }
+  function recibe([n, que, ...d]) {
+    S.N = n;
+    if (que === 1) {
+      if (M.fase === 'fin') nuevo();
+      else if (M.fase === 'punto' || M.fase === 'otra') aSacar();
+      Object.assign(B, { u: -d[0], y: d[1], v: -d[2], vu: -d[3], vy: d[4], vv: -d[5] });
+      da(1, d[6] ? 'saque' : null);
+      P[1].lado = d[7];
+      if (d[6]) M.saque = true;
+      else M.falta = 0;
+      suena('golpe', 0.8);
+    } else if (que === 2) {
+      if (M.fase === 'fin') nuevo();
+      apuntaPunto(1 - d[0], [0, 1, 3, 2, 4][d[1]]);
+      Object.assign(M, { pts: [d[3], d[2]], jue: [d[5], d[4]], saca: 1 - d[6] });
+    } else if (que === 3) falta(d[0], true);
+  }
+  function ajeno(dt) {   // el otro: donde lo pone la sala
+    const p = P[1], o = NET.peers[S.con], dx = o.pos.x - C0.x, dz = o.pos.z - C0.z;
+    p.u = Math.max(0.7, ce * dx + se * dz);
+    p.v = -se * dx + ce * dz;
+    p.at += dt;
+  }
+  const suelto = { s: 1, act: '', at: 9, lado: 1, sp: 0, gait: 0 }, prS = V3();
+  function posa(V, st, t) {   // la postura de otro que está jugando (sala.js)
+    const mio_ = S.on && S.con && NET.peers[S.con] && NET.peers[S.con].st === st, p = mio_ ? P[1] : suelto;
+    p.sp = st.wk[0];
+    p.gait = V.gait || 0;
+    pose(p, V.h, t);
+    if (mio_) prS.copy(pr);
   }
 
   // =====================================================================================
@@ -515,12 +617,12 @@ const TENIS = (() => {
     J.gB = 1;
     J.gF = iz > 0.5 ? 0.8 : 0.35;
   }
-  function empuna(r, h, o) {   // la raqueta, en la mano derecha
+  function empuna(r, h, o, hacia = pr) {   // la raqueta, en la mano derecha
     r.visible = !!(h && h.knuckR);
     if (!r.visible) return;
     h.knuckR.getWorldPosition(r.position);
     o.getWorldQuaternion(q3);
-    r.quaternion.setFromUnitVectors(Y1, pr);
+    r.quaternion.setFromUnitVectors(Y1, hacia);
     Q1.setFromAxisAngle(X1, 0);
     r.quaternion.premultiply(q3).multiply(Q1);
   }
@@ -556,7 +658,8 @@ const TENIS = (() => {
   caja.innerHTML = `<div class="caja"><header><h2>Tenis</h2><button class="cx" aria-label="Cerrar">${ICO.svg('x')}</button></header>
     <div class="fNiv"><span>Rival</span><button>Fácil</button><button>Medio</button><button>Difícil</button></div>
     <p>Corre con el círculo y dale con <b>Golpear</b> cuando llegue la pelota. El círculo dice también adónde va: a un lado, al fondo o corta.
-    Para sacar, mantén el botón y suéltalo con la barra casi llena. Gana quien haga antes cuatro juegos.</p>
+    Para sacar, mantén el botón y suéltalo con la barra casi llena. Gana quien haga antes cuatro juegos.
+    Si otro de la sala entra en la misma pista, <b>jugáis uno contra otro</b>.</p>
     <button class="jugar">Jugar</button></div>`;
   $('destinos').after(caja);
   const niv = [...caja.querySelectorAll('.fNiv button')], guarda = 'beach-tenis-nivel';
@@ -634,24 +737,36 @@ const TENIS = (() => {
   function entra() {
     if (!GAME.running || S.on) return;
     aca();
+    const llena = n => Object.values(NET.peers).filter(p => p.st && p.st.p && p.st.te && p.st.te[0] === n && performance.now() - p.seen < 6000).length > 1;
+    if (llena(C0.n)) {   // ya hay dos: a otra pista de al lado
+      const n = C0.n === 3 ? -1 : [0, 2].find(q => !llena(q)) ?? -1;
+      if (n < 0) {
+        say('PISTA OCUPADA<small>ya están jugando dos</small>', 'info', 2.2);
+        return;
+      }
+      usa(n);
+      landAt(...puerta());
+    }
     if (R.state !== 'walk' || WK.ph !== 'free' || Math.hypot(R.x - C0.x, R.z - C0.z) > 60) landAt(...puerta());
-    S.on = true;
+    Object.assign(S, { on: true, con: null, N: 0, ev: null, tk: clave(), ctk: 0, tv: 0 });
+    qualVuelve();   // con la cámara mirando al suelo hay poco que dibujar: nítido otra vez
     Object.assign(WK, { near: false, car: false, item: null, ps: null, ns: null, press: true, pe: true, sp: 0, cr: 0, mix: 1 });
     setPh('tenis');
     WK.look = null;
-    P.forEach(p => { p.h = p.s < 0 ? 0 : Math.PI; });
     montaRival();
-    nuevo();
+    cambia(null);
     if (!IS_MOBILE) say('TENIS<small>espacio golpea y saca, E dejada, Q globo</small>', 'clean', 2.6);
     pantalla(true);
   }
   function deja() {
     if (!S.on) return;
     S.on = false;
+    S.con = null;
+    qualVuelve();
     camera.near = cerca;
     camera.updateProjectionMatrix();
     M.fase = 'nada';
-    for (const o of [pelota, somb, cae, yoM, ...RQ]) o.visible = false;
+    for (const o of [pelota, estela, somb, cae, yoM, ...RQ]) o.visible = false;
     if (RV) RV.o.visible = false;
     pantalla(false);
   }
@@ -682,8 +797,10 @@ const TENIS = (() => {
       S.tiro += dt;
       if (S.tiro > 1.4) pulsa('corre', false);   // se ha pasado de rosca: sale sola, y fuera
     }
+    pareja(dt);
     yoVoy(p, q, dt);
-    rival(P[1], dt);
+    if (S.con) ajeno(dt);
+    else rival(P[1], dt);
     partido(dt);
     lleva(p);
   }
@@ -701,7 +818,7 @@ const TENIS = (() => {
     wkLast = t;
     riderRoot.position.set(R.x, R.y, R.z);
     riderRoot.rotation.set(0, -R.h, 0);
-    inner.position.y = 0;
+    inner.position.y = -0.9;
     trick.rotation.set(0, 0, 0);
     body.rotation.y = Math.PI / 2;
     bodyLie(body, 0);
@@ -712,24 +829,31 @@ const TENIS = (() => {
     empuna(RQ[0], HUMAN, body);
   }
   const cu = V1, cl = V2, cerca = camera.near;
-  function camara(dt) {   // detrás de ti y alta, para ver toda la pista
-    const p = P[0], v = camera.aspect < 1, fov = v ? 68 : 50, D = v ? 8.6 : 7.4;
-    if (camera.fov !== fov || camera.near !== 3.4) {   // lo de muy cerca no se pinta: la valla de detrás taparía la pista
-      camera.near = 3.4;
-      camera.fov = fov;
-      camera.updateProjectionMatrix();
-    }
-    const [x, z] = aMundo(Math.max(-19.5, p.u - D), p.v * 0.72), [a, b] = aMundo(Math.max(1, p.u + 10.5), p.v * 0.45 + B.v * 0.12);
-    cu.set(x, Y + (v ? 5.4 : 4.3), z);
-    cl.set(a, Y + 0.7, b);
+  let nc = 0;
+  function camara(dt) {   // alta y detrás de ti, con la pista entera delante, como en la tele
+    const p = P[0], v = camera.aspect < 1, u = Math.min(p.u, -12.4), alto_ = v ? 19 : 8.6, fov = v ? 55 : 41;
+    const [x, z] = aMundo(u - (v ? 13.2 : 9.2), p.v * (v ? 0.45 : 0.3)), [a, b] = aMundo((v ? -3 : -4.4) + (u + 12.4) * 0.85, p.v * (v ? 0.35 : 0.2));
+    cu.set(x, Y + alto_, z);
+    cl.set(a, Y, b);
     if (!WK.look || CAM.pos.distanceTo(cu) > 30) {
       CAM.pos.copy(cu);
       WK.look = cl.clone();
     }
-    CAM.pos.lerp(cu, amort(dt, 4.5));
-    WK.look.lerp(cl, amort(dt, 5));
+    CAM.pos.lerp(cu, amort(dt, 3.5));
+    WK.look.lerp(cl, amort(dt, 3.5));
     camera.position.copy(CAM.pos);
     camera.lookAt(WK.look);
+    // lo que queda entre la cámara y tú (la valla, los árboles) no se pinta
+    const [m, n] = aMundo(u, 0);
+    cl.copy(WK.look).sub(CAM.pos).normalize();
+    nc = Math.max(2, (m - CAM.pos.x) * cl.x + (Y + 2 - CAM.pos.y) * cl.y + (n - CAM.pos.z) * cl.z - 0.8);
+    const f = fov * Math.PI / 360;   // ni más que lo que se ve del suelo por abajo
+    nc = Math.min(nc, (CAM.pos.y - Y) / Math.sin(Math.asin(clamp(-cl.y, 0.1, 1)) + f) * Math.cos(f) * 0.97);
+    if (camera.fov !== fov || Math.abs(camera.near - nc) > 0.25) {
+      camera.near = nc;
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
   }
   const pon = (e, t) => { if (e.textContent !== String(t)) e.textContent = t; };
   function marcador() {
@@ -750,6 +874,19 @@ const TENIS = (() => {
   bot.textContent = 'JUGAR AL TENIS';
   bot.addEventListener('click', abre);
   hud.append(bot);
+  function deja_(gr) {   // la estela de la pelota, solo cuando va deprisa
+    const v = M.fase === 'saque' ? 0 : Math.hypot(B.vu, B.vv);
+    if (v > 4) huellas.unshift(pelota.position.clone());
+    if (huellas.length > NE || v <= 4) huellas.pop();
+    estela.visible = huellas.length > 1;
+    for (let i = 0; i < NE; i++) {
+      const h = huellas[i], k = h ? gr * (0.95 - i / NE * 0.8) : 0;
+      E4.makeScale(k, k, k);
+      if (h) E4.setPosition(h);
+      estela.setMatrixAt(i, E4);
+    }
+    estela.instanceMatrix.needsUpdate = true;
+  }
   let c = 0;
   function tick(dt, t) {
     if (S.on && (WK.ph !== 'tenis' || R.state !== 'walk' || !GAME.running)) deja();
@@ -761,23 +898,29 @@ const TENIS = (() => {
     }
     if (!S.on) return;
     if (!RV) montaRival();
-    if (RV) {
-      RV.o.visible = true;
-      pintaRival(t);
-    }
+    if (RV) RV.o.visible = !S.con;
+    if (S.con) {
+      const V = NET.peers[S.con] && NET.peers[S.con].vis;
+      if (V) empuna(RQ[1], V.h, V.bodyG, prS);
+      else RQ[1].visible = false;
+    } else if (RV) pintaRival(t);
     pelota.visible = somb.visible = yoM.visible = true;
     const [x, z] = aMundo(B.u, B.v), e = M.va, va = M.fase === 'juego' && M.de === 1 && e;
     pelota.position.set(x, Y + B.y, z);
     somb.position.set(x, Y + 0.02, z);
+    const gr = Math.max(1.15, pelota.position.distanceTo(camera.position) * Math.tan(camera.fov * Math.PI / 360) * 0.27);   // en la pantalla, casi igual de grande cerca que lejos
+    pelota.scale.setScalar(gr);
+    somb.scale.setScalar(gr * 0.75);
+    deja_(gr);
     yoM.position.set(R.x, Y + 0.015, R.z);
     cae.visible = !!va;
     if (va) {   // dónde darle: el aro se cierra según llega
       [cae.position.x, cae.position.z] = aMundo(e.u, e.v);
       cae.position.y = Y + 0.02;
-      cae.scale.setScalar(1 + clamp(e.t - M.t, 0, 2) * 1.6);
+      cae.scale.setScalar(1 + clamp(e.t - M.t, 0, 2) * 0.8);
     }
   }
-  return { S, M, B, P, L, W, tick, entra, sal, llega, abre, paso, ponlo, camara, marcador, pulsa, saca, aMundo, nuevo };
+  return { S, M, B, P, L, W, tick, entra, sal, llega, abre, paso, ponlo, camara, marcador, pulsa, saca, aMundo, nuevo, net, posa };
 })();
 window.__TEN = TENIS;
 PLACES.push(['Tenis', ...TENIS.aMundo(-19.6, 0), () => TENIS.llega(1)]);

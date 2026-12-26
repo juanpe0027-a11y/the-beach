@@ -496,9 +496,9 @@ LA PANTALLA DE INICIO: elegir modo, material y personaje, y el botón JUGAR. Car
 
 LA SALA: lo que cada uno manda (netSend), cómo se dibuja a los demás (updatePeers, posePeer), ir con ellos y los récords. Lo que viaja no cambia de forma: conviven versiones distintas. Si tocas algo, pasa pruebas/sala.mjs. ONLINE: una sala para todos los que…
 
-- Ofrece: `NET` (30), `esc` (7), `REC` (3), `makeLabel` (3), `makeWingFor` (2), `myName` (2), `netSend` (1), `recSave` (1), `recShow` (1), `roomJoinOrCreate` (1), `updatePeers` (1)
-- Lo usan: vuelco.js, moto.js, olas.js, base.js, rescate.js, motores.js, salvamento.js, policia.js, control.js, trafico.js, papel.js, pelea.js, fisica.js, minimapa.js, inicio.js, notas.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, pesca.js, buceo.js, gente.js, compartir.js, recoge.js, menus.js, futbol-sala.js, futbol-mando.js, crono.js, gruas.js, carretillas.js, estibadores.js, puertas.js, equipo.js, zodiac.js
-- Depende de: escenario.js, material.js, notas.js, estado.js, andar.js, viento.js, jeep.js, pantalan.js, compartir.js, pesca.js, buceo.js, velero.js, barcos.js, kayak.js, policia.js, control.js, vuelco.js, futbol-mando.js, crono.js, gruas.js, carretillas.js, estibadores.js, rescate.js, papel.js, trafico.js, base.js, humano.js, cometas.js, surf.js, postura.js, pelea.js, camara.js, inicio.js
+- Ofrece: `NET` (31), `esc` (8), `REC` (3), `makeLabel` (3), `makeWingFor` (2), `myName` (2), `netSend` (1), `recSave` (1), `recShow` (1), `roomJoinOrCreate` (1), `updatePeers` (1)
+- Lo usan: vuelco.js, moto.js, olas.js, base.js, rescate.js, motores.js, salvamento.js, policia.js, control.js, trafico.js, papel.js, pelea.js, fisica.js, minimapa.js, inicio.js, notas.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, pesca.js, buceo.js, gente.js, compartir.js, recoge.js, menus.js, futbol-sala.js, futbol-mando.js, tenis.js, crono.js, gruas.js, carretillas.js, estibadores.js, puertas.js, equipo.js, zodiac.js
+- Depende de: escenario.js, material.js, notas.js, estado.js, andar.js, viento.js, jeep.js, pantalan.js, compartir.js, pesca.js, buceo.js, velero.js, barcos.js, kayak.js, policia.js, control.js, vuelco.js, futbol-mando.js, crono.js, gruas.js, carretillas.js, estibadores.js, rescate.js, tenis.js, papel.js, trafico.js, base.js, humano.js, cometas.js, surf.js, postura.js, pelea.js, camara.js, inicio.js
 
 ## notas.js
 
@@ -512,8 +512,8 @@ LAS NOTAS DE VOZ: mantener pulsado el micro, hablar y soltar. Las oyen todos los
 
 THE BEACH — kitesurf, wing foil y mucho más, en mundo libre por la bahía del Puerto de Sagunto. El escenario es el real a escala 1:1 (mapa.js, escenario.js y tierra.js); andar por la arena está en andar.js. Mar en -Z. Rumbos: +X = sur (Pantalán), -X = norte…
 
-- Ofrece: `frame` (5), `clock` (4), `QUAL` (3), `PANT` (1), `quality` (1), `sombras` (1)
-- Lo usan: inicio.js, menus.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/previa.js, mejoras/memoria.js, mejoras/ligero.js, arranque.js
+- Ofrece: `frame` (5), `clock` (4), `QUAL` (3), `PANT` (1), `qualVuelve` (1), `quality` (1), `sombras` (1)
+- Lo usan: inicio.js, menus.js, tenis.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/previa.js, mejoras/memoria.js, mejoras/ligero.js, arranque.js
 - Depende de: escenario.js, estado.js, humano.js, controles.js, material.js, viento.js, actividades.js, pantalan.js, andar.js, jeep.js, olas.js, surf.js, compartir.js, vuelco.js, fisica.js, postura.js, acuaticas.js, zodiac.js, bar.js, velero.js, pesca.js, buceo.js, nautico.js, sala.js, kiters.js, futbol-mando.js, tenis.js, complejo.js, nado.js, basquet.js, crono.js, muelle.js, astillero.js, practicos.js, gruas.js, carretillas.js, estibadores.js, venta.js, puertas.js, policia.js, control.js, trafico.js, papel.js, recoge.js, buggys.js, pista.js, moto.js, rescate.js, torre.js, puesto.js, motores.js, calles.js, base.js, saltos.js, rumbo.js, minimapa.js, sonido.js, voces.js, camara.js, inicio.js
 
 ## viaje.js
@@ -736,9 +736,9 @@ JUGAR AL FÚTBOL: eliges a una de las 22 y juegas con ella; las demás son bots 
 
 EL TENIS: las tres pistas que hay junto al parking (avenida.js) y la azul del complejo (complejo.js). En la del centro y en esa se juega un partido contra un rival que lleva el juego: a individuales, el primero que gana cuatro juegos. u va de fondo a fondo y v…
 
-- Ofrece: `TENIS` (1)
-- Lo usan: juego.js
-- Depende de: avenida.js, complejo.js, escenario.js, calles.js, estado.js, tierra.js, aparcamiento.js, sonido.js, viento.js, camara.js, andar.js, controles.js, rescate.js, postura.js, material.js, humano.js, iconos.js, menus.js, viaje.js, surf.js, actividades.js
+- Ofrece: `TENIS` (2)
+- Lo usan: sala.js, juego.js
+- Depende de: avenida.js, complejo.js, escenario.js, calles.js, estado.js, tierra.js, aparcamiento.js, sonido.js, viento.js, camara.js, andar.js, controles.js, sala.js, rescate.js, postura.js, material.js, humano.js, iconos.js, menus.js, viaje.js, juego.js, surf.js, actividades.js
 
 ## basquet.js
 

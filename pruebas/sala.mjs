@@ -104,7 +104,7 @@ async function juegan() {
     } catch (e) { nota = e.message.split('\n')[0]; }
     const err = [...A.unicos(a0).map(e => 'Ana: ' + e), ...B.unicos(b0).map(e => 'Beto: ' + e)]; if (err.length) { ok = false; nota += ' ' + err.join(' · '); } di(ok, 'Beto ve a Ana: ' + n, nota);
   }
-  if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('grua') && await A.js('return !!window.__CAR')) await puerto(); if (toca('zodiac') && await A.js('return !!window.__ZOD') && await B.js('return !!window.__ZOD')) await zodiac(); if (toca('pasajero')) await pasajero(); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
+  if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('grua') && await A.js('return !!window.__CAR')) await puerto(); if (toca('tenis') && await A.js('return !!(window.__TEN&&TENIS.net)') && await B.js('return !!(window.__TEN&&TENIS.net)')) await tenis(); if (toca('zodiac') && await A.js('return !!window.__ZOD') && await B.js('return !!window.__ZOD')) await zodiac(); if (toca('pasajero')) await pasajero(); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
   di(!raras.size, 'los datos de la sala no han cambiado de forma', [...raras].join(' · '));
   const nuevas = Object.keys(vista).filter(k => !CONOCIDA[k]);
   if (hay('--apunta')) { const t = { ...CONOCIDA }; for (const k in vista) t[k] = junta(t[k], vista[k]); writeFileSync(FICHA, JSON.stringify(Object.fromEntries(Object.entries(t).sort(([a], [b]) => a < b ? -1 : 1)), null, 1) + '\n'); console.log('Apuntadas en sala.json: ' + (nuevas.join(' ') || 'ninguna nueva')); } else if (nuevas.length) console.log('AVISO  claves nuevas en la sala: ' + nuevas.join(' ') + ' · si son a propósito, pasa --apunta');
@@ -172,6 +172,28 @@ async function futbol() {
   di(await A.hasta('__PAR.M.g[1]===1', 6000), 'el gol de Beto le sube a Ana', await A.js('return JSON.stringify([__PAR.M.g,__PAR.M.fase])'));
   await A.js('FUT.sal()'); di(await B.hasta(`__PAR.J[5].c===''&&__PAR.E.manda`, 6000) && A.errores.length + B.errores.length === e0, 'Ana sale y Beto sigue el partido', [...A.unicos(), ...B.unicos()].join(' · '));
   await B.js(`FUT.sal();const p=PLACES[0];landAt(p[1]+3,p[2])`);
+}
+// los dos en la misma pista: juegan entre ellos, cada uno se ve abajo, la pelota va de uno a otro y el marcador es el mismo
+async function tenis() {
+  const e0 = A.errores.length + B.errores.length, los = [A, B], ve = t => Promise.all(los.map(p => p.js(`return ${t}`)));
+  await A.js(`IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');TENIS.llega(1)`); await espera(500); await A.js('MENUS.cierra();TENIS.entra()'); await A.juega(1500);
+  await B.js(`IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');TENIS.llega(1)`); await espera(500); await B.js('MENUS.cierra();TENIS.entra()');
+  const [a, b] = await Promise.all(los.map(p => p.hasta('TENIS.S.con&&TENIS.S.N===0', 9000)));
+  di(a && b, 'los dos en la pista: uno contra otro'); await espera(1500);
+  const lado = await ve('TENIS.P[0].u'), z = await ve('[R.x,R.z]'); di(lado.every(u => u < 0) && Math.hypot(z[0][0] - z[1][0], z[0][1] - z[1][1]) > 18, 'cada uno en su lado y los dos se ven abajo', JSON.stringify([lado, z]));
+  // un robot que saca y devuelve todo
+  for (const p of los) await p.js(`window.__gol=0;window.__ia=setInterval(()=>{const T=TENIS,M=T.M,S=T.S;if(M.fase==='saque'&&!M.saca&&M.t>1){if(S.tiro==null)T.pulsa('corre',true);else if(S.tiro>.45)T.pulsa('corre',false)}
+    else if(M.fase==='juego'&&M.de===1&&M.va){T.P[0].u=M.va.u-.45;T.P[0].v=M.va.v-.45;if(S.busca<=0&&M.botes===1)T.pulsa('corre',true)}},40);
+    {const d=TENIS.S;let n=0;window.__n0=()=>d.N}`);
+  const pel = await A.hasta('TENIS.S.N>=4', 25000) && await B.hasta('TENIS.S.N>=4', 6000);
+  if (hay('--foto')) for (const [p, n] of [[A, 'a'], [B, 'b']]) writeFileSync(`tenis-${n}.jpg`, Buffer.from((await p.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 85 })).data, 'base64'));
+  di(pel, 'se devuelven la pelota', JSON.stringify(await ve('[TENIS.S.N,TENIS.M.fase,TENIS.M.de,TENIS.S.ev]')));
+  await B.js('clearInterval(__ia);TENIS.P[0].v=6;TENIS.P[0].u=-15'); const pto = await A.hasta('TENIS.M.pts[0]+TENIS.M.pts[1]>0', 25000); await espera(900);
+  const m = await ve('[...TENIS.M.pts,...TENIS.M.jue,TENIS.M.saca]');
+  di(pto && m[0][0] === m[1][1] && m[0][1] === m[1][0] && m[0][4] === 1 - m[1][4], 'el mismo marcador para los dos', JSON.stringify(m));
+  await B.js('TENIS.sal()'); di(await A.hasta('!TENIS.S.con&&TENIS.S.on', 9000), 'Beto se va y Ana sigue contra el rival del juego'); await A.js('clearInterval(__ia);TENIS.sal()');
+  di(A.errores.length + B.errores.length === e0, 'el tenis, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
+  for (const p of los) await p.js(`setPh('free');const p=PLACES[0];landAt(p[1]+3,p[2])`);
 }
 // Ana en la moto de socorro y Beto en la zodiac: el mismo rescate para los dos, y el que se adelanta se lo queda. Luego Ana se sube con Beto
 async function zodiac() {

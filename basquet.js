@@ -657,7 +657,7 @@ const BASQUET = (() => {
     wkLast = t;
     riderRoot.position.set(R.x, R.y, R.z);
     riderRoot.rotation.set(0, -R.h, 0);
-    inner.position.y = 0;
+    inner.position.y = -0.9;
     trick.rotation.set(0, 0, 0);
     body.rotation.y = Math.PI / 2;
     bodyLie(body, 0);
