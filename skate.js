@@ -7,13 +7,15 @@
 // =====================================================================================
 const SKATE = (() => {
   const S = { on: false, k: SKF.nuevo(), carga: 0, ped: {}, L: [], n: 0, suelto: null, ce: false, hecho: false }, PI = Math.PI, hud = $('hud'), r2 = n => Math.round(n * 100) / 100;
-  const SITIO = PASEO.at(65.05, -1.55);
+  const SITIOS = [[65.05, -1.55], [68.95, -1.0], [210.3, -1.5], [215.1, -1.1]].map(q => PASEO.at(...q));   // en los dos pares de jardineras, a cada lado del hueco
 
   // ---- el escondido: apoyado de lado entre las matas, en la punta de la jardinera
-  const esc = SKF.tabla(0x2f7f6a, 0xe9c64a), mia = SKF.tabla(0x2f7f6a, 0xe9c64a);
-  esc.position.set(SITIO[0], groundH(...SITIO) + 0.47, SITIO[1]);
-  esc.rotation.set(1.15, PASEO.GIRO + 0.5, 0.12);
-  scene.add(esc);
+  const ESC = SITIOS.map(() => SKF.tabla(0x2f7f6a, 0xe9c64a)), mia = SKF.tabla(0x2f7f6a, 0xe9c64a);
+  ESC.forEach((o, i) => {
+    o.position.set(SITIOS[i][0], groundH(...SITIOS[i]) + 0.52, SITIOS[i][1]);
+    o.rotation.set(1.15, PASEO.GIRO + 0.5 + i, 0.12);
+    scene.add(o);
+  });
   mia.visible = false;
   scene.add(mia);
 
@@ -67,7 +69,7 @@ const SKATE = (() => {
   // =====================================================================================
   //  COGERLO Y DEJARLO
   // =====================================================================================
-  const cerca = () => Math.hypot(R.x - SITIO[0], R.z - SITIO[1]) < 2.9 ? 1 : S.suelto && Math.hypot(R.x - S.suelto.x, R.z - S.suelto.z) < 1.9 ? 2 : 0;
+  const cerca = () => SITIOS.some(q => Math.hypot(R.x - q[0], R.z - q[1]) < 3.4) ? 1 : S.suelto && Math.hypot(R.x - S.suelto.x, R.z - S.suelto.z) < 1.9 ? 2 : 0;
   function coge() {
     if (S.on || !GAME.running || WK.ph !== 'free' || R.state !== 'walk') return;
     const primera = cerca() !== 2, q = nearestSpot(R.x, R.z, (x, z) => SKF.dura(x, z) && canWalk(x, z), 12) || [R.x, R.z];
@@ -315,7 +317,7 @@ const SKATE = (() => {
         S.suelto = null;
         mia.visible = false;
       }
-      esc.visible = Math.hypot(camera.position.x - SITIO[0], camera.position.z - SITIO[1]) < 60;
+      ESC.forEach((o, i) => { o.visible = Math.hypot(camera.position.x - SITIOS[i][0], camera.position.z - SITIOS[i][1]) < 60; });
       for (const id in NET.peers) {
         const P = NET.peers[id];
         if (P.vis && P.vis.ska && !(P.st && P.st.sk)) P.vis.ska.visible = false;
@@ -324,7 +326,7 @@ const SKATE = (() => {
     losTres(dt, t);
   }
   bot.addEventListener('click', coge);
-  return { S, SITIO, tick, net, posa, coge, sal, paso, pon, camara, marcador, pulsa };
+  return { S, SITIOS, tick, net, posa, coge, sal, paso, pon, camara, marcador, pulsa };
 })();
 window.__SKA = SKATE;
 ACT.skate = {   // su ficha (actividades.js)
