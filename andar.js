@@ -48,7 +48,7 @@ function beginBeach() {
   setPh('glide'); sfxSplash(0.35); say('A LA ARENA', 'info', 1.4);
 }
 // ---- volver al agua: ir hasta el material y recogerlo
-function beginBack() { if (WK.ph !== 'free') return; setPh('go'); WK.stuck = 0; say('A NAVEGAR', 'info', 1.2); }
+function beginBack() { if (WK.ph !== 'free') return; if (!SALIDA.hay()) SALIDA.guarda(); setPh('go'); WK.stuck = 0; say('A NAVEGAR', 'info', 1.2); }
 // dejarlo todo como navegando (al irse al menú, a las olas, mar adentro…)
 function walkOff() { if (!WK.ph && R.state !== 'walk') return; if (PL.on) pierQuit(); equip(); R.state = 'ride'; WK.ph = null; WK.kg = 0; WK.mix = 0; WK.bar = 'hand'; WK.grace = 0; boardGroup.position.set(0, 0, 0); boardGroup.quaternion.identity(); R.toShore = false; KITE.qSave = null; CAM.off = CAM.lookOff = null; carReset(); }
 

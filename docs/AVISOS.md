@@ -16,6 +16,10 @@ Las lee cada Claude después de `git pull`, antes de empezar. Sirven para correg
   trae al repositorio solo el archivo de datos que cambie.
 
 
+- **26-12-2026.** Hay tres archivos nuevos pedidos por Leo; lee su cabecera antes de tocar lo que hacen. `trucos.js`: en el aire se gira manteniendo y soltando a
+  tiempo (también en `olas.js` y `wake.js`), ya no con cuatro botones. `aprender.js`: los tutoriales; si cambias un mando de kite, wing, surf, paddle o wake,
+  cambia también su paso. `salida.js`: «Cancelar» y «Al agua» mientras se va a navegar. Borra este aviso cuando lo hayas leído.
+
 ## Para el Claude de Leo
 
 Nada pendiente.

@@ -85,7 +85,8 @@ async function prepara({ cdp, oye }) {
   P.juega = async ms => { const t = await P.js('return GAME.t'); if (!await P.hasta(`GAME.t>=${t + ms / 1000}`, ms * 8 + 5000)) throw new Error('el juego se ha quedado parado'); };
   P.abre = async puerto => { P.errores.length = 0; await cdp('Page.navigate', { url: `http://localhost:${puerto}/?revisa&t=${Date.now()}` }); };
   P.cargado = ms => P.hasta(`document.readyState==='complete'&&window.__game&&window.__RCG&&!document.getElementById('go').disabled`, ms);
-  P.entra = (nombre = 'Prueba') => P.js(`const n=document.getElementById('nick');n.value='${nombre}';n.dispatchEvent(new Event('input'));document.getElementById('go').click()`);
+  P.entra = (nombre = 'Prueba') => P.js(`const n=document.getElementById('nick');n.value='${nombre}';n.dispatchEvent(new Event('input'));document.getElementById('go').click();
+    { const h = document.getElementById('hud'), b = document.getElementById('barG').getBoundingClientRect().width; window.__ya = h.hidden ? 'sin mandos' : b ? 'barra del kite' : h.classList.contains('walk') ? 'walk' : h.className; }`);
   P.unicos = (desde = 0) => [...new Set(P.errores.slice(desde))];
   P.movil = async () => {
     await cdp('Emulation.setDeviceMetricsOverride', { width: 844, height: 390, deviceScaleFactor: 2, mobile: true }); await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });

@@ -20,7 +20,10 @@ async function partida() {
   if (!await pag.cargado(60000)) { di(false, 'cargar', unicos().join(' · ')); return; }
   if (await js('return !!window.firebase')) throw new Error('se ha cargado Firebase: la prueba tiene que ir sin sala');
   di(!errores.length, 'cargar', unicos().join(' · '));
-  await entra(); di(await hasta('GAME.running&&GAME.t>0.2', 15000), 'entrar a jugar'); await espera(1500);
+  await entra();
+  // lo primero que se ve ya son los mandos de a pie, sin esperar a que se dibuje nada: antes salía un momento la barra del kite
+  const ya = await js(`return window.__ya||''`); di(ya === 'walk', 'nada más entrar, los mandos de a pie', ya);
+  di(await hasta('GAME.running&&GAME.t>0.2', 15000), 'entrar a jugar'); await espera(1500);
   // cada prueba: qué se hace, cuánto se espera y qué tiene que cumplirse
   const P = [
     ['andar por la playa', `const p=PLACES[0];landAt(p[1],p[2])`, 1200, `WK.ph==='free'`],
@@ -41,6 +44,12 @@ async function partida() {
     // cargar hasta el momento verde y tirar justo antes de caer: aterrizaje perfecto
     ['salto con aterrizaje perfecto', `SALTO.ultimo=null;IN.kb.Space=true;window.__sa=setInterval(()=>{if(SALTO.momento()==='verde'&&IN.kb.Space){IN.kb.Space=false;IN.kbRel=true}
       if(R.air&&R.air.pide)IN.kb.KeyR=true},15)`, 6500, `(clearInterval(__sa),IN.kb.KeyR=IN.kb.Space=false,SALTO.ultimo&&SALTO.ultimo.como==='perfecto')`],
+    // de camino al agua: cancelar lo deja todo como estaba, e ir directo te pone navegando
+    ['cancelar de camino al agua', `beginShore();const i=BASE.items.find(i=>i.m==='wing'&&i.g.visible);R.x=i.x+1.2;R.z=i.z+1.2;window.__a0=[R.x,R.z,BASE.items.filter(i=>i.g.visible).length];takeItem(i);
+      setTimeout(()=>{window.__a1=WK.ph;$('bSalNo').dispatchEvent(new PointerEvent('pointerdown'));$('bSalNo').click()},3600)`, 4400,
+      `__a1==='in'&&WK.ph==='free'&&WK.none&&!WK.gear&&!WING.g.visible&&Math.hypot(R.x-__a0[0],R.z-__a0[1])<.1&&BASE.items.filter(i=>i.g.visible).length===__a0[2]`],
+    ['directo al agua', `takeItem(BASE.items.find(i=>i.m==='kite'&&i.g.visible));setTimeout(()=>{$('bSalSi').dispatchEvent(new PointerEvent('pointerdown'));$('bSalSi').click()},700)`, 2600,
+      `R.state==='ride'&&GAME.mode==='kite'&&!R.leave&&groundH(R.x,R.z)<-1&&R.v>1&&!$('hud').classList.contains('sal')`],
     // girar es cosa del jugador: mantener el círculo y soltarlo en lo verde es un mortal limpio; no soltarlo es caerse
     ['kite: mortal soltando a tiempo', `setMode('kite');sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;SALTO.ultimo=null;IN.R.y=0;startAir(12,.6);window.__g=0;
       window.__tr=setInterval(()=>{const A=R.air;if(!A||!A.tr||A.t<.1)return;if(!__g){IN.R.y=1;if(Math.abs(A.roll.a)>1&&TRUCO.verde(A.roll,TAU)){IN.R.y=0;__g=1}}IN.kb.KeyR=!!A.pide},8)`, 5000,

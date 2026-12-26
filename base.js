@@ -90,6 +90,7 @@ function beginShore() {
 function nude() { boardGroup.visible = false; showGear(false); }
 // coger algo del puesto: lo que tuvieras vuelve a su sitio
 function takeItem(it) {
+  SALIDA.guarda();   // por si cancela de camino al agua (salida.js)
   TR.MU.pon(it.mu); if (it.m === 'kite' && !it.kd) TR.MU.pon(it.post.km);   // si lo habían tirado, aparece en su sitio
   BASE.mine = it;
   if (it.m === 'kite') { setBoard('k', it.id); COMETAS.pon(it.kd); } else if (it.m === 'wing') { setBoard('f', it.id); WING.setDesign(it.id2); } else setSup(it.id);

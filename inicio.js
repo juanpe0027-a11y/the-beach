@@ -92,11 +92,14 @@ $el('go').onclick = () => {
   }
   if (GAME.menu) { if (!VID.nuevo()) { sigue(); return; } deNuevo(); }
   sfxInit(); if (SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume();
-  $('menu').hidden = true; $('hud').hidden = false; GAME.running = true; GAME.paused = false;
+  $('menu').hidden = true; GAME.running = true; GAME.paused = false;
   try { roomJoinOrCreate(); } catch (e) {}
   beginShore(); R.score = 0; CAM.off = null; CAM.h = R.h; setCam(CAM.mode); stickWords(); snapKite();
   REC.lastScore = 0; REC.counted = false; REC.bestTrick = ''; REC.bestTrickPts = 0; REC.saveT = 10;
   say('COGE TU MATERIAL<small>kite · wing foil · pádel surf · jeep · quad</small>', 'clean', 3); VID.sale(); msg('VIENTO ' + WIND.name.toUpperCase() + ' ' + WIND.kn.toFixed(0) + ' KN', 2.2);
+  // la cámara y los mandos, ya en su sitio antes de enseñarlos: si no, por un momento salía la barra del kite y la cámara venía desde lejos
+  if (WK.ph === 'free') { WK.look = null; camWalk(9); }
+  hud(); drawSticks(); SALIDA.tick(); RUMBO.tick(0); drawMap(); $('hud').hidden = false; MENUS.mira();
   PANT.entra(); if (PANT.ios && !PANT.app() && !PANT.puede && !PANT.visto()) PANT.guia(true);
 };
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); sprayMat.uniforms.uScale.value = innerHeight * 0.5; });

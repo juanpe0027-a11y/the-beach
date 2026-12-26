@@ -44,6 +44,7 @@ function anula() {   // true si se ha cancelado
   if (!ANU()) return false; const k = IN.kb, b = !!(IN.btn.exit || k.Enter), hit = b && !WK.pe && WK.t > 0.25, m = Math.hypot(IN.L.x, IN.L.y) + (k.KeyW || k.KeyS || k.KeyA || k.KeyD || k.ArrowUp || k.ArrowDown || k.ArrowLeft || k.ArrowRight ? 1 : 0); WK.pe = b; if (m < 0.25) WK.ml = true;
   const D = WK.ph === 'geton' ? WK.dst : null; let txt = hit || WK.ml && m > 0.6 && WK.ph !== 'push' ? 'CANCELADO' : '';
   if (D) { if (CAR !== D.c) CAR = D.c; if (D.c.K.ski) MOTO = D.c; if (D.c.who || Math.hypot(D.c.x - D.x, D.c.z - D.z) > 1.6 || Math.hypot(R.x - D.c.x, R.z - D.c.z) > D.c.K.l + 4.5) txt = 'SE HA IDO<small>acércate y vuelve a intentarlo</small>'; }
+  if (txt && WK.ph === 'go' && SALIDA.hay()) { SALIDA.cancela(); return true; }   // a por el material: lo deja como estaba
   if (!txt) return false; Object.assign(WK, { dst: null, press: true, pe: true, pu: 0, sp: 0, cr: 0, arr: false, camT: 9, stuck: 0 }); PL.keep = false; setPh('free'); say(txt, 'info', 1.4); return true;
 }
 
