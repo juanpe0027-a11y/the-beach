@@ -5,7 +5,7 @@
 // =====================================================================================
 const FUT = (() => {
   const { J: P, B, M, E, PAR } = PARTIDO, { W, L, aMundo } = CAMPO, S = FUTSALA.S, yo = () => P[S.i], eqN = e => (e ? 'rojiazules' : 'blancas');
-  Object.assign(S, { tiro: null, pase: null, corre: false, el: null, pide: 0, era: '', tuvo: -9 });
+  Object.assign(S, { tiro: null, pase: null, corre: false, el: null, pide: 0, era: '', tuvo: -9, va: null, fijo: 0, meta: false });
 
   // =====================================================================================
   //  LOS SONIDOS
@@ -54,7 +54,8 @@ const FUT = (() => {
   caja.hidden = true;
   caja.innerHTML = `<div class="caja"><header><h2>Elige jugadora</h2><button class="cx" aria-label="Cerrar">${ICO.svg('x')}</button></header>
     <div class="fNiv"><span>Dificultad</span><button>Fácil</button><button>Media</button><button>Difícil</button></div>
-    <div class="fCam"><i></i><i></i><i></i></div><p><b class="bl">Blancas</b> contra <b class="ra">rojiazules</b>. Las que no elija nadie las lleva el juego.</p></div>`;
+    <div class="fCam"><i></i><i></i><i></i></div><p><b class="bl">Blancas</b> contra <b class="ra">rojiazules</b>. Las que no elija nadie las lleva el juego.
+    Si juegas sin nadie más, pasas a ser quien recibe el pase o la que esté más cerca del balón.</p></div>`;
   $('destinos').after(caja);
   const cam = caja.querySelector('.fCam');
   cam.append(...P.map(p => {
@@ -119,7 +120,7 @@ const FUT = (() => {
     S.on = true;
     p.c = 'yo';
     p.act = 0;
-    Object.assign(S, { tiro: null, pase: null, corre: false, era: '' });
+    Object.assign(S, { tiro: null, pase: null, corre: false, era: '', va: null, fijo: 1.5, meta: p.por });
     if (!ya) {
       Object.assign(WK, { near: false, car: false, item: null, ps: null, ns: null, press: true, pe: true, sp: 0, cr: 0, mix: 1 });
       setPh('futbol');
@@ -253,10 +254,51 @@ const FUT = (() => {
     const p = yo(), r = P[B.esp], O = P.filter(q => q.eq === p.eq && !q.c && !q.por).sort((a, b) => PARTIDO.di(a, B.u, B.v) - PARTIDO.di(b, B.u, B.v));
     const q = r && r.eq === p.eq && !r.c ? r : O[0];
     if (!q || conmigo()) return;
-    p.c = '';
+    pasaA(q);
+    S.fijo = 3;   // la que elijas con el botón no te la quita el juego enseguida
+  }
+  function pasaA(q) {
+    yo().c = '';
     S.i = q.i;
     q.c = 'yo';
+    Object.assign(S, { va: null, meta: false, espera: 1.1, tiro: null, pase: null });
     if (B.who === q.i || (M.quien === q.i && PAR.has(M.fase))) E.toma();
+  }
+
+  // ---- jugando sin nadie más, siempre llevas a la que importa: la que recibe el pase, la que tiene el balón o, si es de las otras, una que esté cerca
+  const T = {};
+  function lejos(p) {   // metros que le faltan para llegar al balón; si lo lleva una contraria, por el lado de tu portería
+    return B.who < 0 ? PARTIDO.llega(p, 5.6, T) * 5.6 : PARTIDO.di(p, B.u - p.s * 2, B.v);
+  }
+  function sola(dt) {
+    S.fijo -= dt;
+    S.espera -= dt;
+    if (S.gente.length || M.fase !== 'juego' || conmigo()) return;
+    const p = yo(), con = P[B.who], r = P[B.esp];
+    if (S.meta && B.ult !== p.i) return;   // si has elegido ser la portera, te quedas en la portería hasta que pases
+    if (con && con.eq === p.eq) pasaA(con);
+    else if (r && r !== p && r.eq === p.eq && S.fijo <= 0) {
+      const q = apunta();
+      pasaA(r);
+      S.va = { a: q.m > 0.2 ? q.a : null, t: 0 };
+    } else if (r !== p && !B.mano && !p.act && S.fijo <= 0 && S.espera <= 0 && GAME.t - S.tuvo > 0.8) {
+      const O = P.filter(q => q.eq === p.eq && !q.por && q.stun <= 0).map(q => [lejos(q), q]).sort((a, b) => a[0] - b[0])[0], d = lejos(p);
+      if (O && O[1] !== p && (p.por || d > 7 && d > O[0] + 4)) pasaA(O[1]);
+    }
+  }
+  function alPase(p, q, dt) {   // va ella sola a por el pase, hasta que muevas el círculo hacia otro lado
+    const v = S.va;
+    if (!v) return false;
+    v.t += dt;
+    const otro = q.m > 0.3 && (v.a == null || Math.abs(angDiff(v.a, q.a)) > 0.7);
+    if (q.m < 0.2) v.a = null;
+    if (otro || B.who >= 0 || B.esp !== p.i || M.fase !== 'juego' || v.t > 4 || p.stun > 0) {
+      S.va = null;
+      return false;
+    }
+    PARTIDO.llega(p, 6.2, T);
+    PARTIDO.ve(p, clamp(T.u, -L, L), clamp(T.v, -W, W), 6.4, dt);
+    return true;
   }
 
   // =====================================================================================
@@ -264,6 +306,7 @@ const FUT = (() => {
   // =====================================================================================
   function paso(dt) {
     WK.t += dt;
+    sola(dt);
     const p = yo(), q = apunta(), fuera = !!(IN.btn.exit || IN.kb.Enter), hit = fuera && !WK.pe && WK.t > 0.5;
     WK.pe = fuera;
     if (hit) {
@@ -275,7 +318,7 @@ const FUT = (() => {
     if (S.manos > 8) pasa(true);
     if (conmigo()) S.tuvo = GAME.t;
     if (saco()) coloca(p, q, dt);
-    else corre(p, q, dt);
+    else if (!alPase(p, q, dt)) corre(p, q, dt);
     p.pide = Math.max(p.pide, S.pide -= dt);
     lleva(p);
   }

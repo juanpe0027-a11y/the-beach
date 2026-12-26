@@ -45,9 +45,10 @@ async function partida() {
     ['salto con aterrizaje perfecto', `SALTO.ultimo=null;IN.kb.Space=true;window.__sa=setInterval(()=>{if(SALTO.momento()==='verde'&&IN.kb.Space){IN.kb.Space=false;IN.kbRel=true}
       if(R.air&&R.air.pide)IN.kb.KeyR=true},15)`, 6500, `(clearInterval(__sa),IN.kb.KeyR=IN.kb.Space=false,SALTO.ultimo&&SALTO.ultimo.como==='perfecto')`],
     // de camino al agua: cancelar lo deja todo como estaba, e ir directo te pone navegando
-    ['cancelar de camino al agua', `beginShore();const i=BASE.items.find(i=>i.m==='wing'&&i.g.visible);R.x=i.x+1.2;R.z=i.z+1.2;window.__a0=[R.x,R.z,BASE.items.filter(i=>i.g.visible).length];takeItem(i);
-      setTimeout(()=>{window.__a1=WK.ph;$('bSalNo').dispatchEvent(new PointerEvent('pointerdown'));$('bSalNo').click()},3600)`, 4400,
-      `__a1==='in'&&WK.ph==='free'&&WK.none&&!WK.gear&&!WING.g.visible&&Math.hypot(R.x-__a0[0],R.z-__a0[1])<.1&&BASE.items.filter(i=>i.g.visible).length===__a0[2]`],
+    ['cancelar de camino al agua', `beginShore();updateBase();const i=BASE.items.find(i=>i.m==='wing'&&i.g.visible);R.x=i.x+1.2;R.z=i.z+1.2;window.__a0=[R.x,R.z,BASE.items.filter(i=>i.g.visible).length];takeItem(i);
+      window.__a1=0;window.__ai=setInterval(()=>{if(WK.ph!=='in'||WK.t<.3)return;clearInterval(__ai);window.__a1=1;
+      $('bSalNo').dispatchEvent(new PointerEvent('pointerdown'));$('bSalNo').click()},30)`, 6000,
+      `(clearInterval(__ai),__a1===1)&&WK.ph==='free'&&WK.none&&!WK.gear&&!WING.g.visible&&Math.hypot(R.x-__a0[0],R.z-__a0[1])<.1&&BASE.items.filter(i=>i.g.visible).length===__a0[2]`],
     ['directo al agua', `takeItem(BASE.items.find(i=>i.m==='kite'&&i.g.visible));setTimeout(()=>{$('bSalSi').dispatchEvent(new PointerEvent('pointerdown'));$('bSalSi').click()},700)`, 2600,
       `R.state==='ride'&&GAME.mode==='kite'&&!R.leave&&groundH(R.x,R.z)<-1&&R.v>1&&!$('hud').classList.contains('sal')`],
     // girar es cosa del jugador: mantener el círculo y soltarlo en lo verde es un mortal limpio; no soltarlo es caerse
@@ -83,11 +84,19 @@ async function partida() {
     // entre un coche aparcado y un quad no se queda uno encerrado
     ['salir de entre los coches', `setPh('free');R.state='walk';Object.assign(QUAD,{x:408.45,z:238.32,h:5.84,vh:5.84,v:0});VUELCO.quita(QUAD);R.x=408.1;R.z=236.19;R.y=groundH(R.x,R.z);
       IN.kb.KeyW=true`, 3500, `(IN.kb.KeyW=false,canWalk(R.x,R.z)&&!encerrado(R.x,R.z)&&Math.hypot(R.x-408.1,R.z-236.19)>1)`],
+    ['girar el móvil sin aviso: el dibujo llena la pantalla', `renderer.setSize(200,500)`, 900, `canvas.clientWidth===innerWidth&&canvas.clientHeight===innerHeight&&Math.abs(camera.aspect-innerWidth/innerHeight)<.01`],
     ['elegir futbolista', `setPh('free');FUT.llega();document.querySelector('.fCam .ca').click();IN.kb.KeyW=true`, 4500, `(IN.kb.KeyW=false,WK.ph==='futbol'&&FIGFUT.D.length===22&&FUT.yo().dor===15&&!GAME.paused)`],
     // lo que hay debajo del dedo en cada botón es el botón
     ['los botones del fútbol se dejan tocar', ``, 300, `[...document.querySelectorAll('#futB button,#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`],
     ['cambiar de futbolista sin haber tocado el balón', `FUT.sal();FUT.entra(4);FUT.S.tuvo=-9;__PAR.M.fase='juego';__PAR.coge(__PAR.J[20]);FUT.pulsa('cambia',true)`, 200,
       `(FUT.yo().i!==4&&(FUT.entra(5),FUT.yo().dor===15))`],
+    ['fútbol: al pasar, eres quien recibe', `const P=__PAR;FUT.entra(5);FUT.S.fijo=0;P.M.fase='juego';P.J.forEach((q,i)=>Object.assign(q,{u:i<11?-20:30,v:-28+i*2.4,stun:0}));
+      const p=P.J[5],r=P.J[7];Object.assign(p,{u:0,v:0,h:0,cd:0});Object.assign(r,{u:12,v:0,h:0,sp:0});P.coge(p);window.__f=[];FUT.pulsa('pase',true);FUT.pulsa('pase',false);__f.push(P.B.esp)`,
+    2600, `__f[0]===7&&FUT.yo().i===7&&(__PAR.B.who===7||__PAR.B.ult===7)`],
+    ['fútbol: sin balón, te cambia a una cercana', `const P=__PAR;FUT.entra(5);Object.assign(FUT.S,{fijo:0,espera:0,tuvo:-9});P.M.fase='juego';Object.assign(P.J[5],{u:-40,v:-25});
+      Object.assign(P.J[8],{u:8,v:9,stun:0});Object.assign(P.J[20],{u:12,v:10});P.coge(P.J[20])`, 400, `(FUT.yo().i!==5&&!FUT.yo().por&&Math.hypot(FUT.yo().u-__PAR.B.u,FUT.yo().v-__PAR.B.v)<12)`],
+    ['fútbol: la que eliges con el botón no se te va', `FUT.entra(5);FUT.S.tuvo=-9;const P=__PAR;P.M.fase='juego';Object.assign(P.J[20],{u:12,v:10});P.coge(P.J[20]);FUT.pulsa('cambia',true);window.__k=FUT.yo().i`, 300,
+      `(__k!==5&&FUT.yo().i===__k)&&(FUT.entra(5),1)`],
     ['tirar a puerta y marcar', `const P=__PAR,p=FUT.yo();P.J[11].v=20;Object.assign(p,{u:36,v:0,h:0,cd:0,stun:0});P.M.fase='juego';P.coge(p);P.tiro(p,.5,-.6)`, 1500, `__PAR.M.g[0]===1&&__PAR.M.fase==='gol'`],
     ['tras el gol, el partido sigue', `window.__r0=__PAR.M.reloj`, 11000, `__PAR.M.reloj<__r0-1&&__PAR.J.every(p=>Number.isFinite(p.u+p.v+p.h))`],
     ['salir del campo', `IN.kb.Enter=true`, 700, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible)`],

@@ -690,7 +690,7 @@ const PARTIDO = (() => {
       p.v = clamp(p.v, -W - 2, W + 2);
     }
   }
-  return { J: J_, B, M, E, DUR, DURA, FASES, PAR, mia, soy, di, paso, pase, tiro, receptora, roba, coge, hace, golpea, luego, nuevo, para, saca, segunda,
+  return { J: J_, B, M, E, DUR, DURA, FASES, PAR, mia, soy, di, paso, pase, tiro, receptora, roba, coge, hace, golpea, luego, llega, ve, nuevo, para, saca, segunda,
     ponParte, aSuSitio, GOLA };
 })();
 window.__PAR = PARTIDO;
