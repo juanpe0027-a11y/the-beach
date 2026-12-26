@@ -95,7 +95,7 @@ const PLAZAS = (() => {
     pon(bola(0.115), o, [0, 0.885, -0.012], [0, 0], [0.95, 0.98, 1]);
     if (RND() < 0.45) pon(cap(0.075, 0.16), o, [0, 0.76, -0.08]);
   }
-  function zona(x, z, r = IS_MOBILE ? 120 : 330) {
+  function zona(x, z, r = IS_MOBILE ? 190 : 330) {
     const M = [];
     ZON.push({ M, x, z, r });
     const caja = (e, u, o, y, l, h, d, c, r_ = [0, 0]) => {   // centrada en u y en o; y es el pie
@@ -181,7 +181,7 @@ const PLAZAS = (() => {
     m.rotation.y = Math.atan2(e.n[0], e.n[1]);
     m.visible = false;
     world.add(m);
-    URB.near.push([m, x, z, IS_MOBILE ? 90 : 200]);
+    URB.near.push([m, x, z, IS_MOBILE ? 170 : 240]);
   };
 
   // =====================================================================================

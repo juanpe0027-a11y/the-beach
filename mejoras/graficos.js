@@ -107,7 +107,7 @@ const MAQ = (() => {
     SUN_DIR.copy(t ? V3(0.86, 0.36, -0.36).normalize() : de.dir); sun.color.copy(t ? new T.Color(0xffc48a) : de.sc); sun.intensity = t ? 3.7 : de.si; hemi.intensity = t ? 0.28 : de.he; renderer.toneMappingExposure = t ? 0.98 : de.ex;
     HORIZON.copy(t ? new T.Color(0xe6cdb2) : de.hz); scene.fog.color.copy(HORIZON); scene.fog.near = t ? 180 : de.fn; scene.fog.far = t ? 7000 : de.ff;
     skyMat.fragmentShader = t ? tarde(de.cielo) : de.cielo; skyMat.needsUpdate = true; scene.environment = t ? envTarde() : de.env;
-    const M = si && !IS_MOBILE ? 4096 : IS_MOBILE ? (FLOJO > 1 ? 512 : 1024) : 2048; if (sun.shadow.mapSize.x !== M) { sun.shadow.mapSize.set(M, M); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+    const M = si && !IS_MOBILE ? 4096 : IS_MOBILE ? (FLOJO > 1 ? 1024 : 2048) : 2048; if (sun.shadow.mapSize.x !== M) { sun.shadow.mapSize.set(M, M); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
     for (const f of avisa) f(n);
   }
   addEventListener('keydown', e => { if (e.code === 'F8' && !e.repeat && /[?&]revisa/.test(location.search)) { pon((est.n + 1) % 3); say(['COMO ESTÁ', 'MAQUETA', 'MAQUETA CON LUZ DE TARDE'][est.n], 'info', 1.6); } });

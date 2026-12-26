@@ -110,7 +110,7 @@ function frame() {
   waterNear.position.set(Math.round(rp.x / 2) * 2, 0, Math.round(rp.z / 2) * 2);
   waterFar.position.set(Math.round(rp.x / 100) * 100, 0, Math.round(rp.z / 100) * 100);
   U.uNear.value.set(waterNear.position.x, waterNear.position.z);
-  sun.position.copy(rp).addScaledVector(SUN_DIR, 90); sun.target.position.copy(rp); sun.target.updateMatrixWorld();
+  sombraDelante(rp);
   sky.position.copy(camera.position); sombras();
   try {
     if (window.__BUC && BUC.bajo()) BUC.pintaTodo(); else renderer.render(scene, camera);   // bajo el agua se dibuja el fondo del mar

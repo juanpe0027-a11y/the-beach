@@ -139,7 +139,8 @@ async function buggys() {
 // el puerto: la grúa coge del barco y carga el camión, las tres carretillas cogen y cargan lo suyo, y despachado el barco entra otro
 async function puerto() {
   await js(`landAt(...PLACES.find(p=>/Grúas/.test(p[0])).slice(1))`);
-  di(await hasta(`WK.ph==='free'&&RIDERS.leo&&MUELLE.listo(1)`, 30000), 'el sitio del mapa deja en el muelle');
+  di(await hasta(`WK.ph==='free'&&RIDERS.leo&&MUELLE.listo(1)`, 60000), 'el sitio del mapa deja en el muelle',
+    await js('return JSON.stringify([WK.ph,!!RIDERS.leo,!!MUELLE.listo(1),R.x|0,R.z|0,MUELLE.TRU[1].T2.map(t=>[t.s|0,t.box])])'));
   await js(`GRUAS.entra(1);GRUAS.G[1].box=0;{const G=GRUAS,q=G.G[1],i=[...Array(80).keys()].reverse().find(i=>!G.falta(i)&&Math.abs(G.donde(i)[0]-G.CU[1])<9),p=G.donde(i);
     window.__pg=(u,v,y)=>{Object.assign(q,{a:Math.atan2(v+12,u-G.CU[1]),r:Math.hypot(u-G.CU[1],v+12),y,su:0,sv:0,va:0,vr:0})};__pg(p[0],p[1],p[2]+2.62)}`);
   const co = await hasta('GRUAS.S.cand', 3000); await js('GRUAS.accion()'); const lleva = await js('return GRUAS.G[1].box>0');

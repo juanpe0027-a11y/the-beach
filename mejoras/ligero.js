@@ -8,9 +8,9 @@
 //  5. un coche, un barco o una persona enteros fuera de la vista se saltan de golpe, sin repasar sus piezas tres veces por imagen
 // Se apaga con MAQ.pon(0), como el resto de las mejoras.
 const LIG = (() => {
-  const BRUMA = [260, 1900], JUSTO = [170, 1000], MIN_SOMBRA = IS_MOBILE ? 0.032 : 0, CASILLA = 64, QUIETO = 90;
+  const BRUMA = [260, 1900], JUSTO = [170, 1000], MIN_SOMBRA = IS_MOBILE ? 0.025 : 0, CASILLA = 64, QUIETO = 90;
   const info = { fuera: 0, grupos: 0 }, ojo = camera.position, adelante = V3();
-  let MIN = IS_MOBILE ? 0.009 : 0, cerca = 0, si = false, pintando = false, imagen = 0, lejos = 1e9;
+  let MIN = IS_MOBILE ? 0.0065 : 0, cerca = 0, si = false, pintando = false, imagen = 0, lejos = 1e9;
 
   // ---- 1. la bruma
   function bruma() {
@@ -18,7 +18,7 @@ const LIG = (() => {
     if (si) {
       scene.fog.near = lerp(BRUMA[0], JUSTO[0], cerca);
       scene.fog.far = lerp(BRUMA[1], JUSTO[1], cerca);
-      MIN = lerp(0.009, 0.014, cerca);
+      MIN = lerp(0.0065, 0.009, cerca);
     }
     lejos = si ? scene.fog.far : 1e9;
   }
@@ -146,7 +146,7 @@ const LIG = (() => {
       const w = o.parent.matrixWorld.elements, p = o.position, c = bola.center;   // la matriz del padre es de la imagen anterior: sobra margen
       c.set(w[0] * p.x + w[4] * p.y + w[8] * p.z + w[12], w[1] * p.x + w[5] * p.y + w[9] * p.z + w[13], w[2] * p.x + w[6] * p.y + w[10] * p.z + w[14]);
       const d = c.distanceTo(ojo) - q.r;
-      if (d < 38) continue;   // de cerca, su sombra puede verse aunque él no
+      if (d < 75) continue;   // de cerca, su sombra puede verse aunque él no
       bola.radius = q.r;
       if (cono.intersectsSphere(bola) && (q.letrero || d < lejos && q.r > d * MIN)) continue;
       o.visible = false;
