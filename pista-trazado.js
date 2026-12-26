@@ -40,50 +40,50 @@ const TRAZO = (() => {
       SK.push(a / 29);
     }
   }
-  const sDe = (x, z) => {
-    let b = 1e9, n = 0;
-    for (let i = 0; i < M; i++) {
-      const q = (SX[i] - x) ** 2 + (SZ[i] - z) ** 2;
-      if (q < b) {
-        b = q;
-        n = i;
-      }
-    }
-    return n * PASO;
-  };
 
-  // ---- los saltos y el barro. Cada salto: dónde acaba su rampa, subida, alto, llano y bajada
+  // ---- los saltos y el barro, como en los circuitos de motocross: una mesa, badenes redondos, un escalón, la fila de badenes, el doble, el triple y el grande.
+  // Cada salto: dónde acaba su rampa (s), subida (r), alto (h), llano (l) y bajada (b); p, lo que se curva la rampa.
+  // k: por la izquierda la rampa sube más y más empinada. Así hay dos caminos: el de la moto, que quiere altura, y el del buggy, que quiere correr
   const sube = (u, p = 1.45) => Math.pow(Math.max(0, Math.min(1, u)), p), baja = u => 1 - (u = Math.max(0, Math.min(1, u))) * u * (3 - 2 * u);
   const SALTOS = [
-    { s: sDe(-6, 209), r: 9, h: 1.5, l: 7, b: 10, n: 'mesa' },
-    { s: sDe(-22, 138), r: 7, h: 1.25, l: 0, b: 1.6, n: 'doble' },   // el doble: se sale de una y se cae en la otra
-    { s: sDe(-9.5, 138), r: 3.5, h: 1.05, l: 0.6, b: 9, n: 'caida', p: 1 },
-    { s: sDe(-10, 113), r: 12, h: 2.2, l: 9, b: 13, n: 'grande' },
-    { s: sDe(-105, 183), r: 6, h: 0.95, l: 3, b: 6, n: 'chico' },
+    { s: 46, r: 10, h: 1.8, l: 8, b: 12, n: 'mesa' },
+    { s: 293, r: 8, h: 1.5, l: 0, b: 2.4, n: 'doble' },   // el doble: se sale de una y se cae en la otra
+    { s: 305.5, r: 4, h: 1.2, l: 0.8, b: 10, n: 'caida', p: 1 },
+    { s: 482, r: 12, h: 2.2, l: 16, b: 17, n: 'grande', k: { h: 0.65, p: 2 } },
+    { s: 661, r: 7, h: 1, l: 2, b: 7, n: 'chico' },
+    { s: 173, r: 7, h: 1.3, l: 13, b: 0.1, n: 'escalon' },   // el escalón: se sube de un salto, se corre por arriba y se sale por otra rampa
+    { s: 187, r: 5, h: 1.75, l: 0.5, b: 8, n: 'salida', p: 1.2, de: 1.3 },
+    { s: 426, r: 9, h: 1.55, l: 0, b: 3.8, n: 'triple' },   // el triple: con impulso, la moto pasa por encima de los tres
+    { s: 433.7, r: 3.9, h: 1.15, l: 0, b: 3.6, n: 'caida', p: 1.1 },
+    { s: 440.8, r: 3.7, h: 1.15, l: 1.5, b: 12, n: 'caida', p: 1.1 },
   ];
-  const DUBI = { a: sDe(20, 167), n: 6, l: 6.2, h: 0.42 };   // la fila de badenes
-  const BARRO = [{ a: sDe(6, 141), l: 24 }, { a: sDe(-62, 113), l: 27 }].map(b => ({ ...b, b: b.a + b.l }));
+  // los badenes: redondos y separados para coger ritmo, y la fila de seguidos, donde la moto rebota y el buggy se los traga
+  const BADEN = [{ a: 78, n: 3, l: 6.4, h: 0.5 }, { a: 200, n: 6, l: 4.2, h: 0.3 }];
+  const BARRO = [{ a: 321, l: 25 }, { a: 590, l: 26 }].map(b => ({ ...b, b: b.a + b.l }));
   const cierre = s => {   // cuánto barro hay (0 a 1): entra y sale en tres metros
     let k = 0;
     for (const b of BARRO) k = Math.max(k, Math.min(1, (s - b.a) / 3, (b.b - s) / 3));
     return Math.max(0, k);
   };
-  function perfil(s) {
+  function perfil(s, izq) {   // izq: por el camino de la izquierda
     let h = BASE - 0.2 * cierre(s);
     for (const j of SALTOS) {
-      const u = s - j.s;
-      if (u > -j.r && u <= 0) h = Math.max(h, BASE + j.h * sube((u + j.r) / j.r, j.p));
-      else if (u > 0 && u < j.l + j.b) h = Math.max(h, BASE + j.h * (u < j.l ? 1 : baja((u - j.l) / j.b)));
+      const u = s - j.s, k = (izq && j.k) || j, H = k === j ? j.h : j.h + k.h, d = j.de || 0;
+      if (u > -j.r && u <= 0) h = Math.max(h, BASE + d + (H - d) * sube((u + j.r) / j.r, k.p));
+      else if (u > 0 && u < j.l + j.b) h = Math.max(h, BASE + H * (u < j.l ? 1 : baja((u - j.l) / j.b)));
     }
-    const u = s - DUBI.a;
-    if (u > 0 && u < DUBI.n * DUBI.l) h += DUBI.h * (0.5 - 0.5 * Math.cos((u / DUBI.l) * Math.PI * 2));
+    for (const b of BADEN) {
+      const u = s - b.a;
+      if (u > 0 && u < b.n * b.l) h += b.h * (0.5 - 0.5 * Math.cos((u / b.l) * Math.PI * 2));
+    }
     return h;
   }
-  const PER = Array.from({ length: M }, (_, i) => perfil(i * PASO));
+  const PER = Array.from({ length: M }, (_, i) => perfil(i * PASO)), PIZ = Array.from({ length: M }, (_, i) => perfil(i * PASO, true));
   // un punto de la pista: altura sobre el campo. El peralte sube por fuera de la curva y en los bordes queda un caballón de tierra
   function corte(i, d) {
-    const k = SK[i], a = Math.abs(d), per = Math.min(1.25, Math.max(0, Math.abs(k) - 0.02) * 21), u = Math.max(0, (-Math.sign(k) * d + W * 0.5) / (W * 1.5)),
-      b = cierre(i * PASO), surco = b * 0.05 * (Math.exp(-(((a - 0.75) / 0.3) ** 2)) * -1 + 0.4 * Math.exp(-((a / 0.4) ** 2))), hq = PER[i] + per * u * u + surco;
+    const k = SK[i], a = Math.abs(d), per = Math.min(1.45, Math.max(0, Math.abs(k) - 0.02) * 23), u = Math.max(0, (-Math.sign(k) * d + W * 0.5) / (W * 1.5)),
+      b = cierre(i * PASO), surco = b * 0.05 * (Math.exp(-(((a - 0.75) / 0.3) ** 2)) * -1 + 0.4 * Math.exp(-((a / 0.4) ** 2))), iz = Math.max(0, Math.min(1, (-0.2 - d) / 1.4)),
+      hq = PER[i] + (PIZ[i] - PER[i]) * iz * iz * (3 - 2 * iz) + per * u * u + surco;
     if (a <= W) return hq + 0.24 * Math.max(0, (a - W + 1) / 1) ** 2;
     const t = Math.min(1, (a - W) / TALUD);
     return (hq + 0.24) * (1 - t * t * (3 - 2 * t)) - 0.02 * t;
@@ -136,5 +136,5 @@ const TRAZO = (() => {
     const i = mod(Math.round(s / PASO)), h = SH[i];
     return [SX[i] - Math.sin(h) * d, SZ[i] + Math.cos(h) * d, h];
   };
-  return { W, FIN, LARGO, M, PASO, SX, SZ, SH, SK, SALTOS, DUBI, BARRO, alto, donde, en, libre, caja, barro, punto, cierre };
+  return { W, FIN, LARGO, M, PASO, SX, SZ, SH, SK, SALTOS, BADEN, BARRO, alto, donde, en, libre, caja, barro, punto, cierre };
 })();

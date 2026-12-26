@@ -236,20 +236,28 @@ function suelta(dt, nx, nz, nh, now) {   // busca el hueco libre más cercano y 
 //  · el contravolante lo pone el coche solo; al llevar el dedo al otro lado, el peso pasa de golpe y encadena la curva siguiente
 //  · FRENAR con el volante girado es el freno de mano: lo cruza de golpe. Al soltar el gas, agarra y sale recto
 //  C.da: cuánto va cruzado el morro respecto a por dónde corre (+, a la derecha) · C.dw: con qué rapidez cambia · C.dz: 0 agarrado, 1 derrapando
-function deriva(C, dt, ix, iy, bk, vm, g, ac) {
+//  Cada coche lleva sus números en K.dv: cuánto volante hace falta para cruzarlo (entra), hasta cuánto se cruza (ang), lo que frena cruzado (fre),
+//  lo rápido que se mueve (k), cuánto cierra la curva (cur) y cuánto aguanta cruzado sin girar (ag)
+const DV0 = { entra: 0.5, ang: 0.94, fre: 6.2, k: 4.3, cur: 1, ag: 1.4 };
+function deriva(C, dt, ix, iy, bk, vm, g, ac, vuela) {
+  const DV = C.K.dv || DV0;
   let v = Math.max(0, C.v), d = -angDiff(C.h, C.vh), w = C.dw || 0, z = C.dz || 0; const N = 3, q = dt / N, gas = Math.max(0, iy), ai = Math.abs(ix);
   if (C.dl !== undefined && Math.abs(d - C.dl) > 0.5) w = 0;
-  const mano = bk && v > 3 && (ai > 0.2 || Math.abs(d) > 0.2), sigue = z > 0.3 && Math.abs(d) > 0.1, on = mano || gas > 0.2 && !bk && (sigue || ai > 0.5 && v > 2.4);
+  if (vuela) {   // en el aire sigue por donde iba y acaba de girar lo que llevaba
+    w *= Math.exp(-2.6 * dt); d = clamp(d + w * dt, -1.1, 1.1); C.h = C.vh + d; C.st = lerp(C.st, ix * 0.4, clamp(dt * 6, 0, 1)); C.dw = w; C.dl = C.slip = d;
+    return;
+  }
+  const mano = bk && v > 3 && (ai > 0.2 || Math.abs(d) > 0.2), sigue = z > 0.3 && Math.abs(d) > 0.1, on = mano || gas > 0.2 && !bk && (sigue || ai > DV.entra && v > 2.4);
   if (ai > 0.15) C.dd = Math.sign(ix); else if (Math.abs(d) > 0.08) C.dd = Math.sign(d);
   C.dn = ai > 0.08 ? 0 : (C.dn || 0) + dt;   // sin girar aguanta un momento y luego se endereza
   for (let i = 0; i < N; i++) {
     const s = Math.abs(d), sn = Math.sin(s), rap = smooth(1, 5, v);
     z = clamp(z + q * (on ? 5 : s < 0.12 ? -5 : -1.5), 0, 1);
-    const T = on ? (mano ? (C.dd || 1) * (0.72 + 0.4 * ai) : ai > 0.08 ? Math.sign(ix) * 0.94 * Math.pow(ai, 0.8) : 0.24 * (C.dd || 1) * clamp(1.4 - C.dn, 0, 1)) * rap : ix * 0.05 * smooth(4, 14, v), k = mano ? 5.4 : on ? 4.3 : 5.2;
+    const T = on ? (mano ? (C.dd || 1) * (0.72 + 0.4 * ai) : ai > 0.08 ? Math.sign(ix) * DV.ang * Math.pow(ai, 0.8) : 0.24 * (C.dd || 1) * clamp(DV.ag - C.dn, 0, 1)) * rap : ix * 0.05 * smooth(4, 14, v), k = mano ? DV.k + 1.1 : on ? DV.k : DV.k + 0.9;
     w += (k * k * (T - d) - 2 * (on ? 0.72 : 0.9) * k * w) * q; w = clamp(w, -3.6, 3.6); d += w * q;
     const dT = clamp(-d * 0.85 * z + ix * lerp(0.6 / (1 + v * 0.055), 0.3, z), -0.72, 0.72); C.st = lerp(C.st, dT, clamp(q * 10, 0, 1));
-    const lim = 9.5 * g / Math.max(v, 2.2), rueda = clamp(v * Math.tan(C.st) / 2.6, -lim, lim), corre = clamp(Math.sign(d) * 11.5 * g * Math.sin(Math.min(s * 1.9, Math.PI / 2)) / Math.max(v, 3.5), -2.6, 2.6), p = lerp(rueda, corre, z * smooth(0.03, 0.2, s));
-    v += (mano ? -4.2 : bk ? -7.4 : gas ? ac * gas * (1 - v / vm) * lerp(1, 1.45, z) * (1 - 0.25 * sn) - 6.2 * sn * sn * smooth(3, 9, v) * z : -1 - 3.5 * sn) * q; if (v < 0) v = 0;
+    const lim = 9.5 * DV.cur * g / Math.max(v, 2.2), rueda = clamp(v * Math.tan(C.st) / 2.6, -lim, lim), corre = clamp(Math.sign(d) * 11.5 * DV.cur * g * Math.sin(Math.min(s * 1.9, Math.PI / 2)) / Math.max(v, 3.5), -2.6, 2.6), p = lerp(rueda, corre, z * smooth(0.03, 0.2, s));
+    v += (mano ? -4.2 : bk ? -7.4 : gas ? ac * gas * (1 - v / vm) * lerp(1, 1.45, z) * (1 - 0.25 * sn) - DV.fre * sn * sn * smooth(3, 9, v) * z : -1 - 3.5 * sn) * q; if (v < 0) v = 0;
     C.vh += p * q;
   }
   C.v = v; C.h = C.vh + d; C.dw = w; C.dz = z; C.dl = d; C.slip = v > 1.5 ? d : 0;
@@ -267,6 +275,7 @@ function updateJeep(dt) {
   } else if (WK.ph === 'sit') {
     CAR.seat = ease(t / 1.0); if (t > 1.05) { CAR.seat = 1; setPh('drive'); CAR.used = true; WK.camT = 9; CAR.off = false; CAR.hb = 0; CAR.wh = CAR.wm = CAR.dm = 0; CAR.ap = CAR.sal = null; CAR.rx = CAR.rzz = CAR.rw = CAR.dz = CAR.dw = 0; WK.press = true; sfxThump(70, 0.35, 0.3);
     if (CAR.K.cross) say('EN MARCHA<small>mantén IMPULSO y suéltalo en el borde de la rampa · en el aire, la palanca mueve tu peso</small>', 'clean', 3.8);
+    else if (CAR.K.bug) say('AL VOLANTE<small>a gas y con el volante girado, derrapa · llévalo al otro lado y enlazas la curva siguiente · suelta y se endereza</small>', 'clean', 3.8);
     else say((CAR.K.bike ? 'EN MARCHA' : 'AL VOLANTE') + '<small>derecha: pulsa para acelerar y ' + (CAR.K.bike && !CAR.K.pie ? 'hacia abajo, caballito · frenando y hacia delante, invertido' : 'arrastra para mirar') + ' · izquierda: gira</small>', 'clean', 3.2); }
   } else if (WK.ph === 'drive') {
     const P = pedals(CAR, dt), ix = P.ix; let iy = P.iy, bk = P.brake;
@@ -277,8 +286,8 @@ function updateJeep(dt) {
     if (CAR.off) { iy = 0; bk = false; }
     CAR.bk = bk;
     // motor, freno y rozamiento: por la arena corre menos que por la calle; por el agua, casi nada
-    const c = groundC(CAR.x, CAR.z), via = URB.cls(CAR.x, CAR.z), lib = via === 7, hard = c === G_.TOWN || c === G_.QUAY || via === 1 || lib, wet = !lib && groundH(CAR.x, CAR.z) < 0.05, vm = CAR.K.vm[hard ? 0 : wet ? 1 : 2] * (lib ? CAR.K.pie ? 1.1 : CAR.K.dri ? 1.3 : 1.45 : 1) * (1 - 0.42 * TRAZO.barro(CAR.x, CAR.z)), v0 = CAR.v, vuela = CAR.K.bug ? BUGGYS.volando(CAR) : !!CAR.K.cross && MOTOX.volando(CAR);   // la carretera de Canet al Puerto (lib) es despejada: ahí se corre más
-    CAR.gas = iy; const der = CAR.K.dri && !wet && !CAR.off && iy >= 0 && CAR.v >= 0 && (CAR.v > 0.3 || iy > 0), h0 = CAR.h; if (der) deriva(CAR, dt, ix, iy, bk, vm, hard ? 1 : 0.65, (CAR.K.ac || 5) * (lib ? 1.5 : 1)); else CAR.dz = CAR.dw = 0; const h1 = CAR.h, st1 = CAR.st; CAR.h = h0;
+    const c = groundC(CAR.x, CAR.z), via = URB.cls(CAR.x, CAR.z), lib = via === 7, hard = c === G_.TOWN || c === G_.QUAY || via === 1 || lib, wet = !lib && groundH(CAR.x, CAR.z) < 0.05, vm = CAR.K.vm[hard ? 0 : wet ? 1 : 2] * (lib ? CAR.K.pie ? 1.1 : CAR.K.dri ? 1.3 : 1.45 : 1) * (1 - (CAR.K.bug ? 0.24 : 0.42) * TRAZO.barro(CAR.x, CAR.z)), v0 = CAR.v, vuela = CAR.K.bug ? BUGGYS.volando(CAR) : !!CAR.K.cross && MOTOX.volando(CAR);   // la carretera de Canet al Puerto (lib) es despejada: ahí se corre más
+    CAR.gas = iy; const der = CAR.K.dri && !wet && !CAR.off && iy >= 0 && CAR.v >= 0 && (CAR.v > 0.3 || iy > 0), h0 = CAR.h; if (der) deriva(CAR, dt, ix, iy, bk, vm, CAR.K.bug ? BUGGYS.agarre(CAR) / 11 : hard ? 1 : 0.65, (CAR.K.ac || 5) * (lib ? 1.5 : 1), vuela); else CAR.dz = CAR.dw = 0; const h1 = CAR.h, st1 = CAR.st; CAR.h = h0;
     if (der || vuela); else if (CAR.off) CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), (CAR.gast ? 4.5 : 9) * dt);
     else if (bk) CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), (CAR.v > 0 ? (hard ? 7.2 : 6.4) * (CAR.inv ? 0.6 : 1) : 9) * dt);
     else if (iy > 0) CAR.v += (CAR.v < 0 ? 9 : (CAR.K.ac || (CAR.K.quad ? 6 : 4.6)) * (lib ? 1.5 : 1) * (1 - CAR.v / vm)) * iy * dt;
@@ -336,7 +345,7 @@ function tracks(dt, c, wet) {
   CAR.tr += Math.abs(CAR.v) * dt; const sand = (c === G_.SAND || c === G_.SCRUB) && URB.cls(CAR.x, CAR.z) !== 1, sk = Math.abs(CAR.slip || 0) > 0.16 || CAR.dr && CAR.v > 2;
   if (sk && !wet) {   // derrapando: polvo en la arena, humo en el asfalto, y se oye
     if (!CAR.K.bug && Math.random() < dt * CAR.v * 5) for (const s of [-CAR.K.tk, CAR.K.tk]) { const [x, z] = carPt(-CAR.K.ax, s); emit(x, groundH(x, z) + 0.12, z, Math.cos(CAR.vh) * CAR.v * 0.35 + (Math.random() - 0.5) * 1.6, 0.8 + Math.random() * 1.1, Math.sin(CAR.vh) * CAR.v * 0.35 + (Math.random() - 0.5) * 1.6, 0.5, 0.75); }
-    if (CAR.K.dri && !sand && Math.random() < dt * 26) for (const s of [-CAR.K.tk, CAR.K.tk]) { const [x, z] = carPt(-CAR.K.ax - 0.2, s); emit(x, groundH(x, z) + 0.2, z, Math.cos(CAR.vh) * CAR.v * 0.2 + (Math.random() - 0.5) * 1.4, 0.7 + Math.random() * 0.9, Math.sin(CAR.vh) * CAR.v * 0.2 + (Math.random() - 0.5) * 1.4, 1.1, 1.5); }   // la humareda de las ruedas
+    if (CAR.K.dri && !CAR.K.bug && !sand && Math.random() < dt * 26) for (const s of [-CAR.K.tk, CAR.K.tk]) { const [x, z] = carPt(-CAR.K.ax - 0.2, s); emit(x, groundH(x, z) + 0.2, z, Math.cos(CAR.vh) * CAR.v * 0.2 + (Math.random() - 0.5) * 1.4, 0.7 + Math.random() * 0.9, Math.sin(CAR.vh) * CAR.v * 0.2 + (Math.random() - 0.5) * 1.4, 1.1, 1.5); }   // la humareda de las ruedas
     CAR.sq = (CAR.sq || 0) - dt; if (CAR.sq <= 0) { CAR.sq = 0.11; const f = clamp(CAR.v / 14, 0.2, 1); if (sand) sfxBurst(0.2, 1500, 500, 0.2 * f); else sfxSkid(0.2, 0.12 * f); }
   }
   while (CAR.tr > 0.5) {

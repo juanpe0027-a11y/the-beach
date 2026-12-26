@@ -2,61 +2,70 @@
 // =====================================================================================
 //  CÓMO SE MUEVEN LOS BUGGYS: la suspensión, los saltos, el barro que se les pega y el escape, que petardea con el corte de encendido y echa
 //  fuego. Su forma está en buggys-modelo.js y la pista en pista.js. Son de dos plazas (compartir.js: K.pl).
-//  c.bu = lo que lleva cada uno: { y, vy: altura y velocidad hacia arriba, air: segundos en el aire, b, bv: el muelle de la carrocería,
-//         pi: cabeceo, lodo: de 0 a 1, f, fl: la llamarada, cola: petardazos que faltan, mar: la marcha }
+//  Pesan más que las motos: despegan menos, caen antes y se tumban en las curvas, pero tiran mucho más al acelerar. Y como toda la fuerza va atrás, a gas
+//  y con el volante girado se cruzan: es el derrape de jeep.js (deriva), con los números de K.dv.
+//  c.bu = lo que lleva cada uno: { fis: su física (null si no lo llevo yo), air: segundos en el aire, ro: inclinación, la, lv: lo que se tumba en las curvas,
+//         lodo: de 0 a 1, f, fl: la llamarada, cola: petardazos que faltan, mar: la marcha }
 // =====================================================================================
 const BUGGYS = (() => {
   const G = 9.8, NM = IS_MOBILE, azar = m => (Math.random() - 0.5) * m;
-  const nuevo = c => ({ y: c.y, vy: 0, yt: c.y, air: 0, x: c.x, z: c.z, v: 0, va: c.v, b: 0, bv: 0, pi: 0, lodo: 0, f: 0, fl: -1, cola: 0, tp: 0, gas: 0, mar: 0,
+  const nuevo = c => ({ fis: null, air: 0, x: c.x, z: c.z, va: c.v, ro: 0, la: 0, lv: 0, lodo: 0, f: 0, fl: -1, cola: 0, tp: 0, gas: 0, mar: 0,
     ac: 0, cb: 0 });
   const EX = V3(), EY = V3(), EZ = V3();
   function mira(c, p, r, k) {   // lo orienta con esa cuesta y esa inclinación
     const co = Math.cos(c.h), si = Math.sin(c.h);
     EX.set(co, p, si).normalize();
-    EZ.set(-si, r + clamp(c.v * c.st * 0.012, -0.06, 0.06), co).normalize();
+    EZ.set(-si, r, co).normalize();
     EY.crossVectors(EZ, EX).normalize();
     EZ.crossVectors(EX, EY);
     c.q.slerp(basisQ(EX, EY, EZ), k);
   }
-  // En el suelo sigue el terreno; si el terreno cae más deprisa que él, vuela con la velocidad que llevaba. Lo llama settleCar (jeep.js).
+  // La misma física que las motos (motocross-fisica.js), con otros números: pesa, se hunde mucho y se traga los baches. Lo llama settleCar (jeep.js).
   // yo: lo estoy conduciendo; si no, solo se posa
+  const FI = MXFIS.buggy, CM = FI.C.CM;
   function apoya(c, dt, yo) {
     const { ax, tk } = c.K, B = c.bu || (c.bu = nuevo(c)), co = Math.cos(c.h), si = Math.sin(c.h);
-    const w = [[ax, -tk], [ax, tk], [-ax, -tk], [-ax, tk]].map(([a, b]) => groundH(c.x + co * a - si * b, c.z + si * a + co * b));
+    const en = (a, b) => groundH(c.x + co * a - si * b, c.z + si * a + co * b), w = [en(ax, -tk), en(ax, tk), en(-ax, -tk), en(-ax, tk)];
     const yt = (w[0] + w[1] + w[2] + w[3]) / 4 - 0.01, p = (w[0] + w[1] - w[2] - w[3]) / (4 * ax), r = (w[1] + w[3] - w[0] - w[2]) / (4 * tk);
     if (!yo || dt <= 0 || Math.hypot(c.x - B.x, c.z - B.z) > 4) {
-      const k = dt < 0 || Math.abs(c.y - yt) > 3 ? 1 : clamp(dt * 11, 0, 1), q = clamp(Math.max(dt, 0) * 8, 0, 1);
+      const k = dt < 0 || Math.abs(c.y - yt) > 3 ? 1 : clamp(dt * 11, 0, 1);
       c.y = lerp(c.y, yt, k);
       mira(c, p, r, k);
-      Object.assign(B, { y: c.y, vy: 0, air: 0, bv: 0, b: lerp(B.b, 0, q), pi: lerp(B.pi, 0, q) });
+      Object.assign(B, { fis: null, air: 0, ro: r, la: 0 });
     } else {
-      const sub = clamp((yt - B.yt) / dt, -14, 9);   // a qué velocidad sube o baja el suelo por donde pasa
-      B.vy -= G * dt;
-      const y1 = B.y + B.vy * dt;
-      if (y1 <= yt) {
-        const golpe = sub - B.vy;
-        if (B.air > 0.22) cae(c, B, golpe);
-        B.bv -= clamp(golpe - 0.4, 0, 9) * (B.air > 0.1 ? 0.24 : 0.1);
-        Object.assign(B, { y: yt, vy: sub, air: 0 });
-        c.v -= G * 0.42 * clamp(p, -0.5, 0.5) * dt;   // cuesta arriba pierde y cuesta abajo gana
-        mira(c, p, r, clamp(dt * 16, 0, 1));
-      } else {
-        B.y = y1;
-        if (y1 - yt > 0.09) B.air += dt;
-        const a = B.air > 0.05;
-        mira(c, a ? clamp((B.vy / Math.max(4, Math.abs(c.v))) * 0.55, -0.3, 0.35) : p, a ? 0 : r, clamp(dt * (a ? 1.8 : 14), 0, 1));
+      const F = B.fis || (B.fis = FI.nueva(yt, Math.atan(p))), cv = Math.cos(c.vh), sv = Math.sin(c.vh),
+        gr = (d, b, e) => groundH(c.x + co * d - si * b + cv * e, c.z + si * d + co * b + sv * e), suelo = (d, e = 0) => (gr(d, -tk, e) + gr(d, tk, e)) / 2 - 0.01,
+        m = { v: c.v, gas: Math.max(0, c.gas || 0), freno: !!c.bk && c.v > 0.5, w: 0, b: false, busca: 0 };
+      if (!F.toca) {   // en el aire acompaña el salto y al final busca la cuesta donde va a caer; frenando baja el morro y con gas lo sube
+        const [t, q] = FI.cae(F, c.v, suelo);
+        m.busca = lerp(q, clamp((F.vy / Math.max(6, Math.abs(c.v))) * 0.55, -0.3, 0.32) + (m.freno ? -0.14 : m.gas ? 0.05 : 0), smooth(0.15, 0.6, t));
       }
-      c.y = B.y;
-      // el muelle de la carrocería: se hunde al caer y cabecea al acelerar y frenar
-      B.bv += (-150 * B.b - 11 * B.bv) * dt;
-      B.b = clamp(B.b + B.bv * dt, -0.13, 0.07);
-      B.pi = lerp(B.pi, B.air > 0.05 ? 0 : clamp((c.v - B.v) / Math.max(dt, 0.004), -9, 9) * 0.0062, clamp(dt * 5, 0, 1));
+      FI.paso(F, dt, m, suelo);
+      const an = Math.atan(p), gi = c.v * angDiff(B.vh ?? c.vh, c.vh) / dt;   // lo que le empuja la curva hacia fuera
+      if (F.toca) {
+        if (B.air > 0.22) {
+          cae(c, B, F.golpe);
+          c.v += clamp((c.v * p - F.golpe) * Math.sin(an) * 0.35, -2, 2.5) - (Math.abs(p) < 0.06 ? 0.035 * F.golpe : 0);
+        }
+        B.air = 0;
+        c.v -= G * 0.42 * clamp(p, -0.5, 0.5) * dt;   // cuesta arriba pierde y cuesta abajo gana
+        B.ro = lerp(B.ro, r, clamp(dt * 13, 0, 1));
+      } else {
+        B.air += dt;
+        B.ro = lerp(B.ro, 0, clamp(dt * 0.9, 0, 1));
+      }
+      // se tumba en las curvas y vuelve con un vaivén, como lo que pesa
+      B.lv += (-70 * (B.la - clamp(gi * 0.0105, -0.13, 0.13)) - 9 * B.lv) * Math.min(dt, 0.03);
+      B.la = clamp(B.la + B.lv * Math.min(dt, 0.03), -0.17, 0.17);
+      F.th = FI.vuelta(F.th);
+      c.y = F.y - CM * Math.cos(F.th);
+      mira(c, Math.tan(clamp(F.th, -1.2, 1.2)), B.ro + (F.toca ? B.la : 0.4 * B.la), clamp(dt * 40, 0, 1));
     }
-    Object.assign(B, { yt, x: c.x, z: c.z, v: c.v });
+    Object.assign(B, { x: c.x, z: c.z, vh: c.vh });
   }
   function cae(c, B, golpe) {
     const f = clamp(golpe / 9, 0.2, 1), n = Math.round(B.air * Math.abs(c.v));
-    sfxThump(58, 0.25 + 0.3 * f, 0.22);
+    sfxThump(44, 0.3 + 0.4 * f, 0.3);
     for (let i = 0; i < 8 + 10 * f; i++) PISTA.polvo(c.x + azar(2), c.y + 0.3, c.z + azar(2), azar(5), 0.5 + Math.random(), azar(5));
     if (B.air > 0.5 && n > 5) {
       if (GAME.running) R.score += n * 2;
@@ -68,8 +77,11 @@ const BUGGYS = (() => {
   function agarre(c) {
     const q = TRAZO.donde(c.x, c.z);
     let per = 0;
-    if (q && Math.abs(q[1]) < TRAZO.W + 0.5) per = clamp(Math.abs(TRAZO.SK[Math.round(q[0] / TRAZO.PASO) % TRAZO.M]) * 40, 0, 3.4);
-    return lerp(8.6 + per, 4.6, TRAZO.barro(c.x, c.z));
+    if (q && Math.abs(q[1]) < TRAZO.W + 1) {   // y cuanto más arriba del peralte, más: apoyarse en él es la manera rápida de tomar la curva
+      const k = TRAZO.SK[Math.round(q[0] / TRAZO.PASO) % TRAZO.M];
+      per = clamp(Math.abs(k) * 40, 0, 3.4) * (1 + 0.9 * clamp((-Math.sign(k) * q[1]) / TRAZO.W, 0, 1) ** 2);
+    }
+    return lerp(c.K.bug ? 8.6 + per : 10.4 + per * 1.25, c.K.bug ? 6 : 4.6, TRAZO.barro(c.x, c.z));   // la moto gira mejor; en el barro, el que pesa
   }
 
   // ---- el barro: salpica y se queda pegado; en el agua se va
@@ -140,9 +152,10 @@ const BUGGYS = (() => {
   }
 
   // ---- los cuatro: dos de cada, en el aparcamiento de la pista
-  const K0 = { n: 'BUGGY', art: 'EL', eng: 'buggy', ac: 7.4, pl: 1, rwd: true, bug: true };
-  const KA = { ...K0, mo: 0, l: 1.5, w: 0.84, ax: 1.03, tk: 0.7, r: 0.33, seat: [-0.18, 0.02, -0.36], door: [-0.1, 1.34], vm: [19, 6, 16.4] };
-  const KB = { ...K0, mo: 1, l: 1.55, w: 0.9, ax: 1.11, tk: 0.76, r: 0.365, seat: [-0.16, 0.06, -0.36], door: [-0.1, 1.42], vm: [19.5, 6, 16.8] };
+  const K0 = { n: 'BUGGY', art: 'EL', eng: 'buggy', pl: 1, rwd: true, bug: true, dri: true,
+    dv: { entra: 0.36, ang: 1.02, fre: 4, k: 4.4, cur: 1.5, ag: 0.9 } };   // el derrape (jeep.js, deriva)
+  const KA = { ...K0, mo: 0, l: 1.5, w: 0.84, ax: 1.03, tk: 0.7, r: 0.33, seat: [-0.18, 0.02, -0.36], door: [-0.1, 1.34], vm: [20, 6, 17.8], ac: 11 };
+  const KB = { ...K0, mo: 1, l: 1.55, w: 0.9, ax: 1.11, tk: 0.76, r: 0.365, seat: [-0.16, 0.06, -0.36], door: [-0.1, 1.42], vm: [21, 6, 18.2], ac: 10.4 };
   const L = [KA, KB, KA, KB].map((K, i) => {
     const [x, z, h] = PISTA.box(i), c = mkCar({ x, z, h }, K);
     c.m = BUGMOD.haz(K.mo, c);
@@ -153,7 +166,7 @@ const BUGGYS = (() => {
   function polvareda(c, dt) {   // el polvo que levanta por lo seco, más si va cruzado
     const v = Math.abs(c.v), y = groundH(c.x, c.z);
     if (v < 3 || y < 0.35 || c.bu.air > 0.05 || TRAZO.barro(c.x, c.z) > 0.2 || URB.cls(c.x, c.z)) return;
-    if (Math.random() > dt * (NM ? 0.9 : 1.8) * v * (1 + 3 * Math.min(1, Math.abs(angDiff(c.vh, c.h)) * 3))) return;
+    if (Math.random() > dt * (NM ? 0.9 : 1.8) * v * (1 + 6 * Math.min(1, Math.abs(angDiff(c.vh, c.h)) * 2.4))) return;
     const co = Math.cos(c.h), si = Math.sin(c.h), s = Math.random() < 0.5 ? -c.K.tk : c.K.tk, a = -c.K.ax - 0.3;
     PISTA.polvo(c.x + co * a - si * s, y + 0.25, c.z + si * a + co * s, co * v * 0.25 + azar(1.2), 0.4 + Math.random() * 0.7, si * v * 0.25 + azar(1.2));
   }

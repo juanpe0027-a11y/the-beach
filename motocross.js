@@ -16,7 +16,7 @@ const MOTOX = (() => {
   const CUERPO = [['Superman', 170], ['Sin manos', 140], ['Nac-nac', 110]];
   const S = { ultimo: null, impulsos: 0, gasW: false };
   const nuevo = () => ({ f: null, air: 0, th0: 0, x: 0, z: 0, s: 0, w: 0, wt: 0, tk: 0, tg: 0, tt: [0, 0, 0], tl: false, pe: 0, ca: 0, sol: -9, cu: 0, cab: 0,
-    de: 0, tum: 0, ro: 0, ds: 0, dv: 0, dh: 0, falta: 0, vt: 1, busca: 0, imp: 0, va: 0, bal: 0, gi: 0, s0: null });
+    de: 0, tum: 0, ro: 0, ds: 0, dv: 0, dh: 0, falta: 0, vt: 1, hop: 0, busca: 0, imp: 0, va: 0, bal: 0, gi: 0, s0: null });
   const de = c => c.mx || (c.mx = nuevo());
   const X1 = V3(1, 0, 0), Y1 = V3(0, 1, 0), Z1 = V3(0, 0, 1), O = V3(), Q = new T.Quaternion(), QB = new T.Quaternion(), EX = V3(), EY = V3(), EZ = V3();
   const volando = c => !!(c.mx && c.mx.air > 0.1);
@@ -62,7 +62,8 @@ const MOTOX = (() => {
   }
   // ---- lo que se hace en el aire, además de girar: cruzarla y los trucos del cuerpo
   function mando(c, B, x, y, dt) {
-    const w = Math.abs(y) > Math.abs(x) * 1.7 || Math.abs(x) < 0.3 ? 0 : x, k = dt * (w ? 2.8 : 3.8);
+    // en un botecito no se cruza: ahí la palanca a un lado es la de tomar la curva
+    const w = Math.abs(y) > Math.abs(x) * 1.7 || Math.abs(x) < 0.3 || B.hop < 0.65 ? 0 : x, k = dt * (w ? 2.8 : 3.8);
     B.w += clamp(w - B.w, -k, k);
     if (Math.abs(B.w) > 0.6) B.wt += dt;
     const b = boton() && !c.off;
@@ -118,7 +119,7 @@ const MOTOX = (() => {
     }
     return false;
   }
-  const limpia = B => Object.assign(B, { air: 0, w: 0, wt: 0, tg: 0, tt: [0, 0, 0], tl: false, vt: 1, imp: 0 });
+  const limpia = B => Object.assign(B, { air: 0, w: 0, wt: 0, tg: 0, tt: [0, 0, 0], tl: false, vt: 1, hop: 0, imp: 0 });
 
   // ---- apoyarla en el suelo o llevarla por el aire (lo llama settleCar, en jeep.js). yo: la llevo yo
   function posa(c, dt, yo) {
@@ -126,7 +127,7 @@ const MOTOX = (() => {
     if (B.tum && !yo) { tumbada(c, B, dt); return; }
     if (!yo && !c.v && dt > 0 && !(CAR === c && inCar()) && aparcadoYa(c)) return;
     B.tum = 0;
-    const suelo = d => groundH(c.x + co * d, c.z + si * d), f = suelo(ax), a = suelo(-ax), yt = (f + a) / 2, p = (f - a) / (2 * ax);
+    const suelo = (d, e = 0) => groundH(c.x + co * (d + e), c.z + si * (d + e)), f = suelo(ax), a = suelo(-ax), yt = (f + a) / 2, p = (f - a) / (2 * ax);
     const nadie = !yo && !c.who && !(CAR === c && inCar());
     if (!yo || dt <= 0) {
       let ro = nadie ? enCasa(c) ? 0 : -0.17 : CAR === c && inCar() ? -0.12 * (1 - smooth(0.5, 2, Math.abs(c.v))) : 0;
@@ -160,6 +161,8 @@ const MOTOX = (() => {
       const [t, q] = MXFIS.cae(F, c.v, suelo);
       B.falta = t;
       B.vt = Math.max(B.vt, t);
+      B.hop = Math.max(B.hop, B.air + t);   // lo que va a durar el vuelo. Al despegar sale corto (la rampa aún sube delante): se queda el mayor
+      if (B.hop < 0.5) m.w *= 0.4;
       // sin tocar nada la moto acompaña el salto y al final busca la cuesta donde va a caer
       m.busca = B.busca = lerp(q, clamp((F.vy / Math.max(6, Math.abs(c.v))) * 0.6, -0.3, 0.4), smooth(0.2, 0.65, t));
     }
