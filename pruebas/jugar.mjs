@@ -108,7 +108,7 @@ async function partida() {
       const p=P.J[5],r=P.J[7];Object.assign(p,{u:0,v:0,h:0,cd:0});Object.assign(r,{u:12,v:0,h:0,sp:0});P.coge(p);window.__f=[];FUT.pulsa('pase',true);FUT.pulsa('pase',false);__f.push(P.B.esp)`,
     2600, `__f[0]===7&&FUT.yo().i===7&&(__PAR.B.who===7||__PAR.B.ult===7)`],
     ['fútbol: sin balón, te cambia a una cercana', `const P=__PAR;FUT.entra(5);Object.assign(FUT.S,{fijo:0,espera:0,tuvo:-9});P.M.fase='juego';Object.assign(P.J[5],{u:-40,v:-25});
-      Object.assign(P.J[8],{u:8,v:9,stun:0});Object.assign(P.J[20],{u:12,v:10});P.coge(P.J[20])`, 400, `(FUT.yo().i!==5&&!FUT.yo().por&&Math.hypot(FUT.yo().u-__PAR.B.u,FUT.yo().v-__PAR.B.v)<12)`],
+      Object.assign(P.J[8],{u:8,v:9,stun:0});Object.assign(P.J[20],{u:12,v:10});Object.assign(P.B,{u:12,v:10});P.coge(P.J[20])`, 400, `(FUT.yo().i!==5&&!FUT.yo().por&&Math.hypot(FUT.yo().u-__PAR.B.u,FUT.yo().v-__PAR.B.v)<12)`],
     ['fútbol: la que eliges con el botón no se te va', `FUT.entra(5);FUT.S.tuvo=-9;const P=__PAR;P.M.fase='juego';Object.assign(P.J[20],{u:12,v:10});P.coge(P.J[20]);FUT.pulsa('cambia',true);window.__k=FUT.yo().i`, 300,
       `(__k!==5&&FUT.yo().i===__k)&&(FUT.entra(5),1)`],
     ['tirar a puerta y marcar', `const P=__PAR,p=FUT.yo();P.J[11].v=20;Object.assign(p,{u:36,v:0,h:0,cd:0,stun:0});P.M.fase='juego';P.coge(p);P.tiro(p,.5,-.6)`, 1500, `__PAR.M.g[0]===1&&__PAR.M.fase==='gol'`],
@@ -183,7 +183,7 @@ async function menus() {
 
 // con el pádel también se cogen olas: remar hacia la playa hasta que empuja, ir por la pared y girar cerrado clavando el remo
 async function padel() {
-  await js(`setPh('free');APRENDER.hechos.sup=2;setMode('sup');toWaves(true);IN.L.y=1`);
+  await js(`setPh('free');APRENDER.hechos.sup=2;setSup('menta');setMode('sup');toWaves(true);IN.L.y=1`);   // la de surf deja puesta su tabla
   di(await hasta(`R.sw&&R.sw.pad`, 25000), 'el pádel coge una ola');
   await js(`window.__pm=0;window.__po=setInterval(()=>{const q=R.sw;if(!q)return;IN.L.x=.9*q.D;IN.L.y=-.2;if(q.pala)__pm=Math.max(__pm,Math.abs(q.om))},16)`);
   di(await hasta(`R.sw&&R.sw.t>2.5&&R.sw.V>3`, 9000), 'y sigue en ella');
