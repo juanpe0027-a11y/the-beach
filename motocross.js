@@ -119,7 +119,7 @@ const MOTOX = (() => {
     }
     return false;
   }
-  const limpia = B => Object.assign(B, { air: 0, w: 0, wt: 0, tg: 0, tt: [0, 0, 0], tl: false, vt: 1, imp: 0 });
+  const limpia = B => Object.assign(B, { air: 0, w: 0, wt: 0, tg: 0, tt: [0, 0, 0], tl: false, vt: 1, hop: 0, imp: 0 });
 
   // ---- apoyarla en el suelo o llevarla por el aire (lo llama settleCar, en jeep.js). yo: la llevo yo
   function posa(c, dt, yo) {
@@ -161,7 +161,7 @@ const MOTOX = (() => {
       const [t, q] = MXFIS.cae(F, c.v, suelo);
       B.falta = t;
       B.vt = Math.max(B.vt, t);
-      if (B.air <= 0.1) B.hop = B.air + t;   // lo que va a durar el vuelo
+      B.hop = Math.max(B.hop, B.air + t);   // lo que va a durar el vuelo. Al despegar sale corto (la rampa aún sube delante): se queda el mayor
       if (B.hop < 0.5) m.w *= 0.4;
       // sin tocar nada la moto acompaña el salto y al final busca la cuesta donde va a caer
       m.busca = B.busca = lerp(q, clamp((F.vy / Math.max(6, Math.abs(c.v))) * 0.6, -0.3, 0.4), smooth(0.2, 0.65, t));

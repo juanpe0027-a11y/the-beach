@@ -148,7 +148,7 @@ const PISTA = (() => {
     }, { repeat: true });
     const P2 = [], U2 = [], C2 = [], I2 = [];
     for (const j of TRAZO.SALTOS) {
-      const D = [-4.3, -3, -1.7, -1.3, 0, 1.5, 3, 4.3], G = tira(j.s - 0.75, j.s - 0.1, 0.65 / 2, D, (s, d) => (j.k && d < -1.5 ? [1, 0.42, 0.06, 0.92] : [1, 1, 1, 0.8]), 0.022);
+      const D = [-4.3, -3, -1.7, -1.3, 0, 1.5, 3, 4.3], G = tira(j.s - 0.75, j.s - 0.1, 0.65 / 2, D, (s, d) => (j.k && d < -1.5 ? [1, 0.42, 0.06, 0.92] : [1, 1, 1, 0.8]), 0.055);
       const n = P2.length / 3, p = G.attributes.position;
       P2.push(...p.array);
       C2.push(...G.attributes.color.array);
