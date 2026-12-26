@@ -183,7 +183,7 @@ async function menus() {
 
 // con el pádel también se cogen olas: remar hacia la playa hasta que empuja, ir por la pared y girar cerrado clavando el remo
 async function padel() {
-  await js(`setPh('free');APRENDER.hechos.sup=2;setMode('sup');toWaves(true);IN.L.y=1`);
+  await js(`setPh('free');APRENDER.hechos.sup=2;setSup('menta');setMode('sup');toWaves(true);IN.L.y=1`);   // la de surf deja puesta su tabla
   di(await hasta(`R.sw&&R.sw.pad`, 25000), 'el pádel coge una ola');
   await js(`window.__pm=0;window.__po=setInterval(()=>{const q=R.sw;if(!q)return;IN.L.x=.9*q.D;IN.L.y=-.2;if(q.pala)__pm=Math.max(__pm,Math.abs(q.om))},16)`);
   di(await hasta(`R.sw&&R.sw.t>2.5&&R.sw.V>3`, 9000), 'y sigue en ella');
