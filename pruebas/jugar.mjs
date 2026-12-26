@@ -86,6 +86,12 @@ async function partida() {
       `WK.ph==='tenis'&&TENIS.M.falta===0&&(TENIS.M.botes===1||TENIS.M.de===1)`],
     ['los botones del tenis se dejan tocar', ``, 300, `[...document.querySelectorAll('#tenB button:not(.no),#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`],
     ['salir del tenis', `IN.kb.Enter=true`, 900, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible&&camera.near<1&&canWalk(R.x,R.z))`],
+    ['vóley: entrar en el partido y sacar', `VOLEY.llega(1)`, 5000, `VOLEY.S.listo&&(VOLEY.entra(),WK.ph==='voley'&&VOLEY.S.yo===0)`],
+    ['vóley: el partido se juega', `const V=VOLEY;window.__n=V.S.N;window.__v=setInterval(()=>{if(V.M.fase==='saque'&&V.M.saca===V.S.yo||V.M.a===V.S.yo)V.pulsa('corre')},120)`, 14000,
+      `(clearInterval(__v),VOLEY.S.N>__n+4&&VOLEY.P.every(p=>Number.isFinite(p.u+p.v)))`],
+    ['los botones del vóley se dejan tocar', ``, 300, `[...document.querySelectorAll('#volB button:not(.no),#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`],
+    ['salir del vóley', `IN.kb.Enter=true`, 900, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible&&!VOLEY.S.on&&canWalk(R.x,R.z))`],
+    ['la playa de perros', `const p=PLACES.find(p=>p[0]==='Playa de perros');landAt(p[1],p[2])`, 9000, `PERROS.S.hecho&&PERROS.S.D.every(d=>Number.isFinite(d.x+d.z+d.a)&&d.o.visible)`],
     ['tenis en la pista del complejo', `TENIS.llega(3);document.querySelector('#tenis .jugar').click();TENIS.saca(0,.6,0)`, 1300, `WK.ph==='tenis'&&TENIS.M.falta===0&&(TENIS.M.botes===1||TENIS.M.de===1)&&(TENIS.sal(),1)`],
     ['básquet: tirar y que entre', `BASQUET.llega();document.querySelector('#basquet .jugar').click()`, 2200, `(BASQUET.pulsa('corre',true),WK.ph==='basquet')`],
     ['básquet: la pelota sale hacia el aro', `setTimeout(()=>BASQUET.pulsa('corre',false),600)`, 900, `BASQUET.M.fase!=='bola'||BASQUET.B.y>1`],
@@ -154,6 +160,8 @@ async function buggys() {
   await js(`${enPista(1, -14, 8)};CRONO.S.pr=3*TRAZO.LARGO-15;IN.kb.KeyW=true`);
   di(await hasta(`CRONO.S.f==='fin'&&CRONO.S.v.length===3`, 6000), 'a las tres vueltas acaba');
   await js(`IN.kb.KeyW=false;${enPista(0, -4)};CRONO.para();CRONO.S.sale=false`); await hasta(`CRONO.S.f==='corre'`, 9000);
+  await js(`CRONO.S.pr=60;{const p=TRAZO.punto(130);Object.assign(CAR,{x:p[0],z:p[1],v:0})}`);
+  di(await hasta(`!document.getElementById('croV').hidden&&/\\d+ m/.test(document.getElementById('croV').textContent)`, 5000), 'si atajas, una señal y los metros para volver');
   await js(`Object.assign(CAR,{x:-60,z:290,v:3})`);
   di(await hasta(`CRONO.S.f==='no'`, 6000), 'si te alejas del recorrido, la crono para');
   await js(`const S=CTL.SITIOS[0];CTL.coloca(S);S.imm=0;setPh('free');Object.assign(BUGGYS.L[0],{x:S.x-32,z:S.z,h:0,vh:0,v:4,den:0,used:true,seat:1,off:false});
@@ -187,6 +195,8 @@ async function puerto() {
   di(co && lleva, 'la grúa engancha un contenedor del barco');
   await hasta('MUELLE.listo(1)', 45000); await js('__pg(MUELLE.TRU[1].cu+MUELLE.CX,-4,MUELLE.PLAT-MUELLE.Y+2.62);GRUAS.accion()');
   di(await hasta('GRUAS.S.n===1&&!GRUAS.G[1].box', 2000), 'y lo deja en el camión');
+  await js('GRUAS.G[1].box=5;window.__c0=CARGA.S.L.length;__pg(MUELLE.TRU[1].cu+MUELLE.CX,-4,2.62);GRUAS.accion()');
+  di(await js('return !MUELLE.listo(1)&&GRUAS.G[1].box===5&&CARGA.S.L.length===__c0'), 'sin camión no suelta el contenedor'); await js('GRUAS.G[1].box=0');
   di(await js(`return [...document.querySelectorAll('#gruB button,#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`), 'los botones de la grúa se dejan tocar');
   await js('GRUAS.sal()'); await espera(400);
   // los camiones no se atraviesan, y la gente del muelle tampoco: trabaja, se le pega y se le ayuda con las cajas

@@ -252,6 +252,7 @@ const EQUIPO = (() => {
     quad: ['quad', 'Quad', /^Quad/],
     futbol: ['ball-football', 'Fútbol', /^Fútbol/],
     tenis: ['ball-tennis', 'Tenis', /^Tenis/],
+    voley: ['ball-volleyball', 'Vóley', /^Vóley/],
     basquet: ['ball-basketball', 'Básquet', /^Básquet/],
     piscina: ['swimming', 'Piscina', /^Piscina/],
     buggy: ['car-4wd', 'Buggys', /^Buggys/],

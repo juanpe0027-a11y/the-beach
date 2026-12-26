@@ -121,6 +121,7 @@ const CARGA = (() => {
     S.ver = q[0];
     S.L = [];
     for (let i = 1; i + 5 < q.length; i += 6) S.L.push({ t: q[i], id: q[i + 1], u: q[i + 2], v: q[i + 3], y: q[i + 4], h: q[i + 5] });
+    S.L = S.L.filter(e => e.t > 8 || e.v > 0 || !MUELLE.paso(e.u, e.v, e.h, ...MED[e.t]));   // lo que otro haya dejado donde paran los camiones
     pinta();
     if (S.cambia) S.cambia();
   }
