@@ -168,6 +168,11 @@ const TRA = [], TR = (() => {
   for (const [k, col, r, fase, quien, casa] of LIS) {
     const rt = RT[r], p = en(rt, ahora() + fase * rt.T), c = mkCar({ x: p[0], z: p[1], h: p[2] }, K[k]); Object.assign(c, { tra: true, onT: true, ruta: rt, fase, quien, i: TRA.length, tt: ahora() + fase * rt.T, fr: 1, ox: 0, oz: 0, oh: 0, bx: 0, bz: 0, bh: 0, bt: 0, dw: 0, wt: 0, lean: 0, m: k === 'cupe' ? CUPE.haz() : K[k].bike ? COCHES.dos(k, col) : COCHES.haz(MESH[k] || k, col, quien) }); c.m.g.visible = false; if (casa) Object.assign(c, { ...casa, vh: casa.h, onT: false, casa }); TRA.push(c); CARS.push(c); if (casa) { const C = CAR; CAR = c; settleCar(-1); CAR = C; }
   }
+  function sitio(c) {   // por dónde se vuelve a meter en su ruta uno que han dejado tirado
+    const r = c.ruta; let b = null, m = 1e9;
+    for (let t = 0; t < r.T; t++) { const p = en(r, t), d = Math.abs(Math.hypot(p[0] - c.x, p[1] - c.z) - 9); if (d < m) { m = d; b = { x: p[0], z: p[1], h: p[2], tt: t }; } }
+    return b;
+  }
   const masa = k => k.pie ? 0.18 : k.bike ? 0.3 : k.quad ? 0.4 : k.cap ? 1.4 : 1;
   function bocina(d, gr) {
     if (!SFX.ctx || !SFX.on || d > 60) return; const c = SFX.ctx, t = c.currentTime, g = c.createGain(), v = 0.09 * (1 - d / 60) ** 2; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.02); g.gain.setValueAtTime(v, t + 0.22); g.gain.linearRampToValueAtTime(0.0001, t + 0.3); g.connect(SFX.master);
@@ -354,6 +359,6 @@ const TRA = [], TR = (() => {
     }
   }
   const solido = (x, z) => PEL.solido(x, z) || [...CUERPO, ...ECH].some(f => f && (f.w || f.est) && f.inn.visible && Math.hypot(f.x - x, f.z - z) < 0.42 && Math.hypot(f.x - R.x, f.z - R.z) > Math.hypot(f.x - x, f.z - z));
-  return { tick, tras, coge, echa, choca, empuja, blanco, colleja, pega, net, solido, RT, PASEO, CUERPO, ECH, MU, en, lanza, golpea, LOOK, monta, pose, sentado, pinta, anda, pisa, habla, coloca, manda, recibeG, rotulo, aparta, planta, apunta: g => { g.t = 0; if (!DADOS.includes(g)) DADOS.push(g); } };
+  return { tick, tras, sitio, coge, echa, choca, empuja, blanco, colleja, pega, net, solido, RT, PASEO, CUERPO, ECH, MU, en, lanza, golpea, LOOK, monta, pose, sentado, pinta, anda, pisa, habla, coloca, manda, recibeG, rotulo, aparta, planta, apunta: g => { g.t = 0; if (!DADOS.includes(g)) DADOS.push(g); } };
 })();
 window.__TR = TR;

@@ -83,10 +83,13 @@ function solidAt(x, z, mode) {
   if (window.__MUE && x > 1500) { const m = MUELLE.enBarco(x, z, 1); if (m) return m; }   // los mercantes, los pesqueros y los yates (muelle.js)
   if (window.__mov) { const m = __mov(x, z); if (m) return m; }   // el velero y las piraguas (velero.js)
   const dx = x - PIER.x, dz = z - PIER.z, u = dx * PIER.ax + dz * PIER.az, v = Math.abs(dx * PIER.az - dz * PIER.ax);   // a lo largo y a lo ancho del Pantalán
-  if (u > PIER.h0 && u < PIER.h1 && v < 11 && Math.abs(((u - PIER.h0 - 5) % 12 + 18) % 12 - 6) < 1.1) return 'un pilar del Pantalán';   // por debajo se pasa, entre fila y fila de pilares
+  if (mode !== 'kite' && v < 12 && u > 0 && u < PIER.h1 + 2) {   // por debajo se anda a lo largo y a lo ancho: solo estorba cada pilar
+    const w = dz * PIER.ax - dx * PIER.az;
+    for (const q of PIER.pies) if (Math.abs(q[0] - u) < 0.85 && Math.hypot(q[0] - u, q[1] - w) < 0.85) return 'un pilar del Pantalán';
+  } else if (u > PIER.h0 && u < PIER.h1 && v < 11 && Math.abs(((u - PIER.h0 - 5) % 12 + 18) % 12 - 6) < 1.1) return 'un pilar del Pantalán';   // con la cometa, solo entre fila y fila
   if (u > PIER.h1 && u < PIER.h1 + 115) for (const [s, w, r] of PIER.tip) if (Math.hypot(u - s, dz * PIER.ax - dx * PIER.az - w) < r) return s > PIER.h1 + 60 ? 'el faro del Pantalán' : 'la pasarela del Pantalán';
   if (v < 5.4 && u > 15 && u < 850) {
-    for (const q of PIER.bents) if (Math.abs(u - q) < 1.4) return 'un pilar del Pantalán';
+    if (mode === 'kite') for (const q of PIER.bents) if (Math.abs(u - q) < 1.4) return 'un pilar del Pantalán';
     if (u > PIER.slab[0] && u < PIER.slab[1]) return 'el tramo caído del Pantalán';
   }
   return null;

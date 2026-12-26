@@ -1,12 +1,13 @@
 'use strict';
 // =====================================================================================
-//  LOS RESCATES DE LOS SOCORRISTAS (Puerto y Canet), de vez en cuando: alguien pide socorro; dos corren a la moto de agua y lo
+//  LOS RESCATES DE LOS SOCORRISTAS (Puerto y Canet), nada más acercarte y luego cada 5 minutos: alguien pide socorro; dos corren a la moto de agua y lo
 //  sacan en la camilla flotante, otro baja la camilla naranja a la orilla, lo pasan de una a otra y entre dos lo suben al paseo.
 //  El cuarto prepara la ambulancia, lo meten dentro y se va por el paseo; luego vuelve y todo queda en su sitio.
 //  Cada uno lleva su cola de tareas (f.cola); la moto y el ahogado van aparte. Es de cada jugador: no va por la sala.
 // =====================================================================================
 const AV = V3(), AQ = new T.Quaternion(), SUP = new T.Quaternion().setFromAxisAngle(V3(0, 0, 1), Math.PI / 2), YQ = new T.Quaternion();
-const mkSv = o => ({ ...o, on: false, wait: 16, n: 0, mp: 0, mt: 0, vp: 0, f: {}, V: null });
+const mkSv = o => ({ ...o, on: false, wait: 8, junto: 0, dura: 0, n: 0, mp: 0, mt: 0, vp: 0, f: {}, V: null });
+const SV_CADA = 300, svLuego = S => Math.max(25, SV_CADA - S.dura);   // de principio a principio, 5 minutos
 const SVS = [
   mkSv({ id: 0, G: SOC, M: MOTOS[1], A: AMBS[0], quien: { pil: 2, ayu: 1, cam: 3, amb: 4 }, cx: 907, cz: 243, rest: { x: 910.6, z: 243.7, h: 0.12 }, load: [909.5, 268, -Math.PI / 2], dir: [-1, 0], c1: [901, 261.2], c2: [918, 261.2], lejos: [702, 263],
     blk: (x, z) => z > 251.6 && z < 255.4 && !(x > 919 && x < 928) || x > 900.4 && x < 913.8 && z > 243.6 && z < 251 }),
@@ -74,7 +75,7 @@ const T_curva = (S, c, sg, back) => { let B = null, u = 0; return (f, dt) => {  
 function svEmpieza(S, sin) {   // sin: no está la moto, así que entran nadando
   const F = S.G.figs, q = S.quien, M = S.M, A = S.A, f = { pil: F[q.pil], ayu: F[q.ayu], cam: F[q.cam], amb: F[q.amb] }; if (S.id) f.cop = F[q.cop]; if (Object.values(f).some(x => !x || x.cola)) return;
   let v = null; for (let i = 0; i < 40 && !v; i++) { const x = M.home.x + 6 + Math.random() * 34, z = shoreZ(x) - 62 - Math.random() * 34; if (seaOK(x, z)) v = [x, z]; } if (!v) { S.wait = 20; return; }
-  S.on = true; S.pw = 0; S.n++; S.F = f; S.f = {}; S.mp = 0; S.mt = 0; S.vp = 0; S.vt = 0; S.hk = 0; if (!sin) M.npc = 1; S.V = [v[0], v[1], 0, 0, 1, 0, vicQuien(), v[0], v[1]]; const G = S.f, P = (a, b) => { const c = Math.cos(M.h), s = Math.sin(M.h); return [M.x + c * a - s * b, M.z + s * a + c * b]; };
+  S.on = true; S.dura = 0; S.pw = 0; S.n++; S.F = f; S.f = {}; S.mp = 0; S.mt = 0; S.vp = 0; S.vt = 0; S.hk = 0; if (!sin) M.npc = 1; S.V = [v[0], v[1], 0, 0, 1, 0, vicQuien(), v[0], v[1]]; const G = S.f, P = (a, b) => { const c = Math.cos(M.h), s = Math.sin(M.h); return [M.x + c * a - s * b, M.z + s * a + c * b]; };
   if (Math.hypot(R.x - S.cx, R.z - S.cz) < 60) psSay(S.id ? f.ayu : f.pil, '¡Alguien se ahoga! ¡Vamos!', 3.2);
   const casa = g => T_ir(S, () => [g.antes.x, g.antes.z], 1.7), gira = g => T_mira(() => g.antes.a), L = S.load, lc = Math.cos(L[2]), ls = Math.sin(L[2]), lp = (a, b) => [L[0] + lc * a - ls * b, L[1] + ls * a + lc * b], ap = (a, b) => () => ambPt(A, a, b);
   // los dos de la moto
@@ -232,11 +233,13 @@ function updateSalvamento(dt, t) {
   for (const S of SVS) {
     { const a = !S.on && S.G.figs && S.G.figs[S.quien.ayu]; if (a && a.cola && Math.hypot(a.x - camera.position.x, a.z - camera.position.z) > 300) svSuelta(a); }
     const M = S.M, A = S.A, d = Math.min(Math.hypot(R.x - S.cx, R.z - S.cz), Math.hypot(R.x - M.home.x, R.z - M.home.z)), F = S.G.figs;
-    if (S.on) { if (d > 750) svReset(S); else { svMoto(S, dt, t); svVictima(S, dt, t); const G = S.f; if (G.sube && !G.poli && S.vp < 5) G.poli = apPide(S) ? 1 : 0; if (G.fp && G.fa && G.fc && G.fb && (G.fd || !S.id)) { S.on = false; S.vp = 0; S.wait = 70 + Math.random() * 50; S.f = {}; } } }
-    else if (GAME.running && F && !S.G.todo.length && d < 170) {
+    if (S.on) S.dura += dt; else if (S.n && GAME.running) S.wait -= dt;   // la cuenta corre aunque estés en otro sitio
+    S.junto = d < 260 ? S.junto + dt : 0;
+    if (S.on) { if (d > 750 || S.dura > 540 && !(CAR === M && inCar())) { svReset(S); } else { svMoto(S, dt, t); svVictima(S, dt, t); const G = S.f; if (G.sube && !G.poli && S.vp < 5) G.poli = apPide(S) ? 1 : 0; if (G.fp && G.fa && G.fc && G.fb && (G.fd || !S.id)) { S.on = false; S.vp = 0; S.wait = svLuego(S); S.f = {}; } } }
+    else if (GAME.running && F && !S.G.todo.length && d < 260) {
       const libre = M.onT && !M.who && !M.used && !(CAR === M && inCar()) && Math.hypot(M.x - M.home.x, M.z - M.home.z) < 1 && Math.hypot(R.x - M.x, R.z - M.z) > 5; 
       const ay = F[S.quien.ayu], sin = !libre && (M.who || M.used || CAR === M && inCar() && WK.ph !== 'geton'); if (ay && !ay.cola && CAR === M && inCar() && WK.ph !== 'geton' && !M.who && Math.hypot(ay.x - M.x, ay.z - M.z) < 70) { S.voy = 0; svToma(S, ay, [T_ayuda(S), T_orilla(S), T_ir(S, () => [ay.antes.x, ay.antes.z], 1.7), T_mira(() => ay.antes.a)]); }
-      if (libre && !VIC.on || sin && !(ay && ay.cola) && !(VIC.on && Math.abs(VIC.x - M.home.x) < 90)) S.wait -= dt; if (S.wait < 0 && (libre || sin)) svEmpieza(S, sin);
+      if (libre && !VIC.on || sin && !(ay && ay.cola) && !(VIC.on && Math.abs(VIC.x - M.home.x) < 90)) { if (!S.n) S.wait -= dt; if (S.wait < 0 && S.junto > 6) svEmpieza(S, sin); }
     } else if (!S.on && d > 330 && M.used && Math.hypot(R.x - M.x, R.z - M.z) > 330 && !(CAR === M && WK.ph !== 'free') && !VIC.on && !M.who && SH.solo(M.x, M.z, 60)) motoHome([M]);   // la que dejaste tirada vuelve al remolque cuando te vas lejos
     ambShow(A, dt, t); svCamillaPon(S);
   }

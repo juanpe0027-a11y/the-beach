@@ -93,7 +93,7 @@ function frame() {
     placeRider(t); if (window.__TW) __TW.tick(dt, t); SILMOT.tick(); if (window.__ZOD) ZOD.tick(); MAREO.tick(dt); if (window.__SEN) SENTAR.tick(); TERRAZA.tick(dt, t); ROTONDAS.tick(dt, t); MALABARES.tick(dt, t); if (window.__KET) { KET.tick(dt, t); PIR.tick(dt, t); } if (window.__FI) __FI.tick(dt, t); if (window.__PES) PES.tick(dt, t); if (window.__BUC) BUC.tick(dt, t); if (NAUT.near) NAUT.near();
     updateKite(dt);
     netSend(dt); updatePeers(dt, t); if (window.__KTR) KITERS.tick(dt, t); if (window.__GEN) __GEN.tick(dt, t); if (window.__FUT) FUT.tick(dt, t); if (window.__TEN) TENIS.tick(dt, t); if (window.__VOL) { VOLEY.tick(dt, t); PERROS.tick(dt, t); } if (window.__GOL) MINIGOLF.tick(dt, t); if (window.__COM) { COMPLEJO.tick(dt, t); NADO.tick(dt); } if (window.__BAS) BASQUET.tick(dt, t);
-    if (window.__ANC) { ANCLA.tick(dt, t); APN.tick(dt, t); }
+    if (window.__ANC) { ANCLA.tick(dt, t); APN.tick(dt, t); TUBOS.tick(dt, t); }
     CRONO.tick(dt);
     if (window.__GRU) { MUELLE.tick(dt); ASTILLERO.tick(dt, t); PRACTICOS.tick(dt); GRUAS.tick(dt, t); }
     if (window.__CAR) CARRES.tick(dt, t);
@@ -102,7 +102,7 @@ function frame() {
     if (window.__VEN) VENTA.tick(dt, t);
     if (window.__PJA) PAREJA.tick(dt, t);
     PUERTAS.tick(dt);
-    updatePolicia(dt); CTL.tick(dt); TR.tick(dt, t); VID.tick(dt, t); if (window.__RCG) RCG.tick(dt, t); settleJeep(dt); if (window.__REM) REM.tras(dt); if (window.__ELE) ELEC.tick(dt, t);
+    updatePolicia(dt); CTL.tick(dt); TR.tick(dt, t); VID.tick(dt, t); if (window.__RCG) { RCG.tick(dt, t); ARR.tick(dt); } settleJeep(dt); if (window.__REM) REM.tras(dt); if (window.__ELE) ELEC.tick(dt, t);
     BUGGYS.tick(dt); MOTOX.tick(dt); PISTA.tick(dt); TR.tras(dt, t); if (window.__RCG) RCG.tras(dt, t); placeSleds(t); updateRescue(dt, t); updateTorre(dt, t); updatePuesto(dt, t); showPolicia(dt, t); CTL.show(dt, t); VID.show(dt, t); sfxJeep(dt); updateCalles(); updateBase(); updateTubes(dt, t);
     updateSpray(dt); ESTELA.tick(dt);
     updateTrail(dt, t);
@@ -110,7 +110,7 @@ function frame() {
     sfxUpdate(); VOZ.sigue();
   } else netSend(dt);   // en pausa también: así los demás te siguen viendo y te llegan las invitaciones
   if (!window.__freeCam) {
-    updateCamera(dt);
+    updateCamera(dt); pierCam(dt);
     MAREO.camara();
   }
   const rp = riderRoot.position;

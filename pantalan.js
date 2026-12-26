@@ -229,4 +229,21 @@ function placePier(t) {   // true si ya lo ha colocado; si no, sigue placeWalk (
 }
 // lo más bajo que puede ir la cámara: por encima del agua, y del tablero si vas arriba
 function pierCamMin(x, z) { const w = surfaceH(x, z, GAME.t) + 0.35, d = R.y > 5 ? deckOver(...pl(x, z)) : null; return d === null ? w : d + 0.35; }
+// ---- por debajo: lo que hay encima de ese punto, con margen m (el velero no cabe, por los palos), y la cámara que se agacha para no salir entre el hormigón
+function pierTecho(x, z, m = 0) {
+  const [u, v] = pl(x, z), w = Math.abs(v);
+  if (w > 10.8 + m || u < 0 || u > PIER.h1 + 4) return false;
+  return u > PIER.h0 - 0.5 - m && u < PIER.h1 + 0.5 + m || w < 4.6 + m && PIER.decks.some(d => u > d[0] - m && u < d[1] + m);
+}
+const PBAJO = { k: 0, d: V3() };
+function pierCam(dt) {
+  const c = camera.position, hay = R.y < 4 && c.y > -0.3 && (pierTecho(R.x, R.z, 1) || pierTecho(c.x, c.z, 1.5)), y = 3.4;
+  PBAJO.k = clamp(PBAJO.k + (hay ? dt : -dt) / 0.7, 0, 1);
+  if (!PBAJO.k || c.y <= y || R.y >= 4) return;
+  const q = ease(PBAJO.k), d = Math.max(4, Math.hypot(R.x - c.x, R.z - c.z));
+  camera.getWorldDirection(PBAJO.d).multiplyScalar(d).add(c);
+  c.y = lerp(c.y, y, q);
+  if (pierTecho(c.x, c.z, 0.5)) c.y = Math.min(c.y, 4.7);
+  camera.lookAt(PBAJO.d);
+}
 const pierHud = () => ({ moor: 'AMARRANDO', hop: 'AL AGUA', swim: 'NADANDO', climb: 'SUBIENDO', over: 'SUBIENDO', dive: 'SALTANDO', back: 'NADANDO HACIA ' + (PL.moto ? 'LA MOTO' : 'TU MATERIAL'), board: PL.moto ? 'A LA MOTO' : 'A NAVEGAR' }[PL.s] || (PL.lean > 0.5 ? 'ASOMADO AL BORDE' : 'ENCIMA DEL PANTALÁN'));

@@ -97,6 +97,16 @@ const REM = (() => {
   const atada = c => { const x = c.tr2; return !!(x && x.L && c.onT && (x.tug >= 0 || x.nuevo && !nearestSpot(c.x, c.z, hondo, 45, 4))); };
   const ocupa = c => { const x = c.tr2; return !!(x && x.L && (x.tug >= 0 || x.va || x.nuevo)); };
 
+  // ---- para quien los recoge (arrastre.js y recoge.js)
+  const atareada = c => { const x = c.tr2; return !!(x && x.L && (x.tug >= 0 || x.va || x.nuevo && c.onT)); };   // con su remolque o a medio subir
+  const lejos = c => { const x = c.tr2; return !!(x && x.nuevo && (x.tug >= 0 || Math.hypot(x.x - x.home.x, x.z - x.home.z) > 2.5)); };   // primero vuelve el remolque
+  function ata(x, i) { Object.assign(x, { tug: i, f: [x.x, x.z, x.h], k: 0, eje: null, pt: null }); marca_(x); }
+  function aCasa(x) {   // el remolque a su sitio y, si la lleva encima, la barca o la moto también
+    const c = x.c, H = x.home, n = (c.n || 0) + 1;
+    if (c.onT) { motoHome([c]); c.n = n; }
+    Object.assign(x, { x: H.x, z: H.z, h: H.h, tug: -1, va: null, n: x.n + 1 });
+  }
+
   // ---- enganchar y soltar
   function cerca() {   // el remolque suelto más a mano del coche que llevas
     const [a, b] = bola(CAR);
@@ -325,7 +335,7 @@ const REM = (() => {
       if (c) {   // si se lo lleva la policía, o quien recoge los coches tirados, el remolque se queda
         const d = x.pt ? Math.hypot(c.x - x.pt[0], c.z - x.pt[1]) : 0;
         x.pt = [c.x, c.z];
-        if (!c.who && !mio(c) && (Math.abs(c.v) > 1.5 && !c.used || c.npc || d > 10 || RCG.L.some(q => q.c === c && q.v))) suelta(x); else sigue(x, dt);
+        if (!c.who && !mio(c) && (Math.abs(c.v) > 1.5 && !c.used || c.npc || d > 10 || RCG.L.some(q => q.c === c && q.v && q.v.rem !== x))) suelta(x); else sigue(x, dt);
       } else x.pt = x.eje = null;
       if (x.va) viaje(x, dt);
       pinta(x, dt);
@@ -339,7 +349,8 @@ const REM = (() => {
     landAt(...(nearestSpot(PX + 3.5, PZ + 9, canWalk, 40) || [PX, PZ + 9]));
     WK.cy = R.h = Math.atan2(PZ - R.z, PX - 1 - R.x);
   }
-  return { L, TUG, S, C, camara, otraCam, zod, moto, tras, net, atada, ocupa, lleva, engancha, suelta, engancharOSoltar, agua, mira, llega, PX, PZ };
+  for (const x of nuevo) RCG.L.push({ c: x.c, i: CARS.indexOf(x.c), casa: x.home, sol: 0, rem: true });
+  return { ata, desata: suelta, aCasa, atareada, lejos, bolaDe, L, TUG, S, C, camara, otraCam, zod, moto, tras, net, atada, ocupa, lleva, engancha, suelta, engancharOSoltar, agua, mira, llega, PX, PZ };
 })();
 window.__REM = REM;
 PLACES.push(['Remolques de Canet', REM.PX + 3.5, REM.PZ + 9, REM.llega]);

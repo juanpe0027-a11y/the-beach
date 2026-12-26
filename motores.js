@@ -82,6 +82,7 @@ function sfxJeep(dt = 1 / 60) {
   for (const S of CTL.SITIOS) for (const c of S.cars) if (c.v > 1) add(c.K, c.x, c.z, c.v, c.gas);
   for (const c of TRA) if (c.onT && !c.who && !c.K.pie && Math.abs(c.x - camera.position.x) < 24) add(c.K, c.x, c.z, c.v, c.gas);   // el tráfico
   for (const m of MOTOS) if (m.npc === 2) add(m.K, m.x, m.z, m.v, m.v > 1 ? 0.6 : 0);   // los socorristas
+  if (window.__TUB && TUBOS.S.f && TUBOS.S.f !== 2) add(MOTO_K, TUBOS.S.M.x, TUBOS.S.M.z, TUBOS.S.M.v, TUBOS.S.M.v > 1 ? 0.6 : 0);
   for (const id in NET.peers) { const P = NET.peers[id], j = P.st && P.st.p && performance.now() - P.seen < 4000 && P.st.j; if (j && j[10] > 0.5 && CARS[j[11]]) add(CARS[j[11]].K, j[0], j[2], j[8] || 0, Math.abs(j[8] || 0) > 1 ? 0.6 : 0); }
   if (b && GAME.running) { const e = camera.matrixWorld.elements, dx = b.x - camera.position.x, dz = b.z - camera.position.z; M.otro.fin = undefined; M.otro.go(engKind(b.K), b.v, b.K.vm[0], b.gas, false, true, dt, (Math.abs(b.v) > 0.5 ? 0.4 : 0.1) * (1 - b.d / 22) ** 2, clamp((dx * e[0] + dz * e[2]) / Math.max(5, b.d), -1, 1) * 0.7); } else M.otro.off();
 }

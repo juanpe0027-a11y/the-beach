@@ -160,6 +160,7 @@ const BUGGYS = (() => {
     const [x, z, h] = PISTA.box(i), c = mkCar({ x, z, h }, K);
     c.m = BUGMOD.haz(K.mo, c);
     CARS.push(c);
+    RCG.L.push({ c, i: CARS.indexOf(c), casa: { x, z, h }, sol: 0 });   // si lo dejas tirado, alguien lo devuelve (recoge.js)
     posa(c, -1, false);
     return c;
   });
