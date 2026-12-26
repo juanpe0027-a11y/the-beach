@@ -48,9 +48,16 @@ function updateCamera(dt) {
   // así la cresta no tapa al rider y se ve la pared de la ola detrás
   const sk = R.surf || 0;
   if (R.sw && m < 3) {   // surf: por delante y desde la playa; en el tubo, baja y mirando hacia dentro
-    const q = R.sw, tk = q.tk, f = q.D * lerp(3.4, clamp(6.4 - 1.25 * (q.e || 0), 2.8, 32), tk), b = lerp(7.4, clamp(3 + 0.6 * (q.e || 0), 1.9, 5.4), tk) * (portrait ? 1.2 : 1) + (q.air ? Math.min(4.5, (R.hop || 0) * 1.1) : 0); want.set(rp.x + SPOT.lx * f + SPOT.dx * b, lerp(Math.max(1.9, rp.y * 0.7 + 1.3), rp.y + 1.0, tk), rp.z + SPOT.lz * f + SPOT.dz * b); { const g = q.D * lerp(1.6, 0.4, tk); look.set(rp.x - SPOT.dx * 0.6 - SPOT.lx * g, rp.y + 0.7, rp.z - SPOT.dz * 0.6 - SPOT.lz * g); }
+    const q = R.sw, tk = q.tk, f = q.D * lerp(3.4, clamp(6.4 - 1.25 * (q.e || 0), 2.8, 32), tk), b = lerp(7.4, clamp(3 + 0.6 * (q.e || 0), 1.9, 5.4), tk) * (portrait ? 1.2 : 1) + (q.air ? Math.min(3, (R.hop || 0) * 0.7) : 0); want.set(rp.x + SPOT.lx * f + SPOT.dx * b, lerp(Math.max(1.9, rp.y * 0.7 + 1.3), rp.y + 1.0, tk), rp.z + SPOT.lz * f + SPOT.dz * b); { const g = q.D * lerp(1.6, 0.4, tk); look.set(rp.x - SPOT.dx * 0.6 - SPOT.lx * g, rp.y + 0.7, rp.z - SPOT.dz * 0.6 - SPOT.lz * g); }
   } else if (sk > 0.01 && m < 3) {
     want.lerp(V3(rp.x + 11 * SPOT.dx, rp.y + 3.6, rp.z + 11 * SPOT.dz), sk); look.lerp(V3(rp.x - 3 * SPOT.dx, rp.y + 1.3, rp.z - 3 * SPOT.dz), sk);   // siempre desde la playa: izquierda y derecha no cambian
+  }
+  const dentro = !!(R.sw && m < 3 && (CAM.tubo ? R.sw.tk > 0.5 : R.sw.tk > 0.62) && R.sw.e > -19);   // en el tubo la cámara va detrás, dentro, mirando a la salida
+  if (dentro !== !!CAM.tubo || !!R.sw && !CAM.ola) { CAM.tubo = dentro; CAM.off = CAM.lookOff = null; }
+  CAM.ola = !!R.sw; if (dentro) {
+    const q = R.sw, A = q.A || 2.5, f = q.D * (portrait ? 3.6 : 3.1), d = (0.16 * A - q.d);
+    want.set(rp.x - SPOT.lx * f + SPOT.dx * d, 0.58 * A, rp.z - SPOT.lz * f + SPOT.dz * d);
+    look.set(rp.x + SPOT.lx * q.D * 3 + SPOT.dx * d * 0.7, want.y - 0.12 * A, rp.z + SPOT.lz * q.D * 3 + SPOT.dz * d * 0.7);
   }
   const k = amort(dt, m === 2 ? 7 : R.sw ? (R.sw.air ? 8 : 3) : 4);
   CAM.off = (CAM.off || want.clone().sub(rp)).lerp(want.sub(rp), k);
@@ -58,6 +65,6 @@ function updateCamera(dt) {
   const gira = m < 4 && RUMBO.navega();   // lo que haya movido el dedo (rumbo.js)
   CAM.pos.copy(rp).add(gira ? RUMBO.encuadra(CAM.off) : CAM.off); if (gira) RUMBO.sube(CAM.pos, rp);
   CAM.look.copy(rp).add(gira ? RUMBO.encuadra(CAM.lookOff) : CAM.lookOff);
-  CAM.pos.y = Math.max(CAM.pos.y, surfaceH(CAM.pos.x, CAM.pos.z, GAME.t) + 0.6, groundH(CAM.pos.x, CAM.pos.z) + 0.8, rp.y + (R.sw ? 0.6 : 2.5 * sk));
+  if (!dentro) CAM.pos.y = Math.max(CAM.pos.y, surfaceH(CAM.pos.x, CAM.pos.z, GAME.t) + 0.6, groundH(CAM.pos.x, CAM.pos.z) + 0.8, rp.y + (R.sw ? 0.6 : 2.5 * sk));
   camera.position.copy(CAM.pos); camera.lookAt(CAM.look);
 }
