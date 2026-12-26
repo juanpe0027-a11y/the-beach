@@ -311,10 +311,13 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
   }
   const leafM = MAT(0xffffff, 0.9, 0, { map: leafT, alphaTest: 0.42, side: T.DoubleSide, vertexColors: true });
   // (dentro del campo de fútbol no crece nada)
+  // ni en el paseo de Canet: ahí solo están las palmeras, las adelfas y los setos que se plantan aposta (canet.js)
+  const enPaseo = (x, z) => URB.pc.some((a, i, P) => { const b = P[i + 1]; if (!b) return false; const dx = b[0] - a[0], dz = b[1] - a[1], u = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(x - a[0] - dx * u, z - a[1] - dz * u) < 6; });
   const trees = [], trunks = [], bushes = [], greens = [0xe2ecc2, 0xd2e0b0, 0xc4d8b4, 0xf0f0cc, 0xd8dcaa], Q = TERR.T;
   for (let i = 0; i < Q.length; i += 3) {
     if (IS_MOBILE && (i / 3) % 5 > 2) continue; { const c = URB.cls(Q[i] / 4, Q[i + 1] / 4); if (c === 1 || c === 4 || c === 2 && Q[i + 2] >> 8) continue; const x = Q[i] / 4, z = Q[i + 1] / 4, r = (Q[i + 2] & 255) / 20 * 1.15 + 0.3; if (x > -420 && x < 345 && [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r], [r * 0.7, -r * 0.7], [-r * 0.7, -r * 0.7]].some(([a, b]) => URB.cls(x + a, z + b) === 7)) continue; }   // la pista, despejada
     if (AVENIDA.libre(Q[i] / 4, Q[i + 1] / 4) || CANET.libre(Q[i] / 4, Q[i + 1] / 4)) continue;
+    if (enPaseo(Q[i] / 4, Q[i + 1] / 4)) continue;
     if (enCampo(Q[i] / 4, Q[i + 1] / 4, 5 + (Q[i + 2] & 255) / 20)) continue;
     if (TRAZO.libre(Q[i] / 4, Q[i + 1] / 4, 5 + (Q[i + 2] & 255) / 16)) continue;   // ni en el circuito de buggys
     const x = Q[i] / 4, z = Q[i + 1] / 4, r = (Q[i + 2] & 255) / 20, bush = Q[i + 2] >> 8, y = groundH(x, z), k = (i * 7 % 13) / 13;
