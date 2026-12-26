@@ -104,7 +104,7 @@ async function juegan() {
     } catch (e) { nota = e.message.split('\n')[0]; }
     const err = [...A.unicos(a0).map(e => 'Ana: ' + e), ...B.unicos(b0).map(e => 'Beto: ' + e)]; if (err.length) { ok = false; nota += ' ' + err.join(' · '); } di(ok, 'Beto ve a Ana: ' + n, nota);
   }
-  if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('motocross')) await motocross(); if (toca('grua') && await A.js('return !!window.__CAR')) await puerto(); if (toca('bar') && await A.js('return !!window.__SEN') && await B.js('return !!window.__SEN')) await bar(); if (toca('voley') && await A.js('return !!window.__VOL') && await B.js('return !!window.__VOL')) await voley(); if (toca('tenis') && await A.js('return !!(window.__TEN&&TENIS.net)') && await B.js('return !!(window.__TEN&&TENIS.net)')) await tenis(); if (toca('zodiac') && await A.js('return !!window.__ZOD') && await B.js('return !!window.__ZOD')) await zodiac(); if (toca('pasajero')) await pasajero(); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
+  if (toca('minigolf') && await A.js('return !!window.__GOL') && await B.js('return !!window.__GOL')) await minigolf(); if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('motocross')) await motocross(); if (toca('grua') && await A.js('return !!window.__CAR')) await puerto(); if (toca('bar') && await A.js('return !!window.__SEN') && await B.js('return !!window.__SEN')) await bar(); if (toca('voley') && await A.js('return !!window.__VOL') && await B.js('return !!window.__VOL')) await voley(); if (toca('tenis') && await A.js('return !!(window.__TEN&&TENIS.net)') && await B.js('return !!(window.__TEN&&TENIS.net)')) await tenis(); if (toca('zodiac') && await A.js('return !!window.__ZOD') && await B.js('return !!window.__ZOD')) await zodiac(); if (toca('pasajero')) await pasajero(); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
   di(!raras.size, 'los datos de la sala no han cambiado de forma', [...raras].join(' · '));
   const nuevas = Object.keys(vista).filter(k => !CONOCIDA[k]);
   if (hay('--apunta')) { const t = { ...CONOCIDA }; for (const k in vista) t[k] = junta(t[k], vista[k]); writeFileSync(FICHA, JSON.stringify(Object.fromEntries(Object.entries(t).sort(([a], [b]) => a < b ? -1 : 1)), null, 1) + '\n'); console.log('Apuntadas en sala.json: ' + (nuevas.join(' ') || 'ninguna nueva')); } else if (nuevas.length) console.log('AVISO  claves nuevas en la sala: ' + nuevas.join(' ') + ' · si son a propósito, pasa --apunta');
@@ -230,6 +230,24 @@ async function voley() {
   await B.js('clearInterval(__ia);VOLEY.sal()'); di(await A.hasta('VOLEY.S.on&&VOLEY.S.oc.filter(Boolean).length===1', 9000), 'Beto se va y vuelve el del juego'); await A.js('clearInterval(__ia);VOLEY.sal()');
   di(A.errores.length + B.errores.length === e0, 'el vóley, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
   for (const p of los) await p.js(`setPh('free');const p=PLACES[0];landAt(p[1]+3,p[2])`);
+}
+// los dos se juntan en la taquilla, empiezan a la vez, tiran por turnos y ven lo mismo; si uno se va, el otro sigue
+async function minigolf() {
+  const e0 = A.errores.length + B.errores.length, los = [A, B], ve = t => Promise.all(los.map(p => p.js(`return ${t}`)));
+  for (const p of los) { await p.js(`IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');MINIGOLF.llega()`); await p.juega(1500); await p.js('MENUS.cierra();MINIGOLF.entra()'); }
+  di(await A.hasta('MINIGOLF.otros(0).length===1', 6000) && await B.hasta('MINIGOLF.otros(0).length===1', 6000), 'Ana y Beto se ven en la taquilla del minigolf');
+  await A.js('MINIGOLF.empieza(3)'); di(await B.hasta('MINIGOLF.S.fase===1', 6000), 'Ana empieza y Beto entra con ella');
+  const x = `JSON.stringify([MINIGOLF.S.P.c,MINIGOLF.S.P.t,MINIGOLF.S.P.id])`, q = await ve(x); di(q[0] === q[1] && (await ve('MINIGOLF.meToca()')).filter(Boolean).length === 1, 'es la misma partida y le toca solo a uno', q[0]);
+  const quien = []; let malo = 0;
+  for (let i = 0; i < 6; i++) {
+    let k = -1; for (let j = 0; j < 40 && k < 0; j++) { k = (await ve('MINIGOLF.meToca()')).indexOf(true); if (k < 0) await espera(300); }
+    if (k < 0) break; quien.push(k); await los[k].js(`MINIGOLF.tira(${i < 2 ? 0.35 : -0.5},.42)`);
+    if (!await los[1 - k].hasta('MINIGOLF.S.sim', 4000)) malo++; await espera(5200);
+    const b = await ve('JSON.stringify(MINIGOLF.S.P.b)'); if (b[0] !== b[1]) malo++;
+  }
+  di(quien.length === 6 && quien.every((k, i) => !i || k !== quien[i - 1]) && !malo, 'tiran uno cada vez y la bola acaba en el mismo sitio en los dos', `${quien.join('')} mal ${malo}`);
+  await los[quien[0]].js('MINIGOLF.sal()'); const otro = los[1 - quien[0]]; di(await otro.hasta('MINIGOLF.meToca()&&MINIGOLF.S.P.b.some(b=>b[3]===2)', 12000), 'uno se va y el otro sigue jugando'); await otro.js('MINIGOLF.sal()');
+  di(A.errores.length + B.errores.length === e0, 'el minigolf, sin errores', [...A.unicos(), ...B.unicos()].join(' · ')); for (const p of los) await p.js(`setPh('free');const p=PLACES[0];landAt(p[1]+3,p[2])`);
 }
 async function tenis() {
   const e0 = A.errores.length + B.errores.length, los = [A, B], ve = t => Promise.all(los.map(p => p.js(`return ${t}`)));

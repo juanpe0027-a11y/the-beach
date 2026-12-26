@@ -669,7 +669,7 @@ body.buz #mpEq {
   display: block;
 }
 /* subirse a un barco, las escaleras y la documentación */
-:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut, #bTen, #bVol, #bBas, #bPis, #bGru, #bCar, #bCaj, #bSil) {
+:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut, #bTen, #bVol, #bBas, #bPis, #bGru, #bCar, #bCaj, #bSil, #bGol) {
   padding: 13px 20px 13px 50px !important;
   border: 3px solid #fff !important;
   border-radius: 16px !important;
@@ -2065,7 +2065,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #bPis,
 #bGru,
 #bCar,
-#bCaj, #bSil {
+#bCaj, #bSil, #bGol {
   position: fixed;
   z-index: 4;
   left: 50%;
@@ -2083,7 +2083,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #bPis::first-letter,
 #bGru::first-letter,
 #bCar::first-letter,
-#bCaj::first-letter, #bSil::first-letter {
+#bCaj::first-letter, #bSil::first-letter, #bGol::first-letter {
   text-transform: uppercase;
 }
 #hud:is(.fut, .gru) :is(#bJump, #stR, #bRun, #vid, #bArena) {
@@ -2490,7 +2490,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #bPis,
   #bGru,
   #bCar,
-  #bCaj, #bSil {
+  #bCaj, #bSil, #bGol {
     bottom: calc(300px + env(safe-area-inset-bottom));
   }
   #hud:is(.fut, .gru) #trick {
@@ -2707,4 +2707,245 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 }
 #marAv.ve {
   opacity: 1;
+}
+/* ---------- El minigolf (minigolf.js) */
+#hud.golf :is(#stL, #stR) {
+  display: none !important;
+}
+#golT {
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+  touch-action: none;
+}
+:is(#golT, #golM, #golB, #golE)[hidden] {
+  display: none;
+}
+#golM {
+  position: absolute;
+  left: 45%;
+  top: calc(10px + env(safe-area-inset-top));
+  transform: translateX(-50%);
+  max-width: 46vw;
+  padding: 7px 14px;
+  border-radius: 12px;
+  background: rgba(13, 22, 32, 0.86);
+  color: #fff;
+  font: 600 14px/1.35 var(--mbody);
+  text-align: center;
+  white-space: nowrap;
+}
+#golM u {
+  text-decoration: none;
+  opacity: 0.7;
+}
+#golM p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin: 6px 0 0;
+}
+#golM span {
+  padding: 3px 9px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.13);
+}
+#golM .va {
+  background: var(--sun);
+  color: var(--mink);
+}
+#golM .ya {
+  opacity: 0.6;
+}
+#golM em {
+  align-self: center;
+  color: #ffb347;
+  font-style: normal;
+  font-weight: 800;
+}
+:is(#golM, #golE) i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+#golB .fu {
+  position: absolute;
+  left: 50%;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(260px, 52vw);
+  height: 16px;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 10px;
+  background: rgba(13, 22, 32, 0.7);
+  opacity: 0;
+}
+#golB .fu.on {
+  opacity: 1;
+}
+#golB .fu i {
+  display: block;
+  height: 100%;
+}
+#golB .vi {
+  position: absolute;
+  right: calc(var(--pr) + 14px);
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  width: 76px;
+  height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--osc);
+  color: #fff;
+  pointer-events: auto;
+  touch-action: manipulation;
+  font: 700 14px/1 var(--mbody);
+}
+#golB .vi.on {
+  background: var(--sun);
+  color: var(--mink);
+}
+#golB .vi.no {
+  opacity: 0.55;
+}
+#golB .vi svg {
+  width: 26px;
+  height: 26px;
+}
+#golE {
+  position: absolute;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: 94vw;
+  box-sizing: border-box;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #fbf6e6;
+  color: #1d2a33;
+  pointer-events: auto;
+  font: 500 15px/1.4 var(--mbody);
+}
+#golE.esp {
+  width: 340px;
+  left: auto;
+  right: calc(var(--pr) + 14px);
+  transform: none;
+}
+#golE h3 {
+  margin: 0 0 6px;
+  font: 800 20px/1.2 var(--mbody);
+}
+#golE p {
+  margin: 0 0 8px;
+}
+#golE ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+#golE li {
+  padding: 4px 10px;
+  border-radius: 9px;
+  background: #e9dfc3;
+  font-weight: 700;
+}
+#golE .bo {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+#golE button {
+  flex: 1;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #1d5f74;
+  color: #fff;
+  white-space: nowrap;
+  touch-action: manipulation;
+  font: 700 16px/1 var(--mbody);
+}
+#golE button.no {
+  background: #e0d5b6;
+  color: #1d2a33;
+}
+#golE table {
+  margin: 0 auto;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+#golE :is(td, th) {
+  padding: 4px 7px;
+  text-align: center;
+}
+#golE th {
+  max-width: 110px;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#golE .ca {
+  border-bottom: 2px solid #1d5f74;
+  font-size: 13px;
+}
+#golE .pa {
+  color: #6b6756;
+  font-size: 13px;
+}
+#golE .yo {
+  background: #efe5c8;
+}
+#golE .mb {
+  color: #14803c;
+  font-weight: 800;
+}
+#golE .ma {
+  color: #b3391f;
+}
+#golE .to {
+  font-weight: 800;
+}
+#golE.mini {
+  padding: 9px 13px;
+  font-size: 14px;
+}
+#golE.mini h3 {
+  font-size: 16px;
+}
+@media (orientation: portrait) and (max-width: 620px) {
+  #golM {
+    left: 50%;
+    top: calc(162px + env(safe-area-inset-top));
+    max-width: 94vw;
+    font-size: 13px;
+  }
+  #golE.esp {
+    right: auto;
+    left: 50%;
+    width: 92vw;
+    transform: translateX(-50%);
+  }
+  #golE :is(td, th) {
+    padding: 4px 5px;
+  }
+  #hud.golf #trick {
+    top: calc(268px + env(safe-area-inset-top)) !important;
+  }
 }
