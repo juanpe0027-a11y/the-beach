@@ -122,7 +122,7 @@ const MANDOS = (() => {
       case 'bbuc':
         return 'mira';
       case 'ketch':
-        return KET.on.seat ? 'mira' : KET.on.sails ? 'vela' : 'pal';
+        return KET.on.seat || KET.S.anc ? 'mira' : KET.on.sails ? 'vela' : 'pal';
       case 'pesca':
         return PES.on.fish ? 'cana' : PES.on.seat ? 'mira' : 'pal';
       case 'boat':
@@ -169,10 +169,10 @@ const MANDOS = (() => {
     }
   }
 
-  // ---- SALIR: junta «al puerto» y «al agua», que ocupaban media pantalla
+  // ---- SALIR: junta «al puerto» y «al agua», que ocupaban media pantalla. En el velero no hace falta: AL AGUA está a la vista
   $('w_bPort').dataset.a = 'port';
   $('w_bOff').dataset.a = 'off';
-  for (const c of [$('ketBar'), $('pesBar'), document.querySelector('.wbt')]) {
+  for (const c of [$('pesBar'), document.querySelector('.wbt')]) {
     const s = document.createElement('button'),
       port = c.querySelector('[data-a=port]'),
       off = c.querySelector('[data-a=off]');
