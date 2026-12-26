@@ -257,6 +257,9 @@ async function motos() {
   const g = await salta(false, 0); di(g && g.met > 9 && g.como === 'perfecto', 'salta la rampa solo con el gas', g && g.met + ' m');
   const a = await salta(true, 0.55); di(a && a.imp > 0.6 && a.met > g.met + 5, 'y mucho más con impulso', a && a.met + ' m');
   di(a && a.como !== 'caida' && a.N.includes('Backflip'), 'mortal hacia atrás', JSON.stringify(a));
+  // sin volver a empezar: el impulso se puede cargar otra vez
+  const carga = async () => { await js('IN.btn.caba=true'); const c = await hasta('CAR.mx.f&&CAR.mx.f.carga>.5', 2500); await js('IN.btn.caba=false'); await espera(500); return c; };
+  di(await carga() && await carga(), 'el impulso se carga una y otra vez');
   const b = await salta(true, 0.95); di(b && b.como === 'caida' && await hasta(`WK.ph==='free'&&MOTOX.L[0].mx.tum`, 3000), 'si no suelta a tiempo, se cae y la moto queda tumbada', JSON.stringify(b));
   di(await hasta(`!document.getElementById('mxO').hidden`, 4000), 'después de caerse sale «Otra vez»'); await js(`document.getElementById('mxO').click()`);
   di(await hasta(`WK.ph==='drive'&&CAR.K.cross&&!CAR.mx.tum&&CAR.v>1&&document.getElementById('mxO').hidden`, 3000), 'y vuelve a la moto, antes de la rampa');

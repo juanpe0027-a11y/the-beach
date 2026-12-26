@@ -59,7 +59,7 @@ const MXFIS = (() => {
       }
       if (b.tiron > 0) {
         if (toca) b.vy += (C.TIRON * b.fuerza * h) / C.TT;
-        b.tiron -= h;
+        b.tiron = Math.max(0, b.tiron - h);
       }
       let al = par / C.I;
       if (toca) {
