@@ -1050,7 +1050,7 @@ A PULMÓN: siempre que nadas tienes BAJAR; te pones unas gafas de bucear (con la
 
 - Ofrece: `APN` (5)
 - Lo usan: barcos.js, sala.js, juego.js, buceo.js, ancla.js
-- Depende de: escenario.js, fondo.js, tierra.js, pantalan.js, complejo.js, estado.js, viaje.js, barcos.js, andar.js, material.js, camara.js, sonido.js, humano.js, controles.js, viento.js, buceo.js, velero.js, pesca.js, jeep.js, ancla.js, sala.js, actividades.js
+- Depende de: pantalan.js, escenario.js, fondo.js, tierra.js, complejo.js, estado.js, viaje.js, barcos.js, andar.js, material.js, camara.js, sonido.js, humano.js, controles.js, viento.js, buceo.js, velero.js, pesca.js, jeep.js, ancla.js, sala.js, actividades.js
 
 ## ancla.js
 

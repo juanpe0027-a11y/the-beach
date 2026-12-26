@@ -14,7 +14,11 @@ const APN = (() => {
   // =====================================================================================
   //  EL FONDO: el mismo para todos, porque sale de las coordenadas
   // =====================================================================================
-  const base = (x, z) => { const g = marAt(x, z) === 3 ? -3 : groundH(x, z); return g - 6 * smooth(70, 520, shoreZ(x) - z) * smooth(-1.9, -2.8, g); };   // hasta 9 m, mar adentro
+  const [MEDIO, LEJOS] = [600, 1200].map(u => { const p = pw(u, 0); return shoreZ(p[0]) - p[1]; });   // de la orilla a la mitad del Pantalán y a su punta
+  function base(x, z) {   // 8 m a la altura de la mitad del Pantalán y 16 en la punta
+    const g = marAt(x, z) === 3 ? -3 : groundH(x, z), d = shoreZ(x) - z;
+    return g - (5 * clamp((d - 70) / (MEDIO - 70), 0, 1) + 8 * clamp((d - MEDIO) / (LEJOS - MEDIO), 0, 1)) * smooth(-1.9, -2.8, g);
+  }
   const CEL = 25;
   function macizos(x, z, r) {   // los que caen cerca: x, z, radio, altura
     const L = [], a = Math.floor((x - r) / CEL), b = Math.floor((x + r) / CEL), c = Math.floor((z - r) / CEL), d = Math.floor((z + r) / CEL);
