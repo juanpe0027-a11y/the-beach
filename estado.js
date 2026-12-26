@@ -100,6 +100,7 @@ function zoneName(x, z) {
   if (window.__MUE) { const n = MUELLE.zona(x, z); if (n) return n; }
   if (x < -1840) return 'PLAYA DE ALMARDÀ';
   if (x < -790) return on ? 'PASEO MARÍTIMO · CANET' : 'PLAYA DE CANET';
+  if (Math.hypot(x + 426, z + 48) < 45) return 'PLAYA DE PERROS';
   if (x < -330) return 'NÁUTICO · CANET';
   if (x < 345) return 'DESEMBOCADURA DEL PALANCIA';
   if (x < 520) return 'EL ESPIGÓN';

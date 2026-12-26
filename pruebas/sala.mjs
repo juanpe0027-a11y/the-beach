@@ -104,7 +104,7 @@ async function juegan() {
     } catch (e) { nota = e.message.split('\n')[0]; }
     const err = [...A.unicos(a0).map(e => 'Ana: ' + e), ...B.unicos(b0).map(e => 'Beto: ' + e)]; if (err.length) { ok = false; nota += ' ' + err.join(' · '); } di(ok, 'Beto ve a Ana: ' + n, nota);
   }
-  if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('grua') && await A.js('return !!window.__CAR')) await puerto(); if (toca('bar') && await A.js('return !!window.__SEN') && await B.js('return !!window.__SEN')) await bar(); if (toca('tenis') && await A.js('return !!(window.__TEN&&TENIS.net)') && await B.js('return !!(window.__TEN&&TENIS.net)')) await tenis(); if (toca('zodiac') && await A.js('return !!window.__ZOD') && await B.js('return !!window.__ZOD')) await zodiac(); if (toca('pasajero')) await pasajero(); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
+  if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('grua') && await A.js('return !!window.__CAR')) await puerto(); if (toca('bar') && await A.js('return !!window.__SEN') && await B.js('return !!window.__SEN')) await bar(); if (toca('voley') && await A.js('return !!window.__VOL') && await B.js('return !!window.__VOL')) await voley(); if (toca('tenis') && await A.js('return !!(window.__TEN&&TENIS.net)') && await B.js('return !!(window.__TEN&&TENIS.net)')) await tenis(); if (toca('zodiac') && await A.js('return !!window.__ZOD') && await B.js('return !!window.__ZOD')) await zodiac(); if (toca('pasajero')) await pasajero(); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
   di(!raras.size, 'los datos de la sala no han cambiado de forma', [...raras].join(' · '));
   const nuevas = Object.keys(vista).filter(k => !CONOCIDA[k]);
   if (hay('--apunta')) { const t = { ...CONOCIDA }; for (const k in vista) t[k] = junta(t[k], vista[k]); writeFileSync(FICHA, JSON.stringify(Object.fromEntries(Object.entries(t).sort(([a], [b]) => a < b ? -1 : 1)), null, 1) + '\n'); console.log('Apuntadas en sala.json: ' + (nuevas.join(' ') || 'ninguna nueva')); } else if (nuevas.length) console.log('AVISO  claves nuevas en la sala: ' + nuevas.join(' ') + ' · si son a propósito, pasa --apunta');
@@ -197,6 +197,25 @@ async function bar() {
   di(A.errores.length + B.errores.length === e0, 'el bar, sin errores', [...A.unicos(), ...B.unicos()].join(' · ')); for (const p of [A, B]) await p.js(`const p=PLACES[0];landAt(p[1]+3,p[2])`);
 }
 // los dos en la misma pista: juegan entre ellos, cada uno se ve abajo, la pelota va de uno a otro y el marcador es el mismo
+async function voley() {
+  const e0 = A.errores.length + B.errores.length, los = [A, B], ve = t => Promise.all(los.map(p => p.js(`return ${t}`)));
+  for (const p of los) { await p.js(`IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');VOLEY.llega(1)`); di(await p.hasta('VOLEY.S.listo', 20000), 'aparece el partido de vóley'); }
+  await A.js('MENUS.cierra();VOLEY.entra()'); await A.juega(1200); await B.js('MENUS.cierra();VOLEY.entra()'); await espera(1500);
+  const pu = await ve('[VOLEY.S.yo,VOLEY.S.cl,VOLEY.S.oc.filter(Boolean).length]');
+  di(pu[0][0] !== pu[1][0] && pu[0][1] === pu[1][1] && pu.every(q => q[2] === 2), 'los dos en el mismo partido, cada uno en su puesto', JSON.stringify(pu));
+  for (const p of los) await p.js(`window.__ia=setInterval(()=>{const V=VOLEY;if(V.M.fase==='saque'&&V.M.saca===V.S.yo||V.M.a===V.S.yo)V.pulsa('corre')},120)`);
+  let n = 0, ig = 0; const mal = [];
+  for (let i = 0; i < 30; i++) {
+    await espera(1000); const q = await ve('[VOLEY.S.N,VOLEY.M.pts.join("-"),VOLEY.B.u,VOLEY.B.v,VOLEY.M.fase]');
+    if (q[0][0] !== q[1][0] || q[0][4] !== 'juego' || q[1][4] !== 'juego') continue;
+    n++; if (q[0][1] === q[1][1] && Math.hypot(q[0][2] - q[1][2], q[0][3] - q[1][3]) < 3) ig++; else mal.push(q);
+  }
+  di(n > 5 && ig >= n * 0.8, 'la pelota va por el mismo sitio en los dos', `${ig}/${n} ${JSON.stringify(mal.slice(0, 3))}`);
+  const m = await ve('[VOLEY.S.N,...VOLEY.M.pts]'); di(m[0][0] > 6 && m[0][1] + m[0][2] > 0, 'se juega y se puntúa', JSON.stringify(m));
+  await B.js('clearInterval(__ia);VOLEY.sal()'); di(await A.hasta('VOLEY.S.on&&VOLEY.S.oc.filter(Boolean).length===1', 9000), 'Beto se va y vuelve el del juego'); await A.js('clearInterval(__ia);VOLEY.sal()');
+  di(A.errores.length + B.errores.length === e0, 'el vóley, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
+  for (const p of los) await p.js(`setPh('free');const p=PLACES[0];landAt(p[1]+3,p[2])`);
+}
 async function tenis() {
   const e0 = A.errores.length + B.errores.length, los = [A, B], ve = t => Promise.all(los.map(p => p.js(`return ${t}`)));
   await A.js(`IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');TENIS.llega(1)`); await espera(500); await A.js('MENUS.cierra();TENIS.entra()'); await A.juega(1500);
