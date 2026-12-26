@@ -62,7 +62,14 @@ function polar(twa) {
   if (twa < 150) return lerp(1, 0.8, (twa - 100) / 50);
   return lerp(0.8, 0.55, (twa - 150) / 30);
 }
-function sailName(twa) { return twa < 12 ? 'PROA AL VIENTO' : twa < 70 ? 'CEÑIDA' : twa < 110 ? 'TRAVÉS' : twa < 150 ? 'LARGO' : 'EMPOPADA'; }
+// la de kite y wing, con la tabla que pasó Juanpe: contra el viento (35° a cada lado) nada · ceñida, media-alta · través, buena ·
+// largo, la máxima · empopada, la menor. La de arriba se queda para el velero
+const TABLA_V = [[0, 0], [22, 0], [35, 0.42], [50, 0.78], [70, 0.86], [90, 0.92], [115, 1.04], [140, 1.04], [160, 0.8], [180, 0.55]];
+function polarTabla(twa) {
+  const i = Math.max(1, TABLA_V.findIndex(p => p[0] >= Math.min(twa, 180))), [a, v] = TABLA_V[i - 1], [b, w] = TABLA_V[i];
+  return lerp(v, w, clamp((twa - a) / (b - a), 0, 1));
+}
+function sailName(twa) { return twa < 30 ? 'PROA AL VIENTO' : twa < 75 ? 'CEÑIDA' : twa < 105 ? 'TRAVÉS' : twa < 155 ? 'LARGO' : 'EMPOPADA'; }
 
 // =====================================================================================
 //  MODOS

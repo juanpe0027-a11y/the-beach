@@ -38,7 +38,8 @@ function computePose(t) {
   } else if (m === 'wing') {
     // el ala delante y por encima, con el borde de ataque hacia proa y la envergadura inclinada
     WP.C.copy(J.ch).add(V3(sb * 0.05, 0.32 - 0.1 * (1 - pw) + 0.1 * (R.surge || 0), 0.62 - 0.2 * (R.surge || 0)));   // con el tirón, el ala hacia el pecho
-    WP.Y.set(sb * Math.cos(0.5), Math.sin(0.5), 0).normalize();
+    const af = RUMBO.alaFuera(); WP.C.x += sb * 0.3 * af;   // el ala se va hacia proa o hacia popa si no está en su sitio
+    WP.Y.set(sb * Math.cos(0.5 - 0.5 * af), Math.sin(0.5 - 0.5 * af), 0).normalize();
     WP.X.set(0, 0.75, -0.66 + 0.4 * (1 - pw)); WP.X.addScaledVector(WP.Y, -WP.X.dot(WP.Y)).normalize();
     WP.Z.crossVectors(WP.X, WP.Y);
     if (WP.Z.z < 0) { WP.X.negate(); WP.Z.negate(); }   // el lado cóncavo (puntas y asas) mira al rider
@@ -130,6 +131,11 @@ function updateKite(dt) {
   // con inercia: la velocidad cambia de dirección poco a poco, como una cometa de verdad
   const vT = vmax * (0.3 + 0.7 * R.power) * (1 + 0.9 * (R.surge || 0)), ki = clamp(dt * (2.2 + 4 * (R.surge || 0)), 0, 1);   // con el tirón la cometa acelera
   let vx = lerp(KITE.vx || 0, Math.sin(KITE.psi) * vT, ki), vy = lerp(KITE.vy || 0, Math.cos(KITE.psi) * vT, ki);
+  const guia = RUMBO.cometa(vT);   // con los mandos de rumbo.js va a un punto y se queda en él; el morro mira a donde corre y, parada, hacia fuera
+  if (guia) {
+    vx = lerp(KITE.vx || 0, guia.x, clamp(dt * 8, 0, 1)); vy = lerp(KITE.vy || 0, guia.y, clamp(dt * 8, 0, 1));
+    KITE.psi += angDiff(KITE.psi, Math.hypot(vx, vy) > 0.3 ? Math.atan2(vx, vy) : Math.atan2(KITE.kx, KITE.el / HP)) * clamp(dt * 5, 0, 1);
+  }
   const nx = KITE.kx / (e0 || 1), ny = KITE.el / HP / (e0 || 1), out = vx * nx + vy * ny;
   const outOk = Math.max(0, 0.96 - e0) * 4;   // cuanto más cerca del borde, menos puede seguir hacia fuera: frena sin golpe
   if (out > outOk) { const f = (out - outOk) * clamp(dt * 14, 0, 1); vx -= f * nx; vy -= f * ny; }
@@ -144,7 +150,7 @@ function updateKite(dt) {
   // el borde: no lo pasa, y sin tocar la barra el morro se queda mirando hacia fuera (aparcada)
   const e = Math.hypot(KITE.kx, KITE.el / HP);
   if (e > 0.97) { KITE.kx *= 0.97 / e; KITE.el *= 0.97 / e; }
-  if (e > 0.8 && Math.abs(KITE.tilt) < 0.3) KITE.psi += angDiff(KITE.psi, Math.atan2(KITE.kx, KITE.el / HP)) * clamp(dt * 2.5 * (e - 0.8) / 0.17, 0, 1);
+  if (!guia && e > 0.8 && Math.abs(KITE.tilt) < 0.3) KITE.psi += angDiff(KITE.psi, Math.atan2(KITE.kx, KITE.el / HP)) * clamp(dt * 2.5 * (e - 0.8) / 0.17, 0, 1);
   // abajo, junto al agua: no baja más; si el morro apunta al agua se endereza y sigue volando en horizontal a un metro
   if (KITE.el <= elLo + 0.1 && Math.cos(KITE.psi) < 0) KITE.psi += angDiff(KITE.psi, (Math.sign(Math.sin(KITE.psi)) || sd) * HP) * clamp(dt * 3 * smooth(elLo + 0.1, elLo, KITE.el), 0, 1);
   if (KITE.el < elLo) KITE.el = elLo;

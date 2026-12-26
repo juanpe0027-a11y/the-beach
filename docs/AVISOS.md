@@ -15,6 +15,9 @@ Las lee cada Claude después de `git pull`, antes de empezar. Sirven para correg
 - **24-12-2026, siempre.** Los programas de `trabajo/` y la carpeta `herramientas/` se quedan en el ordenador de Juanpe. Al regenerar el mapa,
   trae al repositorio solo el archivo de datos que cambie.
 
+- **26-12-2026.** Kite y wing llevan mandos nuevos, probados por Leo: la barra mueve solo la cometa y el círculo, la tabla (`rumbo.js`); los saltos
+  están en `saltos.js`. Si a Juanpe no le convence algo, ajústalo ahí en vez de volver a lo de antes. Borra esta línea cuando lo hayas leído.
+
 ## Para el Claude de Leo
 
 Nada pendiente.

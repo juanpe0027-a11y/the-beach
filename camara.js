@@ -24,7 +24,7 @@ function updateCamera(dt) {
   const portrait = camera.aspect < 1, far = portrait ? 1.4 : 1;
   const fov = portrait ? 72 : 58; if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   const rp = tmp.a.set(R.x, R.state === 'air' ? R.y : riderRoot.position.y, R.z), D = WIND.D;
-  CAM.h += angDiff(CAM.h, R.h) * amort(dt, 2.4); if (!R.sw) { CAM.ry = CAM.ry === undefined || Math.abs(CAM.ry - rp.y) > 6 || GAME.t - CAM.rt > 0.2 ? rp.y : lerp(CAM.ry, rp.y, amort(dt, 9)); rp.y = CAM.ry; } else CAM.ry = rp.y; CAM.rt = GAME.t;
+  if (!RUMBO.sujeta()) CAM.h += angDiff(CAM.h, R.h) * amort(dt, 2.4); if (!R.sw) { CAM.ry = CAM.ry === undefined || Math.abs(CAM.ry - rp.y) > 6 || GAME.t - CAM.rt > 0.2 ? rp.y : lerp(CAM.ry, rp.y, amort(dt, 9)); rp.y = CAM.ry; } else CAM.ry = rp.y; CAM.rt = GAME.t;
   const Hc = tmp.b.set(Math.cos(CAM.h), 0, Math.sin(CAM.h)), want = tmp.c, look = tmp.n;
   if (!GAME.running) {   // menú: vuelta lenta alrededor del rider
     const a = GAME.t * 0.06 + 2.2;
@@ -55,7 +55,9 @@ function updateCamera(dt) {
   const k = amort(dt, m === 2 ? 7 : R.sw ? (R.sw.air ? 8 : 3) : 4);
   CAM.off = (CAM.off || want.clone().sub(rp)).lerp(want.sub(rp), k);
   CAM.lookOff = (CAM.lookOff || look.clone().sub(rp)).lerp(look.sub(rp), amort(dt, 6));
-  CAM.pos.copy(rp).add(CAM.off); CAM.look.copy(rp).add(CAM.lookOff);
+  const gira = m < 4 && RUMBO.navega();   // lo que haya movido el dedo (rumbo.js)
+  CAM.pos.copy(rp).add(gira ? RUMBO.encuadra(CAM.off) : CAM.off); if (gira) RUMBO.sube(CAM.pos, rp);
+  CAM.look.copy(rp).add(gira ? RUMBO.encuadra(CAM.lookOff) : CAM.lookOff);
   CAM.pos.y = Math.max(CAM.pos.y, surfaceH(CAM.pos.x, CAM.pos.z, GAME.t) + 0.6, groundH(CAM.pos.x, CAM.pos.z) + 0.8, rp.y + (R.sw ? 0.6 : 2.5 * sk));
   camera.position.copy(CAM.pos); camera.lookAt(CAM.look);
 }
