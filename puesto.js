@@ -108,6 +108,22 @@ function ponGorra(h, c, k = 1, dy = 0) {   // gorra de visera, colgada del hueso
   const inn = h.root;
   inn.updateMatrixWorld(true); const g = new T.Mesh(mergeParts([[new T.SphereGeometry(0.108, 22, 12, 0, TAU, 0, Math.PI / 2), c, [0, 0.08, 0.006], [0, 0, 0], [0.95, 0.95, 1.12]], [new T.CylinderGeometry(0.108, 0.108, 0.014, 26, 1, true), c, [0, 0.075, 0.006], [0, 0, 0], [0.95, 1, 1.12]], [new T.CylinderGeometry(0.088, 0.088, 0.009, 22, 1, false, -Math.PI / 2, Math.PI), c, [0, 0.07, 0.1], [0.2, 0, 0], [1, 1, 1.05]], [new T.CylinderGeometry(0.01, 0.01, 0.01, 10), c, [0, 0.184, 0.006]]]), MAT(0xffffff, 0.85, 0, { vertexColors: true })); g.castShadow = true; g.scale.setScalar(k); g.position.copy(h.b.Head.getWorldPosition(V3())); g.position.y += dy; inn.add(g); inn.updateMatrixWorld(true); h.b.Head.attach(g);
 }
+// La ropa de dos colores: arriba uno y abajo otro, con una raya o sin ella. Los colores van como datos (uniforms), no escritos dentro del
+// programa: así toda la gente comparte el mismo. Con uno por persona, la gráfica preparaba cada uno al llegar y el juego se paraba.
+function psTela(r, top, bot, raya, corte = -0.1) {
+  const m = MAT(0xffffff, r, 0), v = a => ({ value: V3(...a) });
+  const u = { uTeA: v(top), uTeB: v(bot), uTeR: v(raya ? raya[2] : [0, 0, 0]), uTeY: { value: V3(corte, raya ? raya[0] : 1e3, raya ? raya[1] : -1e3) } };
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, u);
+    s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vHy; void main() { vHy = position.y;');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vHy; uniform vec3 uTeA, uTeB, uTeR, uTeY; void main() {')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      diffuseColor.rgb = vHy > uTeY.x ? uTeA : uTeB;
+      if (vHy > uTeY.y && vHy < uTeY.z) diffuseColor.rgb = vHy > 0.5 * (uTeY.y + uTeY.z) ? vec3(0.8) : uTeR;`);
+  };
+  m.customProgramCacheKey = () => 'tela';
+  return m;
+}
 function psViste(w) {   // el cuerpo con su ropa, su cara y su gorra: para los puestos y para elegirlo como personaje
   if (w.chica) {   // con cuerpo de chica (chicas.js): mientras se descarga, todavía nadie; y si no llega, un chico
     const c = CHICAS.viste(w.chica);
@@ -116,7 +132,7 @@ function psViste(w) {   // el cuerpo con su ropa, su cara y su gorra: para los p
   const src = RIDERS[w.src] || RIDERS.kai || RIDERS.leo; if (!src) return null; const h = setupHuman({ scene: T.SkeletonUtils.clone(src.sc0 || src.sc) }); if (!h) return null;
   h.sc.traverse(o => {
     if (!o.isMesh) return; if (/^(arnes|barra_arnes|dilatacion|ceja_|cartilago|casco|mo[ñn])/.test(o.name)) o.visible = false;
-    if (o.name === 'neopreno') { const m = o.material = MAT(0xffffff, 0.88, 0), v = a => `vec3(${a.map(n => n.toFixed(3)).join(', ')})`; m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vHy; void main() { vHy = position.y;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vHy; void main() {').replace('#include <color_fragment>', `#include <color_fragment>\n diffuseColor.rgb = vHy > -0.1 ? ${v(w.top)} : ${v(w.bot)};${w.raya ? ` if (vHy > ${w.raya[0].toFixed(3)} && vHy < ${w.raya[1].toFixed(3)}) diffuseColor.rgb = vHy > ${((w.raya[0] + w.raya[1]) / 2).toFixed(3)} ? vec3(0.8) : ${v(w.raya[2])};` : ''}`); }; m.customProgramCacheKey = () => 'pst' + w.top + w.bot + (w.raya || ''); }
+    if (o.name === 'neopreno') o.material = psTela(0.88, w.top, w.bot, w.raya);
   });
   faceSkin(h.sc, w.face); if (w.tz) h.sc.traverse(o => { if (o.isMesh && o.material.name === 'piel') o.material.color.setRGB(...w.tz); });
   if (w.gorra !== undefined) ponPelo(h, { c: w.hair || [0.04, 0.026, 0.017], top: 0.12, lad: 0.5 }); else if (w.hair) ponPelo(h, { c: w.hair, top: w.lad ? 2.8 : 2, lad: w.lad ? 0.3 : 0.8, atras: w.lad ? 0.8 : 0.3 });

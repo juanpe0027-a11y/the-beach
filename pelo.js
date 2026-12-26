@@ -40,7 +40,7 @@ function ponPelo(h, o) {
         vec2 w = vec2(peN(p * 0.09), peN(p * 0.09 + 41.0)) - 0.5; vec2 q = (p + w * 7.0 * vPC.x) / 1.75; q.x += 0.5 * step(1.0, mod(q.y, 2.0)); vec2 id = floor(q), f = fract(q) - 0.5; float h1 = peH(id), h2 = peH(id + 17.3), me = peN(p * 0.13 + 7.0), fw = max(length(dFdx(q)), length(dFdy(q)));
         float alto = (0.45 + 0.35 * h1 + 0.3 * me) * smoothstep(0.0, 0.85, M), k = vPC.x / max(alto, 0.001), r = mix(0.78 * sqrt(max(0.0, 1.0 - k)), 1.0, smoothstep(0.45, 1.3, fw) * 0.85); f += (vec2(h1, h2) - 0.5) * 0.35;
         if (M < 0.06 || k > 1.0 || length(f) > r) discard;
-        float br = mix(0.72 + 0.6 * h2, 1.0, smoothstep(0.6, 1.6, fw)) * (0.82 + 0.4 * me); diffuseColor.rgb = uPelC * br * mix(0.34, 1.18, clamp(vPC.x * 1.15, 0.0, 1.0)); }`); }; mt.customProgramCacheKey = () => 'mechones';
+        float br = mix(0.72 + 0.6 * h2, 1.0, smoothstep(0.6, 1.6, fw)) * (0.82 + 0.4 * me); diffuseColor.rgb = uPelC * br * mix(mix(0.34, 0.74, smoothstep(0.3, 1.0, fw)), 1.12, clamp(vPC.x * 1.15, 0.0, 1.0)); }`); }; mt.customProgramCacheKey = () => 'mechones';
   const p = new T.SkinnedMesh(peloGeo(sk), mt); p.name = 'mechones'; p.userData.color = C.value; if (sk.boundingSphere) p.boundingSphere = sk.boundingSphere.clone(); p.frustumCulled = !!p.boundingSphere; p.receiveShadow = true; p.castShadow = false; p.position.copy(sk.position); p.quaternion.copy(sk.quaternion); p.scale.copy(sk.scale); sk.parent.add(p); p.bind(sk.skeleton, sk.bindMatrix); p.onBeforeRender = peloLejos; return p;
 }
 const PLV = new T.Vector3();

@@ -2,7 +2,7 @@
 // =====================================================================================
 //  LOS MANDOS de lo que se conduce: un pulgar dirige (volante) y el otro hace cosas (pedales, palanca del motor, soltar la vela).
 //  Antes eran dos círculos para todo. Ahora, para mirar, se desliza el dedo por la mitad derecha de la pantalla.
-//    ped   coches, quads y motos: volante, acelerador y freno (parado, el freno es la marcha atrás)
+//    ped   coches, quads y motos: volante, acelerador y freno (parado, el freno es la marcha atrás). En las de motocross, el volante es una palanca
 //    pal   barcas y velero a motor: timón y una palanca que se queda donde la dejas
 //    vela  velero con las velas izadas: timón y soltar la vela, que es lo que lo frena
 //    cana  pescando: el círculo de apuntar y LANZAR, como siempre
@@ -141,10 +141,14 @@ const MANDOS = (() => {
       L.suya = false;
       if (m) hud.dataset.mando = m;
       else delete hud.dataset.mando;
-      vol.firstChild.textContent = LLEVA[m] || '';
     }
     if (!m) return;
-    if (LLEVA[m]) {
+    const cross = m === 'ped' && !!CAR.K.cross, nom = cross ? 'Peso' : LLEVA[m] || '';
+    if (vol.firstChild.textContent !== nom) vol.firstChild.textContent = nom;
+    if (cross) {   // la palanca de las motos de motocross: en todas direcciones
+      const [x, y] = MOTOX.palo();
+      vol.lastChild.style.transform = `translate(${(x * 40).toFixed(1)}px, ${(-y * 40).toFixed(1)}px)`;
+    } else if (LLEVA[m]) {
       const k = IN.kb,
         x = WK.ph === 'boat' ? M.x : IN.L.x,
         q = clamp(x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1);
@@ -202,6 +206,12 @@ const MANDOS = (() => {
     // el dedo sobre el volante: solo cuenta de lado. En las motos, además, hacia delante con el freno pisado es el invertido
     gira(dx, dy) {
       const f = v => (Math.sign(v) * Math.max(0, Math.min(1, Math.abs(v)) - 0.07)) / 0.93;
+      if (WK.ph === 'drive' && CAR.K.cross) {   // las de motocross: el peso, en todas direcciones
+        const l = Math.max(1, Math.hypot(dx, dy) / 58);
+        IN.L.x = f(dx / 58 / l);
+        IN.L.y = f(-dy / 58 / l);
+        return;
+      }
       IN.L.x = f(dx / 70);
       IN.L.y = WK.ph === 'drive' && CAR.K.bike && Math.abs(dy) > 26 ? clamp(-dy / 60, -1, 1) : 0;
     },

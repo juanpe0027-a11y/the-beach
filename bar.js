@@ -68,7 +68,7 @@ const TERRAZA = (() => {
   //  LA GENTE DE LA TERRAZA
   // =====================================================================================
   let CAMA = null, cargando = false; const FIG = [], psR = (h, s) => { h.sc.traverse(o => { if (o.isMesh) s(o, o.material.name); }); };
-  const col = (r, c, bt) => { const m = MAT(0xffffff, r, 0); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vHy; void main() { vHy = position.y;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vHy; void main() {').replace('#include <color_fragment>', `#include <color_fragment>\n diffuseColor.rgb = vHy > ${CINT.toFixed(3)} ? vec3(${c.join(',')}) : vec3(${bt.join(',')});`); }; m.customProgramCacheKey = () => 'bar' + c + bt; return m; }; let CINT = 0.98;
+  let CINT = 0.98; const col = (r, c, bt) => psTela(r, c, bt, null, CINT);   // la camisa y el pantalón, por la cintura
   function mujer(w) {   // el cuerpo de camarera.glb: de uniforme, o de calle para las clientas
     const h = humanoDe(CAMA); if (!h) return null; const inn = new T.Group(), body = new T.Group(); inn.add(body); body.add(h.root); body.rotation.y = Math.PI / 2; body.scale.setScalar(w.s || 0.93); scene.add(inn);
     psR(h, (o, n) => {   // el pelo, tupido también de lejos; y el mandil, un poco separado del pantalón para que no asome al andar
@@ -82,7 +82,7 @@ const TERRAZA = (() => {
   // quién se sienta: [mesa, silla, quién]. Los de una mesa se miran y charlan
   const quien = [
     [1, 0, { top: [0.05, 0.13, 0.34], bot: [0.03, 0.05, 0.11], face: 'pol4', src: 'leo', gorra: 0x23324a, sz: [1.04, 1] }], [1, 1, { m: 1, ropa: [0.62, 0.2, 0.16], bajo: [0.05, 0.08, 0.17], pelo: [4.6, 2.7, 1.5], tz: [0.9, 0.8, 0.74], gafas: 0x8a5a2c, s: 0.95 }],
-    [3, 0, { top: [0.62, 0.6, 0.55], bot: [0.1, 0.09, 0.07], face: 'pol1', src: 'kai', hair: [0.34, 0.33, 0.32], sz: [1.05, 0.98] }], [3, 2, { top: [0.1, 0.24, 0.14], bot: [0.03, 0.04, 0.09], face: 'soc', src: 'kai', hair: [0.03, 0.02, 0.014], sz: [1, 1] }],
+    [3, 0, { top: [0.62, 0.6, 0.55], bot: [0.1, 0.09, 0.07], face: 'pol1', src: 'kai', hair: [0.23, 0.215, 0.19], sz: [1.05, 0.98] }], [3, 2, { top: [0.1, 0.24, 0.14], bot: [0.03, 0.04, 0.09], face: 'soc', src: 'kai', hair: [0.03, 0.02, 0.014], sz: [1, 1] }],
     [5, 1, { m: 1, ropa: [0.72, 0.72, 0.68], bajo: [0.42, 0.33, 0.22], pelo: [9, 6.6, 3.8], tz: [1, 0.93, 0.88], gafas: 0x20242a, s: 0.97 }], [5, 3, { top: [0.5, 0.36, 0.06], bot: [0.03, 0.05, 0.11], face: 'nico', src: 'kai', hair: [0.09, 0.05, 0.024], sz: [0.99, 1] }],
     [6, 0, { top: [0.3, 0.05, 0.07], bot: [0.02, 0.02, 0.03], face: 'pol2', src: 'leo', hair: [0.16, 0.08, 0.035], sz: [1.02, 1.01], phone: 1 }], [8, 0, { m: 1, ropa: [0.08, 0.2, 0.3], bajo: [0.6, 0.58, 0.52], pelo: [1, 1, 1], tz: [0.72, 0.6, 0.54], s: 0.94 }],
   ], lista = IS_MOBILE ? quien.filter((q, i) => i !== 3 && i !== 6 && i !== 7) : quien;

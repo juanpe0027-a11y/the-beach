@@ -1651,39 +1651,109 @@ body.buz #mpEq {
 #mPal.on i {
   background: var(--lima);
 }
-/* motocross.js: en el aire, el volante se cambia por la marca que gira con la moto */
+/* motocross.js: el volante es una palanca en todas direcciones, y al lado, una moto pequeña que gira como la tuya */
+#hud.mx #mVol {
+  width: 146px;
+  height: 146px;
+  border-radius: 50%;
+}
+#hud.mx #mVol b {
+  top: calc(50% - 15px);
+  left: 8px;
+  opacity: 0.7;
+}
+#hud.mx #mVol b + b {
+  left: auto;
+  right: 8px;
+}
+#hud.mx #mVol::before,
+#hud.mx #mVol::after {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 12px;
+  text-shadow: 0 1px 4px #000;
+  content: 'delante';
+  top: 7px;
+}
+#hud.mx #mVol::after {
+  content: 'atrás';
+  top: auto;
+  bottom: 7px;
+}
+#hud.mx #mVol i {
+  left: calc(50% - 27px);
+  top: calc(50% - 27px);
+  width: 54px;
+  height: 54px;
+  font-size: 0;
+  background: rgba(255, 255, 255, 0.6);
+}
 #mxG {
   position: absolute;
-  left: calc(var(--pl) + 36px);
-  bottom: calc(18px + env(safe-area-inset-bottom));
-  width: 168px;
-  height: 168px;
-  pointer-events: none;
+  left: calc(100% + 14px);
+  bottom: 4px;
+  width: 84px;
+  height: 84px;
+  display: none;
   color: #fff;
 }
-#mxG .trS {
+#hud.mxv #mxG {
   display: block;
+}
+@media (orientation: portrait) and (max-width: 620px) {
+  #mxG {
+    left: calc(50% - 42px);
+    bottom: calc(100% + 26px);
+  }
+}
+#mxG svg {
   width: 100%;
   height: 100%;
   overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
 }
-#mxG .rim {
-  fill: rgba(13, 22, 32, 0.28);
-  stroke: rgba(255, 255, 255, 0.4);
-  stroke-width: 2;
+#mxG .ti {
+  stroke-width: 5;
+  opacity: 0.75;
 }
-#mxG text {
-  fill: #fff;
+#mxG.ya {
+  color: #c6f432;
 }
-#mxG .ya text {
-  fill: #c6f432;
+/* el impulso se llena por dentro mientras te encoges */
+#hud.mx #mCab.on {
+  background: linear-gradient(0deg, var(--sun) calc(var(--ca, 0) * 100%), rgba(255, 255, 255, 0.35) 0);
 }
-#hud.mxv #mVol {
-  display: none !important;
+#hud.mxv #mCab.on {
+  background: var(--sun);
 }
-#mCab.ya {
-  background: rgba(198, 244, 50, 0.85);
+#hud.mx #mCab.ya {
+  background: rgba(198, 244, 50, 0.9);
   color: var(--mink);
+}
+#mxO {
+  position: absolute;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  border: 2px solid #fff;
+  border-radius: 28px;
+  background: var(--osc);
+  color: #fff;
+  font: 700 16px/1 var(--mbody);
+  pointer-events: auto;
+}
+#mxO:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 /* BAJAR, solo casi parado; en las motos deja sitio al caballito, que solo sirve en marcha */
 #hud.drive.rapido #bExit {
@@ -1795,9 +1865,11 @@ body.buz #mpEq {
 /* con el móvil tumbado va arriba del todo y más bajo, entre los datos y los botones: así no tapa al que se está manejando */
 @media (orientation: landscape) and (max-height: 500px) {
   #aprende {
-    left: 49%;
+    left: auto;
+    right: calc(var(--pr) + var(--mapa) + 124px);   /* hasta donde empiezan los botones de amigos y pausa */
     top: calc(8px + env(safe-area-inset-top));
-    width: 312px;
+    width: min(312px, calc(100vw - var(--pr) - var(--mapa) - 376px));
+    transform: none;
     padding: 6px 10px 8px;
     font-size: 14px;
   }
@@ -1822,8 +1894,27 @@ body.buz #mpEq {
 @media (orientation: landscape) and (max-width: 780px) {
   #aprende {
     left: 54%;
-    top: calc(52px + env(safe-area-inset-top));
+    right: auto;
+    top: calc(62px + env(safe-area-inset-top));   /* aquí no cabe al lado de los botones: va debajo */
     width: 290px;
+    transform: translateX(-50%);
+  }
+}
+/* en los más pequeños, en el hueco entre los datos y la pausa; el botón de amigos se guarda mientras dura */
+@media (orientation: landscape) and (max-width: 739px) {
+  #aprende {
+    left: 250px;
+    right: calc(var(--pr) + var(--mapa) + 66px);
+    top: calc(8px + env(safe-area-inset-top));
+    width: auto;
+    font-size: 13px;
+    transform: none;
+  }
+  #aprende button {
+    padding: 0 9px;
+  }
+  body:has(#aprende:not([hidden])) #hAmigos {
+    visibility: hidden;
   }
 }
 @media (orientation: portrait) and (max-width: 620px) {

@@ -283,10 +283,10 @@ function polNet() { const u = UNITS.find(q => q.m !== 'pat' && !q.apo); if (!u) 
 // =====================================================================================
 function copBuild(p) {
   const pto = p.look > 1, src = RIDERS.kai || RIDERS.leo; if (!src) return null; const h = p.base || setupHuman({ scene: T.SkeletonUtils.clone(src.sc0 || src.sc) }); if (!h) return null;   // base: otro cuerpo ya vestido (chicas.js)
-  const top = pto ? 'vec3(0.014, 0.015, 0.018)' : 'vec3(0.012, 0.02, 0.055)', bot = pto ? 'vec3(0.010, 0.011, 0.013)' : 'vec3(0.009, 0.014, 0.036)';
+  const top = pto ? [0.014, 0.015, 0.018] : [0.012, 0.02, 0.055], bot = pto ? [0.010, 0.011, 0.013] : [0.009, 0.014, 0.036];
   h.sc.traverse(o => {
     if (!o.isMesh) return; if (/^(arnes|barra_arnes|dilatacion|ceja_|cartilago|casco|mo[ñn])/.test(o.name) || /short0|hair|pelo/.test(o.name)) o.visible = false;
-    if (o.name === 'neopreno') { const m = o.material = MAT(0xffffff, 0.85, 0); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vHy; void main() { vHy = position.y;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vHy; void main() {').replace('#include <color_fragment>', `#include <color_fragment>\n diffuseColor.rgb = vHy > -0.1 ? ${top} : ${bot};`); }; m.customProgramCacheKey = () => 'poli' + (pto ? 1 : 0); }
+    if (o.name === 'neopreno') o.material = psTela(0.85, top, bot);
   });
   if (!p.base) faceSkin(h.sc, p.cara || 'pol' + (p.look + 1)); const inn = new T.Group(), body = new T.Group(); inn.add(body); body.add(h.root); scene.add(inn); inn.updateMatrixWorld(true);
   const W = n => h.b[n].getWorldPosition(V3()), DK = 0x141619, BASEC = pto ? 0x15171a : 0x16203a, mk = MAT(0xffffff, 0.7, 0, { vertexColors: true }), hang = (bone, at, parts, more = []) => { const g = new T.Group(), m = new T.Mesh(mergeParts(parts), mk); m.castShadow = true; g.add(m, ...more); g.position.copy(at); body.add(g); body.updateMatrixWorld(true); h.b[bone].attach(g); return g; };

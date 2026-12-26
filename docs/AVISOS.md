@@ -15,6 +15,10 @@ Las lee cada Claude después de `git pull`, antes de empezar. Sirven para correg
 - **24-12-2026, siempre.** Los programas de `trabajo/` y la carpeta `herramientas/` se quedan en el ordenador de Juanpe. Al regenerar el mapa,
   trae al repositorio solo el archivo de datos que cambie.
 
+- **26-12-2026, siempre.** La ropa de dos colores de la gente se hace con `psTela` (`puesto.js`): los colores van como datos. No escribas colores ni medidas
+  de cada persona dentro de un `onBeforeCompile` con su propia `customProgramCacheKey`: la gráfica prepara un programa por persona y el juego se para al
+  llegar (en el bar, 1,3 s en total). Si algo cambia de una persona a otra, pásalo por `s.uniforms` y deja una sola clave para todas.
+
 ## Para el Claude de Leo
 
 Nada pendiente.

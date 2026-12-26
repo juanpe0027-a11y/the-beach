@@ -1,5 +1,5 @@
 // PRUEBA RÁPIDA: abre el juego en un Chrome invisible, entra, viaja, se sube a todo y mira si hay errores. No instala nada (Node 22 o más y Chrome).
-//   node pruebas/jugar.mjs                 una partida corta (menos de un minuto)
+//   node pruebas/jugar.mjs                 una partida que lo prueba todo, en dos pestañas a la vez (unos minutos);  --fila, en una sola
 //   node pruebas/jugar.mjs --solo motos,padel   solo esos trozos: mandos, buggys, motos, padel, vuelve (salir de Chrome y volver) o puerto
 //   node pruebas/jugar.mjs --movil         lo mismo con pantalla, dedo y ajustes de móvil (no imita su potencia)
 //   node pruebas/jugar.mjs --lento         conexión lenta: retiene los últimos archivos uno a uno y entra a jugar sin ellos (unos minutos)
@@ -13,10 +13,14 @@ import { RAIZ, cuantosFallos, di, espera, hay, navegador, sirve, sube } from './
 
 const servidor = await sirve({ puerto: hay('--ver') ? 8124 : 0 });
 if (hay('--ver')) { console.log(`The Beach, sin sala, en http://localhost:${servidor.puerto} (Ctrl+C para cerrar)`); await new Promise(() => {}); }
-const chrome = await navegador(), pag = await chrome.pagina(), { js, hasta, juega, entra, unicos, errores } = pag, abre = () => pag.abre(servidor.puerto);
+const chrome = await navegador(), pag = await chrome.pagina(), { js, hasta, entra, unicos, errores } = pag, abre = () => pag.abre(servidor.puerto);
 if (hay('--movil')) await pag.movil();
 
-async function partida() {
+// La partida entera se reparte en dos pestañas, cada una con su mitad: en fila eran siete minutos y medio. Las dos en el mismo Chrome, que con dos
+// abiertos se colgó un ordenador. Lo de dentro va sin sangría para que el cambio del otro encaje. Sin mitad, una sola pestaña lo hace todo.
+function partida(pag, mitad = 0) {
+const { js, hasta, juega, entra, unicos, errores } = pag, abre = () => pag.abre(servidor.puerto);
+async function empieza() {
   await abre();
   if (!await pag.cargado(60000)) { di(false, 'cargar', unicos().join(' · ')); return; }
   if (await js('return !!window.firebase')) throw new Error('se ha cargado Firebase: la prueba tiene que ir sin sala');
@@ -169,13 +173,18 @@ async function partida() {
     ['levantarse del bar', `IN.btn.exit=true`, 700, `(IN.btn.exit=false,WK.ph==='free'&&canWalk(R.x,R.z))`],
     ['las terrazas de la avenida se pintan y cierran el paso', `landAt(...nearestSpot(815,300,footOK,60))`, 900, `URB.near.some(([m,x,z])=>m.visible&&Math.hypot(x-818,z-322)<25)&&OBST.some(o=>Math.hypot(o[0]-818,o[1]-319)<9)`],
   ];
-  for (const [n, haz, ms, bien] of P) {
+  // cada mitad empieza desde cero, así que la primera de la segunda no puede contar con lo que haya hecho otra antes
+  const corte = P.findIndex(p => p[0] === 'la playa de perros');
+  for (const [n, haz, ms, bien] of mitad === 1 ? P.slice(0, corte) : mitad === 2 ? P.slice(corte) : P) {
     const antes = errores.length; let ok = false, nota = '';
-    try { await js(haz); await juega(ms); ok = await js(`return !!(${bien})`); if (!ok) nota = 'no ha pasado lo esperado: ' + await js(`return [R.state,WK.ph,R.v&&R.v.toFixed(1)].join(' ')`); } catch (e) { nota = e.message.split('\n')[0]; }
+    try { await js(haz); await juega(ms); ok = await js(`return !!(${bien})`);
+      if (!ok) ok = await hasta(`(${bien})`, 6000);   // con dos pestañas a la vez, montar los modelos tarda más
+      if (!ok) nota = 'no ha pasado lo esperado: ' + await js(`return [R.state,WK.ph,R.v&&R.v.toFixed(1)].join(' ')`); } catch (e) { nota = e.message.split('\n')[0]; }
     if (errores.length > antes) { ok = false; nota += ' ' + [...new Set(errores.slice(antes))].join(' · '); }
     di(ok, n, nota);
   }
-  di(await js('return MAQ.est.n===1&&FLU.info.bloques>0&&!!NIT.info'), 'gráficos y fluidez encendidos');
+  di(await js('return MAQ.est.n===1&&FLU.info.bloques>0&&!!NIT.info'), 'gráficos y fluidez encendidos' + (mitad ? ` (mitad ${mitad})` : ''));
+  if (mitad === 1) return;
   await menus();
   const e0 = errores.length; await js('IN.kb.KeyW=false;setPh("free")');
   for (const i of await js('return PLACES.map((p,i)=>i)')) { await js(`const p=PLACES[${i}];if(p[3])landAt(p[1],p[2]);else travel(p[1],p[2])`); await espera(450); }
@@ -236,22 +245,30 @@ async function vuelve() {
   di(dif < 26, 'y se ve igual que antes de salir', `diferencia ${dif}: ${a} → ${b}`);
   di(await js(`delete document.hidden;return QUAL.pr>=${pr}&&!localStorage.getItem('kite-flojo')`), 'sin bajar la calidad');
 }
-// las motos de motocross: subirse, saltar con impulso, un mortal que se clava, caerse por pasarse de vuelta y levantarla
+// las motos de motocross: subirse, saltar solo con el gas y con impulso, un mortal que se clava, caerse por pasarse de vuelta, «Otra vez» y levantarla
 async function motos() {
   await js(`landAt(...PLACES.find(p=>/motocross/.test(p[0])).slice(1))`);
   di(await hasta(`WK.ph==='free'&&MOTOX.L.some(c=>Math.hypot(c.x-R.x,c.z-R.z)<6)`, 3000), 'el sitio del mapa deja al lado de las motos');
   await js(`CAR=MOTOX.L[0];beginCar()`); di(await hasta(`WK.ph==='drive'&&CAR.K.cross`, 12000), 'subirse a la moto de motocross');
-  // la lleva recta a la rampa grande, pulsa el impulso al final y gira hacia atrás: suelta en lo verde, o no suelta nunca
-  const salta = suelta => js(`return JSON.stringify(await new Promise(fin=>{
-    const c=CAR,j=TRAZO.SALTOS[3],[x,z,h]=TRAZO.punto(j.s-26);Object.assign(c,{x,z,h,vh:h,v:15,st:0,off:false});MOTOX.quita(c);
-    const u0=MOTOX.ultimo,t0=GAME.t;let ya=false;IN.btn.gas=true;
-    const p=()=>{const B=c.mx||{},aire=MOTOX.volando(c),q=TRAZO.donde(c.x,c.z);
-      if(!aire&&q){const o=TRAZO.punto(q[0]+7);IN.L.x=clamp(angDiff(c.h,Math.atan2(o[1]-c.z,o[0]-c.x))*2.2,-1,1);const l=MOTOX.labio(c);IN.btn.caba=l!==null&&l<.2;}
-      else{IN.btn.caba=false;IN.L.x=0;if(${suelta}&&B.fl&&B.fl.v&&TRUCO.verde(B.fl,TAU)&&Math.abs(B.fl.a)>3)ya=true;IN.L.y=ya||B.air<.13?0:-1;}
+  // la lleva recta a la rampa grande; con impulso, se encoge antes y suelta en el borde. En el aire echa el peso atrás los segundos que se le digan
+  const salta = (imp, peso) => js(`return JSON.stringify(await new Promise(fin=>{
+    const c=CAR,j=TRAZO.SALTOS[3],[x,z,h]=TRAZO.punto(j.s-32);Object.assign(c,{x,z,h,vh:h,v:14,st:0,off:false});MOTOX.quita(c);
+    const u0=MOTOX.ultimo,t0=GAME.t;let ta=0;IN.btn.gas=true;
+    const p=()=>{const aire=MOTOX.volando(c),q=TRAZO.donde(c.x,c.z);
+      if(!aire&&q){const o=TRAZO.punto(q[0]+7);IN.L.x=clamp(angDiff(c.h,Math.atan2(o[1]-c.z,o[0]-c.x))*2.2,-1,1);const l=MOTOX.labio(c);IN.btn.caba=${imp}&&l!==null&&l<.7&&l>.07;}
+      else{ta=ta||GAME.t;IN.btn.caba=false;IN.L.x=0;IN.L.y=GAME.t-ta<${peso}?-1:0;}
       if(MOTOX.ultimo!==u0||GAME.t-t0>9){IN.btn.gas=IN.btn.caba=false;IN.L.x=IN.L.y=0;setTimeout(()=>fin(MOTOX.ultimo!==u0?MOTOX.ultimo:null),400);}else requestAnimationFrame(p);};p();}))`)
     .then(JSON.parse);
-  const a = await salta(true); di(a && a.imp > 0 && a.met > 12, 'salta la rampa con impulso', a && a.met + ' m'); di(a && a.como !== 'caida' && a.N.includes('Backflip'), 'mortal hacia atrás', JSON.stringify(a));
-  const b = await salta(false); di(b && b.como === 'caida' && await hasta(`WK.ph==='free'&&MOTOX.L[0].mx.tum`, 3000), 'si no suelta a tiempo, se cae y la moto queda tumbada', JSON.stringify(b));
+  const g = await salta(false, 0); di(g && g.met > 9 && g.como === 'perfecto', 'salta la rampa solo con el gas', g && g.met + ' m');
+  const a = await salta(true, 0.55); di(a && a.imp > 0.6 && a.met > g.met + 5, 'y mucho más con impulso', a && a.met + ' m');
+  di(a && a.como !== 'caida' && a.N.includes('Backflip'), 'mortal hacia atrás', JSON.stringify(a));
+  // sin volver a empezar: el impulso se puede cargar otra vez
+  const carga = async () => { await js('IN.btn.caba=true'); const c = await hasta('CAR.mx.f&&CAR.mx.f.carga>.5', 2500); await js('IN.btn.caba=false'); await espera(500); return c; };
+  di(await carga() && await carga(), 'el impulso se carga una y otra vez');
+  const b = await salta(true, 0.95); di(b && b.como === 'caida' && await hasta(`WK.ph==='free'&&MOTOX.L[0].mx.tum`, 3000), 'si no suelta a tiempo, se cae y la moto queda tumbada', JSON.stringify(b));
+  di(await hasta(`!document.getElementById('mxO').hidden`, 4000), 'después de caerse sale «Otra vez»'); await js(`document.getElementById('mxO').click()`);
+  di(await hasta(`WK.ph==='drive'&&CAR.K.cross&&!CAR.mx.tum&&CAR.v>1&&document.getElementById('mxO').hidden`, 3000), 'y vuelve a la moto, antes de la rampa');
+  await salta(true, 0.95); await hasta(`WK.ph==='free'`, 3000);
   await espera(1800); await js(`CAR=MOTOX.L[0];landAt(...nearestSpot(CAR.x+1.6,CAR.z+1,canWalk,9));beginCar()`); di(await hasta(`WK.ph==='drive'&&!CAR.mx.tum`, 15000), 'la levanta y vuelve a subirse'); await js(`CAR.v=0;setPh('free')`);
 }
 // los buggys del circuito: subirse, saltar, el barro, la crono de tres vueltas, y el control, que los denuncia por el tubo de escape
@@ -363,6 +380,14 @@ async function mandos() {
   }
 }
 
+const TROZOS = { mandos, buggys, motos, padel, vuelve, puerto };
+return empieza();
+}
+async function mitades() {
+  const otra = await chrome.pagina(); if (hay('--movil')) await otra.movil(); else await otra.cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+  await Promise.all([pag, otra].map((p, i) => partida(p, i + 1).catch(e => di(false, `la mitad ${i + 1} se ha parado`, e.message.split('\n')[0]))));
+}
+
 // con conexión lenta se puede entrar a jugar antes de que llegue el último archivo: no puede dar error
 async function lento() {
   // pantalla pequeña: aquí solo importa que cargue y arranque, y así se dibuja mucho más rápido
@@ -405,7 +430,6 @@ async function colgado() {
   await carga('si falla al montarlos, avisa y deja reintentar', 'banista.glb', 1, `T.SkeletonUtils.clone=()=>{throw new Error('de prueba')}`, `document.querySelector('#loadLine button')||${go}`);
 }
 
-const TROZOS = { mandos, buggys, motos, padel, vuelve, puerto };
-try { await (hay('--colgado') ? colgado() : hay('--lento') ? lento() : partida()); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
+try { await (hay('--colgado') ? colgado() : hay('--lento') ? lento() : hay('--solo') || hay('--fila') ? partida(pag) : mitades()); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
 console.log(`\n${cuantosFallos() ? 'HAY FALLOS: no lo publiques así' : 'TODO BIEN'}`);
 await chrome.cierra(); servidor.cierra(); process.exit(cuantosFallos() ? 1 : 0);

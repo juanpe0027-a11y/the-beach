@@ -8,8 +8,8 @@ Los archivos van en el orden en que se cargan. «Lo usan» dice a quién puedes 
 
 LOS ICONOS: un solo juego de dibujos, todos con el mismo trazo, en lugar de emojis (que en cada móvil salen distintos). Se usan por su nombre: ICO.svg('kite') da el dibujo para meterlo en una página; ICO.pon(el, 'kite', 'Kite') lo pone en un botón con su…
 
-- Ofrece: `ICO` (19)
-- Lo usan: papel.js, inicio.js, notas.js, viaje.js, buceo.js, menus.js, mandos.js, futbol-mando.js, tenis.js, voley.js, minigolf.js, basquet.js, gruas.js, skate.js, equipo.js, salida.js, destinos.js, aprender.js, mejoras/mapa.js
+- Ofrece: `ICO` (20)
+- Lo usan: papel.js, inicio.js, notas.js, viaje.js, buceo.js, menus.js, mandos.js, futbol-mando.js, tenis.js, voley.js, minigolf.js, basquet.js, gruas.js, skate.js, equipo.js, motocross.js, salida.js, destinos.js, aprender.js, mejoras/mapa.js
 - Depende de: nada
 
 ## mapa.js (datos generados: no leer ni editar)
@@ -282,7 +282,7 @@ LOS MOTORES: cada explosión de cada cilindro, con su escape, su admisión y su 
 
 - Ofrece: `Motor` (3), `sfxJeep` (1)
 - Lo usan: juego.js, pesca.js, buceo.js, varadero.js
-- Depende de: sonido.js, escenario.js, andar.js, jeep.js, calles.js, policia.js, control.js, trafico.js, moto.js, sala.js, estado.js
+- Depende de: sonido.js, escenario.js, andar.js, jeep.js, calles.js, motocross.js, policia.js, control.js, trafico.js, moto.js, sala.js, estado.js
 
 ## torre.js
 
@@ -296,8 +296,8 @@ EL SOCORRISTA DE LA TORRE DEL ESPIGÓN: vigila el mar y, cuando te acercas, vien
 
 CANET, RACÓ DE MAR: el puesto de los socorristas (el de más arriba) y el punto accesible, para gente con discapacidad (el de junto al agua), donde están de verdad (39.680240, -0.202348). Casetas de franjas rojas, toldos blancos sobre postes de madera, tarima y…
 
-- Ofrece: `psSay` (14), `psPose` (12), `psTurn` (12), `psBuild` (9), `psElb` (9), `PARM` (5), `PSV` (4), `psGo` (4), `PST` (2), `psChair` (2), `psKnees` (2), `PS_MAR` (1), `PS_ROSA` (1), `PS_WHO` (1), `ponGorra` (1), `psSolid` (1), `psViste` (1), `updatePuesto` (1)
-- Lo usan: rotondas.js, andar.js, socorro.js, salvamento.js, apoyo.js, trafico.js, malabares.js, bar.js, sentarse.js, papel.js, pelea.js, material.js, inicio.js, juego.js, kayak.js, velero.js, fiesta.js, kiters.js, recoge.js, perros.js, voley.js, minigolf.js, skate.js, paseantes.js, estibadores.js, venta.js
+- Ofrece: `psSay` (14), `psPose` (12), `psTurn` (12), `psBuild` (9), `psElb` (9), `PARM` (5), `PSV` (4), `psGo` (4), `PST` (2), `psChair` (2), `psKnees` (2), `psTela` (2), `PS_MAR` (1), `PS_ROSA` (1), `PS_WHO` (1), `ponGorra` (1), `psSolid` (1), `psViste` (1), `updatePuesto` (1)
+- Lo usan: rotondas.js, andar.js, socorro.js, salvamento.js, policia.js, apoyo.js, trafico.js, malabares.js, bar.js, sentarse.js, papel.js, pelea.js, material.js, inicio.js, juego.js, kayak.js, velero.js, fiesta.js, kiters.js, recoge.js, perros.js, voley.js, minigolf.js, skate.js, paseantes.js, estibadores.js, venta.js
 - Depende de: escenario.js, tierra.js, chicas.js, material.js, humano.js, inicio.js, pelo.js, viento.js, estado.js, salvamento.js, andar.js, postura.js, rescate.js, socorro.js, pelea.js
 
 ## socorro.js
@@ -338,7 +338,7 @@ LA POLICÍA DE LA PLAYA: un buggy con dos agentes en Canet y dos quads azules en
 
 - Ofrece: `UNITS` (6), `copGo` (3), `polOcc` (3), `setCop` (3), `OUT_T` (2), `PQ_K` (2), `copDoor` (2), `copFace` (2), `copOut` (2), `copPull` (2), `polWalk` (2), `POL_K` (1), `POL_V` (1), `copBuild` (1), `copDodge` (1), `copShow` (1), `makeBuggy` (1), `makePQ` (1), `mkCop` (1), `pS` (1), `polAt` (1), `polDir` (1), `polDots` (1), `polHud` (1), `polMueve` (1) y 10 más
 - Lo usan: andar.js, jeep.js, motores.js, apoyo.js, control.js, papel.js, pelea.js, controles.js, minimapa.js, sala.js, juego.js, viaje.js, compartir.js, musica.js, mejoras/vehiculos.js
-- Depende de: jeep.js, escenario.js, tierra.js, moto.js, socorro.js, base.js, andar.js, viento.js, estado.js, voces.js, papel.js, apoyo.js, sala.js, control.js, humano.js, controles.js, sonido.js, material.js, inicio.js, torre.js, postura.js, rescate.js
+- Depende de: jeep.js, escenario.js, tierra.js, moto.js, socorro.js, base.js, andar.js, viento.js, estado.js, voces.js, papel.js, apoyo.js, sala.js, control.js, humano.js, controles.js, sonido.js, material.js, puesto.js, inicio.js, torre.js, postura.js, rescate.js
 
 ## quad.js
 
@@ -418,7 +418,7 @@ EL BAR DE LA ESQUINA, en la avenida del Puerto: la finca de franjas rosas y crem
 
 - Ofrece: `TERRAZA` (4)
 - Lo usan: andar.js, sentarse.js, pelea.js, juego.js
-- Depende de: escenario.js, tierra.js, humano.js, puesto.js, estado.js, andar.js, rescate.js, postura.js, voces.js, sonido.js, sentarse.js, material.js
+- Depende de: escenario.js, tierra.js, puesto.js, humano.js, estado.js, andar.js, rescate.js, postura.js, voces.js, sonido.js, sentarse.js, material.js
 
 ## nado.js
 
@@ -786,7 +786,7 @@ LOS MANDOS de lo que se conduce: un pulgar dirige (volante) y el otro hace cosas
 
 - Ofrece: nada
 - Lo usan: nadie
-- Depende de: escenario.js, iconos.js, controles.js, estado.js, andar.js, velero.js, pesca.js, jeep.js
+- Depende de: escenario.js, iconos.js, controles.js, estado.js, andar.js, velero.js, pesca.js, jeep.js, motocross.js
 
 ## futbol-campo.js
 
@@ -1060,13 +1060,21 @@ LAS MOTOS DE MOTOCROSS, su forma: chasis, motor, plásticos con dorsal, ruedas d
 - Lo usan: motocross.js
 - Depende de: coches.js, escenario.js, tierra.js
 
+## motocross-fisica.js
+
+LA FÍSICA DE LAS MOTOS DE MOTOCROSS: un cuerpo que sube, baja y cabecea sobre dos ruedas, cada una con su muelle. Sin dibujo ni mandos (motocross.js), así que se puede probar sola: solo pregunta por la altura del suelo. - En el suelo mandan los muelles: la…
+
+- Ofrece: `MXFIS` (1)
+- Lo usan: motocross.js
+- Depende de: nada
+
 ## motocross.js
 
-LAS MOTOS DE MOTOCROSS del circuito de buggys: cómo saltan, los trucos en el aire y las caídas. Su forma, en motocross-modelo.js. Conducir (gas, freno, girar, caballito) es lo de siempre, en jeep.js. Aquí está lo que las hace distintas: - Impulso: el botón del…
+LAS MOTOS DE MOTOCROSS del circuito de buggys: cómo se llevan, los trucos y las caídas. La física está en motocross-fisica.js y su forma, en motocross-modelo.js. El gas, el freno y el volante son los de siempre, en jeep.js. Aquí está lo que las hace distintas:…
 
-- Ofrece: `MOTOX` (4)
-- Lo usan: jeep.js, sala.js, juego.js, aprender.js
-- Depende de: escenario.js, trucos.js, jeep.js, andar.js, controles.js, pista-trazado.js, viento.js, estado.js, sonido.js, pista.js, viaje.js, papel.js, tierra.js, sala.js, postura.js, motocross-modelo.js, calles.js, material.js, recoge.js
+- Ofrece: `MOTOX` (6)
+- Lo usan: jeep.js, motores.js, sala.js, juego.js, mandos.js, aprender.js
+- Depende de: escenario.js, motocross-fisica.js, jeep.js, andar.js, controles.js, pista-trazado.js, viento.js, estado.js, trucos.js, sonido.js, pista.js, viaje.js, papel.js, tierra.js, sala.js, postura.js, motocross-modelo.js, iconos.js, calles.js, material.js, recoge.js
 
 ## salida.js
 

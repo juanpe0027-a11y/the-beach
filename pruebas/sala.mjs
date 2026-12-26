@@ -117,10 +117,10 @@ async function motocross() {
   await B.js(`setPh('free');{const p=TRAZO.punto(TRAZO.SALTOS[3].s,14);landAt(p[0],p[1])}`);
   if (vale) await B.js(`window.__vm={};clearInterval(window.__iv);window.__iv=setInterval(()=>{const P=${ANA},c=MOTOX.L[0];if(!P||c.who!==P.id)return;__vm.va=1;
     if(P.st.mx&&P.st.mx[1]>.3)__vm.truco=1;if(c.y-groundH(c.x,c.z)>.8)__vm.alto=1;if(P.vis&&P.vis.h.mxC&&P.vis.h.mxC.parent)__vm.casco=1;if(SH.cerca())__vm.sube=1},50)`);
-  await A.js(`IN.kb.KeyW=false;setPh('free');R.state='walk';const j=TRAZO.SALTOS[3],[x,z,h]=TRAZO.punto(j.s-24),c=MOTOX.L[0];
+  await A.js(`IN.kb.KeyW=false;setPh('free');R.state='walk';const j=TRAZO.SALTOS[3],[x,z,h]=TRAZO.punto(j.s-28),c=MOTOX.L[0];
     Object.assign(c,{x,z,h,vh:h,v:16,used:true,seat:1,off:false,hb:0,n:(c.n||0)+1,st:0});MOTOX.quita(c);CAR=c;setPh('drive');IN.btn.gas=true;
     clearInterval(window.__mt);window.__mt=setInterval(()=>{const l=MOTOX.labio(c);
-      IN.kb.ShiftLeft=MOTOX.volando(c)?c.mx.air>.25:l!==null&&l<.2},16)`);
+      IN.kb.ShiftLeft=MOTOX.volando(c)?c.mx.air>.25:l!==null&&l<.6&&l>.08},16)`);
   await A.juega(3500); await A.js(`clearInterval(__mt);IN.kb.ShiftLeft=IN.btn.gas=false;CAR.v=0`); await A.juega(1500);
   if (vale) di(await B.js(`return __vm.va&&__vm.truco&&__vm.alto&&__vm.casco&&!__vm.sube`), 'Beto ve a Ana saltar en la moto de motocross', JSON.stringify(await B.js('return __vm')));
   await B.js('clearInterval(window.__iv)'); await A.js(`setPh('free')`); await A.juega(400);
@@ -217,9 +217,11 @@ async function bar() {
 async function voley() {
   const e0 = A.errores.length + B.errores.length, los = [A, B], ve = t => Promise.all(los.map(p => p.js(`return ${t}`)));
   for (const p of los) { await p.js(`IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');VOLEY.llega(1)`); di(await p.hasta('VOLEY.S.listo', 20000), 'aparece el partido de vóley'); }
-  await A.js('MENUS.cierra();VOLEY.entra()'); await A.juega(1200); await B.js('MENUS.cierra();VOLEY.entra()'); await espera(1500);
+  // con el botón, como una persona: hasta que la cámara no llega a la pista (un cuarto de segundo) no se ve, y entrar antes no hace nada
+  const juega = async p => { await p.js('MENUS.cierra()'); await p.hasta(`$('bVol').style.display==='block'`, 9000); await p.js(`$('bVol').click()`); };
+  await juega(A); await A.juega(1200); await juega(B); await espera(1500);
   const pu = await ve('[VOLEY.S.yo,VOLEY.S.cl,VOLEY.S.oc.filter(Boolean).length]');
-  di(pu[0][0] !== pu[1][0] && pu[0][1] === pu[1][1] && pu.every(q => q[2] === 2), 'los dos en el mismo partido, cada uno en su puesto', JSON.stringify(pu));
+  di(pu[0][0] !== pu[1][0] && pu[0][1] === pu[1][1] && pu.every(q => q[2] === 2), 'los dos en el mismo partido, cada uno en su puesto', JSON.stringify([pu, await ve('[WK.ph,R.state,GAME.running,GAME.paused,Math.round(R.x),Math.round(R.z)]')]));
   for (const p of los) await p.js(`window.__ia=setInterval(()=>{const V=VOLEY;if(V.M.fase==='saque'&&V.M.saca===V.S.yo||V.M.a===V.S.yo)V.pulsa('corre')},120)`);
   let n = 0, ig = 0; const mal = [];
   for (let i = 0; i < 30; i++) {
@@ -228,6 +230,7 @@ async function voley() {
     n++; if (q[0][1] === q[1][1] && Math.hypot(q[0][2] - q[1][2], q[0][3] - q[1][3]) < 3) ig++; else mal.push(q);
   }
   di(n > 5 && ig >= n * 0.8, 'la pelota va por el mismo sitio en los dos', `${ig}/${n} ${JSON.stringify(mal.slice(0, 3))}`);
+  await A.hasta('VOLEY.M.pts[0]+VOLEY.M.pts[1]>0', 45000);   // a veces se pasan medio minuto sin que caiga la pelota
   const m = await ve('[VOLEY.S.N,...VOLEY.M.pts]'); di(m[0][0] > 6 && m[0][1] + m[0][2] > 0, 'se juega y se puntúa', JSON.stringify(m));
   await B.js('clearInterval(__ia);VOLEY.sal()'); di(await A.hasta('VOLEY.S.on&&VOLEY.S.oc.filter(Boolean).length===1', 9000), 'Beto se va y vuelve el del juego'); await A.js('clearInterval(__ia);VOLEY.sal()');
   di(A.errores.length + B.errores.length === e0, 'el vóley, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));

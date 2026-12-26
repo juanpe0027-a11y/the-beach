@@ -9,16 +9,22 @@ const LEJANOS = (() => {
   let turno = 0, buscado = 0, ocupado = 0;
 
   // ---- el color de una textura en un punto, sin pasar de 256 de lado
+  const ESPERA = {};
   function foto(t) {
     let f = fotos.get(t.image);
     if (f !== undefined) return f;
-    const cv = document.createElement('canvas'), w = cv.width = Math.min(256, t.image.width), h = cv.height = Math.min(256, t.image.height), x = cv.getContext('2d', { willReadFrequently: true });
-    try {
-      x.drawImage(t.image, 0, 0, w, h);
-      f = { d: x.getImageData(0, 0, w, h).data, w, h };
-    } catch { f = null; }
-    fotos.set(t.image, f);
-    return f;
+    const im = t.image, cv = document.createElement('canvas'), w = cv.width = Math.min(256, im.width), h = cv.height = Math.min(256, im.height);
+    const lee = q => {
+      const x = cv.getContext('2d', { willReadFrequently: true });
+      try {
+        x.drawImage(q, 0, 0, w, h);
+        fotos.set(im, { d: x.getImageData(0, 0, w, h).data, w, h });
+      } catch { fotos.set(im, null); }
+    };
+    // encoger la textura entera tarda: lo hace el navegador por su cuenta, y mientras tanto (ESPERA) la persona se sigue viendo con sus piezas
+    fotos.set(im, ESPERA);
+    createImageBitmap(im, { resizeWidth: w, resizeHeight: h, resizeQuality: 'medium' }).then(q => { lee(q); q.close(); }, () => lee(im));
+    return ESPERA;
   }
   const paso = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
   function mechon(u, v, l) {   // cuánto pelo hay en ese punto de la cabeza: lo mismo que peM en pelo.js, sin el grano
@@ -120,6 +126,7 @@ const LEJANOS = (() => {
       return;
     }
     if (q) q.on = false;
+    if (L.some(o => o.material.map && o.material.map.image && foto(o.material.map) === ESPERA)) return;   // sus texturas aún se están encogiendo
     if (tri > 9000 || ocupado > 0) return;   // aún no tiene las piezas ligeras, o acaba de hacerse otro
     ocupado = 6;
     if (q) {
