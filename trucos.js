@@ -176,5 +176,5 @@ const TRUCO = (() => {
     }
     if (ola) { const o = q.flip_.v ? q.flip_ : q.spin_; pinta(D.L, o, o === q.flip_ ? TAU : Math.PI, q.queda); }
   }
-  return Object.assign(S, { eje, gira, verde, gesto, torcido, vuela, cuenta, morro, cerca, suelto, tick, brilla, agarra, AG, VEL, viaje });
+  return Object.assign(S, { eje, gira, verde, gesto, torcido, vuela, cuenta, morro, cerca, suelto, tick, brilla, agarra, AG, VEL, viaje, medidor, pinta });
 })();

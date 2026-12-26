@@ -20,6 +20,7 @@ const MAPA = (() => {
     ['La barca de pesca', 'fish-hook', 'Barca de pesca', 'Náutico', 'Lleva la barca o echa la caña', 'Barcos'],
     ['Campo de fútbol', 'ball-football', 'Fútbol', 'Puerto, junto a la rotonda', 'Elige jugadora: once contra once', 'Tierra'],
     ['Circuito de buggys', 'car-4wd', 'Buggys', 'Desembocadura del Palancia', 'Saltos, barro y crono a tres vueltas', 'Tierra'],
+    ['Motos de motocross', 'motorbike', 'Motocross', 'Circuito de buggys', 'Saltos con mortales, whips y trucos', 'Tierra'],
     ['Grúas del puerto', 'crane', 'Grúas del puerto', 'Muelle de carga', 'Descarga el barco y carga los camiones', 'Tierra'],
     ['Puerto pesquero', 'fish', 'Puerto pesquero', 'Dársena pequeña', '', 'Sitios'],
     ['Carpas del puerto', 'crane', 'Carpas del puerto', 'En el muelle del sur', 'La del gancho para bobinas y la de contenedores', 'Sitios'],

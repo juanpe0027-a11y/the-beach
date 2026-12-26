@@ -127,7 +127,7 @@ const COCHES = (() => {
     mini: { n: 'MINIMOTO', art: 'LA', l: 0.55, w: 0.2, ax: 0.36, tk: 0.25, r: 0.14, seat: [-0.24, 0, 0], door: [-0.1, 0.65], vm: [15, 2, 7], eng: 'mini', ac: 5, bike: true, quad: { hy: 0.55, hz: 0, fy: 0.27, fz: 0.12, fw: 0.22, ay: 0.5, az: 0.44, aw: 0.19, le: 0.25, kx: 0.2 } },
     patin: { n: 'PATINETE', art: 'EL', l: 0.6, w: 0.22, ax: 0.46, tk: 0.25, r: 0.11, seat: [-0.05, 0, 0], door: [0, 0.6], vm: [8.5, 1, 2.6], eng: 'patin', ac: 3, bike: true, pie: true, quad: { hy: 1.05, hz: -0.02, fy: 0.25, fz: 0.02, fw: 0.05, ay: 1.07, az: 0.31, aw: 0.2, le: 0.02, kx: 0.02, pie: 1 } },
   };
-  return { haz, dos, K2, KC, PAT, TOD, dec, bar, rb, cil, mB, mS, MZ, MX };
+  return { haz, dos, K2, KC, PAT, TOD, dec, bar, rb, cil, poli, mB, mS, MZ, MX };
 })();
 // a horcajadas, o de pie en el patinete (la llama poseSeat cuando K.quad trae las medidas)
 function poseRide(P, st, t) {

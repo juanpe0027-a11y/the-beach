@@ -1651,6 +1651,40 @@ body.buz #mpEq {
 #mPal.on i {
   background: var(--lima);
 }
+/* motocross.js: en el aire, el volante se cambia por la marca que gira con la moto */
+#mxG {
+  position: absolute;
+  left: calc(var(--pl) + 36px);
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  width: 168px;
+  height: 168px;
+  pointer-events: none;
+  color: #fff;
+}
+#mxG .trS {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#mxG .rim {
+  fill: rgba(13, 22, 32, 0.28);
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 2;
+}
+#mxG text {
+  fill: #fff;
+}
+#mxG .ya text {
+  fill: #c6f432;
+}
+#hud.mxv #mVol {
+  display: none !important;
+}
+#mCab.ya {
+  background: rgba(198, 244, 50, 0.85);
+  color: var(--mink);
+}
 /* BAJAR, solo casi parado; en las motos deja sitio al caballito, que solo sirve en marcha */
 #hud.drive.rapido #bExit {
   display: none;

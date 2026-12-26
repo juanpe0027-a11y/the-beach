@@ -60,6 +60,7 @@ const ICO = (() => {
     help: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 17l0 .01M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4',
     id: 'M3 7a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v10a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -10M7 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M15 8'
       + 'l2 0M15 12l2 0M7 16l10 0',
+    motorbike: 'M2 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M16 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M7.5 14h5l4 -4h-10.5m1.5 4l4 -4M13 6h2l1.5 3l2 4',
     jetski: 'M10 5h1.4a1 1 0 0 1 .882 .53l1.718 3.22M3.485 16.94l.136 .545a2 2 0 0 0 1.94 1.515h7.439'
       + 'a10 10 0 0 0 8 -4c0 -6 -5 -8 -5 -8c-1.889 2.518 -5.852 4 -9 4h-2a2 2 0 0 0 -2 2c0 1.328 .163 2.652 .485 3.94'
       + 'M3.25 15h17.75',
@@ -144,8 +145,8 @@ const ICO = (() => {
     g.stroke(CAMINO[n] ||= new Path2D(D[n] || D['map-pin'])); g.restore();
   }
   // qué dibujo le toca a un botón según lo que pone
-  const PONE = [[/SENTARSE/, 'silla'], [/BEBER/, 'vaso'], [/LLAMAR/, 'hand-stop'], [/PONERSE|QUITARSE|EQUIPO/, 'scuba-mask'], [/KITE/, 'kite'], [/WING/, 'wing'], [/PÁDEL/, 'sup'], [/COGER TABLA|SURF/, 'surf'], [/MATERIAL/, 'hanger-2'], [/CORRER|DEPRISA|SPRINT/, 'run'],
-    [/VELERO|VELAS/, 'sailboat'], [/KAYAK/, 'kayak'], [/PANTALÁN/, 'ladder'], [/QUAD/, 'quad'], [/WAKE/, 'wake'], [/MOTO|CAMILLA/, 'jetski'], [/BARCA/, 'speedboat'],
+  const PONE = [[/SENTARSE/, 'silla'], [/BEBER/, 'vaso'], [/LLAMAR/, 'hand-stop'], [/PONERSE|QUITARSE|EQUIPO/, 'scuba-mask'], [/KITE/, 'kite'], [/WING/, 'wing'], [/PÁDEL|^REMO$/, 'sup'], [/COGER TABLA|SURF/, 'surf'], [/MATERIAL/, 'hanger-2'], [/CORRER|DEPRISA|SPRINT/, 'run'],
+    [/VELERO|VELAS/, 'sailboat'], [/KAYAK/, 'kayak'], [/PANTALÁN/, 'ladder'], [/QUAD/, 'quad'], [/WAKE/, 'wake'], [/MOTOCROSS/, 'motorbike'], [/MOTO|CAMILLA/, 'jetski'], [/BARCA/, 'speedboat'],
     [/JEEP|BUGGY|4X4/, 'car-4wd'], [/COCHE|CUPÉ|BERLINA|PATRULLA|SUBIR/, 'steering-wheel'], [/FRENAR/, 'hand-stop'], [/ATRÁS/, 'arrow-back-up'], [/BAJAR|^SALIR$/, 'logout'],
     [/AGUA/, 'swimming'], [/CANCELAR/, 'x'], [/VUELTA/, 'rotate'], [/SALTO|PUMP|SALTAR/, 'salto'], [/TRUCO/, 'star'], [/CURAR|LEVANTAR/, 'first-aid-kit'],
     [/DETENER/, 'shield'], [/PESCAR/, 'fish-hook'], [/COGER/, 'hand-grab']];

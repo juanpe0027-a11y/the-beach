@@ -37,7 +37,7 @@ const CRONO = (() => {
     !(P.st.bg && P.st.bg[0] > 1) && Math.hypot(P.st.j[0] - PX[0], P.st.j[2] - PX[1]) < 60);
   const PX = TRAZO.punto(-5);
 
-  const llevo = () => WK.ph === 'drive' && CAR.K.bug && !CAR.off && R.state === 'walk' && GAME.running;
+  const llevo = () => WK.ph === 'drive' && (CAR.K.bug || CAR.K.cross) && !CAR.off && R.state === 'walk' && GAME.running;
   const cambia = f => {
     S.f = f;
     S.t = 0;
