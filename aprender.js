@@ -93,7 +93,7 @@ const APRENDER = (() => {
     document.body.appendChild(e); const q = s => e.querySelector(s), dedo = document.createElement('div'); dedo.id = 'dedo'; dedo.hidden = true; document.body.appendChild(dedo);
     D = { e, n: q('.ti i'), t: q('b'), no: q('.no'), x: q('span'), r: q('small'), ba: q('.ba i'), si: q('.si'), dedo, m: [] };
     for (const b of [D.no, D.si]) for (const t of ['pointerdown', 'pointerup']) b.addEventListener(t, v => v.stopPropagation());
-    D.no.onclick = () => { D.no.blur(); if (ofrece) marca(ofrece); ofrece = null; para(); };
+    D.no.onclick = () => { D.no.blur(); const k = ofrece || S.on; if (k) marca(k); ofrece = null; para(); };   // quien sale ya sabe que está: no se le vuelve a ofrecer
     D.si.onclick = () => { D.si.blur(); if (ofrece) { const k = ofrece; ofrece = null; marca(k); empieza(k); } else if (S.on) pasa(true); };
   }
   const marca = (k, v = 1) => { S.hechos[k] = Math.max(S.hechos[k] || 0, v); guarda(); pinta(); };

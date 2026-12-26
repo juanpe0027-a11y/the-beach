@@ -42,11 +42,11 @@ async function partida() {
     ['salto con aterrizaje perfecto', `SALTO.ultimo=null;IN.kb.Space=true;window.__sa=setInterval(()=>{if(SALTO.momento()==='verde'&&IN.kb.Space){IN.kb.Space=false;IN.kbRel=true}
       if(R.air&&R.air.pide)IN.kb.KeyR=true},15)`, 6500, `(clearInterval(__sa),IN.kb.KeyR=IN.kb.Space=false,SALTO.ultimo&&SALTO.ultimo.como==='perfecto')`],
     // girar es cosa del jugador: mantener el círculo y soltarlo en lo verde es un mortal limpio; no soltarlo es caerse
-    ['kite: mortal soltando a tiempo', `setMode('kite');sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;SALTO.ultimo=null;startAir(12,.6);IN.R.y=1;
-      window.__tr=setInterval(()=>{const A=R.air;if(!A||!A.tr)return;if(Math.abs(A.roll.a)>1&&TRUCO.verde(A.roll,TAU))IN.R.y=0;IN.kb.KeyR=!!A.pide},8)`, 5000,
+    ['kite: mortal soltando a tiempo', `setMode('kite');sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;SALTO.ultimo=null;IN.R.y=0;startAir(12,.6);window.__g=0;
+      window.__tr=setInterval(()=>{const A=R.air;if(!A||!A.tr||A.t<.1)return;if(!__g){IN.R.y=1;if(Math.abs(A.roll.a)>1&&TRUCO.verde(A.roll,TAU)){IN.R.y=0;__g=1}}IN.kb.KeyR=!!A.pide},8)`, 5000,
       `(clearInterval(__tr),IN.R.y=0,IN.kb.KeyR=false,!!SALTO.ultimo&&SALTO.ultimo.N.join()==='Back Roll'&&SALTO.ultimo.como!=='feo')`],
-    ['kite: sin soltar el giro, te caes', `sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;window.__ca=0;startAir(7,.4);setTimeout(()=>IN.R.y=1,60);
-      window.__tr=setInterval(()=>{if(R.air&&R.vy<-3&&!__ca){R.air.roll.a=9;__ca=1}if(R.state==='fallen')__ca=2},8)`, 3500, `(clearInterval(__tr),IN.R.y=0,__ca===2)`],
+    ['kite: sin soltar el giro, te caes', `sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;window.__ca=0;startAir(7,.4);
+      window.__tr=setInterval(()=>{if(R.air&&R.air.t>.1)IN.R.y=1;if(R.air&&R.vy<-3)R.air.roll.a=TAU*1.4;if(R.state==='fallen')__ca=2},8)`, 4500, `(clearInterval(__tr),IN.R.y=0,__ca===2)`],
     // el tutorial avanza solo al hacer lo que pide, y «Salir» lo quita
     ['tutorial de kite', `APRENDER.ve('kite');window.__tt=setInterval(()=>{IN.L.x=Math.sin(GAME.t*2)*.9},16)`, 6500, `(clearInterval(__tt),IN.L.x=0,APRENDER.on==='kite'&&APRENDER.i>=1&&!$('aprende').hidden)`],
     ['salir del tutorial', `document.querySelector('#aprende .no').click()`, 400, `!APRENDER.on&&$('aprende').hidden`],

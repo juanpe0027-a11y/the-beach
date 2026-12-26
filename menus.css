@@ -1758,6 +1758,17 @@ body.buz #mpEq {
 #aprende.bien {
   box-shadow: 0 0 0 4px #c6f432;
 }
+@media (orientation: landscape) and (max-width: 760px) {
+  #aprende {
+    left: 54%;
+    width: 290px;
+  }
+}
+@media (orientation: portrait) and (max-width: 620px) {
+  #aprende {
+    top: calc(166px + env(safe-area-inset-top));
+  }
+}
 body:has(#aprende:not([hidden])) #trick,
 body:has(#aprende:not([hidden])) #w_trick {
   top: 47%;
