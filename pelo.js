@@ -44,4 +44,5 @@ function ponPelo(h, o) {
   const p = new T.SkinnedMesh(peloGeo(sk), mt); p.name = 'mechones'; p.userData.color = C.value; if (sk.boundingSphere) p.boundingSphere = sk.boundingSphere.clone(); p.frustumCulled = !!p.boundingSphere; p.receiveShadow = true; p.castShadow = false; p.position.copy(sk.position); p.quaternion.copy(sk.quaternion); p.scale.copy(sk.scale); sk.parent.add(p); p.bind(sk.skeleton, sk.bindMatrix); p.onBeforeRender = peloLejos; return p;
 }
 const PLV = new T.Vector3();
-function peloLejos(r, sc, cam, g) { const d = PLV.setFromMatrixPosition(this.skeleton.bones[0].matrixWorld).distanceTo(cam.position), c = g.userData.cap; g.setDrawRange(0, d > 22 ? c * 3 : d > 7 ? c * Math.ceil(PELO_N / 2) : c * PELO_N); }
+const PELO_D = IS_MOBILE ? [4.9, 14] : [7, 22];   // desde dónde va con menos capas, y con una sola
+function peloLejos(r, sc, cam, g) { const d = PLV.setFromMatrixPosition(this.skeleton.bones[0].matrixWorld).distanceTo(cam.position), c = g.userData.cap; g.setDrawRange(0, d > PELO_D[1] ? c * 3 : d > PELO_D[0] ? c * Math.ceil(PELO_N / 2) : c * PELO_N); }

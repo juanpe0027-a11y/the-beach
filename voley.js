@@ -59,8 +59,10 @@ const VOLEY = (() => {
         const linea = (u0, v0, u1, v1) => {   // la cinta del suelo, a trozos para seguir la arena
           const l = Math.hypot(u1 - u0, v1 - v0), n = Math.ceil(l / 2);
           for (let e = 0; e < n; e++) {
-            const [x, z] = w(u0 + (u1 - u0) * (e + 0.5) / n, v0 + (v1 - v0) * (e + 0.5) / n);
-            M_.push([new T.BoxGeometry(l / n + 0.03, 0.025, 0.06), 0x2462b8, [x, gH0(x, z) + 0.02, z], [0, -q.a - Math.atan2(v1 - v0, u1 - u0), 0]]);
+            const en = k => w(u0 + (u1 - u0) * k / n, v0 + (v1 - v0) * k / n), [x, z] = en(e + 0.5), ya = gH0(...en(e)), yb = gH0(...en(e + 1));
+            // cada trozo, inclinado como la arena: si no, donde hay cuesta la línea va a escalones
+            M_.push([new T.BoxGeometry(Math.hypot(l / n, yb - ya) + 0.03, 0.025, 0.06), 0x2462b8, [x, (ya + yb) / 2 + 0.02, z],
+              [0, -q.a - Math.atan2(v1 - v0, u1 - u0), Math.atan2(yb - ya, l / n)]]);
           }
         };
         linea(-L, -W, L, -W);

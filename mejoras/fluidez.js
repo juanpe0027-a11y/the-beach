@@ -73,7 +73,8 @@ const FLU = (() => {
   };
 
   // la gente: 40.000 triángulos por persona (piel, ropa, dientes, pestañas…; el pelo ya se aligera solo en pelo.js). De cerca, entera; de lejos, versiones ligeras con los mismos huesos
-  const CERCA = [9, 24], PARTE = [0.3, 0.09], FUERA = { dientes: 4, pestanas: 8, cejas: 22, ojos: 22 }, ligeras = new WeakMap(), figuras = new Map(); let tg = 0, vg = 0, hacer = 0;
+  // en la pantalla de un móvil, a 5,5 m una persona mide lo que en el ordenador a 9: unos 110 puntos de alto
+  const CERCA = IS_MOBILE ? [5.5, 15] : [9, 24], PARTE = [0.3, 0.09], FUERA = { dientes: 4, pestanas: 8, cejas: 22, ojos: 22 }, ligeras = new WeakMap(), figuras = new Map(); let tg = 0, vg = 0, hacer = 0;
   function aligera(g, parte) {   // junta los vértices que caen en la misma casilla y quita los triángulos que se quedan en nada; no copia vértices
     const P = g.attributes.position, N = g.attributes.normal, X = g.index, n = P.count, nt = X.count, c = new Float32Array(n * 3), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], sg = new Uint8Array(n), fino = g.userData.fino ?? 1e9; let L = null;   // fino: de esa altura para arriba (la cara), casillas más pequeñas
     for (let i = 0; i < n; i++) { const q = [P.getX(i), P.getY(i), P.getZ(i)]; for (let k = 0; k < 3; k++) { c[i * 3 + k] = q[k]; lo[k] = Math.min(lo[k], q[k]); hi[k] = Math.max(hi[k], q[k]); } if (N) sg[i] = (N.getX(i) > 0) + (N.getY(i) > 0) * 2 + (N.getZ(i) > 0) * 4; }

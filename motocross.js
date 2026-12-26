@@ -426,7 +426,8 @@ const MOTOX = (() => {
   };
   // para la cámara: la altura del peso, que no sube y baja al dar la vuelta
   const alto = c => (c.mx && c.mx.air > 0.05 ? c.mx.y : c.y);
-  const quita = c => { c.mx = null; };
+  // después de llevarla a otro sitio: empieza de cero y pegada al suelo (si no, cae desde la altura de donde estaba)
+  const quita = c => { c.mx = null; c.y = groundH(c.x, c.z); };
   return Object.assign(S, { L, K, posa, conduce, levanta, volando, tick, net, alto, quita, labio, CUERPO });
 })();
 window.__MX = MOTOX;

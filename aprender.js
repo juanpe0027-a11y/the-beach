@@ -106,7 +106,7 @@ const APRENDER = (() => {
   const brinca = (c, f) => { const u = MOTOX.ultimo; if (c.u === undefined) c.u = u; return u && u !== c.u && u.como !== 'caida' && f(u) ? 1 : 0; };
   function enMoto() {
     const m = MOTOX.L.find(m => !m.who) || MOTOX.L[0], [x, z, h] = TRAZO.punto(8); landAt(MOTOX.L[0].home.x - 1.6, MOTOX.L[0].home.z + 2.2); if (m.who) return;
-    MOTOX.quita(m); Object.assign(m, { x, z, h, vh: h, v: 0, used: true, seat: 1, off: false, hb: 0, npc: 0, n: (m.n || 0) + 1 }); CAR = m; WK.cy = h; setPh('drive');
+    Object.assign(m, { x, z, h, vh: h, v: 0, used: true, seat: 1, off: false, hb: 0, npc: 0, n: (m.n || 0) + 1 }); MOTOX.quita(m); CAR = m; WK.cy = h; setPh('drive');
     camera.position.set(x - Math.cos(h) * 5, groundH(x, z) + 2, z - Math.sin(h) * 5); WK.look = null;   // la cámara, ya detrás: si no, cruza los árboles
   }
   function ponSurf() { if (!isSurf(GEAR.sb)) setSup('s_fina'); setMode('sup'); }

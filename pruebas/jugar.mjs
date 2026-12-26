@@ -193,7 +193,7 @@ async function padel() {
 }
 // salir de Chrome y volver: el móvil apaga la gráfica y al volver hay que repetir lo que se dibuja una sola vez, sin perder calidad
 async function vuelve() {
-  await js(`landAt(PLACES[0][1],PLACES[0][2])`); await espera(1500);
+  await js(`landAt(PLACES[0][1],PLACES[0][2])`); await espera(4000);   // que acabe de cargar el sitio y de llegar la cámara
   // la media de color de cada cuarto de la pantalla
   const media = () => js(`renderer.render(scene,camera);const g=renderer.getContext(),W=g.drawingBufferWidth,H=g.drawingBufferHeight,b=new Uint8Array(W*H*4);
     g.readPixels(0,0,W,H,g.RGBA,g.UNSIGNED_BYTE,b);const m=Array(12).fill(0);let n=0;
@@ -217,7 +217,7 @@ async function motos() {
     const c=CAR,j=TRAZO.SALTOS[3],[x,z,h]=TRAZO.punto(j.s-26);Object.assign(c,{x,z,h,vh:h,v:15,st:0,off:false});MOTOX.quita(c);
     const u0=MOTOX.ultimo,t0=GAME.t;let ya=false;IN.btn.gas=true;
     const p=()=>{const B=c.mx||{},aire=MOTOX.volando(c),q=TRAZO.donde(c.x,c.z);
-      if(!aire&&q){const o=TRAZO.punto(q[0]+7);IN.L.x=clamp(angDiff(c.h,Math.atan2(o[1]-c.z,o[0]-c.x))*2.2,-1,1);const l=MOTOX.labio(c);IN.btn.caba=l!==null&&l<.14;}
+      if(!aire&&q){const o=TRAZO.punto(q[0]+7);IN.L.x=clamp(angDiff(c.h,Math.atan2(o[1]-c.z,o[0]-c.x))*2.2,-1,1);const l=MOTOX.labio(c);IN.btn.caba=l!==null&&l<.2;}
       else{IN.btn.caba=false;IN.L.x=0;if(${suelta}&&B.fl&&B.fl.v&&TRUCO.verde(B.fl,TAU)&&Math.abs(B.fl.a)>3)ya=true;IN.L.y=ya||B.air<.13?0:-1;}
       if(MOTOX.ultimo!==u0||GAME.t-t0>9){IN.btn.gas=IN.btn.caba=false;IN.L.x=IN.L.y=0;setTimeout(()=>fin(MOTOX.ultimo!==u0?MOTOX.ultimo:null),400);}else requestAnimationFrame(p);};p();}))`)
     .then(JSON.parse);
