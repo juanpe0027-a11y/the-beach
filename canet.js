@@ -82,6 +82,7 @@ const CANET = (() => {
   const AUTOS = [];
   FILAS.forEach((f, n) => {
     for (let z = 132, i = 0; z < 172; z += 2.9, i++) {
+      if (n === 0 && (i === 1 || i === 2)) continue;   // las plazas de los cargadores (electrico.js)
       if ((i * 5 + n * 3) % 7 > (IS_MOBILE ? 2 : 4)) continue;
       const x = filaX(f, z), h = f[1] * 0.35 + (i % 3 ? 0 : Math.PI), c = Math.cos(h), s = Math.sin(h);
       if (TRONCO.some(([a, b]) => Math.abs((a - x) * c + (b - z) * s) < 2.5 && Math.abs((b - z) * c - (a - x) * s) < 1.35)) continue;

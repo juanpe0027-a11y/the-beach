@@ -239,6 +239,16 @@ async function voley() {
 // los dos se juntan en la taquilla, empiezan a la vez, tiran por turnos y ven lo mismo; si uno se va, el otro sigue
 async function varadero() {
   const e0 = A.errores.length + B.errores.length;
+  for (const p of [A, B]) { await p.js(`IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');REM.llega()`); await p.juega(1500); }
+  await A.js(`const q=REM.TUG[REM.TUG.length-1],m=REM.moto.tr2;q.x=m.x;q.z=m.z+m.L+2.6;q.h=q.vh=Math.PI/2;[R.x,R.z]=[q.x+1.2,q.z];CAR=q;beginCar();setPh('drive');q.v=0;q.seat=1;q.p0=[R.x,R.z];REM.engancha(REM.moto.tr2)`);
+  di(await B.hasta('REM.moto.tr2.tug>=0', 8000), 'Beto ve el remolque enganchado al quad de Ana'); await A.js('REM.suelta(REM.moto.tr2)');
+  di(await B.hasta('REM.moto.tr2.tug<0', 8000), 'Ana lo suelta y Beto lo ve suelto');
+  // el velero fondeado y bucear a pulmón
+  await A.js(`setPh('free');const L=KET.RT.filter(q=>q[4]>4&&Math.hypot(q[1]-KET.BERTH[0],q[2]-KET.BERTH[1])>700),q=L[L.length>>1];Object.assign(KET.S,{x:q[1],z:q[2],h:q[3],k:1,moor:false});KET.toma();NAD.entra(q[1]+2,q[2]+2,0)`); await A.juega(1500);
+  await A.js(`const m=V3(3,0,-2).applyMatrix4(KET.g.matrixWorld);R.x=m.x;R.z=m.z`); await A.juega(150); await A.js('KET.getOn()'); await A.juega(1500); await A.js('ANCLA.pulsa()');
+  di(await A.hasta('KET.S.anc&&KET.S.anc.f===1', 30000), 'Ana echa el ancla del velero'); di(await B.hasta('KET.S.anc&&KET.S.anc.f===1', 12000), 'Beto ve el velero fondeado');
+  await A.js(`KET.leave();NAD.entra(KET.S.x+20,KET.S.z+6,0)`); await A.hasta('APN.puede()', 20000); await A.js('APN.entra();APN.on.dn=true');
+  di(await B.hasta(`Object.values(NET.peers).some(P=>P.st&&P.st.ap&&P.st.ap[1]<-1.2)`, 12000), 'Beto ve a Ana bucear a pulmón'); await A.js('APN.on.dn=false;APN.sal()');
   for (const p of [A, B]) { await p.js(`IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');VARADERO.ve()`); await p.juega(1500); }
   await A.js(`setRider('marina')`); const ve = `Object.values(NET.peers).some(P=>P.ch==='marina'&&P.vis&&P.vis.key.startsWith('marina|true'))`;
   di(await B.hasta(ve, 20000), 'Beto ve a Ana con el personaje de Marina');

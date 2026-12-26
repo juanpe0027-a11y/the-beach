@@ -96,7 +96,7 @@ function placeSleds(t) {   // los de la camilla, pegados a su moto cuando ya se 
   for (const id in NET.peers) { const P = NET.peers[id]; if (!P.vis || !P.st || !P.st.sl) continue; const mine = P.st.sl === NET.id && WK.ph === 'drive' && CAR === MOTO, h = mine ? null : sledHost(P.st.sl), m = mine ? MOTO.m : h && h.m; if (!m) continue; const s = sledSeat(m); P.pos.copy(s.p); P.q.copy(s.q); P.vis.inn.position.copy(s.p); P.vis.inn.quaternion.copy(s.q); P.vis.inn.updateMatrixWorld(true); P.vis.label.position.set(s.p.x, s.p.y + 1.6, s.p.z); }
   if (WK.ph === 'sled') placeSled(t); if (window.__SH) SH.coloca(t);
 }
-function motoHome(L = MOTOS) { for (const M of L) if (!M.npc && !M.who && !(L.length > 1 && M.n && window.__SH && !SH.solo(M.x, M.z, 60))) Object.assign(M, M.agua ? PLAT.casa(M) && M.home : M.home, { ba: null, ep: false, n: M.n ? M.n + 1 : 0, tgt: null, onT: !M.agua && !M.K.zod, v: 0, vh: M.home.h, st: 0, vy: 0, air: false, lean: 0, fold: 1, used: false, y: M.agua || M.K.zod ? 0.16 : groundH(M.home.x, M.home.z) + 0.38 }); }
+function motoHome(L = MOTOS) { for (const M of L) if (!M.npc && !M.who && !(L.length > 1 && M.n && window.__SH && !SH.solo(M.x, M.z, 60))) Object.assign(M, M.agua ? PLAT.casa(M) && M.home : M.home, { ba: null, ep: false, n: M.n ? M.n + 1 : 0, tgt: null, onT: !!M.trl, v: 0, vh: M.home.h, st: 0, vy: 0, air: false, lean: 0, fold: 1, used: false, y: M.agua || M.K.zod ? 0.16 : groundH(M.home.x, M.home.z) + 0.38 }); }
 const seaward = (x, z) => inland(x, z) + Math.PI;
 // apoyada en el remolque, varada en la orilla o flotando con las olas
 function settleMoto(dt, C = MOTO) {
@@ -112,7 +112,7 @@ function settleMoto(dt, C = MOTO) {
   C.ly = y; const p = (f - b) / 2.4 + C.pit + 0.05 * plane, q = (r - l) - C.lean, X = V3(c, p, s).normalize(), Z = V3(-s, q, c).normalize(), Y = V3().crossVectors(Z, X).normalize(); Z.crossVectors(X, Y);
   C.q.slerp(basisQ(X, Y, Z), C.air ? k * 0.2 : k); C.m.g.position.set(C.x, C.y, C.z); C.m.g.quaternion.copy(C.q); C.m.swm.rotation.y = C.K.zod ? C.st : -C.st; C.m.g.updateMatrixWorld(true);
   { const on = C.npc === 2 || CARU === C && (WK.ph === 'flip' && WK.t > 1 || WK.ph === 'sit' || WK.ph === 'drive' || WK.ph === 'off' || PL.on && PL.moto); if (dt > 0) C.fold = clamp(C.fold + (on ? -dt : dt) / 1.1, 0, 1); dressSled(C.m, C.fold); }
-  if (!C.trl) return; const t = C.tr2; if (C.onT) { t.x = C.x; t.z = C.z; t.h = C.h; }
+  if (!C.trl) return; const t = C.tr2; if (C.onT && !(t.tug >= 0)) { t.x = C.x; t.z = C.z; t.h = C.h; }
   const tc = Math.cos(t.h), ts = Math.sin(t.h), g0 = groundH(t.x + tc * 0.4, t.z + ts * 0.4), g1 = groundH(t.x - tc * 0.9, t.z - ts * 0.9), TX = V3(tc, (g0 - g1) / 1.3, ts).normalize(), TZ = V3(-ts, 0, tc); C.trl.position.set(t.x, groundH(t.x, t.z), t.z); C.trl.quaternion.copy(basisQ(TX, V3().crossVectors(TZ, TX), TZ));
 }
 // un sitio firme al lado de la moto cuando está a flote en el puerto

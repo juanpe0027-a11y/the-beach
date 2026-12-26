@@ -271,7 +271,7 @@ const BUC = (() => {
     if (b.fo.visible) { b.fo.material.opacity = 0.9 * f; const p = b.fo.geometry.attributes.position; for (let i = 0; i < NW; i++) { const q = i ? H[i] : [b.x, b.z, s, c], w = 1.0 + i * 0.13, u0 = q[0] - q[2] * 4.2, v0 = q[1] - q[3] * 4.2; for (const e of [0, 1]) { const u = u0 + (e ? w : -w) * q[3], v = v0 - (e ? w : -w) * q[2]; p.setXYZ(i * 2 + e, u, surfaceH(u, v, t) + 0.05, v); } } p.needsUpdate = true; if (d < 110) for (const e of [1, -1]) if (Math.random() < dt * 60 * f) { const l = lerp(2.4, 0.2, pl); emit(b.x + c * e * 1.4 + s * l, b.y + 0.1, b.z - s * e * 1.4 + c * l, c * e * (1.2 + 2.6 * Math.random()) + s * b.v * 0.45, (0.6 + 1.7 * Math.random()) * f, -s * e * (1.2 + 2.6 * Math.random()) + c * b.v * 0.45, 0.2 + 0.24 * Math.random(), 0.4 + 0.4 * Math.random()); } }
   }
   let YO = null, motor = null, ult = -1, lista = 0; const PEERS = {}, PLV = ['Buceo', 0, 0, salta];
-  const esBajo = () => on.v && on.m === 2 && !!AG.act() && camera.position.y < surfaceH(camera.position.x, camera.position.z, GAME.t) - 0.02;
+  const esBajo = () => window.__APN && APN.bajo() || on.v && on.m === 2 && !!AG.act() && camera.position.y < surfaceH(camera.position.x, camera.position.z, GAME.t) - 0.02;
   function jugador(D, m, b, seat, x, y, z, h, p, eq, k, ah, cae, eqT, dt, t, bajo) {   // tú y los demás jugadores
     D.dt = dt; D.o.visible = true; const e = m === 1 ? ASJ[seat] : null; D.P.ojos.visible = D.P.cejas.visible = true;
     if (m === 1) { const q = B[b]; if (bajo) { D.o.visible = false; return; } viste(D, eq >= 1, eq >= 3, eq >= 2); pon(D, q.g); D.piv.position.set(0, 0, 0); D.o.position.set(e[0] * 1.1, FLO, e[1]); D.o.rotation.set(0, -Math.sign(e[0]) * Math.PI / 2, 0); if (cae > 0) { const u = cae / 1.15; D.o.rotateX(-2.5 * u * u); D.o.position.set(e[0] * (1.1 + 0.95 * u), FLO + 0.5 * Math.sin(Math.PI * u) - 1.2 * u * u, e[1]); } pSienta(D, t, cae > 0 ? 4 : eqT > 0 ? eqT < 1.3 ? 1 : eqT < 2.8 ? 2 : 3 : 0); return; }
@@ -309,7 +309,7 @@ const BUC = (() => {
     for (const b of B) { const [u, v] = XY(b.x, b.z); if (!dentro(u, v)) continue; gc.fillStyle = '#fff'; gc.strokeStyle = '#d6261c'; gc.lineWidth = 2; gc.beginPath(); gc.arc(u, v, r * 0.72, 0, 7); gc.fill(); gc.stroke(); } gc.restore();
   }
   function pintaTodo() { renderer.render(tick.bajo ? AG.sc : scene, camera); }
-  return { DT, B, SIT, RT, NPC, on, PER, est, step, tick, cam, net, hud, lugar, draw, near, getOn, monta, salta, leave, toFoot, equipa, alAgua, inHull, PLV, DOCK, L2W, pintaTodo, bajo: () => tick.bajo, YO: () => YO, PEERS, SRC, VISTO: () => VISTO, buzo, viste, pSienta, pNada, pAnda };
+  return { DT, B, SIT, RT, NPC, on, PER, est, step, tick, cam, net, hud, lugar, draw, near, getOn, monta, salta, leave, toFoot, equipa, alAgua, inHull, PLV, DOCK, L2W, pintaTodo, bajo: () => tick.bajo, YO: () => YO, PEERS, SRC, carga, viste, flota, boca, VISTO: () => VISTO, buzo, pSienta, pNada, pAnda };
 })();
 window.__BUC = BUC;
 { const m = window.__mov; window.__mov = (x, z) => m(x, z) || (!BUC.on.v && BUC.B.some(b => BUC.inHull(b, x, z, 0.2)) ? 'una barca de buceo' : null); }

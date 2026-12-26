@@ -31,7 +31,7 @@ const RCG = (() => {
   const enC = (A, s) => { s = clamp(s, 0, A.T); let a = 0, b = A.S.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (A.S[m] <= s) a = m; else b = m; } const k = (s - A.S[a]) / (A.S[b] - A.S[a] || 1); return [lerp(A.P[a][0], A.P[b][0], k), lerp(A.P[a][1], A.P[b][1], k)]; };
 
   // ---- los vehículos
-  const enCasa = q => q.c.agua ? !!PLAT.en(q.c.x, q.c.z) : Math.hypot(q.c.x - q.casa.x, q.c.z - q.casa.z) < 2.5, mio = c => CAR === c && (inCar() || WK.ph === 'pass' || WK.ph === 'steal'), pillado = c => c.who || c.npc || mio(c) || PL.on && PL.moto === c || LOAD.on && c.K === JEEP.K || window.__KET && KET.on.tow === c;
+  const enCasa = q => q.c.agua ? !!PLAT.en(q.c.x, q.c.z) : Math.hypot(q.c.x - q.casa.x, q.c.z - q.casa.z) < 2.5, mio = c => CAR === c && (inCar() || WK.ph === 'pass' || WK.ph === 'steal'), pillado = c => c.who || c.npc || window.__REM && REM.ocupa(c) || mio(c) || PL.on && PL.moto === c || LOAD.on && c.K === JEEP.K || window.__KET && KET.on.tow === c;
   function llega(q) { const c = q.c, n = (c.n || 0) + 1; if (c.K.ski) motoHome([c]); else Object.assign(c, { x: q.casa.x, z: q.casa.z, h: q.casa.h, vh: q.casa.h, v: 0, st: 0, gas: 0, spin: 0, bx: 0, bz: 0, bh: 0, tgt: null, dejado: 0 }); c.n = n; c.used = false; q.sol = 0; q.v = null; if (window.SFX && Math.hypot(R.x - c.x, R.z - c.z) < 40) sfxThump(70, 0.2, 0.15); }
   function suelta(q, dice) { const f = q.f; q.v = null; q.sol = 0; q.f = null; if (!f) return; const c = q.c; if (f.inn.visible && (!c.K.ski || groundH(c.x, c.z) > -0.4)) { const a = c.h + Math.PI / 2; f.x = c.x + Math.cos(a) * 1.6; f.z = c.z + Math.sin(a) * 1.6; seva(f, a); if (dice) TR.habla(f, dice); } else deja(f); }
   // ---- las motos de agua de las plataformas: van dos a por ella en otra moto; uno se baja y la trae y el otro vuelve detrás
@@ -79,9 +79,9 @@ const RCG = (() => {
   function vehiculo(q, dt) {
     if (M2.q === q) return; const c = q.c; if (pillado(c) || !GAME.running) { if (q.v) suelta(q, '¡Toda tuya!'); q.sol = 0; return; } if (c.tgt && q.v) { suelta(q); return; }
     if (!q.v) {
-      if (enCasa(q) || !c.n && !c.used) { q.sol = 0; return; } if (c.agua) { q.sol = cerca(c.x, c.z, 45) ? 0 : q.sol + dt; if (q.sol > 20 && mando()) empareja(q); return; } q.sol = cerca(c.x, c.z, c.K.ski ? 45 : 22) ? 0 : q.sol + dt; if (q.sol < ESPERA || !mando()) return;
+      if (enCasa(q) || !c.n && !c.used || c.K.elec && c.tgt) { q.sol = 0; return; } if (c.agua) { q.sol = cerca(c.x, c.z, 45) ? 0 : q.sol + dt; if (q.sol > 20 && mando()) empareja(q); return; } q.sol = cerca(c.x, c.z, c.K.ski ? 45 : 22) ? 0 : q.sol + dt; if (q.sol < ESPERA || !mando()) return;
       if (!cerca(c.x, c.z, VIS)) { llega(q); return; } if (mira(c.x, c.z) && q.sol < ESPERA + 25) return;   // sube cuando no miras
-      const H = q.casa; let e, s; if (c.K.ski) { s = libreMar(c.x, c.z) ? [c.x, c.z] : nearestSpot(c.x, c.z, libreMar, 90, 4); e = nearestSpot(H.x, H.z, libreMar, 160, 4); if (!s || !e) { q.sol = 0; return; } } else { ESTB = [...OBST.filter(o => o[2] > 0), ...CARS.filter(o => o !== c && !(o.tra && o.onT)).map(o => [o.x, o.z, o.K.l])]; s = [c.x, c.z]; e = [H.x, H.z]; }
+      const H = q.casa; let e, s; if (c.K.ski) { s = libreMar(c.x, c.z) ? [c.x, c.z] : nearestSpot(c.x, c.z, libreMar, 90, 4); e = nearestSpot(H.x, H.z, libreMar, 160, 4); if (!s || !e) { q.sol = 0; return; } } else { ESTB = [...OBST.filter(o => o[2] > 0), ...CARS.filter(o => o !== c && !(o.tra && o.onT)).map(o => [o.x, o.z, o.K.l])]; s = [c.x, c.z]; e = H.mr || [H.x, H.z]; }
       c.n = (c.n || 0) + 1; c.used = true; q.v = { ca: camino(...s, ...e, c.K.ski ? c.agua ? 3 : 7 : 2, c.K.ski ? mar : tierra), s: 0, v: 0, t: 0 }; return;
     }
     const V = q.v; V.t += dt; if (V.pausa > 0) { V.pausa -= dt; V.ca.paso(1.5); c.v = 0; return; }
@@ -89,13 +89,26 @@ const RCG = (() => {
       const b = V.b, u = Math.hypot(c.x - b.x, c.z - b.z); V.v = lerp(V.v, 1.7, clamp(dt * 1.5, 0, 1)); c.x -= Math.cos(b.h) * V.v * dt; c.z -= Math.sin(b.h) * V.v * dt; c.v = -V.v; c.gas = 0.2; if (u > 7.8) { V.sale = false; V.v = 0; V.A = alisa([[c.x, c.z], ...V.R]); V.s = 0; } return;
     }
     if (V.listo) { c.v = 0; return; } if (!V.A) { V.ca.paso(2.5); if (!V.ca.fin) return; if (!V.ca.P) { V.nada = true; if (!cerca(c.x, c.z, VIS)) llega(q); return; } if (V.ida) { V.R = [...V.pre, ...V.ca.P, ...V.cola]; if (cerca(c.x, c.z, VIS)) { V.sale = true; V.t = 0; return; } V.A = alisa(V.R); V.s = Math.max(0, V.A.T - 175); V.v = 8; [c.x, c.z] = enC(V.A, V.s); { const p = enC(V.A, V.s + 2); c.h = c.vh = Math.atan2(p[1] - c.z, p[0] - c.x); } }
-      else V.A = alisa([[c.x, c.z], ...V.ca.P, ...(V.cola || []), [q.casa.x, q.casa.z]]); V.ca = null; }
+      else V.A = alisa([[c.x, c.z], ...V.ca.P, ...(V.cola || []), q.casa.mr || [q.casa.x, q.casa.z]]); V.ca = null; }
+    if (V.mr) { atras(q, dt); return; }
     if (V.ida) { if (M2.q && Math.hypot(M2.q.c.x - c.x, M2.q.c.z - c.z) < 2.7 || V.A.T - V.s < 0.4) { V.listo = true; c.v = 0; c.gas = 0; return; } } else if (!cerca(c.x, c.z, VIS) && !cerca(q.casa.x, q.casa.z, c.agua ? VIS : 40) || V.t > 420) { llega(q); suelta(q); return; }   // ya no lo ve nadie: está en su sitio
     const seco = c.K.ski && groundH(c.x, c.z) > -0.55, a = enC(V.A, V.s), b = enC(V.A, V.s + 0.6 + V.v * 0.25), d = enC(V.A, V.s + 2 + V.v * 1.3), h1 = Math.atan2(b[1] - a[1], b[0] - a[0]), h2 = Math.atan2(d[1] - b[1], d[0] - b[0]), fin = Math.max(0, V.A.T - V.s), tuyo = Math.hypot(R.x - d[0], R.z - d[1]) < 4 && !inCar() && (V.w = (V.w || 0) + dt) < 5; if (tuyo && V.w < dt * 1.5 && q.f) TR.habla(q.f, ['¿Me dejas pasar?', 'Voy a guardarla', '¡Paso, paso!']);   // te espera un poco y luego sigue
     const vm = tuyo ? 0 : Math.min(seco ? 1.5 : c.K.ski ? 9 : 8, (seco ? 1.5 : c.K.ski ? 9 : 8) / (1 + 3 * Math.abs(angDiff(h1, h2))), Math.max(0.9, Math.sqrt(2 * 1.6 * fin))); V.v += clamp(vm - V.v, -6 * dt, 3 * dt); V.s += V.v * dt; const p = enC(V.A, V.s);
     if (c.K.ski) { c.onT = seco && !!c.trl; if (c.onT) c.fold = 1; } c.x = p[0]; c.z = p[1]; if (fin > 1) c.h += clamp(angDiff(c.h, h1), -2.4 * dt, 2.4 * dt); c.vh = c.h; c.v = V.v; c.spin += V.v * dt / c.K.r; c.st = lerp(c.st, clamp(angDiff(h1, h2) * 0.9, -0.5, 0.5), clamp(dt * 5, 0, 1)); c.gas = V.v > 1 ? 0.4 : 0;
     if (c.K.ski && !seco && V.v > 3 && Math.random() < dt * 30 && Math.hypot(camera.position.x - c.x, camera.position.z - c.z) < 200) emit(c.x - Math.cos(c.h) * 1.8, 0.2, c.z - Math.sin(c.h) * 1.8, -Math.cos(c.h) * 2 + Math.random() - 0.5, 1.2 + Math.random(), -Math.sin(c.h) * 2 + Math.random() - 0.5, 0.3, 0.6);
+    if (V.s >= V.A.T - 0.05 && q.casa.mr) { V.mr = { x: c.x, z: c.z, h: c.h, u: 0 }; return; }
     if (V.s >= V.A.T - 0.05) { c.h += clamp(angDiff(c.h, q.casa.h), -1.5 * dt, 1.5 * dt); if (Math.abs(angDiff(c.h, q.casa.h)) < 0.04) { const f = q.f; q.f = null; llega(q); const b = c.agua && PLAT.en(c.x, c.z); if (f && f.inn.visible && b) { [f.x, f.z] = b.pie; f.inn.rotation.set(0, 0, 0); seva(f, c.h + (Math.random() < 0.5 ? 1.57 : -1.57)); TR.habla(f, ['¡Lista!', 'Y esta, en su sitio', 'Hala, aparcada']); } else if (f && f.inn.visible) { const a = c.h + Math.PI / 2, s = TR.pisa(c.x + Math.cos(a) * 1.7, c.z + Math.sin(a) * 1.7) ? 1 : -1; f.x = c.x + Math.cos(a) * 1.7 * s; f.z = c.z + Math.sin(a) * 1.7 * s; seva(f, a + (s < 0 ? Math.PI : 0)); } else deja(f); } }
+  }
+  function atras(q, dt) {   // el eléctrico entra en su plaza marcha atrás, girando al principio
+    const c = q.c, M = q.v.mr, H = q.casa, L = Math.hypot(H.x - M.x, H.z - M.z), v = Math.min(1.7, 0.4 + 3 * M.u, 0.35 + 3 * (1 - M.u)), g = angDiff(M.h, H.h);
+    M.u = Math.min(1, M.u + v * dt / L); const k = M.u, G = smooth(0, 0.62, k), w = k * k * (3 - 2 * k) * 0.35 + k * 0.65; c.h = c.vh = M.h + g * G;
+    c.x = lerp(M.x, H.x, w) + Math.cos(M.h) * 1.1 * Math.sin(Math.PI * Math.min(1, k * 1.6)) * (k < 0.625 ? 1 : 0); c.z = lerp(M.z, H.z, w) + Math.sin(M.h) * 1.1 * Math.sin(Math.PI * Math.min(1, k * 1.6)) * (k < 0.625 ? 1 : 0);
+    c.v = -v; c.spin -= v * dt / c.K.r; c.st = lerp(c.st, k < 0.6 ? -Math.sign(g) * 0.5 : 0, clamp(dt * 5, 0, 1)); c.gas = 0.2; if (k < 1) return;
+    const f = q.f; q.f = null; llega(q); if (!f) return; const a = c.h - Math.PI / 2; f.x = c.x + Math.cos(a) * 1.6 - Math.cos(c.h) * 0.6; f.z = c.z + Math.sin(a) * 1.6 - Math.sin(c.h) * 0.6; TR.habla(f, ['¡Enchufado! Ya puedes volver', 'Aparcado y cargando', 'Hala, otros treinta segundos']); seva(f, c.h);
+  }
+  function trae(q, f) {   // f, que ya está al lado, se sube y lo devuelve a su plaza
+    const c = q.c, H = q.casa; ESTB = [...OBST.filter(o => o[2] > 0), ...CARS.filter(o => o !== c && !(o.tra && o.onT)).map(o => [o.x, o.z, o.K.l])];
+    c.n = (c.n || 0) + 1; c.used = true; c.tgt = null; q.sol = 0; q.f = f; q.v = { ca: camino(c.x, c.z, ...(H.mr || [H.x, H.z]), 2, tierra), s: 0, v: 0, t: 0, yo: 1 };
   }
   function lleva(c, f) {   // alguien que ya está allí se la lleva a su sitio (el del kayak)
     const q = L.find(o => o.c === c); if (!q || q.v || pillado(c)) return false; let V; if (c.agua) V = vuelta(c); else { const s = libreMar(c.x, c.z) ? [c.x, c.z] : nearestSpot(c.x, c.z, libreMar, 90, 4), e = nearestSpot(q.casa.x, q.casa.z, libreMar, 160, 4); V = s && e ? { ca: camino(...s, ...e, 7, mar), s: 0, v: 0, t: 0 } : null; } if (!V) return false;
@@ -138,6 +151,6 @@ const RCG = (() => {
     if ((ol += dt) < 60) return; ol = 0; Object.assign(WK, { gear: null, none: true, ks: BASE.ks || null, bd: { to: 'feet' }, wg: { to: 'ride' }, bar: 'hand', kg: 1, carry: 0, right: 0, item: null, near: false }); nude(); say('TU MATERIAL ESTÁ EN EL PUESTO<small>lo ha recogido un ayudante</small>', 'info', 2.6);
   }
   function tick(dt, t) { pareja(dt); for (const q of L) vehiculo(q, dt); for (const O of OS) mobiliario(dt, t, O); material(dt); }
-  return { L, OS, FIG, SEVA, M2, lleva, vuelta, ida, tick, tras, act: () => L.some(q => q.v && q.v.A), net: () => { const l = L.filter(q => q.v && (q.v.A || q.v.sale || q.v.pausa !== undefined)).map(q => q.i); return l.length ? l : null; } };
+  return { L, OS, FIG, SEVA, M2, fig, va, deja, seva, mira, llega, trae, lleva, vuelta, ida, tick, tras, act: () => L.some(q => q.v && q.v.A), net: () => { const l = L.filter(q => q.v && (q.v.A || q.v.sale || q.v.pausa !== undefined)).map(q => q.i); return l.length ? l : null; } };
 })();
 window.__RCG = RCG;

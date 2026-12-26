@@ -669,7 +669,7 @@ body.buz #mpEq {
   display: block;
 }
 /* subirse a un barco, las escaleras y la documentación */
-:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut, #bTen, #bVol, #bBas, #bPis, #bGru, #bCar, #bCaj, #bSil, #bGol, #bVar, #bSka) {
+:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut, #bTen, #bVol, #bBas, #bPis, #bGru, #bCar, #bCaj, #bSil, #bGol, #bVar, #bSka, #bRem, #bBot, #bApn) {
   padding: 13px 20px 13px 50px !important;
   border: 3px solid #fff !important;
   border-radius: 16px !important;
@@ -2156,7 +2156,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #bPis,
 #bGru,
 #bCar,
-#bCaj, #bSil, #bGol, #bVar, #bSka {
+#bCaj, #bSil, #bGol, #bVar, #bSka, #bRem, #bBot, #bApn {
   position: fixed;
   z-index: 4;
   left: 50%;
@@ -2174,7 +2174,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #bPis::first-letter,
 #bGru::first-letter,
 #bCar::first-letter,
-#bCaj::first-letter, #bSil::first-letter, #bGol::first-letter, #bVar::first-letter, #bSka::first-letter {
+#bCaj::first-letter, #bSil::first-letter, #bGol::first-letter, #bVar::first-letter, #bSka::first-letter, #bRem::first-letter, #bBot::first-letter, #bApn::first-letter {
   text-transform: uppercase;
 }
 #hud:is(.fut, .gru) :is(#bJump, #stR, #bRun, #vid, #bArena) {
@@ -2182,6 +2182,9 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 }
 #hud.concaja :is(#bGru, #bCar) {
   display: none !important;
+}
+#bBot {
+  margin-bottom: 64px;
 }
 /* la crono de los buggys (crono.js) */
 #croM {
@@ -2581,7 +2584,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #bPis,
   #bGru,
   #bCar,
-  #bCaj, #bSil, #bGol, #bVar, #bSka {
+  #bCaj, #bSil, #bGol, #bVar, #bSka, #bRem, #bBot, #bApn {
     bottom: calc(300px + env(safe-area-inset-bottom));
   }
   #hud:is(.fut, .gru) #trick {
@@ -3171,4 +3174,156 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 }
 #golB button.no {
   opacity: 0.4;
+}
+
+/* snorkel y apnea (apnea.js): el aire, los botones de subir y bajar y el borde oscuro */
+#apGas, #apVer {
+  z-index: 4;
+  position: fixed;
+  display: flex;
+  color: #fff;
+}
+body:not(.jugando) :is(#apGas, #apVer),
+:is(#apGas, #apVer, #bApn)[hidden] {
+  display: none !important;
+}
+#apGas {
+  left: max(14px, env(safe-area-inset-left));
+  top: calc(152px + env(safe-area-inset-top));
+  align-items: center;
+  gap: 9px;
+  padding: 7px 13px 7px 9px;
+  border-radius: 14px;
+  background: rgba(6, 26, 38, 0.55);
+  font: 900 20px/1 var(--mbody);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+#apGas span {
+  display: block;
+  margin-top: 4px;
+  font: 700 12px/1 var(--mbody);
+}
+#apGas i {
+  position: relative;
+  width: 17px;
+  height: 44px;
+  border: 2px solid #fff;
+  border-radius: 8px;
+  overflow: hidden;
+}
+#apGas u {
+  position: absolute;
+  inset: auto 0 0;
+  height: 100%;
+  background: #4cc3f0;
+}
+#apGas.rojo {
+  background: rgba(190, 24, 14, 0.82);
+}
+#apVer {
+  right: calc(30px + env(safe-area-inset-right));
+  bottom: calc(176px + env(safe-area-inset-bottom));
+  gap: 10px;
+}
+#apVer button {
+  width: 66px;
+  height: 66px;
+  padding: 0;
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(16, 110, 170, 0.62);
+  font: 900 20px/1 var(--mbody);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#apVer small {
+  display: block;
+  margin-top: 2px;
+  font: 700 9px/1 var(--mbody);
+}
+#apVer button.on {
+  background: rgba(120, 205, 240, 0.85);
+}
+#apVelo {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(2, 12, 20, 0.15) 20%, rgba(2, 10, 16, 0.96) 78%);
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  #apVer {
+    right: calc(18px + env(safe-area-inset-right));
+    bottom: calc(206px + env(safe-area-inset-bottom));
+  }
+}
+@media (orientation: landscape) {
+  body.apn #bExit {
+    right: calc(30px + env(safe-area-inset-right)) !important;
+    bottom: calc(40px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* la batería del coche eléctrico (electrico.js) */
+#eleM {
+  position: absolute;
+  left: 50%;
+  top: calc(10px + env(safe-area-inset-top));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 13px;
+  border-radius: 10px;
+  background: rgba(13, 22, 32, 0.86);
+  color: #fff;
+  font: 700 14px/1 var(--mbody);
+  white-space: nowrap;
+}
+#eleM[hidden] {
+  display: none;
+}
+#eleM i {
+  position: relative;
+  width: 52px;
+  height: 20px;
+  padding: 2px;
+  border: 2px solid #fff;
+  border-radius: 5px;
+}
+#eleM i::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  top: 4px;
+  width: 3px;
+  height: 8px;
+  background: #fff;
+}
+#eleM u {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: #3ee08a;
+}
+#eleM b {
+  min-width: 34px;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+#eleM.poca u {
+  background: #ff4a3a;
+}
+#eleM.poca b {
+  color: #ff8a7a;
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  #eleM {
+    top: calc(162px + env(safe-area-inset-top));
+  }
 }
