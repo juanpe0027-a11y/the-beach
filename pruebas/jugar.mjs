@@ -35,6 +35,8 @@ async function partida() {
     ['kite: tabla y cometa por separado', `setMode('kite');const p=nearestSpot(1400,-1500,seaOK,3000);sailAt(...p);R.leave=0;window.__n0=RUMBO.perfectos;
       setTimeout(()=>{const d=Math.cos(R.h)*WIND.E0.x+Math.sin(R.h)*WIND.E0.z>0;IN.kb[d?'ArrowLeft':'ArrowRight']=IN.kb[d?'KeyA':'KeyD']=true;window.__l0=d},900)`, 3400,
       `(IN.kb.ArrowLeft=IN.kb.ArrowRight=IN.kb.KeyA=IN.kb.KeyD=false,RUMBO.perfectos===__n0+1&&Math.cos(R.h)*WIND.E0.x+Math.sin(R.h)*WIND.E0.z>0!==__l0)`],
+    // la tabla de Juanpe: contra el viento nada, ceñida media, través buena, largo la máxima y empopada la menor
+    ['kite y wing: velocidad según el rumbo', '', 100, `(([a,b,c,d,e])=>a<.3&&d>c&&c>b&&b>e&&e>a)([25,50,90,128,178].map(polarTabla))`],
     ['volver al wing', `setMode('wing');sailAt(...nearestSpot(900,-420,seaOK,1500))`, 2500, `R.state==='ride'&&RUMBO.acuerdo()>.9`],
     // cargar hasta el momento verde y tirar justo antes de caer: aterrizaje perfecto
     ['salto con aterrizaje perfecto', `SALTO.ultimo=null;IN.kb.Space=true;window.__sa=setInterval(()=>{if(SALTO.momento()==='verde'&&IN.kb.Space){IN.kb.Space=false;IN.kbRel=true}
@@ -213,6 +215,8 @@ async function mandos() {
 
 // con conexión lenta se puede entrar a jugar antes de que llegue el último archivo: no puede dar error
 async function lento() {
+  // pantalla pequeña: aquí solo importa que cargue y arranque, y así se dibuja mucho más rápido
+  await pag.cdp('Emulation.setDeviceMetricsOverride', { width: 320, height: 180, deviceScaleFactor: 1, mobile: false });
   const L = readFileSync(join(RAIZ, 'index.html'), 'utf8').match(/for \(const \w+ of \[([^\]]+)\]/)[1].match(/'([^']+)'/g).map(s => s.slice(1, -1)), solo = process.argv[process.argv.indexOf('--lento') + 1];
   const [parte, partes] = (process.argv[process.argv.indexOf('--parte') + 1].match(/^\d+\/\d+$/)?.[0] || '1/1').split('/').map(Number);
   for (const f of (solo?.endsWith('.js') ? [solo] : L.slice(L.indexOf('juego.js') + 1)).filter((_, i) => i % partes === parte - 1)) {

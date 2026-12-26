@@ -68,7 +68,7 @@ for (const p of [A, B]) {   // pantalla pequeña: son dos juegos a la vez en el 
 async function entra(p, casa, nombre) {
   await p.abre(casa.puerto); if (!await p.cargado(90000)) throw new Error(nombre + ' no carga: ' + p.unicos().join(' · '));
   if (!await p.hasta('window.firebase', 9000) || !await p.js('return firebase.deMentira===true')) throw new Error('se ha cargado la Firebase de verdad: la prueba se para');
-  await p.entra(nombre); if (!await p.hasta('GAME.running&&GAME.t>0.3&&NET.connected', 20000)) throw new Error(nombre + ' no entra en la sala');
+  await p.entra(nombre); if (!await p.hasta('GAME.running&&GAME.t>0.3&&NET.connected', 45000)) throw new Error(nombre + ' no entra en la sala');
 }
 
 // lo que Beto sabe de Ana

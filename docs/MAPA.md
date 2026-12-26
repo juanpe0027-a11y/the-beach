@@ -176,7 +176,7 @@ LA MOTO DE AGUA (blanca, amarillo lima y asiento verde) del puesto de Canet, sob
 
 TABLAS DE SURF: el puesto de la arena junto al Pantalán. Se rema tumbado y, al coger la ola, se pone de pie de lado. Por dentro es el mismo modo que el pádel surf ('sup'), con una tabla cuyo nombre empieza por «s_» y sin remo.
 
-- Ofrece: `bodyLie` (11), `surfB` (9), `isSurf` (5), `surfLie` (3), `BASE3` (2), `BASE4` (2), `makeSurf` (2), `SURFS` (1), `poseSurf` (1)
+- Ofrece: `bodyLie` (11), `surfB` (9), `isSurf` (6), `surfLie` (3), `BASE3` (2), `BASE4` (2), `makeSurf` (2), `SURFS` (1), `poseSurf` (1)
 - Lo usan: andar.js, base.js, pantalan.js, barcos.js, estado.js, controles.js, fisica.js, postura.js, inicio.js, sala.js, juego.js, viaje.js, kayak.js, gente.js, musica.js, futbol-mando.js, tenis.js, basquet.js, gruas.js, equipo.js, aprender.js
 - Depende de: estado.js, material.js, escenario.js, postura.js, andar.js
 
@@ -192,8 +192,8 @@ LAS OLAS QUE ROMPEN Y EL SURF. Cada ola empieza a romper en un sitio y la rotura
 
 LA BASE EN LA ARENA: aquí empieza el juego, a pie, con todo el material delante: tablas de kite con su cometa, equipos de wing foil, tablas de pádel surf con su remo y, al lado, el jeep. Te acercas a algo y lo coges. Y EL PÁDEL SURF: remar de pie, girar y…
 
-- Ofrece: `BASE` (9), `PADDLE` (5), `POSTS` (4), `beginShore` (4), `nude` (4), `handObj` (3), `BASE2` (2), `postNear` (2), `supBoard` (2), `GEARS` (1), `equip` (1), `goBase` (1), `initBase` (1), `layKite` (1), `makeSup` (1), `nearItem` (1), `poseSup` (1), `takeItem` (1), `updateBase` (1), `updateSup` (1)
-- Lo usan: andar.js, jeep.js, moto.js, salvamento.js, pantalan.js, policia.js, papel.js, material.js, estado.js, fisica.js, postura.js, inicio.js, sala.js, juego.js, viaje.js, kayak.js, kiters.js, gente.js, compartir.js, recoge.js
+- Ofrece: `BASE` (9), `PADDLE` (5), `POSTS` (4), `beginShore` (4), `nude` (4), `handObj` (3), `BASE2` (2), `postNear` (2), `supBoard` (2), `GEARS` (1), `equip` (1), `goBase` (1), `initBase` (1), `layKite` (1), `makeSup` (1), `nearItem` (1), `poseSup` (1), `setSup` (1), `takeItem` (1), `updateBase` (1), `updateSup` (1)
+- Lo usan: andar.js, jeep.js, moto.js, salvamento.js, pantalan.js, policia.js, papel.js, material.js, estado.js, fisica.js, postura.js, inicio.js, sala.js, juego.js, viaje.js, kayak.js, kiters.js, gente.js, compartir.js, recoge.js, aprender.js
 - Depende de: tierra.js, surf.js, estado.js, escenario.js, material.js, andar.js, sala.js, cometas.js, moto.js, kiters.js, viento.js, trafico.js, jeep.js, inicio.js, controles.js, olas.js, sonido.js, postura.js
 
 ## rescate.js
@@ -898,7 +898,7 @@ APRENDER: un tutorial corto y opcional por deporte. Una frase, el mando iluminad
 
 - Ofrece: `APRENDER` (1)
 - Lo usan: juego.js
-- Depende de: saltos.js, estado.js, viento.js, rumbo.js, inicio.js, surf.js, controles.js, equipo.js, material.js, viaje.js, escenario.js, sonido.js, iconos.js
+- Depende de: saltos.js, estado.js, viento.js, rumbo.js, inicio.js, surf.js, controles.js, equipo.js, material.js, base.js, viaje.js, escenario.js, sonido.js, iconos.js
 
 ## mejoras/graficos.js
 
