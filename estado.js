@@ -103,6 +103,7 @@ function zoneName(x, z) {
   if (x < -330) return 'NÁUTICO · CANET';
   if (x < 345) return 'DESEMBOCADURA DEL PALANCIA';
   if (x < 520) return 'EL ESPIGÓN';
+  if (PASEO.zona(x, z)) return 'PASEO DEL PANTALÁN';
   if (x < 1640) return on ? 'PASEO MARÍTIMO · PUERTO' : 'PLAYA DEL PUERTO';
   if (x < 2350) return 'EL PANTALÁN';
   return 'PUERTO COMERCIAL';
