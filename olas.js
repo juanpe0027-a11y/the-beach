@@ -78,7 +78,7 @@ function mistStrip(m, w, sd, t) {   // m: hueco · la primera cinta sale de la c
   for (let r = 0; r < 2; r++) for (let c = 0; c < NC; c++) {
     const e = r ? 4 - 62 * (c / (NC - 1)) ** 1.4 : 24 - 74 * c / (NC - 1), l = Math.max(0, w.pp + e), S = swShape(w.amp, w.pp, P.w, l), A = w.amp * S.hh, L = P.l0 + sd * l, up = r ? (0.75 + 0.5 * vn(L * 0.3, t * 1.4)) * smooth(-58, -8, e) + 0.35 : 0.35 + 0.5 * vn(L * 0.22, t * 0.8);
     const al = r ? 1.25 * (1 - smooth(-3, 4, e)) * smooth(-58, -30, e) : 1.05 * (1 - smooth(4, 23, e)) * smooth(-48, -22, e), wet = groundH(P.dx * w.s + P.lx * L, P.dz * w.s + P.lz * L) < -0.5 ? 1 : 0, h0 = r ? 0.1 * A : 0.93 * S.k / S.hh * A;
-    for (let j = 0; j < NR; j++) { const v = j / (NR - 1), i = (m * 2 + r) * NC * NR + c * NR + j, d = r ? 0.85 * A + 0.5 * v * (1 - v) * 2 - 0.5 * A * v * v : 0.12 * A - (0.5 * v + 0.9 * v * v) * A; pos[i * 3] = P.dx * (w.s + d) + P.lx * L; pos[i * 3 + 1] = h0 + v * up * A * (r ? 1.15 : 1); pos[i * 3 + 2] = P.dz * (w.s + d) + P.lz * L; aA[i] = al * wet * (1 - v) ** 0.8 * Math.min(1, w.amp); uv[i * 2] = L; uv[i * 2 + 1] = v; }
+    for (let j = 0; j < NR; j++) { const v = j / (NR - 1), i = (m * 2 + r) * NC * NR + c * NR + j, d = r ? 0.85 * A + 0.5 * v * (1 - v) * 2 - 0.5 * A * v * v : 0.12 * A - (0.5 * v + 0.9 * v * v) * A; pos[i * 3] = P.dx * (w.s + d) + P.lx * L; pos[i * 3 + 1] = h0 + v * up * A * (r ? 1.15 : 1); pos[i * 3 + 2] = P.dz * (w.s + d) + P.lz * L; aA[i] = al * wet * (r || !CAM.tubo ? 1 : 0) * (1 - v) ** 0.8 * Math.min(1, w.amp); uv[i * 2] = L; uv[i * 2 + 1] = v; }
   }
 }
 function updateTubes(dt, t) {
@@ -165,21 +165,21 @@ function surfRide(dt, ix, iy, jump) {
   let press = jump && !q.jp; q.jp = jump; q.hold = jump ? q.hold + dt : 0; q.t += dt; q.cd = Math.max(0, q.cd - dt); R.waveT += dt; R.surf = 1; R.padK = lerp(R.padK || 0, 0, clamp(dt * 6, 0, 1)); R.power = clamp(q.V / 10, 0.1, 1);
   const u = ix * q.D, al = q.D * q.L, e = al - w.pp, S = swShape(w.amp, w.pp, P.w, al), A = w.amp, big = A > 1.25, hand = Math.hypot(ix, iy) > 0.25;
   if (!q.foam && e < -24.5 && !q.air) { if (q.t > 1.2) { surfWipe('la ola te ha cerrado: corre un poco más'); return; } q.foam = true; say('EN LA ESPUMA<small>corre hacia la pared limpia</small>', 'info', 1.8); }   // cogida ya rota: recto con la espuma
-  const tk = q.foam || !big || q.fl > 0 || q.fs || q.re || Math.cos(q.th) < -0.2 ? 0 : (1 - smooth(1.2, 4.2, e)) * smooth(-25, -21, e); q.tk = lerp(q.tk, q.air ? 0 : tk, clamp(dt * 5, 0, 1));
+  const tk = q.foam || !big || q.fl > 0 || q.fs || q.re || q.rb || Math.cos(q.th) < -0.2 ? 0 : (1 - smooth(1.2, 4.2, e)) * smooth(-25, -21, e); q.tk = lerp(q.tk, q.air ? 0 : tk, clamp(dt * 5, 0, 1));
   const inn = tk > 0.4, wall = S.wf * (1 + 0.3 * smooth(6, 20, e)), top = q.d < 0.42 * wall; q.snap = Math.max(0, q.snap - dt);
   const dn = iy < -0.45, s0 = Math.sin(q.th); q.sw = Math.max(0, q.sw - dt); if (q.sw0 && !q.sw && !q.air) { q.cd = 0; surfTrick(q, 'REVERT', 250, 0, 0.08); } q.sw0 = q.sw;
   // en la ola, TRUCO: doble 180. Gira en el sitio, va de punta hacia el tubo y vuelve a girar
   // (con los trucos de trucos.js, se va de espaldas mientras se mantiene: cuanto más, más puntos, pero pasarse es caerse)
-  if (press && !q.air && !q.foam && !inn && !q.fl && !q.fs && !q.re) { q.fs = { ph: 1, t: 0, v: Math.max(q.V, 6), T: 0 }; press = false; }
+  if (press && !q.air && !q.foam && !inn && !q.fl && !q.fs && !q.re && !q.rb) { q.fs = { ph: 1, t: 0, v: Math.max(q.V, 6), T: 0 }; press = false; }
   // subiendo cerca del labio y tirando abajo: lejos del tubo, floater; junto a él, re-entry (abajo y atrás) o snap (abajo)
-  if (!q.air && !q.foam && !inn && !q.fl && !q.fs && !q.re && q.snap <= 0 && q.d < 0.55 * wall && s0 > 0.2 && dn && q.V > 2.6) {
-    if (e > 7 && u > -0.35) { q.fl = 2; q.fr = false; } else if (u < -0.35) q.re = q.r0 = Math.max(0.3, q.th); else { q.snap = 0.42; q.r0 = q.th; }
+  if (!q.air && !q.foam && !inn && !q.fl && !q.fs && !q.re && !q.rb && q.snap <= 0 && q.d < 0.55 * wall && s0 > 0.2 && dn && q.V > 2.6) {
+    if (e > 7 && u > 0.55) { q.fl = 2; q.fr = false; } else if (u < -0.35) q.re = q.r0 = Math.max(0.3, q.th); else { q.snap = 0.5; q.r0 = q.th; ESURF.abanico(q, 1.5); }
   }
   // --- hacia dónde gira
   let tt = 0, stall = 0; if (q.foam) tt = u > 0.3 ? 0 : -1.1; else if (inn) { tt = 0; stall = u < -0.3 ? 1 : 0; }
   else if (q.fl > 0) tt = 0; else if (q.snap > 0) tt = -1.05;
   else if (!hand) tt = clamp((q.d / wall - 0.78) * 1.6, -0.5, 0.5);   // con el mando suelto, recta por media pared
-  else if (u < -0.35 && iy < 0.5) { if (e < 11 && iy > -0.4 && !(q.th < -1.2 || q.th > 1.9)) { tt = 0.12; stall = 1; } else tt = -2.75; }   // atrás: cerca de la rotura frena para el tubo; lejos, vuelve hacia ella
+  else if (u < -0.35 && iy < 0.5) { if (e < 11 && Math.abs(iy) < 0.4 && !(q.th < -1.2 || q.th > 1.9)) { tt = 0.12; stall = 1; } else tt = -2.75; }   // atrás: cerca de la rotura frena para el tubo; lejos, vuelve hacia ella
   else tt = clamp(Math.atan2(iy, Math.max(0.28, u)), -1.15, 1.3);
   if (q.th < -1.9 && u > -0.3) tt = 0.25;   // sueltas: el cutback se cierra y sigues la ola
   if (q.fs && !q.air) {
@@ -192,17 +192,24 @@ function surfRide(dt, ix, iy, jump) {
     else { q.th += 10.5 * dt; if (q.th >= 0) { q.th = 0; q.fs = null; q.back = 0; q.cd = 0; surfTrick(q, 'DOBLE 180' + (TRUCO.on && f.T > 1.2 ? ' LARGO' : ''), (TRUCO.on ? 250 + f.T * 350 : 450) + q.V * 30, 1, 0.15); } }
   } else if (q.re && !q.air) {   // re-entry: la tabla pivota por encima del labio hacia el tubo y baja
     q.re += 9 * dt; q.th = q.re > Math.PI ? q.re - TAU : q.re; q.om = 0; if (q.re > 3.95) { const g = Math.round((q.re - q.r0) * 57.3 / 5) * 5; q.re = 0; q.th = -0.75; q.V = Math.max(q.V, 7.5); q.back = 0; q.cd = 0; surfTrick(q, 'RE-ENTRY ' + g + '°', 80 + g * 2.2 + q.V * 7, 2, 0.15); }
-  } else if (!q.air) { const om = clamp((tt - q.th) * 6, -1, 1) * (q.snap > 0 ? 8.5 : 2.3 + 0.32 * q.V); q.om = lerp(q.om, Math.abs(tt - q.th) < 0.16 ? (tt - q.th) * 6 : om, clamp(dt * 11, 0, 1)); q.th += q.om * dt; }
+  } else if (q.rb && !q.air) {   // el rebote: sube por la espuma, gira arriba y vuelve a bajar hacia la pared limpia
+    q.rb -= 5.6 * dt; q.om = -5.6; q.th = q.rb < -Math.PI ? q.rb + TAU : q.rb; q.L += q.D * Math.max(0, 3 - e) * 2.5 * dt;
+    if (q.rb < -6.75) { q.rb = 0; q.th = -0.47; q.om = -1; q.V = Math.max(q.V, 8.5); }
+  } else if (!q.air) {   // el canto: el giro coge fuerza poco a poco; abajo es largo y arriba, cerrado
+    const lim = (q.snap > 0 ? 7 : lerp(4.4, 2.9, smooth(0.25, 0.95, q.d / wall))) * (0.62 + 0.055 * q.V);
+    q.om = lerp(q.om, clamp((tt - q.th) * (q.snap > 0 ? 6 : 4), -lim, lim), clamp(dt * (q.snap > 0 ? 12 : 7.5), 0, 1)); q.th += q.om * dt;
+  }
   // --- la velocidad
   const s = Math.sin(q.th), c0 = Math.cos(q.th), push = q.foam ? 5 : lerp(7.8, 3.4, smooth(5, 26, e)) * (q.d > 1.35 * wall ? 0.85 : 1);
-  let vT = push * (u > 0.5 ? 1.14 : 1); if (!hand && !inn) vT = SURF_VP + clamp((7.5 - e) * 0.45, -2.4, 2.4); if (inn) vT = stall ? 3.6 : u > 0.3 ? 9 : SURF_VP - 0.3; else if (stall) vT = 1.6; if (q.foam) vT = u > 0.3 ? SURF_VP * 2.6 : 1.5;
-  if (!q.air) { q.V += (vT - q.V) * clamp(dt * (stall ? 2.4 : 1.1), 0, 1) - s * (s > 0 ? 2.6 : 6.5) * dt * (inn || q.foam ? 0 : 1) - Math.abs(q.om) * 0.45 * dt; q.V = clamp(q.V, 1.2, 11.5); if (q.fs) q.V = q.fs.v * (q.fs.ph === 2 ? 0.92 : 0.85); if (q.re) q.V = Math.max(q.V, 5); if (q.fl) q.V = SURF_VP + 1.8; } q.vl = q.re ? SURF_VP + 1.5 : q.V * c0 * (q.fs && q.fs.ph !== 2 ? 0.55 : 1); q.L += q.D * q.vl * dt;
+  let vT = push * (u > 0.5 ? 1.14 : 1); if (!hand && !inn) vT = SURF_VP + clamp((7.5 - e) * 0.45, -2.4, 2.4); if (inn) vT = stall ? 3.4 : u > 0.3 ? 9 : SURF_VP + clamp((-1.2 - e) * 0.8, -1.8, 1); else if (stall) vT = 1.6; if (q.foam) vT = u > 0.3 ? SURF_VP * 2.6 : 1.5;
+  if (!q.air) { q.V += (vT - q.V) * clamp(dt * (stall ? 2.4 : 1.1), 0, 1) - s * (s > 0 ? 2.6 : 7.4) * dt * (inn || q.foam ? 0 : 1) + Math.abs(q.om) * (q.d > 0.7 * wall ? 0.9 : -0.5) * dt; q.V = clamp(q.V, 1.2, 12.5); if (q.fs) q.V = q.fs.v * (q.fs.ph === 2 ? 0.92 : 0.85); if (q.re || q.rb) q.V = Math.max(q.V, 5); if (q.fl) q.V = SURF_VP + 1.8; } q.vl = q.re || q.rb ? SURF_VP + 1.5 : q.V * c0 * (q.fs && q.fs.ph !== 2 ? 0.55 : 1); q.L += q.D * q.vl * dt;
   if (q.foam && e > 1.5) { q.foam = false; q.V = 7; say('¡YA ESTÁS EN LA PARED!', 'info', 1.2); }   // corriendo se adelanta a la rotura
   // --- arriba y abajo por la pared
-  const d0 = q.d; if (!q.air) { if (inn) q.d += (0.12 * A - q.d) * clamp(dt * 3, 0, 1); else if (q.foam) q.d += (S.wf * 0.8 - q.d) * clamp(dt * 2, 0, 1); else if (q.re) q.d = Math.min(q.d, 0.3 * wall); else if (!q.fs) q.d -= q.V * s * 0.85 * (wall / 3) * dt; } q.d = clamp(q.d, 0.04, 1.7 * wall); q.vd = lerp(q.vd, (q.d - d0) / Math.max(dt, 1e-3), clamp(dt * 8, 0, 1));
-  const free = q.foam ? 0 : q.fl > 0 || q.fs || q.re ? 1 : 1 - smooth(0.05, 0.75, q.tk), pw = q.d / (1.7 * wall), [da, ya] = wallAt(A, S, P.w, pw), rim = 1 - smooth(0.04, 0.32, pw), pd = q.fl > 0 ? 0.15 * A : lerp(q.d, da + 0.42 * A * rim + 0.45, free);   // en lo alto, por fuera del labio
-  const sW = w.s + pd; R.x = P.dx * sW + P.lx * (P.l0 + q.L); R.z = P.dz * sW + P.lz * (P.l0 + q.L); const y0 = surfaceH(R.x, R.z, GAME.t), dk = smooth(0.1, 1.3, -groundH(R.x, R.z)), Y = d => wallY(A, S, P.w, d) * dk + chopH(R.x, R.z, GAME.t), y = Math.max(y0, lerp(Y(q.d), (q.fl > 0 ? 1.08 * A * S.k : ya + 0.3 * rim) * dk + chopH(R.x, R.z, GAME.t), free));
-  q.e = lerp(q.e === undefined ? e : q.e, e, clamp(dt * 4, 0, 1));
+  const d0 = q.d; if (!q.air) { if (inn) { ESURF.bombea(q, A, iy, dt); q.sal = 0.7; } else if (q.sal > 0) { q.sal -= dt; q.d += (0.8 * wall - q.d) * clamp(dt * 7, 0, 1); q.th = lerp(q.th, 0, clamp(dt * 6, 0, 1)); q.om = 0; } else if (q.foam) q.d += (S.wf * 0.8 - q.d) * clamp(dt * 2, 0, 1); else if (q.re) q.d = Math.min(q.d, 0.3 * wall); else if (q.rb) q.d = clamp(q.d - q.V * s * 0.6 * (wall / 3) * dt, 0.16 * wall, wall); else if (!q.fs) q.d -= q.V * s * 0.85 * (wall / 3) * dt; } q.d = clamp(q.d, inn || d0 < 0.04 ? -0.5 * A : 0.04, 1.7 * wall); if (q.air) q.d += (0.42 * wall - q.d) * clamp(dt * 1.6, 0, 1); q.vd = lerp(q.vd, (q.d - d0) / Math.max(dt, 1e-3), clamp(dt * 8, 0, 1));
+  const free = q.foam ? 0 : q.fl > 0 || q.fs || q.re || q.rb ? 1 : 1 - smooth(0.05, 0.75, q.tk), pw = q.d / (1.7 * wall), [da, ya] = wallAt(A, S, P.w, pw), rim = 1 - smooth(0.04, 0.32, pw), pd = q.fl > 0 ? 0.15 * A : lerp(q.d, da + 0.42 * A * rim + 0.45, free);   // en lo alto, por fuera del labio
+  q.ro = lerp(q.ro || 0, q.rb ? 1 : 0, clamp(dt * 6, 0, 1));   // en el rebote va por fuera del labio: que se te vea
+  const sW = w.s + pd + q.ro * 0.6 * A; R.x = P.dx * sW + P.lx * (P.l0 + q.L); R.z = P.dz * sW + P.lz * (P.l0 + q.L); const y0 = surfaceH(R.x, R.z, GAME.t), dk = smooth(0.1, 1.3, -groundH(R.x, R.z)), Y = d => wallY(A, S, P.w, d) * dk + chopH(R.x, R.z, GAME.t), y = Math.max(y0, lerp(Y(q.d), (q.fl > 0 ? 1.08 * A * S.k : ya + 0.3 * rim) * dk + chopH(R.x, R.z, GAME.t), free));
+  q.A = A; q.e = lerp(q.e === undefined ? e : q.e, e, clamp(dt * 4, 0, 1));
   // el tubo
   if (tk > 0.55 && !q.air) { q.tt += dt; if (q.tt > 0.3 && !q.inT) { q.inT = true; say('¡EN EL TUBO!<small>aguanta y sal hacia la pared limpia</small>', 'clean', 1.3); } }
   else if (q.inT && tk < 0.3) { q.inT = false; const s = q.tt; q.tt = 0; q.cd = 0; if (e > 0) surfTrick(q, s > 3 ? '¡TUBAZO!' : '¡TUBO!', 200 + s * 350); }
@@ -213,18 +220,18 @@ function surfRide(dt, ix, iy, jump) {
     if (q.fl <= 0 || q.fr && dn && q.fl < 1.7) { const T = 2 - Math.max(0, q.fl); q.fl = 0; q.th = -0.6; q.cd = 0; q.d = 0.2 * wall; surfTrick(q, 'FLOATER', 250 + T * 250, 1.2); }
   }
   if (s < 0.15 || q.d > q.low * wall) q.low = q.d / wall;   // desde dónde empezaste a subir: cuanto más abajo, más alto saltas
-  if (!q.air && !q.foam && !inn && !q.fl && !q.fs && !q.re) {
+  if (!q.air && !q.foam && !inn && !q.fl && !q.fs && !q.re && !q.rb) {
     if (q.snap > 0) q.sp = true; else if (q.sp) { q.sp = false; const g = Math.round((q.r0 - q.th) * 57.3 / 5) * 5; if (g > 55) surfTrick(q, 'SNAP ' + g + '°', 80 + g * 2.2 + q.V * 7, 1.4, 0.06); }
     if (q.d < 0.12 * wall && s > 0.1 && q.snap <= 0) { if (s > 0.35 && q.V > 3 && big) lift = true; else q.th = Math.min(q.th, 0.1); }   // al labio con velocidad: sales volando
     if (q.d > 1.6 * wall && s < 0) q.th = Math.cos(q.th) < 0 ? -Math.PI + 0.05 : Math.max(q.th, -0.12);
     if (Math.cos(q.th) < -0.3) { q.back += dt; if (e < 2.2) {   // llegas a la espuma de punta: rebote
-      const cb = q.back > 0.35; q.th = angDiff(Math.PI - q.th, 0); q.th = clamp(q.th, -0.5, 0.5); q.back = 0; q.V = Math.max(q.V * 0.9, 9); q.L = q.D * (w.pp + 2.4); q.cd = 0; sfxSplash(0.6); surfTrick(q, cb ? 'CUTBACK + REBOTE' : 'REBOTE EN LA ESPUMA', (cb ? 450 : 250) + q.V * 25, 2, 0.24); } }
+      const cb = q.back > 0.35; q.rb = q.th > 0 ? q.th - TAU : Math.min(q.th, -0.1); q.back = 0; q.V = Math.max(q.V * 0.9, 9); ESURF.abanico(q, 2); q.cd = 0; sfxSplash(0.6); surfTrick(q, cb ? 'CUTBACK + REBOTE' : 'REBOTE EN LA ESPUMA', (cb ? 450 : 250) + q.V * 25, 2, 0.24); } }
     else if (Math.cos(q.th) > 0.3) { if (q.back > 0.25) surfTrick(q, 'CUTBACK', 200 + q.V * 25, 1); q.back = 0; }
-    const hard = Math.abs(q.om) * q.V; if (hard > 9 && Math.random() < dt * 40) for (let i = 0; i < 4; i++) { const f = Math.random(); emit(R.x, y + 0.1, R.z, P.dx * q.om * (0.6 + f) + P.lx * q.D * c0 * q.V * 0.3, 1.2 + 2.4 * f, P.dz * q.om * (0.6 + f) + P.lz * q.D * c0 * q.V * 0.3, 0.26, 0.7); }   // el abanico de agua del canto
+    const hard = Math.abs(q.om) * q.V; if (hard > 16 && Math.random() < dt * 40) for (let i = 0; i < 4; i++) { const f = Math.random(); emit(R.x, y + 0.1, R.z, P.dx * q.om * (0.6 + f) + P.lx * q.D * c0 * q.V * 0.3, 1.2 + 2.4 * f, P.dz * q.om * (0.6 + f) + P.lz * q.D * c0 * q.V * 0.3, 0.26, 0.7); }   // el abanico de agua del canto
   }
   // SALTAR: subiendo rápido hasta el labio. La altura sale de lo abajo que empezaste a subir
   if (lift) {
-    const vy = clamp(0.8 + q.V * s * 0.4 + clamp(q.low / 1.45, 0, 1) * 7, 3.6, 9.5); q.air = { y, vy, y0: y, t: 0, spin: 0, sT: 0, flip: 0, fT: 0, g: 0, gt: 0, sup: 0, max: 0, sx: Math.abs(ix) > 0.4, sy: Math.abs(iy) > 0.4 }; q.taps = 0;
+    const vy = clamp(0.8 + q.V * s * 0.4 + clamp(q.low / 1.45, 0, 1) * 5, 3.6, 8); q.air = { y, vy, y0: y, t: 0, spin: 0, sT: 0, flip: 0, fT: 0, g: 0, gt: 0, sup: 0, max: 0, sx: Math.abs(ix) > 0.4, sy: Math.abs(iy) > 0.4 }; q.taps = 0;
     sfxThump(120, 0.3, 0.15); sfxBurst(0.3, 3000, 500, 0.16); for (let i = 0; i < 22; i++) emit(R.x, y + 0.1, R.z, (Math.random() - 0.5) * 3, 1 + Math.random() * 2.5, (Math.random() - 0.5) * 3, 0.3, 0.7);
     if (!surfRide.said) { surfRide.said = true; say(TRUCO.on ? 'MANTÉN EL CÍRCULO PARA GIRAR<small>suéltalo en lo verde · el botón es el agarre</small>'
       : 'TRUCO: 1 toque switch · 2 un 360<small>3 backflip agarrado · 4 backflip 360 · mantener = indy</small>', 'info', 2.4); }
@@ -235,7 +242,7 @@ function surfRide(dt, ix, iy, jump) {
     const a = q.air, yL = y, left = Math.max(0.22, (a.vy + Math.sqrt(Math.max(0, a.vy * a.vy + 16.4 * (a.y - yL)))) / 8.2 * 0.8), go = (v, T, r) => { v += clamp((T - v) * 10 * dt, -Math.max(r, (T - v) / left) * dt, Math.max(r, (T - v) / left) * dt); return Math.abs(T - v) < 0.02 ? T : v; };
     const trk = n => { if (n === 1) a.sT += Math.PI; else if (n === 2) a.sT += TAU; else { a.fT += TAU; a.sup = 0.9; if (n > 3) a.sT += TAU; } a.sT = Math.min(a.sT, 2 * TAU); a.fT = Math.min(a.fT, 2 * TAU); };
     if (press) { q.taps++; q.win = 0.24; } if (q.taps && (q.win -= dt) <= 0) { if (q.taps > 1 || !jump) trk(Math.min(4, q.taps)); q.taps = 0; }   // las pulsaciones seguidas eligen el truco
-    if (Math.abs(ix) < 0.3) a.sx = false; else if (!a.sx && Math.abs(ix) > 0.6) { a.sx = true; trk(2); } if (Math.abs(iy) < 0.3) a.sy = false; else if (!a.sy && iy < -0.6) { a.sy = true; trk(3); }   // también con el círculo: a un lado 360, abajo backflip, arriba agarrar
+    if (Math.abs(ix) < 0.3) a.sx = false; else if (!a.sx && Math.abs(ix) > 0.6) { a.sx = true; if (left > 0.75) trk(2); } if (Math.abs(iy) < 0.3) a.sy = false; else if (!a.sy && iy < -0.6) { a.sy = true; if (left > 0.95) trk(3); }   // también con el círculo: a un lado 360, abajo backflip, arriba agarrar
     a.t += dt; a.vy -= 8.2 * dt; a.y += a.vy * dt; a.max = Math.max(a.max, a.y - a.y0); a.sup = Math.max(0, a.sup - dt); a.spin = go(a.spin, a.sT, 8); a.flip = go(a.flip, a.fT, 7);
     const grab = q.hold > 0.24 || a.sup > 0 || !a.sy && iy > 0.6; a.g = lerp(a.g, grab ? 1 : 0, clamp(dt * 12, 0, 1)); if (grab) a.gt += dt;
     if (a.vy < 0 && a.y <= y) {
@@ -253,7 +260,38 @@ function surfRide(dt, ix, iy, jump) {
   const sV = q.fl > 0 ? -0.96 : Math.sin(q.th), cV = q.fl > 0 ? 0.27 : Math.cos(q.th), la = q.D * cV * 5, sh = q.foam ? 3 : lerp(1.1 - sV * 5.4, 0.3, tk), h = Math.atan2(la * P.lz + sh * P.dz, la * P.lx + sh * P.dx), dh = angDiff(R.h, h) * clamp(dt * (q.fs || q.re ? 22 : 12), 0, 1); R.h += dh; R.yr = lerp(R.yr, clamp(dh / Math.max(dt, 1e-3), -3, 3), clamp(dt * 8, 0, 1)); R.turn = R.yr;
   const hd = d => Math.max(swellH(R.x + P.dx * (d - q.d), R.z + P.dz * (d - q.d)), wallY(A, S, P.w, d)), [d1, y1] = wallAt(A, S, P.w, pw - 0.09), [d2, y2] = wallAt(A, S, P.w, pw + 0.09), gd = lerp(clamp((hd(q.d + 0.35) - hd(q.d - 0.35)) / 0.7, -1.1, 1.1), -Math.min(1.1, (y1 - y2) / Math.max(0.05, d2 - d1)), free), gx = gd * P.dx, gz = gd * P.dz, c = Math.cos(R.h), sn = Math.sin(R.h), k = clamp(dt * 7, 0, 1), on = q.air ? 0.15 : 1;
   R.tiltP = lerp(R.tiltP || 0, Math.atan(gx * c + gz * sn) * on + (q.air ? clamp(q.air.vy * 0.07, -0.35, 0.5) : 0), k); R.tiltR = lerp(R.tiltR || 0, -Math.atan(-gx * sn + gz * c) * on * 0.8, k);
-  // el rastro de la tabla en la pared
-  if (!q.air && Math.random() < dt * (18 + 26 * Math.min(1.5, Math.abs(R.yr)))) emit(R.x - c * 0.8, y + 0.06, R.z - sn * 0.8, -P.dx * 1.2 + (Math.random() - 0.5), 0.8 + Math.random() * 1.4 * (1 + Math.abs(R.yr)), -P.dz * 1.2 + (Math.random() - 0.5), 0.22, 0.6);
+  ESURF.sigue(q, dt, y, inn, wall);
+  if (!q.air && Math.random() < dt * 12) emit(R.x - c * 0.8, y + 0.06, R.z - sn * 0.8, -P.dx * 1.2 + (Math.random() - 0.5), 0.8 + Math.random() * 1.4 * (1 + Math.abs(R.yr)), -P.dz * 1.2 + (Math.random() - 0.5), 0.22, 0.6);
 }
+// EL CUERPO Y EL AGUA: cuánto te tumbas, el bombeo dentro del tubo, la estela y los abanicos
+const ESURF = {
+  bombea(q, A, iy, dt) {   // en el tubo la tabla sube y baja por la pared; con el círculo arriba o abajo lo llevas tú
+    q.pf = (q.pf || 0) + dt * 2.7; const f = (34 + 25 * Math.sin(q.pf) * (1 - 0.7 * Math.abs(iy)) + 30 * iy) * DEG, d = A * (0.1 - 0.55 * Math.sin(clamp(f, 0.05, 1.1)));
+    const v = (d - q.d) * Math.min(1, dt * 3.4); q.d += v; q.V = clamp(q.V + Math.max(0, v) * 0.35, 1.2, 9.5);   // al bajar, empuja
+    q.th = lerp(q.th, clamp(-v / Math.max(dt, 1e-3) * 0.42, -0.55, 0.55), clamp(dt * 8, 0, 1));
+  },
+  abanico(q, k) {   // el chorro que sale despedido del canto en un giro fuerte
+    const P = SPOT, n = Math.round((IS_MOBILE ? 13 : 22) * k), c = Math.cos(R.h), s = Math.sin(R.h);
+    for (let i = 0; i < n; i++) {
+      const f = Math.random(), b = 0.3 + 0.7 * f;
+      ESTELA.pon(R.x - c * 0.7, R.y + 0.1, R.z - s * 0.7, P.dx * (P.c * 0.7 - 2.2 * f) + P.lx * q.D * (1.2 + 3 * Math.random()), (2.2 + 3.6 * b) * (0.6 + 0.3 * k),
+        P.dz * (P.c * 0.7 - 2.2 * f) + P.lz * q.D * (1.2 + 3 * Math.random()), 0.34 + 0.4 * f, 0.7 + 0.5 * f, 8, 0.75);
+    }
+  },
+  sigue(q, dt, y, inn, wall) {
+    const P = SPOT, yr = R.yr || 0; q.ln = lerp(q.ln || 0, q.air ? 0 : clamp(yr * (0.1 + 0.045 * q.V), -1, 1) * (inn ? 0.45 : 1), clamp(dt * 9, 0, 1));
+    q.cr = lerp(q.cr || 0, q.air ? 0 : inn ? 0.5 + 0.5 * Math.sin((q.pf || 0) + 2.2) : clamp(Math.abs(q.ln) * 1.15 * smooth(0.3, 0.9, q.d / wall) + 0.25 * Math.abs(q.ln), 0, 1), clamp(dt * 7, 0, 1));
+    const c = Math.cos(R.h), s = Math.sin(R.h), x = R.x - c * 0.75, z = R.z - s * 0.75; if (q.air) { q.ex = undefined; return; }
+    if (q.ex === undefined || q.eN !== q.at) { q.ex = x; q.ez = z; q.ey = y; q.eN = q.at; return; }
+    q.ex += P.dx * P.c * dt; q.ez += P.dz * P.c * dt;   // el último punto también va con la ola
+    const D = Math.hypot(x - q.ex, y - q.ey, z - q.ez), paso = IS_MOBILE ? 0.3 : 0.17, n = Math.min(6, Math.floor(D / paso)), f = clamp(Math.abs(q.ln) * 1.25 + 0.12, 0, 1) * clamp(q.V / 6, 0.3, 1.1);
+    for (let i = 1; i <= n; i++) {   // un copo cada palmo: apretando el canto, estela gorda; recto, un hilo
+      const u = i / n, r = () => (Math.random() - 0.5) * (0.5 + 1.1 * f), al = Math.sign(yr) * f * 1.5;
+      ESTELA.pon(lerp(q.ex, x, u), lerp(q.ey, y, u) + 0.07, lerp(q.ez, z, u), P.dx * P.c + r() + s * al, 0.25 + 0.9 * f * Math.random(), P.dz * P.c + r() - c * al,
+        0.16 + 0.5 * f + 0.16 * Math.random(), 0.65 + 0.75 * f, 0.9, 0.35 + 0.5 * f);
+    }
+    if (n) { q.ex = x; q.ey = y; q.ez = z; }
+    const duro = Math.abs(q.ln) * q.V; if (duro > 5 && Math.random() < dt * 42) ESTELA.pon(x, y + 0.12, z, P.dx * P.c * 0.6 + s * Math.sign(yr) * 3.4, 1.4 + 2.6 * Math.random(), P.dz * P.c * 0.6 - c * Math.sign(yr) * 3.4, 0.3 + 0.3 * Math.random(), 0.8, 7, 0.7);
+  },
+};
 const surfWord = () => { const q = R.sw; return !q ? '' : q.air ? 'AÉREO' : q.tk > 0.5 ? 'EN EL TUBO' : q.foam ? 'EN LA ESPUMA' : 'SURFEANDO'; };
