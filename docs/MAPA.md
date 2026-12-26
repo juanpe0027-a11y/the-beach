@@ -168,7 +168,7 @@ EL NÁUTICO: Puerto Siles por dentro, con las medidas de verdad. Muelles de horm
 
 PIEZAS COPIADAS DEL JUEGO DEL WAKE: la tabla de wake, las salpicaduras, la estela de espuma de la tabla y el montaje del personaje (esqueleto de MakeHuman) con su postura por articulaciones
 
-- Ofrece: `poseHuman` (37), `emit` (24), `RIDER` (22), `setupHuman` (11), `loader` (9), `humanoDe` (8), `trail` (5), `setRod` (3), `loadGLB` (2), `relQuat` (2), `setBoneRelQuat` (2), `sprayMat` (2), `hM` (1), `hq` (1), `updateSpray` (1), `updateTrail` (1)
+- Ofrece: `poseHuman` (37), `emit` (25), `RIDER` (22), `setupHuman` (11), `loader` (9), `humanoDe` (8), `trail` (5), `setRod` (3), `loadGLB` (2), `relQuat` (2), `setBoneRelQuat` (2), `sprayMat` (2), `hM` (1), `hq` (1), `updateSpray` (1), `updateTrail` (1)
 - Lo usan: andar.js, vuelco.js, jeep.js, moto.js, olas.js, rescate.js, torre.js, puesto.js, salvamento.js, pantalan.js, policia.js, control.js, trafico.js, acuaticas.js, bar.js, nado.js, sentarse.js, vallas.js, barcos.js, papel.js, chicas.js, fisica.js, postura.js, inicio.js, sala.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, futbol-campo.js, futbol-figuras.js, futbol-mando.js, tenis.js, perros.js, voley.js, minigolf.js, basquet.js, gruas-modelo.js, gruas.js, carretillas.js, varadero.js, skate.js, paseantes.js, venta.js, pareja.js, apnea.js, ancla.js, zodiac.js, salida.js, mejoras/personas.js, mejoras/ligero.js
 - Depende de: escenario.js, material.js, pelea.js
 
@@ -328,7 +328,7 @@ LOS RESCATES DE LOS SOCORRISTAS (Puerto y Canet), de vez en cuando: alguien pide
 
 LAS ESCALERAS DEL PANTALÁN: te acercas con lo que lleves (kite, wing, tabla o moto de agua), SUBIR, y amarras al lado, nadas hasta la escalera y trepas. Arriba se anda por el tablero, la plataforma y la pasarela hasta el faro; en el borde te asomas y SALTAR AL…
 
-- Ofrece: `PL` (14), `LADS` (3), `pw` (3), `gearH` (2), `onMoto` (2), `dropAfloat` (1), `pierCamMin` (1), `pierHud` (1), `pierNet` (1), `pierQuit` (1), `pierWatch` (1), `pl` (1), `placePier` (1), `poseClimb` (1), `poseLean` (1), `posePL` (1), `pqt` (1), `setPl` (1), `splash` (1), `updatePier` (1)
+- Ofrece: `PL` (14), `LADS` (3), `pw` (3), `gearH` (2), `onMoto` (2), `pierQuit` (2), `dropAfloat` (1), `pierCamMin` (1), `pierHud` (1), `pierNet` (1), `pierWatch` (1), `pl` (1), `placePier` (1), `poseClimb` (1), `poseLean` (1), `posePL` (1), `pqt` (1), `setPl` (1), `splash` (1), `updatePier` (1)
 - Lo usan: andar.js, jeep.js, moto.js, barcos.js, papel.js, pelea.js, controles.js, postura.js, minimapa.js, sala.js, juego.js, viaje.js, velero.js, buceo.js, compartir.js, recoge.js, musica.js, apnea.js, salida.js
 - Depende de: tierra.js, escenario.js, estado.js, andar.js, jeep.js, moto.js, controles.js, material.js, base.js, viento.js, cometas.js, humano.js, sonido.js, postura.js, nado.js, rescate.js, surf.js
 
@@ -450,7 +450,7 @@ LOS BARCOS CON SU GENTE, NADAR Y PASAR DE UNO A OTRO · BOTB: la ruta de la barc
 
 - Ofrece: `NAD` (11), `BOTB` (5), `CRUCE` (5), `ABO` (4), `fija` (2), `ANU` (1), `anula` (1)
 - Lo usan: complejo.js, andar.js, jeep.js, moto.js, controles.js, sala.js, wake.js, kayak.js, velero.js, pesca.js, buceo.js, recoge.js, varadero.js, apnea.js, equipo.js
-- Depende de: viento.js, escenario.js, velero.js, material.js, estado.js, camara.js, andar.js, controles.js, jeep.js, moto.js, salida.js, pantalan.js, complejo.js, nado.js, humano.js, sonido.js, plataformas.js, kayak.js, compartir.js, surf.js, postura.js, rescate.js, viaje.js, buceo.js, actividades.js
+- Depende de: viento.js, escenario.js, velero.js, material.js, estado.js, camara.js, andar.js, controles.js, jeep.js, moto.js, salida.js, pantalan.js, complejo.js, nado.js, humano.js, sonido.js, plataformas.js, kayak.js, compartir.js, apnea.js, surf.js, postura.js, rescate.js, viaje.js, buceo.js, actividades.js
 
 ## papel.js
 
@@ -698,7 +698,7 @@ EL VELERO: un Endurance 44, ketch de dos palos, copiado de las fotos (13,40 × 4
 
 - Ofrece: `KET` (16), `PIR` (5)
 - Lo usan: barcos.js, controles.js, camara.js, minimapa.js, sala.js, juego.js, viaje.js, kayak.js, fiesta.js, pesca.js, buceo.js, gente.js, recoge.js, mandos.js, apnea.js, ancla.js, equipo.js
-- Depende de: escenario.js, tierra.js, viento.js, ancla.js, estado.js, controles.js, sonido.js, humano.js, puesto.js, sala.js, material.js, pantalan.js, jeep.js, viaje.js, barcos.js, andar.js, moto.js, camara.js, kayak.js, rescate.js, actividades.js
+- Depende de: escenario.js, tierra.js, viento.js, ancla.js, estado.js, controles.js, sonido.js, humano.js, puesto.js, sala.js, material.js, pantalan.js, jeep.js, viaje.js, barcos.js, andar.js, camara.js, moto.js, kayak.js, rescate.js, actividades.js
 
 ## fiesta.js
 
@@ -1046,11 +1046,11 @@ LA PAREJA DE LA TORRE 1 DE CANET: un matrimonio de unos 65 años, él calvo, de 
 
 ## apnea.js
 
-SNORKEL Y APNEA: nadando en el mar, o parado con la tabla, te pones unas gafas de bucear (con la ropa de tu personaje) y miras el fondo; con BAJAR te hundes a pulmón. Aguantas un minuto. El fondo se monta alrededor de donde estés (rocas, posidonia, peces) y…
+A PULMÓN: siempre que nadas tienes BAJAR; te pones unas gafas de bucear (con la ropa de tu personaje) y aguantas un minuto. También desde la tabla, si estás parado: BUCEAR. Arriba se nada como siempre (barcos.js), viendo el mar por fuera: aquí solo está lo de…
 
-- Ofrece: `APN` (4)
-- Lo usan: sala.js, juego.js, buceo.js, ancla.js
-- Depende de: escenario.js, fondo.js, tierra.js, pantalan.js, complejo.js, estado.js, viaje.js, barcos.js, material.js, andar.js, camara.js, sonido.js, controles.js, viento.js, buceo.js, humano.js, velero.js, pesca.js, jeep.js, ancla.js, sala.js, actividades.js
+- Ofrece: `APN` (5)
+- Lo usan: barcos.js, sala.js, juego.js, buceo.js, ancla.js
+- Depende de: escenario.js, fondo.js, tierra.js, pantalan.js, complejo.js, estado.js, viaje.js, barcos.js, andar.js, material.js, camara.js, sonido.js, humano.js, controles.js, viento.js, buceo.js, velero.js, pesca.js, jeep.js, ancla.js, sala.js, actividades.js
 
 ## ancla.js
 

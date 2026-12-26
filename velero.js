@@ -240,21 +240,32 @@ const KET = (() => {
   const TWK = () => { const q = __TW.TRK; return { x: q.x, z: q.z, v: q.v }; }, deMoto = () => R.state === 'walk' && onMoto() && CAR.K.ski, deBarca = () => __TW.on.v && (__TW.on.mode === 'pilot' || __TW.on.mode === 'pass');
   const near = () => { if (on.v || !GAME.running || GAME.paused || BIG.on || PL.on) return false; { const o = ABO.de('ket'); if (o === 'pes' || o === 'nado') { const [x, z] = ABO.pos(o); return Math.hypot(x - S.x, z - S.z) < 20 && inHull(x, z, o === 'pes' ? 5 : 4.5); } if (window.__PES && __PES.on.v) return false; } if (deBarca()) { const q = TWK(); return Math.hypot(q.x - S.x, q.z - S.z) < 20 && inHull(q.x, q.z, 5) && Math.abs(q.v) < 9; } if (__TW.on.v) return false; const w = WK.ph === 'free' && R.state === 'walk', r = R.state === 'ride' && !R.toShore, m = deMoto(); if (!w && !r && !m) return false; return Math.hypot(R.x - S.x, R.z - S.z) < 18 && inHull(R.x, R.z, w ? 3.3 : 6); };
   const lleno = () => !libre();   // el patrón y cuatro más
+  function embarca(jp) {
+    on.seat = libre(); Object.assign(WK, { near: false, car: false, item: null, ns: null, press: true, look: null, sp: 0, cr: 0 }); setPh('ketch'); Object.assign(on, { v: true, vT: 0, sh: 0, look: 0, cam: 0, sails: S.k > 0.5, jp });
+    body.visible = false; man(aboard()); document.body.classList.add('ket'); barE.hidden = false; btn.hidden = true; CAM.pos.copy(camera.position); (WK.look = V3()).copy(g.position); sfxThump(110, 0.2, 0.18); bar();
+  }
   function getOn() {
     if (!near()) return; if (lleno()) { say('EL VELERO VA LLENO', 'info', 2); return; }
     const pe_ = ABO.de('ket') === 'pes'; if (pe_) __PES.leave(); const bar_ = deBarca(), mo = !bar_ && deMoto() ? MOTO : null, y0 = R.y || 0, from = bar_ ? [__TW.TRK.x, 1.2, __TW.TRK.z] : [R.x, Math.max(y0, 0) + (mo ? 0.7 : 0), R.z], P = driver();
     if (bar_) { const solo = !__TW.on.helm && __TW.on.bot !== 1 && !Object.values(NET.peers).some(q => q.st && q.st.tw && performance.now() - q.seen < 4500); __TW.leave(); if (solo) { on.tow = __TW; __TW.on.n++; __TW.on.last = true; } R.state = 'walk'; }
     else if (pe_) R.state = 'walk'; else if (mo) { on.tow = mo; mo.n = (mo.n || 0) + 1; Object.assign(mo, { used: true, seat: 0, v: 0, gas: 0, st: 0, lean: 0, pit: 0, tgt: null }); }
     else if (R.state === 'ride') landAt(DOCK[0], DOCK[1]);   // el material se queda en la arena
-    on.seat = libre(); Object.assign(WK, { near: false, car: false, item: null, ns: null, press: true, look: null, sp: 0, cr: 0 }); setPh('ketch'); Object.assign(on, { v: true, vT: 0, sh: 0, look: 0, cam: 0, sails: S.k > 0.5, jp: { t: 0, p: from } }); body.visible = false; man(aboard()); document.body.classList.add('ket'); barE.hidden = false; btn.hidden = true; CAM.pos.copy(camera.position); (WK.look = V3()).copy(g.position); sfxThump(110, 0.2, 0.18); bar();
+    embarca({ t: 0, p: from });
+
     say('¡A BORDO!<small>' + (otroLleva() ? 'lo lleva ' + esc(P.st.n || 'otro jugador') : 'lo lleva el patrón; si quieres, llévalo tú') + (on.tow ? ' · ' + (bar_ ? 'la barca' : 'la moto') + ' va detrás, a remolque' : '') + '</small>', 'info', 3.6); if (!otroLleva()) dice(on.tow ? ['¡Menudo salto! Bienvenido', '¡Agárrate, que ya te tengo!'] : ['¡Bienvenido a bordo!', '¡Sube, que hay buen viento!']);
+  }
+  function salta() {   // desde el mapa: apareces ya a bordo, esté donde esté
+    if (on.v || !GAME.running) return; if (lleno()) { say('EL VELERO VA LLENO', 'info', 2); return; }
+    if (PL.on) pierQuit(); if (R.state !== 'walk' || WK.ph !== 'free') { const o = ABO.de('ket'); if (o) ABO.deja(o); }
+    landAt(DOCK[0], DOCK[1]); embarca(null); CAM.pos.set(S.x - Math.sin(S.h) * 12, 7, S.z - Math.cos(S.h) * 12); camera.position.copy(CAM.pos); WK.look = null;
+    say('¡A BORDO!<small>' + (otroLleva() ? 'lo lleva otro jugador' : 'lo lleva el patrón; si quieres, llévalo tú') + '</small>', 'info', 3); if (!otroLleva()) dice(['¡Bienvenido a bordo!', '¡Sube, que hay buen viento!']);
   }
   function timon() {   // coger la rueda o devolvérsela al patrón
     if (!on.v) return; if (on.seat) { if (otroLleva()) { say('LO LLEVA OTRO JUGADOR', 'info', 1.6); return; } on.seat = 0; on.auto = false; on.sails = S.k > 0.5; on.vT = on.sails ? 0 : Math.max(0, S.v); on.sh = 0; S.moor = false; dice(['Todo tuyo. ¡Con cuidado!', 'Venga, llévalo tú']); say('LLEVAS EL VELERO<small>izquierda, el timón · ' + (on.sails ? 'solo te lleva el viento; para frenar, suelta la vela' : 'derecha, el motor · iza las velas y a navegar') + '</small>', 'info', 3.6); }
     else { on.seat = libre() || 3; toma(); dice(['Ya lo llevo yo', 'Descansa, que sigo yo']); say('LO LLEVA EL PATRÓN', 'info', 1.8); } on.jp = null; man(aboard()); bar();
   }
   // ---- EL PATRÓN al mando fuera de su hora: después de un choque o cuando le devuelves la rueda. Lo calcula uno de la sala y los demás lo siguen
-  const A = { tt: 0, i: 0, free: true, ev: 0, h: 0, hold: 0, ox: 0, oz: 0, oh: 0, stk: 0, far: 0, cd: 0, esp: false }, vuelta = d => ((d + PER / 2) % PER + PER) % PER - PER / 2;
+  const A = { tt: 0, i: 0, free: true, ev: 0, h: 0, hold: 0, ox: 0, oz: 0, oh: 0, stk: 0, far: 0, cd: 0, esp: false, mar: 1, nt: 0 }, vuelta = d => ((d + PER / 2) % PER + PER) % PER - PER / 2;
   // Si andas por el puerto y nadie lo usa, está en su amarre: la vuelta dura media hora y casi nunca lo encontrabas. Zarpa al subirte o al irte
   const PTO = 230, cercaDe = (o, x, z, d) => Math.hypot(o.x - x, o.z - z) < d;
   const enVista = () => {   // con margen: los palos asoman antes que el casco
@@ -279,11 +290,17 @@ const KET = (() => {
     let bd = 1e9; const p = enPuerto(); RT.forEach((q, i) => { if (q[4] < 0 || i % 4 || !p && q[4] < 4) return; const d = Math.hypot(q[1] - S.x, q[2] - S.z) + 14 * Math.abs(angDiff(q[3], S.h)); if (d < bd) { bd = d; A.i = i; } }); A.tt = RT[A.i][0];
   }
   function engancha() { const o = lugar(A.tt, O3); A.free = false; A.ox = S.x - o.x; A.oz = S.z - o.z; A.oh = angDiff(o.h, S.h); }
+  // Si vas nadando o remando hacia él, el patrón se para y te espera (minuto y medio como mucho); al subirte, sigue
+  function teEspera(dt, P) {
+    const q = on.v || P || S.moor || S.anc || A.esp || enPuerto() ? null : WK.ph === 'apnea' ? 'nado' : ABO.de('ket'), d = Math.hypot(R.x - S.x, R.z - S.z), si = (q === 'nado' || q === 'tabla' && GAME.mode === 'sup') && d < 55 && A.nt < 90;
+    if (si) { if (!A.nt) dice(['¡Nada hasta aquí, que te espero!', '¡Te esperamos! ¡Acércate!']); A.nt += dt; if (!on.auto) { A.tt = reloj(); toma(); } if (A.free) S.v *= Math.exp(-dt); } else if (d > 90 || on.v) A.nt = 0;
+    A.mar = clamp(A.mar + (si ? -dt : dt) * 0.3, 0, 1);
+  }
   function solo(dt) {
     if (ANCLA.quieto(dt)) return;   // fondeado (ancla.js)
     A.cd -= dt; const v0 = S.v;
     if (!A.free) {   // en su ruta: el desvío se va cerrando y ajusta un poco la marcha hasta ir otra vez con la hora
-      A.hold = Math.max(0, A.hold - dt); const e = vuelta(reloj() - A.tt), rt = A.hold ? 0 : clamp(1 + e / 30, 0.8, 1.22); A.tt += rt * dt; if (A.tt > TT) A.tt -= PER; const o = lugar(A.tt, O3), f = Math.exp(-0.22 * dt); A.ox *= f; A.oz *= f; A.oh *= f;
+      A.hold = Math.max(0, A.hold - dt); const e = vuelta(reloj() - A.tt), rt = A.hold ? 0 : clamp(1 + e / 30, 0.8, 1.22) * A.mar; A.tt += rt * dt; if (A.tt > TT) A.tt -= PER; const o = lugar(A.tt, O3), f = Math.exp(-0.22 * dt); A.ox *= f; A.oz *= f; A.oh *= f;
       S.x = o.x + A.ox; S.z = o.z + A.oz; S.h = o.h + A.oh; S.v = lerp(v0, o.v * rt, clamp(dt * 2, 0, 1)); S.steer = lerp(S.steer, A.hold ? 0 : o.steer, clamp(dt * 3, 0, 1)); S.k = clamp(S.k + clamp(o.k - S.k, -dt / 8, dt / 8), 0, 1); S.moor = o.moor && Math.hypot(A.ox, A.oz) < 0.4;
       if (!A.hold && Math.abs(e) < 0.5 && Math.hypot(A.ox, A.oz) < 0.25 && Math.abs(A.oh) < 0.03) on.auto = false; return;
     }
@@ -352,6 +369,7 @@ const KET = (() => {
     const P = driver(), q = P && P.st.vl;
     if (P && q[0] === 1) { on.auto = A.esp = false; if (on.v && !on.seat && P.id < NET.id) { on.seat = libre() || 3; man(aboard()); bar(); say('LO LLEVA ' + String(P.st.n || 'el otro').toUpperCase(), 'info', 2); } }   // dos al timón a la vez: solo uno
     else if (P && on.auto && P.id < NET.id) on.auto = A.esp = false;
+    teEspera(dt, P);
     if (!on.v || on.seat) {
       const mio = on.auto && !(P && q[0] === 1); if (!mio && !P && tick.P && d0 < 260) { toma(); }   // quien lo mandaba se ha ido: sigue el patrón desde donde está
       if (espera()) ajenos(); else if (on.auto) { solo(dt); ajenos(); if (d0 > 260 && !on.v && !peersOn().length) { if ((A.far += dt) > 40) on.auto = false; } else A.far = 0; }
@@ -360,7 +378,7 @@ const KET = (() => {
     }
     tick.P = !!P; roces(dt); remolca(dt);
     const d = Math.hypot(R.x - S.x, R.z - S.z), v = d < 2600; if (g.visible !== v) { g.visible = v; if (!v) foam.visible = ropes.visible = false; } if (v) show(dt, t);
-    if (++cn % 20 === 0) { const s = d < 260; if (s !== tick.s) { tick.s = s; g.traverse(o => { if (o.isMesh) { if (o.userData.cs === undefined) o.userData.cs = o.castShadow; o.castShadow = s && o.userData.cs; } }); } man(d < 220 ? aboard() : []); if (on.v) bar(); PLV[3] = S.moor ? 2 : 0; PLV[1] = S.moor ? DOCK[0] : S.x + Math.cos(S.h) * 17; PLV[2] = S.moor ? DOCK[1] : S.z - Math.sin(S.h) * 17; }
+    if (++cn % 20 === 0) { const s = d < 260; if (s !== tick.s) { tick.s = s; g.traverse(o => { if (o.isMesh) { if (o.userData.cs === undefined) o.userData.cs = o.castShadow; o.castShadow = s && o.userData.cs; } }); } man(d < 220 ? aboard() : []); if (on.v) bar(); PLV[1] = S.moor ? DOCK[0] : S.x + Math.cos(S.h) * 17; PLV[2] = S.moor ? DOCK[1] : S.z - Math.sin(S.h) * 17; }
     if (crew.length && v) { g.updateMatrixWorld(true); poseCrew(t); if (on.jp) salto(dt); }
     voz.lt -= dt; if (voz.label) { cA.set(0, 3.2, -5.2).applyMatrix4(g.matrixWorld); voz.label.position.copy(cA); const e = clamp(camera.position.distanceTo(cA) / 9, 0.8, 3); voz.label.scale.set(3.4 * e, 0.42 * e, 1); voz.label.visible = voz.lt > 0 && v; }
     const n = !near(); if (btn.hidden !== n) btn.hidden = n;
@@ -371,11 +389,11 @@ const KET = (() => {
     if (CAM.pos.distanceTo(want) > 60) { CAM.pos.copy(want); WK.look = null; } engancha(S.x, S.z, CAM.pos, WK.look); CAM.pos.lerp(want, amort(dt, c2 ? 9 : 3)); WK.look = (WK.look || look.clone()).lerp(look, amort(dt, 6)); camera.position.copy(CAM.pos); camera.lookAt(WK.look);
   }
   const r2 = v => Math.round(v * 100) / 100, net = () => { const e = [r2(S.x), r2(S.z), Math.round(S.h * 1000) / 1000, r2(S.v), r2(S.steer), r2(S.k)]; return on.v && !on.seat ? [1, ...e] : on.auto ? [0, ...e, on.v ? on.seat : 0] : on.v ? [2, on.seat] : null; };
-  const PLV = ['El velero', DOCK[0], DOCK[1]];
+  const PLV = ['El velero', DOCK[0], DOCK[1], salta];
   const hud = () => { if (on.seat) return otroLleva() ? 'A BORDO DEL VELERO' : 'A BORDO · LO LLEVA EL PATRÓN'; const w = twa(), n = S.k > 0.5 ? on.sh < -0.4 ? 'ESCOTA SUELTA' : w < 32 ? 'DE CARA AL VIENTO' : w < 65 ? 'CEÑIDA' : w < 115 ? 'TRAVÉS' : w < 155 ? 'LARGO' : 'EMPOPADA' : on.vT < 0 ? 'MARCHA ATRÁS' : on.vT > 0.1 ? 'A MOTOR' : 'PARADO'; return 'EL VELERO · ' + n + (S.k > 0.5 ? ' · SOLO VIENTO' : ''); };
   function draw(gc, XY, r) { const [u, v] = XY(S.x, S.z); if (u < -20 || v < -20 || u > gc.canvas.width + 20 || v > gc.canvas.height + 20) return; gc.fillStyle = '#fff'; gc.strokeStyle = '#16365e'; gc.lineWidth = 1.8; gc.beginPath(); gc.moveTo(u, v - r * 1.5); gc.lineTo(u + r, v + r * 0.4); gc.lineTo(u, v + r * 0.4); gc.closePath(); gc.fill(); gc.stroke(); gc.fillStyle = '#16365e'; gc.fillRect(u - r, v + r * 0.6, r * 2.1, r * 0.55); }
   const put = (x, z) => { S.x = x; S.z = z; S.v = 0; on.vT = 0; WK.look = null; };
-  return { g, S, on, deck, side, toma, bar, techo: hy + HH + 0.05, step, tick, cam, net, hud, draw, near, getOn, toFoot, shore, inHull, A, RELOJ: reloj, lugar, choque, timon, aLaMoto, leave, at, PLV, BERTH, DOCK, PER, RT, MOOR, hits, put, twa, isSelf: () => self };
+  return { g, S, on, deck, side, toma, bar, techo: hy + HH + 0.05, step, tick, cam, net, hud, draw, near, getOn, salta, toFoot, shore, inHull, A, RELOJ: reloj, lugar, choque, timon, aLaMoto, leave, at, PLV, BERTH, DOCK, PER, RT, MOOR, hits, put, twa, isSelf: () => self };
 })();
 
 // =====================================================================================

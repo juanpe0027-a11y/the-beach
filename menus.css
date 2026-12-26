@@ -3252,6 +3252,36 @@ body:not(.jugando) :is(#apGas, #apVer),
 #apVer button.on {
   background: rgba(120, 205, 240, 0.85);
 }
+@media (max-width: 520px) and (orientation: portrait) {
+  #apVer.nado {
+    right: calc(134px + env(safe-area-inset-right));
+    bottom: calc(150px + env(safe-area-inset-bottom));
+  }
+}
+@media (orientation: landscape) {
+  #apVer.nado {
+    right: calc(156px + env(safe-area-inset-right));
+    bottom: calc(30px + env(safe-area-inset-bottom));
+  }
+}
+#apVer.nado button[data-v="1"] {
+  display: none;
+}
+#apGota {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(rgba(214, 240, 246, 0.9), rgba(96, 178, 200, 0.85));
+}
+#apGota.va {
+  animation: apGota 0.45s ease-out;
+}
+@keyframes apGota {
+  from { opacity: 0.85; }
+  to { opacity: 0; }
+}
 #apVelo {
   position: fixed;
   inset: 0;
