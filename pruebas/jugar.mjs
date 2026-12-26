@@ -1,5 +1,6 @@
 // PRUEBA RÁPIDA: abre el juego en un Chrome invisible, entra, viaja, se sube a todo y mira si hay errores. No instala nada (Node 22 o más y Chrome).
 //   node pruebas/jugar.mjs                 una partida corta (menos de un minuto)
+//   node pruebas/jugar.mjs --solo motos,padel   solo esos trozos: mandos, buggys, motos, padel, vuelve (salir de Chrome y volver) o puerto
 //   node pruebas/jugar.mjs --movil         lo mismo con pantalla, dedo y ajustes de móvil (no imita su potencia)
 //   node pruebas/jugar.mjs --lento         conexión lenta: retiene los últimos archivos uno a uno y entra a jugar sin ellos (unos minutos)
 //   node pruebas/jugar.mjs --lento pesca.js      solo ese archivo;  --lento --parte 1/2, la mitad (para lanzar dos a la vez)
@@ -21,6 +22,12 @@ async function partida() {
   if (await js('return !!window.firebase')) throw new Error('se ha cargado Firebase: la prueba tiene que ir sin sala');
   di(!errores.length, 'cargar', unicos().join(' · '));
   await entra();
+  if (hay('--solo')) {
+    await hasta('GAME.running&&GAME.t>0.4', 15000);
+    for (const n of process.argv[process.argv.indexOf('--solo') + 1].split(',')) await TROZOS[n]();
+    di(!errores.length, 'sin errores', unicos().join(' · '));
+    return;
+  }
   // lo primero que se ve ya son los mandos de a pie, sin esperar a que se dibuje nada: antes salía un momento la barra del kite
   const ya = await js(`return window.__ya||''`); di(ya === 'walk', 'nada más entrar, los mandos de a pie', ya);
   di(await hasta('GAME.running&&GAME.t>0.2', 15000), 'entrar a jugar'); await espera(1500);
@@ -161,10 +168,38 @@ async function menus() {
   await mandos();
   await buggys();
   await motos();
+  await padel();
+  await vuelve();
   await puerto();
   if (errores.length > antes) di(false, 'menús y equipos sin errores', [...new Set(errores.slice(antes))].join(' · '));
 }
 
+// con el pádel también se cogen olas: remar hacia la playa hasta que empuja, ir por la pared y girar cerrado clavando el remo
+async function padel() {
+  await js(`setPh('free');APRENDER.hechos.sup=2;setMode('sup');toWaves(true);IN.L.y=1`);
+  di(await hasta(`R.sw&&R.sw.pad`, 25000), 'el pádel coge una ola');
+  await js(`window.__pm=0;window.__po=setInterval(()=>{const q=R.sw;if(!q)return;IN.L.x=.9*q.D;IN.L.y=-.2;if(q.pala)__pm=Math.max(__pm,Math.abs(q.om))},16)`);
+  di(await hasta(`R.sw&&R.sw.t>2.5&&R.sw.V>3`, 9000), 'y sigue en ella');
+  await js(`clearInterval(__po);IN.btn.jump=true;window.__po=setInterval(()=>{const q=R.sw;if(!q)return;IN.L.x=.2*q.D;IN.L.y=Math.sin(GAME.t*3);if(q.pala)__pm=Math.max(__pm,Math.abs(q.om))},16)`);
+  di(await hasta(`__pm>1`, 6000), 'clavando el remo gira cerrado', String(await js(`return __pm`)));
+  await js(`clearInterval(__po);IN.btn.jump=false;IN.L.x=IN.L.y=0`);
+}
+// salir de Chrome y volver: el móvil apaga la gráfica y al volver hay que repetir lo que se dibuja una sola vez, sin perder calidad
+async function vuelve() {
+  await js(`landAt(PLACES[0][1],PLACES[0][2])`); await espera(1500);
+  // la media de color de cada cuarto de la pantalla
+  const media = () => js(`renderer.render(scene,camera);const g=renderer.getContext(),W=g.drawingBufferWidth,H=g.drawingBufferHeight,b=new Uint8Array(W*H*4);
+    g.readPixels(0,0,W,H,g.RGBA,g.UNSIGNED_BYTE,b);const m=Array(12).fill(0);let n=0;
+    for(let y=0;y<H;y+=6)for(let x=0;x<W;x+=6){const k=(y<H/2?0:6)+(x<W/2?0:3),i=(y*W+x)*4;for(let c=0;c<3;c++)m[k+c]+=b[i+c];n++}return JSON.stringify(m.map(v=>Math.round(v*4/n)))`).then(JSON.parse);
+  const a = await media(), pr = await js('return QUAL.pr');
+  await js(`const v=h=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>h});document.dispatchEvent(new Event('visibilitychange'))};window.__ve=v;
+    localStorage.removeItem('kite-flojo');window.__lc=renderer.getContext().getExtension('WEBGL_lose_context');v(true);__lc.loseContext()`);
+  await espera(1200); await js(`__lc.restoreContext()`); await espera(300); await js(`__ve(false)`);
+  di(await hasta(`!renderer.getContext().isContextLost()`, 6000), 'al volver a Chrome, el dibujo vuelve'); await espera(3000);
+  const b = await media(), dif = Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+  di(dif < 26, 'y se ve igual que antes de salir', `diferencia ${dif}: ${a} → ${b}`);
+  di(await js(`delete document.hidden;return QUAL.pr>=${pr}&&!localStorage.getItem('kite-flojo')`), 'sin bajar la calidad');
+}
 // las motos de motocross: subirse, saltar con impulso, un mortal que se clava, caerse por pasarse de vuelta y levantarla
 async function motos() {
   await js(`landAt(...PLACES.find(p=>/motocross/.test(p[0])).slice(1))`);
@@ -328,6 +363,7 @@ async function colgado() {
   await carga('si falla al montarlos, avisa y deja reintentar', 'banista.glb', 1, `T.SkeletonUtils.clone=()=>{throw new Error('de prueba')}`, `document.querySelector('#loadLine button')||${go}`);
 }
 
+const TROZOS = { mandos, buggys, motos, padel, vuelve, puerto };
 try { await (hay('--colgado') ? colgado() : hay('--lento') ? lento() : partida()); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
 console.log(`\n${cuantosFallos() ? 'HAY FALLOS: no lo publiques así' : 'TODO BIEN'}`);
 await chrome.cierra(); servidor.cierra(); process.exit(cuantosFallos() ? 1 : 0);
