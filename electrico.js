@@ -62,26 +62,53 @@ const ELEC = (() => {
   })();
 
   // =====================================================================================
-  //  LA MELODÍA: al subirte, un carrillón que va hacia arriba; luego, música de ascensor. Inventada, con cinco notas (do re mi sol la)
+  //  LA MELODÍA: al subirte, un carrillón que va hacia arriba; luego, bossa de ascensor («Ascensor de hotel», inventada; la eligió el dueño)
+  //  Por corcheas, ocho por compás: MEL = notas del vibráfono [nota, cuánto dura]; ACO = acordes [raíz del bajo, notas del piano]
   // =====================================================================================
-  const NOTA = 60 / 122 / 2, MEL = [76, 0, 79, 81, 0, 79, 76, 0, 74, 0, 76, 79, 0, 76, 74, 72, 74, 0, 69, 74, 0, 76, 79, 0, 76, 0, 74, 0, 0, 0, 67, 69,
-    72, 0, 76, 79, 0, 81, 84, 0, 81, 0, 79, 76, 0, 79, 81, 0, 79, 0, 76, 74, 0, 72, 74, 0, 76, 0, 0, 74, 72, 0, 0, 0];
-  const ACO = [[48, 64, 67, 71], [45, 64, 67, 72], [50, 65, 69, 72], [43, 65, 69, 71]], hz = n => 440 * 2 ** ((n - 69) / 12), M = { out: null, i: 0, t: 0, on: false };
-  function toca(tipo, f, t, d, v) {
-    const A = SFX.ctx, o = A.createOscillator(), e = A.createGain();
+  const NOTA = 60 / 126 / 2, MEL = {};
+  { let i = 0; for (const [n, d] of [[0, 2], [79, 2], [81, 2], [84, 1], [83, 2], [81, 2], [79, 2], [76, 2], [0, 3], [77, 2], [79, 2], [81, 1], [79, 2], [77, 2], [74, 4], [0, 3], [76, 2], [77, 2], [79, 1], [76, 2], [74, 2], [71, 2], [79, 2], [0, 1],
+    [81, 2], [79, 2], [77, 2], [76, 2], [74, 4], [72, 4]]) { if (n) MEL[i] = [n, d]; i += d; } }
+  const ACO = [[48, 60, 64, 67, 71], [45, 69, 60, 64, 67], [50, 62, 65, 69, 60], [43, 67, 71, 62, 65], [40, 64, 67, 71, 62], [45, 69, 60, 64, 67], [50, 62, 65, 69, 60], [48, 60, 64, 67, 71]], SOL = [43, 67, 71, 62, 65];
+  const hz = n => 440 * 2 ** ((n - 69) / 12), M = { out: null, i: 0, t: 0, on: false };
+  // una nota: f = tono, v = fuerza, tau = lo que tarda en apagarse, d = cuándo se corta; fm = brillo del piano eléctrico; tr = temblor del vibráfono
+  function toca(tipo, f, t, d, v, tau = d / 4, fm = 0, tr = 0) {
+    const A = SFX.ctx, o = A.createOscillator(), e = A.createGain(), fin = t + d + 0.08;
     o.type = tipo;
     o.frequency.value = f;
-    e.gain.setValueAtTime(0.0001, t);
-    e.gain.linearRampToValueAtTime(v, t + 0.012);
-    e.gain.exponentialRampToValueAtTime(0.0002, t + d);
+    e.gain.setValueAtTime(0, t);
+    e.gain.linearRampToValueAtTime(v, t + 0.005);
+    e.gain.setTargetAtTime(0, t + 0.005, tau);
+    e.gain.setTargetAtTime(0, t + d, 0.018);
+    const otro = (fr, g, a, donde) => { const m = A.createOscillator(), k = A.createGain(); m.frequency.value = fr; k.gain.setValueAtTime(g, t); if (a) k.gain.setTargetAtTime(0, t, a); m.connect(k).connect(donde); m.start(t); m.stop(fin); };
+    if (fm) otro(f, f * fm, 0.25, o.frequency);
+    if (tr) otro(5.5, v * tr, tau, e.gain);
     o.connect(e).connect(M.out);
     o.start(t);
-    o.stop(t + d + 0.05);
+    o.stop(fin);
   }
   const campana = (n, t, v, k = 1) => { toca('sine', hz(n) * k, t, 0.9, v); toca('sine', hz(n) * 2.01 * k, t, 0.45, v * 0.35); toca('triangle', hz(n) * 3 * k, t, 0.16, v * 0.16); };
+  function maraca(t, v) {   // en su sitio exacto (sfxBurst suena en el momento de llamarlo, y aquí se escribe por delante)
+    const A = SFX.ctx, s = A.createBufferSource(), f = A.createBiquadFilter(), e = A.createGain();
+    s.buffer = SFX.buf;
+    f.type = 'highpass';
+    f.frequency.value = 6500;
+    e.gain.setValueAtTime(0, t);
+    e.gain.linearRampToValueAtTime(v, t + 0.015);
+    e.gain.setTargetAtTime(0, t + 0.015, 0.025);
+    s.connect(f).connect(e).connect(M.out);
+    s.start(t, Math.random() * 0.5);
+    s.stop(t + 0.16);
+  }
   function abre() {
     if (!SFX.ctx || !SFX.on) return false;
-    if (!M.out) { M.out = SFX.ctx.createGain(); M.out.connect(SFX.master); }
+    if (!M.out) {
+      const A = SFX.ctx, d = A.createDelay(1), g = A.createGain();   // y un poco de eco, como en un vestíbulo
+      M.out = A.createGain();
+      M.out.connect(SFX.master);
+      d.delayTime.value = 0.17;
+      g.gain.value = 0.2;
+      M.out.connect(d).connect(g).connect(SFX.master);
+    }
     M.out.gain.cancelScheduledValues(0);
     M.out.gain.value = 1;
     return true;
@@ -99,12 +126,14 @@ const ELEC = (() => {
     const A = SFX.ctx;
     if (M.t < A.currentTime - 1) M.t = A.currentTime + 0.05;
     while (M.t < A.currentTime + 0.25) {
-      const i = M.i++ % MEL.length, p = i % 8, a = ACO[(i >> 3) % 4], f = clamp(c.bat / 4, 0, 1), k = 0.55 + 0.45 * f, t = M.t;
-      if (MEL[i]) campana(MEL[i], t, 0.085, k);
-      if (p === 0 || p === 3 || p === 4 || p === 7) toca('sine', hz(p === 3 || p === 4 ? a[0] + 7 : a[0]) * k, t, 0.34, 0.13);
-      if (p === 0 || p === 3 || p === 6) for (const n of a.slice(1)) toca('triangle', hz(n) * k, t, p ? 0.16 : 0.3, 0.026);
-      if (p % 2) sfxBurst(0.035, 7600, 5200, 0.012);
-      M.t += NOTA * (i % 2 ? 0.9 : 1.1) / (0.45 + 0.55 * f);
+      const i = M.i++ % 64, p = i % 8, b = i >> 3, a = b === 6 && p > 3 ? SOL : ACO[b], f = clamp(c.bat / 4, 0, 1), k = 0.55 + 0.45 * f, t = M.t, e = NOTA / (0.45 + 0.55 * f);
+      const m = MEL[i], bajo = b === 6 ? { 0: [0, 3], 3: [7, 1], 4: [0, 3], 7: [7, 1] }[p] : { 0: [0, 3], 3: [7, 1], 4: [7, 3], 7: [0, 1] }[p];
+      if (m) { toca('sine', hz(m[0]) * k, t, m[1] * e + 0.4, 0.12, 0.7, 0, 0.18); toca('sine', hz(m[0]) * 4 * k, t, 0.4, 0.03, 0.12); }
+      if (bajo) { const h = hz(a[0] + bajo[0]) * k, d = bajo[1] * e * 0.9; toca('sine', h, t, d, 0.12, 0.45); toca('sine', h * 2, t, d, 0.042, 0.45); toca('sine', h * 3, t, d, 0.015, 0.45); }
+      if (b === 6 ? p === 0 || p === 3 || p === 4 || p === 7 : p === 0 || p === 3 || p === 6) for (const n of a.slice(1)) toca('sine', hz(n) * k, t, (p ? 1 : 2) * e + 0.06, 0.034, 0.8, 1.1);
+      maraca(t, p % 2 ? 0.014 : 0.03);
+      if ([0, 3, 6, 10, 12].includes(i % 16)) toca('sine', 2350, t, 0.08, 0.028, 0.02);
+      M.t += e;
     }
   }
   function calla() {

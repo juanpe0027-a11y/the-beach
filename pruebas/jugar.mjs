@@ -154,7 +154,7 @@ async function empieza() {
     ['bajar a pulmón: gasta aire', `APN.on.dn=true`, 3000, `APN.on.y<-2&&APN.on.air<59.9&&APN.on.sub`],
     ['sin aire se sube solo y se sale a nadar', `APN.on.dn=false;APN.on.air=.5;setTimeout(()=>APN.sal(),7000)`, 8000, `WK.ph==='nado'&&body.visible&&KET.g.parent===scene`],
     ['subir al coche eléctrico, con su batería', `setPh('free');ELEC.llegada();CAR=ELEC.c;[R.x,R.z]=carPt(CAR.K.door[0],-1.6);beginCar()`, 4500, `WK.ph==='drive'&&ELEC.c.bat<30&&ELEC.c.bat>20`],
-    ['se queda sin batería y te bajas solo', `ELEC.c.bat=.5`, 5000, `ELEC.c.gast&&WK.ph==='free'`],
+    ['se queda sin batería y te bajas solo', `Object.assign(ELEC.c,{x:-1321,z:150,bat:.5})`, 5000, `ELEC.c.gast&&WK.ph==='free'`],
     ['vienen a por él y vuelve a su sitio', ``, 24000, `!ELEC.c.gast&&Math.hypot(ELEC.c.x-ELEC.casa.x,ELEC.c.z-ELEC.casa.z)<.1`],
     ['varadero: al llegar desde el mapa sale el botón', `VARADERO.ve()`, 1200, `document.getElementById('bVar').style.display==='block'`],
     ['varadero: subirse a la grúa y que venga una lancha', `VARADERO.ve();VARADERO.entra()`, 2600, `WK.ph==='varadero'&&VARADERO.S.sl>0`],

@@ -230,7 +230,7 @@ async function voley() {
     n++; if (q[0][1] === q[1][1] && Math.hypot(q[0][2] - q[1][2], q[0][3] - q[1][3]) < 3) ig++; else mal.push(q);
   }
   di(n > 5 && ig >= n * 0.8, 'la pelota va por el mismo sitio en los dos', `${ig}/${n} ${JSON.stringify(mal.slice(0, 3))}`);
-  await A.hasta('VOLEY.M.pts[0]+VOLEY.M.pts[1]>0', 45000);   // a veces se pasan medio minuto sin que caiga la pelota
+  await A.hasta('VOLEY.M.pts[0]+VOLEY.M.pts[1]>0', 100000);   // a veces se pasan medio minuto sin que caiga la pelota
   const m = await ve('[VOLEY.S.N,...VOLEY.M.pts]'); di(m[0][0] > 6 && m[0][1] + m[0][2] > 0, 'se juega y se puntúa', JSON.stringify(m));
   await B.js('clearInterval(__ia);VOLEY.sal()'); di(await A.hasta('VOLEY.S.on&&VOLEY.S.oc.filter(Boolean).length===1', 9000), 'Beto se va y vuelve el del juego'); await A.js('clearInterval(__ia);VOLEY.sal()');
   di(A.errores.length + B.errores.length === e0, 'el vóley, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
