@@ -337,17 +337,23 @@ async function mandos() {
 // con conexión lenta se puede entrar a jugar antes de que llegue el último archivo: no puede dar error
 async function lento() {
   // pantalla pequeña: aquí solo importa que cargue y arranque, y así se dibuja mucho más rápido
-  await pag.cdp('Emulation.setDeviceMetricsOverride', { width: 320, height: 180, deviceScaleFactor: 1, mobile: false });
   const L = readFileSync(join(RAIZ, 'index.html'), 'utf8').match(/for \(const \w+ of \[([^\]]+)\]/)[1].match(/'([^']+)'/g).map(s => s.slice(1, -1)), solo = process.argv[process.argv.indexOf('--lento') + 1];
   const [parte, partes] = (process.argv[process.argv.indexOf('--parte') + 1].match(/^\d+\/\d+$/)?.[0] || '1/1').split('/').map(Number);
-  for (const f of (solo?.endsWith('.js') ? [solo] : L.slice(L.indexOf('juego.js') + 1)).filter((_, i) => i % partes === parte - 1)) {
-    servidor.retiene(f); await abre();
-    const puede = await hasta(`document.getElementById('go')&&!document.getElementById('go').disabled&&typeof document.getElementById('go').onclick==='function'`, 60000);
-    if (puede) await entra(); await espera(1500); servidor.suelta();
-    const llega = await hasta(`window.__RCG&&window.__game&&document.readyState==='complete'&&GAME.t>0`, 60000); if (llega && !await js('return GAME.running')) await entra();
-    const anda = llega && await hasta('GAME.running&&GAME.t>0.5', 15000); await espera(800);
-    di(anda && !errores.length, `${f} llega tarde`, [anda ? '' : 'el juego no arranca', ...unicos()].filter(Boolean).join(' · '));
-  }
+  const cola = (solo?.endsWith('.js') ? [solo] : L.slice(L.indexOf('juego.js') + 1)).filter((_, i) => i % partes === parte - 1);
+  // tres a la vez, en pestañas del mismo Chrome y cada una con su servidor: cada una retiene su archivo
+  await Promise.all([0, 1, 2].slice(0, cola.length).map(async k => {
+    const s = k ? await sirve({ puerto: 0 }) : servidor, p = k ? await chrome.pagina() : pag;
+    await p.cdp('Emulation.setDeviceMetricsOverride', { width: 320, height: 180, deviceScaleFactor: 1, mobile: false });
+    while (cola.length) {
+      const f = cola.shift(); s.retiene(f); await p.abre(s.puerto);
+      const puede = await p.hasta(`document.getElementById('go')&&!document.getElementById('go').disabled&&typeof document.getElementById('go').onclick==='function'`, 60000);
+      if (puede) await p.entra(); await espera(1500); s.suelta();
+      const llega = await p.hasta(`window.__RCG&&window.__game&&document.readyState==='complete'&&GAME.t>0`, 60000); if (llega && !await p.js('return GAME.running')) await p.entra();
+      const anda = llega && await p.hasta('GAME.running&&GAME.t>0.5', 15000); await espera(800);
+      di(anda && !p.errores.length, `${f} llega tarde`, [anda ? '' : 'el juego no arranca', ...p.unicos()].filter(Boolean).join(' · '));
+    }
+    if (k) s.cierra();
+  }));
 }
 
 // un personaje que no acaba de descargarse, o que falla al montarlo, no puede dejar el botón JUGAR apagado para siempre
