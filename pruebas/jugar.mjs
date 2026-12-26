@@ -145,6 +145,9 @@ async function empieza() {
       `__ch.fin&&__ch.join()==='vera,marina,noa'&&RIDER_NAME==='kai'`],
     ['remolques: enganchar la moto de agua al quad', `REM.llega();{const q=REM.TUG[REM.TUG.length-1],m=REM.moto.tr2;q.x=m.x;q.z=m.z+m.L+2.6;q.h=q.vh=Math.PI/2;[R.x,R.z]=[q.x+1.2,q.z];CAR=q;beginCar();setPh('drive');q.v=0;q.seat=1;q.p0=[R.x,R.z];REM.engancha(REM.moto.tr2)}`, 900,
       `!!REM.lleva(CAR)`],
+    ['remolques: marcha atrás se va al lado contrario del volante', `{const x=REM.lleva(CAR);x.k=1;IN.kb.KeyS=IN.kb.KeyD=true;window.__g0=angDiff(CAR.h,x.h);window.__h0=CAR.h}`, 1800,
+      `(IN.kb.KeyS=IN.kb.KeyD=false,(angDiff(CAR.h,REM.lleva(CAR).h)-__g0)*angDiff(__h0,CAR.h)<-.01)`],
+    ['remolques: las cámaras', `CAR.v=0;REM.otraCam();REM.otraCam()`, 1500, `REM.C.m===2&&Math.hypot(camera.position.x-REM.lleva(CAR).x,camera.position.z-REM.lleva(CAR).z)<11&&(REM.otraCam(),REM.otraCam(),REM.C.m===0)`],
     ['remolques: echarla al mar', `{const s=nearestSpot(CAR.x,CAR.z,(x,z)=>groundC(x,z)===0&&groundH(x,z)<-.05,500,2),a=seaward(...s),x=REM.lleva(CAR);CAR.h=CAR.vh=a+Math.PI;
       CAR.x=s[0]-Math.cos(a);CAR.z=s[1]-Math.sin(a);CAR.v=0;x.eje=x.pt=null;x.x=s[0]+Math.cos(a)*3;x.z=s[1]+Math.sin(a)*3}setTimeout(()=>REM.agua(),500)`, 4600, `!REM.moto.onT&&!!REM.lleva(CAR)`],
     ['remolques: recogerla con el remolque vacío y soltarlo', `REM.agua();setTimeout(()=>{window.__rm=REM.moto.onT;REM.suelta(REM.moto.tr2)},3600)`, 4600, `__rm&&!REM.lleva(CAR)`],

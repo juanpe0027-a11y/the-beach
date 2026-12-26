@@ -166,12 +166,21 @@ const REM = (() => {
     say((c.K.zod ? 'ZODIAC' : 'MOTO') + ' EN EL REMOLQUE', 'clean', 1.8);
   }
 
-  // ---- detrás del coche: el enganche va en la bola y el eje lo sigue. Marcha atrás se endereza solo, para que sea fácil
+  // ---- detrás del coche: el enganche va en la bola y las ruedas ruedan hacia donde apuntan, sin irse de lado. Con eso sale solo lo de verdad:
+  //      marcha atrás el remolque se va al lado contrario del volante, hay que contravolantear y, si te pasas, hace la tijera (TOPE) y toca ir adelante
+  const TOPE = 1.15, ATRAS = 2.3;
   function sigue(x, dt) {
     const c = CARS[x.tug], [a, b] = bola(c), e = x.eje || [x.x, x.z], v = Math.abs(c.v);
     let g = angDiff(c.h, Math.atan2(b - e[1], a - e[0]));
-    if (c.v < -0.05) g *= Math.exp(-dt * 1.1 * Math.min(v, 3));
-    g = clamp(g, -1.1, 1.1);
+    if (c.v < -0.05) {
+      if (Math.abs(g) < 0.05 && Math.abs(c.st) < 0.03) g *= Math.exp(-dt * v);   // recto y sin tocar el volante, sigue recto
+      if (mio(c)) {
+        if (c.v < -ATRAS) c.v = -ATRAS;
+        if (Math.abs(g) >= TOPE && x.k >= 1) { c.v = 0; if (GAME.t - (x.av || -99) > 6) { x.av = GAME.t; sfxThump(110, 0.35, 0.14); say('HACE LA TIJERA<small>acelera hacia delante para enderezarlo</small>', 'info', 2); } }
+      }
+    }
+    if (!mio(c) && x.hr) g += angDiff(g, angDiff(c.h, x.hr)) * clamp(dt * 5, 0, 1);   // el de otro, como lo ve él
+    g = clamp(g, -TOPE, TOPE);
     const h = c.h + g, px = a - Math.cos(h) * x.L, pz = b - Math.sin(h) * x.L;
     x.eje = [px, pz];
     x.k = Math.min(1, x.k + Math.max(dt, 0) / 0.9);
@@ -212,12 +221,13 @@ const REM = (() => {
   }
 
   // ---- lo de los demás: manda quien lo ha cambiado el último
-  const net = () => { const l = L.filter(x => x.n).map(x => x.tug >= 0 ? [x.i, x.n, x.tug, 0, 0, 0] : [x.i, x.n, -1, r2(x.x), r2(x.z), r2(x.h)]); return l.length ? l : null; };
+  const net = () => { const l = L.filter(x => x.n).map(x => x.tug >= 0 ? [x.i, x.n, x.tug, 0, 0, mio(CARS[x.tug]) ? r2(x.h) || 0.01 : 0] : [x.i, x.n, -1, r2(x.x), r2(x.z), r2(x.h)]); return l.length ? l : null; };
   function recibe() {
     for (const id in NET.peers) {
       const P = NET.peers[id], l = SH.live(P) && P.st.rm;
       if (l) for (const [i, n, tug, px, pz, h] of l) {
         const x = L[i];
+        if (x && tug >= 0 && tug === x.tug && h) x.hr = h;
         if (!x || n < x.n || n === x.n && !(tug >= 0 && x.tug > tug)) continue;
         x.n = n;
         if (tug >= 0 && CARS[tug]) {
@@ -252,7 +262,42 @@ const REM = (() => {
     $('hud').append(b);
     return b;
   };
-  const b1 = boton('bRem', engancharOSoltar), b2 = boton('bBot', agua);
+  const b1 = boton('bRem', engancharOSoltar), b2 = boton('bBot', agua), b3 = boton('bRca', () => otraCam());
+  b3.setAttribute('aria-label', 'Cámara');
+  ICO.fondo(b3, 'camera');
+  // ---- las cámaras del remolque: la de siempre, mirando hacia atrás por encima del coche, a ras de agua desde un lado y desde arriba
+  const VC = ['DETRÁS', 'EL REMOLQUE', 'DE LADO', 'DESDE ARRIBA'], C = { m: 0, y: false }, P1 = V3(), P2 = V3();
+  function otraCam() {
+    if (!(mio(CAR) && lleva(CAR))) return false;
+    C.m = (C.m + 1) % VC.length;
+    C.y = false;
+    msg('CÁMARA: ' + VC[C.m], 1.2);
+    return true;
+  }
+  function camara(dt) {   // true si la pone ella
+    if (!C.m) return false;
+    const x = WK.ph === 'drive' && lleva(CAR);
+    if (!x) { C.m = 0; WK.look = null; return false; }
+    const c = CAR, port = camera.aspect < 1, q = port ? 1.35 : 1, ch = Math.cos(c.h), sh = Math.sin(c.h), th = Math.cos(x.h), tz = Math.sin(x.h);
+    if (C.m === 1) { P1.set(c.x + ch * 2.6 * q, c.y + 4.1 * q, c.z + sh * 2.6 * q); P2.set(x.x + th * 0.8, groundH(x.x, x.z), x.z + tz * 0.8); }
+    else if (C.m === 2) {
+      if (!C.y) C.s = Math.sin(angDiff(x.h, Math.atan2(camera.position.z - x.z, camera.position.x - x.x))) < 0 ? -1 : 1;   // por el lado en el que ya estabas
+      const d = 6.6 * q; P1.set(x.x - tz * d * C.s - th * 1.2, 1.5, x.z + th * d * C.s - tz * 1.2); P2.set(x.x + th * 0.7, groundH(x.x, x.z) + 0.15, x.z + tz * 0.7);
+      P1.y += Math.max(0, groundH(x.x, x.z));
+    } else { const mx = lerp(c.x, x.x, 1.25), mz = lerp(c.z, x.z, 1.25); P1.set(mx - ch * 3, c.y + 14 * q, mz - sh * 3); P2.set(mx - ch * 0.6, c.y, mz - sh * 0.6); }
+    P1.y = Math.max(P1.y, Math.max(groundH(P1.x, P1.z), surfaceH(P1.x, P1.z, GAME.t)) + 0.55);
+    const fov = port ? 72 : 58;
+    if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    if (!WK.look) WK.look = P2.clone();
+    window.engancha(x.x, x.z, CAM.pos.copy(camera.position), WK.look);
+    CAM.pos.lerp(P1, C.y ? amort(dt, 4) : amort(dt, 6));
+    WK.look.lerp(P2, amort(dt, 6));
+    if (CAM.pos.distanceTo(P1) < 0.6) C.y = true;
+    if (CAM.pos.distanceTo(P1) > 40) { CAM.pos.copy(P1); WK.look.copy(P2); }
+    camera.position.copy(CAM.pos);
+    camera.lookAt(WK.look);
+    return true;
+  }
   addEventListener('keydown', e => {
     if (e.repeat || WK.ph !== 'drive' || !S.x || document.activeElement && document.activeElement.tagName === 'INPUT') return;
     if (e.code === 'KeyR') engancharOSoltar(); else if (e.code === 'KeyT') agua();
@@ -271,6 +316,7 @@ const REM = (() => {
     if (b2.textContent !== t2) b2.textContent = t2;
     b1.style.display = S.a ? 'block' : 'none';
     b2.style.display = S.b ? 'block' : 'none';
+    b3.style.display = GAME.running && mio(CAR) && WK.ph === 'drive' && lleva(CAR) ? 'block' : 'none';
   }
   function tras(dt) {   // cuando los coches ya están en su sitio
     recibe();
@@ -293,7 +339,7 @@ const REM = (() => {
     landAt(...(nearestSpot(PX + 3.5, PZ + 9, canWalk, 40) || [PX, PZ + 9]));
     WK.cy = R.h = Math.atan2(PZ - R.z, PX - 1 - R.x);
   }
-  return { L, TUG, S, zod, moto, tras, net, atada, ocupa, lleva, engancha, suelta, engancharOSoltar, agua, mira, llega, PX, PZ };
+  return { L, TUG, S, C, camara, otraCam, zod, moto, tras, net, atada, ocupa, lleva, engancha, suelta, engancharOSoltar, agua, mira, llega, PX, PZ };
 })();
 window.__REM = REM;
 PLACES.push(['Remolques de Canet', REM.PX + 3.5, REM.PZ + 9, REM.llega]);

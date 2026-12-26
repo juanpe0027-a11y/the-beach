@@ -143,6 +143,20 @@ input:focus-visible {
     transform: scale(1.15);
   }
 }
+/* la cámara del remolque (remolques.js), a la izquierda del micrófono */
+#hud #bRca {
+  position: absolute;
+  right: calc(var(--pr) + 58px);
+  top: calc(var(--pt) + var(--mapaH) + 10px);
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ico) center / 26px no-repeat var(--osc);
+  pointer-events: auto;
+  touch-action: manipulation;
+}
 body.buz #bMic {
   right: calc(var(--pr) + var(--mapa) + 12px);
   top: calc(var(--pt) + 58px);

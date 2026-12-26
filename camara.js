@@ -5,7 +5,7 @@
 const CAM = { mode: 0, names: ['VIENTO', 'DETRÁS', 'CERCA', 'ALTA', 'DESDE ARRIBA'], pos: V3(), look: V3(), h: 0, off: null, lookOff: null };
 try { CAM.mode = +(localStorage.getItem('kite-cam2') || 0) % CAM.names.length; } catch (e) {}
 function setCam(i) { CAM.mode = i; $('camBtn').textContent = CAM.names[i].toLowerCase(); try { localStorage.setItem('kite-cam2', i); } catch (e) {} }
-function nextCam() { setCam((CAM.mode + 1) % CAM.names.length); msg('CÁMARA: ' + CAM.names[CAM.mode], 1.2); }
+function nextCam() { if (window.__REM && REM.otraCam()) return; setCam((CAM.mode + 1) % CAM.names.length); msg('CÁMARA: ' + CAM.names[CAM.mode], 1.2); }
 // la cámara va enganchada a quien sigue: se mueve lo mismo que él y solo suaviza el encuadre. Así no da tirones aunque los fotogramas lleguen a destiempo
 const amort = (dt, k) => 1 - Math.exp(-dt * k), ENG = { x: 0, z: 0, t: -9 };
 function engancha(x, z, P, L) {
@@ -16,6 +16,7 @@ function updateCamera(dt) {
   if (window.__TW && __TW.on.v) { __TW.cam(dt); return; }
   if (window.__KET && KET.on.v) { KET.cam(dt); return; }
   if (window.__PES && PES.on.v) { PES.cam(dt); return; } if (window.__BUC && BUC.on.v) { BUC.cam(dt); return; }
+  if (window.__REM && REM.camara(dt)) return;
   const F = R.state === 'walk' && GAME.running && ficha();
   if (F && F.camara) {   // la que trae su propia cámara (actividades.js)
     F.camara(dt);
