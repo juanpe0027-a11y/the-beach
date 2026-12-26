@@ -91,6 +91,7 @@ const PEL = (() => {
   const roba = c => { const f = TR.ECH.find(q => q.est && q.c === c); if (f) { limpia(f); f.zira = Math.random() < 0.7 ? 1 : 0; } };
   // ---- los del mar: al agua
   function mar(k, a, o) {
+    if (k.tie) { if (k.b) impacto(k.b.h, a, k.h, o ? 1.2 : 0.9, 0); if (!(k.zk > 0)) { TR.habla(k, ['¡Eh, que estoy con la cometa!', '¿Pero de qué vas?', '¡Menuda mano tienes!']); R.score += 50; } k.zk = 1.5; return; }
     if (k.b) impacto(k.b.h, a, k.h, o ? 1.2 : 0.9, 0); if (!(k.zk > 0)) { k.zx = k.x; k.zz = k.z; } k.zk = o ? 5 : 3.6; k.zk0 = k.zk; k.lt = 0; TR.habla(k, ['¡Glu, glu!', '¡Al agua!', '¡Que me ahogo!', '¡Mi tabla!']); splash(0.7); R.score += 50; if (Math.random() < 0.4) k.zc = k.zk + 0.4;
   }
   function marQuieto(k, dt) { if (!(k.zk > 0)) return; k.zk -= dt; k.ox = k.zx - k.px; k.oz = k.zz - k.pz; }
@@ -134,7 +135,7 @@ const PEL = (() => {
       const P = NET.peers[id], s = P.st; if (!s || !s.p || performance.now() - P.seen > 4000 || s.s === 3 && !(s.j && s.j[10] > 0.5) && !s.pa && !s.sw || Math.hypot(s.x - R.x, s.z - R.z) > 3.2 || s.s === 3 && s.j && Math.abs(s.j[8]) > 4.2) continue; const d = Math.atan2(s.z - R.z, s.x - R.x); ve(R.x + Math.cos(d), R.z + Math.sin(d), { id });
     }
   }
-  const solido = (x, z) => window.__EST && ESTIB.solido(x, z) || VIVO.some(f => f.est && f.inn.visible && !(f.ko > 0) && Math.hypot(f.x - x, f.z - z) < 0.42 && dR(f) > Math.hypot(f.x - x, f.z - z));
+  const solido = (x, z) => window.__EST && ESTIB.solido(x, z) || window.__GMAR && GMAR.solido(x, z) || VIVO.some(f => f.est && f.inn.visible && !(f.ko > 0) && Math.hypot(f.x - x, f.z - z) < 0.42 && dR(f) > Math.hypot(f.x - x, f.z - z));
   return { impacto, gesto, dale, rea, ps, paso, med, coche, roba, enfada, mar, marQuieto, marPose, vivos, VIVO, mano, solido, limpia, meDan, alcance };
 })();
 window.__PEL = PEL;

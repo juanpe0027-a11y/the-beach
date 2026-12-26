@@ -84,7 +84,7 @@ function netSend(dt) {
     if (window.__TW) { const q = __TW.net(), b = __TW.base(); if (q) st.tw = q; if (b) st.tb = b; }
     if (window.__PES) { const q = PES.net(); if (q) { st.pe = q; if (q[0]) st.hid = 1; } } if (window.__BUC) { const q = BUC.net(); if (q) { st.bu = q; st.hid = 1; } }
     if (window.__KET) { const q = KET.net(); if (q) { st.vl = q; if (q[0] || q[7]) st.hid = 1; } }
-    if (WK.ph === 'sled' && WK.sled) st.sl = WK.sled; { const q = pierNet(); if (q) st.sw = q; else if (NAD.on()) st.sw = [1, 0]; } { const q = KAY.net(); if (q) st.kj = q; } { const q = polNet(); if (q) st.pc = q; } { const q = CTL.net(); if (q) st.ct = q; } { const q = VUELCO.net(); if (q) st.vq = q; } { const q = window.__FUT && FUT.net(); if (q) Object.assign(st, q); }
+    if (WK.ph === 'sled' && WK.sled) st.sl = WK.sled; { const q = pierNet(); if (q) st.sw = q; else if (NAD.on()) st.sw = NAD.S.clava ? [3, r2(NAD.S.th)] : [1, 0]; } { const q = KAY.net(); if (q) st.kj = q; } { const q = polNet(); if (q) st.pc = q; } { const q = CTL.net(); if (q) st.ct = q; } { const q = VUELCO.net(); if (q) st.vq = q; } { const q = window.__FUT && FUT.net(); if (q) Object.assign(st, q); }
     { const q = window.__CRO && CRONO.net(); if (q) st.bg = q; }
     if (window.__GRU) GRUAS.net(st);
     if (window.__CAR) CARRES.net(st);
@@ -92,7 +92,7 @@ function netSend(dt) {
     if (VIC.on) st.vi = vicData();
     st.wk = [r2(WK.sp), r2(WK.gait % (2 * TAU)), r2(WK.cr), r2(WK.carry), r2(WK.right), r2(WK.mix), r2(WK.kg), r2(WK.pu || 0), r2(WK.sl || 0), r2(WK.gp || 0), WK.ph === 'arrest' && WK.t > 0.9 ? 1 : 0, WK.pz || 0]; st.vd = VID.vista(); if (VID.kind() && WK.ph === 'free') st.ob = VID.kind(); { const q = TR.net(); if (q) st.tv = q; } st.b = w3(boardGroup); if (GAME.mode !== 'kite') st.g = w3(handObj());
   }
-  if (GAME.mode === 'kite') { const k = KITE.pos, q = KITE.g.quaternion; st.k = [r2(k.x), r2(k.y), r2(k.z)]; st.kq = [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; }
+  if (GAME.mode === 'kite') { const k = KITE.pos, q = KITE.g.quaternion; st.k = [r2(k.x), r2(k.y), r2(k.z)]; st.kq = [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; st.kd = GEAR.kd || ''; }
   if (window.__EQ) Object.assign(st, __EQ.net());
   if (GAME.mode !== 'kite') { const p = handObj().position, q = handObj().quaternion; st.wl = [r3(p.x), r3(p.y), r3(p.z)]; st.wq = [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; }
   NTX.manda(st, now);
@@ -100,7 +100,7 @@ function netSend(dt) {
 // ---- a la sala solo va lo que ha cambiado desde lo último que se mandó. Los demás siguen teniendo la ficha entera (la junta Firebase), así que para ellos no cambia nada.
 // Cerca de alguien, al ritmo de siempre; lejos de todos, menos veces: entre mensaje y mensaje cada uno sigue por donde iba. Una acción sale siempre al momento
 const NTX = (() => {
-  const MOV = new Set('x y z vx vy vz q yw sf tk pd pk pw v c wk b g k kq wl wq j tw bu vl pe kj pc ct fu fj fq bg gr cr'.split(' ')), TOL = { x: 0.015, y: 0.015, z: 0.015, vx: 0.04, vy: 0.04, vz: 0.04, v: 0.1, pw: 0.03, yw: 0.012, pd: 0.03, wl: 0.012, q: 0.004, kq: 0.004, wq: 0.004 }, OCULTO = ['k', 'kq', 'b', 'g', 'wl', 'wq'];
+  const MOV = new Set('x y z vx vy vz q yw sf tk pd pk pw v c wk b g k kq wl wq j tw bu vl pe kj pc ct fu fj fq bg gr hr cr'.split(' ')), TOL = { x: 0.015, y: 0.015, z: 0.015, vx: 0.04, vy: 0.04, vz: 0.04, v: 0.1, pw: 0.03, yw: 0.012, pd: 0.03, wl: 0.012, q: 0.004, kq: 0.004, wq: 0.004 }, OCULTO = ['k', 'kq', 'b', 'g', 'wl', 'wq'];
   const S = { L: null, ch: '', full: true, solo: false, tm: -1e9, tf: -1e9, ts: -1e9, tc: -1e9, cs: null };
   // 0 igual · 1 se ha movido · 2 ha pasado algo
   function dif(a, b, t) {
@@ -146,12 +146,12 @@ function buildPeer(P) {
   const board = st.m === 'kite' ? makeKiteBoard(st.kb) : st.m === 'sup' ? makeSup(st.sb) : makeFoilBoard(1.4, 0.6, 0.1, st.fb); board.visible = true; inn.add(board);
   let kite = null, lines = null, wing = null;
   if (st.m === 'kite') {
-    kite = KITE.g.clone(true); kite.visible = true; scene.add(kite);
+    kite = COMETAS.viste(KITE.g.clone(true), st.kd); kite.visible = true; scene.add(kite);
     const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(new Float32Array(8 * 3), 3));
     lines = new T.LineSegments(lg, new T.LineBasicMaterial({ color: 0xe9e9e2, transparent: true, opacity: 0.85 })); lines.frustumCulled = false; scene.add(lines);
   } else if (!isSurf(st.sb) || st.m !== 'sup') { wing = st.m === 'sup' ? PADDLE.clone(true) : makeWingFor(st.w); wing.visible = true; bodyG.add(wing); }
   const label = makeLabel(st.n || 'Rider'); scene.add(label);
-  return { board, inn, bodyG, h, kite, lines, wing, label, key: [P.ch, st.m, st.kb, st.fb, st.sb, st.w, st.n].join('|') };
+  return { board, inn, bodyG, h, kite, lines, wing, label, key: [P.ch, st.m, st.kb, st.fb, st.sb, st.w, st.n, st.kd].join('|') };
 }
 function dropPeerVis(P) { const V = P.vis; if (!V) return; if (window.__TW) __TW.drop(V); scene.remove(V.inn, V.label); if (V.kite) scene.remove(V.kite, V.lines); P.vis = null; }
 // la postura de otro jugador: la misma que la nuestra, calculada con sus datos (y dejando la nuestra como estaba)
@@ -167,7 +167,7 @@ function updatePeers(dt, t) {
   for (const id in NET.peers) {
     const P = NET.peers[id], st = P.st;
     if (!st || !st.p || performance.now() - P.seen > 6000) { dropPeerVis(P); continue; }
-    const key = [P.ch, st.m, st.kb, st.fb, st.sb, st.w, st.n].join('|');
+    const key = [P.ch, st.m, st.kb, st.fb, st.sb, st.w, st.n, st.kd].join('|');
     if (P.vis && P.vis.key !== key) dropPeerVis(P);
     if (!P.vis) { P.vis = buildPeer(P); P.first = true; if (!P.vis) continue; }
     const V = P.vis, k = P.first ? 1 : clamp(dt * 10, 0, 1);
@@ -197,7 +197,7 @@ function updatePeers(dt, t) {
       V.kite.position.copy(P.pos).add(P.ko); if (down) V.kite.position.fromArray(st.k); V.kite.quaternion.copy(P.kq); V.kite.updateMatrixWorld(true);
       const hand = pt2.c; if (V.h.knuckL) { V.h.knuckL.getWorldPosition(hand); hand.add(V.h.knuckR.getWorldPosition(pt2.b)).multiplyScalar(0.5); } else hand.copy(P.pos).y += 1.2;
       const arr = V.lines.geometry.attributes.position; let i = 0;
-      for (const a of ['fl', 'fr', 'bl', 'br']) { arr.setXYZ(i++, hand.x, hand.y, hand.z); const e = V.kite.localToWorld(pt2.b.copy(KITE.at[a])); arr.setXYZ(i++, e.x, e.y, e.z); }
+      for (const a of ['fl', 'fr', 'bl', 'br']) { arr.setXYZ(i++, hand.x, hand.y, hand.z); const e = V.kite.localToWorld(pt2.b.copy(KITE.ancla(V.kite, a))); arr.setXYZ(i++, e.x, e.y, e.z); }
       arr.needsUpdate = true;
     }
     V.label.position.set(P.pos.x, P.pos.y + 2.6, P.pos.z);

@@ -112,10 +112,20 @@ function dressJeep(m, st, spin, bag) {   // ruedas, volante y bolsa
 // lo apoya sobre el terreno con sus cuatro ruedas
 let CARU = null;   // el que se usa de verdad mientras se repasan todos
 function settleJeep(dt) { const C = CARU = CAR; for (CAR of CARS) settleCar(dt); CAR = C; }
+// uno aparcado, que lleva 90 imágenes sin que nadie lo toque, ya está bien apoyado: no se vuelve a calcular
+function aparcadoYa(c) {
+  const f = [c.x, c.z, c.h, c.v, c.st, c.spin, c.pit, c.lean, c.wh, c.vu, c.load, c.m.g.visible], p = c.m.g.position, q = c.quieto ||= { f: [], n: 0, p: V3() };
+  if (!c.v && !c.vu && q.p.equals(p) && f.every((x, i) => x === q.f[i])) return ++q.n > 90;
+  q.f = f;
+  q.n = 0;
+  q.p.copy(p);
+  return false;
+}
 function settleCar(dt) {
   if (CAR.who && CAR.fol) { SH.pinta(CAR); return; }   // lo conduce otro de la sala (compartir.js)
   if (CAR.K.bug) { BUGGYS.posa(CAR, dt, CAR === CARU && WK.ph === 'drive'); return; }   // los del circuito llevan su suspensión (buggys.js)
   if (CAR.K.ski) { settleMoto(dt, CAR); return; } if (CAR.tra && CAR !== CARU && !CAR.m.g.visible) return;
+  if (dt > 0 && CAR !== CARU && aparcadoYa(CAR)) return;
   const { ax, tk } = CAR.K, w = [[ax, -tk], [ax, tk], [-ax, -tk], [-ax, tk]].map(([a, b]) => { const [x, z] = carPt(a, b); return groundH(x, z); });
   if (CAR.wh && !(CAR === CARU && WK.ph === 'drive')) CAR.wh = CAR.wm = 0;
   if (CAR.vu) VUELCO.antes(CAR); CAR.ox = CAR.oz = 0;   // los quads pueden ir a dos ruedas o volcados (vuelco.js)

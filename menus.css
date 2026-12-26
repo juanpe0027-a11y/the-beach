@@ -533,7 +533,7 @@ body.buz #mpEq {
   display: block;
 }
 /* subirse a un barco, las escaleras y la documentación */
-:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut, #bGru, #bCar, #bCaj) {
+:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut, #bTen, #bBas, #bPis, #bGru, #bCar, #bCaj) {
   padding: 13px 20px 13px 50px !important;
   border: 3px solid #fff !important;
   border-radius: 16px !important;
@@ -1632,6 +1632,9 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 }
 /* ---------- El fútbol (futbol-mando.js) */
 #bFut,
+#bTen,
+#bBas,
+#bPis,
 #bGru,
 #bCar,
 #bCaj {
@@ -1646,6 +1649,9 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   text-transform: lowercase;
 }
 #bFut::first-letter,
+#bTen::first-letter,
+#bBas::first-letter,
+#bPis::first-letter,
 #bGru::first-letter,
 #bCar::first-letter,
 #bCaj::first-letter {
@@ -1714,7 +1720,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
     top: calc(162px + env(safe-area-inset-top));
   }
 }
-:is(#futM, #gruM) {
+:is(:is(#futM, #tenM, #basM), #gruM) {
   position: absolute;
   left: 50%;
   top: calc(10px + env(safe-area-inset-top));
@@ -1726,35 +1732,35 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   color: #fff;
   font: 700 15px/34px var(--mbody);
 }
-#futM[hidden],
-#futB[hidden],
+:is(#futM, #tenM, #basM)[hidden],
+:is(#futB, #tenB, #basB)[hidden],
 #gruM[hidden],
 #gruB[hidden] {
   display: none;
 }
-:is(#futM, #gruM) > * {
+:is(:is(#futM, #tenM, #basM), #gruM) > * {
   padding: 0 11px;
   font-style: normal;
   text-decoration: none;
 }
-:is(#futM, #gruM) i {
+:is(:is(#futM, #tenM, #basM), #gruM) i {
   font-size: 19px;
   background: rgba(255, 255, 255, 0.14);
 }
-:is(#futM, #gruM) u {
+:is(:is(#futM, #tenM, #basM), #gruM) u {
   min-width: 60px;
   white-space: nowrap;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-#futM .bl {
+:is(#futM, #tenM, #basM) .bl {
   background: #fff;
   color: #1d2a4d;
 }
-#futM .ra {
+:is(#futM, #tenM, #basM) .ra {
   background: linear-gradient(90deg, #c4202f 0 22%, #20409a 22% 78%, #c4202f 78%);
 }
-:is(#futB, #gruB) button {
+:is(:is(#futB, #tenB, #basB), #gruB) button {
   position: absolute;
   padding: 0;
   border: 2px solid #fff;
@@ -1772,21 +1778,21 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   font: 700 14px/1 var(--mbody);
   background: var(--osc);
 }
-:is(#futB, #gruB) button.on {
+:is(:is(#futB, #tenB, #basB), #gruB) button.on {
   transform: scale(0.94);
 }
-:is(#futB, #gruB) button.no {
+:is(:is(#futB, #tenB, #basB), #gruB) button.no {
   opacity: 0.4;
 }
 /* el dedo siempre toca el botón, no el dibujo, que cambia al coger o perder el balón */
-:is(#futB, #gruB) button > * {
+:is(:is(#futB, #tenB, #basB), #gruB) button > * {
   pointer-events: none;
 }
-:is(#futB, #gruB) svg {
+:is(:is(#futB, #tenB, #basB), #gruB) svg {
   width: 27px;
   height: 27px;
 }
-#futB .corre {
+:is(#futB, #tenB, #basB) .corre {
   right: calc(var(--pr) + 8px);
   bottom: calc(24px + env(safe-area-inset-bottom));
   width: 100px;
@@ -1797,11 +1803,11 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
     linear-gradient(0deg, rgba(120, 200, 70, 0.6) calc(var(--c, 1) * 100%), transparent 0),
     var(--osc);
 }
-#futB .corre svg {
+:is(#futB, #tenB, #basB) .corre svg {
   width: 36px;
   height: 36px;
 }
-#futB .tiro {
+:is(#futB, #tenB, #basB) .tiro {
   right: calc(var(--pr) + 16px);
   bottom: calc(134px + env(safe-area-inset-bottom));
   width: 84px;
@@ -1812,13 +1818,13 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
     linear-gradient(0deg, #ff5a3c calc(var(--c, 0) * 100%), transparent 0),
     var(--sun);
 }
-#futB .pase {
+:is(#futB, #tenB, #basB) .pase {
   right: calc(var(--pr) + 118px);
   bottom: calc(24px + env(safe-area-inset-bottom));
   width: 84px;
   height: 84px;
 }
-#futB .cambia {
+:is(#futB, #tenB, #basB) .cambia {
   right: calc(var(--pr) + 110px);
   bottom: calc(118px + env(safe-area-inset-bottom));
   width: 76px;
@@ -1860,18 +1866,26 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   background: var(--sun);
   color: var(--mink);
 }
+#basquet .jugar, #tenis .jugar {
+  min-height: 52px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--sun);
+  color: var(--mink);
+  font: 700 19px/1 var(--mbody);
+}
 .fNiv button:disabled:not(.on) {
   opacity: 0.35;
 }
-#futbol .caja {
+:is(#futbol, #tenis, #basquet) .caja {
   width: min(900px, 100%);
   gap: 8px;
 }
-#futbol p {
+:is(#futbol, #tenis, #basquet) p {
   margin: 0;
   font-size: 14px;
 }
-#futbol .ra {
+:is(#futbol, #tenis, #basquet) .ra {
   color: #ff8d86;
 }
 .fCam {
@@ -1961,12 +1975,12 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   opacity: 0.55;
 }
 @media (max-height: 430px) {
-  #futM {
+  :is(#futM, #tenM, #basM) {
     left: 47%;
     font-size: 12px;
     line-height: 28px;
   }
-  #futM > * {
+  :is(#futM, #tenM, #basM) > * {
     padding: 0 7px;
   }
   .fCam button {
@@ -2006,6 +2020,9 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
     border-width: 0 2px 2px;
   }
   #bFut,
+#bTen,
+#bBas,
+#bPis,
   #bGru,
   #bCar,
   #bCaj {
@@ -2014,7 +2031,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   #hud:is(.fut, .gru) #trick {
     top: calc(215px + env(safe-area-inset-top)) !important;
   }
-  :is(#futM, #gruM) {
+  :is(:is(#futM, #tenM, #basM), #gruM) {
     top: calc(162px + env(safe-area-inset-top));
     font-size: 13px;
   }
@@ -2024,32 +2041,32 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 }
 /* el fútbol en pantallas muy bajas, como un iPhone tumbado con la barra de Safari */
 @media (max-height: 350px) {
-  #futB .corre {
+  :is(#futB, #tenB, #basB) .corre {
     bottom: calc(10px + env(safe-area-inset-bottom));
     width: 80px;
     height: 80px;
     font-size: 14px;
   }
-  #futB .pase {
+  :is(#futB, #tenB, #basB) .pase {
     right: calc(var(--pr) + 96px);
     bottom: calc(10px + env(safe-area-inset-bottom));
     width: 68px;
     height: 68px;
   }
-  #futB .tiro {
+  :is(#futB, #tenB, #basB) .tiro {
     right: calc(var(--pr) + 12px);
     bottom: calc(96px + env(safe-area-inset-bottom));
     width: 66px;
     height: 66px;
   }
-  #futB .cambia {
+  :is(#futB, #tenB, #basB) .cambia {
     right: calc(var(--pr) + 86px);
     bottom: calc(86px + env(safe-area-inset-bottom));
     width: 62px;
     height: 62px;
     font-size: 11px;
   }
-  :is(#futB, #gruB) button svg {
+  :is(:is(#futB, #tenB, #basB), #gruB) button svg {
     width: 22px;
     height: 22px;
   }
@@ -2064,7 +2081,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
     top: calc(var(--pt) + 54px);
     right: calc(var(--pr) + var(--mapa) + 12px);
   }
-  #futbol .caja {
+  :is(#futbol, #tenis, #basquet) .caja {
     padding: 8px 14px;
   }
   .fNiv {
@@ -2072,10 +2089,10 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
     left: 50%;
     transform: translateX(-50%);
   }
-  #futbol .caja {
+  :is(#futbol, #tenis, #basquet) .caja {
     position: relative;
   }
-  #futbol p {
+  :is(#futbol, #tenis, #basquet) p {
     display: none;
   }
   .fCam {
@@ -2150,4 +2167,9 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
     height: 60px;
     font-size: 11px;
   }
+}
+#basquet .jugar.solo {
+  min-height: 46px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
 }

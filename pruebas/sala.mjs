@@ -123,7 +123,7 @@ async function buggys() {
   const t = await Promise.all([A, B].map(p => p.js(`return CRONO.S.tot`))), [ga, gb] = await Promise.all([A, B].map(p => p.js(`return $('trick').textContent`)));
   di(c && d && t[0] < t[1] && /HAS GANADO/.test(ga) && /GANA ANA/.test(gb), 'los dos saben quién ha ganado', JSON.stringify([t, ga, gb]));
   await B.js(`CAR.v=0;setPh('free');const q=BUGGYS.L[0];landAt(q.x-Math.sin(q.h)*1.6,q.z+Math.cos(q.h)*1.6)`); await A.js('CAR.v=0'); await espera(800);
-  const sube2 = await B.hasta('SH.cerca()', 6000); if (sube2) await B.js('SH.empieza(SH.cerca())'); await A.js('IN.kb.KeyW=true'); await A.juega(2000);
+  const sube2 = await B.hasta('SH.cerca()', 6000); if (sube2) await B.js('SH.empieza(window.__sube||SH.cerca())'); await A.js('IN.kb.KeyW=true'); await A.juega(2000);
   di(sube2 && await B.js(`return WK.ph==='pass'&&CAR===BUGGYS.L[0]`), 'Beto va en el buggy de Ana'); await A.js('IN.kb.KeyW=false;CAR.v=0');
   di(A.errores.length + B.errores.length === e0, 'el circuito, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
   await B.js(`setPh('free');const p=PLACES[0];landAt(p[1]+3,p[2])`); await A.js(`setPh('free')`);
@@ -141,7 +141,14 @@ async function puerto() {
     di(await B.hasta(`GRUAS.falta(${i})&&GRUAS.G[0].box===${i + 1}&&GRUAS.G[0].q&&Math.abs(GRUAS.G[0].r-${await A.js('return GRUAS.G[0].r')})<.5`, 8000), 'Beto ve la grúa de Ana con el contenedor');
     await B.js('GRUAS.entra(0)'); di(await B.js(`return WK.ph!=='grua'`), 'Beto no puede subirse a la grúa que lleva Ana');
   }
-  await A.js('GRUAS.sal()'); await A.juega(500); await A.js(`CARRES.entra(1);{const c=CARRES.L[1],e=CARGA.S.L.find(e=>e.t===1);Object.assign(c,{h:-Math.PI/2,u:e.u,v:e.v+c.q.d,y:0,vel:0})}`);
+  await A.js('GRUAS.sal()'); await A.juega(500);
+  // el barco del oeste. Una versión de antes no lo tiene, y no le pasa nada
+  await A.js(`GRUAS.BQ&&(GRUAS.llega(MUELLE.OESTE),GRUAS.entra(3),Object.assign(GRUAS.G[3],{box:150,a:.5,r:21,y:15}),GRUAS.BQ[1].q[1]|=1<<22)`); await A.juega(2000);
+  if (hay2 && await A.js('return !!GRUAS.BQ') && await B.js('return !!GRUAS.BQ')) {
+    di(await B.hasta('GRUAS.falta(149)&&GRUAS.G[3].box===150&&!!GRUAS.G[3].q&&GRUAS.cuenta()<9', 8000), 'Beto ve la grúa del oeste de Ana y lo que falta de ese barco');
+    await B.js('GRUAS.entra(3)'); di(await B.js(`return WK.ph!=='grua'`), 'y tampoco puede subirse a ella');
+  }
+  await A.js('if(GRUAS.S.on){GRUAS.sal();GRUAS.llega()}'); await A.juega(500); await A.js(`CARRES.entra(1);{const c=CARRES.L[1],e=CARGA.S.L.find(e=>e.t===1);Object.assign(c,{h:-Math.PI/2,u:e.u,v:e.v+c.q.d,y:0,vel:0})}`);
   await A.hasta('CARRES.E.cand', 3000); await A.js('CARRES.accion();Object.assign(CARRES.L[1],{u:-60,v:-28,h:1.2})'); await A.juega(1500);
   if (hay2) di(await B.hasta(`CARRES.L[1].quien&&CARRES.L[1].tr&&CARRES.L[1].tr.t===1&&Math.hypot(CARRES.L[1].u+60,CARRES.L[1].v+28)<1.5`, 8000), 'Beto ve la carretilla de Ana con la bobina');
   await A.js('CARRES.L[1].y=0;CARRES.accion()'); const n = await A.js('CARRES.sal();return [CARGA.S.L.length,CARGA.S.L.filter(e=>e.t===1).map(e=>e.u)]');
@@ -169,7 +176,7 @@ async function futbol() {
 // Beto se sube con Ana, van juntos, y cuando ella se baja lo lleva él
 async function pasajero() {
   await A.js(`IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');${conduce('JEEP')};JEEP.v=0`); await A.juega(1500);
-  const listo = await B.hasta(`JEEP.who&&(landAt(JEEP.x+Math.sin(JEEP.h)*2.4,JEEP.z-Math.cos(JEEP.h)*2.4),SH.cerca())`, 9000); if (listo) await B.js('SH.empieza(SH.cerca())');
+  const listo = await B.hasta(`JEEP.who&&(landAt(JEEP.x+Math.sin(JEEP.h)*2.4,JEEP.z-Math.cos(JEEP.h)*2.4),window.__sube=SH.cerca())`, 9000); if (listo) await B.js('SH.empieza(window.__sube||SH.cerca())');
   await A.js('IN.kb.KeyW=true'); await A.juega(2500); const [a, b] = [await A.js('return [JEEP.x,JEEP.z]'), await B.js('return [R.x,R.z]')];
   di(listo && await B.js(`return WK.ph==='pass'`) && cerca(a, b, 12), 'Beto va de pasajero con Ana', listo ? `Ana ${a.map(Math.round)}, Beto ${b.map(Math.round)}` : 'no ha podido subir');
   await A.js(`IN.kb.KeyW=false;JEEP.v=0;JEEP.off=true`); await A.hasta(`WK.ph==='free'`, 9000); di(await B.hasta(`WK.ph==='drive'&&CAR===JEEP`, 9000) && await A.hasta('!!JEEP.who', 9000), 'Ana se baja y lo lleva Beto');

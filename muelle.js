@@ -129,13 +129,11 @@ const MUELLE = (() => {
   }
   // el que se descarga, y los otros: donde los marcó en el mapa y en el muelle del fondo
   const HAT = 7.4, PC = { L: 152, B: 21, alto: 7.2, c: 0x9c2c25, bajo: 0x3b1512, chim: 0x24313c, pisos: 6 }, V0 = 1.7 + PC.B / 2;
-  const nave = atraca(g, 0, 0, PC);
-  {
-    const P = [];   // las tapas donde van los contenedores
-    for (let i = 0; i < 8; i++) P.push(caja(12.7, 1, 18, i % 2 ? 0x7d3d33 : 0x86453a, -45.85 + i * 13.1, HAT - 0.5, 0));
-    pon(P, nave);
+  const nave = atraca(g, 0, 0, PC), OESTE = -192;   // OESTE: dónde está el segundo que se descarga, más chico, en el mismo muelle
+  const PC2 = { L: 104, B: 21, alto: 7.2, c: 0x24507c, bajo: 0x7c2b25, chim: 0xe2a11c, cub: 0x6d8794, pisos: 5 }, nave2 = atraca(g, OESTE, 0, PC2);
+  for (const [b, n, x0, c1, c2] of [[nave, 8, -45.85, 0x7d3d33, 0x86453a], [nave2, 5, -27.5, 0x55707f, 0x617d8c]]) {   // las tapas donde van los contenedores
+    pon(Array.from({ length: n }, (_, i) => caja(12.7, 1, 18, i % 2 ? c1 : c2, x0 + i * 13.1, HAT - 0.5, 0)), b);
   }
-  atraca(g, -192, 0, { L: 92, B: 14, alto: 4.6, c: 0x7fb4d6, chim: 0x2f6fae, cub: 0x6d8794, pisos: 3, bod: { n: 3, c: 0xb9d2df, c2: 0x8fb2c6 } });
   atraca(g, -284, 0, { L: 62, B: 11, alto: 3.8, c: 0x2c3e33, chim: 0xe8b23a, pisos: 3, bod: { n: 2, c: 0x9a5a3a } });
   atraca(fondo, -78, 0, { L: 98, B: 16, alto: 5.2, c: 0xb3302a, chim: 0x24313c, pisos: 4, bod: { n: 3, c: 0x8d99a0 }, gruas: 2 }, true);
   atraca(fondo, -505, 0, { L: 134, B: 21, alto: 6.6, c: 0x2f7d55, chim: 0x2f6fae, pisos: 5, bod: { n: 5, c: 0x2f62a8, c2: 0x27508a }, gruas: 4 }, true);
@@ -274,56 +272,58 @@ const MUELLE = (() => {
       q.era = f;
     }
   }
-  // el de los contenedores: cuando está despachado se va y entra otro cargado
-  const NS = [[...mundo(0, V0), 290], [S, C]], NM2 = [[2360, 250], [2120, 330]], NE_ = entrada(...[NS[0], NM2, NS[1]], 13).map(k => [...k]), NSAL = salida(NS[0], [[2010, 330], [2330, 215]], NS[1]);
-  {
-    const t0 = NE_[3][0] - 6;   // entra ya por la bocana, para que no se haga largo
-    for (const k of NE_) k[0] -= t0;
-    NE_.splice(0, 3);
-    NE_[0][0] = 0;
+  // los de los contenedores: cuando uno está despachado se va y entra otro cargado
+  const TUR = [[nave, 0, [2120, 330], [2010, 330], PC], [nave2, OESTE, [2120, 400], [1990, 420], PC2]].map(([nv, u, en, sa, d]) => {
+    const p = [...mundo(u, V0), 290], K = entrada(p, [[2360, 250], en], [S, C], 13), sal = salida(p, [sa, [2330, 215]], [S, C]), t0 = K[3][0] - 6;
+    for (const k of K) k[0] -= t0;   // entra ya por la bocana, para que no se haga largo
+    K.splice(0, 3);
+    K[0][0] = 0;
+    const q = { nave: nv, p, K, sal, t: 1e9, T: K[K.length - 1][0], va: null };
+    g.remove(nv);
+    world.add(nv);
+    conEstela(nv, d.L, d.B);
+    lleva(nv, null, 0, 0);
+    quieta(q);
+    return q;
+  });
+  function quieta(q) {
+    q0.splice(0, 3, ...q.p);
+    lleva(q.nave, null, 0, 1);
+    q.nave.position.y = 0;
+    q.nave.updateMatrixWorld(true);
   }
-  const CAM_ = { t: 1e9, T: NE_[NE_.length - 1][0], va: null };
-  g.remove(nave);
-  world.add(nave);
-  nave.B = BAR[0];
-  conEstela(nave, PC.L, PC.B);
-  lleva(nave, null, 0, 0);
-  function quieta() {
-    q0.splice(0, 3, ...NS[0]);
-    lleva(nave, null, 0, 1);
-    nave.position.y = 0;
-    nave.updateMatrixWorld(true);
-  }
-  quieta();
-  function cambia() {
-    if (CAM_.va) world.remove(CAM_.va);
-    const v = CAM_.va = nave.clone();
-    v.est = v.children[nave.children.indexOf(nave.est)];
+  function cambia(n = 0) {
+    const q = TUR[n], b = q.nave;
+    if (q.va) world.remove(q.va);
+    const v = q.va = b.clone();
+    v.est = v.children[b.children.indexOf(b.est)];
     v.B = [0, 0, 0, 0, 0];
     world.add(v);
-    CAM_.t = 0;
-    bocina(nave.position.x, nave.position.z);
+    q.t = 0;
+    bocina(b.position.x, b.position.z);
   }
   function relevo(dt) {
-    if (CAM_.t > 1e8) return;
-    CAM_.t += dt;
-    if (CAM_.va) {
-      lleva(CAM_.va, NSAL, CAM_.t, dt);
-      if (CAM_.t > NSAL[NSAL.length - 1][0]) {
-        world.remove(CAM_.va);
-        CAM_.va = null;
+    for (const q of TUR) {
+      if (q.t > 1e8) continue;
+      q.t += dt;
+      if (q.va) {
+        lleva(q.va, q.sal, q.t, dt);
+        if (q.t > q.sal[q.sal.length - 1][0]) {
+          world.remove(q.va);
+          q.va = null;
+        }
       }
-    }
-    if (CAM_.t < CAM_.T) lleva(nave, NE_, CAM_.t, dt);
-    else {
-      quieta();
-      if (!CAM_.va) CAM_.t = 1e9;
+      if (q.t < q.T) lleva(q.nave, q.K, q.t, dt);
+      else {
+        quieta(q);
+        if (!q.va) q.t = 1e9;
+      }
     }
   }
   // si uno grande te alcanza en el agua, te aparta
   function aparta() {
     if (R.state === 'walk' || !GAME.running) return;
-    for (const b of [nave, ...PASA.map(q => q.b)]) {
+    for (const b of [nave, nave2, ...PASA.map(q => q.b)]) {
       const [X, Z, a, w, r] = b.B, dx = R.x - X, dz = R.z - Z, c = Math.cos(r), s = Math.sin(r), u = dx * c - dz * s, v = dx * s + dz * c;
       if (Math.abs(u) > a || Math.abs(v) > w) continue;
       const k = (v < 0 ? -1 : 1) * (w + 1.5) - v;
@@ -392,7 +392,7 @@ const MUELLE = (() => {
   }
   {
     const G = vieja();
-    for (const [u, v, p] of [[-190, -11, fondo], [-222, -11, fondo], [-385, -11, fondo], [-215, -11, sur], [-245, -15, g]]) {
+    for (const [u, v, p] of [[-190, -11, fondo], [-222, -11, fondo], [-385, -11, fondo], [-215, -11, sur], [-286, -12, g]]) {
       const o = new T.Mesh(G, VC);
       o.position.set(u, Y, v);
       o.castShadow = true;
@@ -403,7 +403,7 @@ const MUELLE = (() => {
   }
 
   // =====================================================================================
-  //  LOS CAMIONES: tres por grúa, tres en la punta para las bobinas y los palés, y tres en cada patio de carpas. Uno espera en el canto; al cargarlo se va y entra el siguiente
+  //  LOS CAMIONES (gr: los de las grúas): tres por grúa, tres en la punta para las bobinas y los palés, y tres en cada patio de carpas. Uno espera en el canto; al cargarlo se va y entra el siguiente
   // =====================================================================================
   const PLAT = Y + 1.38, CX = 15, ADEL = 1.8;   // la altura de la plataforma y dónde para, a partir de la grúa
   function ruta(p) {   // una línea con las esquinas redondeadas, medida
@@ -441,11 +441,11 @@ const MUELLE = (() => {
   };
   // cada sitio: dónde queda el centro de la plataforma, por dónde entra y por dónde sale. p0: hasta dónde es carretera
   const SITIO = k => {
-    const via = VIA[k < 4 ? 0 : k === 4 ? 2 : 1], va = corre(via, k < 4 ? -k * CARRIL - 5 : -5), viene = corre([...via].reverse(), k < 4 ? k * CARRIL : 0);
+    const via = VIA[k === 4 ? 2 : k === 5 ? 1 : 0], n = k > 5 ? k - 2 : k, va = corre(via, n < 4 || k > 5 ? -n * CARRIL - 5 : -5), viene = corre([...via].reverse(), n < 4 || k > 5 ? n * CARRIL : 0);
     if (k === 4) return [patio(-150, -10), [...va, patio(-8, -26), patio(-128, -26), patio(-128, -10)], [patio(-176, -10), patio(-176, -30), patio(-8, -30), ...viene]];
     if (k === 5) return [fon(-320, -48), [...va, fon(-255, -48)], [fon(-388, -48), fon(-388, -128), ...viene]];
-    const cu = [-48, 0, 48, -100][k];
-    return [[cu + CX, -4], [...va, [-390, -29], [cu - 10.5, -29], [cu - 10.5, -4]], [[cu + 29, -4], [cu + 29, -33], [-394, -33], ...viene]];
+    const cu = [-48, 0, 48, -100, 0, 0, OESTE - 24, OESTE + 24][k], w = k > 5 ? -25 + (k - 6) * 3.5 : -29;   // los del oeste, por su carril, que los otros pasan de largo
+    return [[cu + CX, -4], [...va, [-390, w], [cu - 10.5, w], [cu - 10.5, -4]], [[cu + 29, -4], [cu + 29, -33], [-394, -33], ...viene]];
   };
   {   // el asfalto de las tres, con sus rayas
     const t = canvasTex(128, 128, (c, w, h) => {
@@ -462,7 +462,7 @@ const MUELLE = (() => {
     t.wrapT = T.RepeatWrapping;
     const m = MAT(0xffffff, 0.95, 0, { map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });
     [[...corre(VIA[0], -2.5), [-392, -31], [-335, -31]], [...corre(VIA[1], -2.5), fon(-250, -48)], [...corre(VIA[2], -2.5), patio(-8, -28)]].forEach((l, k) => {
-      const r = ruta(l), n = Math.ceil(r.L / 6), P = [], U = [], I = [], w = k ? 6 : 15;
+      const r = ruta(l), n = Math.ceil(r.L / 6), P = [], U = [], I = [], w = k ? 6 : 23;
       for (let i = 0; i <= n; i++) {
         const s = (r.L * i) / n, p = r.en(s), q = r.en(s - 1), z = r.en(s + 1), d = Math.hypot(z[0] - q[0], z[1] - q[1]) || 1, a = (z[0] - q[0]) / d, b = (z[1] - q[1]) / d;
         const f = k ? w : lerp(w, 6, smooth(r.L - 130, r.L - 60, s));
@@ -486,18 +486,18 @@ const MUELLE = (() => {
       g.add(o);
     });
   }
-  const TRU = [0, 1, 2, 3, 4, 5].map(k => {
+  const TRU = [0, 1, 2, 3, 4, 5, 6, 7].map(k => {
     const [sit, va, viene] = SITIO(k), a = va[va.length - 1], n = Math.hypot(sit[0] - a[0], sit[1] - a[1]), K = [0, 1].map(i => sit[i] + ((sit[i] - a[i]) / n) * 4.5);
     const ent = ruta([...va, K]), sal = ruta([K, ...viene]), p0 = ruta(va.slice(0, 3)).L - 25;
     const T2 = [0, 1, 2].map(i => {
-      const cab = CAMOD.cabina(COL[k][i]), pla = new T.Mesh(CAMOD.plataforma, CAMOD.mat);
+      const cab = CAMOD.cabina(COL[k % 6][i]), pla = new T.Mesh(CAMOD.plataforma, CAMOD.mat);
       cab.castShadow = pla.castShadow = true;
       g.add(cab, pla);
       const ob = [1.4, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3].map(r => Object.assign([0, 0, r], { cg: true }));   // para que no se atraviesen andando ni en coche
       OBST.push(...ob);
       return { cab, pla, ob, cc: [0, 0], r: ent, s: [ent.L, ent.L - 46, p0][i], v: 0, box: null };
     });
-    return { cu: sit[0] - CX, sit, ent, sal, p0, T2, n: 0 };
+    return { gr: k < 3 || k > 5, cu: sit[0] - CX, sit, ent, sal, p0, T2, n: 0 };
   });
   const coloca = (o, a, b) => {   // de b (atrás) a a (delante)
     o.position.set(a[0], Y, a[1]);
@@ -587,6 +587,6 @@ const MUELLE = (() => {
     if (x > 1845 && x < 2045) return 'PUERTO PESQUERO';
     return x > 2045 && x < 2400 ? 'ASTILLERO' : null;
   }
-  return { g, Y, zona, HAT, V0, PC, PLAT, nave, BAR, barco, casco, cambia, relevo: CAM_, PASA, pasan, fondo, sur, CX, TRU, mundo, local, patio, enBarco, listo, vete, bulto, tick, pon, caja, choca, estorba: () => false, cerca: () => ver };
+  return { g, Y, zona, HAT, V0, PC, PLAT, nave, nave2, BAR, barco, casco, cambia, relevo: TUR[0], TUR, OESTE, PASA, pasan, fondo, sur, CX, TRU, mundo, local, patio, enBarco, listo, vete, bulto, tick, pon, caja, choca, estorba: () => false, cerca: () => ver };
 })();
 window.__MUE = MUELLE;

@@ -12,7 +12,7 @@ const ESTIB = (() => {
   // =====================================================================================
   //  LAS CAJAS Y SUS PALÉS
   // =====================================================================================
-  const AN = 0.56, AL = 0.4, FO = 0.42, N = 14, PIL = [[-41, -23], [-31.5, -25.5], [24, -23.5], [33, -25]].map(([u, v]) => ({ u, v, p: W(u, v), l: [] }));
+  const AN = 0.56, AL = 0.4, FO = 0.42, N = 20, OE = MUELLE.OESTE, PIL = [[-41, -23], [-31.5, -25.5], [24, -23.5], [33, -25], [OE - 6, -13], [OE + 5, -15.5]].map(([u, v]) => ({ u, v, p: W(u, v), l: [] }));
   const tex = canvasTex(128, 128, (c, w, h) => {
     c.fillStyle = '#c39560';
     c.fillRect(0, 0, w, h);
@@ -48,13 +48,13 @@ const ESTIB = (() => {
     Object.assign(c, { h: giro + ((c.i * 7) % 5 - 2) * 0.03, pil: q, de: null });
     q.l.push(c);
   }
-  C.forEach((c, i) => apila(c, PIL[i < 8 ? 0 : 2]));
+  C.forEach((c, i) => apila(c, PIL[i < 8 ? 0 : i < 14 ? 2 : 4]));
   function coge(c, quien) {
     if (c.pil) c.pil.l.splice(c.pil.l.indexOf(c), 1);
     Object.assign(c, { pil: null, de: quien });
   }
   function alSuelo(c, x, z, h) {
-    Object.assign(c, { x, z, y: Math.max(groundH(x, z), Y - 3) + AL / 2, h, pil: null, de: null });
+    Object.assign(c, { x, z, y: Math.max(groundH(x, z), Y - 3) + AL / 2, h, pil: null, de: null, t0: GAME.t });
   }
 
   // =====================================================================================
@@ -63,7 +63,10 @@ const ESTIB = (() => {
   const GENTE_ = [
     { of: 'caja', cara: 'leo', casco: 0xf2c21a, r: [0, 1] }, { of: 'caja', fuerte: 1, cara: 'pol3', r: [2, 3] }, { of: 'sena', cara: 'pol2', casco: 0xf4f3ee, r: [[2, -19.6], [-6, -20.5]] },
     { of: 'apunta', cara: 'soc', casco: 0xf4f3ee, r: [[-38, -7.6], [-15, -21.5], [8, -7.6], [26, -20]] }, { of: 'caja', cara: 'kai', casco: 0x2f6fae, r: [0, 1] }, { of: 'barre', cara: 'pol1', casco: 0xf2c21a, r: [[-60, -17], [-50, -17.5], [-49, -21], [-60, -20.6]] },
-  ].slice(0, FLOJO ? 3 : IS_MOBILE ? 4 : 6);
+  ].slice(0, FLOJO ? 3 : IS_MOBILE ? 4 : 6).concat([   // z: los del barco del oeste
+    { z: 1, of: 'caja', cara: 'pol1', casco: 0xf4f3ee, r: [4, 5] }, { z: 1, of: 'sena', cara: 'kai', casco: 0xf2c21a, r: [[OE + 12, -19.2], [OE - 34, -19.4]] },
+    { z: 1, of: 'apunta', cara: 'leo', casco: 0x2f6fae, r: [[OE - 12, -7.6], [OE + 36, -7.6]] }, { z: 1, of: 'caja', cara: 'pol2', casco: 0xf2c21a, r: [4, 5] },
+  ].slice(0, FLOJO ? 1 : IS_MOBILE ? 2 : 4)), CEN = [PIL[1].p, W(OE, -14)];
   const FIG = [], DICE = ['¡Buenas!', '¡Cuidado con la grúa!', '¡Ojo con los camiones!', 'Aquí se trabaja, ¿eh?', '¿Echas una mano?'];
   function pose(f, h, t) {
     if (f.of === 'sena' && !f.sp) {
@@ -105,7 +108,7 @@ const ESTIB = (() => {
     const q = GRUMOD.estibador(w.cara, w.fuerte, w.casco);
     if (!q) return null;
     const p = typeof w.r[0] === 'number' ? W(PIL[w.r[0]].u, PIL[w.r[0]].v - 1.6 - FIG.length * 0.3) : W(...w.r[0]);
-    const f = { ...w, ...q, k: 'bot', ps: 1, pose, x: p[0], z: p[1], a: giro, t: 0, gait: 0, sp: 0, cr: 0, hop: 0, sk: 0, label: null, lt: 0, fase: 'va', n: 0, lleva: null, zs: FIG.length % 2 ? 1 : -1, di: 5 };
+    const f = { ...w, ...q, z1: w.z, k: 'bot', ps: 1, pose, x: p[0], z: p[1], a: giro, t: 0, gait: 0, sp: 0, cr: 0, hop: 0, sk: 0, label: null, lt: 0, fase: 'va', n: 0, lleva: null, zs: FIG.length % 2 ? 1 : -1, di: 5 };
     scene.add(f.inn);
     if (w.of === 'barre' || w.of === 'apunta') {
       const esc = w.of === 'barre', P = esc ? [[new T.CylinderGeometry(0.014, 0.014, 1.45, 8), 0xb58a52, [0, -0.05, 0]], [new T.BoxGeometry(0.42, 0.06, 0.09), 0x8c2f22, [0, -0.78, 0]], [new T.BoxGeometry(0.4, 0.12, 0.07), 0x2a2622, [0, -0.86, 0]]]
@@ -177,13 +180,15 @@ const ESTIB = (() => {
     }
   }
   let espera = 0;
-  function gente(dt, t, d) {
-    if (FIG.length < GENTE_.length && d < 190 && RIDERS.leo && GAME.t > espera) {
+  function gente(dt, t) {
+    const D = CEN.map(p => Math.hypot(camera.position.x - p[0], camera.position.z - p[1]));
+    if (GENTE_.length && RIDERS.leo && GAME.t > espera) {
+      const i = GENTE_.findIndex(w => D[w.z || 0] < 150), f = i < 0 ? null : nace(GENTE_[i]);
       espera = GAME.t + 0.7;   // de uno en uno, sin tirones
-      const f = nace(GENTE_[FIG.length]);
-      if (f) FIG.push(f);
+      if (f) FIG.push(f), GENTE_.splice(i, 1);
     }
     for (const f of FIG) {
+      const d = D[f.z1 || 0] + 40;
       f.inn.visible = d < 260;
       if (f.label && d > 200) f.label.visible = false;
       if (d > 200) continue;
@@ -267,7 +272,7 @@ const ESTIB = (() => {
   };
   let n = 0;
   function tick(dt, t) {
-    const d = Math.hypot(R.x - PIL[1].p[0], R.z - PIL[1].p[1]);
+    const d = Math.min(...CEN.map(p => Math.hypot(R.x - p[0], R.z - p[1])));
     im.visible = d < 260;
     if (mia && (!libre() || d > 420)) {
       suelta();
@@ -281,7 +286,11 @@ const ESTIB = (() => {
       if (bot.textContent !== s) bot.textContent = s;
       $('hud').classList.toggle('concaja', bot.style.display === 'block');   // esconde subir a la grúa mientras tanto
     }
-    gente(dt, t, Math.hypot(camera.position.x - PIL[1].p[0], camera.position.z - PIL[1].p[1]));
+    for (const c of C) if (!c.pil && !c.de && GAME.t - c.t0 > 80 && de(c.x, c.z) > 12) {   // la que se queda tirada, alguien la recoge
+      const q = PIL.filter(e => e.l.length < 9).sort((a, b) => Math.hypot(a.p[0] - c.x, a.p[1] - c.z) - Math.hypot(b.p[0] - c.x, b.p[1] - c.z))[0];
+      if (q) apila(c, q);
+    }
+    gente(dt, t);
     let k = 0;
     for (const o of OTRAS) o.visible = false;
     for (const id in NET.peers) {

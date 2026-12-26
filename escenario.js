@@ -10,7 +10,7 @@ T.ColorManagement.enabled = true;   // vendor.js lo apaga para el juego de surf;
 const $ = id => document.getElementById(id);
 // versión: si el móvil tiene guardado un index.html viejo (de otra versión que juego.js), se recarga sin caché
 // (como mucho dos veces seguidas, para no entrar en bucle si la web aún no se ha actualizado)
-const KITE_VER = '117';
+const KITE_VER = '124';
 (() => {
   const m = document.querySelector('meta[name="kite-ver"]');
   try {
@@ -38,7 +38,7 @@ const FLOJO = (() => {
     const fin = () => { try { M.removeItem('kite-vivo'); } catch (e) { /* sin memoria */ } };
     addEventListener('pagehide', fin);
     document.addEventListener('visibilitychange', () => { if (document.hidden) fin(); });
-    setInterval(() => { if (!document.hidden && GAME.running) M.setItem('kite-vivo', Date.now()); }, 4000);
+    setInterval(() => { if (!document.hidden && typeof GAME !== 'undefined' && GAME.running) M.setItem('kite-vivo', Date.now()); }, 4000);
     return Date.now() - (+M.getItem('kite-flojo') || 0) < 7 * dia ? 2 : base;
   } catch (e) {   // en privado no deja guardar
     return base;

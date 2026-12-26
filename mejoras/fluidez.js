@@ -61,7 +61,7 @@ const FLU = (() => {
     if (!si || !pintando) return umw.call(this, f);
     if (this.matrixAutoUpdate) this.updateMatrix();
     if (this.matrixWorldNeedsUpdate || f) { if (this.matrixWorldAutoUpdate) { if (this.parent) this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix); else this.matrixWorld.copy(this.matrix); } this.matrixWorldNeedsUpdate = false; f = true; }
-    const H = this.children; for (let i = 0; i < H.length; i++) { const h = H[i]; if (h.visible) h.updateMatrixWorld(f); else if (f) h.matrixWorldNeedsUpdate = true; }
+    const H = this.children; for (let i = 0; i < H.length; i++) { const h = H[i]; if (h.visible) { if (h.sinVer === undefined || h.sinVer !== LIG.imagen()) h.updateMatrixWorld(f); } else if (f) h.matrixWorldNeedsUpdate = true; }
   };
   const rr = renderer.render; renderer.render = function (s, c) { pintando = s === scene; try { return rr.call(this, s, c); } finally { pintando = false; } };
 
@@ -75,11 +75,11 @@ const FLU = (() => {
   // la gente: 40.000 triángulos por persona (piel, ropa, dientes, pestañas…; el pelo ya se aligera solo en pelo.js). De cerca, entera; de lejos, versiones ligeras con los mismos huesos
   const CERCA = [9, 24], PARTE = [0.3, 0.09], FUERA = { dientes: 4, pestanas: 8, cejas: 22, ojos: 22 }, ligeras = new WeakMap(), figuras = new Map(); let tg = 0, vg = 0, hacer = 0;
   function aligera(g, parte) {   // junta los vértices que caen en la misma casilla y quita los triángulos que se quedan en nada; no copia vértices
-    const P = g.attributes.position, N = g.attributes.normal, X = g.index, n = P.count, nt = X.count, c = new Float32Array(n * 3), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], sg = new Uint8Array(n); let L = null;
+    const P = g.attributes.position, N = g.attributes.normal, X = g.index, n = P.count, nt = X.count, c = new Float32Array(n * 3), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], sg = new Uint8Array(n), fino = g.userData.fino ?? 1e9; let L = null;   // fino: de esa altura para arriba (la cara), casillas más pequeñas
     for (let i = 0; i < n; i++) { const q = [P.getX(i), P.getY(i), P.getZ(i)]; for (let k = 0; k < 3; k++) { c[i * 3 + k] = q[k]; lo[k] = Math.min(lo[k], q[k]); hi[k] = Math.max(hi[k], q[k]); } if (N) sg[i] = (N.getX(i) > 0) + (N.getY(i) > 0) * 2 + (N.getZ(i) > 0) * 4; }
     const D = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) || 1;
     for (let e = D / 260; e < D / 12; e *= 1.22) {
-      const M = new Map(), r = new Uint32Array(n); for (let i = 0; i < n; i++) { const k = ((((c[i * 3] - lo[0]) / e | 0) * 400 + ((c[i * 3 + 1] - lo[1]) / e | 0)) * 400 + ((c[i * 3 + 2] - lo[2]) / e | 0)) * 8 + sg[i]; const j = M.get(k); if (j === undefined) { M.set(k, i); r[i] = i; } else r[i] = j; }
+      const M = new Map(), r = new Uint32Array(n); for (let i = 0; i < n; i++) { const u = c[i * 3 + 1] > fino ? e * 0.36 : e, k = (((((c[i * 3] - lo[0]) / u | 0) * 1000 + ((c[i * 3 + 1] - lo[1]) / u | 0)) * 1000 + ((c[i * 3 + 2] - lo[2]) / u | 0)) * 8 + sg[i]) * 2 + (u < e ? 1 : 0); const j = M.get(k); if (j === undefined) { M.set(k, i); r[i] = i; } else r[i] = j; }
       L = []; const ya = new Set(); for (let i = 0; i < nt; i += 3) { const a = r[X.getX(i)], b = r[X.getX(i + 1)], d = r[X.getX(i + 2)]; if (a === b || b === d || a === d) continue; const o = [a, b, d].sort((x, y) => x - y), k = (o[0] * n + o[1]) * n + o[2]; if (ya.has(k)) continue; ya.add(k); L.push(a, b, d); } if (L.length <= nt * parte) break;
     }
     const G = new T.BufferGeometry(); for (const k in g.attributes) G.setAttribute(k, g.attributes[k]); G.setIndex(new T.BufferAttribute(n > 65535 ? new Uint32Array(L) : new Uint16Array(L), 1)); G.boundingSphere = g.boundingSphere; G.boundingBox = g.boundingBox; return G;
@@ -92,7 +92,7 @@ const FLU = (() => {
       const e = o.skeleton.bones[0].matrixWorld.elements, d = Math.hypot(e[12] - ojo.x, e[13] - ojo.y, e[14] - ojo.z), f = FUERA[[].concat(o.material)[0].name];
       if (f) { const oc = d > (q.oc ? f * 0.9 : f); if (oc !== q.oc) { q.oc = oc; o.layers.mask = oc ? 0 : 1; } continue; }
       let n = 0; CERCA.forEach((x, k) => { if (d > (q.n > k ? x * 0.88 : x)) n = k + 1; }); if (n === q.n || q.g.index.count < 1500) continue;
-      if (n) { let L = ligeras.get(q.g); if (!L) ligeras.set(q.g, L = []); if (!L[n]) { if (!hacer) continue; hacer = 0; L[n] = aligera(q.g, PARTE[n - 1]); } o.geometry = q.lg = L[n]; } else { o.geometry = q.g; q.lg = null; } q.n = n;
+      if (n) { let L = ligeras.get(q.g); if (!L) ligeras.set(q.g, L = []); if (!L[n]) { if (!hacer) continue; hacer = 0; L[n] = aligera(q.g, PARTE[n - 1] * (q.g.userData.fino === undefined ? 1 : 1.6)); } o.geometry = q.lg = L[n]; } else { o.geometry = q.g; q.lg = null; } q.n = n;
     }
   }
 
@@ -107,7 +107,7 @@ const FLU = (() => {
   clock.getDelta = () => { const d = gd(); if (!sello) { ant = 0; return d; } const r = ant ? (sello - ant) / 1000 : d; ant = sello; return si ? paso(r) : d; };
 
   // ---- 4. el mapa
-  const dm = drawMap; let tm = 0; drawMap = function () { const t = performance.now(); if (si && t - tm < 48) return; tm = t; dm(); };
+  const dm = drawMap; let tm = 0; drawMap = function () { const t = performance.now(); if (si && t - tm < (IS_MOBILE ? 95 : 48)) return; tm = t; dm(); };
 
   // ---- 5. los materiales nuevos se preparan de uno en uno (el juego repasaba la escena entera de golpe cada vez que aparecía uno: un parón)
   const ca = renderer.compileAsync, hechos = new WeakSet(), cola = []; let nc = 0;

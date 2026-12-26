@@ -20,8 +20,8 @@ const PAVE = [0, 0.04, 0.12, 0, 0, 0.05, 0.04, 0.03], gH0 = groundH; groundH = (
 // los coches aparcados con su forma entera: la cuadrícula solo marca lo que pisa la calzada, y por la acera te metías dentro
 URB.autos = new Map(); URB.kAuto = (x, z) => Math.floor(x / 8) * 10000 + Math.floor(z / 8);
 const enAuto = (x, z, m = 0) => {
-  for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const [X, Z, c, s] of URB.autos.get(URB.kAuto(x + i * 8, z + j * 8)) || [])
-    if (Math.abs(c * (x - X) + s * (z - Z)) < 2.1 + m && Math.abs(c * (z - Z) - s * (x - X)) < 0.88 + m) return true;
+  for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const [X, Z, c, s, l = 2.1, w = 0.88] of URB.autos.get(URB.kAuto(x + i * 8, z + j * 8)) || [])
+    if (Math.abs(c * (x - X) + s * (z - Z)) < l + m && Math.abs(c * (z - Z) - s * (x - X)) < w + m) return true;
   return false;
 };
 const urbSolid = (x, z) => { const c = URB.cls(x, z); return c === 3 || c === 6; };
@@ -53,6 +53,7 @@ function buildCalles() {
   for (const L of D.cap) {
     const v = i16(L.v), ix = u32(L.i), uv = L.u && i16(L.u), y = lift[L.n], Gs = new Map(), m = MAT(0xffffff, L.n === 'asfalto' ? 0.95 : 0.88, 0, { map: tex[L.n], envMapIntensity: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     for (let t = 0; t < ix.length; t += 3) {   // en trozos de medio kilómetro
+      if (L.n === 'acera' && APARCA.dentro((v[ix[t] * 2] + v[ix[t + 1] * 2] + v[ix[t + 2] * 2]) / 30, (v[ix[t] * 2 + 1] + v[ix[t + 1] * 2 + 1] + v[ix[t + 2] * 2 + 1]) / 30)) continue;   // el parking no tiene acera
       const k = K(v[ix[t] * 2] / 10); let g = Gs.get(k); if (!g) Gs.set(k, g = { G: new Geo(), M: new Map() });
       for (let q = 0; q < 3; q++) {
         const i = ix[t + q]; let j = g.M.get(i);
@@ -82,13 +83,15 @@ function buildCalles() {
   // ---- bordillos
   const B0 = i16(D.bor);
   for (let i = 0; i < B0.length; i += 4) {
-    const [a, b, c, d] = [B0[i] / 10, B0[i + 1] / 10, B0[i + 2] / 10, B0[i + 3] / 10], L = Math.hypot(c - a, d - b), nx = (d - b) / L, nz = -(c - a) / L, G = part('muro', a), y0 = gH0(a, b), y1 = gH0(c, d), w = 0.16;
+    const [a, b, c, d] = [B0[i] / 10, B0[i + 1] / 10, B0[i + 2] / 10, B0[i + 3] / 10]; if (APARCA.dentro((a + c) / 2, (b + d) / 2)) continue; const L = Math.hypot(c - a, d - b), nx = (d - b) / L, nz = -(c - a) / L, G = part('muro', a), y0 = gH0(a, b), y1 = gH0(c, d), w = 0.16;
     let s = G.p.length / 3; for (const [x, y, z] of [[c, y1 - 0.02, d], [a, y0 - 0.02, b], [a, y0 + 0.135, b], [c, y1 + 0.135, d]]) G.v(x + nx * 0.02, y, z + nz * 0.02, nx, 0, nz, 0, 0, 0.62, 0.61, 0.58); G.quad(s, s + 1, s + 2, s + 3);
     s = G.p.length / 3; for (const [x, y, z, o] of [[c, y1, d, -0.02], [a, y0, b, -0.02], [a, y0, b, w], [c, y1, d, w]]) G.v(x - nx * o, y + 0.135, z - nz * o, 0, 1, 0, 0, 0, 0.72, 0.71, 0.68); G.quad(s, s + 1, s + 2, s + 3);
   }
   // ---- marcas viales
   const B1 = i16(D.mar);
-  for (let i = 0; i < B1.length; i += 5) { const x = B1[i] / 10, z = B1[i + 1] / 10, a = B1[i + 2] / 1000, l = B1[i + 3] / 200, w = B1[i + 4] / 200, c = Math.cos(a), s = Math.sin(a), G = part('marca', x), k = G.p.length / 3; for (const [u, v] of [[-l, -w], [-l, w], [l, w], [l, -w]]) { const X = x + c * u - s * v, Z = z + s * u + c * v; G.v(X, gH0(X, Z) + 0.068, Z, 0, 1, 0, 0, 0); } G.quad(k, k + 1, k + 2, k + 3); }
+  const raya = (x, z, a, l, w) => { const c = Math.cos(a), s = Math.sin(a), G = part('marca', x), k = G.p.length / 3; for (const [u, v] of [[-l, -w], [-l, w], [l, w], [l, -w]]) { const X = x + c * u - s * v, Z = z + s * u + c * v; G.v(X, gH0(X, Z) + 0.068, Z, 0, 1, 0, 0, 0); } G.quad(k, k + 1, k + 2, k + 3); };
+  for (let i = 0; i < B1.length; i += 5) if (!APARCA.dentro(B1[i] / 10, B1[i + 1] / 10)) raya(B1[i] / 10, B1[i + 1] / 10, B1[i + 2] / 1000, B1[i + 3] / 200, B1[i + 4] / 200);
+  APARCA.pon(MAT(0xffffff, 0.95, 0, { map: tex.asfalto, envMapIntensity: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), raya);   // el de la avenida del Puerto
   // ---- tapias: zócalo de obra y encima seto o verja; entre vecinos, muro; en la calle, la puerta
   const COL = [[0.93, 0.92, 0.88], [0.86, 0.77, 0.62], [0.95, 0.94, 0.92], [0.72, 0.47, 0.36], [0.88, 0.83, 0.74]], DOOR = [[0.16, 0.17, 0.18], [0.9, 0.9, 0.88], [0.13, 0.27, 0.2], [0.42, 0.28, 0.18], [0.3, 0.32, 0.34]];
   const slab = (G, a, b, c, d, y, h, t, col, u = 1, vv = 1) => {   // prisma de a-b a c-d
@@ -113,7 +116,8 @@ function buildCalles() {
   // ---- piscinas: borde de piedra y agua
   const B3 = i16(D.pis);
   for (let q = 0; q < B3.length;) {
-    const n = B3[q++], P = []; for (let i = 0; i < n; i++) P.push(new T.Vector2(B3[q++] / 10, B3[q++] / 10)); if (T.ShapeUtils.area(P) < 0) P.reverse(); const y = gH0(P[0].x, P[0].y), cx = P[0].x;
+    const n = B3[q++], P = []; for (let i = 0; i < n; i++) P.push(new T.Vector2(B3[q++] / 10, B3[q++] / 10)); if (P[0].x > 478 && P[0].x < 510 && P[0].y > 235 && P[0].y < 260) continue;   // la del complejo la hace complejo.js
+    if (T.ShapeUtils.area(P) < 0) P.reverse(); const y = gH0(P[0].x, P[0].y), cx = P[0].x;
     for (const [nm, e, h] of [['piedra', 0.55, 0.06], ['agua', -0.05, 0.09]]) {
       const G = part(nm, cx), s = G.p.length / 3;
       P.forEach((p, i) => { const a = P[(i + n - 1) % n], b = P[(i + 1) % n], t1 = V3(p.x - a.x, 0, p.y - a.y).normalize(), t2 = V3(b.x - p.x, 0, b.y - p.y).normalize(), nx = t1.z + t2.z, nz = -t1.x - t2.x, l = Math.hypot(nx, nz) || 1, f = e / Math.max(0.5, l / 2); G.v(p.x + nx / l * f, y + h, p.y + nz / l * f, 0, 1, 0, p.x / 3, p.y / 3); });
@@ -161,10 +165,14 @@ function buildCalles() {
   const RPT = Object.values(RUTAS).flatMap(r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push([r[i] / 10, r[i + 1] / 10]); return o; }), estorba = (x, z, a) => { const c = Math.cos(a), s = Math.sin(a); return RPT.some(([X, Z]) => { const dx = X - x, dz = Z - z; return Math.abs(dx) < 5 && Math.abs(dz) < 5 && Math.hypot(Math.max(0, Math.abs(c * dx + s * dz) - 2.1), Math.max(0, Math.abs(-s * dx + c * dz) - 0.88)) < 1.0; }); };   // los aparcados que pisan el carril del tráfico (rutas.js), fuera
   // algunos de los sitios son para el cupé de derrapes, que se puede coger (trafico.js); se le deja hueco delante y detrás para salir
   URB.cup = [1082, 503, 527, 3033, 1543, 81, 215, 206, 176].map(i => ({ x: B4[i * 5] / 10, z: B4[i * 5 + 1] / 10, h: B4[i * 5 + 2] / 1000 })).filter(q => !estorba(q.x, q.z, q.h)); const deCupe = (x, z) => URB.cup.some(q => { const dx = x - q.x, dz = z - q.z, c = Math.cos(q.h), s = Math.sin(q.h); return Math.abs(-s * dx + c * dz) < 1.3 && Math.abs(c * dx + s * dz) < 7; });
+  const aparcado = (x, z, a, l = 2.1, w = 0.88) => {   // para que nadie lo atraviese
+    const k = URB.kAuto(x, z), c = Math.cos(a), s = Math.sin(a); if (!URB.autos.has(k)) URB.autos.set(k, []); URB.autos.get(k).push([x, z, c, s, l, w]);
+    for (let u = 0.4 - l; u <= l - 0.3; u += 0.85) for (const v of [-0.45, 0.45]) { const X = x + c * u - s * v, Z = z + s * u + c * v; if (cls(X, Z) === 1) URB.inCell(X, Z, 6); }
+  };
+  for (const o of APARCA.AUTOS) { if (o.k in cl) cl[o.k].push({ x: o.x, y: gH0(o.x, o.z) + 0.05, z: o.z, ry: -o.h, c: PC[o.c] }); aparcado(o.x, o.z, o.h, o.l, o.w); }
   for (let i = 0; i < B4.length; i += 5) {
-    const x = B4[i] / 10, z = B4[i + 1] / 10, a = B4[i + 2] / 1000; if (estorba(x, z, a) || deCupe(x, z)) continue; { const [q, d] = BARF.inv(x, z); if (d > 0 && d < 11.5 && q > 0.5 && q < 18.5) continue; } if (IS_MOBILE && (z > 330 || (i / 5) % 3 === 2)) continue; cl[B4[i + 3]].push({ x, y: gH0(x, z) + 0.04, z, ry: -a, c: PC[B4[i + 4]] });
-    { const k = URB.kAuto(x, z); if (!URB.autos.has(k)) URB.autos.set(k, []); URB.autos.get(k).push([x, z, Math.cos(a), Math.sin(a)]); }
-    const c = Math.cos(a), s = Math.sin(a); for (let u = -1.7; u <= 1.8; u += 0.85) for (const v of [-0.45, 0.45]) { const X = x + c * u - s * v, Z = z + s * u + c * v; if (cls(X, Z) === 1) URB.inCell(X, Z, 6); }
+    const x = B4[i] / 10, z = B4[i + 1] / 10, a = B4[i + 2] / 1000; if (estorba(x, z, a) || deCupe(x, z) || APARCA.dentro(x, z)) continue; { const [q, d] = BARF.inv(x, z); if (d > 0 && d < 11.5 && q > 0.5 && q < 18.5) continue; } if (IS_MOBILE && (z > 330 || (i / 5) % 3 === 2)) continue; cl[B4[i + 3]].push({ x, y: gH0(x, z) + 0.04, z, ry: -a, c: PC[B4[i + 4]] });
+    aparcado(x, z, a);
   }
   const cm = new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.15, clearcoat: 0.6, clearcoatRoughness: 0.15 }); 
   // de lejos, un coche sencillo (cabe dentro del bueno); el bueno solo se dibuja a menos de cien y pico metros
@@ -181,4 +189,4 @@ function buildCalles() {
     for (const q of along(P, 3.6, off)) if (q.x > xa && q.x < xb && cls(q.x, q.z) === 2 && groundC(q.x, q.z) !== G_.BUILD && !OBST.some(o => Math.hypot(o[0] - q.x, o[1] - q.z) < 1.4)) { tt.push({ x: q.x, y: groundH(q.x, q.z), z: q.z, ry: -q.a }); OBST.push([q.x, q.z, 1.05]); }
   tt.mv = { r: 1, ma: 34, tu: 4, al: 0.4 }; instChunks(mergeParts(st), MAT(0xffffff, 0.75, 0, V), tt, true); return hg;
 }
-function updateCalles() { const p = camera.position, d = IS_MOBILE ? 95 : 150, h = p.y > 60; for (const [m, x, z] of URB.near) m.visible = !h && Math.abs(x - p.x) < d && Math.abs(z - p.z) < d; }
+function updateCalles() { const p = camera.position, d = IS_MOBILE ? 95 : 150, h = p.y > 60; for (const [m, x, z, r = d] of URB.near) m.visible = !h && Math.abs(x - p.x) < r && Math.abs(z - p.z) < r; }

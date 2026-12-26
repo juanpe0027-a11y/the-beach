@@ -246,7 +246,7 @@ function updateUnit(u, dt) {
     if (WK.ph === 'steal') { if (Math.hypot(R.x - p.x, R.z - p.z) > 2.6) copGo(p, R.x, R.z, 3.5, dt); else copFace(p, R.x, R.z, dt); continue; }
     const dp = Math.hypot(R.x - p.x, R.z - p.z), far = Math.min(dp, Math.hypot(camera.position.x - p.x, camera.position.z - p.z)), vel = 4.7 + (far > 75 ? Math.min(34, (far - 75) * 0.3) : 0);   // si te vas lejísimos, atajan sin que se vea
     if (th) {
-      if (dp < 40 && u.shout <= 0) { u.k = !u.k; if (u.k) polSay(u, '¡ALTO, POLICÍA!', 'alto'); else polSay(u, '¡QUE TE PARES!', 'baja'); }
+      if (dp < 40 && u.shout <= 0) { u.k = !u.k; if (u.k) polSay(u, '¡ALTO, POLICÍA!', 'alto'); else polSay(u, '¡BÁJATE DE AHÍ!', 'baja'); }
       if (copDodge(p, dt)) continue;
       if (dp < 2.4 && Math.abs(CAR.v) < 2.6 && WK.ph === 'drive' && u.imm === 0 && u.t > 3.5) { polArrest(u, p); return; }
       if (dp > 1.7) copGo(p, R.x, R.z, vel, dt); else copFace(p, R.x, R.z, dt);

@@ -88,7 +88,7 @@ const COCHES = (() => {
     const wheels = [[e.ax[1], -1], [e.ax[1], 1], [e.ax[0], -1], [e.ax[0], 1]].map(([x, s]) => { const p = new T.Group(), m = new T.Mesh(M.R, mB); p.position.set(x, e.r, s * (e.w / 2 - (e.rw || 0.18) / 2 - (n === 'cinco' ? -0.03 : 0.015))); m.castShadow = true; p.add(m); g.add(p); return p; });
     const drv = new T.Mesh(DRV[quien % DRV.length], mB); drv.position.set(e.sx, e.sy, -0.35); g.add(drv);
     if (n === 'cinco') for (const s of [-1, 1]) { const d = new T.Mesh(new T.PlaneGeometry(0.4, 0.47), D9); d.position.set(0.16, 0.6, s * 0.8175); if (s < 0) d.rotation.y = Math.PI; g.add(d); }
-    scene.add(g); return { g, wheels, drv, dress(st, spin) { wheels.forEach((w, i) => { w.rotation.y = i < 2 ? -st : 0; w.children[0].rotation.z = -spin; }); } };
+    scene.add(g); return { g, wheels, drv, e, dress(st, spin) { wheels.forEach((w, i) => { w.rotation.y = i < 2 ? -st : 0; w.children[0].rotation.z = -spin; }); } };
   }
   const KC = (n, nom, vm, eng, ac, art = 'EL') => { const e = ({ cincoB: { l: 1.86, w: 0.78, ax: 1.19, tk: 0.68, r: 0.29, s: [-0.22, -0.13] }, cinco: { l: 1.86, w: 0.82, ax: 1.19, tk: 0.7, r: 0.29, s: [-0.22, -0.13] }, quince: { l: 2.04, w: 0.8, ax: 1.26, tk: 0.68, r: 0.29, s: [0.12, 0] }, escolta: { l: 2.08, w: 0.84, ax: 1.25, tk: 0.7, r: 0.3, s: [-0.2, -0.11] }, trasera: { l: 2.2, w: 0.86, ax: 1.29, tk: 0.72, r: 0.31, s: [-0.16, -0.11] }, berli: { l: 2.12, w: 0.87, ax: 1.33, tk: 0.72, r: 0.31, s: [0.05, 0.1] } })[n]; return { n: nom, art, l: e.l, w: e.w, ax: e.ax, tk: e.tk, r: e.r, seat: [e.s[0], e.s[1], -0.35], door: [e.s[0], e.w + 0.5], vm, eng, ac, pl: n === 'quince' ? 1 : 3 }; };
 

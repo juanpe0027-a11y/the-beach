@@ -67,6 +67,19 @@ async function partida() {
     ['tras el gol, el partido sigue', `window.__r0=__PAR.M.reloj`, 11000, `__PAR.M.reloj<__r0-1&&__PAR.J.every(p=>Number.isFinite(p.u+p.v+p.h))`],
     ['salir del campo', `IN.kb.Enter=true`, 700, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible)`],
     ['el botón de jugar al fútbol se deja tocar', ``, 700, `(()=>{const b=document.getElementById('bFut'),r=b.getBoundingClientRect();return r.width>0&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()`],
+    ['tenis: sacar y que bote en su cuadro', `TENIS.llega();document.querySelector('#tenis .jugar').click();TENIS.saca(0,.6,0)`, 1300,
+      `WK.ph==='tenis'&&TENIS.M.falta===0&&(TENIS.M.botes===1||TENIS.M.de===1)`],
+    ['los botones del tenis se dejan tocar', ``, 300, `[...document.querySelectorAll('#tenB button:not(.no),#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`],
+    ['salir del tenis', `IN.kb.Enter=true`, 900, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible&&camera.near<1&&canWalk(R.x,R.z))`],
+    ['tenis en la pista del complejo', `TENIS.llega(3);document.querySelector('#tenis .jugar').click();TENIS.saca(0,.6,0)`, 1300, `WK.ph==='tenis'&&TENIS.M.falta===0&&(TENIS.M.botes===1||TENIS.M.de===1)&&(TENIS.sal(),1)`],
+    ['básquet: tirar y que entre', `BASQUET.llega();document.querySelector('#basquet .jugar').click()`, 2200, `(BASQUET.pulsa('corre',true),WK.ph==='basquet')`],
+    ['básquet: la pelota sale hacia el aro', `setTimeout(()=>BASQUET.pulsa('corre',false),600)`, 900, `BASQUET.M.fase!=='bola'||BASQUET.B.y>1`],
+    ['los botones del básquet se dejan tocar', ``, 300, `[...document.querySelectorAll('#basB button:not(.no),#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`],
+    ['salir del básquet', `IN.kb.Enter=true`, 900, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible&&canWalk(R.x,R.z))`],
+    ['tirarse de cabeza a la piscina', `COMPLEJO.llega();setTimeout(()=>document.getElementById('bPis').click(),700)`, 4500, `WK.ph==='nado'&&COMPLEJO.piscina(R.x,R.z)&&!NAD.S.clava`],
+    ['nadar hasta el borde de la piscina', `IN.kb.KeyW=true`, 6000, `(IN.kb.KeyW=false,WK.ph==='nado'&&NAD.S.lab==='SALIR DEL AGUA')`],
+    ['salir de la piscina', `IN.kb.Enter=true`, 1800, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible&&!COMPLEJO.piscina(R.x,R.z)&&canWalk(R.x,R.z))`],
+    ['las terrazas de la avenida se pintan y cierran el paso', `landAt(...nearestSpot(815,300,footOK,60))`, 900, `URB.near.some(([m,x,z])=>m.visible&&Math.hypot(x-818,z-322)<25)&&OBST.some(o=>Math.hypot(o[0]-818,o[1]-319)<9)`],
   ];
   for (const [n, haz, ms, bien] of P) {
     const antes = errores.length; let ok = false, nota = '';
@@ -162,6 +175,16 @@ async function puerto() {
     await espera(150); await js('CARRES.accion()'); di(v && espera1 && await js('return CARRES.E.n===1&&!CARRES.L[CARRES.E.k].tr'), n + ' coge su carga y la sube al camión'); await js('CARRES.sal()'); await espera(300);
     if (k === 4) di(await hasta(`MUELLE.TRU[4].n!==__n0&&MUELLE.TRU[4].T2[__n0].s>20&&MUELLE.listo(4)`, 45000), 'el camión cargado sale y entra el siguiente, que para y espera');
   }
+  // el segundo barco, el del oeste: su grúa, su camión y sus carretillas
+  await js(`PLACES.find(p=>/oeste/.test(p[0]))[3]()`);
+  di(await hasta(`WK.ph==='free'&&MUELLE.listo(6)&&MUELLE.zona(R.x,R.z)==='MUELLE DE CARGA'`, 45000), 'el sitio del mapa deja en el barco del oeste');
+  await js(`GRUAS.entra(3);GRUAS.G[3].box=0;{const G=GRUAS,q=G.G[3],i=[...Array(50).keys()].map(i=>149-i).find(i=>!G.falta(i)&&Math.abs(G.donde(i)[0]-G.CU[3])<9),p=G.donde(i);
+    window.__pg=(u,v,y)=>{Object.assign(q,{a:Math.atan2(v+12,u-G.CU[3]),r:Math.hypot(u-G.CU[3],v+12),y,su:0,sv:0,va:0,vr:0})};__pg(p[0],p[1],p[2]+2.62)}`);
+  const c3 = await hasta('GRUAS.S.cand', 3000); await js('GRUAS.accion()'); await hasta('MUELLE.listo(6)', 45000); await js('__pg(MUELLE.TRU[6].cu+MUELLE.CX,-4,MUELLE.PLAT-MUELLE.Y+2.62);GRUAS.accion()');
+  di(c3 && await hasta('GRUAS.S.n===1&&!GRUAS.G[3].box&&GRUAS.cuenta(GRUAS.BQ[1])>0', 2000), 'su grúa carga su camión'); await js('GRUAS.sal()'); await espera(300);
+  for (const k of [5, 6]) {
+    await js(`CARRES.entra(${k})`); const de = await hasta(`WK.ph==='carretilla'&&CARRES.E.k===${k}`, 3000); await js('CARRES.sal()'); await espera(300); di(de, 'la carretilla ' + k + ' se deja llevar');
+  }
   await js('MUELLE.cambia()'); await espera(1500);
   di(await js('return MUELLE.relevo.t<MUELLE.relevo.T&&!!MUELLE.relevo.va&&[MUELLE.nave.position.x,MUELLE.nave.position.z].every(Number.isFinite)'), 'sale el barco y entra otro navegando');
 }
@@ -211,6 +234,11 @@ async function colgado() {
     di(bien, n, bien ? '' : await js(`return document.getElementById('loadLine').textContent`));
   };
   const go = `!document.getElementById('go').disabled&&typeof document.getElementById('go').onclick==='function'`, dice = t => `document.getElementById('loadLine').textContent.includes('${t}')`;
+  // un archivo del principio que tarda: sin errores en rojo, con aviso y botón, y luego arranca solo
+  servidor.retiene('calles.js'); await abre(); await hasta(`document.getElementById('loadPct')`, 10000); await js('AVANCE.tope=2500');
+  di(await hasta(`document.querySelector('#loadAy button')`, 9000), 'un archivo no llega: lo dice y deja reintentar'); await espera(5000);
+  di(!errores.length && !await js(`return document.getElementById('err').textContent`), 'y mientras espera no salen errores', unicos().join(' · '));
+  servidor.suelta(); di(await hasta(go, 60000), 'cuando llega, sigue solo');
   await carga('personaje colgado una vez: se pide otra vez', 'rider2.glb', 1, '', `${go}&&${dice('Personajes listos')}`);
   await carga('personaje colgado del todo: se juega con el otro', 'rider2.glb', Infinity, '', `${go}&&${dice('No han cargado todos')}`);
   await entra(); di(await hasta('GAME.running&&GAME.t>0.5', 15000), 'y se puede jugar');

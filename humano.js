@@ -153,10 +153,9 @@ function updateTrail(dt, t) {
 const loader = new T.GLTFLoader();
 const LOADP = {};
 function loadProgress() {
-  if (!$('loadPct')) return;   // el aviso ya dice otra cosa
-  let a = 0, b = 0; for (const k in LOADP) { a += LOADP[k][0]; b += LOADP[k][1]; }
-  const pct = b ? Math.round(a / b * 100) : 0;
-  $('loadBar').style.width = pct + '%'; $('loadPct').textContent = pct + ' %';
+  let a = 0, b = 0; for (const k in LOADP) { a += Math.min(LOADP[k][0], LOADP[k][1]); b += LOADP[k][1]; }
+  window.AVANCE.glb = a / Math.max(b, 6.5e6);   // los dos grandes aún pueden no haber empezado: sin esto, con el pequeño ya decía 100 %
+  window.AVANCE.pinta();
 }
 // en los móviles justos, los dibujos de los personajes y las barcas, a la mitad
 function encoge(o) {
