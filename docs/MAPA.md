@@ -36,8 +36,8 @@ EL TRAZADO DEL CIRCUITO DE BUGGYS (39.669390, -0.206728, en el claro de la desem
 
 ESCENARIO: cielo, luz, agua y piezas básicas. La tierra (playas, edificios, puertos) está en tierra.js, hecha con el mapa real (mapa.js). Todo en metros, a escala 1:1: la costa corre a lo largo de X, el mar está en -Z y la tierra en +Z. +X = sur (Pantalán), -X…
 
-- Ofrece: `clamp` (88), `T` (86), `V3` (68), `lerp` (67), `TAU` (65), `MAT` (58), `groundH` (55), `camera` (54), `canvasTex` (47), `scene` (47), `IS_MOBILE` (45), `smooth` (44), `UP` (30), `$` (29), `G_` (26), `groundC` (25), `surfaceH` (18), `FLOJO` (13), `renderer` (12), `U` (11), `marAt` (11), `shoreZ` (11), `TERR` (9), `MAR` (7), `box` (7) y 22 más
-- Lo usan: calles.js, aparcamiento.js, finca.js, complejo.js, plazas.js, avenida.js, tierra.js, nautico.js, humano.js, pelo.js, actividades.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, cupe.js, control.js, trafico.js, plataformas.js, acuaticas.js, bar.js, nado.js, barcos.js, papel.js, pelea.js, viento.js, material.js, cometas.js, estado.js, controles.js, fisica.js, postura.js, camara.js, minimapa.js, sonido.js, inicio.js, sala.js, notas.js, juego.js, viaje.js, wake-agua.js, wake-tabla.js, wake-postura.js, wake-efectos.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, fondo.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol-campo.js, futbol.js, futbol-figuras.js, futbol-sala.js, futbol-mando.js, tenis.js, basquet.js, pista.js, buggys-modelo.js, buggys.js, crono.js, camion-modelo.js, muelle.js, astillero.js, practicos.js, carpas.js, gruas-modelo.js, carga.js, gruas.js, carretillas.js, estibadores.js, venta.js, puertas.js, equipo.js, destinos.js, mejoras/graficos.js, mejoras/coches.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/agua.js, mejoras/personas.js, mejoras/plantas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, mejoras/memoria.js, arranque.js
+- Ofrece: `clamp` (90), `T` (88), `V3` (69), `lerp` (69), `TAU` (65), `MAT` (58), `camera` (56), `groundH` (55), `scene` (48), `IS_MOBILE` (47), `canvasTex` (47), `smooth` (44), `UP` (30), `$` (29), `G_` (26), `groundC` (25), `surfaceH` (18), `FLOJO` (13), `renderer` (13), `U` (11), `marAt` (11), `shoreZ` (11), `TERR` (9), `MAR` (7), `box` (7) y 22 más
+- Lo usan: calles.js, aparcamiento.js, finca.js, complejo.js, plazas.js, avenida.js, tierra.js, nautico.js, humano.js, pelo.js, actividades.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, cupe.js, control.js, trafico.js, plataformas.js, acuaticas.js, bar.js, nado.js, barcos.js, papel.js, pelea.js, viento.js, material.js, cometas.js, estado.js, controles.js, fisica.js, postura.js, camara.js, minimapa.js, sonido.js, inicio.js, sala.js, notas.js, juego.js, viaje.js, wake-agua.js, wake-tabla.js, wake-postura.js, wake-efectos.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, fondo.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol-campo.js, futbol.js, futbol-figuras.js, futbol-sala.js, futbol-mando.js, tenis.js, basquet.js, pista.js, buggys-modelo.js, buggys.js, crono.js, camion-modelo.js, muelle.js, astillero.js, practicos.js, carpas.js, gruas-modelo.js, carga.js, gruas.js, carretillas.js, estibadores.js, venta.js, puertas.js, equipo.js, destinos.js, mejoras/graficos.js, mejoras/coches.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/agua.js, mejoras/personas.js, mejoras/plantas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, mejoras/memoria.js, mejoras/lejanos.js, mejoras/ligero.js, arranque.js
 - Depende de: estado.js, mapa.js, siles.js, pista-trazado.js
 
 ## urbe.js (datos generados: no leer ni editar)
@@ -120,8 +120,8 @@ EL NÁUTICO: Puerto Siles por dentro, con las medidas de verdad. Muelles de horm
 
 PIEZAS COPIADAS DEL JUEGO DEL WAKE: la tabla de wake, las salpicaduras, la estela de espuma de la tabla y el montaje del personaje (esqueleto de MakeHuman) con su postura por articulaciones
 
-- Ofrece: `poseHuman` (29), `emit` (21), `RIDER` (15), `setupHuman` (10), `loader` (8), `humanoDe` (7), `trail` (4), `loadGLB` (2), `relQuat` (2), `setBoneRelQuat` (2), `setRod` (2), `sprayMat` (2), `hM` (1), `hq` (1), `updateSpray` (1), `updateTrail` (1)
-- Lo usan: andar.js, vuelco.js, jeep.js, moto.js, olas.js, rescate.js, torre.js, puesto.js, salvamento.js, pantalan.js, policia.js, control.js, trafico.js, acuaticas.js, bar.js, nado.js, barcos.js, papel.js, fisica.js, postura.js, inicio.js, sala.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, futbol-campo.js, futbol-figuras.js, futbol-mando.js, tenis.js, basquet.js, gruas-modelo.js, gruas.js, carretillas.js, venta.js, mejoras/personas.js
+- Ofrece: `poseHuman` (30), `emit` (21), `RIDER` (15), `setupHuman` (10), `loader` (8), `humanoDe` (7), `trail` (4), `loadGLB` (2), `relQuat` (2), `setBoneRelQuat` (2), `setRod` (2), `sprayMat` (2), `hM` (1), `hq` (1), `updateSpray` (1), `updateTrail` (1)
+- Lo usan: andar.js, vuelco.js, jeep.js, moto.js, olas.js, rescate.js, torre.js, puesto.js, salvamento.js, pantalan.js, policia.js, control.js, trafico.js, acuaticas.js, bar.js, nado.js, barcos.js, papel.js, fisica.js, postura.js, inicio.js, sala.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, futbol-campo.js, futbol-figuras.js, futbol-mando.js, tenis.js, basquet.js, gruas-modelo.js, gruas.js, carretillas.js, venta.js, mejoras/personas.js, mejoras/ligero.js
 - Depende de: escenario.js, material.js, pelea.js
 
 ## pelo.js
@@ -408,8 +408,8 @@ LAS COMETAS: los diseños de la tela (colores inventados, sin marcas), las tabla
 
 EL ESTADO DE LA PARTIDA: el jugador (R), la pausa y el reloj (GAME), las olas, la costa con sus obstáculos y los mensajes en pantalla.
 
-- Ofrece: `GAME` (66), `R` (63), `say` (39), `solidAt` (11), `msg` (8), `SPOT` (6), `WAVES` (5), `zoneName` (4), `SPOTS` (3), `setMode` (3), `waveSet` (3), `updateWaves` (2), `waveRide` (2), `waveSide` (2), `waveTo` (2), `waveUnder` (2)
-- Lo usan: escenario.js, complejo.js, nautico.js, actividades.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, salvamento.js, pantalan.js, policia.js, control.js, trafico.js, plataformas.js, bar.js, nado.js, barcos.js, papel.js, pelea.js, viento.js, cometas.js, controles.js, fisica.js, postura.js, camara.js, minimapa.js, sonido.js, inicio.js, sala.js, juego.js, viaje.js, wake-postura.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol-sala.js, futbol-mando.js, tenis.js, basquet.js, buggys.js, crono.js, muelle.js, practicos.js, gruas.js, carretillas.js, estibadores.js, venta.js, puertas.js, equipo.js, destinos.js, mejoras/graficos.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, mejoras/memoria.js
+- Ofrece: `GAME` (67), `R` (63), `say` (39), `solidAt` (11), `msg` (8), `SPOT` (6), `WAVES` (5), `zoneName` (4), `SPOTS` (3), `setMode` (3), `waveSet` (3), `updateWaves` (2), `waveRide` (2), `waveSide` (2), `waveTo` (2), `waveUnder` (2)
+- Lo usan: escenario.js, complejo.js, nautico.js, actividades.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, salvamento.js, pantalan.js, policia.js, control.js, trafico.js, plataformas.js, bar.js, nado.js, barcos.js, papel.js, pelea.js, viento.js, cometas.js, controles.js, fisica.js, postura.js, camara.js, minimapa.js, sonido.js, inicio.js, sala.js, juego.js, viaje.js, wake-postura.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol-sala.js, futbol-mando.js, tenis.js, basquet.js, buggys.js, crono.js, muelle.js, practicos.js, gruas.js, carretillas.js, estibadores.js, venta.js, puertas.js, equipo.js, destinos.js, mejoras/graficos.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, mejoras/memoria.js, mejoras/ligero.js
 - Depende de: viento.js, material.js, base.js, andar.js, escenario.js, surf.js, inicio.js, olas.js, muelle.js, tierra.js, pista-trazado.js
 
 ## controles.js
@@ -488,8 +488,8 @@ LAS NOTAS DE VOZ: mantener pulsado el micro, hablar y soltar. Las oyen todos los
 
 THE BEACH — kitesurf, wing foil y mucho más, en mundo libre por la bahía del Puerto de Sagunto. El escenario es el real a escala 1:1 (mapa.js, escenario.js y tierra.js); andar por la arena está en andar.js. Mar en -Z. Rumbos: +X = sur (Pantalán), -X = norte…
 
-- Ofrece: `clock` (4), `frame` (4), `QUAL` (2), `PANT` (1), `quality` (1), `sombras` (1)
-- Lo usan: inicio.js, menus.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/previa.js, mejoras/memoria.js, arranque.js
+- Ofrece: `frame` (5), `clock` (4), `QUAL` (3), `PANT` (1), `quality` (1), `sombras` (1)
+- Lo usan: inicio.js, menus.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/previa.js, mejoras/memoria.js, mejoras/ligero.js, arranque.js
 - Depende de: escenario.js, estado.js, humano.js, controles.js, material.js, viento.js, actividades.js, pantalan.js, andar.js, jeep.js, olas.js, surf.js, compartir.js, vuelco.js, fisica.js, postura.js, acuaticas.js, bar.js, velero.js, pesca.js, buceo.js, nautico.js, sala.js, kiters.js, futbol-mando.js, tenis.js, complejo.js, nado.js, basquet.js, crono.js, muelle.js, astillero.js, practicos.js, gruas.js, carretillas.js, estibadores.js, venta.js, puertas.js, policia.js, control.js, trafico.js, papel.js, recoge.js, buggys.js, pista.js, moto.js, rescate.js, torre.js, puesto.js, motores.js, calles.js, base.js, minimapa.js, sonido.js, voces.js, camara.js, inicio.js
 
 ## viaje.js
@@ -872,8 +872,8 @@ ACTIVIDADES: la pantalla «¿Qué hacemos?». Tocas una y apareces allí, sin sa
 
 LOS GRÁFICOS NUEVOS. Se cargan después de todo lo demás y cambian el juego en marcha, sin tocar sus archivos. MAQ.pon(n) los enciende o los apaga (con ?revisa en la dirección, también la tecla F8): Las demás piezas (coches.js, plantas.js) se enganchan con…
 
-- Ofrece: `MAQ` (10)
-- Lo usan: mejoras/coches.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/agua.js, mejoras/personas.js, mejoras/plantas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/previa.js, mejoras/encendido.js
+- Ofrece: `MAQ` (12)
+- Lo usan: mejoras/coches.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/agua.js, mejoras/personas.js, mejoras/plantas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/previa.js, mejoras/lejanos.js, mejoras/ligero.js, mejoras/encendido.js
 - Depende de: escenario.js, tierra.js, estado.js
 
 ## mejoras/coches.js
@@ -928,9 +928,9 @@ LOS ÁRBOLES. Pieza de los gráficos nuevos: se carga detrás de graficos.js. Tr
 
 FLUIDEZ: lo mismo en pantalla con menos trabajo. Se apaga con MAQ.pon(0), como el resto de las mejoras. 1. las piezas sueltas de la ciudad y la playa que nunca se mueven se juntan por material y por zona: cientos de órdenes de dibujo menos 2. lo que está…
 
-- Ofrece: nada
-- Lo usan: nadie
-- Depende de: escenario.js, tierra.js, juego.js, minimapa.js, estado.js, mejoras/graficos.js
+- Ofrece: `FLU` (1)
+- Lo usan: mejoras/lejanos.js
+- Depende de: escenario.js, tierra.js, mejoras/ligero.js, juego.js, minimapa.js, estado.js, mejoras/graficos.js
 
 ## mejoras/nitidez.js
 
@@ -963,6 +963,22 @@ MEMORIA: que la tarjeta gráfica de los móviles justos (un iPhone X, por ejempl
 - Ofrece: `MEMO` (3)
 - Lo usan: futbol-mando.js, gruas.js, carretillas.js
 - Depende de: escenario.js, mejoras/previa.js, juego.js, estado.js
+
+## mejoras/lejanos.js
+
+LEJANOS: en el móvil, una persona a más de 24 m se dibuja de una vez, no en siete piezas (piel, traje, pelo, ojos, zapatos…). Se juntan sus mallas ligeras (las de fluidez.js) en una, con los mismos huesos y el color de cada textura pasado a los vértices. Lo…
+
+- Ofrece: `LEJANOS` (1)
+- Lo usan: mejoras/ligero.js
+- Depende de: escenario.js, mejoras/fluidez.js, mejoras/graficos.js
+
+## mejoras/ligero.js
+
+LIGERO: menos órdenes de dibujo, que es lo que frena a los móviles (medido: el procesador, no los puntos de la pantalla). 1. en el móvil, una bruma al fondo; lo que queda detrás de ella ya no se dibuja Si el móvil va justo (QUAL.k), la bruma se acerca despacio…
+
+- Ofrece: `LIG` (1)
+- Lo usan: mejoras/fluidez.js
+- Depende de: escenario.js, mejoras/lejanos.js, humano.js, juego.js, estado.js, mejoras/graficos.js
 
 ## mejoras/encendido.js
 

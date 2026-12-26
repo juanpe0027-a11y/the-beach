@@ -71,10 +71,11 @@ function toBeach(fx) {
 // ---- dónde se posa la cometa: a un lado del rider, dentro de la ventana de viento, sobre arena y sin sombrillas
 function kiteSpot(ya) {   // ya: sitios que ya tienen cometa
   const D = WIND.D, E = WIND.E0; let best = null;
+  const cerca = OBST.filter(o => Math.abs(o[0] - R.x) < 34 + o[2] && Math.abs(o[1] - R.z) < 34 + o[2]);   // hay miles: solo los que pueden estorbar
   for (const [a, pen] of [[1.45, 0], [-1.45, 0], [1.15, 1], [-1.15, 1], [0.8, 2], [-0.8, 2], [0.4, 3], [-0.4, 3], [1.9, 3], [-1.9, 3], [2.5, 5], [-2.5, 5]]) for (const L of ya ? [20.5, 17.5, 15, 13, 11, 24, 28] : [20.5, 15, 11]) {
     const x = R.x + (D.x * Math.cos(a) + E.x * Math.sin(a)) * L, z = R.z + (D.z * Math.cos(a) + E.z * Math.sin(a)) * L; let s = pen + (L < 20 ? 2 : 0);
     for (const [u, v] of [[0, 0], [4, 0], [-4, 0], [0, 3], [0, -3]]) { const h = groundH(x + u, z + v), c = groundC(x + u, z + v); if (h < 0.35 || c === G_.BUILD || c === G_.ROCK) s += 20; }
-    for (const o of OBST) if ((o[0] - x) ** 2 + (o[1] - z) ** 2 < (o[2] + 4.6) ** 2) s += 3;
+    for (const o of cerca) if ((o[0] - x) ** 2 + (o[1] - z) ** 2 < (o[2] + 4.6) ** 2) s += 3;
     for (const o of [...BASE.items, ...CARS]) if ((o.x - x) ** 2 + (o.z - z) ** 2 < 36) s += 4;
     if (ya) for (const o of ya) { const d = Math.hypot(o.x - x, o.z - z); if (d < 9) s += 2 * (9 - d); }
     if (!best || s < best.s) best = { s, x, z };

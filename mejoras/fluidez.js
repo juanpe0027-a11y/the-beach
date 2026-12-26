@@ -61,7 +61,7 @@ const FLU = (() => {
     if (!si || !pintando) return umw.call(this, f);
     if (this.matrixAutoUpdate) this.updateMatrix();
     if (this.matrixWorldNeedsUpdate || f) { if (this.matrixWorldAutoUpdate) { if (this.parent) this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix); else this.matrixWorld.copy(this.matrix); } this.matrixWorldNeedsUpdate = false; f = true; }
-    const H = this.children; for (let i = 0; i < H.length; i++) { const h = H[i]; if (h.visible) h.updateMatrixWorld(f); else if (f) h.matrixWorldNeedsUpdate = true; }
+    const H = this.children; for (let i = 0; i < H.length; i++) { const h = H[i]; if (h.visible) { if (h.sinVer === undefined || h.sinVer !== LIG.imagen()) h.updateMatrixWorld(f); } else if (f) h.matrixWorldNeedsUpdate = true; }
   };
   const rr = renderer.render; renderer.render = function (s, c) { pintando = s === scene; try { return rr.call(this, s, c); } finally { pintando = false; } };
 
@@ -107,7 +107,7 @@ const FLU = (() => {
   clock.getDelta = () => { const d = gd(); if (!sello) { ant = 0; return d; } const r = ant ? (sello - ant) / 1000 : d; ant = sello; return si ? paso(r) : d; };
 
   // ---- 4. el mapa
-  const dm = drawMap; let tm = 0; drawMap = function () { const t = performance.now(); if (si && t - tm < 48) return; tm = t; dm(); };
+  const dm = drawMap; let tm = 0; drawMap = function () { const t = performance.now(); if (si && t - tm < (IS_MOBILE ? 95 : 48)) return; tm = t; dm(); };
 
   // ---- 5. los materiales nuevos se preparan de uno en uno (el juego repasaba la escena entera de golpe cada vez que aparecía uno: un parón)
   const ca = renderer.compileAsync, hechos = new WeakSet(), cola = []; let nc = 0;
