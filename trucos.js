@@ -19,7 +19,7 @@ const TRUCO = (() => {
   const S = { on: true, AGARRES };
   const AG = { on: false, dx: 0, dy: 0 };
   let pegado = false, D = null;
-  const eje = () => ({ a: 0, v: 0, dentro: false, limpio: false, limpias: 0 });
+  const eje = () => ({ a: 0, v: 0, dentro: false, limpio: false, limpias: 0, tarde: false });
   const resto = (o, paso) => { const g = o.a * (Math.sign(o.v) || 1), m = ((g % paso) + paso) % paso; return paso - m; };   // lo que falta para ir derecho
   const viaje = v => Math.max(0, (v * v - ABIERTO * ABIERTO) / (2 * FRENO));   // lo que aún se gira mientras se frena
   // ¿es el momento de soltar?
@@ -31,7 +31,9 @@ const TRUCO = (() => {
   function gira(o, mete, dt, paso, vel, cogido) {
     if (mete) { o.v += clamp(mete * vel - o.v, -ENTRA * dt, ENTRA * dt); o.dentro = true; o.a += o.v * dt; return false; }
     if (!o.v) return false;
-    if (o.dentro) { o.dentro = false; o.limpio = verde(o, paso); }
+    if (o.dentro) {   // acaba de soltar: a tiempo, o ya metido en otra vuelta
+      const va = paso - resto(o, paso); o.dentro = false; o.limpio = verde(o, paso); o.tarde = !o.limpio && Math.abs(o.a) > paso && va < 0.6 * paso;
+    }
     const lento = cogido ? COGIDO : ABIERTO, sg = Math.sign(o.v);
     o.v = sg * Math.max(lento, Math.abs(o.v) - FRENO * dt);
     const n = Math.round(o.a / paso), e = n * paso - o.a;
@@ -88,23 +90,30 @@ const TRUCO = (() => {
     if (Math.abs(x) > 0.5 && Math.sign(x) === l.s) { if (l.f > V1) { l.n++; A.vueltas++; l.f -= 1; l.tiron = false; } return; }
     A.lp = null; A.bLibre = false;   // para otra, primero al centro
     if (l.f >= V0) { A.vueltas++; A.loops++; say('KITELOOP', 'clean', 0.9); brilla(); } else if (l.f > 0.15) {
-      A.lift -= 0.45 * (1 - l.f); say('COMETA SIN FUERZA<small>aguanta la barra hasta lo verde</small>', 'info', 1.2);
+      A.lift -= 0.45 * (1 - l.f); A.mal = true; if (l.tiron) R.vy -= 3.2; say('COMETA SIN FUERZA<small>aguanta la barra hasta lo verde</small>', 'info', 1.2);
     }
   }
   // para updateKite: cuánto gira el morro este fotograma
   const morro = dt => { const l = S.on && R.air && R.air.lp; return l ? l.s * TAU / VUELTA * dt : 0; };
 
+  // para la cámara: de 0 a 1, cuánto acercarse
+  let zoom = 0;
+  function cerca(dt) {
+    const A = R.state === 'air' && S.on ? R.air : null, si = A && A.tr && !A.lp && (A.roll.v || A.spin.v || A.grab > 0.2);
+    zoom = lerp(zoom, si ? 1 : 0, 1 - Math.exp(-dt * (si ? 5 : 3))); return zoom;
+  }
+
   // ---- al tocar el agua: qué ha salido, cuánto vale y cuánto faltaba para ir derecho
   const VECES = ['', '', 'Doble ', 'Triple ', 'Cuádruple '];
   function torcido(o, paso) {
-    const n = Math.round(o.a / paso), e = Math.abs(o.a - n * paso); return { n, e, pasado: e > 0.01 && Math.abs(o.a) > Math.abs(n * paso) };
+    const n = Math.round(o.a / paso), e = Math.abs(o.a - n * paso); return { n, e, pasado: o.tarde || o.dentro && Math.abs(o.a) > 1.1 * paso };
   }
   function cuenta(A, H) {
     const kite = GAME.mode === 'kite', paso = kite ? Math.PI : TAU; guarda(A);
     const r = torcido(A.roll, TAU), s = torcido(A.spin, paso), w = r.e > s.e ? r : s, l = A.lp, N = []; let pts = H * 40, peor = w.e, por = '';
     if (w.e > 1.1) por = w.pasado ? 'te has pasado de vuelta: suelta antes' : 'te faltaba vuelta: aguanta un poco más o salta más alto';
     if (l && l.f > 0.15) { peor = 9; por = 'la cometa aún estaba dando la vuelta'; }
-    if (A.grab > 0.7) peor = Math.max(peor, 0.5);   // con la mano en la tabla se cae, pero feo
+    if (A.grab > 0.7 || A.mal) peor = Math.max(peor, 0.5);   // con la mano en la tabla o la cometa sin fuerza se cae, pero feo
     if (r.n) { const v = Math.abs(r.n); N.push((VECES[Math.min(v, 4)]) + (r.n > 0 ? 'Back Roll' : 'Front Roll')); pts += v * 300 * (1 + 0.2 * (v - 1)); }
     if (s.n) { const v = Math.abs(s.n); N.push(v * (kite ? 180 : 360) + ''); pts += v * (kite ? 150 : 300); }
     if (A.vueltas) { N.push(VECES[Math.min(A.vueltas, 4)] + 'Kiteloop'); pts += A.vueltas * 400 + (A.vueltas - 1) * 300; }
@@ -158,7 +167,7 @@ const TRUCO = (() => {
     if (aire) {
       const o = A.roll.v ? A.roll : A.spin.v ? A.spin : A.roll.a && !A.spin.a ? A.roll : A.spin;
       pinta(D.R, o, o === A.roll || GAME.mode !== 'kite' ? TAU : Math.PI, A.falta / (A.vt || 1));
-      const w = A.ag ? AGARRES[A.ag.k][0].toUpperCase() : 'AGARRE'; if (D.b.textContent !== w) D.b.textContent = w;
+      const w = A.ag ? AGARRES[A.ag.k][0].toUpperCase() : 'AGARRE'; if (D.b.textContent !== w) { D.b.textContent = w; D.b.classList.toggle('largo', w.length > 7); }
       const l = A.lp, on = !!l; if (D.e.hidden === on) D.e.hidden = !on;
       if (on) {
         const f = l.f / V1, ya = l.f >= V0; D.e.style.setProperty('--f', clamp(f, 0, 1).toFixed(3)); D.e.classList.toggle('ya', ya);
@@ -167,5 +176,5 @@ const TRUCO = (() => {
     }
     if (ola) { const o = q.flip_.v ? q.flip_ : q.spin_; pinta(D.L, o, o === q.flip_ ? TAU : Math.PI, q.queda); }
   }
-  return Object.assign(S, { eje, gira, verde, gesto, torcido, vuela, cuenta, morro, suelto, tick, brilla, agarra, AG, VEL, viaje });
+  return Object.assign(S, { eje, gira, verde, gesto, torcido, vuela, cuenta, morro, cerca, suelto, tick, brilla, agarra, AG, VEL, viaje });
 })();

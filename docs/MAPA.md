@@ -432,8 +432,8 @@ SALTOS de kite y wing: soltar en el momento justo, aterrizaje perfecto, normal o
 
 LOS TRUCOS EN EL AIRE: girar encogido y abrirse a tiempo, agarrar la tabla y dar la vuelta a la cometa
 
-- Ofrece: `TRUCO` (7)
-- Lo usan: olas.js, controles.js, rumbo.js, fisica.js, postura.js, juego.js, wake.js
+- Ofrece: `TRUCO` (8)
+- Lo usan: olas.js, controles.js, rumbo.js, fisica.js, postura.js, camara.js, juego.js, wake.js
 - Depende de: escenario.js, viento.js, controles.js, estado.js, saltos.js, sonido.js
 
 ## rumbo.js
@@ -466,7 +466,7 @@ LAS CÁMARAS de navegar y lo que las acerca o las cambia. La de a pie está en a
 
 - Ofrece: `CAM` (16), `amort` (11), `engancha` (4), `nextCam` (3), `setCam` (2), `updateCamera` (1)
 - Lo usan: andar.js, controles.js, rumbo.js, fisica.js, inicio.js, sala.js, juego.js, viaje.js, wake.js, velero.js, pesca.js, buceo.js, futbol-mando.js, tenis.js, basquet.js, gruas.js, carretillas.js, mejoras/nitidez.js
-- Depende de: escenario.js, estado.js, velero.js, pesca.js, buceo.js, actividades.js, viento.js, material.js, rumbo.js, andar.js
+- Depende de: escenario.js, estado.js, velero.js, pesca.js, buceo.js, actividades.js, viento.js, material.js, rumbo.js, andar.js, trucos.js
 
 ## minimapa.js
 

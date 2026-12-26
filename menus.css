@@ -397,7 +397,7 @@ body.buz #mpEq {
   }
 }
 /* trucos.js: la marca que gira contigo, dónde soltar, el agarre y la vuelta de la cometa */
-.trS,
+#hud .stick .trS,
 #hud.tru.inAir #tricks,
 #hud.vue #stR > svg:not(.trS),
 #hud.vuS #stL > svg:not(.trS),
@@ -405,8 +405,8 @@ body.buz #mpEq {
 #hud.vuS #stL .knob {
   display: none;
 }
-#hud.vue #stR .trS,
-#hud.vuS #stL .trS {
+#hud.vue:not(.walk) #stR > svg.trS.trS,
+#hud.vuS:not(.walk) #stL > svg.trS.trS {
   display: block;
 }
 .trS .ti {
@@ -471,6 +471,9 @@ body.buz #mpEq {
   pointer-events: auto;
   touch-action: none;
   font: 700 14px/1 var(--mbody);
+}
+#hud #bAg.largo {
+  font-size: 12px;
 }
 #hud.vue #bAg {
   display: block;

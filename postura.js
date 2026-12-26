@@ -60,11 +60,22 @@ function computePose(t) {
     riderRoot.updateMatrixWorld(true);
     const [, mano, largo, canto] = TRUCO.AGARRES[R.air.agK || 'indy'], k = R.air.grab, H = J[(mano === 'B') === (sb > 0) ? 'aB' : 'aF'];
     const g = body.worldToLocal(boardGroup.localToWorld(tmp.a.set(largo * sb, 0.12, canto * R.s)));
-    H.lerp(g, k); J.ch.y -= 0.12 * k; J.hd.y -= 0.1 * k;
-    if (R.air.agK) { const q = clamp((g.x - J.ch.x) * 0.35, -0.16, 0.16) * k; for (const P of [J.ch, J.sF, J.sB, J.hd]) P.x += q; }
+    if (R.air.agK) agachaAgarre(k, g, canto, H); else { J.ch.y -= 0.12 * k; J.hd.y -= 0.1 * k; }
+    H.lerp(g, k);
   }
   if (fallen) { J.aF.copy(J.sF).add(V3(0.3, 0.1, 0.3)); J.aB.copy(J.sB).add(V3(-0.3, 0.1, 0.3)); }
   J.eF.lerpVectors(J.sF, J.aF, 0.5).add(V3(0.04, -0.07, 0.03)); J.eB.lerpVectors(J.sB, J.aB, 0.5).add(V3(-0.04, -0.07, 0.03));
+}
+// para llegar a la tabla no basta con estirar el brazo: se encoge, con las rodillas arriba y el pecho hacia el canto que agarra
+function agachaAgarre(k, g, canto, H) {
+  const baja = (J.hF.y - 0.4) * k, talon = canto < 0, hz = lerp(J.hF.z, talon ? -0.1 : -0.24, k), y0 = J.ch.y;
+  for (const P of [J.hF, J.hB]) { P.y -= baja; P.z = hz; }
+  J.kF.lerp(tmp.c.set(0.4, 0.52, 0.24), k); J.kB.lerp(tmp.c.set(-0.4, 0.52, 0.24), k);
+  const dx = clamp((g.x - J.ch.x) * 0.55, -0.24, 0.24) * k, dy = (0.66 - J.ch.y) * k, dz = ((talon ? -0.1 : 0.08) - J.ch.z) * k;
+  for (const P of [J.ch, J.sF, J.sB, J.hd]) { P.x += dx; P.y += dy; P.z += dz; }
+  J.hd.z += (talon ? 0.1 : 0.04) * k;   // la cabeza, mirando hacia delante
+  const otra = H === J.aF ? J.aB : J.aF, sube = (J.ch.y - y0) * 0.6;   // la otra mano sigue en la barra o en el ala, que baja un poco con él
+  otra.y += sube; if (GAME.mode === 'wing') WING.g.position.y += sube;
 }
 function placeRider(t) {
   if (R.state === 'walk') { placeWalk(t); return; }

@@ -44,6 +44,8 @@ function updateCamera(dt) {
     else { want.copy(rp).addScaledVector(Hc, 4).addScaledVector(D, 3).add(V3(0, 6, 0)); look.copy(rp).add(V3(0, 1, 0)); }
   }
   if (GAME.mode === 'kite' && m < 3) look.lerp(KITE.pos, m === 0 ? 0.12 : m === 1 ? 0.3 : 0.22);   // que se vea también la cometa
+  const tz = m < 2 ? TRUCO.cerca(dt) : 0;   // girando o agarrando la tabla, se acerca para que se vea el truco
+  if (tz > 0.01) { want.sub(rp).multiplyScalar(1 - 0.52 * tz).add(rp); look.lerp(V3(rp.x, rp.y + 0.7, rp.z), 0.7 * tz); }
   // surfeando la ola: la cámara se pone delante de la ola (por el lado de la playa), de lado y por encima, como en las fotos;
   // así la cresta no tapa al rider y se ve la pared de la ola detrás
   const sk = R.surf || 0;
@@ -52,7 +54,7 @@ function updateCamera(dt) {
   } else if (sk > 0.01 && m < 3) {
     want.lerp(V3(rp.x + 11 * SPOT.dx, rp.y + 3.6, rp.z + 11 * SPOT.dz), sk); look.lerp(V3(rp.x - 3 * SPOT.dx, rp.y + 1.3, rp.z - 3 * SPOT.dz), sk);   // siempre desde la playa: izquierda y derecha no cambian
   }
-  const k = amort(dt, m === 2 ? 7 : R.sw ? (R.sw.air ? 8 : 3) : 4);
+  const k = amort(dt, m === 2 || tz > 0.01 ? 7 : R.sw ? (R.sw.air ? 8 : 3) : 4);
   CAM.off = (CAM.off || want.clone().sub(rp)).lerp(want.sub(rp), k);
   CAM.lookOff = (CAM.lookOff || look.clone().sub(rp)).lerp(look.sub(rp), amort(dt, 6));
   const gira = m < 4 && RUMBO.navega();   // lo que haya movido el dedo (rumbo.js)
