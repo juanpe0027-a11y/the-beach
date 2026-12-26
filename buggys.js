@@ -144,7 +144,7 @@ const BUGGYS = (() => {
   const KA = { ...K0, mo: 0, l: 1.5, w: 0.84, ax: 1.03, tk: 0.7, r: 0.33, seat: [-0.18, 0.02, -0.36], door: [-0.1, 1.34], vm: [19, 6, 16.4] };
   const KB = { ...K0, mo: 1, l: 1.55, w: 0.9, ax: 1.11, tk: 0.76, r: 0.365, seat: [-0.16, 0.06, -0.36], door: [-0.1, 1.42], vm: [19.5, 6, 16.8] };
   const L = [KA, KB, KA, KB].map((K, i) => {
-    const [x, z] = PISTA.box(i), c = mkCar({ x, z, h: -Math.PI / 2 }, K);
+    const [x, z, h] = PISTA.box(i), c = mkCar({ x, z, h }, K);
     c.m = BUGMOD.haz(K.mo, c);
     CARS.push(c);
     posa(c, -1, false);

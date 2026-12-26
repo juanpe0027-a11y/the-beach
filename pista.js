@@ -248,8 +248,8 @@ const PISTA = (() => {
     }
   }
 
-  // ---- el aparcamiento, junto a la salida: cuatro plazas, un toldo y el cartel
-  const box = i => [-56 + i * 4.2, 221.4];
+  // ---- el aparcamiento, antes de la salida: cuatro plazas en batería que apuntan a la línea, un toldo y el cartel
+  const BH = -Math.PI / 4, box = i => [-93.2 + i * 4.2, 221.6, BH];   // se arranca de frente y se llega a la salida sin dar marcha atrás
   {
     const [x0, z0] = [-66.5, 222], y = Y(x0, z0);
     for (const [a, b] of [[-2.4, -2], [2.4, -2], [-2.4, 2], [2.4, 2]]) {
@@ -277,7 +277,7 @@ const PISTA = (() => {
       [x0 + a, y + 0.56, z0 - 1.2], [Math.PI / 2, 0, 0]]);
     choca(x0, z0 + 1, 0.9);
     choca(x0 + 1.95, z0 - 1.2, 0.5);
-    for (let i = 0; i <= 4; i++) P.push([new T.BoxGeometry(0.14, 0.05, 4), 0xf1ede2, [box(i)[0] - 2.1, Y(box(i)[0] - 2.1, 221.4) + 0.02, 221.4]]);
+    for (let i = 0; i <= 4; i++) P.push([new T.BoxGeometry(0.14, 0.05, 4.6), 0xf1ede2, [box(i)[0] - 2.1, Y(box(i)[0] - 2.1, 221.6) + 0.02, 221.6], [0, -BH - Math.PI / 2, 0]]);
     const kx = -37.4, kz = 219.4, m = cartel(512, 320, (c, w, h) => {
       c.fillStyle = '#e9dfca';
       c.fillRect(0, 0, w, h);

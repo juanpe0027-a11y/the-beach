@@ -67,6 +67,7 @@ function buildCalles() {
     const v = i16(L.v), ix = u32(L.i), uv = L.u && i16(L.u), y = lift[L.n], Gs = new Map(), m = MAT(0xffffff, L.n === 'asfalto' ? 0.95 : 0.88, 0, { map: tex[L.n], envMapIntensity: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     for (let t = 0; t < ix.length; t += 3) {   // en trozos de medio kilómetro
       if (L.n === 'acera' && APARCA.dentro((v[ix[t] * 2] + v[ix[t + 1] * 2] + v[ix[t + 2] * 2]) / 30, (v[ix[t] * 2 + 1] + v[ix[t + 1] * 2 + 1] + v[ix[t + 2] * 2 + 1]) / 30)) continue;   // el parking no tiene acera
+      if (L.n !== 'asfalto' && PASEO.dentro((v[ix[t] * 2] + v[ix[t + 1] * 2] + v[ix[t + 2] * 2]) / 30, (v[ix[t] * 2 + 1] + v[ix[t + 1] * 2 + 1] + v[ix[t + 2] * 2 + 1]) / 30)) continue;
       const k = K(v[ix[t] * 2] / 10); let g = Gs.get(k); if (!g) Gs.set(k, g = { G: new Geo(), M: new Map() });
       for (let q = 0; q < 3; q++) {
         const i = ix[t + q]; let j = g.M.get(i);
@@ -183,7 +184,7 @@ function buildCalles() {
     for (const o of along(l, 2)) {
       if (cls(o.x, o.z) === 1 || cls(o.x, o.z) === 2 || gH0(o.x, o.z) < 0.5) { last = -1; continue; }
       const k = WG.p.length / 3; d++; for (const s of [-1, 1]) { const x = o.x - Math.sin(o.a) * s, z = o.z + Math.cos(o.a) * s; WG.v(x, Math.max(gH0(x, z), gH0(o.x, o.z)) + 0.09, z, 0, 1, 0, (s + 1) / 2, d); }
-      if (last >= 0) WG.i.push(k - 2, k, k - 1, k - 1, k, k + 1); last = k;
+      if (last >= 0) WG.i.push(k - 2, k - 1, k, k - 1, k + 1, k); last = k;
     }
   }
   { const o = new T.Mesh(WG.build(), MAT(0xffffff, 0.9, 0, { map: wt, side: T.DoubleSide })); o.receiveShadow = true; world.add(o); }

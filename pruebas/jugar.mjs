@@ -113,6 +113,11 @@ async function partida() {
     ['tirarse de cabeza a la piscina', `COMPLEJO.llega();setTimeout(()=>document.getElementById('bPis').click(),700)`, 4500, `WK.ph==='nado'&&COMPLEJO.piscina(R.x,R.z)&&!NAD.S.clava`],
     ['nadar hasta el borde de la piscina', `IN.kb.KeyW=true`, 6000, `(IN.kb.KeyW=false,WK.ph==='nado'&&NAD.S.lab==='SALIR DEL AGUA')`],
     ['salir de la piscina', `IN.kb.Enter=true`, 1800, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible&&!COMPLEJO.piscina(R.x,R.z)&&canWalk(R.x,R.z))`],
+    ['sentarse en el bar y que venga la camarera', `const p=nearestSpot(...TERRAZA.W(5.9,8.2),canWalk,20);landAt(...p);MAREO.t=0;SENTAR.sienta(TERRAZA.asientos.findIndex(a=>a.i===2&&a.k===3))`, 22000,
+      `WK.ph==='mesa'&&TERRAZA.K.st==='nota'&&!document.getElementById('barPide').hidden`],
+    ['pedir una cerveza y que la traiga con olivas', `document.querySelector('#barPide [data-k=cerveza]').click()`, 24000, `SENTAR.S.k==='cerveza'&&SENTAR.S.q===3`],
+    ['un trago marea un minuto y se pasa', `SENTAR.trago();setTimeout(()=>{window.__m=MAREO.t;MAREO.t=.5},3600)`, 6000, `(__m>55&&MAREO.t===0&&SENTAR.S.q===2)`],
+    ['levantarse del bar', `IN.btn.exit=true`, 700, `(IN.btn.exit=false,WK.ph==='free'&&canWalk(R.x,R.z))`],
     ['las terrazas de la avenida se pintan y cierran el paso', `landAt(...nearestSpot(815,300,footOK,60))`, 900, `URB.near.some(([m,x,z])=>m.visible&&Math.hypot(x-818,z-322)<25)&&OBST.some(o=>Math.hypot(o[0]-818,o[1]-319)<9)`],
   ];
   for (const [n, haz, ms, bien] of P) {
@@ -175,6 +180,18 @@ async function buggys() {
   const alto = await hasta(`CTL.SITIOS[0].f==='alto'`, 5000); await js('window.__fr=setInterval(()=>{CAR.v=0},30)');
   const pide = alto && await hasta(`CTL.SITIOS[0].f==='pide'&&CTL.SITIOS[0].q`, 25000); if (pide) await js('CTL.da()');
   di(pide && await hasta('BUGGYS.L[0].den===1', 12000), 'en el control lo denuncian por el tubo de escape', await js('return CTL.SITIOS[0].f'));
+  // las persecuciones acaban al minuto, y antes si te pones a jugar
+  await js(`clearInterval(__fr);{const S=CTL.SITIOS[0];CTL.coloca(S);setPh('free');landAt(...nearestSpot(S.x-30,S.z,canWalk,60));CTL.fuga(S,'prueba');S.t=59.5;S.far=0}`);
+  di(await hasta(`CTL.SITIOS[0].f==='vuelve'`, 4000), 'la persecución del control acaba al minuto', await js('return CTL.SITIOS[0].f'));
+  await js(`{const S=CTL.SITIOS[0];CTL.coloca(S);CTL.fuga(S,'prueba');FUT.entra(5)}`); di(await hasta(`CTL.SITIOS[0].f!=='caza'`, 6000), 'si te pones a jugar, dejan de buscarte'); await js('FUT.sal()');
+  await js(`{const u=UNITS[1],c=u.cars[0];polSnap(u);const p=nearestSpot(c.x+20,c.z,canWalk,60);landAt(...p);Object.assign(u,{m:'chase',c,free:false,tc:59.5,imm:0});for(const q of u.cops){[q.x,q.z]=copDoor(q.car,1);setCop(q,'run')}Object.assign(c,{used:true,seat:1,off:false});CAR=c;setPh('drive')}`);
+  di(await hasta('UNITS[1].paz', 4000) && (await espera(1500), await js(`return WK.ph==='drive'`)), 'y la del quad robado, también'); await js(`setPh('free');polSnap(UNITS[1])`);
+  // con una cerveza encima: positivo, multa, y no te dejan seguir hasta que se pasa
+  await js(`const S=CTL.SITIOS[0],c=BUGGYS.L[0];clearInterval(__fr);CTL.coloca(S);S.imm=0;setPh('free');Object.assign(c,{x:S.x-32,z:S.z,h:0,vh:0,v:4,used:true,seat:1,off:false});CAR=c;setPh('drive');MAREO.bebe();R.score=1000`);
+  const alto2 = await hasta(`CTL.SITIOS[0].f==='alto'`, 5000); await js('window.__fr=setInterval(()=>{CAR.v=0},30)');
+  const pide2 = alto2 && await hasta(`CTL.SITIOS[0].f==='pide'&&CTL.SITIOS[0].q`, 25000); if (pide2) await js('MAREO.t=40;CTL.da()');
+  const posi = pide2 && await hasta('CTL.SITIOS[0].sop===2&&R.score===700', 14000); await espera(6500);
+  const sigue = await js(`return CTL.SITIOS[0].f==='mira'&&(MAREO.t=.3,true)`); di(posi && sigue && await hasta(`CTL.SITIOS[0].f==='vuelve'||CTL.SITIOS[0].f==='libre'`, 5000), 'con cerveza da positivo y espera a que se le pase', await js('return CTL.SITIOS[0].f'));
   await js(`clearInterval(__fr);setPh('free');landAt(PLACES[0][1],PLACES[0][2])`);
 }
 
@@ -272,7 +289,7 @@ async function colgado() {
   };
   const go = `!document.getElementById('go').disabled&&typeof document.getElementById('go').onclick==='function'`, dice = t => `document.getElementById('loadLine').textContent.includes('${t}')`;
   // un archivo del principio que tarda: sin errores en rojo, con aviso y botón, y luego arranca solo
-  servidor.retiene('calles.js'); await abre(); await hasta(`document.getElementById('loadPct')`, 10000); await js('AVANCE.tope=2500');
+  servidor.retiene('calles.js'); await abre(); await hasta(`document.getElementById('loadPct')&&window.AVANCE`, 10000); await js('AVANCE.tope=2500');
   di(await hasta(`document.querySelector('#loadAy button')`, 9000), 'un archivo no llega: lo dice y deja reintentar'); await espera(5000);
   di(!errores.length && !await js(`return document.getElementById('err').textContent`), 'y mientras espera no salen errores', unicos().join(' · '));
   servidor.suelta(); di(await hasta(go, 60000), 'cuando llega, sigue solo');

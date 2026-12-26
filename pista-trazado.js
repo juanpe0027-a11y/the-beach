@@ -125,7 +125,7 @@ const TRAZO = (() => {
     return false;
   };
   // lo que tiene que estar despejado de matas: la pista y su aparcamiento
-  const libre = (x, z, m) => x > -150 && x < 80 && z > 90 && z < 235 && (en(x, z, m) || x > -72 - m && x < -33 + m && z > 214 && z < 226 + m);
+  const libre = (x, z, m) => x > -150 && x < 80 && z > 90 && z < 235 && (en(x, z, m) || x > -101 - m && x < -33 + m && z > 214 && z < 227 + m);
   const caja = (x, z, m = 0) => x > X0 - m && z > Z0 - m && x < X0 + GX * P + m && z < Z0 + GZ * P + m;
   const barro = (x, z) => {
     if (!caja(x, z)) return 0;

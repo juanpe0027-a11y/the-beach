@@ -669,7 +669,7 @@ body.buz #mpEq {
   display: block;
 }
 /* subirse a un barco, las escaleras y la documentación */
-:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut, #bTen, #bBas, #bPis, #bGru, #bCar, #bCaj) {
+:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut, #bTen, #bBas, #bPis, #bGru, #bCar, #bCaj, #bSil) {
   padding: 13px 20px 13px 50px !important;
   border: 3px solid #fff !important;
   border-radius: 16px !important;
@@ -1993,7 +1993,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #bPis,
 #bGru,
 #bCar,
-#bCaj {
+#bCaj, #bSil {
   position: fixed;
   z-index: 4;
   left: 50%;
@@ -2010,7 +2010,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #bPis::first-letter,
 #bGru::first-letter,
 #bCar::first-letter,
-#bCaj::first-letter {
+#bCaj::first-letter, #bSil::first-letter {
   text-transform: uppercase;
 }
 #hud:is(.fut, .gru) :is(#bJump, #stR, #bRun, #vid, #bArena) {
@@ -2381,7 +2381,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #bPis,
   #bGru,
   #bCar,
-  #bCaj {
+  #bCaj, #bSil {
     bottom: calc(300px + env(safe-area-inset-bottom));
   }
   #hud:is(.fut, .gru) #trick {
@@ -2580,4 +2580,22 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   bottom: calc(26px + env(safe-area-inset-bottom));
   width: 80px;
   height: 80px;
+}
+/* ---------- El mareo de la cerveza (mareo.js): cuánto queda, en pequeño */
+#marAv {
+  position: absolute;
+  left: max(14px, env(safe-area-inset-left));
+  top: 36%;
+  padding: 5px 10px;
+  border-left: 3px solid #ffbf3d;
+  border-radius: 4px 9px 9px 4px;
+  background: rgba(13, 22, 32, 0.72);
+  color: #fff;
+  font: 800 13px/1.2 var(--mbody);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  pointer-events: none;
+}
+#marAv.ve {
+  opacity: 1;
 }

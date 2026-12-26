@@ -1,6 +1,6 @@
 'use strict';
 // =====================================================================================
-//  LA AVENIDA DEL PUERTO, de las fincas del complejo al parque: los bares de los bajos con sus terrazas, la rotonda de las flores, el restaurante rojo,
+//  LA AVENIDA DEL PUERTO, de las fincas del complejo al parque: los bares de los bajos con sus terrazas, el restaurante rojo,
 //  la plaza de las velas con sus juegos, los quioscos del paseo, el restaurante de las carpas y las calles de alrededor del complejo. Ningún local lleva nombre.
 //
 //  Va antes de avenida.js, que le pide los colores de las fincas (tinta) y llama a pon(). aparcamiento.js pinta CALLES y RAYAS,
@@ -288,71 +288,6 @@ const PLAZAS = (() => {
     c.stroke();
   }
 
-  function rotonda() {   // piedra rosada y, dentro, una flor grande hecha con flores
-    const X = 601, Z_ = 247.6, R0 = 8.7, map = canvasTex(1024, 1024, c => {
-      c.translate(512, 512);
-      c.scale(512 / R0, 512 / R0);
-      const disco = (r, col) => {
-        c.fillStyle = col;
-        c.beginPath();
-        c.arc(0, 0, r, 0, TAU);
-        c.fill();
-      };
-      disco(R0 + 0.5, '#b9a08f');
-      for (let i = 0; i < 2600; i++) {   // los cantos
-        const a = Math.random() * TAU, r = 5.9 + Math.random() * 3;
-        c.fillStyle = ['#c9b0a0', '#a88674', '#d8c8ba', '#93786a', '#bfa08e'][i % 5];
-        c.beginPath();
-        c.ellipse(Math.cos(a) * r, Math.sin(a) * r, 0.13 + Math.random() * 0.1, 0.09 + Math.random() * 0.06, a, 0, TAU);
-        c.fill();
-      }
-      disco(6.1, '#e9e4d8');
-      disco(5.9, '#4d7437');
-      const mata = (x, z, r, cols, n) => {
-        for (let i = 0; i < n; i++) {
-          const a = Math.random() * TAU, q = Math.sqrt(Math.random()) * r;
-          c.fillStyle = cols[Math.random() * cols.length | 0];
-          c.beginPath();
-          c.arc(x + Math.cos(a) * q, z + Math.sin(a) * q, 0.05 + Math.random() * 0.05, 0, TAU);
-          c.fill();
-        }
-      };
-      for (let k = 0; k < 8; k++) for (let i = 0; i < 9; i++) {   // ocho pétalos
-        const a = k * TAU / 8, r = 1.5 + i * 0.43, w = 0.95 * Math.sin(Math.PI * (i + 1) / 10);
-        mata(Math.cos(a) * r, Math.sin(a) * r, w, k % 2 ? ['#7a4fb0', '#9468c8', '#5f3a96'] : ['#d6336c', '#e85a8c', '#b8264f'], 130);
-      }
-      for (let i = 0; i < 1500; i++) {
-        const a = Math.random() * TAU;
-        c.fillStyle = i % 3 ? '#f3f0e6' : '#f2c84b';
-        c.beginPath();
-        c.arc(Math.cos(a) * (5.45 + Math.random() * 0.35), Math.sin(a) * (5.45 + Math.random() * 0.35), 0.06, 0, TAU);
-        c.fill();
-      }
-      mata(0, 0, 1.1, ['#f2c84b', '#f0a93a', '#ffe08a'], 700);
-    });
-    const G = new T.CircleGeometry(R0, 48, 0, TAU), H = new T.RingGeometry(0.01, R0, 48, 8), p = H.attributes.position, y = gH0(X, Z_);
-    G.dispose();
-    for (let i = 0; i < p.count; i++) p.setZ(i, 0.12 + 0.75 * (1 - (Math.hypot(p.getX(i), p.getY(i)) / R0) ** 2));   // abombada
-    H.rotateX(-Math.PI / 2);
-    H.computeVertexNormals();
-    const m = new T.Mesh(H, MAT(0xffffff, 0.95, 0, { map, envMapIntensity: 0.4 }));
-    m.position.set(X, y, Z_);
-    m.receiveShadow = true;
-    world.add(m);
-    const Q = zona(X, Z_, 420), e = { o: [X, Z_], t: [1, 0], n: [0, 1] };
-    for (let i = 0; i < 40; i++) {   // el bordillo
-      const a = i / 40 * TAU, x = X + Math.cos(a) * R0, z = Z_ + Math.sin(a) * R0;
-      Q.M.push([new T.BoxGeometry(1.36, 0.26, 0.3), i % 2 ? 0xe8e6e0 : 0xd0cdc5, [x, y + 0.12, z], [0, -a + Math.PI / 2, 0]]);
-    }
-    for (let i = 0; i < 7; i++) {   // unas matas con flor en el centro
-      const a = i / 7 * TAU, r = i ? 0.8 : 0;
-      Q.M.push([new T.IcosahedronGeometry(0.42, 1), i % 2 ? 0x5f8c42 : 0x4f7a3a, [X + Math.cos(a) * r, y + 1.05, Z_ + Math.sin(a) * r], [i, 0, i]]);
-    }
-    Q.palo(e, 0, 0, y + 0.8, 0.05, 0.1, 0x888888);
-    OBST.push([X, Z_, 4.9]);
-    for (let i = 0; i < 12; i++) OBST.push([X + Math.cos(i / 12 * TAU) * 5.6, Z_ + Math.sin(i / 12 * TAU) * 5.6, 3]);
-  }
-
   function velas() {   // la plaza de las velas azules y blancas: baldosas, el suelo de colores y los juegos
     pinta([[887, 268.5], [938, 276.5], [929.5, 331], [903, 322], [879, 312]], 876, 264, 940, 332, 1024, 1088, c => {
       c.fillStyle = '#ded0bd';
@@ -486,7 +421,7 @@ const PLAZAS = (() => {
       local(Z, e, a, b, txt, col, y);
       terraza(Z, e, a, b, tipo, y);
     }
-    rotonda();
+    ROTONDAS.pon(zona);
     velas();
     rojo();
     quioscos();

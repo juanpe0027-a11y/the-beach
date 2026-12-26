@@ -3,6 +3,7 @@
 //  EL PARKING DE LA AVENIDA DEL PUERTO (39.665786, -0.208043): la isleta de asfalto con sus plazas en diagonal, como en la foto
 //  aérea, y lo que hay aparcado: autocaravanas, campers tipo furgón y coches. Modelos hechos aquí, sin marcas.
 //  Y los otros dos parkings: el de las pistas de tenis (pintado) y el de tierra que hay junto al parque.
+//  Y el de la travesía, junto a la última rotonda: coches en batería a los dos lados, con la furgoneta del surfista (rotondas.js).
 //  Se carga tras calles.js: la cuadrícula de la calle se cambia al cargar y calles.js pinta lo demás llamando a APARCA.
 //  Medidas a lo largo de la avenida: u hacia el norte, v hacia el mar, desde el punto del mapa que dio Juanpe.
 // =====================================================================================
@@ -20,9 +21,12 @@ const APARCA = (() => {
   // los otros dos, junto a las pistas de tenis (39.660657, -0.210680) y al lado del parque (39.659466, -0.211656), sacados de la foto aérea
   const PB = [[990, 289], [1012.5, 291], [1013.5, 297], [1027, 299.5], [1027, 312], [1041, 313], [1043.5, 320], [1041.5, 331], [1034.5, 368], [1012, 371.5], [1000, 366], [984, 357], [976, 350], [977, 340], [985, 293]];
   const PC = [[1113, 324], [1150, 332], [1174, 337], [1171, 352], [1168, 374], [1186, 380], [1229, 384], [1230, 400], [1234, 440], [1212, 438], [1190, 434], [1165, 428], [1148, 421], [1120, 410], [1102, 404], [1104, 385], [1109, 350]];
+  // el de la travesía (39.655868, -0.212427), sacado de la foto aérea: u a lo largo de la calle, v hacia tierra
+  const eb = (u, v) => [1547 + 0.918 * u + 0.396 * v, 357.8 - 0.396 * u + 0.918 * v], LIN = u => 6.2 + 0.13 * u;   // LIN: el centro de la fila de tierra
+  const PD = [eb(1.6, -2.9), eb(29.2, -2.9), eb(29.2, -8.4), eb(1.6, -8.4)], PE = [eb(-1.8, 2.9), eb(31, 2.9), eb(31, LIN(31) + 3), eb(-1.8, LIN(-1.8) + 3)];
   const ARB = []; for (let i = 0; i < TERR.T.length; i += 3) { const x = TERR.T[i] / 4, z = TERR.T[i + 1] / 4; if (enPol(PC, x, z) && !(TERR.T[i + 2] >> 8)) ARB.push([x, z]); }   // sus árboles se quedan
-  for (const [P, a, b, c, d] of [[PB, 975, 1045, 288, 373], [PC, 1101, 1236, 322, 442]]) for (let x = a + 0.5; x < b; x++) for (let z = c + 0.5; z < d; z++) if (enPol(P, x, z)) URB.inCell(x, z, P === PC && ARB.some(q => Math.hypot(q[0] - x, q[1] - z) < 1.3) ? 0 : 1);
-  const dentro = (x, z) => enPol(POL, x, z) || x > 970 && x < 1240 && (enPol(PB, x, z) || enPol(PC, x, z));
+  for (const [P, a, b, c, d] of [[PB, 975, 1045, 288, 373], [PC, 1101, 1236, 322, 442], [PD, 1540, 1590, 330, 372], [PE, 1540, 1590, 330, 372]]) for (let x = a + 0.5; x < b; x++) for (let z = c + 0.5; z < d; z++) if (enPol(P, x, z)) URB.inCell(x, z, P === PC && ARB.some(q => Math.hypot(q[0] - x, q[1] - z) < 1.3) ? 0 : 1);
+  const dentro = (x, z) => enPol(POL, x, z) || x > 970 && x < 1240 && (enPol(PB, x, z) || enPol(PC, x, z)) || x > 1540 && x < 1590 && (enPol(PD, x, z) || enPol(PE, x, z));
   const rumbo = f => { const c = Math.cos(GI[f]), s = Math.sin(GI[f]); return Math.atan2(U[1] * c + V[1] * s, U[0] * c + V[0] * s); };
   // qué hay en cada plaza: [fila, plaza, qué, color, cuánto se mete hacia dentro, al revés]
   const AUTOS = [['mar', 1, 'auto', 0, 0.9], ['mar', 4, 'auto', 1, 0.9], ['mar', 0, 'capu', 0, 0.9], ['mar', 3, 'integral', 0, 0.9], ['mar', 6, 'camper', 0xffffff, 0.3], ['mar', 8, 'camper', 0xb9bfc3, 0.3], ['sur', 0, 'camper', 0xffffff, 0, 1], ['este', 3, 'camper', 0x6f777c, 0, 1],
@@ -52,6 +56,21 @@ const APARCA = (() => {
         const ta = gr ? r < 0.1 ? 1 : r < 0.19 ? 2 : 0 : r < 0.02 ? 1 : 0; if (ta === 2 && ![[-3.4, 0], [3.4, 0], [-3.4, 2.6], [3.4, 2.6]].every(([u, v]) => libre(ec(s + u, t + v)))) continue; suelta(...ec(s, t + (ta === 2 ? 0.7 : 0) + (r - 0.2) * 0.5), HS + (f % 2 ? Math.PI : 0) + (r - 0.2) * 0.12, ta); if (ta === 2) salta = 1;
       }
     });
+  }
+  const SURF = { h: 0 };
+  {   // el de la travesía: once plazas pintadas hacia el mar y otra fila, sin pintar, en la tierra
+    const HB = Math.atan2(-0.918, -0.396), HL = Math.atan2(0.918, 0.396) + 0.13;
+    for (let i = 0; i <= 11; i++) RAY.push([eb(1.65 + i * 2.5, -3.2), eb(1.65 + i * 2.5, -8.2)]);
+    for (let i = 0; i < 11; i++) {
+      if (i === 4 || IS_MOBILE && i % 3 === 0) continue;
+      mete([0, 1, 0, 2, 0, 1, 1, 0, 2, 0, 1][i], [0, 3, 0, 5, 0, 8, 2, 6, 1, 4, 9][i], ...eb(2.9 + i * 2.5, -5.6 - 0.3 * RND()), HB + (i % 4 ? 0 : Math.PI));
+    }
+    for (let i = 0; i < 11; i++) {
+      const u = 2.2 + i * 2.65, [x, z] = eb(u, LIN(u) + 0.3 * RND());
+      if (i === 1) Object.assign(SURF, { x, z, h: HL + Math.PI });   // el hueco del surfista
+      else if (i === 2) AUTOS.push(SURF.furgo = { k: 'furgo', c: 0, x, z, h: HL, l: 2.35, w: 0.95, n: 1 });
+      else if (!IS_MOBILE || i % 3) mete([1, 0, 0, 0, 2, 0, 1, 0, 0, 2, 1][i], [6, 0, 0, 0, 0, 7, 2, 8, 0, 3, 0][i], x, z, HL + (i % 3 ? 0 : Math.PI) + (RND() - 0.5) * 0.08);
+    }
   }
   for (const o of AUTOS) if (o.k === 'camper') o.v = 0; AUTOS.find(o => o.k === 'camper').v = 1;   // solo una lleva la rosa de los vientos
 
@@ -95,7 +114,7 @@ const APARCA = (() => {
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(p, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(nn, 3)); G.setAttribute('uv', new T.Float32BufferAttribute(t, 2)); return G;
   }
   // ---- el dibujo, dos veces: el color y lo que brilla cada cosa
-  const COL = { chapa: ['#f0f1f0', 0.3], negro: ['#101214', 0.32], luna: ['#0b1216', 0.05], cerco: ['#050607', 0.5], plas: ['#1d1f21', 0.72], junta: ['#6d7376', 0.7], faro: ['#dfe8ec', 0.08], farod: ['#4a5459', 0.1], rojo: ['#a80f12', 0.12], ambar: ['#e07a12', 0.2], placa: ['#f1f1ec', 0.5], plata: ['#b9bfc2', 0.3], blanco: ['#f7f8f8', 0.35], gris: ['#5a6166', 0.35], naranja: ['#e2902a', 0.4], tela: ['#2c3236', 0.12], crema: ['#e9dfc6', 0.4], tierra: ['#7a5236', 0.4], ocre: ['#c99a5b', 0.4], hueco: ['#040405', 0.95] };
+  const COL = { chapa: ['#f0f1f0', 0.3], negro: ['#101214', 0.32], luna: ['#0b1216', 0.05], cerco: ['#050607', 0.5], plas: ['#1d1f21', 0.72], junta: ['#6d7376', 0.7], faro: ['#dfe8ec', 0.08], farod: ['#4a5459', 0.1], rojo: ['#a80f12', 0.12], ambar: ['#e07a12', 0.2], placa: ['#f1f1ec', 0.5], plata: ['#b9bfc2', 0.3], blanco: ['#f7f8f8', 0.35], gris: ['#5a6166', 0.35], naranja: ['#e2902a', 0.4], tela: ['#2c3236', 0.12], crema: ['#e9dfc6', 0.4], tierra: ['#7a5236', 0.4], ocre: ['#c99a5b', 0.4], hueco: ['#040405', 0.95], hueso: ['#ebe6d6', 0.3], granate: ['#a02a22', 0.3], carbon: ['#2c2d2f', 0.35] };
   function hoja(e, dib, b, fondo = 'chapa') {   // b: lo que brilla, en vez del color. fondo: null, transparente (venta.js)
     const W = IS_MOBILE ? 1024 : 2048, k = W / 2; return canvasTex(W, W, c => {
       const f = n => b ? `rgb(0,${COL[n][1] * 255 | 0},0)` : COL[n][0]; c.clearRect(0, 0, W, W); if (fondo) { c.fillStyle = f(fondo); c.fillRect(0, 0, W, W); }
@@ -113,6 +132,7 @@ const APARCA = (() => {
       const { L, H } = e, lado = (fn, x0, y0, sx, sy, ox) => { c.save(); c.translate(x0 + ox * sx, y0); c.scale(sx, -sy); fn(D); c.restore(); };
       D.zona(0, 0, W, k, () => lado(dib.lado, 0, k, W / (2 * L), k / H, L)); D.zona(0, k, W / 3, k, () => lado(dib.frente, 0, W, W / 3 / 2.4, k / H, 1.2));
       D.zona(W / 3, k, W / 3, k, () => { c.save(); c.translate(W / 3 + W / 6, W); c.scale(-W / 3 / 2.4, -k / H); dib.cola(D); c.restore(); });
+      if (dib.techo) D.caja(dib.techo, 2 * W / 3, k, W / 3, k, 0);
     }, { data: !!b });
   }
   function pinta(e, dib) {
@@ -232,10 +252,45 @@ const APARCA = (() => {
   // =====================================================================================
   function pon(asfalto, raya) {
     const tierra = canvasTex(512, 512, c => { c.fillStyle = '#a39a8f'; c.fillRect(0, 0, 512, 512); for (let i = 0; i < 30000; i++) { const g = 110 + Math.random() * 110 | 0, q = 1 + Math.random() * 2.4; c.fillStyle = `rgba(${g},${g * 0.95 | 0},${g * 0.87 | 0},.3)`; c.fillRect(Math.random() * 512, Math.random() * 512, q, q); } for (let i = 0; i < 26; i++) { const x = Math.random() * 512, y = Math.random() * 512, q = 30 + Math.random() * 90, g = c.createRadialGradient(x, y, 0, x, y, q); g.addColorStop(0, `rgba(${Math.random() < 0.5 ? '96,88,78' : '196,186,170'},.22)`); g.addColorStop(1, 'rgba(120,110,100,0)'); c.fillStyle = g; c.fillRect(x - q, y - q, 2 * q, 2 * q); } }, { repeat: true });
-    for (const P of [POL, PB, ...PLAZAS.CALLES]) suelo(P, asfalto, 4); suelo(PC, MAT(0xffffff, 0.98, 0, { map: tierra, envMapIntensity: 0.4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), 4);
+    for (const P of [POL, PB, PD, ...PLAZAS.CALLES]) suelo(P, asfalto, 4);
+    const mt = MAT(0xffffff, 0.98, 0, { map: tierra, envMapIntensity: 0.4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    for (const P of [PC, PE]) suelo(P, mt, 4);
+    tapia();
     // los troncos que marcan el borde del de tierra
     { const L = []; for (const [i, j] of [[0, 1], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13], [13, 14]]) { const [a, b] = PC[i], [c, d] = PC[j], l = Math.hypot(c - a, d - b), h = -Math.atan2(d - b, c - a); for (let q = 1.2; q < l - 1; q += 2.4) { const x = a + (c - a) * q / l, z = b + (d - b) * q / l; L.push({ x, y: gH0(x, z) + 0.17, z, ry: h }); } } inst(new T.BoxGeometry(2.1, 0.3, 0.24), MAT(0xb8a184, 0.95), L, world); }
     resto(raya);
+  }
+  function tapia() {   // la del fondo, con sus pintadas
+    const A = eb(-2, LIN(-2) + 3.3), B = eb(33, LIN(33) + 3.3), L = Math.hypot(B[0] - A[0], B[1] - A[1]);
+    const TXT = [['MAR', '#e2603a', '#1c2f5a'], ['OLAS', '#37a3c8', '#0f2230'], ['¡SURF!', '#f2c230', '#8a1f3a'], ['PUERTO', '#6fbf5a', '#17301a'], ['LEVANTE', '#d44a86', '#f4f0e6'], ['SAL Y SOL', '#8a62c4', '#1a1226'], ['VERANO', '#f08a2c', '#27303a']];
+    const map = canvasTex(2048, 128, (c, w, h) => {
+      c.fillStyle = '#cfc6b4';
+      c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 500; i++) {
+        c.fillStyle = `rgba(${Math.random() < 0.5 ? '110,98,82' : '236,230,218'},.12)`;
+        c.fillRect(Math.random() * w, Math.random() * h, 20 + Math.random() * 60, 4 + Math.random() * 22);
+      }
+      c.textBaseline = 'middle';
+      c.lineJoin = 'round';
+      TXT.forEach(([t, a, b], i) => {
+        c.save();
+        c.translate(60 + i * 285, 70);
+        c.rotate((i % 2 ? 1 : -1) * 0.04);
+        c.font = `italic 900 ${78 - 3 * t.length}px Impact, Arial`;
+        c.lineWidth = 14;
+        c.strokeStyle = b;
+        c.strokeText(t, 0, 0, 240);
+        c.fillStyle = a;
+        c.fillText(t, 0, 0, 240);
+        c.restore();
+      });
+    }), x = (A[0] + B[0]) / 2, z = (A[1] + B[1]) / 2, liso = MAT(0xb9b09e, 0.95), pi = MAT(0xffffff, 0.95, 0, { map }), m = new T.Mesh(new T.BoxGeometry(L, 2.3, 0.2), [liso, liso, liso, liso, pi, pi]);
+    m.position.set(x, gH0(x, z) + 0.95, z);
+    m.rotation.y = -Math.atan2(B[1] - A[1], B[0] - A[0]);
+    m.castShadow = m.receiveShadow = true;
+    world.add(m);
+    for (let q = 0; q <= L; q += 0.6) OBST.push([A[0] + (B[0] - A[0]) * q / L, A[1] + (B[1] - A[1]) * q / L, 0.34]);
+    OBST.push([SURF.x, SURF.z, 0.4]);
   }
   function suelo(POL, asfalto, K, sube = 0, uv = 7) {
     const G = new Geo(), n = POL.length, F = T.ShapeUtils.triangulateShape(POL.map(p => new T.Vector2(...p)), []), alto = (x, z) => gH0(x, z) + 0.052 + sube;
@@ -260,5 +315,5 @@ const APARCA = (() => {
       }
     }
   }
-  return { SITIO: AUTOS.find(o => o.k === 'venta'), cuerpo, hoja, POL, PB, PC, enPol, dentro, AUTOS, FILA, at, uv, pon, suelo };
+  return { SURF, PD, PE, SITIO: AUTOS.find(o => o.k === 'venta'), cuerpo, hoja, POL, PB, PC, enPol, dentro, AUTOS, FILA, at, uv, pon, suelo };
 })();

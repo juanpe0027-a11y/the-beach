@@ -3,7 +3,7 @@
 //  LOS ICONOS: un solo juego de dibujos, todos con el mismo trazo, en lugar de emojis (que en cada móvil salen distintos).
 //  Se usan por su nombre: ICO.svg('kite') da el dibujo para meterlo en una página; ICO.pon(el, 'kite', 'Kite') lo pone en un botón con su texto;
 //  ICO.fondo(el, 'kite') lo pone de fondo, para los botones a los que el juego les cambia el texto; ICO.pinta(g, 'kite', x, y, 18), en un lienzo.
-//  Son de Tabler Icons (https://tabler.io/icons, licencia MIT, © Paweł Kuna), salvo kite, wing, surf, sup, wake, quad, car-4wd y salto, dibujados para el juego.
+//  Son de Tabler Icons (https://tabler.io/icons, licencia MIT, © Paweł Kuna), salvo silla, vaso, kite, wing, surf, sup, wake, quad, car-4wd y salto, dibujados para el juego.
 //  Para añadir uno: su nombre y, detrás, los trazos («d») de su SVG de 24 × 24.
 // =====================================================================================
 const ICO = (() => {
@@ -101,6 +101,8 @@ const ICO = (() => {
       + 'a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065M9 12a3 3 0 1 0 6 0'
       + 'a3 3 0 0 0 -6 0',
     'share-3': 'M13 4v4c-6.575 1.028 -9.02 6.788 -10 12c-.037 .206 5.384 -5.962 10 -6v4l8 -7l-8 -7',
+    silla: 'M7 3v18M7 12h10v9M7 6h2',
+    vaso: 'M6 4h12l-1.500 16h-9zM6.500 9h11',
     shield: 'M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3',
     speedboat: 'M2 17h14.4a3 3 0 0 0 2.5 -1.34l3.1 -4.66h-6.23a4 4 0 0 0 -1.49 .29l-3.56 1.42a4 4 0 0 1 -1.49 .29h-5.73l-1.5 4M6 13l1.5 -5M6 8h8l2 3',
     star: 'M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245',
@@ -142,7 +144,7 @@ const ICO = (() => {
     g.stroke(CAMINO[n] ||= new Path2D(D[n] || D['map-pin'])); g.restore();
   }
   // qué dibujo le toca a un botón según lo que pone
-  const PONE = [[/PONERSE|QUITARSE|EQUIPO/, 'scuba-mask'], [/KITE/, 'kite'], [/WING/, 'wing'], [/PÁDEL/, 'sup'], [/COGER TABLA|SURF/, 'surf'], [/MATERIAL/, 'hanger-2'], [/CORRER|DEPRISA|SPRINT/, 'run'],
+  const PONE = [[/SENTARSE/, 'silla'], [/BEBER/, 'vaso'], [/LLAMAR/, 'hand-stop'], [/PONERSE|QUITARSE|EQUIPO/, 'scuba-mask'], [/KITE/, 'kite'], [/WING/, 'wing'], [/PÁDEL/, 'sup'], [/COGER TABLA|SURF/, 'surf'], [/MATERIAL/, 'hanger-2'], [/CORRER|DEPRISA|SPRINT/, 'run'],
     [/VELERO|VELAS/, 'sailboat'], [/KAYAK/, 'kayak'], [/PANTALÁN/, 'ladder'], [/QUAD/, 'quad'], [/WAKE/, 'wake'], [/MOTO|CAMILLA/, 'jetski'], [/BARCA/, 'speedboat'],
     [/JEEP|BUGGY|4X4/, 'car-4wd'], [/COCHE|CUPÉ|BERLINA|PATRULLA|SUBIR/, 'steering-wheel'], [/FRENAR/, 'hand-stop'], [/ATRÁS/, 'arrow-back-up'], [/BAJAR|^SALIR$/, 'logout'],
     [/AGUA/, 'swimming'], [/CANCELAR/, 'x'], [/VUELTA/, 'rotate'], [/SALTO|PUMP|SALTAR/, 'salto'], [/TRUCO/, 'star'], [/CURAR|LEVANTAR/, 'first-aid-kit'],
