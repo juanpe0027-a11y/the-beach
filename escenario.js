@@ -107,7 +107,8 @@ scene.add(sky);
     fragmentShader: SKY_GLSL + `varying vec3 vD; void main(){ gl_FragColor = vec4(skyColor(normalize(vD)), 1.0); }`, side: T.BackSide });
   const es = new T.Scene(); es.add(new T.Mesh(new T.SphereGeometry(100, 32, 16), envMat));
   const pm = new T.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(es, 0, 0.1, 500).texture;
+  scene.userData.entorno = () => pm.fromScene(es, 0, 0.1, 500).texture;   // se puede repetir: si el móvil apaga la gráfica, se pierde (memoria.js)
+  scene.environment = scene.userData.entorno();
 }
 
 const hemi = new T.HemisphereLight(0xcfe6ff, 0x5b5145, 0.35); scene.add(hemi);

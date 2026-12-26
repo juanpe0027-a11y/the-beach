@@ -154,10 +154,29 @@ async function menus() {
   await js(`clearInterval(__mi);EQUIPO.sal();BUC.leave();NET.connected=__mc;peerGone('amigo')`);
   await mandos();
   await buggys();
+  await motos();
   await puerto();
   if (errores.length > antes) di(false, 'menús y equipos sin errores', [...new Set(errores.slice(antes))].join(' · '));
 }
 
+// las motos de motocross: subirse, saltar con impulso, un mortal que se clava, caerse por pasarse de vuelta y levantarla
+async function motos() {
+  await js(`landAt(...PLACES.find(p=>/motocross/.test(p[0])).slice(1))`);
+  di(await hasta(`WK.ph==='free'&&MOTOX.L.some(c=>Math.hypot(c.x-R.x,c.z-R.z)<6)`, 3000), 'el sitio del mapa deja al lado de las motos');
+  await js(`CAR=MOTOX.L[0];beginCar()`); di(await hasta(`WK.ph==='drive'&&CAR.K.cross`, 12000), 'subirse a la moto de motocross');
+  // la lleva recta a la rampa grande, pulsa el impulso al final y gira hacia atrás: suelta en lo verde, o no suelta nunca
+  const salta = suelta => js(`return JSON.stringify(await new Promise(fin=>{
+    const c=CAR,j=TRAZO.SALTOS[3],[x,z,h]=TRAZO.punto(j.s-26);Object.assign(c,{x,z,h,vh:h,v:15,st:0,off:false});MOTOX.quita(c);
+    const u0=MOTOX.ultimo,t0=GAME.t;let ya=false;IN.btn.gas=true;
+    const p=()=>{const B=c.mx||{},aire=MOTOX.volando(c),q=TRAZO.donde(c.x,c.z);
+      if(!aire&&q){const o=TRAZO.punto(q[0]+7);IN.L.x=clamp(angDiff(c.h,Math.atan2(o[1]-c.z,o[0]-c.x))*2.2,-1,1);const l=MOTOX.labio(c);IN.btn.caba=l!==null&&l<.14;}
+      else{IN.btn.caba=false;IN.L.x=0;if(${suelta}&&B.fl&&B.fl.v&&TRUCO.verde(B.fl,TAU)&&Math.abs(B.fl.a)>3)ya=true;IN.L.y=ya||B.air<.13?0:-1;}
+      if(MOTOX.ultimo!==u0||GAME.t-t0>9){IN.btn.gas=IN.btn.caba=false;IN.L.x=IN.L.y=0;setTimeout(()=>fin(MOTOX.ultimo!==u0?MOTOX.ultimo:null),400);}else requestAnimationFrame(p);};p();}))`)
+    .then(JSON.parse);
+  const a = await salta(true); di(a && a.imp > 0 && a.met > 12, 'salta la rampa con impulso', a && a.met + ' m'); di(a && a.como !== 'caida' && a.N.includes('Backflip'), 'mortal hacia atrás', JSON.stringify(a));
+  const b = await salta(false); di(b && b.como === 'caida' && await hasta(`WK.ph==='free'&&MOTOX.L[0].mx.tum`, 3000), 'si no suelta a tiempo, se cae y la moto queda tumbada', JSON.stringify(b));
+  await espera(1800); await js(`CAR=MOTOX.L[0];landAt(...nearestSpot(CAR.x+1.6,CAR.z+1,canWalk,9));beginCar()`); di(await hasta(`WK.ph==='drive'&&!CAR.mx.tum`, 15000), 'la levanta y vuelve a subirse'); await js(`CAR.v=0;setPh('free')`);
+}
 // los buggys del circuito: subirse, saltar, el barro, la crono de tres vueltas, y el control, que los denuncia por el tubo de escape
 const enPista = (i, s, v = 0) => `setPh('free');R.state='walk';{const c=BUGGYS.L[${i}],p=TRAZO.punto(${s});
   Object.assign(c,{x:p[0],z:p[1],h:p[2],vh:p[2],v:${v},used:true,seat:1,off:false,hb:0});c.bu=null;CAR=c;BUGGYS.posa(c,-1);setPh('drive')}`;

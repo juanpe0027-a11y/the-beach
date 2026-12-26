@@ -86,6 +86,11 @@ function sigue() { GAME.menu = GAME.paused = false; $('menu').hidden = true; $('
 $el('otra').onclick = () => { deNuevo(); $('go').onclick(); };
 function deNuevo() { GAME.menu = GAME.paused = GAME.running = false; document.body.classList.remove('enmenu'); beginShore(); goTxt(); }
 addEventListener('keydown', e => { if (!GAME.menu) return; if (e.code === 'Escape' && !VID.nuevo()) sigue(); if (!/INPUT|TEXTAREA/.test(e.target.tagName || '')) e.stopImmediatePropagation(); }, true);
+// la cámara y los mandos, ya en su sitio antes de enseñarlos: si no, por un momento salía la barra del kite y la cámara venía desde lejos
+function salen() {
+  if (WK.ph === 'free') { WK.look = null; camWalk(9); }
+  hud(); drawSticks(); SALIDA.tick(); RUMBO.tick(0); drawMap(); $('hud').hidden = false; MENUS.mira();
+}
 $el('go').onclick = () => {
   if (!$('nick').value.trim()) {   // sin nombre no se entra: lo ven los demás encima de tu personaje
     const r = $('nick').closest('.nickrow'); r.classList.remove('falta'); void r.offsetWidth; r.classList.add('falta'); $('nick').placeholder = 'Pon tu nombre para entrar'; $('nick').focus(); return;
@@ -97,9 +102,7 @@ $el('go').onclick = () => {
   beginShore(); R.score = 0; CAM.off = null; CAM.h = R.h; setCam(CAM.mode); stickWords(); snapKite();
   REC.lastScore = 0; REC.counted = false; REC.bestTrick = ''; REC.bestTrickPts = 0; REC.saveT = 10;
   say('COGE TU MATERIAL<small>kite · wing foil · pádel surf · jeep · quad</small>', 'clean', 3); VID.sale(); msg('VIENTO ' + WIND.name.toUpperCase() + ' ' + WIND.kn.toFixed(0) + ' KN', 2.2);
-  // la cámara y los mandos, ya en su sitio antes de enseñarlos: si no, por un momento salía la barra del kite y la cámara venía desde lejos
-  if (WK.ph === 'free') { WK.look = null; camWalk(9); }
-  hud(); drawSticks(); SALIDA.tick(); RUMBO.tick(0); drawMap(); $('hud').hidden = false; MENUS.mira();
+  if (GAME.listo) salen();   // con mala conexión se puede entrar antes de que llegue todo: entonces los enseña arranque.js
   PANT.entra(); if (PANT.ios && !PANT.app() && !PANT.puede && !PANT.visto()) PANT.guia(true);
 };
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); sprayMat.uniforms.uScale.value = innerHeight * 0.5; });

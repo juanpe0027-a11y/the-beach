@@ -100,6 +100,7 @@
     }; m.customProgramCacheKey = () => 'agua' + (m === waterFarMat); m.needsUpdate = true;
   }
 
+  MAQ.alRehacer(() => { for (const t in env) delete env[t]; });   // las nubes se repiten solas en cada pon()
   MAQ.al(n => {
     const si = n > 0, t = n > 1 ? 1 : 0; uMq.value = si ? 1 : 0; if (!si) return; skyMat.uniforms.uTarde.value = t; uLuz.value.copy(sun.color).multiplyScalar(sun.intensity);
     const a = performance.now(); nubes(); skyMat.fragmentShader = FS; skyMat.needsUpdate = true; scene.environment = entorno(t); if (!t) { HORIZON.setRGB(0.60, 0.73, 0.81); scene.fog.color.copy(HORIZON); } MAQ.info.cielo_ms = Math.round(performance.now() - a);

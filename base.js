@@ -110,7 +110,7 @@ function updateSup(dt, S, surf, H) {
   if (led) { R.leave = Math.max(0, (R.leave || 0) - dt); ix = clamp(angDiff(R.h, R.toShore ? R.toShore.a : WK.leaveH) * 2, -1, 1); iy = 1; }
   R.noW = Math.max(0, (R.noW || 0) - dt);
   if (R.wipe > 0) { R.wipe = Math.max(0, R.wipe - dt); R.x += SPOT.dx * 1.6 * dt; R.z += SPOT.dz * 1.6 * dt; R.padK = 0; R.yr = 0; R.surf = 0; R.y = surf; if (!R.wipe) R.noW = 0.5; return; }
-  if (R.sw && !surfB()) surfEnd(); if (R.sw) { surfRide(dt, ix, iy, !!fast); if (R.sw || R.wipe > 0) return; }
+  if (R.sw) { surfRide(dt, ix, iy, !!fast); if (R.sw || R.wipe > 0) return; }
   const go = Math.abs(iy) > 0.12 || Math.abs(ix) > 0.2, surfing = (R.surf || 0) > 0.5; R.power = clamp(Math.abs(iy) * (fast ? 1 : 0.7), 0.15, 1); R.charge = 0; R.foilOn = false; R.foil = 0;
   if (go && !surfing) { const p0 = R.pad || 0; R.pad = p0 + dt * (fast ? 6.6 : 4.6) * (iy < -0.12 ? -1 : 1); R.padK = lerp(R.padK || 0, 1, clamp(dt * 5, 0, 1)); if (Math.floor(p0 / TAU) !== Math.floor(R.pad / TAU)) { R.padS = Math.abs(ix) > 0.35 ? -Math.sign(ix) : Math.floor(R.pad / TAU) % 4 === 0 ? -(R.padS || 1) : R.padS || 1; sfxBurst(0.3, 1300, 350, 0.07); } }   // remada; para girar, rema por el lado contrario
   else R.padK = lerp(R.padK || 0, 0, clamp(dt * 3, 0, 1));
@@ -121,7 +121,7 @@ function updateSup(dt, S, surf, H) {
   const wu = waveUnder(R.x, R.z), can = !!wu && !led && !(R.noW > 0) && waveTo(H) > (surfing ? -0.5 : -0.3) && (R.v > 1.1 || surfing); R.surf = lerp(R.surf || 0, can ? 1 : 0, clamp(dt * 2.5, 0, 1));
   if (surfing) { if (!R.surfDir) R.surfDir = waveSide(H) || 1; if (Math.abs(ix) > 0.3) { const c = tmp.d.setFromMatrixColumn(camera.matrixWorld, 0); R.surfDir = waveSide(c) * Math.sign(ix) || R.surfDir; } R.yr = clamp(angDiff(R.h, SPOT.rot + Math.atan2(0.55 - iy * 0.4, R.surfDir * (Math.abs(ix) > 0.1 ? 1 : 0.55))) * 1.8, -1.3, 1.3); }
   if (wu && R.surf > 0.02) { waveRide({ dt, w: wu.w }, 0.9); R.v = lerp(R.v, 6, clamp(dt * R.surf, 0, 1)); }
-  R.wave = R.surf; if (surfB() && R.surf > 0.45 && wu && !R.sw && can) { surfStart(wu); return; }
+  R.wave = R.surf; if (R.surf > 0.45 && wu && !R.sw && can) { surfStart(wu); return; }
   if (R.surf > 0.5 && !R.surfOn) { R.surfOn = true; R.surfDir = 0; R.waveT = 0; say('¡OLA COGIDA!<small>izquierda y derecha para ir de lado a lado</small>', 'clean', 1.6); }
   if (R.surf > 0.4) R.waveT = (R.waveT || 0) + dt; else if (R.surf < 0.2 && R.surfOn) { R.surfOn = false; R.surfDir = 0; const pts = Math.round((R.waveT || 0) * 100); if (R.waveT > 1 && GAME.running) { R.score += pts; say((surfB() ? 'OLA SURFEADA' : 'OLA EN PÁDEL') + '<small>' + R.waveT.toFixed(1) + ' S · +' + pts + '</small>', 'clean', 1.6); } }
   R.h += R.yr * dt; R.turn = R.yr; const sf = R.surf > 0.5 ? surfB() ? 0.85 : 0.55 : 1;   // en la tabla de surf se corre más la ola
@@ -133,13 +133,15 @@ const pdT = { b: V3(), d: V3(), x: V3(), z: V3(), m: new T.Matrix4() };
 function poseSup(t) {
   if (surfB()) { poseSurf(t); return; }
   const surf = R.surf || 0, k = (R.padK || 0) * (1 - surf), p = R.pad || 0, s = R.padS || 1, c = Math.cos(p), pull = Math.max(0, Math.sin(p));
-  poseWalk({ sp: 0, gait: 0, cr: 0.16 + 0.1 * pull * k + 0.18 * surf, carry: 0, right: 0, kg: 0 }, HUMAN, 'sup', t);
+  // en la ola: más agachado cuanto más gira, y mete la pala por el lado de la pared (con REMO, a fondo)
+  const q = R.sw, tn = surf * clamp(Math.abs(R.yr || 0), 0, 1.3), tk = q ? q.tk || 0 : 0, hinca = q && q.pala ? surf : 0;
+  poseWalk({ sp: 0, gait: 0, cr: 0.16 + 0.1 * pull * k + 0.24 * surf + 0.16 * tn + 0.4 * tk, carry: 0, right: 0, kg: 0 }, HUMAN, 'sup', t);
   for (const [F, K, Hp, To, x, z] of [[J.fF, J.kF, J.hF, J.toeF, 0.2, 0.05 + 0.25 * surf], [J.fB, J.kB, J.hB, J.toeB, -0.2, -0.05 - 0.3 * surf]]) { F.set(x, 0.1, z); kneeIK(Hp, F, 0.43, 0.43, K); K.x += x * 0.25; To.set(x * 1.12, 0.08, z + 0.16); }
   J.ch.z += 0.1 * pull * k; J.hd.z += 0.12 * pull * k; const tw = -s * 0.14 * c * k; J.fw.set(-tw * 1.6, 0, 1).normalize(); J.sF.z -= tw * 0.5; J.sB.z += tw * 0.5; J.sF.y += 0; J.ch.x += s * 0.03 * k;
   // pala: en el agua mientras tira (de delante a los pies) y por el aire al volver. En reposo, el remo cruzado delante
   const zb = lerp(0.3, 0.28 + 0.62 * c, k), yb = lerp(0.28, pull > 0 ? -0.34 * Math.min(1, pull * 2.4) : 0.3 * Math.max(0, -Math.sin(p)), k); pdT.b.set(s * lerp(0.5, 0.47, k), yb, zb);
   pdT.d.set(-s * lerp(0.62, 0.3, k), 1.7, lerp(0.15, 0.52 - 0.46 * (zb - 0.28), k)).normalize();
-  if (surf > 0.01) { pdT.b.lerp(V3(s * 0.75, 0.05, -0.75), surf); pdT.d.lerp(V3(-s * 0.55, 0.95, 0.72).normalize(), surf).normalize(); }
+  if (surf > 0.01) { pdT.b.lerp(V3(s * 0.75, 0.05 - 0.12 * tn - 0.22 * hinca, -0.75 + 0.35 * hinca), surf); pdT.d.lerp(V3(-s * 0.55, 0.95, 0.72).normalize(), surf).normalize(); }
   pdT.z.set(0, 0, 1).addScaledVector(pdT.d, -pdT.d.z).normalize(); pdT.x.crossVectors(pdT.d, pdT.z); PADDLE.quaternion.setFromRotationMatrix(pdT.m.makeBasis(pdT.x, pdT.d, pdT.z)); PADDLE.position.copy(pdT.b).addScaledVector(pdT.d, 0.95);
   const top = V3().copy(PADDLE.position).addScaledVector(pdT.d, 0.95), mid = V3().copy(PADDLE.position).addScaledVector(pdT.d, 0.05), [A1, E1, S1, A2, E2, S2] = s > 0 ? [J.aF, J.eF, J.sF, J.aB, J.eB, J.sB] : [J.aB, J.eB, J.sB, J.aF, J.eF, J.sF];
   A1.copy(mid); A2.copy(top); E1.lerpVectors(S1, A1, 0.5); E1.x += s * 0.07; E1.y -= 0.05; E2.lerpVectors(S2, A2, 0.5); E2.x -= s * 0.09; E2.y -= 0.04; J.gF = J.gB = 1;

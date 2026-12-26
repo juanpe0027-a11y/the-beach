@@ -80,7 +80,17 @@ async function prepara({ cdp, oye }) {
     else if (m.method === 'Network.responseReceived' && m.params.response.status >= 400 && !/favicon/.test(m.params.response.url)) P.errores.push(m.params.response.status + ' ' + m.params.response.url);
   });
   P.js = async codigo => { const r = await cdp('Runtime.evaluate', { expression: `(async()=>{${codigo}})()`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
-  P.hasta = async (cond, ms) => { const f = Date.now() + ms; while (Date.now() < f) { try { if (await P.js(`return !!(${cond})`)) return true; } catch { /* aún no existe */ } await espera(150); } return false; };
+  // el plazo cuenta el tiempo del juego: con el ordenador cargado va más lento, y se le da hasta el triple antes de decir que no pasa
+  const reloj = () => P.js(`return typeof GAME==='object'&&GAME.running?GAME.t:-1`).catch(() => -1);
+  P.hasta = async (cond, ms) => {
+    const t0 = Date.now(), g0 = await reloj();
+    for (;;) {
+      try { if (await P.js(`return !!(${cond})`)) return true; } catch { /* aún no existe */ }
+      const d = Date.now() - t0;
+      if (d > ms) { const g = g0 < 0 || d > ms * 3 ? -1 : await reloj(); if (g < 0 || (g - g0) * 1000 >= ms) return false; }
+      await espera(150);
+    }
+  };
   // tiempo del juego, no del reloj: en un ordenador cargado el juego va más lento y las pruebas fallarían sin motivo
   P.juega = async ms => { const t = await P.js('return GAME.t'); if (!await P.hasta(`GAME.t>=${t + ms / 1000}`, ms * 8 + 5000)) throw new Error('el juego se ha quedado parado'); };
   P.abre = async puerto => { P.errores.length = 0; await cdp('Page.navigate', { url: `http://localhost:${puerto}/?revisa&t=${Date.now()}` }); };

@@ -110,6 +110,14 @@ const MAQ = (() => {
     const M = si && !IS_MOBILE ? 4096 : IS_MOBILE ? (FLOJO > 1 ? 1024 : 2048) : 2048; if (sun.shadow.mapSize.x !== M) { sun.shadow.mapSize.set(M, M); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
     for (const f of avisa) f(n);
   }
+  // al volver de otra aplicación, el móvil puede haber borrado la gráfica: lo que se dibuja una sola vez (cielo y reflejos) hay que repetirlo
+  const otra = [];
+  function rehaz() {
+    de.env = scene.userData.entorno();
+    envT = null;
+    for (const f of otra) f();
+    pon(est.n);
+  }
   addEventListener('keydown', e => { if (e.code === 'F8' && !e.repeat && /[?&]revisa/.test(location.search)) { pon((est.n + 1) % 3); say(['COMO ESTÁ', 'MAQUETA', 'MAQUETA CON LUZ DE TARDE'][est.n], 'info', 1.6); } });
-  return { pon, est, uMov, cuenta, info, copas, al: f => avisa.push(f), suelos: suelos.size, setos: setos.length };
+  return { pon, est, uMov, cuenta, info, copas, al: f => avisa.push(f), rehaz, alRehacer: f => otra.push(f), suelos: suelos.size, setos: setos.length };
 })();

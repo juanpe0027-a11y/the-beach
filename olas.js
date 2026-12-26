@@ -134,8 +134,9 @@ function surfTrick(q, n, pts, spray = 0, up = 0.12) {
 // Al bajar coges velocidad y al subir la gastas; cerca de la rotura la ola empuja y lejos te quedas sin fuerza hasta que te alcanza.
 // q.th: rumbo sobre la pared (0 = a lo largo, hacia la pared limpia · 90° = al labio · −90° = abajo · 180° = hacia la espuma) · q.V: velocidad
 function surfStart(wu) {
-  const P = SPOT; R.sw = { at: wu.w.at, D: P.sd, L: R.x * P.lx + R.z * P.lz - P.l0, d: Math.max(0.1, R.x * P.dx + R.z * P.dz - wu.w.s), V: 5.5, th: -0.5, om: 0, vl: 4, vd: 0, tt: 0, cd: 0.8, n: 0, pts: 0, fl: 0, mult: 1, taps: 0, win: 0, hold: 0, low: 0, re: 0, sw: 0, fs: null, key: '', lo: -9, back: 0, snap: 0, jp: true, foam: false, t: 0, tk: 0, last: '', rep: 0 }; R.surfOn = true; R.waveT = 0; R.surf = 1;
-  say('¡OLA COGIDA!<small>señala con el círculo hacia dónde llevar la tabla</small>', 'clean', 1.8);
+  // con el pádel (pad) es la misma ola: gira más despacio, no vuela, y el botón clava el remo para girar cerrado
+  const P = SPOT, pad = !surfB(); if (pad) R.padS = -P.sd; R.sw = { pad, pala: false, at: wu.w.at, D: P.sd, L: R.x * P.lx + R.z * P.lz - P.l0, d: Math.max(0.1, R.x * P.dx + R.z * P.dz - wu.w.s), V: 5.5, th: -0.5, om: 0, vl: 4, vd: 0, tt: 0, cd: 0.8, n: 0, pts: 0, fl: 0, mult: 1, taps: 0, win: 0, hold: 0, low: 0, re: 0, sw: 0, fs: null, key: '', lo: -9, back: 0, snap: 0, jp: true, foam: false, t: 0, tk: 0, last: '', rep: 0 }; R.surfOn = true; R.waveT = 0; R.surf = 1;
+  say('¡OLA COGIDA!<small>' + (pad ? 'círculo: hacia dónde ir · REMO: girar cerrado' : 'señala con el círculo hacia dónde llevar la tabla') + '</small>', 'clean', 1.8);
 }
 // en el aire, con los trucos de trucos.js: se gira manteniendo el círculo y se suelta para plantarse; el botón es el agarre
 function surfAire(q, dt, ix, iy, jump, { y, e, wall }) {
@@ -162,7 +163,7 @@ function surfAire(q, dt, ix, iy, jump, { y, e, wall }) {
 }
 function surfRide(dt, ix, iy, jump) {
   const q = R.sw, P = SPOT, w = WAVES.list.find(v => v.at === q.at); if (!w || !q.air && (w.amp < 0.55 || groundH(R.x, R.z) > -0.55)) { const n = q.t; surfEnd(); if (n > 8) say('FIN DE LA OLA<small>' + n.toFixed(0) + ' segundos · ' + q.n + ' trucos · ' + q.pts + ' puntos</small>', 'clean', 2.6); return; }
-  let press = jump && !q.jp; q.jp = jump; q.hold = jump ? q.hold + dt : 0; q.t += dt; q.cd = Math.max(0, q.cd - dt); R.waveT += dt; R.surf = 1; R.padK = lerp(R.padK || 0, 0, clamp(dt * 6, 0, 1)); R.power = clamp(q.V / 10, 0.1, 1);
+  let press = jump && !q.jp && !q.pad; q.pala = q.pad && jump; q.jp = jump; q.hold = jump ? q.hold + dt : 0; q.t += dt; q.cd = Math.max(0, q.cd - dt); R.waveT += dt; R.surf = 1; R.padK = lerp(R.padK || 0, 0, clamp(dt * 6, 0, 1)); R.power = clamp(q.V / 10, 0.1, 1);
   const u = ix * q.D, al = q.D * q.L, e = al - w.pp, S = swShape(w.amp, w.pp, P.w, al), A = w.amp, big = A > 1.25, hand = Math.hypot(ix, iy) > 0.25;
   if (!q.foam && e < -24.5 && !q.air) { if (q.t > 1.2) { surfWipe('la ola te ha cerrado: corre un poco más'); return; } q.foam = true; say('EN LA ESPUMA<small>corre hacia la pared limpia</small>', 'info', 1.8); }   // cogida ya rota: recto con la espuma
   const tk = q.foam || !big || q.fl > 0 || q.fs || q.re || Math.cos(q.th) < -0.2 ? 0 : (1 - smooth(1.2, 4.2, e)) * smooth(-25, -21, e); q.tk = lerp(q.tk, q.air ? 0 : tk, clamp(dt * 5, 0, 1));
@@ -192,10 +193,10 @@ function surfRide(dt, ix, iy, jump) {
     else { q.th += 10.5 * dt; if (q.th >= 0) { q.th = 0; q.fs = null; q.back = 0; q.cd = 0; surfTrick(q, 'DOBLE 180' + (TRUCO.on && f.T > 1.2 ? ' LARGO' : ''), (TRUCO.on ? 250 + f.T * 350 : 450) + q.V * 30, 1, 0.15); } }
   } else if (q.re && !q.air) {   // re-entry: la tabla pivota por encima del labio hacia el tubo y baja
     q.re += 9 * dt; q.th = q.re > Math.PI ? q.re - TAU : q.re; q.om = 0; if (q.re > 3.95) { const g = Math.round((q.re - q.r0) * 57.3 / 5) * 5; q.re = 0; q.th = -0.75; q.V = Math.max(q.V, 7.5); q.back = 0; q.cd = 0; surfTrick(q, 'RE-ENTRY ' + g + '°', 80 + g * 2.2 + q.V * 7, 2, 0.15); }
-  } else if (!q.air) { const om = clamp((tt - q.th) * 6, -1, 1) * (q.snap > 0 ? 8.5 : 2.3 + 0.32 * q.V); q.om = lerp(q.om, Math.abs(tt - q.th) < 0.16 ? (tt - q.th) * 6 : om, clamp(dt * 11, 0, 1)); q.th += q.om * dt; }
+  } else if (!q.air) { const om = clamp((tt - q.th) * 6, -1, 1) * (q.snap > 0 ? 8.5 : 2.3 + 0.32 * q.V) * (q.pad ? q.pala ? 1.2 : 0.6 : 1); q.om = lerp(q.om, Math.abs(tt - q.th) < 0.16 ? (tt - q.th) * 6 : om, clamp(dt * 11, 0, 1)); q.th += q.om * dt; }
   // --- la velocidad
   const s = Math.sin(q.th), c0 = Math.cos(q.th), push = q.foam ? 5 : lerp(7.8, 3.4, smooth(5, 26, e)) * (q.d > 1.35 * wall ? 0.85 : 1);
-  let vT = push * (u > 0.5 ? 1.14 : 1); if (!hand && !inn) vT = SURF_VP + clamp((7.5 - e) * 0.45, -2.4, 2.4); if (inn) vT = stall ? 3.6 : u > 0.3 ? 9 : SURF_VP - 0.3; else if (stall) vT = 1.6; if (q.foam) vT = u > 0.3 ? SURF_VP * 2.6 : 1.5;
+  let vT = push * (u > 0.5 ? 1.14 : 1); if (!hand && !inn) vT = SURF_VP + clamp((7.5 - e) * 0.45, -2.4, 2.4); if (inn) vT = stall ? 3.6 : u > 0.3 ? 9 : SURF_VP - 0.3; else if (stall) vT = 1.6; if (q.foam) vT = u > 0.3 ? SURF_VP * 2.6 : 1.5; if (q.pala) vT *= 0.85;
   if (!q.air) { q.V += (vT - q.V) * clamp(dt * (stall ? 2.4 : 1.1), 0, 1) - s * (s > 0 ? 2.6 : 6.5) * dt * (inn || q.foam ? 0 : 1) - Math.abs(q.om) * 0.45 * dt; q.V = clamp(q.V, 1.2, 11.5); if (q.fs) q.V = q.fs.v * (q.fs.ph === 2 ? 0.92 : 0.85); if (q.re) q.V = Math.max(q.V, 5); if (q.fl) q.V = SURF_VP + 1.8; } q.vl = q.re ? SURF_VP + 1.5 : q.V * c0 * (q.fs && q.fs.ph !== 2 ? 0.55 : 1); q.L += q.D * q.vl * dt;
   if (q.foam && e > 1.5) { q.foam = false; q.V = 7; say('¡YA ESTÁS EN LA PARED!', 'info', 1.2); }   // corriendo se adelanta a la rotura
   // --- arriba y abajo por la pared
@@ -215,7 +216,7 @@ function surfRide(dt, ix, iy, jump) {
   if (s < 0.15 || q.d > q.low * wall) q.low = q.d / wall;   // desde dónde empezaste a subir: cuanto más abajo, más alto saltas
   if (!q.air && !q.foam && !inn && !q.fl && !q.fs && !q.re) {
     if (q.snap > 0) q.sp = true; else if (q.sp) { q.sp = false; const g = Math.round((q.r0 - q.th) * 57.3 / 5) * 5; if (g > 55) surfTrick(q, 'SNAP ' + g + '°', 80 + g * 2.2 + q.V * 7, 1.4, 0.06); }
-    if (q.d < 0.12 * wall && s > 0.1 && q.snap <= 0) { if (s > 0.35 && q.V > 3 && big) lift = true; else q.th = Math.min(q.th, 0.1); }   // al labio con velocidad: sales volando
+    if (q.d < 0.12 * wall && s > 0.1 && q.snap <= 0) { if (s > 0.35 && q.V > 3 && big && !q.pad) lift = true; else q.th = Math.min(q.th, 0.1); }   // al labio con velocidad: sales volando
     if (q.d > 1.6 * wall && s < 0) q.th = Math.cos(q.th) < 0 ? -Math.PI + 0.05 : Math.max(q.th, -0.12);
     if (Math.cos(q.th) < -0.3) { q.back += dt; if (e < 2.2) {   // llegas a la espuma de punta: rebote
       const cb = q.back > 0.35; q.th = angDiff(Math.PI - q.th, 0); q.th = clamp(q.th, -0.5, 0.5); q.back = 0; q.V = Math.max(q.V * 0.9, 9); q.L = q.D * (w.pp + 2.4); q.cd = 0; sfxSplash(0.6); surfTrick(q, cb ? 'CUTBACK + REBOTE' : 'REBOTE EN LA ESPUMA', (cb ? 450 : 250) + q.V * 25, 2, 0.24); } }

@@ -5,10 +5,10 @@
 //  2. cuando la tarjeta avisa de que están listos (sin quedarse esperando), se dibuja una vez en una imagen diminuta que no se ve
 // En el menú de inicio va más deprisa. Se apaga con MAQ.pon(0).
 const PREVIA = (() => {
-  const CERCA = FLOJO ? 220 : 900, hechas = new WeakMap(), info = { hechas: 0, faltan: 0 }, c = new T.Vector3();
+  const CERCA = FLOJO ? 220 : 900, info = { hechas: 0, faltan: 0 }, c = new T.Vector3();
   const rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType }), corte = new T.Vector4();
   const intermedia = () => MAQ.est.n > 0 && MAQ.est.ao;   // el móvil dibuja directo en pantalla: sus programas son otros
-  let si = false, cola = [], pedidas = [], nuevas = [], espera = 0;
+  let hechas = new WeakMap(), si = false, cola = [], pedidas = [], nuevas = [], espera = 0;
   const clave = o => [].concat(o.material).map(m => m.uuid).join() + o.geometry.uuid;
   const vale = o => {
     if (!o.isMesh || !o.geometry || !o.material || !o.frustumCulled || !o.layers.mask || !o.geometry.attributes.position) return false;
@@ -26,7 +26,7 @@ const PREVIA = (() => {
     });
     cola = L.sort((a, b) => b[0] - a[0]).map(q => q[1]); info.faltan = cola.length;
   }
-  const pedidos = new Set(), vistas = new WeakSet();
+  const pedidos = new Set(); let vistas = new WeakSet();
   const tipo = o => [[].concat(o.material).map(m => m.uuid), o.receiveShadow, !!o.isInstancedMesh, !!o.instanceColor, !!o.isSkinnedMesh,
     Object.keys(o.geometry.attributes), !!o.geometry.morphAttributes.position].join();
   function pide(o) {   // devuelve si ha habido que pedir algo
@@ -75,6 +75,7 @@ const PREVIA = (() => {
     f0(ts);
     if (renderer.info.render.frame !== n) tick();   // si nitidez.js se ha saltado esta imagen, no se toca la pantalla: ya está borrada y saldría en negro
   };
+  function olvida() { hechas = new WeakMap(); vistas = new WeakSet(); pedidos.clear(); cola = []; pedidas = []; nuevas = []; espera = 0; }   // la gráfica se ha vaciado: a empezar
   MAQ.al(n => { si = n > 0; }); MAQ.info.previa = info;
-  return { info, busca, tick, para: false };
+  return { info, busca, tick, olvida, para: false };
 })();
