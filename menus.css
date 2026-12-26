@@ -334,6 +334,11 @@ body.buz #mpEq {
 .ruS .no {
   fill: rgba(255, 80, 66, 0.6);
 }
+.ruS .mx {
+  fill: none;
+  stroke: #47b6ff;
+  stroke-width: 7;
+}
 .ruS .fl {
   fill: none;
   stroke: #fff;
@@ -1664,6 +1669,214 @@ body.buz #mpEq {
 :is(#ketBar, #pesBar, .wbt).sale button:not([data-a='port'], [data-a='off'], .salir),
 :is(#ketBar, #pesBar, .wbt) .salir[hidden] {
   display: none;
+}
+/* ---------- aprender.js: la tarjeta de los tutoriales, el mando iluminado y el dedo que enseña el gesto */
+#aprende {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  top: calc(62px + env(safe-area-inset-top));
+  transform: translateX(-50%);
+  width: min(330px, 88vw);
+  padding: 10px 12px 12px;
+  border-radius: 16px;
+  color: #fff;
+  background: rgba(13, 22, 32, 0.82);
+  font: 700 16px/1.25 var(--mbody);
+}
+#aprende[hidden],
+#aprende .si[hidden],
+#aprende small:empty,
+#aprende .ti i:empty,
+#dedo[hidden] {
+  display: none;
+}
+#aprende .ti {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+#aprende .ti i {
+  padding: 2px 8px;
+  border-radius: 9px;
+  color: var(--mink);
+  background: var(--sun);
+  font-style: normal;
+  font-size: 14px;
+}
+#aprende .ti b {
+  flex: 1;
+  font-size: 19px;
+}
+#aprende small {
+  display: block;
+  margin-top: 4px;
+  color: #ffd98a;
+  font-size: 14px;
+}
+#aprende button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  font: 700 15px var(--mbody);
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+#aprende .si {
+  width: 100%;
+  margin-top: 9px;
+}
+#aprende.ofrece .si {
+  color: var(--mink);
+  background: var(--sun);
+}
+#aprende .ba {
+  height: 8px;
+  margin-top: 9px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.22);
+}
+#aprende.ofrece .ba {
+  display: none;
+}
+#aprende .ba i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 4px;
+  background: #c6f432;
+  transition: width 0.15s;
+}
+#aprende.bien {
+  box-shadow: 0 0 0 4px #c6f432;
+}
+body:has(#aprende:not([hidden], .ofrece)) #trick {
+  top: 47%;
+}
+.luz {
+  animation: luz 1.1s ease-in-out infinite;
+}
+@keyframes luz {
+  50% {
+    filter: drop-shadow(0 0 12px #ffb02e) brightness(1.25);
+  }
+}
+#dedo {
+  position: fixed;
+  z-index: 39;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: rgba(255, 176, 46, 0.75);
+  pointer-events: none;
+  animation: 2s ease-in-out infinite;
+}
+#dedo.lados {
+  animation-name: dedoLados;
+}
+#dedo.altos {
+  animation-name: dedoAltos;
+}
+#dedo.arriba {
+  animation-name: dedoArriba;
+}
+#dedo.abajo {
+  animation-name: dedoAbajo;
+}
+#dedo.rodea {
+  animation-name: dedoRodea;
+}
+#dedo.pulsa {
+  animation: dedoPulsa 0.7s ease-in-out infinite;
+}
+#dedo.mantiene {
+  animation-name: dedoMantiene;
+}
+@keyframes dedoLados {
+  25% {
+    transform: translateX(-44px);
+  }
+  75% {
+    transform: translateX(44px);
+  }
+}
+@keyframes dedoAltos {
+  25% {
+    transform: translateY(42px);
+  }
+  75% {
+    transform: translateY(-42px);
+  }
+}
+@keyframes dedoArriba {
+  30%,
+  75% {
+    transform: translateY(-42px);
+  }
+  85% {
+    transform: translateY(-42px) scale(1.4);
+    opacity: 0;
+  }
+}
+@keyframes dedoAbajo {
+  40%,
+  75% {
+    transform: translateY(42px);
+  }
+}
+@keyframes dedoRodea {
+  0%,
+  100% {
+    transform: translate(-40px, 0);
+  }
+  30% {
+    transform: translate(-28px, 28px);
+  }
+  65% {
+    transform: translate(40px, 0);
+  }
+}
+@keyframes dedoPulsa {
+  50% {
+    transform: scale(0.65);
+  }
+}
+@keyframes dedoMantiene {
+  20%,
+  70% {
+    transform: scale(0.7);
+  }
+  85% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+#destinos h3 {
+  margin: 14px 0 8px;
+  font: 700 19px var(--mbody);
+}
+#destinos .apr {
+  grid-template-columns: repeat(5, 1fr);
+}
+#destinos .apr button {
+  height: 74px;
+}
+#destinos .apr .ya::after {
+  content: '✓';
+  position: absolute;
+  right: 6px;
+  top: 5px;
+  padding: 2px 6px;
+  border-radius: 9px;
+  color: var(--mink);
+  background: #c6f432;
 }
 /* ---------- Actividades */
 #destinos .caja {

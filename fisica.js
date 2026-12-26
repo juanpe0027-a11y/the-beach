@@ -85,7 +85,7 @@ function updateRider(dt, S) {
     R.v -= Math.abs(R.yr) * R.v * (kite ? 0.1 : 0.06) * dt;     // trazar curvas cuesta velocidad
     // velocidad objetivo: viento × polar × potencia (con poco viento la cometa o el ala no tira)
     const pf = (0.55 + 0.45 * R.power) * (0.45 + 0.55 * smooth(7, 17, WIND.knNow));
-    let vt = WIND.ms * polar(R.twa) * pf * M.k;
+    let vt = WIND.ms * (RUMBO.on ? polarTabla : polar)(R.twa) * pf * M.k;
     if (M.foil && !R.foilOn) vt *= 0.6;                         // sin volar, el casco frena
     // la cometa tira más metida en la zona de potencia; si la pasas al otro lado, frena
     if (man) vt *= RUMBO.tira();
@@ -95,7 +95,7 @@ function updateRider(dt, S) {
     const acc = 0.6, dec = kite ? 0.9 : R.foilOn ? 0.45 : 1.1;
     R.v += (vt - R.v) * (vt > R.v ? acc : dec) * dt;
     if (led) R.v = lerp(R.v, R.toShore ? 8 : 6, clamp(dt * 1.5, 0, 1));
-    if (R.twa < 12 && !led && !((R.surf || 0) > 0.5)) { R.v = Math.max(0, R.v - 1.4 * dt); if (R.v < 1.5 && !man) R.h += R.s * 0.7 * dt; }   // proa al viento: te para y te hace caer
+    if (R.twa < (man ? 26 : 12) && !led && !((R.surf || 0) > 0.5)) { R.v = Math.max(0, R.v - 1.4 * dt); if (R.v < 1.5 && !man) R.h += R.s * 0.7 * dt; }   // proa al viento: te para y te hace caer
     if (M.foil) {
       if (!R.foilOn && R.v > M.takeoff + 0.3) { R.foilOn = true; say('¡VOLANDO!', 'clean', 1.2); }
       if (R.foilOn && R.v < M.takeoff - 0.9) { R.foilOn = false; say('AL AGUA', 'info', 1); sfxSplash(0.4); }
@@ -123,7 +123,7 @@ function updateRider(dt, S) {
     if (S.R.rel) {
       const c = R.charge, salta = (vy, lift) => {
         const q = SALTO.on ? SALTO.salida(vy, lift) : { vy, lift }; startAir(q.vy, q.lift);
-        if (q.verde) say('¡JUSTO!', 'clean', 0.8); else if (GAME.mode === 'wing') say('¡SALTO!', 'clean', 0.8);
+        R.air.verde = !!q.verde; if (q.verde) say('¡JUSTO!', 'clean', 0.8); else if (GAME.mode === 'wing') say('¡SALTO!', 'clean', 0.8);
       };
       if (GAME.mode === 'kite') {
         if (R.v > 3) salta(2 + c * (1.8 + 0.42 * WIND.ms) + 0.12 * R.v, 0.55);
@@ -222,7 +222,7 @@ function land(surf) {
     if (como === 'perfecto') { R.v = Math.max(R.v, A.v0); R.surge = 1; } else if (como === 'feo') R.v *= 0.55;
     fin = (q.mult > 1 ? ' · x' + q.mult : '') + (q.rep < 1 ? ' · REPETIDO' : '') + (como === 'perfecto' ? '<br>ATERRIZAJE PERFECTO' : como === 'feo' ? '<br>ATERRIZAJE FEO' : '');
   }
-  SALTO.ultimo = { alto: H, pts, como, tiempo: A.t };
+  SALTO.ultimo = { alto: H, pts, como, tiempo: A.t, N: parts, verde: !!A.verde };
   if (GAME.running) R.score += pts;
   if (GAME.running && pts > (REC.bestTrickPts || 0)) { REC.bestTrickPts = pts; REC.bestTrick = parts.length ? parts.join(' + ') : 'Salto'; }
   say((parts.length ? parts.join(' + ') : (GAME.mode === 'kite' ? 'Salto' : 'Saltito')) + `<small>${H.toFixed(1)} M · +${pts}${fin}</small>`, como === 'feo' ? 'info' : 'clean', 1.8);
