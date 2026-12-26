@@ -132,7 +132,7 @@ const NAUT = { boats: [], g: new T.Group() }; world.add(NAUT.g);
   row([-562, -65.4], Q[11], 3.5, 6, 7.4, MED, -1, 0.3, 1, 0.3);             // muelle de tierra
   row(Q[9], Q[10], 2.8, 5, 6.2, SMALL, 1, 0.3, 1, 0.2);                      // el costado del varadero
   put(-503, -242, 0.99, -0.14, 13, 'crucero');
-  for (const [x, len, k] of [[-566, 8.6, 'vela'], [-558, 7, 'crucero'], [-546, 9, 'crucero'], [-539.5, 9, 'vela'], [-532, 7, 'lancha'], [-525, 7.4, 'vela'], [-518, 6.6, 'funda'], [-510, 6.4, 'lancha'], [-503, 6.4, 'funda'], [-497, 6.6, 'crucero'], [-491, 6.6, 'funda'], [-485, 6.4, 'lancha'], [-479, 6.6, 'crucero']]) { const z = -191.5 - (x + 566) * 0.006; put(x, z, 0.25, 0.968, len, k, MAR.H + 0.95); for (const t of [-2, 2]) OBST.push([x + 0.25 * t, z + t, 1.1]); }   // en seco, en el varadero
+  for (const [x, len, k] of [[-525, 7.4, 'vela'], [-518, 6.6, 'funda'], [-510, 6.4, 'lancha'], [-503, 6.4, 'funda'], [-497, 6.6, 'crucero'], [-491, 6.6, 'funda'], [-485, 6.4, 'lancha'], [-479, 6.6, 'crucero']]) { const z = -191.5 - (x + 566) * 0.006; put(x, z, 0.25, 0.968, len, k, MAR.H + 0.95); for (const t of [-2, 2]) OBST.push([x + 0.25 * t, z + t, 1.1]); }   // en seco, en el varadero; los que mueve la grúa, en varadero.js
   for (const [i, x] of [-618, -611, -604, -597, -590, -583, -577].entries()) { const z = -230.5 - (x + 610) * 0.145; put(x, z, 0.3, 0.954, 4.6, i % 3 ? 'funda' : 'lancha', MAR.H + 0.55); OBST.push([x, z, 1.4]); }   // las lanchas del dique, en sus remolques
   for (const [x, z, len, k] of [[-458, -131, 7, 'crucero'], [-455.4, -126, 7.4, 'vela'], [-454.6, -120.4, 6.4, 'lancha'], [-452.6, -114.8, 6.6, 'funda']]) { put(x, z, -0.985, 0.17, len, k, groundH(x, z) + 0.55); OBST.push([x, z, 1.5]); }   // los que esperan en seco, junto a la escollera
   // caballetes y calzos de los que están en seco
@@ -144,13 +144,12 @@ const NAUT = { boats: [], g: new T.Group() }; world.add(NAUT.g);
         float lo = length(aO); if (lo > 0.0) {   // nunca más finos que un punto de la pantalla; los cables, además, desaparecen de lejos
           float d = distance((modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz, cameraPosition), m = d * uPx / length(instanceMatrix[0].xyz);
           transformed += aO * (lo < 0.03 && d > 60.0 ? -1.0 : max(0.0, m / lo - 1.0)); }`); sh.uniforms.uPx = PX; };
+  Object.assign(NAUT, { KIND, bm });
   const PX = { value: 0.001 }; NAUT.px = () => { PX.value = 0.9 * Math.tan(camera.fov * Math.PI / 360) / (innerHeight * Math.max(1, renderer.getPixelRatio())); };
   const by = {}; for (const b of NAUT.boats) (by[b.kind + (b.x < -625 ? 0 : b.x < -545 ? 1 : 2)] ||= []).push(b);
   for (const k in by) { const m = inst(KIND[k.slice(0, -1)].g, bm, by[k], NAUT.g, !IS_MOBILE); m.receiveShadow = false; }
 
-  // ---- la grúa azul del varadero, las marquesinas blancas y el cartel de la barca de wake
-  { const B = [], bl = 0x2458a6; for (const s of [-1, 1]) { for (const e of [-1, 1]) { B.push([bx(0.35, 5.2, 0.35), bl, [e * 2.6, 3, s * 2.9]], [cy(0.55, 0.55, 0.4, 14), 0x1a1b1d, [e * 2.6, 0.55, s * 2.9], [Math.PI / 2, 0, 0]]); } B.push([bx(5.8, 0.45, 0.4), bl, [0, 5.6, s * 2.9]]); } B.push([bx(0.4, 0.5, 6.2), bl, [-2.6, 5.7, 0]], [bx(1.1, 1.3, 0.9), 0xe9e6da, [-2.6, 2.6, 3.4]]); for (const e of [-1, 1]) B.push([bx(0.3, 0.06, 5.6), 0xf0c33a, [e * 1.5, 2.6, 0]], [bx(0.3, 2.9, 0.05), 0xf0c33a, [e * 1.5, 4.1, 2.7]], [bx(0.3, 2.9, 0.05), 0xf0c33a, [e * 1.5, 4.1, -2.7]]);
-    const m = new T.Mesh(mergeParts(B), MAT(0xffffff, 0.5, 0.2, { vertexColors: true })); m.position.set(-561.5, MAR.H, -180); m.rotation.y = 0.13; m.castShadow = true; NAUT.g.add(m); for (const [a, b] of [[-2.6, -2.9], [2.6, -2.9], [-2.6, 2.9], [2.6, 2.9]]) OBST.push([-561.5 + a, -180 + b, 0.6]); }
+  // ---- las marquesinas blancas y el cartel de la barca de wake
   for (const [x, z, L] of [[-685, -31, 26], [-642, -36.6, 44]]) {
     const g = new T.Group(); g.position.set(x, 2.2, z); g.rotation.y = 0.135; NAUT.g.add(g); const s = new T.Shape(); s.moveTo(-5.6, 0); s.lineTo(-5.6, 0.25); s.quadraticCurveTo(0, 2.4, 5.6, 0.25); s.lineTo(5.6, 0);
     const r = new T.Mesh(new T.ExtrudeGeometry(s, { depth: L, bevelEnabled: false, curveSegments: 10 }), MAT(0xf6f6f3, 0.6, 0, { side: T.DoubleSide })); r.rotation.y = Math.PI / 2; r.position.set(-L / 2, 3.4, 0); r.castShadow = true; g.add(r);

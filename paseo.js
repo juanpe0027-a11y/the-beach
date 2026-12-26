@@ -17,6 +17,7 @@ const PASEO = (() => {
   // =====================================================================================
   //  LAS ALTURAS
   // =====================================================================================
+  const PASAM = [{ g: 6.6, v: 0.6 }, { g: 16.8, v: 0.6 }, { g: 28.5, v: 0.6 }, { g: 39.6, v: 0.6 }];   // los pasamanos: en qué tramo y a qué lado
   const GRADAS = [6.6, 16.8, 28.5, 39.6];   // dónde empieza cada tramo de escalones; cada uno sube SUBE / 4
   const sube = u => u < 41 ? mix(0, SUBE, (u - 6) / 35) : u < 205 ? SUBE : mix(SUBE, 0, (u - 205) / 40);
   const bici = u => 9.6 + 1.6 * u / 555, topeFin = v => FIN + (v + 6.1) * 0.56;   // dónde empieza el carril bici · el corte en diagonal del final
@@ -106,7 +107,12 @@ const PASEO = (() => {
     A.addScaledVector(B, 0.5);
     pieza(a[0], new T.CylinderGeometry(r2, r, l, 10), c, [A.x, A.y, A.z], [e.x, e.y, e.z]);
   };
-  const choca = (u, v, r) => OBST.push([...at(u, v), r]);
+  const choca = (u, v, r, al) => {   // al: lo alto que es, si con el skate se puede pasar por encima
+    const o = [...at(u, v), r];
+    if (al) o.al = al;
+    OBST.push(o);
+  };
+  const RAILES = [], rail = (n, P) => RAILES.push({ n, P: P.map(([u, v, y]) => [at(u, v)[0], y, at(u, v)[1]]) });   // por donde desliza el skate (skate-fisica.js)
   const cerca = (m, u, r = LEJOS) => {
     m.visible = false;
     G.add(m);
@@ -154,11 +160,15 @@ const PASEO = (() => {
     }, { repeat: true }) });
     const g = new Geo();
     let s = 0;
+    if (choque) rail('baranda', P.map(([u, v, y]) => [u, v, y + 1.08]));
     P.forEach(([u, v, y], i) => {
       if (i) {
         const [a, b] = P[i - 1], l = Math.hypot(u - a, v - b);
         s += l;
-        if (choque) for (let q = 0.3; q < l; q += 0.7) choca(a + (u - a) * q / l, b + (v - b) * q / l, 0.36);
+        if (choque) for (let q = 0.3; q < l; q += 0.7) {
+          choca(a + (u - a) * q / l, b + (v - b) * q / l, 0.36);
+          OBST[OBST.length - 1].va = lerp(P[i - 1][2], y, q / l) + 1.08;   // se puede saltar (vallas.js)
+        }
       }
       g.v(u, y, v, 0, 0, 1, s / 2, 0);
       g.v(u, y + 1.08, v, 0, 0, 1, s / 2, 1);
@@ -221,7 +231,8 @@ const PASEO = (() => {
     }, { repeat: true }));
     // la plaza, pegada al terreno
     APARCA.suelo(PLAZA.map(q => at(...q)), crema.clone(), 4, 0.115, 3);
-    franja(hormi, 6.6, 41, -4.2, 3.3);
+    // las gradas: el hormigón, solo en los rellanos (los peldaños los pone entrada)
+    GRADAS.forEach((g, i) => { if (g + 1.4 < 41) franja(hormi, g + 1.4, GRADAS[i + 1] ?? 41, -4.2, 3.3); });
     franja(rosa, 6, 41, 3.3, 5.4);
     franja(rosa, 31, 92, MAR, -4.2);
     franja(rosa, 41, 92, -4.2, -3.6);
@@ -340,11 +351,19 @@ const PASEO = (() => {
   const BL = 0xe6e3db, OXID = 0x6b4433, NG = 0x1d2023;
   const banco = (u, v, r = 0, l = 1.9) => {
     caja(u, v, suelo(u, v), l, 0.46, 0.55, BL, r);
-    for (const s of [-0.6, 0, 0.6]) if (Math.abs(s) < l / 2) choca(u + Math.cos(r) * s, v - Math.sin(r) * s, 0.36);
+    for (const s of [-0.6, 0, 0.6]) if (Math.abs(s) < l / 2) choca(u + Math.cos(r) * s, v - Math.sin(r) * s, 0.36, suelo(u, v) + 0.46);
+    rail('banco', [-0.5, 0.5].map(k => [u + Math.cos(r) * k * l, v - Math.sin(r) * k * l, suelo(u, v) + 0.47]));
   };
   function entrada() {
     for (const [i, g] of GRADAS.entries()) for (let k = 0; k < 4; k++) caja(g + 0.2 + k * 0.35, -0.45, Y0 + SUBE / 4 * i - 0.2, 0.36,
         0.2 + SUBE / 16 * (k + 1) + 0.012, 7.4, k % 2 ? 0xd8d5cc : 0xe6e3db);
+    // el costado de las gradas, macizo: un tramo de pared por peldaño y otro por rellano, para que no se vea por debajo
+    const COR = [];
+    GRADAS.forEach((g, i) => {
+      for (let k = 0; k < 4; k++) COR.push([g + 0.02 + k * 0.35, g + 0.37 + k * 0.35, SUBE / 4 * i + SUBE / 16 * (k + 1)]);
+      COR.push([g + 1.42, GRADAS[i + 1] ?? 41.2, SUBE / 4 * (i + 1)]);
+    });
+    for (const [a, b, h] of COR) caja((a + b) / 2, -4.22, 1.6, b - a + 0.01, Y0 + h + 0.014 - 1.6, 0.2, BL);
     muro(31, 153.3, MAR, 1.7, BL);
     muro(189.8, 224, MAR, 1.7, BL);
     muro(238, FIN, MAR, 0.7, BL, 0.06);
@@ -356,7 +375,15 @@ const PASEO = (() => {
     baranda(fila(31, 153, MAR + 0.02));
     baranda(fila(190, 224, MAR + 0.02));
     for (let u = 6.6; u < 41; u += 2) caja(u + 1, 3.3, 2.2, 2.02, suelo(u + 1, 4) + 0.55 - 2.2, 0.24, BL);
-    for (let u = 7; u < 41; u += 0.7) choca(u, 3.3, 0.3);
+    for (let u = 7; u < 41; u += 0.7) choca(u, 3.3, 0.3, suelo(u, 4) + 0.55);
+    rail('muro', Array.from({ length: 18 }, (_, i) => [6.6 + i * 2.03, 3.3, suelo(6.6 + i * 2.03, 4) + 0.56]));
+    for (const { g, v } of PASAM) {   // los pasamanos bajos de los escalones, para deslizar
+      const y = SUBE / 4 * GRADAS.indexOf(g) + Y0, P = [[g - 1.5, v, y + 0.5], [g, v, y + 0.5], [g + 1.4, v, y + 0.85], [g + 2.7, v, y + 0.85]];
+      for (let i = 1; i < 4; i++) tubo([P[i - 1][0], P[i - 1][2], v], [P[i][0], P[i][2], v], 0.03, 0xb9c0c4);
+      for (const [u, , h] of [P[0], P[3]]) tubo([u, h - 0.5, v], [u, h, v], 0.026, 0xb9c0c4);
+      rail('pasamanos', P.map(([u, w, h]) => [u, w, h + 0.03]));
+      for (let u = g - 1.4; u < g + 2.8; u += 0.45) choca(u, v, 0.08, y + (u > g + 0.7 ? 0.88 : 0.53));
+    }
     // el muro pintado
     const L = 27, my = Y0 + SUBE, mu = new T.Mesh(new T.PlaneGeometry(L, 1.25), MAT(0xffffff, 0.9, 0, { map: canvasTex(2048, 96, (c, w, h) => {
       c.fillStyle = '#d9d2c2';
@@ -394,6 +421,7 @@ const PASEO = (() => {
           0x3f632a][(u * 7 + k | 0) % 3], [u + 0.2 * Math.sin(u * 9 + k), h + 0.42, -2 + k * 0.7], [u, k, 0], [1, 0.8, 1]);
       for (let u = a + 1.4; u < b - 0.8; u += 4.2) banco(u, -2.9);
       for (let u = a + 0.5; u < b; u += 1) choca(u, -1.3, 1);
+      for (const v of [-2.4, -0.2]) rail('bordillo', [[a, v, h + 0.36], [b, v, h + 0.36]]);
     }
     caja(403.7, -3.7, Y0 - 0.05, 2, 0.5, 2, 0xd8d5cc);
     choca(403.7, -3.7, 1.2);
@@ -620,5 +648,9 @@ const PASEO = (() => {
     }
     return L;
   }
-  return { pon, rocas, dentro, alto, at, de, PALMAS, zona: (x, z) => { const [u, v] = de(x, z); return u > 0 && u < 610 && v > -8 && v < 15; } };
+  const grada = (x, z) => {   // ¿está en un tramo de escalones?
+    const [u, v] = de(x, z);
+    return v > -4.2 && v < 3.3 && GRADAS.some(g => u > g && u < g + 1.4);
+  };
+  return { pon, rocas, dentro, alto, at, de, PALMAS, GIRO, GRADAS, PASAM, RAILES, grada, zona: (x, z) => { const [u, v] = de(x, z); return u > 0 && u < 610 && v > -8 && v < 15; } };
 })();

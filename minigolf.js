@@ -150,7 +150,7 @@ const MINIGOLF = (() => {
     capa.hidden = mar.hidden = bar.hidden = false;
     turno();
     coloca(true);
-    if (P.t !== S.yo || P.id.length === 1) say(`HOYO 1<small>${IS_MOBILE ? 'estira hacia atrás y suelta para tirar' : 'estira con el ratón hacia atrás y suelta'}</small>`, 'clean', 3);
+    if (P.t !== S.yo || P.id.length === 1) say(`HOYO 1<small>${IS_MOBILE ? 'apunta con las flechas, mantén Tirar y suelta' : 'estira con el ratón hacia atrás y suelta'}</small>`, 'clean', 3);
   }
   const meToca = () => S.on && S.fase === 1 && !S.P.f && S.P.t === S.yo && !S.sim && S.tr <= 0 && !S.P.b[S.yo][3];
   function turno() {
@@ -299,8 +299,8 @@ const MINIGOLF = (() => {
     anillo.scale.setScalar(1 + 0.12 * Math.sin(GAME.t * 5));
   }
   function linea() {   // por dónde saldrá, con el primer rebote. Más larga cuanto más fuerte
-    const q = S.tira;
-    guia.visible = !!q && q.p > 0.03 && meToca();
+    const q = S.tira || { a: S.cam, p: 0.3 };   // sin tirar aún, enseña hacia dónde apuntas
+    guia.visible = meToca() && !S.sim;
     if (!guia.visible) return;
     const h = H(), b = S.P.b[S.yo], v = GOLF.fuerza(q.p), B = GOLF.bola(b[0], b[1], v * Math.cos(q.a), v * Math.sin(q.a)), largo = 0.5 + 3 * q.p;
     let n = 0, l = 0, x = B.s, y = B.d, g = 0;
@@ -508,10 +508,12 @@ const MINIGOLF = (() => {
   ent.id = 'bGol';
   ent.textContent = 'ENTRAR AL MINIGOLF';
   ent.addEventListener('click', () => entra());
-  bar.innerHTML = `<div class="fu"><i></i></div><button class="vi">${ICO.svg('map-pin')}<span>Vista</span></button>`;
+  bar.innerHTML = `<div class="fu"><i></i></div><button class="vi">${ICO.svg('map-pin')}<span>Vista</span></button>
+    <button class="ap iz" data-g="-1">${ICO.svg('player-play')}</button><button class="ap" data-g="1">${ICO.svg('player-play')}</button>
+    <button class="ti">${ICO.svg('golf')}<span>Tirar</span></button>`;
   hud.prepend(capa);
   hud.append(mar, bar, carta, ent);
-  const fuB = bar.querySelector('.fu'), fuI = bar.querySelector('.fu i'), bVi = bar.querySelector('.vi');
+  const fuB = bar.querySelector('.fu'), fuI = bar.querySelector('.fu i'), bVi = bar.querySelector('.vi'), bTi = bar.querySelector('.ti');
   let dedo = null;
   capa.addEventListener('pointerdown', e => {
     e.stopPropagation();
@@ -539,11 +541,47 @@ const MINIGOLF = (() => {
     S.vista = !S.vista;
     bVi.classList.toggle('on', S.vista);
   });
+  // los botones: las flechas apuntan y Tirar, mientras se aprieta, sube y baja la potencia; al soltar, golpea
+  let gira = 0, carga = 0;
+  const aprieta = (b, si, no) => {
+    const fin = e => {
+      if (!b.classList.contains('on')) return;
+      b.classList.remove('on');
+      no(e.type !== 'pointercancel');
+    };
+    b.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      e.preventDefault();
+      if (!meToca() || GAME.paused || dedo) return;
+      try { b.setPointerCapture(e.pointerId); } catch { /* sin captura también va */ }
+      b.classList.add('on');
+      si();
+    });
+    for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, fin);
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  };
+  for (const b of bar.querySelectorAll('.ap')) aprieta(b, () => { gira = +b.dataset.g; }, () => { gira = 0; });
+  aprieta(bTi, () => { carga = 0.001; }, vale => {
+    const q = S.tira;
+    carga = 0;
+    S.tira = null;
+    if (!q || !vale || !meToca()) return;
+    if (q.p < 0.07) msg('MANTÉN PULSADO TIRAR Y SUELTA', 1.8);
+    else tira(q.a, q.p);
+  });
+  function botones(dt) {
+    if (gira) S.cam += gira * dt * 0.55;
+    if (!carga) return;
+    carga += dt * 0.6;
+    const c = carga % 2;
+    S.tira = { a: S.cam, p: Math.max(0.03, c < 1 ? c : 2 - c) };
+  }
   function teclas(dt) {
     if (dedo || !meToca()) return;
+    if (gira || carga) return botones(dt);
     const k = IN.kb, g = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0), q = S.tira;
     if (g) S.cam += g * dt * (k.ShiftLeft ? 0.25 : 0.8);
-    if (k.Space) S.tira = { a: S.vista ? 0 : S.cam, p: q ? Math.min(1, q.p + dt * 0.55) : 0.04, tec: 1 };
+    if (k.Space) S.tira = { a: S.cam, p: q ? Math.min(1, q.p + dt * 0.55) : 0.04, tec: 1 };
     else if (q && q.tec) {
       S.tira = null;
       tira(q.a, q.p);
@@ -599,7 +637,8 @@ const MINIGOLF = (() => {
   function limpia() {
     Object.assign(S, { sim: null, cola: null, tr: 0, tira: null, fin: false, vista: false, aviso: '', falta: 0 });
     dedo = null;
-    bVi.classList.remove('on');
+    gira = carga = 0;
+    for (const b of bar.children) b.classList.remove('on');
     capa.hidden = mar.hidden = bar.hidden = carta.hidden = true;
     guia.visible = anillo.visible = false;
   }
@@ -642,9 +681,9 @@ const MINIGOLF = (() => {
     const e = mar.querySelector('em'), q = TURNO - S.tt, p = S.tira ? S.tira.p : 0;
     const t = e && q < 11 && S.fase && !S.sim && S.tr <= 0 && !S.P.f ? Math.max(0, Math.ceil(q)) + ' s' : '';
     if (e && e.textContent !== t) e.textContent = t;
-    fuB.classList.toggle('on', p > 0.03);
-    bVi.classList.toggle('no', !meToca());
-    if (!p) return;
+    const mia = meToca();
+    fuB.classList.toggle('on', mia);
+    for (const b of bar.children) if (b !== fuB) b.classList.toggle('no', !mia);
     fuI.style.width = (p * 100).toFixed(0) + '%';
     fuI.style.background = `hsl(${110 - 110 * p},90%,52%)`;
   }

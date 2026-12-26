@@ -812,8 +812,9 @@ function poseDriver(turn, t) {
       { p: [P[P.length - 1], [-264, -326], [-240, -305], [-239, -272], [-264, -245], [-315, -227], ...BOTB.DENTRO, [-585, -160], [-583, -128], [-581.5, -106], f(17)], v: vp }, { p: [f(17), f(8), f(0)], d: -1, v: 1.3, a: 0.25 }]);
   })(), RO = { x: HOME.x, z: HOME.z, h: HOME.h, v: 0, moor: true, tt: 0 }, R2 = {};
   const toca = o => BOTB.ahora(RB, 3, 330, o), enCasa = () => Math.hypot(TRK.x - HOME.x, TRK.z - HOME.z) < 1.5;
+  CRUCE.pon('wake', 1.3, 3.6, toca, () => on.bot === 1 ? null : TRK);
   function botStep(dt) {
-    const o = toca(RO), px = TRK.x, pz = TRK.z, d = Math.hypot(o.x - px, o.z - pz); if (d > 30 || o.v < -0.05 || o.moor && d > 0.01) trackSet(o.x, o.z, o.h, o.v);
+    const o = CRUCE.aplica('wake', toca(RO)), px = TRK.x, pz = TRK.z, d = Math.hypot(o.x - px, o.z - pz); if (d > 30 || o.v < -0.05 || o.moor && d > 0.01) trackSet(o.x, o.z, o.h, o.v);
     else { TRK.x = o.x; TRK.z = o.z; TRK.h = o.h; TRK.acc += d; while (TRK.acc >= 1) { TRK.acc -= 1; TRK.pts.unshift({ x: o.x - Math.sin(o.h) * TRK.acc, z: o.z - Math.cos(o.h) * TRK.acc }); if (TRK.pts.length > 140) TRK.pts.pop(); } }
     TRK.v = o.v; TRK.steer = lerp(TRK.steer, o.steer, clamp(dt * 3, 0, 1)); PILOT.vT = o.v; Object.assign(boatPose, { x: o.x, z: o.z, hx: Math.sin(o.h), hz: Math.cos(o.h) }); BOAT.speed = o.v; BOAT.turn = Math.abs(o.v) > 0.5 ? clamp(o.steer * 0.6, -0.3, 0.3) * clamp(o.v / 9, 0, 1) : 0;
     if (on.v && on.mode === 'pass') PILOT.look = PILOT.look || 0;

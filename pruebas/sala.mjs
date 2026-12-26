@@ -89,7 +89,8 @@ const COSAS = [
   ['barca de buceo', `PES.leave();const p=PLACES[0];landAt(p[1],p[2]);BUC.monta(BUC.B[0])`, 2500, '[BUC.B[0].x,BUC.B[0].z]', '[BUC.B[0].x,BUC.B[0].z]', `(${ANA}).st.bu`, 12],
   ['barca de wake', `BUC.leave();${sube('__TW.TRK', '__TW')}`, 3000, '[__TW.TRK.x,__TW.TRK.z]', '[__TW.TRK.x,__TW.TRK.z]', `(${ANA}).st.tw`, 9],
   ['conducir el jeep', `__TW.leave();${conduce('JEEP')};IN.kb.KeyW=true`, 2500, ...coche('JEEP'), 9],
-  ['volcar con el quad', `IN.kb.KeyW=false;carReset();setPh('free');${conduce('QUAD')};QUAD.v=13;IN.kb.KeyW=IN.kb.KeyD=true`, 6500, '[QUAD.x,QUAD.z]', '[QUAD.x,QUAD.z]', 'VUELCO.tumbado(QUAD)', 5],
+  ['ir en skate', `IN.kb.KeyW=false;carReset();setPh('free');landAt(...PASEO.at(66.9,-1.5));await new Promise(r=>setTimeout(r,600));SKATE.coge();Object.assign(SKATE.S.k,SKF.nuevo({x:PASEO.at(140,1)[0],z:PASEO.at(140,1)[1],y:groundH(...PASEO.at(140,1)),v:3}))`, 1500, yoA, ella, `(${ANA}).st.sk&&(${ANA}).vis.ska&&(${ANA}).vis.ska.visible`, 6],
+  ['volcar con el quad', `SKATE.S.on&&SKATE.sal();IN.kb.KeyW=false;carReset();setPh('free');${conduce('QUAD')};QUAD.v=13;IN.kb.KeyW=IN.kb.KeyD=true`, 6500, '[QUAD.x,QUAD.z]', '[QUAD.x,QUAD.z]', 'VUELCO.tumbado(QUAD)', 5],
 ];
 const solo = hay('--solo') && process.argv[process.argv.indexOf('--solo') + 1], toca = n => !solo || solo.split(',').some(p => n.includes(p));
 async function juegan() {
@@ -105,6 +106,7 @@ async function juegan() {
     const err = [...A.unicos(a0).map(e => 'Ana: ' + e), ...B.unicos(b0).map(e => 'Beto: ' + e)]; if (err.length) { ok = false; nota += ' ' + err.join(' · '); } di(ok, 'Beto ve a Ana: ' + n, nota);
   }
   if (toca('minigolf') && await A.js('return !!window.__GOL') && await B.js('return !!window.__GOL')) await minigolf(); if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('motocross')) await motocross(); if (toca('grua') && await A.js('return !!window.__CAR')) await puerto(); if (toca('bar') && await A.js('return !!window.__SEN') && await B.js('return !!window.__SEN')) await bar(); if (toca('voley') && await A.js('return !!window.__VOL') && await B.js('return !!window.__VOL')) await voley(); if (toca('tenis') && await A.js('return !!(window.__TEN&&TENIS.net)') && await B.js('return !!(window.__TEN&&TENIS.net)')) await tenis(); if (toca('zodiac') && await A.js('return !!window.__ZOD') && await B.js('return !!window.__ZOD')) await zodiac(); if (toca('pasajero')) await pasajero(); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
+  if (toca('varadero') && await A.js('return !!window.__VAR') && await B.js('return !!window.__VAR')) await varadero();
   di(!raras.size, 'los datos de la sala no han cambiado de forma', [...raras].join(' · '));
   const nuevas = Object.keys(vista).filter(k => !CONOCIDA[k]);
   if (hay('--apunta')) { const t = { ...CONOCIDA }; for (const k in vista) t[k] = junta(t[k], vista[k]); writeFileSync(FICHA, JSON.stringify(Object.fromEntries(Object.entries(t).sort(([a], [b]) => a < b ? -1 : 1)), null, 1) + '\n'); console.log('Apuntadas en sala.json: ' + (nuevas.join(' ') || 'ninguna nueva')); } else if (nuevas.length) console.log('AVISO  claves nuevas en la sala: ' + nuevas.join(' ') + ' · si son a propósito, pasa --apunta');
@@ -235,6 +237,16 @@ async function voley() {
   for (const p of los) await p.js(`setPh('free');const p=PLACES[0];landAt(p[1]+3,p[2])`);
 }
 // los dos se juntan en la taquilla, empiezan a la vez, tiran por turnos y ven lo mismo; si uno se va, el otro sigue
+async function varadero() {
+  const e0 = A.errores.length + B.errores.length;
+  for (const p of [A, B]) { await p.js(`IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');VARADERO.ve()`); await p.juega(1500); }
+  await A.js('VARADERO.entra()'); await A.juega(1800); di(await B.hasta('VARADERO.S.quien&&VARADERO.S.sl>0', 6000), 'Beto ve la grúa del varadero de Ana y la lancha que llega');
+  await B.js('VARADERO.entra()'); di(await B.js(`return WK.ph!=='varadero'`), 'Beto no puede subirse a la grúa que lleva Ana');
+  await A.js(`const S=VARADERO.S;S.slT=99;Object.assign(S,{x:-6.3,z:0,h:Math.PI,y:VARMOD.GAN-VARMOD.H});VARADERO.accion();Object.assign(S,{x:22,z:-11,h:Math.PI/2,y:VARMOD.REP+VARMOD.GAN});VARADERO.accion()`);
+  di(await B.hasta('VARADERO.S.P[1]===3&&Math.abs(VARADERO.S.x-22)<1', 8000), 'Beto ve la lancha en el calzo donde la ha dejado Ana', await B.js('return JSON.stringify(VARADERO.S.P)'));
+  await A.js('VARADERO.sal()'); di(await B.hasta('VARADERO.S.esMano!==1&&VARADERO.S.y>0', 8000), 'Ana se baja y Beto ve seguir al operario');
+  di(A.errores.length + B.errores.length === e0, 'el varadero, sin errores', [...A.unicos(), ...B.unicos()].join(' · ')); for (const p of [A, B]) await p.js(`setPh('free');const p=PLACES[0];landAt(p[1]+3,p[2])`);
+}
 async function minigolf() {
   const e0 = A.errores.length + B.errores.length, los = [A, B], ve = t => Promise.all(los.map(p => p.js(`return ${t}`)));
   for (const p of los) { await p.js(`IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');MINIGOLF.llega()`); await p.juega(1500); await p.js('MENUS.cierra();MINIGOLF.entra()'); }
