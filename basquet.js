@@ -37,6 +37,7 @@ const BASQUET = (() => {
     c.stroke();
   });
   const pelota = new T.Mesh(new T.SphereGeometry(RB, 20, 14), MAT(0xffffff, 0.75, 0, { map: piel }));
+  pelota.frustumCulled = false;   // que ligero.js no la quite por pequeña
   const plano = (r0, r1, col, op) => {
     const m = new T.Mesh(r0 ? new T.RingGeometry(r0, r1, 32) : new T.CircleGeometry(r1, 24),
       new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -14, polygonOffsetUnits: -30 }));

@@ -142,6 +142,7 @@ function buildCalles() {
     }
   }
   for (const [a, b, c, d, B24, i] of TP) {
+    if (FARO.suyo(a, b, c, d)) continue;   // el muro del faro lo pone faro.js
     const ty = B24 & 15, k = B24 >> 4; if (IS_MOBILE && ty === 0 && b > 300) continue;
     const y = Math.min(gH0(a, b), gH0(c, d)) - 0.1, M = part('muro', a), col = COL[k];
     if (ty === 2) { slab(part('puerta', a), a, b, c, d, y + 0.12, 1.85, 0.03, DOOR[k], 1.2, 1.85); const L = Math.hypot(c - a, d - b), u = (c - a) / L * 0.2, v = (d - b) / L * 0.2; slab(M, a - u, b - v, a + u, b + v, y, 2.25, 0.2, col); slab(M, c - u, d - v, c + u, d + v, y, 2.25, 0.2, col); }

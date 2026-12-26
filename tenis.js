@@ -165,6 +165,7 @@ const TENIS = (() => {
   const RQ = [raqueta(0xd8352a), raqueta(0x2458a8)];
   const pelota = new T.Mesh(new T.SphereGeometry(RB * 1.35, 14, 10), MAT(0xd9ee3a, 0.75, 0, { emissive: 0x5a6a08 }));   // un poco más grande: se ve mejor
   pelota.castShadow = true;
+  pelota.frustumCulled = false;   // que ligero.js no la quite por pequeña
   const marca_ = (r0, r1, c, o) => {
     const m = new T.Mesh(new T.RingGeometry(r0, r1, 28), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false,
       polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -16 }));

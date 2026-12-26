@@ -134,7 +134,7 @@ const T_agua = (S, k) => (f, dt) => {   // nada hasta quien se ahoga; si ya lo t
 };
 function svDeVic(S) { S.V = [VIC.x, VIC.z, 0, 0, 1, 0, VIC.cap, VIC.x, VIC.z]; if (VV.me) { vicDrop('sv' + S.id); VV['sv' + S.id] = VV.me; delete VV.me; } VIC.on = false; }
 function svCogido(S) {   // los nadadores ya lo tienen: lo traen flotando boca arriba
-  if (!S.V) { svDeVic(S); VIC.wait = 20; say('LO TIENEN LOS SOCORRISTAS<small>lo traen nadando a la orilla</small>', 'clean', 2.6); }
+  if (!S.V) { svDeVic(S); VIC.wait = 20; avisoR('LO TIENEN LOS SOCORRISTAS<small>lo traen nadando a la orilla</small>', 'clean', 2.6); }
   const V = S.V; S.vp = 0.5; S.vt = 0; S.f.sube = 1; S.B = { x: V[0], z: V[1], a: Math.atan2(S.lz - V[1], S.lx - V[0]) + Math.PI, y: 0.85, k: 0, v: 0 };
 }
 function svRemolca(S, dt) {
@@ -148,7 +148,7 @@ const T_ayuda = S => { let w = 0, av = 0; return (f, dt) => {   // el que va con
   if (f.ay) { [f.x, f.z] = en(-2.4, 0); f.a = M.h; f.mk = Math.min(1, f.mk + dt / 1.1); if (mia && WK.ph !== 'off' && !hum && !otro) return false; f.ay = 0; f.ride = null; [f.x, f.z] = en(-2.5, 1.1); f.sp = 0; f.th = 0.5; return otro; }
   if (otro) return true; const p = en(-2.6, 1.25), d = Math.hypot(p[0] - f.x, p[1] - f.z), en2 = WK.ph === 'sit' || WK.ph === 'drive';
   if (mia && !hum && en2 && M.fold < 0.2 && d < 4 && Math.abs(M.v) < 7) { f.ay = 1; f.mk = 0; f.sp = 0; f.ride = svMonta(S, 1); if (!S.voy) { S.voy = 1; psSay(f, '¡Voy contigo!'); } return false; }
-  if (mia && !hum && WK.ph === 'drive' && d < 40 && !av) { av = 1; say('UN SOCORRISTA VA CONTIGO<small>espera a que se tumbe detrás</small>', 'clean', 2.8); }
+  if (mia && !hum && WK.ph === 'drive' && d < 40 && !av) { av = 1; avisoR('UN SOCORRISTA VA CONTIGO<small>espera a que se tumbe detrás</small>', 'clean', 2.8); }
   if (d < (mia ? en2 ? 45 : 95 : 14) && !hum) { w = Math.max(0, w - dt); svBracea(f, p, dt, 5.6, 3); if (d < 0.6) psTurn(f, M.h, dt, 5); } else { w += dt; f.sp = 0; if (w > 1.5) return true; } if (!mia && (w += dt * 1.4) > 6) return true; return false;
 }; };
 const T_orilla = S => { let n = 0; return (f, dt) => {   // de donde esté a la arena de su puesto; si nadie lo ve, ya está allí
@@ -158,7 +158,7 @@ const T_orilla = S => { let n = 0; return (f, dt) => {   // de donde esté a la 
 function svSinMoto(S, mia) {
   const M = S.M, G = S.f, F = S.F, V = S.V, c = Math.cos(M.h), s = Math.sin(M.h); G.libre = 1; M.npc = 0; M.hid = false; M.m.hk = 0; S.hk = 0; if (V && S.mp > 3) { V[0] = V[7] = M.x - c * 4; V[1] = V[8] = M.z - s * 4; V[2] = V[3] = 0; }
   [[F.pil, -1.3], [F.ayu, 1.3]].forEach(([f, b]) => { f.pu = 0; f.cr = 0; if (S.mp >= 2) { f.x = M.x - c - s * b; f.z = M.z - s + c * b; } f.ride = null; svManos(f, null); }); S.mp = 0;
-  if (mia) { M.used = true; if (!VIC.on || VIC.s === 0 && VIC.t < 0.5) { G.tuya = 1; Object.assign(VIC, { on: true, x: V[0], z: V[1], s: 0, t: 0, lx: V[0], lz: V[1], cap: V[6], hint: 0, h: 0 }); const k = 'sv' + S.id; if (VV[k]) { vicDrop('me'); VV.me = VV[k]; delete VV[k]; } S.V = null; } psSay(F.ayu, '¡Vale, llévala tú! ¡Voy detrás!', 3); }
+  if (mia) { M.used = true; if (!VIC.on || VIC.s === 0 && VIC.t < 0.5) { G.tuya = 1; Object.assign(VIC, { on: true, x: V[0], z: V[1], s: 0, t: 0, lx: V[0], lz: V[1], cap: V[6], hint: 0, h: 0, id: vicId() }); const k = 'sv' + S.id; if (VV[k]) { vicDrop('me'); VV.me = VV[k]; delete VV[k]; } S.V = null; } psSay(F.ayu, '¡Vale, llévala tú! ¡Voy detrás!', 3); }
   F.pil.cola = [T_agua(S, -1), ...S.lleva.pil()]; F.ayu.cola = [...(mia ? [T_ayuda(S)] : []), T_agua(S, 1), ...S.lleva.ayu()];
 }
 function svAcaba(S) {   // ya no hace falta nadie: cada uno a su sitio

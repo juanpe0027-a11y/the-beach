@@ -2178,3 +2178,34 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   background: rgba(255, 255, 255, 0.14);
   color: #fff;
 }
+
+/* los avisos de los rescates: pequeños, en la columna de la izquierda (rescate.js) */
+#socAv {
+  position: absolute;
+  left: max(14px, env(safe-area-inset-left));
+  top: 42%;
+  max-width: min(210px, 32vw);
+  padding: 6px 10px;
+  border-left: 3px solid #fff;
+  border-radius: 4px 9px 9px 4px;
+  background: rgba(13, 22, 32, 0.72);
+  color: #fff;
+  font: 800 13px/1.2 var(--mbody);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+#socAv.ve {
+  opacity: 1;
+}
+#socAv.fall {
+  border-color: #ff5a4a;
+}
+#socAv.clean {
+  border-color: var(--lima);
+}
+#socAv small {
+  display: block;
+  margin-top: 2px;
+  font: 600 12px/1.25 var(--mbody);
+}

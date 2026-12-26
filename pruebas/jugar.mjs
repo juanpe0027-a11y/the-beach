@@ -43,6 +43,11 @@ async function partida() {
       if(R.air&&R.air.pide)IN.kb.KeyR=true},15)`, 6500, `(clearInterval(__sa),IN.kb.KeyR=IN.kb.Space=false,SALTO.ultimo&&SALTO.ultimo.como==='perfecto')`],
     ['pádel surf', `setMode('sup');const p=nearestSpot(900,-420,seaOK,1500);sailAt(...p)`, 1500, `R.state!=='walk'&&Number.isFinite(R.x)`],
     ['nadar', `setMode('kite');const p=PLACES[0],q=nearestSpot(p[1],p[2]-150,seaOK,900);landAt(p[1],p[2]);NAD.entra(q[0],q[1],0)`, 1200, `WK.ph==='nado'`],
+    // la zodiac: se coge desde el muelle, se sale del Náutico, se rescata a uno y se le deja en la arena
+    ['coger la zodiac desde el muelle', `landAt(ZOD.pie[0],ZOD.pie[1]);setTimeout(()=>{window.__cz=WK.car&&CAR===ZOD.c;beginCar()},600)`, 3600,
+      `__cz&&WK.ph==='drive'&&CAR===ZOD.c&&VIC.on`],
+    ['rescatar con la zodiac', `const c=ZOD.c,p=nearestSpot(-1200,-120,seaOK,900);Object.assign(c,{x:p[0],z:p[1],v:0});Object.assign(VIC,{x:p[0]+3,z:p[1]+3})`, 5200, `VIC.s===2&&!/AHOGA|SUBE/.test($('trick').textContent)`],
+    ['dejarlo en la arena', `const c=ZOD.c;c.h=c.vh=inland(c.x,c.z);IN.kb.KeyW=true`, 14000, `(IN.kb.KeyW=false,WK.ph==='free'&&groundH(R.x,R.z)>-1.2&&VIC.n>0)`],
     ['kayak', `KAY.coge(PIR.L[0]);const q=nearestSpot(900,-420,seaOK,1500);Object.assign(KAY.S.k.o,{x:q[0],z:q[1]});IN.kb.KeyW=true`, 2500, `WK.ph==='kayak'&&KAY.S.v>0.5`],
     // detrás de otro kayak más lento: se tiene que apartar, sin frenazo
     ['kayak detrás de otro', `const o=KAY.S.k.o,b=PIR.L[1];o.x=b.x-Math.sin(b.a)*8;o.z=b.z-Math.cos(b.a)*8;R.h=Math.PI/2-b.a;KAY.S.v=3;window.__mn=9;
