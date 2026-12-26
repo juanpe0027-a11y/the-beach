@@ -189,7 +189,7 @@ function caba(C) {
 const inver = (C, bk) => !!(bk && C.K.bike && !C.K.pie && (Math.max(IN.L.y, IN.R.y) > (C.inv ? 0.3 : 0.5) || IN.kb.KeyW || IN.kb.ArrowUp));
 const PED = { gas: 0, stop: false, rev: false, q: 0 };
 function pedals(C, dt) {
-  const k = IN.kb, b = IN.btn, ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), dn = (k.KeyS || k.ArrowDown) && !caba(C), slow = Math.abs(C.v) < 0.7 || C.v < 0;
+  const k = IN.kb, b = IN.btn, ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + MAREO.gira * 0.5, -1, 1), dn = (k.KeyS || k.ArrowDown) && !caba(C), slow = Math.abs(C.v) < 0.7 || C.v < 0;
   PED.gas = IN.R.gas || b.gas || b.caba || k.KeyW || k.ArrowUp ? Math.min(1, PED.gas + dt * 4) : 0;
   // el mismo botón: frena y, parado del todo un momento, marcha atrás hasta que lo sueltas
   PED.q = b.jump && slow ? PED.q + dt : 0; if (!b.jump) PED.rev = false; else if (PED.q > 0.3 || !PED.b && slow) PED.rev = true; PED.b = !!b.jump;

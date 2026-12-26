@@ -1,7 +1,7 @@
 'use strict';
 // =====================================================================================
 //  EL BAR DE LA ESQUINA, en la avenida del Puerto: la finca de franjas rosas y crema, el toldo granate, las tres sombrillas blancas, las mesas de madera con sus
-//  sillas negras (se vuelcan si les das), el bordillo amarillo, la gente de la terraza y la camarera, que sale cuando te acercas, te toma nota y te sirve.
+//  sillas negras (se vuelcan si les das), el bordillo amarillo, la gente de la terraza y la camarera, que sale cuando te sientas (sentarse.js), te toma nota y te sirve.
 //  Todos los personajes son inventados.
 // =====================================================================================
 const TERRAZA = (() => {
@@ -39,11 +39,11 @@ const TERRAZA = (() => {
       rc(10.35, 0.0, 1.55, 1.12, '#6b4a2e'); rc(10.35, 1.1, 1.55, 0.07, '#c69a62'); for (let i = 0; i < 9; i++) rc(10.45 + i * 0.16, 1.55, 0.07, 0.26 + (i % 3) * 0.05, ['#3f7a4a', '#a8632c', '#d9c06a', '#7a2b2b'][i % 4]); rc(10.4, 1.5, 1.45, 0.04, '#c69a62'); rc(16.9, 0, 1.0, 2.5, '#b9b2a4');
     }); plano(L, Y0, L / 2, Y0 / 2, 0.045, tx);
     const sg = (t1, t2, w, h, bg, fg, a, y, d) => plano(w, h, a, y, d, canvasTex(512, Math.round(512 * h / w), (c, W2, H2) => { c.fillStyle = bg; c.fillRect(0, 0, W2, H2); c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${H2 * (t2 ? 0.48 : 0.62)}px Georgia, serif`; c.fillText(t1, W2 / 2, H2 * (t2 ? 0.36 : 0.54), W2 * 0.94); if (t2) { c.font = `600 ${H2 * 0.22}px system-ui, sans-serif`; c.fillText(t2, W2 / 2, H2 * 0.78, W2 * 0.9); } }));
-    sg('SUSHI', 'COCINA JAPONESA', 2.4, 0.62, '#4b2a17', '#f3d9a4', 3.5, 3.2, 0.09); sg('BAR', 'TAPAS · ALMUERZOS · BOCADILLOS', 5.6, 0.66, '#8f1622', '#fff6e0', 10.2, 3.83, 0.14);
+    sg('SUSHI', 'COCINA JAPONESA', 2.4, 0.62, '#4b2a17', '#f3d9a4', 3.5, 3.2, 0.09); sg('BAR', 'TAPAS · ALMUERZOS · CAFÉ', 5.6, 0.66, '#8f1622', '#fff6e0', 10.2, 3.83, 0.14);
     // el toldo granate, con su faldón, y sus brazos
     const G = new T.BufferGeometry(), a0 = 6.4, a1 = 17.4, y = 3.45, o = 2.7, yb = 2.72, p = [], ix = [], n = 22; for (let i = 0; i <= n; i++) { const a = lerp(a0, a1, i / n), s = 0.03 * Math.sin(i * 1.7); p.push(a, y, -0.05, a, lerp(y, yb, 0.5) - 0.05, -o * 0.5, a, yb, -o, a, yb - 0.24 - (i % 2) * 0.045, -o + s * 0.4); if (i < n) for (let k = 0; k < 3; k++) { const q = i * 4 + k; ix.push(q, q + 1, q + 4, q + 1, q + 5, q + 4); } } for (const e of [a0, a1]) { const q = p.length / 3; p.push(e, y, -0.05, e, yb, -o, e, yb, -0.05); ix.push(q, q + 1, q + 2); }
     G.setAttribute('position', new T.Float32BufferAttribute(p, 3)); G.setIndex(ix); G.computeVertexNormals(); const m = new T.Mesh(G, MAT(GRANA, 0.92, 0, { side: T.DoubleSide, emissive: GRANA, emissiveIntensity: 0.16 })); m.castShadow = true; g.add(m); add([[C(0.03, a1 - a0, 8), 0xd9d9d6, [(a0 + a1) / 2, yb, -o], [0, 0, Math.PI / 2]], [B(0.9, 1.25, 0.06), 0x2a211a, [12.45, 1.25, -0.1]], [B(0.8, 1.12, 0.02), 0x17231c, [12.45, 1.27, -0.14]]]);
-    plano(0.78, 1.1, 12.45, 1.27, 0.155, canvasTex(256, 360, (c, w, h) => { c.fillStyle = '#17231c'; c.fillRect(0, 0, w, h); c.fillStyle = '#f2efe2'; c.textAlign = 'center'; c.font = '700 34px Georgia, serif'; c.fillText('HOY', w / 2, 44); c.font = '600 23px system-ui, sans-serif'; ['Calamares', 'Bravas', 'Clóchinas', 'Ensaladilla', 'Bocadillos', 'Horchata'].forEach((t, i) => c.fillText(t, w / 2, 94 + i * 43)); }));
+    plano(0.78, 1.1, 12.45, 1.27, 0.155, canvasTex(256, 360, (c, w, h) => { c.fillStyle = '#17231c'; c.fillRect(0, 0, w, h); c.fillStyle = '#f2efe2'; c.textAlign = 'center'; c.font = '700 34px Georgia, serif'; c.fillText('HOY', w / 2, 44); c.font = '600 23px system-ui, sans-serif'; ['Calamares', 'Bravas', 'Clóchinas', 'Ensaladilla', 'Tortilla', 'Horchata'].forEach((t, i) => c.fillText(t, w / 2, 94 + i * 43)); }));
   }
   // ---- el suelo de la terraza, el bordillo amarillo y el zigzag de la calzada
   {
@@ -57,7 +57,7 @@ const TERRAZA = (() => {
   const mesas = [[4.3, 3.0], [4.3, 5.6], [7.6, 3.0], [7.6, 5.6], [10.9, 3.0], [10.9, 5.6], [14.2, 3.0], [14.2, 5.6], [17.0, 4.3]], pon = (a, d, ry = 0) => { const [x, z] = W(a, d); return { x, y: Math.max(groundH(x, z), YG) + 0.03, z, ry: RY + ry }; };
   const mesa = [[B(0.76, 0.045, 0.76), 0xc79a68, [0, 0.74, 0]], [B(0.7, 0.03, 0.7), 0x33363a, [0, 0.71, 0]], [C(0.035, 0.7, 10), 0x2a2d30, [0, 0.36, 0]], [B(0.5, 0.03, 0.07), 0x2a2d30, [0, 0.02, 0]], [B(0.07, 0.03, 0.5), 0x2a2d30, [0, 0.02, 0]]];
   const silla = [[B(0.47, 0.05, 0.46), 0x1a1c1e, [0, 0.44, 0]], [B(0.47, 0.44, 0.04), 0x1a1c1e, [0, 0.68, -0.23], [-0.13, 0, 0]], [B(0.04, 0.035, 0.42), 0x1a1c1e, [-0.24, 0.65, -0.02]], [B(0.04, 0.035, 0.42), 0x1a1c1e, [0.24, 0.65, -0.02]]]; for (const s of [-1, 1]) for (const f of [-1, 1]) silla.push([C(0.016, f > 0 ? 0.65 : 0.44, 8), 0xc3c8cb, [s * 0.22, f > 0 ? 0.325 : 0.22, f * 0.2]]); for (let i = 0; i < 5; i++) silla.push([B(0.44, 0.012, 0.012), 0x2f3336, [0, 0.52 + i * 0.075, -0.186 - i * 0.01], [0, 0, 0]]);
-  const lm = mesas.map(([a, d]) => pon(a, d)), ls = [], asientos = []; mesas.forEach(([a, d], i) => { for (const [k, da, dd, ry] of [[0, -0.74, 0, Math.PI / 2], [1, 0.74, 0, -Math.PI / 2], [2, 0, -0.74, Math.PI], [3, 0, 0.74, 0]]) { if (i === 8 && k === 1) continue; const s = pon(a + da, d + dd, ry); ls.push(s); asientos.push({ i, k, a: a + da, d: d + dd, x: s.x, z: s.z, ma: mesas[i][0], md: mesas[i][1] }); } });
+  const lm = mesas.map(([a, d]) => pon(a, d)), ls = [], asientos = []; mesas.forEach(([a, d], i) => { for (const [k, da, dd, ry] of [[0, -0.74, 0, Math.PI / 2], [1, 0.74, 0, -Math.PI / 2], [2, 0, -0.74, Math.PI], [3, 0, 0.74, 0]]) { if (i === 8 && k === 1) continue; const s = pon(a + da, d + dd, ry); ls.push(s); asientos.push({ i, k, a: a + da, d: d + dd, x: s.x, y: lm[i].y - 0.03, z: s.z, ma: mesas[i][0], md: mesas[i][1] }); } });
   const VM = MAT(0xffffff, 0.7, 0.05, VC); lm.mv = { r: 0.42, ma: 22, tu: 3, al: 0.3 }; ls.mv = { r: 0.26, ma: 6, tu: 1.6, al: 0.25 }; for (const o of lm) OBST.push([o.x, o.z, 0.42]); for (const o of ls) OBST.push([o.x, o.z, 0.26]); inst(mergeParts(mesa), VM, lm, world, true); inst(mergeParts(silla), VM, ls, world, true);
   const som = [[C(0.032, 2.55, 10), 0xe8e8e4, [0, 1.28, 0]], [B(0.55, 0.07, 0.55), 0x8d9093, [0, 0.04, 0]]], cp = new T.ConeGeometry(2.13, 0.62, 4, 1, true), fl = []; cp.rotateY(Math.PI / 4); som.push([cp, 0xfbfaf6, [0, 2.76, 0]], [C(0.05, 0.12, 8), 0xe8e8e4, [0, 3.08, 0]]); for (let k = 0; k < 4; k++) { const q = k * Math.PI / 2; fl.push([B(3.02, 0.2, 0.015), 0xf3f1ea, [Math.sin(q) * 1.505, 2.37, Math.cos(q) * 1.505], [0, q, 0]]); }
   const lp = [[5.9, 4.4], [9.25, 4.4], [12.6, 4.4]].map(([a, d]) => pon(a, d)); lp.mv = { r: 0.3, ma: 40, tu: 4, al: 1.2 }; for (const o of lp) OBST.push([o.x, o.z, 0.3]); inst(mergeParts([...som, ...fl]), MAT(0xffffff, 0.85, 0, { ...VC, side: T.DoubleSide }), lp, world, true);
@@ -86,7 +86,43 @@ const TERRAZA = (() => {
     [5, 1, { m: 1, ropa: [0.72, 0.72, 0.68], bajo: [0.42, 0.33, 0.22], pelo: [9, 6.6, 3.8], tz: [1, 0.93, 0.88], gafas: 0x20242a, s: 0.97 }], [5, 3, { top: [0.5, 0.36, 0.06], bot: [0.03, 0.05, 0.11], face: 'nico', src: 'kai', hair: [0.09, 0.05, 0.024], sz: [0.99, 1] }],
     [6, 0, { top: [0.3, 0.05, 0.07], bot: [0.02, 0.02, 0.03], face: 'pol2', src: 'leo', hair: [0.16, 0.08, 0.035], sz: [1.02, 1.01], phone: 1 }], [8, 0, { m: 1, ropa: [0.08, 0.2, 0.3], bajo: [0.6, 0.58, 0.52], pelo: [1, 1, 1], tz: [0.72, 0.6, 0.54], s: 0.94 }],
   ], lista = IS_MOBILE ? quien.filter((q, i) => i !== 3 && i !== 6 && i !== 7) : quien;
-  for (const [i] of lista) if (!cosas.some(c => c[1] === i)) { vaso(i, 0.2, 0.12, i % 2 ? 0xd98c1f : 0x7a2f12); vaso(i, -0.18, -0.1, i % 3 ? 0xe2a93a : 0xf2f3ee); cosas.push([[C(0.11, 0.015, 18, 0.12), 0xf7f6f1, [0.02, 0.775, 0.16]], i], [[new T.SphereGeometry(0.075, 10, 6, 0, TAU, 0, 1.5), i % 2 ? 0xc99a4b : 0x8a5a2a, [0.02, 0.77, 0.16], [0, 0, 0], [1, 0.4, 1]], i], [[B(0.1, 0.07, 0.07), 0xe9e6dc, [-0.02, 0.8, -0.24]], i]); }
+  // ---- la comida: cada plato, sus piezas en (x, z) de la mesa
+  const CP = 0.765, fuente = (x, z, r = 0.11) => [[C(r, 0.014, 20, r * 0.8), 0xf7f6f1, [x, CP + 0.007, z]]], bola = (r, c, x, y, z, s) => [new T.SphereGeometry(r, 8, 6), c, [x, y, z], [0, 0, 0], s || [1, 1, 1]];
+  const COME = {
+    olivas(x, z) {
+      const p = [[C(0.07, 0.035, 16, 0.045), 0xf2efe6, [x, CP + 0.018, z]]];
+      for (let i = 0; i < 9; i++) p.push(bola(0.0155, i % 3 ? 0x7d8f2a : 0x5f7420, x + Math.cos(i * 2.4) * 0.016 * Math.sqrt(i), CP + 0.043 + (i < 3 ? 0.012 : 0), z + Math.sin(i * 2.4) * 0.016 * Math.sqrt(i), [1.2, 1, 1]));
+      return p;
+    },
+    bravas(x, z) {
+      const p = fuente(x, z);
+      for (let i = 0; i < 11; i++) p.push([B(0.032, 0.03, 0.032), i % 2 ? 0xe2a83c : 0xd2912c, [x + Math.cos(i * 2.4) * 0.024 * Math.sqrt(i), CP + 0.03 + (i < 4 ? 0.022 : 0), z + Math.sin(i * 2.4) * 0.024 * Math.sqrt(i)], [i, i * 2, i * 0.7]]);
+      p.push(bola(0.05, 0xc23a1c, x, CP + 0.052, z, [1, 0.35, 0.9]), bola(0.026, 0xf6eccb, x + 0.012, CP + 0.068, z, [1.2, 0.4, 1]));
+      return p;
+    },
+    calamares(x, z) {
+      const p = fuente(x, z);
+      for (let i = 0; i < 8; i++) p.push([new T.TorusGeometry(0.024, 0.0095, 6, 12), i % 2 ? 0xe0a544 : 0xcf8f34, [x + Math.cos(i * 2.4) * 0.025 * Math.sqrt(i), CP + 0.026 + (i < 3 ? 0.018 : 0), z + Math.sin(i * 2.4) * 0.025 * Math.sqrt(i)], [1.57 + 0.3 * Math.sin(i * 3), 0.3 * Math.cos(i * 5), 0]]);
+      p.push([new T.CylinderGeometry(0.03, 0.03, 0.016, 12, 1, false, 0, 2.1), 0xf2d84a, [x + 0.07, CP + 0.024, z - 0.04]]);
+      return p;
+    },
+    tortilla(x, z) {
+      return [...fuente(x, z), [new T.CylinderGeometry(0.088, 0.09, 0.042, 22, 1, false, 0, 5.1), 0xe3b13f, [x, CP + 0.035, z]], [new T.CylinderGeometry(0.078, 0.078, 0.004, 20, 1, false, 0, 5.1), 0xb8782a, [x, CP + 0.057, z]]];
+    },
+    jamon(x, z) {
+      const p = fuente(x, z);
+      for (let i = 0; i < 7; i++) p.push([C(0.036, 0.005, 9), i % 2 ? 0xa3282c : 0xbb4038, [x + Math.cos(i * 0.9) * 0.05, CP + 0.018 + i * 0.002, z + Math.sin(i * 0.9) * 0.05], [0.15, i, 0.1], [1, 1, 0.7]]);
+      return p;
+    },
+  };
+  const TAPAS = [['bravas', 'calamares'], ['tortilla', 'olivas'], ['jamon', 'bravas'], ['calamares', 'olivas']];
+  [...new Set(lista.map(q => q[0]))].forEach((i, n) => {   // cada mesa, sus bebidas, dos platos y las servilletas
+    vaso(i, 0.24, 0.1, i % 2 ? 0xd98c1f : 0x7a2f12);
+    vaso(i, -0.24, -0.1, i % 3 ? 0xe2a93a : 0xf2f3ee);
+    const [a, b] = TAPAS[n % 4];
+    for (const p of [...COME[a](-0.08, 0.12), ...COME[b](0.1, -0.12)]) cosas.push([p, i]);
+    cosas.push([[B(0.1, 0.07, 0.07), 0xe9e6dc, [-0.27, 0.8, 0.27]], i]);
+  });
   const vaj = new Map(); for (const [p, i] of cosas) { if (!vaj.has(i)) vaj.set(i, []); vaj.get(i).push(p); } const vajM = [...vaj].map(([i, p]) => { const m = new T.Mesh(mergeParts(p), VM), o = lm[i]; m.position.set(o.x, o.y, o.z); m.rotation.y = o.ry; m.castShadow = true; world.add(m); return { m, i }; });
   const CH = ['¡Qué bien se está aquí!', 'Ponme otra, por favor', '¿Has visto el velero?', 'Esas bravas, de escándalo', 'Hoy hace un día redondo', '¡Vaya solecito!', 'Luego nos damos un baño', '¿Pedimos unos calamares?'];
   function sienta() {   // va creando a la gente poco a poco, para no dar tirones
@@ -104,11 +140,26 @@ const TERRAZA = (() => {
   // =====================================================================================
   //  LA CAMARERA
   // =====================================================================================
-  const PTA = [11.1, 0.12], K = { st: 'dentro', t: 0, n: 0, ped: null, cam: [], wait: 0, mesa: 0 }, CARTA = [['cafe', 'CAFÉ', 'un café'], ['horchata', 'HORCHATA', 'una horchata'], ['bocata', 'BOCADILLO', 'un bocadillo de calamares']]; let M = null;
+  const PTA = [11.1, 0.12], K = { st: 'dentro', t: 0, n: 0, ped: null, cam: [], wait: 0, mesa: 0 }, CARTA = [['cafe', 'CAFÉ', 'café'], ['cerveza', 'CERVEZA', 'una cerveza'], ['horchata', 'HORCHATA', 'una horchata']]; let M = null;
   const bandeja = add([[C(0.19, 0.018, 26), 0x24272a, [0, 0, 0]], [C(0.195, 0.012, 26), 0xb9bdc0, [0, -0.008, 0]]]), libreta = add([[B(0.09, 0.13, 0.012), 0xf4f1e6, [0, 0, 0]], [B(0.092, 0.03, 0.014), GRANA, [0, 0.055, 0]], [C(0.004, 0.13, 6), 0x1b3f8a, [0.07, 0.02, 0.02], [0.4, 0, -0.5]]]); g.remove(bandeja, libreta); bandeja.visible = libreta.visible = false;
-  const PLATO = { cafe: [[C(0.07, 0.01, 18), 0xf7f6f1, [0, 0.015, 0]], [C(0.03, 0.055, 14, 0.036), 0xf7f6f1, [0, 0.045, 0]], [C(0.032, 0.004, 14), 0x3a2014, [0, 0.071, 0]]], horchata: [[C(0.03, 0.15, 14, 0.036), 0xf1e8d2, [0, 0.085, 0]], [C(0.004, 0.2, 6), 0xd23a3a, [0.012, 0.13, 0], [0, 0, -0.12]]], bocata: [[C(0.13, 0.014, 20), 0xf7f6f1, [0, 0.016, 0]], [new T.CapsuleGeometry(0.035, 0.15, 5, 12), 0xc98d45, [0, 0.055, 0], [0, 0, Math.PI / 2], [1, 1, 1.15]], [B(0.17, 0.014, 0.085), 0xf0d9a0, [0, 0.055, 0]]] };
-  const plato = {}; for (const k in PLATO) { plato[k] = new T.Mesh(mergeParts(PLATO[k]), VM); plato[k].castShadow = true; }
-  const lejos = () => { const [a, d] = F.inv(R.x, R.z), x = Math.max(0, 3 - a, a - 17.5), z = Math.max(0, -d, d - 7.4); return R.state === 'walk' && !__TW.on.v && WK.ph === 'free' ? Math.hypot(x, z) : 99; };
+  // lo que se pide: a, lo que se coge con la mano, con el pie en su origen (liq, lo que se va bebiendo); b, lo que se queda en la mesa. Siempre con olivas
+  const CRIS = MAT(0xffffff, 0.08, 0, { transparent: true, opacity: 0.3, depthWrite: false }), GEO = {}, geo = (k, f) => GEO[k] ||= mergeParts(f());
+  const baja = L => L.map(([g, c, [x, y, z], ...r]) => [g, c, [x, y - CP, z], ...r]);
+  function plato(k) {
+    const a = new T.Group(), b = new T.Mesh(geo('b' + k, () => [...baja(COME.olivas(k === 'cafe' ? -0.06 : -0.02, 0.06)), ...(k === 'cafe' ? [[C(0.07, 0.01, 18), 0xf7f6f1, [0.23, 0.005, -0.03]]] : [[C(0.05, 0.004, 14), GRANA, [0.23, 0.002, -0.03]]])]), VM);
+    let liq = null;
+    if (k === 'cafe') a.add(new T.Mesh(geo('cafe', () => [[C(0.036, 0.06, 16, 0.026), 0xf7f6f1, [0, 0.04, 0]], [C(0.032, 0.004, 14), 0x3a2014, [0, 0.07, 0]], [new T.TorusGeometry(0.018, 0.005, 6, 12), 0xf7f6f1, [0.042, 0.042, 0]]]), VM));
+    else {
+      const ce = k === 'cerveza', h = ce ? 0.17 : 0.15;
+      liq = new T.Mesh(geo(k, () => ce ? [[C(0.036, 0.125, 16, 0.029), 0xe8a21c, [0, 0.0625, 0]], [C(0.037, 0.025, 16, 0.036), 0xfffaf0, [0, 0.137, 0]]] : [[C(0.034, 0.13, 16, 0.029), 0xf1e8d2, [0, 0.065, 0]]]), VM);
+      liq.position.y = 0.006;
+      const v = new T.Mesh(geo('v' + k, () => [[new T.CylinderGeometry(0.041, 0.033, h, 18, 1, true), 0xffffff, [0, h / 2, 0]], [C(0.033, 0.006, 16), 0xffffff, [0, 0.003, 0]]]), CRIS);
+      a.add(liq, v);
+    }
+    b.castShadow = true;
+    return { a, b, liq };
+  }
+  const lejos = () => { const [a, d] = F.inv(R.x, R.z), x = Math.max(0, 3 - a, a - 17.5), z = Math.max(0, -d, d - 7.4); return R.state === 'walk' && !__TW.on.v && WK.ph === 'free' ? Math.hypot(x, z) : sen() ? 0 : 99; };
   // camino: dos pasillos (pegado a la pared y junto al bordillo) unidos por los huecos entre mesas
   const HUE = [2.7, 5.95 + 0.0, 9.25, 12.55, 15.75], via = (p, q) => { const pa = p[1] < 4.3 ? 1.45 : 7.0, qa = q[1] < 4.3 ? 1.45 : 7.0, o = [[p[0], pa]]; if (pa !== qa) { const h = HUE.reduce((a, b) => Math.abs(b - p[0]) + Math.abs(b - q[0]) < Math.abs(a - p[0]) + Math.abs(a - q[0]) ? b : a); const w = Math.abs(h - 9.25) < 0.1 || Math.abs(h - 5.95) < 0.1 || Math.abs(h - 12.55) < 0.1 ? h + 0.55 : h; o.push([w, pa], [w, qa]); } o.push([q[0], qa], q); return o.filter((e, i, l) => !i || Math.hypot(e[0] - l[i - 1][0], e[1] - l[i - 1][1]) > 0.05); };
   const pos = () => F.inv(M.x, M.z), ve = q => { K.cam = via(pos(), q); }, anda = (dt, v = 1.35) => { if (!K.cam.length) { M.sp = lerp(M.sp, 0, clamp(dt * 6, 0, 1)); return true; } const p = W(...K.cam[0]); if (psGo(M, p, v, dt) || Math.hypot(p[0] - M.x, p[1] - M.z) < 0.22 && K.cam.length > 1) K.cam.shift(); return !K.cam.length; }, mira = dt => psTurn(M, Math.atan2(R.z - M.z, R.x - M.x), dt, 4);
@@ -116,22 +167,28 @@ const TERRAZA = (() => {
   const pasa = (s, t = 0) => { K.st = s; K.t = t; };
   const pide = document.createElement('div'); pide.id = 'barPide'; pide.hidden = true; pide.innerHTML = CARTA.map(q => `<button data-k="${q[0]}">${q[1]}</button>`).join(''); $('hud').append(pide);
   { const s = document.createElement('style'); s.textContent = '#barPide { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(176px + env(safe-area-inset-bottom)); display: flex; gap: 8px; pointer-events: auto; z-index: 3; } #barPide[hidden] { display: none; } #barPide button { border: 2px solid #fff; background: rgba(143,22,34,.92); color: #fff; font: 900 13px/1 system-ui, sans-serif; padding: 13px 14px; border-radius: 24px; touch-action: none; white-space: nowrap; } @media (max-width: 520px) and (orientation: portrait) { #barPide { bottom: calc(300px + env(safe-area-inset-bottom)); } }'; document.head.appendChild(s); }
-  function encarga(k) { if (K.st !== 'nota') return; const q = CARTA.find(e => e[0] === k); K.ped = q; psSay(M, ['¡Marchando ' + q[2] + '!', '¡Ahora mismo te lo traigo!'][K.n++ % 2], 2.6); pasa('apunta'); sfxThump(400, 0.05, 0.05); }
+  function encarga(k) { if (K.st !== 'nota') return; const q = CARTA.find(e => e[0] === k); K.ped = q; psSay(M, '¡Marchando! Te traigo ' + q[2] + ' y olivas', 3.4); VOZ.di('bar-' + k, M); K.n++; pasa('apunta'); sfxThump(400, 0.05, 0.05); }
   pide.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !GAME.paused) encarga(b.dataset.k); });
   function sirve() {   // la mesa libre más cercana a ti que siga en pie
-    const oc = lista.map(q => q[0]); let b = 0, bd = 1e9; mesas.forEach(([a, d], i) => { if (oc.includes(i)) return; const [x, z] = W(a, d), e = MUEB.find(m => Math.abs(m.o.x - lm[i].x) < 0.02 && Math.abs(m.o.z - lm[i].z) < 0.02); if (e && e.ob && Math.hypot(e.x - e.x0, e.z - e.z0) > 0.3) return; const q = Math.hypot(R.x - x, R.z - z); if (q < bd) { bd = q; b = i; } }); return b;
+    if (sen()) return SENTAR.S.s.i; const oc = lista.map(q => q[0]); let b = 0, bd = 1e9; mesas.forEach(([a, d], i) => { if (oc.includes(i)) return; const [x, z] = W(a, d), e = MUEB.find(m => Math.abs(m.o.x - lm[i].x) < 0.02 && Math.abs(m.o.z - lm[i].z) < 0.02); if (e && e.ob && Math.hypot(e.x - e.x0, e.z - e.z0) > 0.3) return; const q = Math.hypot(R.x - x, R.z - z); if (q < bd) { bd = q; b = i; } }); return b;
+  }
+  const sen = () => !!window.__SEN && SENTAR.S.on;
+  function ojo() {   // después de la primera cerveza
+    if (!M || K.st === 'nota') return;
+    VOZ.di('bar-ojo', M);
+    if (M.inn.visible) psSay(M, 'Y ahora no cojas el coche, ¿eh?', 3.4);
   }
   function vive(dt, t) {
     K.t += dt; const n = lejos(), dR = Math.hypot(R.x - M.x, R.z - M.z), s = K.st; M.inn.visible = s !== 'dentro'; bandeja.visible = s === 'trae' || s === 'deja' && K.t < 0.7; libreta.visible = s === 'nota' || s === 'apunta';
-    if (s === 'dentro') { [M.x, M.z] = W(...PTA); M.a = Math.atan2(F.n[1], F.n[0]); M.sp = 0; if (K.wait > 0) K.wait -= dt; else if (K.ped) { if (K.t > 3.2) { K.mesa = sirve(); const [a, d] = mesas[K.mesa]; ve([a + (a > 9 ? -0.0 : 0.0), d < 4.3 ? 1.75 : 6.7]); for (const k in plato) bandeja.remove(plato[k]); bandeja.add(plato[K.ped[0]]); plato[K.ped[0]].position.set(0, 0.01, 0); plato[K.ped[0]].rotation.set(0, 0, 0); pasa('trae'); } } else if (n < 6) { ve(junto()); pasa('sale'); } }
-    else if (s === 'sale') { if (n > 13) { ve([PTA[0], 0.5]); pasa('entra'); return; } if (anda(dt, 1.5) || dR < 1.7) { K.cam = []; pasa('saluda'); psSay(M, K.vi ? ['¡Hola otra vez!', '¡Qué alegría verte!'][K.n % 2] : '¡Hola! ¡Bienvenido a La Esquina!', 2.6); K.vi = true; } }
-    else if (s === 'saluda') { anda(dt); mira(dt); if (K.t > 2.5) { pasa('nota'); psSay(M, ['¿Qué te pongo?', '¿Qué va a ser?'][K.n % 2], 4); } }
-    else if (s === 'nota') { anda(dt); mira(dt); if (dR > 3.6 && K.t > 1.2 && n < 4) { ve(junto()); pasa('sigue'); } else if (n > 9 || K.t > 45) { psSay(M, '¡Hasta luego! ¡Aquí estamos!', 2.4); ve([PTA[0], 0.5]); pasa('entra'); } }
+    if (s === 'dentro') { [M.x, M.z] = W(...PTA); M.a = Math.atan2(F.n[1], F.n[0]); M.sp = 0; if (K.wait > 0) K.wait -= dt; else if (K.ped) { if (K.t > 3.2) { K.mesa = sirve(); const [a, d] = mesas[K.mesa]; ve([a + (a > 9 ? -0.0 : 0.0), d < 4.3 ? 1.75 : 6.7]); if (K.lleva) K.lleva.removeFromParent(); const p = plato(K.ped[0]), g = K.lleva = new T.Group(); p.a.position.set(0.09, 0.008, -0.03); p.b.position.set(-0.14, 0.008, 0); g.add(p.a, p.b); g.scale.setScalar(0.85); bandeja.add(g); pasa('trae'); } } else if (sen() && SENTAR.espera()) { ve(junto()); pasa('sale'); } }
+    else if (s === 'sale') { if (n > 13 || !sen()) { ve([PTA[0], 0.5]); pasa('entra'); return; } if (anda(dt, 1.5) || dR < 1.7) { K.cam = []; pasa('saluda'); K.otra = sen() && SENTAR.S.veces > 0; psSay(M, K.otra ? '¿Qué? ¿Te pongo otra cosa, ca*****?' : '¡Hola! ¿Cómo estás, ca*****?', 2.6); VOZ.di(K.otra ? 'bar-otra' : 'bar-hola', M); } }
+    else if (s === 'saluda') { anda(dt); mira(dt); if (K.t > 2.4) { pasa('nota'); if (!K.otra) psSay(M, '¿Qué quieres tomar, hijo de p***?', 4); } }
+    else if (s === 'nota') { anda(dt); mira(dt); if (dR > 3.6 && K.t > 1.2 && n < 4) { ve(junto()); pasa('sigue'); } else if (n > 9 || K.t > 45 || !sen()) { psSay(M, '¡Hasta luego! ¡Aquí estamos!', 2.4); ve([PTA[0], 0.5]); pasa('entra'); } }
     else if (s === 'sigue') { if (n > 9) { ve([PTA[0], 0.5]); pasa('entra'); } else if (anda(dt, 1.4) || dR < 1.8) { K.cam = []; pasa('nota'); } }
     else if (s === 'apunta') { M.sp = 0; mira(dt); if (K.t > 1.5) { ve([PTA[0], 0.5]); pasa('entra'); } }
     else if (s === 'entra') { if (anda(dt, 1.55)) { pasa('dentro'); K.wait = K.ped ? 0 : 5; } }
     else if (s === 'trae') { if (anda(dt, 1.15)) pasa('deja'); }
-    else if (s === 'deja') { const [x, z] = W(...mesas[K.mesa]); M.sp = 0; psTurn(M, Math.atan2(z - M.z, x - M.x), dt, 5); if (K.t > 0.7 && K.ped) { const p = plato[K.ped[0]], o = lm[K.mesa]; p.position.set(o.x, o.y + 0.765, o.z); p.rotation.set(0, o.ry, 0); world.add(p); K.pu = { p, t: 0 }; psSay(M, ['¡Aquí tienes! ¡Que aproveche!', '¡Listo! ¡Que lo disfrutes!'][K.n % 2], 3); if (n < 12) { R.score += 50; say('¡QUE APROVECHE!<small>' + K.ped[2] + ' en tu mesa · +50</small>', 'clean', 2.4); } K.ped = null; } if (K.t > 2.2) { ve([PTA[0], 0.5]); K.n++; pasa('entra'); } }
+    else if (s === 'deja') { const [x, z] = W(...mesas[K.mesa]); M.sp = 0; psTurn(M, Math.atan2(z - M.z, x - M.x), dt, 5); if (K.t > 0.7 && K.ped) { const p = K.lleva, o = lm[K.mesa]; K.lleva = null; if (sen()) { p.removeFromParent(); SENTAR.sirve(K.ped[0]); } else { p.position.set(o.x, o.y + 0.765, o.z); p.rotation.set(0, o.ry, 0); world.add(p); K.pu = { p, t: 0 }; } if (n < 12) { psSay(M, '¡Aquí tienes, ca*****! ¡Que aproveche!', 3); VOZ.di('bar-toma', M); R.score += 50;  } K.ped = null; } if (K.t > 2.2) { ve([PTA[0], 0.5]); K.n++; pasa('entra'); } }
     if (K.pu && (K.pu.t += dt) > 60) { world.remove(K.pu.p); K.pu = null; }
     if (n > 25 && s !== 'dentro' && s !== 'entra') { K.ped = null; ve([PTA[0], 0.5]); pasa('entra'); }
   }
@@ -145,15 +202,15 @@ const TERRAZA = (() => {
   let ck = 0; const cx = W(10, 4);
   function tick(dt, t) {
     const d = Math.hypot(camera.position.x - cx[0], camera.position.z - cx[1]); if (d > 420) { if (FIG.on !== false) { FIG.on = false; for (const f of FIG) { f.inn.visible = false; if (f.label) f.label.visible = false; } if (M) { M.inn.visible = false; if (M.label) M.label.visible = false; } } if (!pide.hidden) pide.hidden = true; return; } FIG.on = true;
-    if (!cargando && d < 330 && RIDERS.kai) { cargando = true; loader.load('camarera.glb?v=1', q => { CAMA = q.scene; }, undefined, () => setTimeout(() => { cargando = false; }, 9000)); }
+    if (!cargando && d < 330 && RIDERS.kai) { cargando = true; VOZ.pre(['hola', 'otra', 'cafe', 'cerveza', 'horchata', 'toma', 'ojo'].map(k => 'bar-' + k)); loader.load('camarera.glb?v=1', q => { CAMA = q.scene; }, undefined, () => setTimeout(() => { cargando = false; }, 9000)); }
     if (CAMA && RIDERS.kai && RIDERS.leo && d < 260 && ck++ % 12 === 0) { if (!M) { M = mujer({ k: 'cam', s: 0.94 }); if (M) { M.pose = poseCam; M.inn.visible = false; M.body.add(bandeja, libreta); } } else if (FIG.length < lista.length) sienta(); }
     for (const v of vajM) { const e = v.e ||= MUEB.find(m => Math.abs(m.o.x - lm[v.i].x) < 0.02 && Math.abs(m.o.z - lm[v.i].z) < 0.02); v.m.visible = !(e && e.ob && Math.hypot(e.x - e.x0, e.z - e.z0) + Math.abs(e.fa || 0) > 0.12); }
     for (const f of [...FIG, M]) {
       if (!f) continue; const q = Math.hypot(camera.position.x - f.x, camera.position.z - f.z), on = q < 170; f.lt -= dt; if (f === M) { if (GAME.running) vive(dt, t); } else f.inn.visible = on; if (f.label) f.label.visible = on && f.inn.visible && f.lt > 0; if (!on || !f.inn.visible) continue;
-      f.sk++; if (q > 45 && f.sk % 3) continue; f === M ? psPose(f, dt * (q > 45 ? 3 : 1), t) : pose(f, dt * (q > 45 ? 3 : 1), t); if (f.label && f.label.visible) { const s = clamp(q / 9, 0.75, 2.2); f.label.position.set(f.x, f.inn.position.y + (f === M ? 1.95 : 1.6), f.z); f.label.scale.set(3.6 * s, 0.45 * s, 1); }
+      f.sk++; if (q > 45 && f.sk % 3) continue; f === M ? psPose(f, dt * (q > 45 ? 3 : 1), t) : pose(f, dt * (q > 45 ? 3 : 1), t); if (f.label && f.label.visible) { const s = clamp(q / 9, 0.3, 2.2); f.label.position.set(f.x, f.inn.position.y + (f === M ? 1.95 : 1.6), f.z); f.label.scale.set(3.6 * s, 0.45 * s, 1); }
     }
     const v = !(M && K.st === 'nota' && lejos() < 5 && Math.hypot(R.x - M.x, R.z - M.z) < 5); if (pide.hidden !== v) pide.hidden = v;
   }
   const solido = (x, z) => [...FIG, M].some(f => f && f.inn.visible && Math.hypot(f.x - x, f.z - z) < 0.42 && Math.hypot(f.x - R.x, f.z - R.z) > Math.hypot(f.x - x, f.z - z));
-  return { tick, FIG, K, encarga, W, solido, lista, cam: () => M };
+  return { tick, FIG, K, encarga, W, solido, lista, cam: () => M, asientos, quien, plato, ojo };
 })();

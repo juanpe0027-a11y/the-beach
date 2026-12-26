@@ -2,12 +2,13 @@
 // =====================================================================================
 //  LA CRONO DEL CIRCUITO: con un buggy te paras en la salida, el semáforo cuenta tres y son tres vueltas. Solo contra el reloj o, si hay otro
 //  jugador parado también en la salida, uno contra otro: los dos con el mismo semáforo y gana quien haga menos tiempo.
+//  El reloj y las vueltas los ven también quien va de pasajero y los que están por el circuito.
 //  Si te alejas del recorrido conduciendo, o te bajas, deja de contar. Atajando no se suman metros: hay que volver por donde ibas.
 //  En la sala: st.bg = [fase, número de crono, metros recorridos, tiempo en décimas, con quién, mejor vuelta]. Las fases, en FASE.
 // =====================================================================================
 const CRONO = (() => {
   const { W, LARGO } = TRAZO, FASE = { no: 0, linea: 1, cuenta: 2, corre: 3, fin: 4 }, VUELTAS = 3, LEJOS = 20, GUARDA = 'beach-crono';
-  const S = { f: 'no', n: 0, t: 0, tq: 0, pr: 0, vt: 0, vuelta: 0, tv: 0, v: [], tot: 0, riv: null, sale: true, fuera: 0, mal: 0, x: 0, z: 0, h: 0, verde: 0 };
+  const S = { f: 'no', n: 0, t: 0, tq: 0, pr: 0, vt: 0, vuelta: 0, tv: 0, v: [], tot: 0, riv: null, sale: false, de: null, luzD: -1, fuera: 0, mal: 0, x: 0, z: 0, h: 0, verde: 0 };
   let MEJOR = { tot: 0, vuelta: 0 };
   try {
     MEJOR = { ...MEJOR, ...JSON.parse(localStorage.getItem(GUARDA) || '{}') };
@@ -56,7 +57,7 @@ const CRONO = (() => {
   // ¿está parado detrás de la línea y mirando hacia delante?
   function sitio() {
     const q = TRAZO.donde(CAR.x, CAR.z);
-    if (!q || Math.abs(q[1]) > W || q[0] < LARGO - 16 && q[0] > 1.5) return null;
+    if (!q || Math.abs(q[1]) > W + 3 || q[0] < LARGO - 18 && q[0] > 4) return null;
     return Math.abs(angDiff(CAR.h, TRAZO.punto(q[0])[2])) < 0.9 ? 'bien' : 'reves';
   }
   function cuenta(n, riv) {
@@ -105,11 +106,9 @@ const CRONO = (() => {
     no() {
       if (!llevo()) return;
       const q = sitio();
-      if (!q) {
-        if (Math.hypot(CAR.x - PX[0], CAR.z - PX[1]) > 24) S.sale = false;
-        return;
-      }
-      if (S.sale || Math.abs(CAR.v) > 0.6) return;   // recién acabada, hay que salir de la zona y volver
+      if (!q || S.t > 4) S.sale = false;   // recién parada, un respiro antes de otra
+      if (!q) return;
+      if (S.sale || Math.abs(CAR.v) > 0.6) return;
       if (q === 'reves') {
         msg('DALE LA VUELTA AL BUGGY PARA LA CRONO', 1);
         return;
@@ -128,6 +127,14 @@ const CRONO = (() => {
         cuenta(suya(m)[1], m);
         return;
       }
+      // y si acaba de empezarla solo, también: los dos con el mismo semáforo
+      const w = Object.keys(NET.peers).sort().find(id => (suya(id) || [])[0] === FASE.cuenta && suya(id)[3] < 26);
+      if (w) {
+        const s = suya(w)[3] / 10;
+        cuenta(suya(w)[1], w);
+        S.t = s;
+        return;
+      }
       const o = enLinea(), v = viene();
       if (o && S.t > 0.8) {
         if (NET.id < o || S.t > 4) cuenta(Math.max(S.n, suya(o)[1] || 0) + 1, o);   // la pone en marcha uno de los dos
@@ -135,6 +142,7 @@ const CRONO = (() => {
       else if (!o && S.t > 1.3) cuenta(S.n + 1, null);
     },
     cuenta() {   // quieto en la línea, dando gas si quieres
+      S.riv ||= Object.keys(NET.peers).find(id => (suya(id) || [])[4] === NET.id && suya(id)[1] === S.n) || null;   // se me ha unido otro
       if (!llevo()) {
         para('te has bajado');
         return;
@@ -154,6 +162,14 @@ const CRONO = (() => {
         para('te has bajado del buggy');
         return;
       }
+      // parado otra vez en la salida: quiere empezar de nuevo
+      S.otra = S.t > 6 && Math.abs(CAR.v) < 0.6 && sitio() === 'bien' ? S.otra + dt : 0;
+      if (S.otra > 2.5) {
+        para();
+        S.sale = false;
+        return;
+      }
+      if (S.t < 2) S.riv ||= Object.keys(NET.peers).find(id => (suya(id) || [])[4] === NET.id && suya(id)[1] === S.n) || null;
       const q = TRAZO.donde(CAR.x, CAR.z), L = q ? 0 : lejos(CAR.x, CAR.z);
       S.fuera = L > LEJOS ? S.fuera + dt : 0;
       if (S.fuera > 2.5 || L > 70) {
@@ -185,19 +201,66 @@ const CRONO = (() => {
     fin() {
       if (S.riv) resultado();
       if (S.t > 40 && S.dicho || S.t > 240) para();
-      else if (llevo() && S.dicho && S.t > 6) {   // otra: se sale de la zona, se vuelve y a la salida
-        if (Math.hypot(CAR.x - PX[0], CAR.z - PX[1]) > 24) S.sale = false;
-        else if (!S.sale && sitio() && Math.abs(CAR.v) < 0.6) cambia('no');
+      else if (llevo() && S.t > 6 && sitio() && Math.abs(CAR.v) < 0.6) {   // otra vez en la salida
+        S.sale = false;
+        cambia('no');
       }
     },
   };
+  // ---- la crono de otro: la ve quien va con él en el buggy y quien está por el circuito sin estar corriendo
+  function deQuien() {
+    if (S.f === 'cuenta' || S.f === 'corre' || S.f === 'fin' && S.t < 8 && WK.ph !== 'pass' || !GAME.running) return null;
+    const corre = id => {
+      const f = (suya(id) || [])[0];
+      return f === FASE.cuenta || f === FASE.corre || f === FASE.fin;
+    };
+    if (WK.ph === 'pass' && WK.pa && corre(WK.pa.id)) return WK.pa.id;
+    if (R.state !== 'walk' || Math.hypot(R.x - PX[0], R.z - PX[1]) > 320) return null;
+    return Object.keys(NET.peers).filter(corre).sort((a, b) => suya(b)[2] - suya(a)[2])[0] || null;
+  }
+  function ajena() {
+    const id = deQuien(), q = id && suya(id);
+    if (!q) {
+      if (S.de && S.luzD > 0) PISTA.semaforo(0);
+      S.de = null;
+      S.luzD = -1;
+      return false;
+    }
+    const clave = id + q[0] + '/' + q[1];
+    if (S.de !== clave) Object.assign(S, { de: clave, t0: q[3] / 10, r0: performance.now(), luzD: -1 });
+    // entre un mensaje y otro, el reloj sigue solo
+    const suyo = q[3] / 10, aqui = S.t0 + (performance.now() - S.r0) / 1000;
+    if (Math.abs(aqui - suyo) > 0.7 || q[0] === FASE.fin) Object.assign(S, { t0: suyo, r0: performance.now() });
+    const t = q[0] === FASE.fin ? suyo : S.t0 + (performance.now() - S.r0) / 1000;
+    if (q[0] === FASE.cuenta) {
+      const n = Math.min(3, Math.floor(t - 0.6) + 1);
+      if (n > 0 && n !== S.luzD) {
+        PISTA.semaforo(S.luzD = n);
+        if (WK.ph === 'pass') say(String(4 - n), 'info', 0.8);
+      }
+    } else if (S.luzD !== 9 && q[0] === FASE.corre) {
+      S.luzD = 9;
+      if (t < 1.5) {
+        PISTA.semaforo(0, true);
+        S.verde = 2.5;
+        if (WK.ph === 'pass') say('¡YA!', 'clean', 0.9);
+      }
+    }
+    eV.textContent = q[0] === FASE.cuenta ? 'Salida' : q[0] === FASE.fin ? 'Meta' : `Vuelta ${clamp(Math.floor(q[2] / LARGO) + 1, 1, VUELTAS)}/${VUELTAS}`;
+    eT.textContent = mt(q[0] === FASE.cuenta ? 0 : t);
+    eR.className = '';
+    eR.textContent = 'Crono de ' + nom(id);
+    eR.hidden = false;
+    return true;
+  }
   function pinta() {
-    const on = S.f === 'corre' || S.f === 'fin' && S.t < 8;
+    const aj = ajena();
+    const on = aj || S.f === 'corre' || S.f === 'fin' && S.t < 8;
     if (caja.hidden === on) {
       caja.hidden = !on;
       $('hud').classList.toggle('cro', on);
     }
-    if (!on) return;
+    if (!on || aj) return;
     eV.textContent = `Vuelta ${Math.min(VUELTAS, S.vuelta + 1)}/${VUELTAS}`;
     eT.textContent = mt(S.f === 'fin' ? S.tot : S.t);
     const r = S.riv && suya(S.riv);
@@ -222,5 +285,5 @@ const CRONO = (() => {
 })();
 window.__CRO = CRONO;
 // el sitio en el mapa y en Actividades: al lado de los buggys
-PLACES.push(['Circuito de buggys', PISTA.box(1)[0] + 2.1, PISTA.box(1)[1] - 3.4]);
+PLACES.push(['Circuito de buggys', PISTA.box(1)[0] - 1.9, PISTA.box(1)[1] + 2.4, PISTA.box(1)[2]]);   // detrás de un buggy, mirando a la salida
 bigEl.querySelector('.bmP').insertAdjacentHTML('beforeend', `<button data-i="${PLACES.length - 1}">Circuito de buggys</button>`);
