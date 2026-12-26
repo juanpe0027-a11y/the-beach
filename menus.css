@@ -1792,9 +1792,37 @@ body.buz #mpEq {
 #aprende.bien {
   box-shadow: 0 0 0 4px #c6f432;
 }
-@media (orientation: landscape) and (max-width: 760px) {
+/* con el móvil tumbado va arriba del todo y más bajo, entre los datos y los botones: así no tapa al que se está manejando */
+@media (orientation: landscape) and (max-height: 500px) {
+  #aprende {
+    left: 49%;
+    top: calc(8px + env(safe-area-inset-top));
+    width: 312px;
+    padding: 6px 10px 8px;
+    font-size: 14px;
+  }
+  #aprende .ti {
+    margin-bottom: 1px;
+  }
+  #aprende .ti b {
+    font-size: 16px;
+  }
+  #aprende small {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+  #aprende .ba {
+    height: 5px;
+    margin-top: 6px;
+  }
+  #aprende .no {
+    min-height: 34px;
+  }
+}
+@media (orientation: landscape) and (max-width: 780px) {
   #aprende {
     left: 54%;
+    top: calc(52px + env(safe-area-inset-top));
     width: 290px;
   }
 }
@@ -1806,6 +1834,15 @@ body.buz #mpEq {
 body:has(#aprende:not([hidden])) #trick,
 body:has(#aprende:not([hidden])) #w_trick {
   top: 47%;
+}
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 781px) {
+  body:has(#aprende:not([hidden])) #trick,
+  body:has(#aprende:not([hidden])) #w_trick {
+    top: 36%;
+  }
+  body:has(#aprende:not([hidden])) #msg {
+    top: 62%;
+  }
 }
 .luz {
   animation: luz 1.1s ease-in-out infinite;
