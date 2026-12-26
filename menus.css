@@ -1795,9 +1795,11 @@ body.buz #mpEq {
 /* con el móvil tumbado va arriba del todo y más bajo, entre los datos y los botones: así no tapa al que se está manejando */
 @media (orientation: landscape) and (max-height: 500px) {
   #aprende {
-    left: 49%;
+    left: auto;
+    right: calc(var(--pr) + var(--mapa) + 124px);   /* hasta donde empiezan los botones de amigos y pausa */
     top: calc(8px + env(safe-area-inset-top));
-    width: 312px;
+    width: min(312px, calc(100vw - var(--pr) - var(--mapa) - 376px));
+    transform: none;
     padding: 6px 10px 8px;
     font-size: 14px;
   }
@@ -1822,8 +1824,27 @@ body.buz #mpEq {
 @media (orientation: landscape) and (max-width: 780px) {
   #aprende {
     left: 54%;
-    top: calc(52px + env(safe-area-inset-top));
+    right: auto;
+    top: calc(62px + env(safe-area-inset-top));   /* aquí no cabe al lado de los botones: va debajo */
     width: 290px;
+    transform: translateX(-50%);
+  }
+}
+/* en los más pequeños, en el hueco entre los datos y la pausa; el botón de amigos se guarda mientras dura */
+@media (orientation: landscape) and (max-width: 739px) {
+  #aprende {
+    left: 250px;
+    right: calc(var(--pr) + var(--mapa) + 66px);
+    top: calc(8px + env(safe-area-inset-top));
+    width: auto;
+    font-size: 13px;
+    transform: none;
+  }
+  #aprende button {
+    padding: 0 9px;
+  }
+  body:has(#aprende:not([hidden])) #hAmigos {
+    visibility: hidden;
   }
 }
 @media (orientation: portrait) and (max-width: 620px) {

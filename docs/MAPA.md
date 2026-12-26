@@ -272,8 +272,8 @@ EL SOCORRISTA DE LA TORRE DEL ESPIGÓN: vigila el mar y, cuando te acercas, vien
 
 CANET, RACÓ DE MAR: el puesto de los socorristas (el de más arriba) y el punto accesible, para gente con discapacidad (el de junto al agua), donde están de verdad (39.680240, -0.202348). Casetas de franjas rojas, toldos blancos sobre postes de madera, tarima y…
 
-- Ofrece: `psSay` (14), `psTurn` (12), `psPose` (9), `psElb` (8), `psBuild` (6), `PARM` (4), `PSV` (4), `psGo` (4), `PST` (2), `psChair` (2), `psKnees` (2), `PS_MAR` (1), `PS_ROSA` (1), `PS_WHO` (1), `ponGorra` (1), `psSolid` (1), `psViste` (1), `updatePuesto` (1)
-- Lo usan: rotondas.js, andar.js, socorro.js, salvamento.js, apoyo.js, trafico.js, malabares.js, bar.js, sentarse.js, papel.js, pelea.js, material.js, inicio.js, juego.js, kayak.js, velero.js, fiesta.js, kiters.js, recoge.js, perros.js, voley.js, estibadores.js, venta.js
+- Ofrece: `psSay` (14), `psTurn` (12), `psPose` (9), `psElb` (8), `psBuild` (6), `PARM` (4), `PSV` (4), `psGo` (4), `PST` (2), `psChair` (2), `psKnees` (2), `psTela` (2), `PS_MAR` (1), `PS_ROSA` (1), `PS_WHO` (1), `ponGorra` (1), `psSolid` (1), `psViste` (1), `updatePuesto` (1)
+- Lo usan: rotondas.js, andar.js, socorro.js, salvamento.js, policia.js, apoyo.js, trafico.js, malabares.js, bar.js, sentarse.js, papel.js, pelea.js, material.js, inicio.js, juego.js, kayak.js, velero.js, fiesta.js, kiters.js, recoge.js, perros.js, voley.js, estibadores.js, venta.js
 - Depende de: escenario.js, tierra.js, material.js, humano.js, inicio.js, pelo.js, viento.js, estado.js, salvamento.js, andar.js, postura.js, rescate.js, socorro.js, pelea.js
 
 ## socorro.js
@@ -314,7 +314,7 @@ LA POLICÍA DE LA PLAYA: un buggy con dos agentes en Canet y dos quads azules en
 
 - Ofrece: `UNITS` (6), `copGo` (3), `polOcc` (3), `setCop` (3), `OUT_T` (2), `PQ_K` (2), `copDoor` (2), `copFace` (2), `copOut` (2), `copPull` (2), `polWalk` (2), `POL_K` (1), `POL_V` (1), `copBuild` (1), `copDodge` (1), `copShow` (1), `makeBuggy` (1), `makePQ` (1), `mkCop` (1), `pS` (1), `polAt` (1), `polDir` (1), `polDots` (1), `polHud` (1), `polMueve` (1) y 10 más
 - Lo usan: andar.js, jeep.js, motores.js, apoyo.js, control.js, papel.js, pelea.js, controles.js, minimapa.js, sala.js, juego.js, viaje.js, compartir.js, musica.js, mejoras/vehiculos.js
-- Depende de: jeep.js, escenario.js, tierra.js, moto.js, socorro.js, base.js, andar.js, viento.js, estado.js, voces.js, papel.js, apoyo.js, sala.js, control.js, humano.js, controles.js, sonido.js, material.js, inicio.js, torre.js, postura.js, rescate.js
+- Depende de: jeep.js, escenario.js, tierra.js, moto.js, socorro.js, base.js, andar.js, viento.js, estado.js, voces.js, papel.js, apoyo.js, sala.js, control.js, humano.js, controles.js, sonido.js, material.js, puesto.js, inicio.js, torre.js, postura.js, rescate.js
 
 ## quad.js
 
@@ -394,7 +394,7 @@ EL BAR DE LA ESQUINA, en la avenida del Puerto: la finca de franjas rosas y crem
 
 - Ofrece: `TERRAZA` (4)
 - Lo usan: andar.js, sentarse.js, pelea.js, juego.js
-- Depende de: escenario.js, tierra.js, humano.js, puesto.js, estado.js, andar.js, rescate.js, postura.js, voces.js, sonido.js, sentarse.js, material.js
+- Depende de: escenario.js, tierra.js, puesto.js, humano.js, estado.js, andar.js, rescate.js, postura.js, voces.js, sonido.js, sentarse.js, material.js
 
 ## nado.js
 

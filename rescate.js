@@ -59,9 +59,9 @@ function banBuild(cap) {   // el cuerpo de cada uno: para los rescates y para el
   });
   if (BANISTA.torso && BANISTA.bermudas && skin && wet) {
     wet.visible = false; const pon = (p, m) => { const o = new T.SkinnedMesh(p.g, m); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; skin.parent.add(o); o.bind(new T.Skeleton(p.n.map(n => h.sc.getObjectByName(n)), p.i), p.b); return o; };
-    pon(BANISTA.torso, skin.material); const m = MAT(suit, 0.8, 0, { side: T.DoubleSide }), v = c => { const q = new T.Color(c); return `vec3(${q.r.toFixed(3)}, ${q.g.toFixed(3)}, ${q.b.toFixed(3)})`; }, b = BANISTA.bermudas.g; b.computeBoundingBox(); const y0 = b.boundingBox.min.y, y1 = b.boundingBox.max.y;
-    m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vBp; void main() { vBp = position;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vBp; void main() {').replace('#include <color_fragment>', `#include <color_fragment>
-      { float u = (vBp.y - ${y0.toFixed(4)}) / ${(y1 - y0).toFixed(4)}; float r = step(0.91, u) + step(0.09, u) * step(u, 0.15) + step(0.19, u) * step(u, 0.215); diffuseColor.rgb = mix(diffuseColor.rgb, ${v(trim)}, clamp(r, 0.0, 1.0)); }`); }; m.customProgramCacheKey = () => 'berm' + suit + trim; pon(BANISTA.bermudas, m);
+    pon(BANISTA.torso, skin.material); const m = MAT(suit, 0.8, 0, { side: T.DoubleSide }), uRi = { value: new T.Color(trim) }, b = BANISTA.bermudas.g; b.computeBoundingBox(); const y0 = b.boundingBox.min.y, y1 = b.boundingBox.max.y;
+    m.onBeforeCompile = s => { s.uniforms.uRi = uRi; s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vBp; void main() { vBp = position;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vBp; uniform vec3 uRi; void main() {').replace('#include <color_fragment>', `#include <color_fragment>
+      { float u = (vBp.y - ${y0.toFixed(4)}) / ${(y1 - y0).toFixed(4)}; float r = step(0.91, u) + step(0.09, u) * step(u, 0.15) + step(0.19, u) * step(u, 0.215); diffuseColor.rgb = mix(diffuseColor.rgb, uRi, clamp(r, 0.0, 1.0)); }`); }; m.customProgramCacheKey = () => 'berm'; pon(BANISTA.bermudas, m);
   }
   ponPelo(h, { c: L.hair, ...L.pe }); return h;
 }

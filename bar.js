@@ -68,7 +68,7 @@ const TERRAZA = (() => {
   //  LA GENTE DE LA TERRAZA
   // =====================================================================================
   let CAMA = null, cargando = false; const FIG = [], psR = (h, s) => { h.sc.traverse(o => { if (o.isMesh) s(o, o.material.name); }); };
-  const col = (r, c, bt) => { const m = MAT(0xffffff, r, 0); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vHy; void main() { vHy = position.y;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vHy; void main() {').replace('#include <color_fragment>', `#include <color_fragment>\n diffuseColor.rgb = vHy > ${CINT.toFixed(3)} ? vec3(${c.join(',')}) : vec3(${bt.join(',')});`); }; m.customProgramCacheKey = () => 'bar' + c + bt; return m; }; let CINT = 0.98;
+  let CINT = 0.98; const col = (r, c, bt) => psTela(r, c, bt, null, CINT);   // la camisa y el pantalón, por la cintura
   function mujer(w) {   // el cuerpo de camarera.glb: de uniforme, o de calle para las clientas
     const h = humanoDe(CAMA); if (!h) return null; const inn = new T.Group(), body = new T.Group(); inn.add(body); body.add(h.root); body.rotation.y = Math.PI / 2; body.scale.setScalar(w.s || 0.93); scene.add(inn);
     psR(h, (o, n) => {   // el pelo, tupido también de lejos; y el mandil, un poco separado del pantalón para que no asome al andar
