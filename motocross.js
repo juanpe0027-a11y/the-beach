@@ -398,7 +398,7 @@ const MOTOX = (() => {
     if (e.pointerId === DES.id) DES.y = e.clientY - DES.y0;
   });
   for (const n of ['pointerup', 'pointercancel']) cab.addEventListener(n, () => { DES.id = null; });
-  // encima de la palanca, una moto pequeña que gira como la tuya: verde cuando va como hay que caer. El aro es el tiempo que queda en el aire
+  // al lado de la palanca, una moto pequeña que gira como la tuya: verde cuando va como hay que caer. El aro es el tiempo que queda en el aire
   const VERDE = 0.36;
   function pantalla() {
     const c = CAR, yo = !!c.K.cross && mia(c) && GAME.running, B = yo && c.mx, F = B && B.f, aire = !!F && B.air > 0.1;

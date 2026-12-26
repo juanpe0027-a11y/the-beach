@@ -282,7 +282,7 @@ LOS MOTORES: cada explosión de cada cilindro, con su escape, su admisión y su 
 
 - Ofrece: `Motor` (3), `sfxJeep` (1)
 - Lo usan: juego.js, pesca.js, buceo.js, varadero.js
-- Depende de: sonido.js, escenario.js, andar.js, jeep.js, calles.js, policia.js, control.js, trafico.js, moto.js, sala.js, estado.js
+- Depende de: sonido.js, escenario.js, andar.js, jeep.js, calles.js, motocross.js, policia.js, control.js, trafico.js, moto.js, sala.js, estado.js
 
 ## torre.js
 
@@ -1064,8 +1064,8 @@ LA FÍSICA DE LAS MOTOS DE MOTOCROSS: un cuerpo que sube, baja y cabecea sobre d
 
 LAS MOTOS DE MOTOCROSS del circuito de buggys: cómo se llevan, los trucos y las caídas. La física está en motocross-fisica.js y su forma, en motocross-modelo.js. El gas, el freno y el volante son los de siempre, en jeep.js. Aquí está lo que las hace distintas:…
 
-- Ofrece: `MOTOX` (5)
-- Lo usan: jeep.js, sala.js, juego.js, mandos.js, aprender.js
+- Ofrece: `MOTOX` (6)
+- Lo usan: jeep.js, motores.js, sala.js, juego.js, mandos.js, aprender.js
 - Depende de: escenario.js, motocross-fisica.js, jeep.js, andar.js, controles.js, pista-trazado.js, viento.js, estado.js, trucos.js, sonido.js, pista.js, viaje.js, papel.js, tierra.js, sala.js, postura.js, motocross-modelo.js, iconos.js, calles.js, material.js, recoge.js
 
 ## salida.js

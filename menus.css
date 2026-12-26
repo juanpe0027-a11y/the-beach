@@ -1651,7 +1651,7 @@ body.buz #mpEq {
 #mPal.on i {
   background: var(--lima);
 }
-/* motocross.js: el volante es una palanca en todas direcciones, y encima, una moto pequeña que gira como la tuya */
+/* motocross.js: el volante es una palanca en todas direcciones, y al lado, una moto pequeña que gira como la tuya */
 #hud.mx #mVol {
   width: 146px;
   height: 146px;
@@ -1692,16 +1692,21 @@ body.buz #mpEq {
 }
 #mxG {
   position: absolute;
-  left: 50%;
-  bottom: calc(100% + 26px);
-  width: 92px;
-  height: 92px;
-  margin-left: -46px;
+  left: calc(100% + 14px);
+  bottom: 4px;
+  width: 84px;
+  height: 84px;
   display: none;
   color: #fff;
 }
 #hud.mxv #mxG {
   display: block;
+}
+@media (orientation: portrait) and (max-width: 620px) {
+  #mxG {
+    left: calc(50% - 42px);
+    bottom: calc(100% + 26px);
+  }
 }
 #mxG svg {
   width: 100%;
@@ -1745,9 +1750,10 @@ body.buz #mpEq {
   font: 700 16px/1 var(--mbody);
   pointer-events: auto;
 }
-#mxO .ico {
-  margin-right: 8px;
-  vertical-align: -3px;
+#mxO:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 /* BAJAR, solo casi parado; en las motos deja sitio al caballito, que solo sirve en marcha */
 #hud.drive.rapido #bExit {

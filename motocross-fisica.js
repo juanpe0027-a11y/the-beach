@@ -67,7 +67,8 @@ const MXFIS = (() => {
         const p = Math.atan((suelo(C.AX) - suelo(-C.AX)) / (2 * C.AX)), rel = vuelta(b.th - p);
         al += ((m.gas > 0.2 ? 1.6 * m.gas : 0) - (m.freno ? 2.6 : 0) - 2.4 * m.w) / C.I;
         const cab = m.gas > 0.3 && m.w < -0.45 && m.v > 2 ? 0.2 - 0.62 * m.w : m.freno && m.w > 0.45 && m.v > 4 ? -0.62 * m.w : 0;
-        if (cab) al += lim(70 * (cab - rel) - 11 * b.om, -46, 46) + (cab > 0 ? 9 : -9);
+        if (cab) al = lim(34 * (cab - rel) - 9.5 * b.om, -30, 30);   // el piloto la equilibra
+        else if (toca === 1 && Math.abs(rel) > 0.12 && Math.abs(rel) < 1.1) al = lim(-18 * rel - 5 * b.om, -16, 16);   // sobre una rueda, sin pedirlo: baja
         else if (toca === 1) al -= 5 * b.om;
         else al -= 3 * b.om;
       } else {
