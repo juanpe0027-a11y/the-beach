@@ -140,16 +140,35 @@ async function empieza() {
       `WK.ph==='free'&&PASEO.de(R.x,R.z)[1]<-7.6&&canWalk(R.x,R.z)`],
     ['y volver trepando el muro', `R.h=WK.cy=R.h+Math.PI;setTimeout(()=>{IN.btn.exit=true;setTimeout(()=>{IN.btn.exit=false},120)},900)`, 3800,
       `WK.ph==='free'&&PASEO.de(R.x,R.z)[1]>-7.4&&canWalk(R.x,R.z)`],
+    ['las tres chicas: elegir a cada una', `window.__ch=[];(async()=>{for(const n of ['vera','marina','noa']){setRider(n);
+      for(let i=0;i<80&&RIDER_NAME!==n;i++)await new Promise(r=>setTimeout(r,250));__ch.push(RIDER_NAME)}setRider('kai');__ch.fin=1})()`, 9000,
+      `__ch.fin&&__ch.join()==='vera,marina,noa'&&RIDER_NAME==='kai'`],
+    ['remolques: enganchar la moto de agua al quad', `REM.llega();{const q=REM.TUG[REM.TUG.length-1],m=REM.moto.tr2;q.x=m.x;q.z=m.z+m.L+2.6;q.h=q.vh=Math.PI/2;[R.x,R.z]=[q.x+1.2,q.z];CAR=q;beginCar();setPh('drive');q.v=0;q.seat=1;q.p0=[R.x,R.z];REM.engancha(REM.moto.tr2)}`, 900,
+      `!!REM.lleva(CAR)`],
+    ['remolques: echarla al mar', `{const s=nearestSpot(CAR.x,CAR.z,(x,z)=>groundC(x,z)===0&&groundH(x,z)<-.05,500,2),a=seaward(...s),x=REM.lleva(CAR);CAR.h=CAR.vh=a+Math.PI;
+      CAR.x=s[0]-Math.cos(a);CAR.z=s[1]-Math.sin(a);CAR.v=0;x.eje=x.pt=null;x.x=s[0]+Math.cos(a)*3;x.z=s[1]+Math.sin(a)*3}setTimeout(()=>REM.agua(),500)`, 4600, `!REM.moto.onT&&!!REM.lleva(CAR)`],
+    ['remolques: recogerla con el remolque vacío y soltarlo', `REM.agua();setTimeout(()=>{window.__rm=REM.moto.onT;REM.suelta(REM.moto.tr2)},3600)`, 4600, `__rm&&!REM.lleva(CAR)`],
+    ['la pareja de la torre 1 habla con el socorrista', `setPh('free');landAt(-876,-81)`, 5000, `!!PAREJA.F.v&&!!PAREJA.F.m&&PAREJA.Q.i>=0`],
+    ['snorkel junto a los pilares del Pantalán', `{const q=APN.PILAR.find(q=>APN.base(q[0],q[1])<-7);NAD.entra(q[0]+6,q[1]+3,0)}setTimeout(()=>document.getElementById('bApn').click(),4500)`, 6500,
+      `WK.ph==='apnea'&&APN.bajo()&&AG.act().pil.length>0`],
+    ['bajar a pulmón: gasta aire', `APN.on.dn=true`, 3000, `APN.on.y<-2&&APN.on.air<59.9&&APN.on.sub`],
+    ['sin aire se sube solo y se sale a nadar', `APN.on.dn=false;APN.on.air=.5;setTimeout(()=>APN.sal(),7000)`, 8000, `WK.ph==='nado'&&body.visible&&KET.g.parent===scene`],
+    ['subir al coche eléctrico, con su batería', `setPh('free');ELEC.llegada();CAR=ELEC.c;[R.x,R.z]=carPt(CAR.K.door[0],-1.6);beginCar()`, 4500, `WK.ph==='drive'&&ELEC.c.bat<30&&ELEC.c.bat>20`],
+    ['se queda sin batería y te bajas solo', `Object.assign(ELEC.c,{x:-1321,z:150,bat:.5})`, 5000, `ELEC.c.gast&&WK.ph==='free'`],
+    ['vienen a por él y vuelve a su sitio', ``, 24000, `!ELEC.c.gast&&Math.hypot(ELEC.c.x-ELEC.casa.x,ELEC.c.z-ELEC.casa.z)<.1`],
     ['varadero: al llegar desde el mapa sale el botón', `VARADERO.ve()`, 1200, `document.getElementById('bVar').style.display==='block'`],
     ['varadero: subirse a la grúa y que venga una lancha', `VARADERO.ve();VARADERO.entra()`, 2600, `WK.ph==='varadero'&&VARADERO.S.sl>0`],
     ['varadero: sacar la lancha del agua', `{const S=VARADERO.S;S.slT=99;Object.assign(S,{x:-6.3,z:0,h:Math.PI,y:VARMOD.GAN-VARMOD.H});VARADERO.accion();S.y=4}`, 700, `VARADERO.S.box>=0&&VARADERO.S.sl===0`],
-    ['varadero: no se cae por el borde', `IN.kb.KeyW=true`, 4500, `(IN.kb.KeyW=false,VARADERO.S.x>-9.5&&!VARADERO.choca(VARADERO.S.x,VARADERO.S.z,VARADERO.S.h))`],
+    ['varadero: con el mando hacia atrás sale del foso con el barco, sin pillarse', `IN.kb.KeyS=true`, 6500,
+      `(IN.kb.KeyS=false,VARADERO.S.x>4.5&&Math.abs(VARADERO.S.z)<.1)`],
+    ['varadero: no se cae por el borde', `IN.kb.KeyW=true`, 6500, `(IN.kb.KeyW=false,VARADERO.S.x>-9.5&&!VARADERO.choca(VARADERO.S.x,VARADERO.S.z,VARADERO.S.h))`],
     ['varadero: al bajarse sigue el operario', `VARADERO.sal();window.__b=VARADERO.S.box;for(let i=0;i<9000&&VARADERO.S.ia;i++)VARADERO.tick(.05,GAME.t)`, 900,
       `WK.ph==='free'&&canWalk(R.x,R.z)&&!VARADERO.S.ia&&VARADERO.S.box<0&&VARADERO.S.P.filter(b=>b>=0).length===3&&Math.abs(VARADERO.S.x-5.2)<.2`],
     ['el skate está entre las plantas y se coge', `landAt(...PASEO.at(66.9,-1.5));setTimeout(()=>document.getElementById('bSka').click(),900)`, 1600, `WK.ph==='skate'&&SKATE.S.on`],
     ['los botones del skate se dejan tocar', ``, 300, `[...document.querySelectorAll('#skaB button,#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`],
     ['kickflip por las escaleras', `window.__sk=(u,v,vv)=>{const q=PASEO.at(u,v),a=PASEO.at(0,v);SKATE.S.k=SKF.nuevo({x:q[0],z:q[1],y:groundH(...q),h:Math.atan2(a[1]-q[1],a[0]-q[0]),v:vv})};window.__r=R.score;__sk(44,-2,5);setTimeout(()=>SKATE.pulsa('flip',true),320)`, 2600, `R.score>__r&&!SKATE.S.k.cae`],
     ['deslizar por el pasamanos', `window.__g=0;__sk(45,.6,5.5);setTimeout(()=>{SKATE.pulsa('salta',true);setTimeout(()=>SKATE.pulsa('salta',false),60)},280);window.__v=setInterval(()=>{if(SKATE.S.k.rail)__g++},30)`, 2400, `(clearInterval(__v),__g>3)`],
+    ['el skate sube al banco en zigzag', `{const p=PASEO.at(352.6,-6.2),q=PASEO.at(356.2,-3.7),k=Object.assign(SKATE.S.k,SKF.nuevo({x:p[0],z:p[1],y:groundH(...p),h:Math.atan2(q[1]-p[1],q[0]-p[0]),v:3.2}));window.__gri=0;const z=setInterval(()=>{if(!k.air&&!k.rail&&!window.__gri&&SKF.apunta(k)){window.__gri=1;SKATE.pulsa('salta',true);SKATE.pulsa('salta',false)}if(k.rail){window.__gri=2;clearInterval(z)}},15);setTimeout(()=>clearInterval(z),2400)}`, 2500, `window.__gri===2`],
     ['dejar el skate', `IN.kb.Enter=true`, 900, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible&&!SKATE.S.on&&canWalk(R.x,R.z))`],
     ['gente, perros y bicis por los paseos', `landAt(...PASEO.at(112,0))`, 9000, `PASEANTES.V.length>40&&PASEANTES.CU.some(f=>f.w)&&PASEANTES.V.every(w=>Number.isFinite(w.x+w.z))&&PASEANTES.CU.every(f=>Number.isFinite(f.x+f.z+f.a))`],
     ['la playa de perros', `const p=PLACES.find(p=>p[0]==='Playa de perros');landAt(p[1],p[2])`, 9000, `PERROS.S.hecho&&PERROS.S.D.every(d=>Number.isFinite(d.x+d.z+d.a)&&d.o.visible)`],
@@ -195,16 +214,16 @@ async function menus() {
   await js(`window.__mc=NET.connected;NET.connected=true;const p=PLACES[0];
     window.__am={ch:'sergi',st:{n:'Amigo',m:'kite',kb:GEAR.kb,fb:GEAR.fb,sb:GEAR.sb,w:'roja',no:1,p:1,sc:10,x:p[1]+4,y:1,z:p[2]+3,vx:0,vy:0,vz:0,
       q:[0,0,0,1],yw:0,s:3,wk:[0,0,0,0,0,1,1,0,0,0,0,0],vd:80,v:0,pw:.5,c:0,t:1,fi:'amigoamigo'}};
-    window.__ma=()=>peerData('amigo',JSON.parse(JSON.stringify(__am)));__ma();window.__mi=setInterval(__ma,400)`);
+    window.__ma=()=>peerData('kamigo',JSON.parse(JSON.stringify(__am)));__ma();window.__mi=setInterval(__ma,400)`);
   await js(`document.getElementById('hAmigos').click()`); await espera(500);
-  di(await hasta(`document.querySelector('#amigos [data-i="amigo"]')`, 3000), 'ver quién está conectado');
-  await js(`document.querySelector('#amigos [data-i="amigo"]').click();__am.st.eq=[EQUIPO.mio.e,Date.now()]`);
-  di(await js(`return EQUIPO.net().iv.some(a=>a[1]==='amigo'&&a[2]==='e')`), 'invitar al equipo');
+  di(await hasta(`document.querySelector('#amigos [data-i="kamigo"]')`, 3000), 'ver quién está conectado');
+  await js(`document.querySelector('#amigos [data-i="kamigo"]').click();__am.st.eq=[EQUIPO.mio.e,Date.now()]`);
+  di(await js(`return EQUIPO.net().iv.some(a=>a[1]==='kamigo'&&a[2]==='e')`), 'invitar al equipo');
   di(await hasta('EQUIPO.otros().length===1', 4000), 'el amigo entra en el equipo');
   await js(`document.querySelector('#amigos .cx').click();__am.st.iv=[[1,EQUIPO.mio.e,'a','buceo',0,0]]`);
   const llega = await hasta(`document.querySelector('#aviso .ya')`, 9000); if (llega) await js(`document.querySelector('#aviso .ya').click()`);
   di(llega && await hasta('BUC.on.v', 5000), 'aceptar una invitación a bucear');
-  await js(`clearInterval(__mi);EQUIPO.sal();BUC.leave();NET.connected=__mc;peerGone('amigo')`);
+  await js(`clearInterval(__mi);EQUIPO.sal();BUC.leave();NET.connected=__mc;peerGone('kamigo')`);
   await mandos();
   await buggys();
   await motos();

@@ -1,5 +1,7 @@
 {
  "ai": "n",
+ "an": "lnn",
+ "ap": "lnnnnnn",
  "b": "lnnnnnnn",
  "ba": "lnnnn",
  "bg": "lnnnnsn",
@@ -38,6 +40,7 @@
  "pw": "n",
  "q": "lnnnn",
  "rc": "o",
+ "rm": "lllllll",
  "s": "n",
  "sb": "s",
  "sc": "n",

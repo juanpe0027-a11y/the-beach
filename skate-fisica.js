@@ -3,6 +3,9 @@
 //  EL SKATE, cómo rueda: empujar, girar, saltar, los trucos en el aire, deslizar por barandillas y bordillos, el manual y las caídas.
 //  Vale igual para ti y para los que patinan solos (skate.js): paso(k, c, dt) mueve a k según lo que pida c. También hace la tabla y la postura.
 //
+//  EL EMPUJE (k.pu, 0 … 1.25; -1 = no empuja): 0-0.22 baja el pie de atrás y lo planta delante · 0.22-0.5 pisa y tira hacia atrás · 0.5-0.66 sale por detrás
+//  · 0.66-1 vuelve a la tabla · 1-1.25 en vez de volver, adelanta el pie para el siguiente empujón. Mientras, el cuerpo mira hacia delante
+//
 //  k: x, y, z · h, hacia dónde va (x = cos h, z = sin h) · v · vy · air · rail (lo que está deslizando) · yaw, lo girado sobre la tabla (π = al revés)
 //     fl, lo que le queda por girar a la tabla · gi, lo que le queda por girar a él · man, en manual · eq, el equilibrio (−1 … 1) · cae, segundos en el suelo
 //  c: ix, iy (la palanca) · salta (0 … 1, al soltar) · flip · gira (radianes) · manual
@@ -31,14 +34,15 @@ const SKF = (() => {
     return { x: lerp(a[0], b[0], u), y: lerp(a[1], b[1], u), z: lerp(a[2], b[2], u), dx: (b[0] - a[0]) / l, dy: (b[1] - a[1]) / l, dz: (b[2] - a[2]) / l };
   }
   function engancha(k, c) {   // ¿cae encima de algo por donde deslizar? Tiene que ir más o menos en su dirección
-    let m = null, md = 0.55;
+    let m = null, md = k.obj ? 0.9 : 0.6;
     const H = [Math.cos(k.h), Math.sin(k.h)];
     for (const r of railes()) {
       if (k.x < r.a[0] || k.x > r.a[1] || k.z < r.a[2] || k.z > r.a[3]) continue;
       for (let i = 1; i < r.P.length; i++) {
+        if (k.obj && k.obj !== r) break;   // va a por otro
         const a = r.P[i - 1], b = r.P[i], dx = b[0] - a[0], dz = b[2] - a[2], l2 = dx * dx + dz * dz || 1, u = clamp(((k.x - a[0]) * dx + (k.z - a[2]) * dz) / l2, 0, 1);
         const d = Math.hypot(a[0] + dx * u - k.x, a[2] + dz * u - k.z), y = lerp(a[1], b[1], u), al = (dx * H[0] + dz * H[1]) / Math.sqrt(l2);
-        if (d < md && k.y > y - 0.36 && k.y < y + 0.55 && Math.abs(al) > 0.35) [m, md] = [{ r, s: r.L[i - 1] + (r.L[i] - r.L[i - 1]) * u, d: al > 0 ? 1 : -1, x: k.x, y: k.y, z: k.z, t: 0 }, d];
+        if (d < md && k.y > y - 0.36 && k.y < y + 0.55 && Math.abs(al) > (k.obj ? 0.15 : 0.35)) [m, md] = [{ r, s: r.L[i - 1] + (r.L[i] - r.L[i - 1]) * u, d: al > 0 ? 1 : -1, x: k.x, y: k.y, z: k.z, t: 0 }, d];
       }
     }
     if (!m || m.d > 0 && m.s > m.r.T - 0.3 || m.d < 0 && m.s < 0.3) return false;
@@ -48,9 +52,42 @@ const SKF = (() => {
     Object.assign(k, { air: false, vy: 0, v: Math.max(3.4, k.v), eq: (Math.random() - 0.5) * 0.3, man: false });
     k.yaw += k.gi;
     k.fl = k.gi = 0;
+    k.obj = null;
     suma(k, m.k, 100);
     k.ev = 'rail';
     return true;
+  }
+
+  // ¿qué hay por delante para deslizar? Lo mira el botón (para poner «Grindar») y, al saltar, te lleva hasta ello
+  let sobre = 0;   // lo alto que está lo último que ha encontrado
+  function apunta(k) {
+    let m = null, md = 1e9;
+    const c = Math.cos(k.h), s = Math.sin(k.h), t = 0.34, f = Math.max(k.v, 1.5) * t;
+    for (const r of railes()) {
+      if (k.x < r.a[0] - 3 || k.x > r.a[1] + 3 || k.z < r.a[2] - 3 || k.z > r.a[3] + 3) continue;
+      for (let i = 1; i < r.P.length; i++) {
+        const a = r.P[i - 1], b = r.P[i], dx = b[0] - a[0], dz = b[2] - a[2], l2 = dx * dx + dz * dz || 1, l = Math.sqrt(l2);
+        const u = clamp(((k.x + c * f - a[0]) * dx + (k.z + s * f - a[2]) * dz) / l2, 0, 1), x = a[0] + dx * u - k.x, z = a[2] + dz * u - k.z, de = x * c + z * s, la = Math.abs(z * c - x * s), y = lerp(a[1], b[1], u) - k.y;
+        if (de < 0 || de > f + 1.5 || la > 1.25 || y > 1.35 || y < -0.8 || Math.abs(dx * c + dz * s) / l < 0.3) continue;
+        const q = la + Math.abs(de - f) * 0.4;
+        if (q < md) [m, md, sobre] = [r, q, y];
+      }
+    }
+    return m;
+  }
+  function guia(k, dt) {   // ya en el aire: se arrima al borde y se pone en su dirección
+    let m = null, md = 1e9;
+    const r = k.obj;
+    for (let i = 1; i < r.P.length; i++) {
+      const a = r.P[i - 1], b = r.P[i], dx = b[0] - a[0], dz = b[2] - a[2], u = clamp(((k.x - a[0]) * dx + (k.z - a[2]) * dz) / (dx * dx + dz * dz || 1), 0, 1), x = a[0] + dx * u - k.x, z = a[2] + dz * u - k.z, d = Math.hypot(x, z);
+      if (d < md) [m, md] = [[x, z, Math.atan2(dz, dx)], d];
+    }
+    const c = Math.cos(k.h), s = Math.sin(k.h), la = m[1] * c - m[0] * s, p = clamp(la, -3 * dt, 3 * dt);
+    k.x -= s * p;
+    k.z += c * p;
+    let g = angDiff(k.h, m[2]);
+    if (Math.abs(g) > PI / 2) g -= Math.sign(g) * PI;
+    if (md < 1.6) k.h += g * amort(dt, 7);
   }
 
   // =====================================================================================
@@ -66,7 +103,7 @@ const SKF = (() => {
     let f = 0;
     for (const o of k.O) {
       const dx = x - o[0], dz = z - o[1], r = o[2] + 0.14;
-      if (Math.abs(dx) > r || Math.abs(dz) > r || k.y > (o.al ?? o.va ?? 99) - 0.22) continue;
+      if (Math.abs(dx) > r || Math.abs(dz) > r || k.obj && (o.al || o.va) || k.y > (o.al ?? o.va ?? 99) - 0.22) continue;
       const d = Math.hypot(dx, dz);
       if (d >= r) continue;
       const nx = d > 0.01 ? dx / d : -Math.cos(k.h), nz = d > 0.01 ? dz / d : -Math.sin(k.h);
@@ -95,7 +132,7 @@ const SKF = (() => {
   }
   function cae(k) {
     const n = k.com.length;
-    Object.assign(k, { cae: 1.7, air: false, rail: null, man: false, com: [], pts: 0, fl: 0, gi: 0, pu: -1, ev: 'cae', v: Math.min(k.v, 4), perdido: n });
+    Object.assign(k, { cae: 1.7, air: false, rail: null, man: false, com: [], pts: 0, fl: 0, gi: 0, pu: -1, obj: null, ev: 'cae', v: Math.min(k.v, 4), perdido: n });
   }
   const NOM = { flip: 'KICKFLIP', 180: '180', 360: '360', 540: '540', 720: '720' };
   function salta(k, f) {
@@ -106,8 +143,10 @@ const SKF = (() => {
       k.rail = null;
       k.sin = 0.35;
     }
+    k.obj = r || k.id != null ? null : apunta(k);   // los que patinan solos ya van bien puestos
     Object.assign(k, { air: true, vy: 4.1 + 0.95 * f + (k.man ? 0.2 : 0), man: false, pu: -1, giro: 0, ev: 'salta', y: k.y + 0.02, y0: k.y });
     k.nada = true;
+    if (k.obj && sobre > 0) k.vy = Math.max(k.vy, Math.sqrt(2 * G * (sobre + 0.14)));   // lo justo para subirse
   }
 
   // =====================================================================================
@@ -118,6 +157,7 @@ const SKF = (() => {
     k.vy -= G * dt;
     k.y += k.vy * dt;
     k.sin = Math.max(0, (k.sin || 0) - dt);
+    if (k.obj) guia(k, dt);
     if (k.fl > 0) k.fl = Math.max(0, k.fl - dt * TAU / 0.46);
     if (k.gi) {
       const q = Math.min(Math.abs(k.gi), dt * PI / 0.36) * Math.sign(k.gi);
@@ -133,6 +173,7 @@ const SKF = (() => {
     if (k.y > g || k.vy > 0) return;
     k.y = g;
     k.air = false;
+    k.obj = null;
     if (k.fl > 1.4 || Math.abs(k.gi) > 0.9) return cae(k);   // le ha faltado aire para acabar el truco
     k.yaw = Math.round((k.yaw + k.gi) / PI) * PI;
     k.fl = k.gi = k.vy = 0;
@@ -180,14 +221,22 @@ const SKF = (() => {
       k.h += s * 0.35;
     }
   }
+  function empuja(k, tope, dt) {   // tope: hasta qué velocidad quiere ir (0, nada). Da dos o tres empujones seguidos y se deja ir
+    if (k.pu < 0) {
+      if (tope && k.v < tope - 1.1) k.pu = 0;
+      return;
+    }
+    const pisa = k.pu >= 0.22 && k.pu < 0.5, T_ = pisa ? clamp(0.78 / Math.max(k.v, 0.1), 0.17, 0.4) : 0;   // el pie va clavado en el suelo: cuanto más corre, menos dura
+    if (pisa) k.v += (tope ? 1.75 : 0.5) * dt / T_;
+    k.pu += pisa ? 0.28 * dt / T_ : dt * (k.pu < 0.22 ? 0.22 / 0.3 : k.pu < 0.66 ? 0.16 / 0.16 : k.pu < 1 ? 0.34 / 0.36 : 0.25 / 0.36);
+    if (k.pu >= 0.66 && k.pu < 0.72 && tope && k.v < tope) k.pu = 1;   // otro más
+    else if (k.pu >= 1.25) k.pu = 0.22;
+    else if (k.pu >= 0.995 && k.pu < 1) k.pu = -1;
+  }
   function rueda(k, c, dt) {
     const g0 = k.y, lento = 1 - smooth(1, 5, k.v), firme = dura(k.x, k.z), gr = PASEO.grada(k.x, k.z);
     k.h += c.ix * lerp(1.45, 2.9, lento) * dt * (k.man ? 0.5 : 1) * (k.v < 0.3 ? 0.8 : 1);
-    if (c.iy > 0.2 && !k.man && k.v < VMAX * (0.55 + 0.45 * c.iy) && firme) {   // empuja con el pie de atrás, a golpes
-      if (k.pu < 0) k.pu = 0;
-      if (k.pu > 0.3 && k.pu < 0.72) k.v += 6.2 * dt;
-    }
-    if (k.pu >= 0 && (k.pu += dt / 0.85) >= 1) k.pu = -1;
+    empuja(k, c.iy > 0.2 && !k.man && firme ? VMAX * (0.55 + 0.45 * c.iy) : 0, dt);
     if (c.iy < -0.3 && !k.man) k.v = Math.max(0, k.v + c.iy * 6 * dt);
     k.v = Math.max(0, k.v - (0.12 + 0.035 * k.v + (firme ? 0 : 5 + k.v * 2) + (gr ? 1.6 : 0)) * dt);
     if (!firme && k.v < 0.5 && c.iy > 0.2) k.v = 0.5;   // para poder salir de la arena
@@ -297,39 +346,58 @@ const SKF = (() => {
   const foto = k => [k.cr, k.pu, k.yaw + k.gy, k.le, k.fl, k.ma, k.cae, k.v, k.man || k.rail ? k.eq : 0, k.air ? 1 : 0];
   const v = V3();
   function mira(q) {   // hacia dónde mira el cuerpo, en los ejes de la marcha (+X, adelante)
-    const w = q[1] >= 0 ? smooth(0, 0.22, q[1]) * (1 - smooth(0.78, 1, q[1])) : 0, sg = Math.cos(q[2]) >= -0.01 ? 1 : -1;
-    return [q[2] + sg * 1.15 * w, w, sg];
+    const w = q[1] >= 0 ? smooth(0, 0.2, q[1]) * (q[1] < 1 ? 1 - smooth(0.7, 1, q[1]) : 1) : 0, sg = Math.cos(q[2]) >= -0.01 ? 1 : -1;
+    return [q[2] + sg * 1.38 * w, w, sg];
+  }
+  // el pie que empuja: [adelante, al lado (0 en la tabla, 1 en el suelo), altura del tobillo, talón arriba], según k.pu
+  function pisada(pu, X, Y) {
+    const S_ = 0.09, m = (a, b, u) => a + (b - a) * u, e = u => u * u * (3 - 2 * u);
+    if (pu < 0.22) { const u = pu / 0.22; return [m(X, 0.34, e(u)), smooth(0, 0.45, u), m(Y, S_, e(u)) + 0.07 * Math.sin(PI * u), 0]; }
+    if (pu < 0.5) { const u = (pu - 0.22) / 0.28; return [m(0.34, -0.44, u), 1, S_ + 0.1 * smooth(0.55, 1, u), smooth(0.5, 1, u)]; }
+    if (pu < 0.66) { const u = (pu - 0.5) / 0.16; return [m(-0.44, -0.6, Math.sin(u * PI / 2)), 1, m(0.19, 0.36, u), 1]; }
+    if (pu < 1) { const u = (pu - 0.66) / 0.34; return [m(-0.6, X, e(u)), 1 - smooth(0.35, 0.85, u), m(0.36, Y, e(u)) + 0.05 * Math.sin(PI * u), 1 - smooth(0.2, 0.9, u)]; }
+    const u = (pu - 1) / 0.25;
+    return [m(-0.6, 0.34, e(u)), 1, m(0.36, S_, u) - 0.05 * Math.sin(PI * u), 1 - smooth(0.1, 0.6, u)];
   }
   function pose(q, h, t) {
     const [cr, pu, , le, fl, ma, ca, , eq, ai] = q, [A, w, sg] = mira(q), a = h.thigh || 0.43, b = h.shin || 0.43, c = Math.cos(A), s = Math.sin(A), caido = ca > 0 ? smooth(1.7, 1.45, ca) * smooth(0, 0.5, ca) : 0;
-    const cuerpo = (o, X, y, Z) => o.set(X * c - Z * s, y, X * s + Z * c), D = MESA, ce = Math.sin(clamp(fl, 0, TAU) / 2) * 0.14, y0 = D + 0.09 + (a + b) * 0.965 - 0.44 * cr;
+    const cuerpo = (o, X, y, Z) => o.set(X * c - Z * s, y, X * s + Z * c), D = MESA, ce = Math.sin(clamp(fl, 0, TAU) / 2) * 0.14, yA = D + 0.09 + (a + b) * 0.965 - 0.44 * cr;
+    let y0 = yA, zan = 0;
     const c0 = Math.cos(q[2]), s0 = Math.sin(q[2]), sube = 0.24 * Math.sin(ma), pies = [[J.hF, J.kF, J.fF, J.toeF, 1], [J.hB, J.kB, J.fB, J.toeB, -1]];
+    const P_ = w > 0 ? pisada(pu, 0.23 * -sg * c0, D + 0.09) : null, ax = 0.1 * w, az = sg * 0.045 * w;   // ax, az: el peso, encima del pie que se queda en la tabla
+    if (P_) {   // baja la cadera lo que haga falta para que lleguen los dos pies
+      const L = (a + b) * 0.975, al = (x, z, y) => y + Math.sqrt(Math.max(0.1, L * L - x * x - z * z));
+      zan = clamp(P_[0] / 0.45, -1, 1);
+      y0 = lerp(yA, Math.min(yA - 0.03, al(0.03, 0.09, D + 0.09) - 0.05 - 0.03 * Math.abs(zan), al(P_[0] - ax, 0.08, P_[2])), w);
+    }
     for (const [H, K, F, To, e] of pies) {
+      let talon = 0;
       const delante = e === sg, X = 0.23 * e * c0, Z = -0.23 * e * s0;
       let px = lerp(X, 0.12, delante ? w : 0), pz = lerp(Z, 0, delante ? w : 0), y = D + 0.09 + ce + (Math.sign(X) || 1) * sube * Math.abs(c0);
       if (!delante && w > 0) {   // el que empuja: lo apoya delante, barre el suelo y vuelve
-        const u = clamp((pu - 0.25) / 0.5, 0, 1), al = pu < 0.25 ? 0.1 : pu > 0.75 ? 0.22 : 0.02;
-        px = lerp(px, lerp(0.3, -0.5, u), w);
-        pz = lerp(pz, sg * 0.2, w);
-        y = lerp(y, 0.09 + al * Math.sin(PI * clamp(pu, 0, 1)), w);
+        px = P_[0];
+        pz = lerp(pz, sg * 0.19, P_[1]);
+        y = P_[2];
+        talon = P_[3];
       }
       cuerpo(F, px, y, pz);
-      H.set(e * 0.095, y0 - 0.03 * w, -0.13 * cr - 0.05 * le);
+      H.set(e * 0.095 + ax * c + az * s, y0, -0.13 * cr * (1 - w) - 0.05 * le + ax * s + az * c);
       kneeIK(H, F, a, b, K);
-      To.set(F.x + e * 0.02, F.y - 0.035, F.z + 0.15);
+      To.set(F.x + e * 0.02, F.y - 0.035 - 0.1 * talon, F.z + 0.15 - 0.03 * talon);
     }
     const eqx = eq * 0.16, y1 = y0 + 0.46 - 0.13 * cr;
-    J.ch.set(sg * 0.02 - Math.sin(ma) * 0.1 * sg, y1, 0.02 + 0.3 * cr + 0.12 * le + eqx + 0.1 * w);
+    J.ch.set(sg * 0.02 - Math.sin(ma) * 0.1 * sg, y1, 0.02 + 0.3 * cr + 0.12 * le + eqx + w * (ax + 0.13 + 0.05 * Math.abs(zan)));
     J.fw.set(sg * 0.5 * (1 - w), 0, 1).normalize();
     v.set(J.fw.z, 0, -J.fw.x);
     J.sF.copy(J.ch).addScaledVector(v, 0.19);
     J.sB.copy(J.ch).addScaledVector(v, -0.19);
     J.sF.y = J.sB.y = y1 + 0.04;
-    J.hd.set(J.ch.x + sg * 0.05, y1 + 0.27 - 0.04 * cr, J.ch.z + 0.05);
-    const ab = clamp(0.45 + 0.5 * ai + Math.abs(eq) * 0.4 + ma, 0, 1);   // los brazos, abiertos cuanto más equilibrio hace falta
+    J.hd.set(J.ch.x + sg * 0.05 * (1 - w), y1 + 0.27 - 0.04 * cr - 0.02 * w, J.ch.z + 0.05 + 0.05 * w);
+    const ab = clamp((0.45 + 0.5 * ai + Math.abs(eq) * 0.4 + ma) * (1 - 0.5 * w), 0, 1);   // los brazos, abiertos cuanto más equilibrio hace falta
     for (const [AA, E, S, e] of [[J.aF, J.eF, J.sF, 1], [J.aB, J.eB, J.sB, -1]]) {
-      const m = Math.sin(t * 2.6 + e) * 0.03, br = w * Math.cos(PI * pu * 2) * e * sg;
-      AA.set(S.x + e * lerp(0.12, 0.46, ab), S.y - lerp(0.44, 0.1 - 0.12 * ai, ab) + m - eq * e * 0.18, S.z + lerp(0.12, 0.05, ab) + 0.22 * br);
+      const m = Math.sin(t * 2.6 + e) * 0.03, br = w * zan * e * sg;   // el brazo contrario al pie, como al andar
+      AA.set(S.x + e * lerp(0.12, 0.46, ab), S.y - lerp(0.44, 0.1 - 0.12 * ai, ab) + m - eq * e * 0.18, S.z + lerp(0.12, 0.05, ab) + 0.3 * br);
+      AA.y += w * (0.05 + 0.08 * Math.max(0, br));
       E.lerpVectors(S, AA, 0.5);
       E.y -= 0.07;
       E.z -= 0.05;
@@ -346,5 +414,5 @@ const SKF = (() => {
     g.position.set(ca > 0 ? 0.75 * smooth(1.7, 1.2, ca) * smooth(0, 0.35, ca) : 0, 0.06 + 0.2 * Math.abs(Math.sin(q[5])) * (q[9] ? 0.4 : 0.6), 0);
     g.rotation.set(q[4] + (ca > 0 ? PI * smooth(1.7, 1.4, ca) * smooth(0, 0.35, ca) : 0) - q[3] * 0.16, q[2], q[5]);
   }
-  return { nuevo, paso, tabla, foto, pose, mira, ponTabla, dura, railes, tapado, VMAX };
+  return { nuevo, paso, apunta, tabla, foto, pose, mira, ponTabla, dura, railes, tapado, VMAX };
 })();

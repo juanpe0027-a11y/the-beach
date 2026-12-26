@@ -119,7 +119,17 @@ for (const k in RESTIB) {
     return h;
   } });
 }
+for (const k in CHICAS.QUIEN) {
+  let h = null;
+  Object.defineProperty(RIDERS, k, { get: () => h ||= RIDERS.kai ? CHICAS.QUIEN[k][1]() : null });
+}
 function setRider(n) {
+  if (CHICAS.es(n) && !RIDERS[n]) {   // aún se está descargando: sigues con el de antes hasta que llegue
+    document.querySelectorAll('#riders .opt').forEach(b => b.classList.toggle('sel', b.dataset.r === n));
+    CHICAS.espera(n);
+    return;
+  }
+  CHICAS.espera(null);
   RIDER_NAME = n; try { localStorage.setItem('kite-rider', n); } catch (e) {}
   document.querySelectorAll('#riders .opt').forEach(b => b.classList.toggle('sel', b.dataset.r === n));
   const h = RIDERS[n]; if (!h) return;
@@ -155,7 +165,7 @@ function finCarga(puede, todos, por = '') {
   if (por) l.append(' (' + por + ')');
 }
 async function montaModelos() {
-  const [gj, gd] = await Promise.all([loadGLB('rider1.glb?v=1', 2.8e6), loadGLB('rider2.glb?v=1', 3.5e6), BAN_P]);
+  const [gj, gd] = await Promise.all([loadGLB('rider1.glb?v=1', 2.8e6), loadGLB('rider2.glb?v=1', 3.5e6), BAN_P, CHICAS.antes(RIDER_NAME)]);
   const hj = gj && setupHuman(gj), hd = gd && setupHuman(gd);
   if (hj) { faceSkin(hj.sc, 'kai'); hj.sc.traverse(o => { if (o.isMesh && /^(dilatacion|ceja_|cartilago)/.test(o.name)) o.visible = false; }); }
   if (hj) hj.sc0 = T.SkeletonUtils.clone(hj.sc);   // una copia sin posturas, para vestir a los demás
@@ -165,7 +175,9 @@ async function montaModelos() {
     const hn = setupHuman({ scene: T.SkeletonUtils.clone(hd.sc) }); if (hn) { hn.sc.traverse(o => { if (!o.isMesh) return; const n = o.material.name; if (n === 'casco') o.visible = false; else if (n === 'piel') { o.material = o.material.clone(); const x = new T.TextureLoader().load('rider3.jpg?v=1'); x.colorSpace = T.SRGBColorSpace; x.flipY = false; o.material.map = x; } else if (n === 'neopreno') o.material = MAT(0xc8412b, 0.6, 0); }); RIDERS.nico = hn; }
     faceSkin(hd.sc, 'leo'); hd.sc0 = T.SkeletonUtils.clone(hd.sc); if (hn) { faceSkin(hn.sc, 'nico'); ponPelo(hn, { c: [0.022, 0.016, 0.012], top: 0.9, lad: 0.4 }); }
   }
+  const quiero = RIDER_NAME;
   if (!RIDERS[RIDER_NAME]) RIDER_NAME = hj ? 'kai' : 'leo';
   setRider(RIDER_NAME);
+  if (quiero !== RIDER_NAME && CHICAS.es(quiero)) setRider(quiero);
   finCarga(!!(hj || hd), !!(hj && hd));
 }

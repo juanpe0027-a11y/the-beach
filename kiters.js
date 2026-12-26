@@ -159,6 +159,12 @@ const KITERS = (() => {
       J.gF = lerp(J.gF, 0.75, g.ag); J.gB = lerp(J.gB, 0.75, g.ag);
     }
     if (g.pul > 0.01) { const z = g.ag !== undefined && g.kite ? -1 : 1, [A, E, S] = z > 0 ? [J.aF, J.eF, J.sF] : [J.aB, J.eB, J.sB]; brazo(A, E, S, z, a2.set(z * 0.36, 1.62 + 0.015 * Math.sin(t * 7), 0.4), g.pul, -0.13); if (z > 0) J.gF = lerp(J.gF, 1, g.pul); else J.gB = lerp(J.gB, 1, g.pul); }
+    if (g.alza) { J.fw.y += g.alza; J.fw.normalize(); }   // mirando hacia arriba
+    if (g.pie) {   // un pie haciendo círculos en la arena, con el peso en el otro
+      const x = g.pie[0] - J.fF.x, z = g.pie[1] - J.fF.z;
+      for (const [q, k] of [[J.fF, 1], [J.toeF, 1], [J.kF, 0.55]]) { q.x += x * k; q.z += z * k; }
+      J.fF.y += 0.035;
+    }
     poseHuman(h, J); if (g.pul > 0.3) pulgar(h, g.ag !== undefined && g.kite ? 'r' : 'l');
   }
   const pulgar = (h, l) => { for (const f of h.fingers) if (f.thumb && f.bone.name.endsWith('_' + l)) f.bone.quaternion.copy(f.rest); };

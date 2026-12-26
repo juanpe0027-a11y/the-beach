@@ -17,6 +17,7 @@ const ENG_K = {
   ciclo: { fire: [0, 0.5], jit: 0.16, pipe: [[190, 1, 60], [390, 0.8, 84], [820, 0.5, 140], [1650, 0.2, 260]], mec: 0.1, idle: 1700, max: 6400, gears: null, vol: 0.36, wet: 0, tick: 4 },
   mini: { fire: [0, 0.5], jit: 0.13, pipe: [[230, 1, 60], [470, 0.85, 90], [980, 0.5, 150], [1900, 0.24, 280]], mec: 0.1, idle: 2300, max: 10500, gears: null, vol: 0.36, wet: 0, tick: 4 },
   patin: { fire: [0, 0.25, 0.5, 0.75], jit: 0.01, pipe: [[640, 0.5, 60], [1280, 0.3, 90]], mec: 0.01, idle: 900, max: 5200, gears: null, vol: 0.07, wet: 0, tick: 2 },
+  elec: { fire: [0, 0.25, 0.5, 0.75], jit: 0.01, pipe: [[430, 0.5, 60], [860, 0.35, 85]], mec: 0.01, idle: 700, max: 5400, gears: null, vol: 0.075, wet: 0, tick: 2 },   // un zumbido
   moto: { fire: [0, 1 / 3, 2 / 3], jit: 0.07, pipe: [[96, 1, 40], [205, 0.7, 60], [420, 0.4, 100], [840, 0.18, 190]], mec: 0.08, idle: 1500, max: 7800, gears: null, vol: 0.5, wet: 1, tick: 6 },
 };
 const engKind = K => K.eng ? K.eng : K.ski ? 'moto' : K.quad ? 'quad' : K.n === 'BUGGY' ? 'buggy' : 'jeep';
@@ -73,7 +74,7 @@ function sfxStart(kind) {   // motor de arranque y a la tercera explosión, pren
 function sfxJeep(dt = 1 / 60) {
   if (!SFX.ctx) return; const M = MOTORES, t = SFX.ctx.currentTime, dr = WK.ph === 'drive'; if (!M.yo) { M.yo = new Motor(); M.otro = new Motor();
     const h = SFX.ctx.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = 260; const o = M.otro.p || M.otro.g; o.disconnect(); o.connect(h); h.connect(SFX.master); }   // el motor de otro, sin graves: de lejos sonaba a zumbido
-  if (dr && !M.dr) { engBufs(engKind(CAR.K)); if (CAR.K.eng !== 'patin') sfxStart(engKind(CAR.K)); } M.dr = dr;
+  if (dr && !M.dr) { engBufs(engKind(CAR.K)); if (CAR.K.eng !== 'patin' && !CAR.K.elec) sfxStart(engKind(CAR.K)); } M.dr = dr;
   if (dr && t > (M.on || 0) - 0.12) { const c = groundC(CAR.x, CAR.z), hd = c === G_.TOWN || c === G_.QUAY || URB.cls(CAR.x, CAR.z) > 0; M.yo.fin = undefined; M.yo.go(engKind(CAR.K), CAR.v + ((CAR.dz || 0) * 4.5 + (CAR.K.cross && MOTOX.volando(CAR) ? 5 : 0)) * (CAR.gas || 0), CAR.K.vm[CAR.K.ski ? 0 : hd ? 0 : 2] || 15, CAR.gas || 0, hd, !CAR.onT, dt, 1, 0); } else M.yo.off();
   // el más cercano de los demás: la patrulla o un amigo
   let b = null, bd = 22; const add = (K, x, z, v, gas) => { const d = Math.hypot(x - camera.position.x, z - camera.position.z); if (d < bd) { bd = d; b = { K, x, z, v, gas, d }; } };

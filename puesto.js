@@ -125,6 +125,10 @@ function psTela(r, top, bot, raya, corte = -0.1) {
   return m;
 }
 function psViste(w) {   // el cuerpo con su ropa, su cara y su gorra: para los puestos y para elegirlo como personaje
+  if (w.chica) {   // con cuerpo de chica (chicas.js): mientras se descarga, todavía nadie; y si no llega, un chico
+    const c = CHICAS.viste(w.chica);
+    if (c || !CHICAS.falla()) return c;
+  }
   const src = RIDERS[w.src] || RIDERS.kai || RIDERS.leo; if (!src) return null; const h = setupHuman({ scene: T.SkeletonUtils.clone(src.sc0 || src.sc) }); if (!h) return null;
   h.sc.traverse(o => {
     if (!o.isMesh) return; if (/^(arnes|barra_arnes|dilatacion|ceja_|cartilago|casco|mo[ñn])/.test(o.name)) o.visible = false;

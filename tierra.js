@@ -546,6 +546,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
     halo.position.set(WX, HY + 0.3, LZ); g.add(halo);
     halo.onBeforeRender = (r, sc, cam) => { const t = Date.now() / 1000 % 10, on = t < 3 && t % 1 < 0.45 ? Math.sin(Math.PI * (t % 1) / 0.45) : 0, d = Math.min(cam.position.distanceTo(tipW), 2500); halo.material.opacity = on; lamp.material.emissiveIntensity = 0.4 + 3 * on; halo.scale.setScalar(2.5 + d * 0.03); };
     g.updateMatrixWorld(true); const tipW = halo.getWorldPosition(V3());
+    PIER.piles = piles;   // por debajo del agua los sigue apnea.js
     inst(new T.CylinderGeometry(1, 1, 1, 10), pile, piles, g, true);
   }
 

@@ -10,7 +10,7 @@
 const VUELCO = (() => {
   const G = 9.8, B = 0.55, ALTO = 0.74, INER = 2.1, CAE = 1.05;   // media vía, altura del peso (con piloto), inercia y ángulo del que ya no se vuelve
   const PERFIL = [[0, B], [0.3, 0.6], [0.95, 0.48], [1.27, 0.4]].flatMap(([y, z]) => [[y, z], [y, -z]]);   // [alto, ancho] de lo que puede tocar el suelo
-  const vale = c => !!(c.K.quad === true && !c.K.ski && !c.K.bike && c.m && c.m.wheels && c.m.wheels.length === 4);
+  const vale = c => !!(c.K.quad === true && !c.K.ski && !c.K.bike && c.m && c.m.wheels && c.m.wheels.length === 4 && !(window.__REM && REM.lleva(c)));   // con remolque no vuelca
   const nuevo = c => ({ a: 0, w: 0, l: false, t: false, y: 0, vy: 0, n: 0, m: 0, aire: 0, r: 0, q0: c.q.clone(), y0: c.y });
   const X = V3(1, 0, 0), O = V3(), Q = new T.Quaternion();
   // el punto que apoya con ese giro, y a qué altura queda el peso

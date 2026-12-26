@@ -104,6 +104,7 @@ const AG = (() => {
   // los macizos de roca: x, z, radio, altura
   const MAZ = [[[12, 9, 14, 6.2], [-15, 13, 12, 5], [-9, -17, 16, 8], [19, -15, 11, 4.8], [35, 21, 15, 6.4], [-37, -5, 14, 5.4], [5, 38, 13, 5.2], [-31, 35, 11, 4.4], [41, -30, 13, 6], [-34, -38, 15, 6.5], [6, -44, 13, 5]],
     [[-20, -10, 11, 7], [-11, -13, 11, 8.4], [-1, -13, 11, 9], [9, -10, 11, 8], [18, -4, 11, 6.6], [25, 5, 10, 5], [-6, 17, 8, 4.6], [-22, 20, 12, 5.4], [14, 27, 13, 6], [40, -18, 14, 6.2], [-42, 4, 14, 5], [4, -42, 15, 6.4], [-33, -36, 12, 5]]];
+  const KIT = { LAM, PHO, tubo, junta, tinta, bola, cy, vn, fb, h2, mez: (a, b, u) => new T.Color(a).lerp(new T.Color(b), clamp(u, 0, 1)).getHex() };
   function terreno(i) {
     const M = MAZ[i], o = i * 53.7, B = -20.2, borde = (x, z) => (fb(x * 0.16 + o, z * 0.16) - 0.5) * 0.62;
     const roca = (x, z) => { let k = 0; const q = borde(x, z); for (const [a, b, r] of M) k = Math.max(k, smooth(1, 0.72, Math.hypot(x - a, z - b) / r + q)); return k; };
@@ -114,9 +115,9 @@ const AG = (() => {
     };
     return { H, roca };
   }
-  function crea(i, X, Z) {
+  function crea(i, X, Z, P = null) {   // P: otro fondo hecho aparte (apnea.js): su relieve, sus macizos M, sus pasos y sus peces
     if (SITES[i]) return SITES[i];
-    const S = { i, X, Z, g: new T.Group(), ...terreno(i), bol: [], ani: [], listo: false }, rr = azar(977 + i * 4243), en = (a, b) => a + (b - a) * rr(), O = new T.Object3D(), N = n => Math.round(n * L_); S.g.position.set(X, 0, Z); S.g.visible = false; sc.add(S.g); SITES[i] = S;
+    const S = { i, X, Z, g: new T.Group(), ...(P ? P.terr : terreno(i)), P, M: P ? P.M : MAZ[i], bol: [], ani: [], listo: false }, rr = azar(977 + i * 4243), en = (a, b) => a + (b - a) * rr(), O = new T.Object3D(), N = n => Math.round(n * L_); S.g.position.set(X, 0, Z); S.g.visible = false; sc.add(S.g); SITES[i] = S;
     const add = (geo, mat, list) => { const m = new T.InstancedMesh(geo, mat, Math.max(1, list.length)), C = new T.Color(); m.count = list.length; list.forEach((q, k) => { O.position.set(q.x, q.y, q.z); O.rotation.set(q.rx || 0, q.ry || 0, q.rz || 0, 'YXZ'); Array.isArray(q.s) ? O.scale.set(...q.s) : O.scale.setScalar(q.s || 1); O.updateMatrix(); m.setMatrixAt(k, O.matrix); if (q.c !== undefined) m.setColorAt(k, C.set(q.c)); }); m.frustumCulled = false; S.g.add(m); return m; };
     const sit = (n, ok, R_ = 62, max = 40) => { const L = []; for (let k = 0; k < n * max && L.length < n; k++) { const a = rr() * TAU, r = R_ * Math.sqrt(rr()), x = Math.cos(a) * r, z = Math.sin(a) * r; if (ok(x, z, S.roca(x, z))) L.push([x, z]); } return L; };
     const E = [
@@ -161,7 +162,8 @@ const AG = (() => {
       },
       () => fauna(S, azar(31 + i * 97)),
       () => { S.listo = true; },
-    ]; COLA.push(...E); return S;
+    ]; if (P) E.splice(0, E.length, E[0], E[1], E[3], E[5], ...P.pasos(S, { ...KIT, add, sit }), E[7], E[8]);
+    COLA.push(...E); return S;
   }
 
   // =====================================================================================
@@ -172,7 +174,7 @@ const AG = (() => {
   const GEO = {}, geo = (k, f) => GEO[k] ||= f(), MATS = {}, mat_ = (k, f) => MATS[k] ||= f();
   const sA = new T.Color(), sB = new T.Color(), mez = (a, b, u) => sA.set(a).lerp(sB.set(b), clamp(u, 0, 1)).getHex();
   function fauna(S, r) {
-    const H = S.H, en = (a, b) => a + (b - a) * r(), top = MAZ[S.i].map(([x, z, R_]) => [x, H(x, z), z, R_]), N = n => Math.round(n * L_);
+    const H = S.H, en = (a, b) => a + (b - a) * r(), top = S.M.map(([x, z, R_]) => [x, H(x, z), z, R_]), N = n => Math.round(n * L_);
     // los bancos: geometría, cuántos, largo, cómo se mueve el centro y lo anchos que van
     const ban = (k, gf, n, L0, L1, cen, an, v, op = {}) => { const m = new T.InstancedMesh(geo(k, gf), mat_(k, () => PHO({ pez: op.pez || [0.05, 5, 9] }, { side: T.DoubleSide })), n), q = []; m.frustumCulled = false; for (let i = 0; i < n; i++) { const a = r() * TAU, R_ = Math.cbrt(r()); q.push({ a, r: R_, y: (r() * 2 - 1) * Math.sqrt(1 - R_ * R_ * 0.8), s: L0 + (L1 - L0) * r(), f: r() * TAU, w: 0.75 + 0.5 * r(), x: NaN, y0: 0, z: 0, ex: 0, ey: 0, ez: 0, h: 0, p: 0 }); } S.g.add(m); S.ani.push({ t: 'ban', m, q, cen, an, v }); };
     const ronda = (cx, cz, A, B, w, f, y) => (t, o) => { const a = w * t + f; o.x = cx + A * Math.cos(a); o.z = cz + B * Math.sin(a + 0.4 * Math.sin(a)); o.y = Math.max(y + 1.2 * Math.sin(a * 1.7), H(o.x, o.z) + 2); return o; }, quieto = (x, y, z) => (t, o) => { o.x = x + Math.sin(t * 0.07) * 1.5; o.y = y + Math.sin(t * 0.11) * 0.4; o.z = z + Math.cos(t * 0.06) * 1.5; return o; };
@@ -183,6 +185,7 @@ const AG = (() => {
     const sard = () => pez({ a: 0.1, g: 0.045, cola: 0.13, na: 6, nz: 7, dor: 0, ojo: 0, col: (u, y, f) => f ? 0x9fb0ae : y > 0.25 ? 0x3f6a78 : 0xe4ecea });
     const fred = () => pez({ a: 0.13, g: 0.055, cola: 0.12, hor: 0.2, na: 10, nz: 12, col: (u, y, f) => f ? 0xd2662a : u < 0.3 ? 0x2f58a8 : y > 0.45 ? 0x3d8a4a : y > -0.1 ? 0xd8552a : 0x5a9a6a });
     const anth = () => pez({ a: 0.19, g: 0.07, cola: 0.24, hor: 0.85, na: 8, nz: 10, col: (u, y, f) => f ? 0xe8743c : y < -0.4 ? 0xe9b05a : mez(0xd9502a, 0xe06a6a, u) });
+    if (S.P) { S.P.peces(S, { ban, ronda, quieto, N, top, cast, sarg, salp, barr, sard, fred }); return; }
     for (const [k, n] of [[0, 90], [1, 80], [2, 90], [3, 60]]) { const q = top[k]; ban('cast', cast, N(n), 0.11, 0.17, quieto(q[0], q[1] + 2.6, q[2]), [q[3] * 0.42, 1.7, q[3] * 0.42], 0.09, { pez: [0.05, 5, 8] }); }
     { const a = top[1], b = top[2]; ban('anth', anth, N(80), 0.1, 0.16, quieto(a[0] + 3, a[1] + 1.1, a[2] - 2), [3.2, 0.9, 3.2], 0.1); ban('anth', anth, N(70), 0.1, 0.16, quieto(b[0] - 3, b[1] + 1.1, b[2] + 4), [3, 0.8, 3], 0.12); }
     ban('sarg', sarg, N(46), 0.26, 0.4, ronda(0, 0, 13, 11, 0.045, 0, -15), [3.2, 1.3, 3.2], 0.16); ban('salp', salp, N(70), 0.24, 0.34, ronda(4, -3, 19, 15, -0.05, 2, -16.4), [3.4, 0.9, 3.4], 0.2); ban('barr', barr, N(26), 0.7, 1.0, ronda(-2, 4, 20, 20, 0.05, 4, -8.5), [4.2, 1.2, 4.2], 0.18, { pez: [0.035, 4, 5] });
@@ -284,6 +287,10 @@ const AG = (() => {
   }
   function monta() { if (COLA.length) { COLA.shift()(); return true; } return false; }   // un trozo por fotograma
   function sitio(i) { act = SITES[i] || null; SITES.forEach((s, k) => { if (s) s.g.visible = k === i; }); return act; }
+  function quita(i) {   // borra un sitio, para montarlo en otra parte
+    const s = SITES[i]; if (!s) return; if (act === s) act = null; sc.remove(s.g); SITES[i] = null; const G = new Set(Object.values(GEO));
+    s.g.traverse(o => { if (!o.isMesh) return; if (!G.has(o.geometry)) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); });
+  }
   const suelo = (x, z) => act ? act.H(x - act.X, z - act.Z) : -20;
   function choca(p, r) {   // no atravesar el fondo ni las rocas
     if (!act) return; const X = act.X, Z = act.Z;
@@ -291,6 +298,6 @@ const AG = (() => {
     const y = suelo(p.x, p.z) + r; if (p.y < y) p.y = y;
   }
   const cerca = f => { if (act) for (const A of act.ani) if (A.k && A.m.visible && A.d < BIC[A.k][3]) f(A.k, A); };
-  return { sc, crea, sitio, tick, monta, burb, suelo, choca, foco, cerca, BIC, SITES, COLA, act: () => act, uF };
+  return { sc, crea, quita, vn, fb, sitio, tick, monta, burb, suelo, choca, foco, cerca, BIC, SITES, COLA, act: () => act, uF };
 })();
 window.__AG = AG;

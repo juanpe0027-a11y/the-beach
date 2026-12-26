@@ -26,7 +26,7 @@ window.__RAROS = (() => {
   // que no quede un sitio sin número: no da error, pero ya no se vuelve a ver
   const sitios = () => ({ yo: R.x + R.y + R.z + R.h, velero: KET.S.x + KET.S.z + KET.S.h, pesca: PES.S.x + PES.S.z + PES.S.h, wake: __TW.TRK.x + __TW.TRK.z + __TW.TRK.h,
     buceo: BUC.B[0].x + BUC.B[0].z, varadero: VARADERO.S.x + VARADERO.S.z, vehiculos: CARS.reduce((a, c) => a + c.x + c.z + c.h, 0), gruas: GRUAS.G.reduce((a, q) => a + q.a + q.r, 0),
-    carretillas: CARRES.L.reduce((a, q) => a + q.u + q.v, 0), kayaks: PIR.L.reduce((a, k) => a + k.x + k.z, 0), camara: camera.position.x + camera.position.y });
+    carretillas: CARRES.L.reduce((a, q) => a + q.u + q.v, 0), kayaks: PIR.L.reduce((a, k) => a + k.x + k.z, 0), remolques: REM.L.reduce((a, x) => a + x.x + x.z + x.h, 0), camara: camera.position.x + camera.position.y });
   const uno = () => { try { fotograma(); for (const [k, v] of Object.entries(sitios())) if (!Number.isFinite(v)) return 'sin sitio: ' + k; return ''; } catch (e) { return corto(e.stack || e); } };
   function prueba(k, con) {
     const malos = {}, I = GUARDIA.info, dibuja = renderer.render, apunta = (q, i) => { (malos[q] ||= []).push(i); };
@@ -70,12 +70,14 @@ try {
     ['grúa', `GRUAS.entra(1)`, 'gr hr gv hv gb hb gs cr', 'GRUAS.sal()'],
     ['carretilla', `CARRES.entra(0)`, 'cr gs gb hb gr', 'CARRES.sal()'],
     ['varadero', `VARADERO.ve();VARADERO.entra()`, 'vg vj', 'VARADERO.sal()'],
-    ['jeep', conduce('JEEP'), 'j cs pa vq tv ct pc rg sl vi mx', `CAR.v=0;setPh('free')`],
+    ['jeep', conduce('JEEP'), 'j cs pa vq tv ct pc rg sl vi mx rm', `CAR.v=0;setPh('free')`],
     ['buggy en el circuito', `{const q=TRAZO.punto(-6);landAt(q[0],q[1])}`, 'bg mx j vq tv', ''],
-    ['velero', sube('KET.S', 'KET'), 'vl kj sw', 'KET.leave()'],
+    ['velero', sube('KET.S', 'KET'), 'vl kj sw an', 'KET.leave()'],
     ['pesca', sube('PES.S', 'PES'), 'pe kj', 'PES.leave()'],
     ['wake', sube('__TW.TRK', '__TW'), 'tw tb', '__TW.leave()'],
     ['buceo', `{const q=PLACES[0];landAt(q[1],q[2]);BUC.monta(BUC.B[0])}`, 'bu', 'BUC.leave()'],
+    ['a pulmón', `{const q=APN.PILAR.find(q=>APN.base(q[0],q[1])<-7);NAD.entra(q[0]+6,q[1]+3,0);for(let i=0;i<80&&!APN.puede();i++)await new Promise(r=>setTimeout(r,100));APN.entra();
+      if(WK.ph!=='apnea')throw Error('no entra')}`, 'ap an bu', 'APN.sal()'],
   ];
   if (!hay('--paseando')) for (const [que, entra, suyas, sale] of A_LA_VEZ) {
     const L = suyas.split(' ').filter(k => claves.includes(k));

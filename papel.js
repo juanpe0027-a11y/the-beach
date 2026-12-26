@@ -7,8 +7,8 @@
 //  - A quien tumbas, los socorristas van y lo levantan. Si eres socorrista, lo curas tú; si eres policía, detienes.
 //  En la sala: st.vd (vida), st.ob (lo que llevas en la mano) y los avisos de TR.manda: 'c' golpe, 'a' atropello, 'd' detención, 's' y 'h' curas
 // =====================================================================================
-const RPOLIS = { bruno: ['Bruno', { look: 0, cara: 'pol1' }], dani: ['Dani', { look: 1, cara: 'leo' }], ivan: ['Iván', { look: 2, cara: 'pol3' }], oscar: ['Óscar', { look: 3, cara: 'soc' }] };
-const poliViste = p => { const f = CTL.viste({ ...p, tipo: { w: 1, h: 1, b: 0 } }); if (!f) return null; scene.remove(f.inn, f.label); return f.h; };
+const RPOLIS = { bruno: ['Bruno', { look: 0, cara: 'pol1' }], dani: ['Dani', { look: 1, cara: 'leo' }], ivan: ['Iván', { look: 2, cara: 'pol3' }], oscar: ['Óscar', { look: 3, cara: 'soc' }], vera: ['Vera', { look: 0, chica: 1 }] };
+const poliViste = p => { const base = p.chica && CHICAS.agente(); if (p.chica && !base) return null; const f = CTL.viste({ ...p, base, tipo: { w: 1, h: 1, b: p.chica ? -1 : 0 } }); if (!f) return null; scene.remove(f.inn, f.label); return f.h; };
 const VID = (() => {
   const V = { v: 100, k: 0, cae: 0, m: 0, inm: 0, tor: null, ag: 0, cu: null, pr: false, prT: 0, inv: [], mano: 0, sir: false, sal: 0, fx: 0, fa: 0, solto: {} }, el = id => document.getElementById(id), r2 = v => Math.round(v * 100) / 100;
   const X1 = V3(), X2 = V3(), X3 = V3(), Q1 = new T.Quaternion(), Q2 = new T.Quaternion(), M1 = new T.Matrix4(), S1 = V3(), dR = (x, z) => Math.hypot(R.x - x, R.z - z), sel = l => l[Math.random() * l.length | 0];

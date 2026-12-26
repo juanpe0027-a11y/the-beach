@@ -35,7 +35,10 @@ const NAUT = { boats: [], g: new T.Group() }; world.add(NAUT.g);
       const [a, b] = q[i], [c, d] = q[i + 1], L = Math.hypot(c - a, d - b), ux = (c - a) / L, uz = (d - b) / L, mx = (a + c) / 2, mz = (b + d) / 2, s = marAt(mx - uz * 1.2, mz + ux * 1.2) === 1 ? 1 : -1, nx = -uz * s, nz = ux * s;   // n: hacia el agua
       for (const [y0, y1, c0, c1] of [[-3, 0.15, [0.16, 0.2, 0.15], [0.2, 0.26, 0.17]], [0.15, 0.6, [0.2, 0.26, 0.17], [0.62, 0.6, 0.54]], [0.6, MAR.H, [0.72, 0.7, 0.65], [0.9, 0.88, 0.83]]]) { const k = W.p.length / 3; for (const [x, z, y, u, e] of [[a, b, y0, 0, c0], [c, d, y0, L, c0], [c, d, y1, L, c1], [a, b, y1, 0, c1]]) W.v(x, y, z, nx, 0, nz, u / 4, y / 4, ...e); W.quad(k, k + 1, k + 2, k + 3); }
       const ry = -Math.atan2(uz, ux); cap.push({ x: mx - nx * 0.3, y: MAR.H + 0.03, z: mz - nz * 0.3, ry, sx: L + 0.3, sy: 1, sz: 1 });
-      for (let t = 3; t < L - 2; t += 7) { nor.push({ x: a + ux * t - nx * 0.45, y: MAR.H + 0.14, z: b + uz * t - nz * 0.45 }); def.push({ x: a + ux * (t + 2) + nx * 0.12, y: 1.25, z: b + uz * (t + 2) + nz * 0.12, ry }); }
+      for (let t = 3; t < L - 2; t += 7) {
+        const x = a + ux * t - nx * 0.45, z = b + uz * t - nz * 0.45;
+        if (Math.hypot(x + 573.3, z + 181) > 7.5) nor.push({ x, y: MAR.H + 0.14, z });   // junto al foso del varadero no hay: por ahí pasan las ruedas de la grúa
+        def.push({ x: a + ux * (t + 2) + nx * 0.12, y: 1.25, z: b + uz * (t + 2) + nz * 0.12, ry }); }
       if (L > 30) for (let t = 12; t < L; t += 30) { const x = a + ux * t - nx * 3.2, z = b + uz * t - nz * 3.2; lamp.push({ x, y: MAR.H, z, ry: Math.atan2(nx, nz) }); OBST.push([x, z, 0.12]); }
     }
     const w = new T.Mesh(W.build(), MAT(0xffffff, 0.92, 0, { map: conc, vertexColors: true, side: T.DoubleSide })); w.receiveShadow = true; NAUT.g.add(w);

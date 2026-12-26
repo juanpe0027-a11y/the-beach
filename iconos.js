@@ -89,6 +89,7 @@ const ICO = (() => {
     plus: 'M12 5l0 14M5 12l14 0',
     quad: 'M2.5 17a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0 -7 0M14.5 17a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0 -7 0M9.500 16h5'
       + 'M3 12c1 -2 4 -2.500 6 -1h5l2 -4h-3M16 7l1.500 4c2 0 3.500 1 4 2.500M4 9.500h6',
+    trailer: 'M3 6h13v9H3zM16 15h5v-3M5 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',
     ripple: 'M3 7c3 -2 6 -2 9 0s6 2 9 0M3 17c3 -2 6 -2 9 0s6 2 9 0M3 12c3 -2 6 -2 9 0s6 2 9 0',
     rotate: 'M19.95 11a8 8 0 1 0 -.5 4m.5 5v-5h-5',
     refresh: 'M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4',
@@ -153,7 +154,7 @@ const ICO = (() => {
   // qué dibujo le toca a un botón según lo que pone
   const PONE = [[/SENTARSE/, 'silla'], [/BEBER/, 'vaso'], [/LLAMAR/, 'hand-stop'], [/PONERSE|QUITARSE|EQUIPO/, 'scuba-mask'], [/KITE/, 'kite'], [/WING/, 'wing'], [/PÁDEL|^REMO$/, 'sup'], [/COGER TABLA|SURF/, 'surf'], [/MATERIAL/, 'hanger-2'], [/CORRER|DEPRISA|SPRINT/, 'run'],
     [/VELERO|VELAS/, 'sailboat'], [/KAYAK/, 'kayak'], [/PANTALÁN/, 'ladder'], [/QUAD/, 'quad'], [/WAKE/, 'wake'], [/MOTOCROSS/, 'motorbike'], [/MOTO|CAMILLA/, 'jetski'], [/BARCA/, 'speedboat'],
-    [/JEEP|BUGGY|4X4/, 'car-4wd'], [/COCHE|CUPÉ|BERLINA|PATRULLA|SUBIR/, 'steering-wheel'], [/FRENAR/, 'hand-stop'], [/ATRÁS/, 'arrow-back-up'], [/BAJAR|^SALIR$/, 'logout'],
+    [/JEEP|BUGGY|4X4/, 'car-4wd'], [/COCHE|CUPÉ|BERLINA|PATRULLA|SUBIR/, 'steering-wheel'], [/FRENAR/, 'hand-stop'], [/ATRÁS/, 'arrow-back-up'], [/BAJAR|DEJAR|^SALIR$/, 'logout'],
     [/AGUA/, 'swimming'], [/CANCELAR/, 'x'], [/VUELTA/, 'rotate'], [/SALTO|PUMP|SALTAR/, 'salto'], [/TRUCO/, 'star'], [/CURAR|LEVANTAR/, 'first-aid-kit'],
     [/DETENER/, 'shield'], [/PESCAR/, 'fish-hook'], [/COGER/, 'hand-grab']];
   const segun = t => { for (const [r, n] of PONE) if (r.test(t)) return n; return ''; };
