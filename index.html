@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="kite-ver" content="152">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
+<meta name="kite-ver" content="153">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -297,6 +297,7 @@
   <div class="panel wide" id="pStats" hidden>
     <div class="ptitle">Récords</div><div class="rec" id="recMine"></div>
     <div class="ptitle" style="font-size:28px;margin-top:6px">Ranking The Beach</div><div class="rec" id="recAll"></div>
+    <button class="bo" id="recBorra">Borrar mis récords</button>
     <button class="btn" id="statsOk">Volver</button>
   </div>
   <div class="panel wide" id="pControls" hidden>
@@ -363,7 +364,8 @@
   <footer><button class="bo" id="paSalir">Salir al inicio</button><button class="bo si" id="paSigue">Seguir</button></footer>
   <small class="cred">Mapa real: PNOA cedido por © Instituto Geográfico Nacional · © Dirección General del Catastro · © colaboradores de OpenStreetMap. Música: Kevin MacLeod
     (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank"
-    rel="noopener">CC BY 4.0</a>, volumen ajustado. Iconos: <a href="https://tabler.io/icons" target="_blank" rel="noopener">Tabler Icons</a>, MIT.</small>
+    rel="noopener">CC BY 4.0</a>, volumen ajustado. Iconos: <a href="https://tabler.io/icons" target="_blank" rel="noopener">Tabler Icons</a>, MIT. Personas: hechas con MakeHuman.
+    <a href="privacidad.html" target="_blank" rel="noopener">Qué datos usa el juego</a>.</small>
 </div></div>
 <div class="capa" id="amigos" hidden></div>
 <div class="capa" id="destinos" hidden><div class="caja">
@@ -402,7 +404,7 @@
   // en la web, los archivos se guardan entre visitas hasta que cambia la versión; probando en el ordenador, siempre se leen de nuevo
   const V_ = /^(localhost|127\.)/.test(location.hostname) || !location.protocol.startsWith('http') ? Date.now() : document.querySelector('meta[name="kite-ver"]').content;
   for (const s of ['iconos.js', 'mapa.js', 'siles.js', 'pista-trazado.js', 'escenario.js', 'urbe.js', 'rutas.js', 'faro.js', 'calles.js', 'paseo.js', 'aparcamiento.js', 'canet.js', 'minigolf-campo.js', 'minigolf-dibujo.js', 'finca.js', 'complejo.js', 'rotondas.js', 'plazas.js', 'avenida.js', 'tierra.js', 'nautico.js', 'humano.js', 'pelo.js', 'actividades.js', 'mareo.js', 'andar.js', 'vuelco.js', 'jeep.js', 'moto.js', 'surf.js', 'estela.js', 'olas.js', 'base.js', 'rescate.js', 'voces.js', 'motores.js', 'torre.js', 'puesto.js', 'socorro.js', 'ambulancia.js', 'salvamento.js', 'pantalan.js', 'policia.js', 'quad.js', 'apoyo.js', 'coches.js', 'cupe.js', 'control.js', 'trafico.js', 'malabares.js', 'plataformas.js', 'acuaticas.js', 'bar.js', 'nado.js', 'sentarse.js', 'vallas.js', 'barcos.js', 'papel.js', 'pelea.js', 'chicas.js',
-  'viento.js', 'material.js', 'cometas.js', 'estado.js', 'controles.js', 'saltos.js', 'trucos.js', 'rumbo.js', 'fisica.js', 'postura.js', 'camara.js', 'minimapa.js', 'sonido.js', 'inicio.js', 'sala.js', 'notas.js', 'juego.js',
+  'viento.js', 'material.js', 'cometas.js', 'estado.js', 'controles.js', 'saltos.js', 'trucos.js', 'rumbo.js', 'fisica.js', 'postura.js', 'camara.js', 'minimapa.js', 'sonido.js', 'inicio.js', 'guardia.js', 'sala.js', 'notas.js', 'juego.js',
   'viaje.js',
   'wake-pantalla.js', 'wake-agua.js', 'wake-tabla.js', 'wake-postura.js', 'wake-efectos.js', 'wake-mandos.js', 'wake-trucos.js', 'wake.js', 'kayak.js', 'velero.js', 'fiesta.js', 'pesca.js', 'fondo.js', 'buceo.js', 'kiters.js', 'gente.js', 'compartir.js', 'recoge.js', 'musica.js', 'menus.js', 'mandos.js',
   'futbol-campo.js', 'futbol.js', 'futbol-figuras.js', 'futbol-sala.js', 'futbol-mando.js', 'tenis.js', 'perros.js', 'voley.js', 'minigolf.js', 'basquet.js', 'pista.js', 'motocross-fisica.js', 'buggys-modelo.js', 'buggys.js', 'crono.js', 'camion-modelo.js', 'muelle.js', 'astillero.js', 'practicos.js', 'carpas.js', 'gruas-modelo.js', 'carga.js', 'gruas.js', 'carretillas.js', 'varadero-modelo.js', 'varadero.js', 'skate-fisica.js', 'skate.js', 'paseantes.js', 'estibadores.js', 'venta.js', 'pareja.js', 'apnea.js', 'ancla.js', 'tubos.js', 'electrico-modelo.js', 'electrico.js', 'puertas.js', 'equipo.js', 'zodiac.js', 'remolques.js', 'arrastre.js', 'motocross-modelo.js', 'motocross.js', 'salida.js', 'destinos.js', 'aprender.js',

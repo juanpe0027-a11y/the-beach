@@ -194,7 +194,7 @@ const VID = (() => {
   const busca = (x, z) => [...TR.CUERPO, ...TR.ECH, ...PEL.VIVO].find(f => f && (f.w || f.est) && Math.hypot(f.x - x, f.z - z) < 3) || GENTE.find(g => Math.abs(g.o.x - x) < 0.2 && Math.abs(g.o.z - z) < 0.2);
   function oye(id, k, a, b, c) {   // avisos de los demás
     if (k === 'a') { const e = busca(a, b); if (e) { if (e.o) TR.recibeG(e, c); tumba(e, c, 6); } } else if (k === 'h') { const e = busca(a, b); if (e) levanta(e); }
-    else if (k === 'd' && a === NET.id) detenido(id); else if (k === 's' && a === NET.id && V.m <= 0) { V.v = 100; V.cae = 0; say('TE HA CURADO ' + SH.nom(id).toUpperCase(), 'clean', 2.2); }
+    else if (k === 'd' && a === NET.id) { if (esPoli(id) && GUARDIA.alcanza(id, 'd', 12, 1)) detenido(id); } else if (k === 's' && a === NET.id && V.m <= 0 && GUARDIA.alcanza(id, 's', 12, 1)) { V.v = 100; V.cae = 0; say('TE HA CURADO ' + SH.nom(id).toUpperCase(), 'clean', 2.2); }
   }
   function mePegan(id, k, a) { dano(dn(k), a); if (R.state === 'ride' || R.state === 'air') fall('¡AL AGUA!'); if (k && V.v > 0) cae(OB[k].d > 40 ? 1.1 : 0, a, 2); say('¡' + NOM(k) + ' DE ' + SH.nom(id).toUpperCase() + '!<small>−' + dn(k) + ' de vida</small>', 'fall', 2); }
 

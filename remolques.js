@@ -238,7 +238,7 @@ const REM = (() => {
       if (l) for (const [i, n, tug, px, pz, h] of l) {
         const x = L[i];
         if (x && tug >= 0 && tug === x.tug && h) x.hr = h;
-        if (!x || n < x.n || n === x.n && !(tug >= 0 && x.tug > tug)) continue;
+        if (!x || tug >= 0 && !TUG.includes(CARS[tug]) || n < x.n || n === x.n && !(tug >= 0 && x.tug > tug)) continue;
         x.n = n;
         if (tug >= 0 && CARS[tug]) {
           if (tug !== x.tug) Object.assign(x, { tug, f: [x.x, x.z, x.h], k: 0, va: null, eje: null });

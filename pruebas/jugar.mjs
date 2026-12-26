@@ -233,16 +233,16 @@ async function menus() {
   await js(`window.__mc=NET.connected;NET.connected=true;const p=PLACES[0];
     window.__am={ch:'sergi',st:{n:'Amigo',m:'kite',kb:GEAR.kb,fb:GEAR.fb,sb:GEAR.sb,w:'roja',no:1,p:1,sc:10,x:p[1]+4,y:1,z:p[2]+3,vx:0,vy:0,vz:0,
       q:[0,0,0,1],yw:0,s:3,wk:[0,0,0,0,0,1,1,0,0,0,0,0],vd:80,v:0,pw:.5,c:0,t:1,fi:'amigoamigo'}};
-    window.__ma=()=>peerData('amigo',JSON.parse(JSON.stringify(__am)));__ma();window.__mi=setInterval(__ma,400)`);
+    window.__ma=()=>peerData('kamigo',JSON.parse(JSON.stringify(__am)));__ma();window.__mi=setInterval(__ma,400)`);
   await js(`document.getElementById('hAmigos').click()`); await espera(500);
-  di(await hasta(`document.querySelector('#amigos [data-i="amigo"]')`, 3000), 'ver quién está conectado');
-  await js(`document.querySelector('#amigos [data-i="amigo"]').click();__am.st.eq=[EQUIPO.mio.e,Date.now()]`);
-  di(await js(`return EQUIPO.net().iv.some(a=>a[1]==='amigo'&&a[2]==='e')`), 'invitar al equipo');
+  di(await hasta(`document.querySelector('#amigos [data-i="kamigo"]')`, 3000), 'ver quién está conectado');
+  await js(`document.querySelector('#amigos [data-i="kamigo"]').click();__am.st.eq=[EQUIPO.mio.e,Date.now()]`);
+  di(await js(`return EQUIPO.net().iv.some(a=>a[1]==='kamigo'&&a[2]==='e')`), 'invitar al equipo');
   di(await hasta('EQUIPO.otros().length===1', 4000), 'el amigo entra en el equipo');
   await js(`document.querySelector('#amigos .cx').click();__am.st.iv=[[1,EQUIPO.mio.e,'a','buceo',0,0]]`);
   const llega = await hasta(`document.querySelector('#aviso .ya')`, 9000); if (llega) await js(`document.querySelector('#aviso .ya').click()`);
   di(llega && await hasta('BUC.on.v', 5000), 'aceptar una invitación a bucear');
-  await js(`clearInterval(__mi);EQUIPO.sal();BUC.leave();NET.connected=__mc;peerGone('amigo')`);
+  await js(`clearInterval(__mi);EQUIPO.sal();BUC.leave();NET.connected=__mc;peerGone('kamigo')`);
   await mandos();
   await buggys();
   await motos();

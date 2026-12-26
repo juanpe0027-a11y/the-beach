@@ -21,15 +21,15 @@ function loadScript(src) { return new Promise((res, rej) => { const e = document
     NET.db.ref('.info/connected').on('value', v => { NET.connected = !!v.val(); if (NET.connected) { NET.me.onDisconnect().remove(); NET.sendT = 0; NTX.S.full = true; } netMenu(); });
     const pl = NET.base.child('players');
     // la hora buena es la de la sala: si el reloj del móvil iba adelantado, se perdían las notas de voz
-    NET.db.ref('.info/serverTimeOffset').on('value', v => { MIC.off = +v.val() || 0; }); let oye = false; NET.db.ref('.info/connected').on('value', v => { if (!v.val() || oye) return; oye = true; setTimeout(() => NET.base.child('msgs').orderByChild('at').startAt(Date.now() + MIC.off - 8000).on('child_added', q => onVoice(q.val(), q.key)), 400); });
+    NET.db.ref('.info/serverTimeOffset').on('value', v => { MIC.off = +v.val() || 0; }); let oye = false; NET.db.ref('.info/connected').on('value', v => { if (!v.val() || oye) return; oye = true; setTimeout(() => NET.base.child('msgs').orderByChild('at').startAt(Date.now() + MIC.off - 8000).on('child_added', q => onVoice(q.val(), q.key)), 400); setTimeout(voceaVieja, 25000); });
     recLoad();
-    pl.on('child_added', v => peerData(v.key, v.val())); pl.on('child_changed', v => peerData(v.key, v.val())); pl.on('child_removed', v => peerGone(v.key));
+    pl.on('child_added', v => peerData(v.key, v.val())); pl.on('child_changed', v => peerData(v.key, v.val())); pl.on('child_removed', v => { GUARDIA.sale(v.key); peerGone(v.key); });
     addEventListener('pagehide', () => { NTX.S.full = true; try { NET.me.remove(); } catch (e) {} });
     mp.textContent = 'Conectando a la sala…';
   } catch (e) { mp.textContent = 'Sin conexión: juegas solo'; }
 })();
 function peerData(id, v) {
-  if (id === NET.id || !v || !v.st) return;
+  if (id === NET.id || !(v = GUARDIA.pasa(id, v))) return;   // todo lo de fuera pasa por la guardia (guardia.js)
   const isNew = !NET.peers[id];
   const P = NET.peers[id] || (NET.peers[id] = { id, vis: null, first: true, pos: V3(), vel: V3(), q: new T.Quaternion(), ko: V3(), kq: new T.Quaternion(), wl: V3(), wq: new T.Quaternion() });
   P.st = v.st; P.ch = v.ch; P.seen = performance.now();
@@ -147,7 +147,7 @@ function makeWingFor(id) {
 function buildPeer(P) {
   const st = P.st, src = RIDERS[P.ch] || RIDERS.kai || RIDERS.leo; if (!src) return null;
   const h = setupHuman({ scene: T.SkeletonUtils.clone(src.sc) }); if (!h) return null;
-  const inn = new T.Group(), bodyG = new T.Group(); inn.add(bodyG); bodyG.add(h.root); scene.add(inn);
+  const inn = new T.Group(), bodyG = new T.Group(); inn.add(bodyG); bodyG.add(h.root);
   const board = st.m === 'kite' ? makeKiteBoard(st.kb) : st.m === 'sup' ? makeSup(st.sb) : makeFoilBoard(1.4, 0.6, 0.1, st.fb); board.visible = true; inn.add(board);
   let kite = null, lines = null, wing = null;
   if (st.m === 'kite') {
@@ -155,7 +155,7 @@ function buildPeer(P) {
     const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(new Float32Array(8 * 3), 3));
     lines = new T.LineSegments(lg, new T.LineBasicMaterial({ color: 0xe9e9e2, transparent: true, opacity: 0.85 })); lines.frustumCulled = false; scene.add(lines);
   } else if (!isSurf(st.sb) || st.m !== 'sup') { wing = st.m === 'sup' ? PADDLE.clone(true) : makeWingFor(st.w); wing.visible = true; bodyG.add(wing); }
-  const label = makeLabel(st.n || 'Rider'); scene.add(label);
+  const label = makeLabel(st.n || 'Rider'); scene.add(inn, label);   // al final: si algo falla antes, no se queda una figura suelta
   return { board, inn, bodyG, h, kite, lines, wing, label, key: [P.ch, !!RIDERS[P.ch], st.m, st.kb, st.fb, st.sb, st.w, st.n, st.kd].join('|') };
 }
 function dropPeerVis(P) { const V = P.vis; if (!V) return; if (window.__TW) __TW.drop(V); scene.remove(V.inn, V.label); if (V.kite) scene.remove(V.kite, V.lines); P.vis = null; }
@@ -169,44 +169,45 @@ function posePeer(V, st, t) {
 }
 const pt2 = { a: V3(), b: V3(), c: V3(), v: V3(), q: new T.Quaternion() };
 function updatePeers(dt, t) {
-  for (const id in NET.peers) {
-    const P = NET.peers[id], st = P.st;
-    if (!st || !st.p || performance.now() - P.seen > 6000) { dropPeerVis(P); continue; }
-    const key = [P.ch, !!RIDERS[P.ch], st.m, st.kb, st.fb, st.sb, st.w, st.n, st.kd].join('|');
-    if (P.vis && P.vis.key !== key) dropPeerVis(P);
-    if (!P.vis) { P.vis = buildPeer(P); P.first = true; if (!P.vis) continue; }
-    const V = P.vis, k = P.first ? 1 : clamp(dt * 10, 0, 1);
-    // dónde estará ahora: el último mensaje más lo que ha avanzado desde entonces (como mucho medio segundo)
-    const age = Math.min(0.5, (performance.now() - P.seen) / 1000);
-    pt2.v.set(st.vx || 0, st.vy || 0, st.vz || 0); P.vel.lerp(pt2.v, P.first ? 1 : clamp(dt * 6, 0, 1));
-    pt2.a.set(st.x, st.y, st.z).addScaledVector(pt2.v, age);
-    if (P.first || P.pos.distanceTo(pt2.a) > 30) P.pos.copy(pt2.a);   // al aparecer o si se ha ido lejos (mar adentro): sin arrastrarlo
-    else { P.pos.addScaledVector(P.vel, dt); P.pos.lerp(pt2.a, clamp(dt * 3, 0, 1)); }
-    P.q.slerp(pt2.q.set(st.q[0], st.q[1], st.q[2], st.q[3]).normalize(), k);
-    P.first = false;
-    V.inn.position.copy(P.pos); V.inn.quaternion.copy(P.q); V.bodyG.rotation.y = st.yw; bodyLie(V.bodyG, st.m === 'sup' && st.s !== 3 && isSurf(st.sb) ? surfLie(st.sf) : 0);
-    V.inn.updateMatrixWorld(true); V.bodyG.visible = !st.hid;   // al timón del velero se le ve allí
-    if (st.s === 3 && st.wk) V.gait = (V.gait || 0) + (st.wk[0] > 0.05 ? gaitRate(st.wk[0]) * dt : 0);
-    posePeer(V, st, t); if (window.__TW) __TW.peer(V, st, dt, t);
-    if (st.s === 3 && st.b) { setWorld(V.board, pt2.b.fromArray(st.b), pt2.q.set(st.b[3], st.b[4], st.b[5], st.b[6]).normalize()); } else { V.board.position.set(0, 0, 0); V.board.quaternion.identity(); }
-    if (V.wing && st.s === 3 && st.g) setWorld(V.wing, pt2.b.fromArray(st.g), pt2.q.set(st.g[3], st.g[4], st.g[5], st.g[6]).normalize());
-    else if (V.wing && st.wl) { P.wl.lerp(pt2.b.fromArray(st.wl), k); P.wq.slerp(pt2.q.set(st.wq[0], st.wq[1], st.wq[2], st.wq[3]).normalize(), k); V.wing.position.copy(P.wl); V.wing.quaternion.copy(P.wq); }
-    // el jeep de los demás, cuando lo usan
-    if (window.__SH) SH.sigue(P, V, dt);   // mueve el vehículo de todos con él
-    { const ld = !!(st.no || st.s === 3 && st.j && st.j[9]); if (V.kite) { V.kite.visible = !ld; } if (V.wing) V.wing.visible = !ld; V.ld = ld; V.board.visible = !st.no; }
-    if (V.kite && st.k) {
-      pt2.b.fromArray(st.k).sub(pt2.c.set(st.x, st.y, st.z));
-      if (P.ko.lengthSq() === 0) P.ko.copy(pt2.b); else P.ko.lerp(pt2.b, clamp(dt * 5, 0, 1));
-      P.kq.slerp(pt2.q.set(st.kq[0], st.kq[1], st.kq[2], st.kq[3]).normalize(), clamp(dt * 6, 0, 1));
-      const down = st.s === 3 && st.wk && st.wk[6] > 0.95; V.lines.visible = !down && !V.ld;
-      V.kite.position.copy(P.pos).add(P.ko); if (down) V.kite.position.fromArray(st.k); V.kite.quaternion.copy(P.kq); V.kite.updateMatrixWorld(true);
-      const hand = pt2.c; if (V.h.knuckL) { V.h.knuckL.getWorldPosition(hand); hand.add(V.h.knuckR.getWorldPosition(pt2.b)).multiplyScalar(0.5); } else hand.copy(P.pos).y += 1.2;
-      const arr = V.lines.geometry.attributes.position; let i = 0;
-      for (const a of ['fl', 'fr', 'bl', 'br']) { arr.setXYZ(i++, hand.x, hand.y, hand.z); const e = V.kite.localToWorld(pt2.b.copy(KITE.ancla(V.kite, a))); arr.setXYZ(i++, e.x, e.y, e.z); }
-      arr.needsUpdate = true;
-    }
-    V.label.position.set(P.pos.x, P.pos.y + 2.6, P.pos.z);
+  for (const id in NET.peers) try { muevePeer(NET.peers[id], dt, t); } catch (e) { GUARDIA.culpa(id, e); }   // si uno falla, los demás siguen
+}
+function muevePeer(P, dt, t) {
+  const st = P.st;
+  if (!st || !st.p || performance.now() - P.seen > 6000) { dropPeerVis(P); return; }
+  const key = [P.ch, !!RIDERS[P.ch], st.m, st.kb, st.fb, st.sb, st.w, st.n, st.kd].join('|');
+  if (P.vis && P.vis.key !== key) dropPeerVis(P);
+  if (!P.vis) { P.vis = buildPeer(P); P.first = true; if (!P.vis) return; }
+  const V = P.vis, k = P.first ? 1 : clamp(dt * 10, 0, 1);
+  // dónde estará ahora: el último mensaje más lo que ha avanzado desde entonces (como mucho medio segundo)
+  const age = Math.min(0.5, (performance.now() - P.seen) / 1000);
+  pt2.v.set(st.vx || 0, st.vy || 0, st.vz || 0); P.vel.lerp(pt2.v, P.first ? 1 : clamp(dt * 6, 0, 1));
+  pt2.a.set(st.x, st.y, st.z).addScaledVector(pt2.v, age);
+  if (P.first || P.pos.distanceTo(pt2.a) > 30) P.pos.copy(pt2.a);   // al aparecer o si se ha ido lejos (mar adentro): sin arrastrarlo
+  else { P.pos.addScaledVector(P.vel, dt); P.pos.lerp(pt2.a, clamp(dt * 3, 0, 1)); }
+  P.q.slerp(pt2.q.set(st.q[0], st.q[1], st.q[2], st.q[3]).normalize(), k);
+  P.first = false;
+  V.inn.position.copy(P.pos); V.inn.quaternion.copy(P.q); V.bodyG.rotation.y = st.yw; bodyLie(V.bodyG, st.m === 'sup' && st.s !== 3 && isSurf(st.sb) ? surfLie(st.sf) : 0);
+  V.inn.updateMatrixWorld(true); V.bodyG.visible = !st.hid;   // al timón del velero se le ve allí
+  if (st.s === 3 && st.wk) V.gait = (V.gait || 0) + (st.wk[0] > 0.05 ? gaitRate(st.wk[0]) * dt : 0);
+  posePeer(V, st, t); if (window.__TW) __TW.peer(V, st, dt, t);
+  if (st.s === 3 && st.b) { setWorld(V.board, pt2.b.fromArray(st.b), pt2.q.set(st.b[3], st.b[4], st.b[5], st.b[6]).normalize()); } else { V.board.position.set(0, 0, 0); V.board.quaternion.identity(); }
+  if (V.wing && st.s === 3 && st.g) setWorld(V.wing, pt2.b.fromArray(st.g), pt2.q.set(st.g[3], st.g[4], st.g[5], st.g[6]).normalize());
+  else if (V.wing && st.wl) { P.wl.lerp(pt2.b.fromArray(st.wl), k); P.wq.slerp(pt2.q.set(st.wq[0], st.wq[1], st.wq[2], st.wq[3]).normalize(), k); V.wing.position.copy(P.wl); V.wing.quaternion.copy(P.wq); }
+  // el jeep de los demás, cuando lo usan
+  if (window.__SH) SH.sigue(P, V, dt);   // mueve el vehículo de todos con él
+  { const ld = !!(st.no || st.s === 3 && st.j && st.j[9]); if (V.kite) { V.kite.visible = !ld; } if (V.wing) V.wing.visible = !ld; V.ld = ld; V.board.visible = !st.no; }
+  if (V.kite && st.k) {
+    pt2.b.fromArray(st.k).sub(pt2.c.set(st.x, st.y, st.z));
+    if (P.ko.lengthSq() === 0) P.ko.copy(pt2.b); else P.ko.lerp(pt2.b, clamp(dt * 5, 0, 1));
+    P.kq.slerp(pt2.q.set(st.kq[0], st.kq[1], st.kq[2], st.kq[3]).normalize(), clamp(dt * 6, 0, 1));
+    const down = st.s === 3 && st.wk && st.wk[6] > 0.95; V.lines.visible = !down && !V.ld;
+    V.kite.position.copy(P.pos).add(P.ko); if (down) V.kite.position.fromArray(st.k); V.kite.quaternion.copy(P.kq); V.kite.updateMatrixWorld(true);
+    const hand = pt2.c; if (V.h.knuckL) { V.h.knuckL.getWorldPosition(hand); hand.add(V.h.knuckR.getWorldPosition(pt2.b)).multiplyScalar(0.5); } else hand.copy(P.pos).y += 1.2;
+    const arr = V.lines.geometry.attributes.position; let i = 0;
+    for (const a of ['fl', 'fr', 'bl', 'br']) { arr.setXYZ(i++, hand.x, hand.y, hand.z); const e = V.kite.localToWorld(pt2.b.copy(KITE.ancla(V.kite, a))); arr.setXYZ(i++, e.x, e.y, e.z); }
+    arr.needsUpdate = true;
   }
+  V.label.position.set(P.pos.x, P.pos.y + 2.6, P.pos.z);
 }
 
 // ---- IR CON LOS DEMÁS: el mundo es grande; el panel de amigos (o la J) te pone junto a alguien de la sala
@@ -230,32 +231,54 @@ addEventListener('keydown', e => { if (e.code === 'KeyJ' && GAME.running) toCrew
 
 // ---- RÉCORDS: se guardan en la sala «kite-wing-records» (uno por móvil, sin cuenta) y salen en el menú
 const REC = { dev: (() => { try { let d = localStorage.getItem('kite-dev'); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 12); localStorage.setItem('kite-dev', d); } return d; } catch (e) { return 'd' + Math.random().toString(36).slice(2, 12); } })(),
-  data: null, saveT: 10, lastScore: 0, bestTrick: '', bestTrickPts: 0 };
+  data: null, desde: 0, saveT: 10, lastScore: 0, bestTrick: '', bestTrickPts: 0 };
+// los tuyos se guardan también en tu móvil, y valen esos: en la sala puede escribir cualquiera
+function recLimpio(d) {
+  if (!d || typeof d !== 'object') return null;
+  const n = v => Math.max(0, Math.round(GUARDIA.numero(v, 1e9))), t = (v, m) => typeof v === 'string' ? GUARDIA.texto(v, m) : '';
+  return { nm: t(d.nm, 16), best: n(d.best), total: n(d.total), ses: n(d.ses), bt: t(d.bt, 60), btp: n(d.btp), r: t(d.r, 20) };
+}
+function recMio(d) {
+  try {
+    if (d) localStorage.setItem('kite-rec', JSON.stringify(d)); else return recLimpio(JSON.parse(localStorage.getItem('kite-rec')));
+  } catch (e) { return null; }
+}
+function recBorra() {   // la partida de ahora empieza a contar de nuevo
+  REC.data = null; REC.lastScore = R.score; REC.bestTrick = ''; REC.bestTrickPts = 0; REC.counted = false; REC.desde = R.score;
+  try { localStorage.removeItem('kite-rec'); } catch (e) {}
+  if (NET.db) NET.db.ref('salas/kite-wing-records/players/' + REC.dev).remove().catch(() => {});
+  recShow();
+}
 function recLoad() {
-  const ref = NET.db.ref('salas/kite-wing-records/players');
-  ref.child(REC.dev).once('value', v => { REC.data = (v.val() && v.val().st) || null; recShow(); });
+  const ref = NET.db.ref('salas/kite-wing-records/players'), mio = REC.data = recMio();
+  ref.child(REC.dev).once('value', v => { if (!mio) REC.data = recLimpio(v.val() && v.val().st) || REC.data; recShow(); });
   ref.on('value', v => { REC.all = v.val() || {}; recShow(); });
 }
 function recSave() {
   if (!NET.db || !GAME.running) return;
   const d = REC.data || { best: 0, total: 0, bt: '', btp: 0, ses: 0 };
+  if (R.score < REC.desde) REC.desde = 0;
   const add = Math.max(0, R.score - REC.lastScore); REC.lastScore = R.score;
-  const n = { nm: myName(), best: Math.max(d.best || 0, R.score), total: (d.total || 0) + add, ses: d.ses || 0,
+  const n = { nm: myName(), best: Math.max(d.best || 0, R.score - REC.desde), total: (d.total || 0) + add, ses: d.ses || 0,
     bt: REC.bestTrickPts > (d.btp || 0) ? REC.bestTrick : (d.bt || ''), btp: Math.max(d.btp || 0, REC.bestTrickPts), r: RIDER_NAME, m: GAME.mode, at: Date.now() };
   if (!REC.counted) { REC.counted = true; n.ses = (d.ses || 0) + 1; }
-  REC.data = n;
+  REC.data = n; recMio(n);
   NET.db.ref('salas/kite-wing-records/players/' + REC.dev).set({ ch: n.nm.slice(0, 19), st: n }).catch(() => {});
 }
 function recTick(dt) { REC.saveT -= dt; if (REC.saveT <= 0) { REC.saveT = 10; recSave(); } }
 addEventListener('pagehide', () => { try { recSave(); } catch (e) {} });
 document.addEventListener('visibilitychange', () => { if (document.hidden) try { recSave(); } catch (e) {} });
 $el('toStats').onclick = () => { showPanel('pStats'); recShow(); };
+$el('recBorra').onclick = e => {   // hay que tocarlo dos veces
+  const b = e.currentTarget; if (b.dataset.si) { delete b.dataset.si; b.textContent = 'Borrados'; recBorra(); return; }
+  b.dataset.si = 1; b.textContent = 'Toca otra vez para borrarlos'; setTimeout(() => { delete b.dataset.si; b.textContent = 'Borrar mis récords'; }, 4000);
+};
 $el('statsOk').onclick = () => showPanel('pMain');
 function recShow() {
   const d = REC.data, fmt = v => (v || 0).toLocaleString('es-ES');
   $('recMine').innerHTML = d ? `<b>Mejor sesión</b><span>${fmt(d.best)} puntos</span><b>Puntos en total</b><span>${fmt(d.total)}</span>
     <b>Mejor truco</b><span>${d.bt ? esc(d.bt) + ' · ' + fmt(d.btp) : '—'}</span><b>Sesiones</b><span>${fmt(d.ses)}</span>`
     : '<b>Aún nada</b><span>Sal a navegar: tus récords se guardan solos</span>';
-  const list = Object.entries(REC.all || {}).map(([k, v]) => ({ me: k === REC.dev, ...(v.st || {}) })).filter(v => v.best > 0).sort((a, b) => b.best - a.best).slice(0, 10);
+  const list = Object.entries(REC.all || {}).map(([k, v]) => ({ me: k === REC.dev, ...recLimpio(v && v.st) })).filter(v => v.best > 0).sort((a, b) => b.best - a.best).slice(0, 10);
   $('recAll').innerHTML = list.length ? list.map((v, i) => `<span><b>${i + 1}. ${esc(RNAMES[v.r] ? v.nm || 'Rider' : /^(juan ?p|david)/i.test(v.nm || '') ? 'Rider' : v.nm || 'Rider')}${v.me ? ' (tú)' : ''}</b>${v.bt ? '<br><small>' + esc(v.bt) + '</small>' : ''}</span><span class="pts">${fmt(v.best)}</span>`).join('') : '<b>Vacío</b><span>Nadie ha puntuado todavía</span>';
 }

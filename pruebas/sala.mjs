@@ -96,6 +96,7 @@ const solo = hay('--solo') && process.argv[process.argv.indexOf('--solo') + 1], 
 async function juegan() {
   await entra(A, casaA, 'Ana'); await entra(B, casaB, 'Beto'); await B.js('const p=PLACES[0];landAt(p[1]+3,p[2])');
   di(await A.hasta(`Object.values(NET.peers).some(P=>P.vis&&P.st.n==='Beto')`, 9000) && await B.hasta(`(${ANA})&&(${ANA}).vis`, 9000), 'se ven el uno al otro');
+  if (toca('guardia') && await A.js(CON_GUARDIA) && await B.js(CON_GUARDIA)) await guardia();
   for (const [n, haz, ms, enA, enB, ademas, margen] of COSAS.filter(c => toca(c[0]))) {
     const a0 = A.errores.length, b0 = B.errores.length; let ok = false, nota = '';
     try {
@@ -105,9 +106,10 @@ async function juegan() {
     } catch (e) { nota = e.message.split('\n')[0]; }
     const err = [...A.unicos(a0).map(e => 'Ana: ' + e), ...B.unicos(b0).map(e => 'Beto: ' + e)]; if (err.length) { ok = false; nota += ' ' + err.join(' · '); } di(ok, 'Beto ve a Ana: ' + n, nota);
   }
-  if (toca('minigolf') && await A.js('return !!window.__GOL') && await B.js('return !!window.__GOL')) await minigolf(); if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('motocross')) await motocross(); if (toca('grua') && await A.js('return !!window.__CAR')) await puerto(); if (toca('bar') && await A.js('return !!window.__SEN') && await B.js('return !!window.__SEN')) await bar(); if (toca('voley') && await A.js('return !!window.__VOL') && await B.js('return !!window.__VOL')) await voley(); if (toca('tenis') && await A.js('return !!(window.__TEN&&TENIS.net)') && await B.js('return !!(window.__TEN&&TENIS.net)')) await tenis(); if (toca('zodiac') && await A.js('return !!window.__ZOD') && await B.js('return !!window.__ZOD')) await zodiac(); if (toca('pasajero')) await pasajero(); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
+  if (toca('minigolf') && await A.js('return !!window.__GOL') && await B.js('return !!window.__GOL')) await minigolf(); if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('motocross')) await motocross(); if (toca('grua') && await A.js('return !!window.__CAR')) await puerto(); if (toca('bar') && await A.js('return !!window.__SEN') && await B.js('return !!window.__SEN')) await bar(); if (toca('voley') && await A.js('return !!window.__VOL') && await B.js('return !!window.__VOL')) await voley(); if (toca('tenis') && await A.js('return !!(window.__TEN&&TENIS.net)') && await B.js('return !!(window.__TEN&&TENIS.net)')) await tenis(); if (toca('zodiac') && await A.js('return !!window.__ZOD') && await B.js('return !!window.__ZOD')) await zodiac(); if (toca('pasajero')) await pasajero(); await limpio(A, 'Ana'); await limpio(B, 'Beto'); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
   if (toca('varadero') && await A.js('return !!window.__VAR') && await B.js('return !!window.__VAR')) await varadero();
   di(!raras.size, 'los datos de la sala no han cambiado de forma', [...raras].join(' · '));
+  await limpio(B, 'Beto');
   const nuevas = Object.keys(vista).filter(k => !CONOCIDA[k]);
   if (hay('--apunta')) { const t = { ...CONOCIDA }; for (const k in vista) t[k] = junta(t[k], vista[k]); writeFileSync(FICHA, JSON.stringify(Object.fromEntries(Object.entries(t).sort(([a], [b]) => a < b ? -1 : 1)), null, 1) + '\n'); console.log('Apuntadas en sala.json: ' + (nuevas.join(' ') || 'ninguna nueva')); } else if (nuevas.length) console.log('AVISO  claves nuevas en la sala: ' + nuevas.join(' ') + ' · si son a propósito, pasa --apunta');
 }
@@ -315,6 +317,33 @@ async function zodiac() {
   di(A.errores.length + B.errores.length === e0, 'la zodiac, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
   for (const p of [A, B]) await p.js(`setPh('free');VIC.on=false;motoHome([MOTOS[0],ZOD.c]);const p=PLACES[0];landAt(p[1]+3,p[2])`);
 }
+// lo que no se debe poder hacer desde fuera: colar código en los récords, pegar de lejos, hablar estando silenciado
+const CON_GUARDIA = `return typeof GUARDIA!=='undefined'`, TONO = `(()=>{const n=8000,o=new Uint8Array(44+n*2),v=new DataView(o.buffer),t=(p,s)=>{for(let i=0;i<s.length;i++)o[p+i]=s.charCodeAt(i)};
+  t(0,'RIFF');v.setUint32(4,36+n*2,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);
+  v.setUint16(34,16,true);t(36,'data');v.setUint32(40,n*2,true);for(let i=0;i<n;i++)v.setInt16(44+i*2,9000*Math.sin(i/6),true);return new Blob([o],{type:'audio/wav'})})()`;
+// la guardia no puede estropear lo que manda un jugador normal. Se mira antes de que recarguen, que la cuenta empieza de cero
+async function limpio(p, n) {
+  if (!await p.js(CON_GUARDIA)) return;
+  const I = await p.js('return {...GUARDIA.info,faltan:' + JSON.stringify(Object.keys(vista)) + '.filter(k=>!GUARDIA.FORMA[k])}');
+  di(!Object.keys(I.quitado).length && !I.vetos && !I.errores, `a ${n} no le ha quitado nada bueno la guardia (${I.limpias} fichas)`, JSON.stringify(I));
+  if (I.faltan.length) di(false, 'todas las claves están en FORMA (guardia.js)', 'faltan: ' + I.faltan.join(' '));
+}
+const notas = () => Object.keys(datos.salas?.['kite-wing-tatanka']?.msgs || {}).length;
+async function guardia() {
+  const e0 = A.errores.length + B.errores.length, [a, b, dev] = [await A.js('return NET.id'), await B.js('return NET.id'), await B.js('return REC.dev')], malo = '<img src=x onerror="window.__colado=1">', REC_ = 'salas/kite-wing-records/players/';
+  pon([[REC_ + dev, { ch: 'x', st: { nm: malo, best: 9, total: malo, bt: malo, btp: malo, ses: malo } }], [REC_ + 'dotro', { ch: 'x', st: { nm: malo, best: 7, total: 8, bt: malo } }]]);
+  await espera(400); await B.js(`localStorage.removeItem('kite-rec');recLoad()`); await espera(700);
+  di(await B.js(`return !window.__colado&&!document.querySelector('#recAll img,#recMine img')&&REC.data.best>=0&&typeof REC.data.total==='number'`), 'un récord manipulado no cuela código');
+  await A.js(`setPh('free');{const p=PLACES[0];landAt(p[1],p[2])}`); await B.js(`setPh('free');{const p=PLACES[0];landAt(p[1]+60,p[2])}VID.V.v=100`); await A.juega(700);
+  await A.js(`TR.manda('c','${b}',R.x,R.z,0,3);NET.sendT=0`); await espera(900); const lejos = await B.js('return VID.V.v');
+  await B.js('{const p=PLACES[0];landAt(p[1]+1.5,p[2])}'); await B.juega(700); await A.js(`TR.manda('c','${b}',R.x,R.z,0,3);NET.sendT=0`); const cerca_ = await B.hasta('VID.V.v<100', 4000);
+  di(lejos > 99 && cerca_, 'un golpe solo vale de cerca', `desde 60 m le deja ${Math.round(lejos)} de vida`);
+  await B.js(`VID.V.v=100;EQUIPO.calla(NET.peers['${a}']);window.__oido=[];{const f=logVoice;logVoice=t=>{__oido.push(t);f(t)}}`);
+  await A.js(`await enviaVoz(${TONO})`); await espera(1200); const mudo = await B.js('return __oido.length'); await B.js(`EQUIPO.calla(NET.peers['${a}'])`);
+  await A.js(`await enviaVoz(${TONO})`); const oye = await B.hasta(`__oido.some(t=>t==='Habla Ana')`, 5000);
+  di(!mudo && oye, 'silenciar a alguien y volver a oírle', JSON.stringify([mudo, oye, await A.js('return voiceLog.textContent')]));
+  await A.juega(1500); di(A.errores.length + B.errores.length === e0, 'la guardia, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
+}
 // Beto se sube con Ana, van juntos, y cuando ella se baja lo lleva él
 async function pasajero() {
   await A.js(`IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');${conduce('JEEP')};JEEP.v=0`); await A.juega(1500);
@@ -328,7 +357,10 @@ async function tarde() {
   await B.js(`if(WK.ph==='drive'){JEEP.v=0;JEEP.off=true}`); await B.hasta(`WK.ph==='free'`, 9000); await A.hasta('!JEEP.who', 5000); await A.js(`${conduce('JEEP')};JEEP.v=0`); await A.juega(1500); await entra(B, casaB, 'Beto');
   const ok = await B.hasta(`(${ANA})&&JEEP.who===(${ANA}).id`, 12000); await espera(1500); const [a, b] = [await A.js('return [JEEP.x,JEEP.z]'), await B.js('return [JEEP.x,JEEP.z]')]; di(ok && cerca(a, b, 4), 'Beto vuelve a entrar y ve a Ana en el jeep', ok && cerca(a, b, 4) ? '' : JSON.stringify([await A.js('return [WK.ph,JEEP.who,JEEP.n]'), await B.js(`const P=${ANA};return [JEEP.who,JEEP.n,P&&P.st.j,P&&Math.round(performance.now()-P.seen)]`), a, b]));
 }
-async function seVa() { await A.cdp('Page.navigate', { url: 'about:blank' }); di(await B.hasta(`!(${ANA})&&!JEEP.who`, 9000), 'Ana se va y desaparece'); di(await B.js('return GAME.running') && !B.errores.length, 'Beto sigue jugando sin errores', B.unicos().join(' · ')); }
+async function seVa() {
+  const voz = await A.js(CON_GUARDIA); if (voz) { await A.js(`await enviaVoz(${TONO})`); await espera(400); } const habia = notas();
+  await A.cdp('Page.navigate', { url: 'about:blank' }); di(await B.hasta(`!(${ANA})&&!JEEP.who`, 9000), 'Ana se va y desaparece'); if (voz) di(habia > 0 && !notas(), 'y su nota de voz se borra con ella', `${habia} antes, ${notas()} después`);
+  di(await B.js('return GAME.running') && !B.errores.length, 'Beto sigue jugando sin errores', B.unicos().join(' · ')); }
 
 try { await juegan(); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
 console.log(`\n${cuantosFallos() ? 'HAY FALLOS: no lo publiques así' : 'TODO BIEN'}`);

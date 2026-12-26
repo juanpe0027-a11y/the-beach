@@ -40,6 +40,25 @@ const EQUIPO = (() => {
     soloEq = lee('beach-voz', true) !== false,
     cola = [],
     enPantalla = null;
+  // ---- silenciar a alguien: ni se le oye, ni llegan sus invitaciones, ni te puede pegar. Se recuerda en este móvil
+  const MUD = lee('beach-mudos', {}) || {};
+  const mudo = id => {
+    const P = NET.peers[id];
+    return !!(MUD[id] || (P && P.st && vale(P.st.fi) && MUD[P.st.fi]));
+  };
+  function calla(P) {
+    const ya = mudo(P.id);
+    for (const k of [P.id, P.st.fi])
+      if (vale(k) || k === P.id) {
+        if (ya) delete MUD[k];
+        else MUD[k] = 1;
+      }
+    const L = Object.keys(MUD);
+    for (const k of L.slice(0, Math.max(0, L.length - 200))) delete MUD[k];
+    guarda('beach-mudos', MUD);
+    aviso(ya ? 'Vuelves a oír a ' + nombre(P) : 'Has silenciado a ' + nombre(P));
+    pinta();
+  }
   const espera = {},
     vistos = new Set(); // a quién se ha invitado y hasta cuándo se espera; avisos ya leídos
 
@@ -130,7 +149,7 @@ const EQUIPO = (() => {
   function oye() {
     // lo que mandan los demás
     for (const P of vivos())
-      for (const a of Array.isArray(P.st.iv) ? P.st.iv : []) {
+      for (const a of mudo(P.id) ? [] : Array.isArray(P.st.iv) ? P.st.iv : []) {
         if (!Array.isArray(a)) continue;
         const [n, para, k, b, x, z] = a,
           id = P.id + '/' + n;
@@ -396,10 +415,12 @@ const EQUIPO = (() => {
               : bot('i', P.id, 'Invitar', 'user-plus', 'si');
       const estrella = a ? ` <span class="estrella">${ICO.svg('star')}</span>` : '';
       const puntos = (+P.st.sc || 0).toLocaleString('es-ES') + ' puntos';
+      const calla_ = mudo(P.id),
+        boton = bot('m', P.id, '', calla_ ? 'volume-off' : 'volume', 'solo' + (calla_ ? ' ya' : ''), `aria-label="${calla_ ? 'Volver a oírle' : 'Silenciar'}"`);
       const mas = P.st.p ? `, ${GAME.running ? lejos(P) + ', ' : ''}${puntos}` : '';
       return (
         `<div>${cara(P.ch, color(P.id))}<div><b>${esc(nombre(P))}${estrella}</b><small>${ICO.svg(ic)}${t}${mas}</small></div>` +
-        `${P.st.p ? bot('v', P.id, 'Ir', 'map-pin') : ''}${c}</div>`
+        `${boton}${P.st.p ? bot('v', P.id, 'Ir', 'map-pin') : ''}${c}</div>`
       );
     };
     const nadie = NET.connected
@@ -437,8 +458,9 @@ const EQUIPO = (() => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     const d = b.dataset,
-      P = NET.peers[d.i || d.v || d.f];
+      P = NET.peers[d.i || d.v || d.f || d.m];
     if (d.i && P) invita(P);
+    else if (d.m && P) calla(P);
     else if (d.v && P) con(P);
     else if (d.f && P) manda(P.id, 'f');
     else if (d.a) {
@@ -523,6 +545,8 @@ const EQUIPO = (() => {
     color,
     abre,
     invita,
+    mudo,
+    calla,
     entra,
     sal,
     con,

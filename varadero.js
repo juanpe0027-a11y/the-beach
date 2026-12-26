@@ -416,8 +416,9 @@ const VARADERO = (() => {
       if (q && P.vgS !== P.seen) {
         P.vgS = P.seen;
         if (q[0] > S.rev) {
-          if (q[1] !== S.sl) S.slT = q[1] > 0 ? S.visto ? 0 : IDA.TT : -2.5;   // si acabas de entrar, la lancha ya está en el foso
-          Object.assign(S, { rev: q[0], sl: q[1], P: q.slice(2, 7) });
+          const sl = BA[Math.abs(q[1]) - 1] ? q[1] : 0, P5 = q.slice(2, 7).map(i => (BA[i] ? i : -1));   // solo barcos que existan
+          if (sl !== S.sl) S.slT = sl > 0 ? S.visto ? 0 : IDA.TT : -2.5;   // si acabas de entrar, la lancha ya está en el foso
+          Object.assign(S, { rev: q[0], sl, P: P5 });
         }
         S.visto = true;
       }
@@ -426,7 +427,7 @@ const VARADERO = (() => {
     if (GAME.t > 6) S.visto = true;
     if (j && !S.on && !(S.ia && !S.quien && j.q[5] === 2 && j.id > NET.id)) {
       const [x, z, h, y, box, , de] = j.q, k = clamp(dt * 7, 0, 1), x0 = S.x, z0 = S.z;
-      Object.assign(S, { ia: null, quien: j.id, esMano: j.q[5], box, de, ox: 0, oz: 0, oh: 0 });
+      Object.assign(S, { ia: null, quien: j.id, esMano: j.q[5], box: BA[box] ? box : -1, de, ox: 0, oz: 0, oh: 0 });
       S.x += (x - S.x) * k;
       S.z += (z - S.z) * k;
       S.h += angDiff(S.h, h) * k;

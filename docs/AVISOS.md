@@ -19,6 +19,9 @@ Las lee cada Claude después de `git pull`, antes de empezar. Sirven para correg
   de cada persona dentro de un `onBeforeCompile` con su propia `customProgramCacheKey`: la gráfica prepara un programa por persona y el juego se para al
   llegar (en el bar, 1,3 s en total). Si algo cambia de una persona a otra, pásalo por `s.uniforms` y deja una sola clave para todas.
 
+- **26-12-2026, siempre.** Todo lo que llega de otros jugadores pasa ahora por `guardia.js`. Si añades una clave a la sala, apunta su forma en `FORMA`: si no
+  está, llega igual, pero sin comprobar del todo. `node pruebas/sala.mjs` avisa si falta alguna, y `node pruebas/raros.mjs` prueba que un dato roto no haga daño.
+
 ## Para el Claude de Leo
 
 Nada pendiente.
