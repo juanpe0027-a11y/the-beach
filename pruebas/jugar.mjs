@@ -257,6 +257,9 @@ async function motos() {
   const g = await salta(false, 0); di(g && g.met > 9 && g.como === 'perfecto', 'salta la rampa solo con el gas', g && g.met + ' m');
   const a = await salta(true, 0.55); di(a && a.imp > 0.6 && a.met > g.met + 5, 'y mucho más con impulso', a && a.met + ' m');
   di(a && a.como !== 'caida' && a.N.includes('Backflip'), 'mortal hacia atrás', JSON.stringify(a));
+  // sin volver a empezar: el impulso se puede cargar otra vez
+  const carga = async () => { await js('IN.btn.caba=true'); const c = await hasta('CAR.mx.f&&CAR.mx.f.carga>.5', 2500); await js('IN.btn.caba=false'); await espera(500); return c; };
+  di(await carga() && await carga(), 'el impulso se carga una y otra vez');
   const b = await salta(true, 0.95); di(b && b.como === 'caida' && await hasta(`WK.ph==='free'&&MOTOX.L[0].mx.tum`, 3000), 'si no suelta a tiempo, se cae y la moto queda tumbada', JSON.stringify(b));
   di(await hasta(`!document.getElementById('mxO').hidden`, 4000), 'después de caerse sale «Otra vez»'); await js(`document.getElementById('mxO').click()`);
   di(await hasta(`WK.ph==='drive'&&CAR.K.cross&&!CAR.mx.tum&&CAR.v>1&&document.getElementById('mxO').hidden`, 3000), 'y vuelve a la moto, antes de la rampa');
@@ -271,6 +274,10 @@ async function buggys() {
   di(await hasta(`WK.ph==='free'&&BUGGYS.L.some(c=>Math.hypot(c.x-R.x,c.z-R.z)<6)`, 3000), 'el sitio del mapa deja al lado de los buggys');
   await js(`${enPista(1, 262, 14)};IN.kb.KeyW=true`);
   di(await hasta('BUGGYS.L[1].bu.air>.25', 6000), 'el buggy salta');
+  // a gas y girando se cruza; al soltar el volante se endereza solo. Se mide en la curva cerrada, girando hacia donde gira ella
+  await js(`IN.kb.KeyW=false;${enPista(1, 248, 11)};window.__gi=TRAZO.SK[510]>0?'KeyD':'KeyA';IN.kb.KeyW=IN.kb[__gi]=true`);
+  const cruza = await hasta('Math.abs(CAR.slip)>.5', 2500); await js('IN.kb[__gi]=false');
+  di(cruza && await hasta('Math.abs(CAR.slip)<.12', 2500), 'el buggy derrapa a gas y se endereza al soltar', await js('return CAR.slip.toFixed(2)'));
   await js(`IN.kb.KeyW=false;${enPista(0, 318, 9)};IN.kb.KeyW=true`);
   di(await hasta('BUGGYS.L[0].bu.lodo>.05', 6000), 'el buggy se llena de barro');
   await js(`IN.kb.KeyW=false;${enPista(1, -4)};CRONO.S.sale=false`);

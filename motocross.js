@@ -126,7 +126,7 @@ const MOTOX = (() => {
     if (B.tum && !yo) { tumbada(c, B, dt); return; }
     if (!yo && !c.v && dt > 0 && !(CAR === c && inCar()) && aparcadoYa(c)) return;
     B.tum = 0;
-    const suelo = d => groundH(c.x + co * d, c.z + si * d), f = suelo(ax), a = suelo(-ax), yt = (f + a) / 2, p = (f - a) / (2 * ax);
+    const suelo = (d, e = 0) => groundH(c.x + co * (d + e), c.z + si * (d + e)), f = suelo(ax), a = suelo(-ax), yt = (f + a) / 2, p = (f - a) / (2 * ax);
     const nadie = !yo && !c.who && !(CAR === c && inCar());
     if (!yo || dt <= 0) {
       let ro = nadie ? enCasa(c) ? 0 : -0.17 : CAR === c && inCar() ? -0.12 * (1 - smooth(0.5, 2, Math.abs(c.v))) : 0;

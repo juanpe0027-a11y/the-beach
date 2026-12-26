@@ -36,7 +36,7 @@ EL TRAZADO DEL CIRCUITO DE BUGGYS (39.669390, -0.206728, en el claro de la desem
 
 ESCENARIO: cielo, luz, agua y piezas básicas. La tierra (playas, edificios, puertos) está en tierra.js, hecha con el mapa real (mapa.js). Todo en metros, a escala 1:1: la costa corre a lo largo de X, el mar está en -Z y la tierra en +Z. +X = sur (Pantalán), -X…
 
-- Ofrece: `T` (108), `clamp` (108), `V3` (89), `lerp` (86), `TAU` (79), `groundH` (74), `MAT` (72), `camera` (71), `IS_MOBILE` (60), `scene` (60), `canvasTex` (56), `smooth` (54), `$` (42), `UP` (36), `G_` (29), `groundC` (28), `surfaceH` (22), `FLOJO` (16), `renderer` (15), `marAt` (12), `U` (11), `shoreZ` (11), `TERR` (10), `MAR` (9), `box` (7) y 23 más
+- Ofrece: `T` (108), `clamp` (108), `V3` (89), `lerp` (86), `TAU` (79), `groundH` (74), `MAT` (72), `camera` (71), `IS_MOBILE` (60), `scene` (60), `canvasTex` (56), `smooth` (55), `$` (42), `UP` (36), `G_` (29), `groundC` (28), `surfaceH` (22), `FLOJO` (16), `renderer` (15), `marAt` (12), `U` (11), `shoreZ` (11), `TERR` (10), `MAR` (9), `box` (7) y 23 más
 - Lo usan: faro.js, calles.js, paseo.js, aparcamiento.js, canet.js, minigolf-campo.js, minigolf-dibujo.js, finca.js, complejo.js, rotondas.js, plazas.js, avenida.js, tierra.js, nautico.js, humano.js, pelo.js, actividades.js, mareo.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, estela.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, cupe.js, control.js, trafico.js, malabares.js, plataformas.js, acuaticas.js, bar.js, nado.js, sentarse.js, vallas.js, barcos.js, papel.js, pelea.js, viento.js, material.js, cometas.js, estado.js, controles.js, saltos.js, trucos.js, rumbo.js, fisica.js, postura.js, camara.js, minimapa.js, sonido.js, inicio.js, sala.js, notas.js, juego.js, viaje.js, wake-agua.js, wake-tabla.js, wake-postura.js, wake-efectos.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, fondo.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol-campo.js, futbol.js, futbol-figuras.js, futbol-sala.js, futbol-mando.js, tenis.js, perros.js, voley.js, minigolf.js, basquet.js, pista.js, buggys-modelo.js, buggys.js, crono.js, camion-modelo.js, muelle.js, astillero.js, practicos.js, carpas.js, gruas-modelo.js, carga.js, gruas.js, carretillas.js, varadero-modelo.js, varadero.js, skate-fisica.js, skate.js, paseantes.js, estibadores.js, venta.js, puertas.js, equipo.js, zodiac.js, motocross-modelo.js, motocross.js, salida.js, destinos.js, aprender.js, mejoras/graficos.js, mejoras/coches.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/agua.js, mejoras/personas.js, mejoras/plantas.js, mejoras/rejas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, mejoras/memoria.js, mejoras/lejanos.js, mejoras/ligero.js, arranque.js
 - Depende de: estado.js, mapa.js, siles.js, pista-trazado.js
 
@@ -868,6 +868,14 @@ EL CIRCUITO DE BUGGYS, lo que se ve: la tierra con sus rodadas, el barro y los c
 - Lo usan: juego.js, buggys.js, crono.js, motocross.js
 - Depende de: pista-trazado.js, escenario.js, coches.js, tierra.js
 
+## motocross-fisica.js
+
+LA FÍSICA DE LAS MOTOS DE MOTOCROSS Y DE LOS BUGGYS: un cuerpo que sube, baja y cabecea sobre dos ruedas (o dos ejes), cada una con su muelle. Sin dibujo ni mandos (motocross.js y buggys.js), así que se puede probar sola: solo pregunta por la altura del suelo.…
+
+- Ofrece: `MXFIS` (2)
+- Lo usan: buggys.js, motocross.js
+- Depende de: nada
+
 ## buggys-modelo.js
 
 CÓMO SON LOS DOS BUGGYS DEL CIRCUITO, de dos plazas: el de la lona morada con los muelles naranjas y el negro de la uve amarilla con la rueda de repuesto en el techo. Nombres y emblemas inventados. Cómo se mueven está en buggys.js. Ejes: +X = hacia delante, +Z…
@@ -878,11 +886,11 @@ CÓMO SON LOS DOS BUGGYS DEL CIRCUITO, de dos plazas: el de la lona morada con l
 
 ## buggys.js
 
-CÓMO SE MUEVEN LOS BUGGYS: la suspensión, los saltos, el barro que se les pega y el escape, que petardea con el corte de encendido y echa fuego. Su forma está en buggys-modelo.js y la pista en pista.js. Son de dos plazas (compartir.js: K.pl). c.bu = lo que…
+CÓMO SE MUEVEN LOS BUGGYS: la suspensión, los saltos, el barro que se les pega y el escape, que petardea con el corte de encendido y echa fuego. Su forma está en buggys-modelo.js y la pista en pista.js. Son de dos plazas (compartir.js: K.pl). Pesan más que las…
 
 - Ofrece: `BUGGYS` (2)
 - Lo usan: jeep.js, juego.js
-- Depende de: escenario.js, andar.js, sonido.js, pista.js, estado.js, pista-trazado.js, buggys-modelo.js, jeep.js, calles.js, viento.js
+- Depende de: escenario.js, andar.js, motocross-fisica.js, viento.js, sonido.js, pista.js, estado.js, pista-trazado.js, buggys-modelo.js, jeep.js, calles.js
 
 ## crono.js
 
@@ -1051,14 +1059,6 @@ LAS MOTOS DE MOTOCROSS, su forma: chasis, motor, plásticos con dorsal, ruedas d
 - Ofrece: `MXMOD` (1)
 - Lo usan: motocross.js
 - Depende de: coches.js, escenario.js, tierra.js
-
-## motocross-fisica.js
-
-LA FÍSICA DE LAS MOTOS DE MOTOCROSS: un cuerpo que sube, baja y cabecea sobre dos ruedas, cada una con su muelle. Sin dibujo ni mandos (motocross.js), así que se puede probar sola: solo pregunta por la altura del suelo. - En el suelo mandan los muelles: la…
-
-- Ofrece: `MXFIS` (1)
-- Lo usan: motocross.js
-- Depende de: nada
 
 ## motocross.js
 

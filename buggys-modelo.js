@@ -514,22 +514,19 @@ const BUGMOD = (() => {
     b.add(fu);
     scene.add(g);
     function dress(st, spin) {
-      const A = c.bu, bb = A ? A.b : 0, pi = A ? A.pi : 0;
-      b.position.y = bb;
-      b.rotation.z = pi;
       vm.rotation.z = -st * 3;
       for (const w of ruedas) {
         // cada rueda busca el suelo que tiene debajo: en el aire cuelga y al pisar un bache se mete
         const x = F.ej[w.e], r = F.ru[w.e], S = F.sop[w.e];
         V4.set(x, 0, w.z).applyQuaternion(g.quaternion).add(g.position);
-        w.y = lerp(w.y, clamp(groundH(V4.x, V4.z) - V4.y, -0.17, 0.13), 0.45);
+        w.y = lerp(w.y, clamp(groundH(V4.x, V4.z) - V4.y, -0.2, 0.15), 0.6);
         w.p.position.y = r + w.y;
         w.p.rotation.y = w.e ? 0 : -st;
         w.o.rotation.z = -spin * (c.K.r / r);
-        const zi = w.s * 0.26, zo = w.z - w.s * 0.12, yr = r + w.y, dy = bb + x * pi;
-        entre(w.ti[0], x, 0.36 + dy, zi, x, yr - 0.05, zo);
-        entre(w.ti[1], x, 0.52 + dy, zi, x, yr + 0.09, zo);
-        entre(w.ti[2], x, yr - 0.02, zo - w.s * 0.07, S[0], S[1] + dy, w.s * S[2]);
+        const zi = w.s * 0.26, zo = w.z - w.s * 0.12, yr = r + w.y;
+        entre(w.ti[0], x, 0.36, zi, x, yr - 0.05, zo);
+        entre(w.ti[1], x, 0.52, zi, x, yr + 0.09, zo);
+        entre(w.ti[2], x, yr - 0.02, zo - w.s * 0.07, S[0], S[1], w.s * S[2]);
         for (const q of ['position', 'quaternion', 'scale']) w.ti[3][q].copy(w.ti[2][q]);
       }
     }
