@@ -230,22 +230,27 @@ async function vuelve() {
   di(dif < 26, 'y se ve igual que antes de salir', `diferencia ${dif}: ${a} → ${b}`);
   di(await js(`delete document.hidden;return QUAL.pr>=${pr}&&!localStorage.getItem('kite-flojo')`), 'sin bajar la calidad');
 }
-// las motos de motocross: subirse, saltar con impulso, un mortal que se clava, caerse por pasarse de vuelta y levantarla
+// las motos de motocross: subirse, saltar solo con el gas y con impulso, un mortal que se clava, caerse por pasarse de vuelta, «Otra vez» y levantarla
 async function motos() {
   await js(`landAt(...PLACES.find(p=>/motocross/.test(p[0])).slice(1))`);
   di(await hasta(`WK.ph==='free'&&MOTOX.L.some(c=>Math.hypot(c.x-R.x,c.z-R.z)<6)`, 3000), 'el sitio del mapa deja al lado de las motos');
   await js(`CAR=MOTOX.L[0];beginCar()`); di(await hasta(`WK.ph==='drive'&&CAR.K.cross`, 12000), 'subirse a la moto de motocross');
-  // la lleva recta a la rampa grande, pulsa el impulso al final y gira hacia atrás: suelta en lo verde, o no suelta nunca
-  const salta = suelta => js(`return JSON.stringify(await new Promise(fin=>{
-    const c=CAR,j=TRAZO.SALTOS[3],[x,z,h]=TRAZO.punto(j.s-26);Object.assign(c,{x,z,h,vh:h,v:15,st:0,off:false});MOTOX.quita(c);
-    const u0=MOTOX.ultimo,t0=GAME.t;let ya=false;IN.btn.gas=true;
-    const p=()=>{const B=c.mx||{},aire=MOTOX.volando(c),q=TRAZO.donde(c.x,c.z);
-      if(!aire&&q){const o=TRAZO.punto(q[0]+7);IN.L.x=clamp(angDiff(c.h,Math.atan2(o[1]-c.z,o[0]-c.x))*2.2,-1,1);const l=MOTOX.labio(c);IN.btn.caba=l!==null&&l<.2;}
-      else{IN.btn.caba=false;IN.L.x=0;if(${suelta}&&B.fl&&B.fl.v&&TRUCO.verde(B.fl,TAU)&&Math.abs(B.fl.a)>3)ya=true;IN.L.y=ya||B.air<.13?0:-1;}
+  // la lleva recta a la rampa grande; con impulso, se encoge antes y suelta en el borde. En el aire echa el peso atrás los segundos que se le digan
+  const salta = (imp, peso) => js(`return JSON.stringify(await new Promise(fin=>{
+    const c=CAR,j=TRAZO.SALTOS[3],[x,z,h]=TRAZO.punto(j.s-32);Object.assign(c,{x,z,h,vh:h,v:14,st:0,off:false});MOTOX.quita(c);
+    const u0=MOTOX.ultimo,t0=GAME.t;let ta=0;IN.btn.gas=true;
+    const p=()=>{const aire=MOTOX.volando(c),q=TRAZO.donde(c.x,c.z);
+      if(!aire&&q){const o=TRAZO.punto(q[0]+7);IN.L.x=clamp(angDiff(c.h,Math.atan2(o[1]-c.z,o[0]-c.x))*2.2,-1,1);const l=MOTOX.labio(c);IN.btn.caba=${imp}&&l!==null&&l<.7&&l>.07;}
+      else{ta=ta||GAME.t;IN.btn.caba=false;IN.L.x=0;IN.L.y=GAME.t-ta<${peso}?-1:0;}
       if(MOTOX.ultimo!==u0||GAME.t-t0>9){IN.btn.gas=IN.btn.caba=false;IN.L.x=IN.L.y=0;setTimeout(()=>fin(MOTOX.ultimo!==u0?MOTOX.ultimo:null),400);}else requestAnimationFrame(p);};p();}))`)
     .then(JSON.parse);
-  const a = await salta(true); di(a && a.imp > 0 && a.met > 12, 'salta la rampa con impulso', a && a.met + ' m'); di(a && a.como !== 'caida' && a.N.includes('Backflip'), 'mortal hacia atrás', JSON.stringify(a));
-  const b = await salta(false); di(b && b.como === 'caida' && await hasta(`WK.ph==='free'&&MOTOX.L[0].mx.tum`, 3000), 'si no suelta a tiempo, se cae y la moto queda tumbada', JSON.stringify(b));
+  const g = await salta(false, 0); di(g && g.met > 9 && g.como === 'perfecto', 'salta la rampa solo con el gas', g && g.met + ' m');
+  const a = await salta(true, 0.55); di(a && a.imp > 0.6 && a.met > g.met + 5, 'y mucho más con impulso', a && a.met + ' m');
+  di(a && a.como !== 'caida' && a.N.includes('Backflip'), 'mortal hacia atrás', JSON.stringify(a));
+  const b = await salta(true, 0.95); di(b && b.como === 'caida' && await hasta(`WK.ph==='free'&&MOTOX.L[0].mx.tum`, 3000), 'si no suelta a tiempo, se cae y la moto queda tumbada', JSON.stringify(b));
+  di(await hasta(`!document.getElementById('mxO').hidden`, 4000), 'después de caerse sale «Otra vez»'); await js(`document.getElementById('mxO').click()`);
+  di(await hasta(`WK.ph==='drive'&&CAR.K.cross&&!CAR.mx.tum&&CAR.v>1&&document.getElementById('mxO').hidden`, 3000), 'y vuelve a la moto, antes de la rampa');
+  await salta(true, 0.95); await hasta(`WK.ph==='free'`, 3000);
   await espera(1800); await js(`CAR=MOTOX.L[0];landAt(...nearestSpot(CAR.x+1.6,CAR.z+1,canWalk,9));beginCar()`); di(await hasta(`WK.ph==='drive'&&!CAR.mx.tum`, 15000), 'la levanta y vuelve a subirse'); await js(`CAR.v=0;setPh('free')`);
 }
 // los buggys del circuito: subirse, saltar, el barro, la crono de tres vueltas, y el control, que los denuncia por el tubo de escape

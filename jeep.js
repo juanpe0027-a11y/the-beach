@@ -266,7 +266,7 @@ function updateJeep(dt) {
     R.y = groundH(R.x, R.z);
   } else if (WK.ph === 'sit') {
     CAR.seat = ease(t / 1.0); if (t > 1.05) { CAR.seat = 1; setPh('drive'); CAR.used = true; WK.camT = 9; CAR.off = false; CAR.hb = 0; CAR.wh = CAR.wm = CAR.dm = 0; CAR.ap = CAR.sal = null; CAR.rx = CAR.rzz = CAR.rw = CAR.dz = CAR.dw = 0; WK.press = true; sfxThump(70, 0.35, 0.3);
-    if (CAR.K.cross) say('EN MARCHA<small>en las rampas, IMPULSO al final · en el aire, el volante gira la moto</small>', 'clean', 3.4);
+    if (CAR.K.cross) say('EN MARCHA<small>mantén IMPULSO y suéltalo en el borde de la rampa · en el aire, la palanca mueve tu peso</small>', 'clean', 3.8);
     else say((CAR.K.bike ? 'EN MARCHA' : 'AL VOLANTE') + '<small>derecha: pulsa para acelerar y ' + (CAR.K.bike && !CAR.K.pie ? 'hacia abajo, caballito · frenando y hacia delante, invertido' : 'arrastra para mirar') + ' · izquierda: gira</small>', 'clean', 3.2); }
   } else if (WK.ph === 'drive') {
     const P = pedals(CAR, dt), ix = P.ix; let iy = P.iy, bk = P.brake;
@@ -274,6 +274,7 @@ function updateJeep(dt) {
     if (WK.camT > 1.2) { WK.cy += angDiff(WK.cy, CAR.h - (CAR.dz ? CAR.slip * 0.6 * CAR.dz : 0)) * clamp(dt * Math.min(1, WK.camT - 1.2) * (0.8 + Math.min(2.2, Math.abs(CAR.v) * 0.4)), 0, 1); WK.cp = lerp(WK.cp, 0.2, clamp(dt * 0.8, 0, 1)); }
     if (P.exit && !WK.press) CAR.off = true; WK.press = P.exit; if (iy > 0.4 && Math.abs(CAR.v) < 0.3 && !P.exit) CAR.off = false;
     if (CAR.off) { iy = 0; bk = false; }
+    CAR.bk = bk;
     // motor, freno y rozamiento: por la arena corre menos que por la calle; por el agua, casi nada
     const c = groundC(CAR.x, CAR.z), via = URB.cls(CAR.x, CAR.z), lib = via === 7, hard = c === G_.TOWN || c === G_.QUAY || via === 1 || lib, wet = !lib && groundH(CAR.x, CAR.z) < 0.05, vm = CAR.K.vm[hard ? 0 : wet ? 1 : 2] * (lib ? CAR.K.pie ? 1.1 : CAR.K.dri ? 1.3 : 1.45 : 1) * (1 - 0.42 * TRAZO.barro(CAR.x, CAR.z)), v0 = CAR.v, vuela = CAR.K.bug ? BUGGYS.volando(CAR) : !!CAR.K.cross && MOTOX.volando(CAR);   // la carretera de Canet al Puerto (lib) es despejada: ahí se corre más
     CAR.gas = iy; const der = CAR.K.dri && !wet && !CAR.off && iy >= 0 && CAR.v >= 0 && (CAR.v > 0.3 || iy > 0), h0 = CAR.h; if (der) deriva(CAR, dt, ix, iy, bk, vm, hard ? 1 : 0.65, (CAR.K.ac || 5) * (lib ? 1.5 : 1)); else CAR.dz = CAR.dw = 0; const h1 = CAR.h, st1 = CAR.st; CAR.h = h0;
@@ -285,7 +286,7 @@ function updateJeep(dt) {
     if (CAR.pw && !der) CAR.v -= (CAR.K.dri ? 3 : 4.5) * Math.abs(CAR.slip || 0) * dt;
     if (Math.abs(CAR.v) > vm) CAR.v -= Math.sign(CAR.v) * 6 * dt;
     // caballito: se levanta de delante y se aguanta sobre la rueda de atrás; al subir el dedo, soltar el gas o frenar, baja
-    if (CAR.K.bike && !CAR.K.pie) {
+    if (CAR.K.bike && !CAR.K.pie && !CAR.K.cross) {   // las de motocross se levantan con el peso (motocross.js)
       const up = CAR.up = caba(CAR) && CAR.v > 2.2 && !bk && !CAR.off && !vuela, inv = CAR.inv = inver(CAR, bk) && !CAR.off && !vuela && CAR.v > (CAR.inv ? 1.2 : 4), w0 = CAR.wh || 0; CAR.wh = lerp(w0, inv ? (-0.62 - 0.05 * Math.sin(t * 2.6) - 0.025 * Math.sin(t * 5.7)) * smooth(0.8, 3, CAR.v) : up ? 0.74 + 0.07 * Math.sin(t * 2.3) + 0.03 * Math.sin(t * 5.1) + (iy > 0 ? 0.06 : -0.05) : 0, clamp(dt * (inv ? 4.5 : up ? 3.4 : 5), 0, 1)); if (Math.abs(CAR.wh) < 0.004) CAR.wh = 0; const aw = Math.abs(CAR.wh), sw = Math.sign(CAR.wh);
       if (aw > 0.3 && (!CAR.wm || sw === CAR.wd)) { CAR.wm = (CAR.wm || 0) + CAR.v * dt; CAR.wd = sw; } else if (CAR.wm) { if (aw < 0.08 || sw !== CAR.wd) { sfxThump(95, 0.22, 0.1); if (CAR.wm > (CAR.wd < 0 ? 5 : 8)) { const n = Math.round(CAR.wm); if (GAME.running) R.score += n; say((CAR.wd < 0 ? '¡INVERTIDO DE ' : '¡CABALLITO DE ') + n + ' METROS!<small>+' + n + '</small>', 'clean', 1.8); } CAR.wm = 0; } }
     }
@@ -377,7 +378,9 @@ function placeDriver(t) {
 function rackTarget(P, Q) { const kite = GAME.mode !== 'wing'; P.set(GAME.mode === 'sup' ? -0.3 : -0.65, kite ? 2.2 : 2.25, -0.18).applyQuaternion(JEEP.q).add(wkT.a.set(JEEP.x, JEEP.y, JEEP.z)); Q.copy(JEEP.q); if (!kite) Q.multiply(wkT.q2.setFromAxisAngle(V3(1, 0, 0), Math.PI)); }
 // la ficha de conducir (actividades.js): coches, quads y motos. Subirse, sentarse y bajarse siguen en updateJeep
 ACT.drive = {
-  paso: updateJeep, pon: placeDriver, cam: () => (CAR.K.ski ? 6.6 : CAR.K.quad ? 5.4 : 7.4) + Math.abs(CAR.v) * 0.12, ojos: () => R.y + 1.85 - WK.cr * 0.4,
+  paso: updateJeep, pon: placeDriver,
+  cam: () => (CAR.K.ski ? 6.6 : CAR.K.quad ? 5.4 : 7.4) + Math.abs(CAR.v) * 0.12 + (CAR.K.cross && MOTOX.volando(CAR) ? 1.6 : 0),   // saltando, más lejos
+  ojos: () => R.y + 1.85 - WK.cr * 0.4,
   camAgua: () => CAR.K.ski, mando: 'GIRAR', bajar: 'BAJAR', musica: () => PL.on && PL.moto ? 'moto' : musCoche(),
   marcador() {
     const que = CAR.K.ski ? (vicHud().slice(3) || 'EN LA ' + (CAR.K.nm || 'MOTO DE AGUA')) : (CAR.K.art === 'LA' ? 'EN LA ' : 'EN EL ') + CAR.K.n + polHud() + CTL.hud();

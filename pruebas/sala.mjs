@@ -117,10 +117,10 @@ async function motocross() {
   await B.js(`setPh('free');{const p=TRAZO.punto(TRAZO.SALTOS[3].s,14);landAt(p[0],p[1])}`);
   if (vale) await B.js(`window.__vm={};clearInterval(window.__iv);window.__iv=setInterval(()=>{const P=${ANA},c=MOTOX.L[0];if(!P||c.who!==P.id)return;__vm.va=1;
     if(P.st.mx&&P.st.mx[1]>.3)__vm.truco=1;if(c.y-groundH(c.x,c.z)>.8)__vm.alto=1;if(P.vis&&P.vis.h.mxC&&P.vis.h.mxC.parent)__vm.casco=1;if(SH.cerca())__vm.sube=1},50)`);
-  await A.js(`IN.kb.KeyW=false;setPh('free');R.state='walk';const j=TRAZO.SALTOS[3],[x,z,h]=TRAZO.punto(j.s-24),c=MOTOX.L[0];
+  await A.js(`IN.kb.KeyW=false;setPh('free');R.state='walk';const j=TRAZO.SALTOS[3],[x,z,h]=TRAZO.punto(j.s-28),c=MOTOX.L[0];
     Object.assign(c,{x,z,h,vh:h,v:16,used:true,seat:1,off:false,hb:0,n:(c.n||0)+1,st:0});MOTOX.quita(c);CAR=c;setPh('drive');IN.btn.gas=true;
     clearInterval(window.__mt);window.__mt=setInterval(()=>{const l=MOTOX.labio(c);
-      IN.kb.ShiftLeft=MOTOX.volando(c)?c.mx.air>.25:l!==null&&l<.2},16)`);
+      IN.kb.ShiftLeft=MOTOX.volando(c)?c.mx.air>.25:l!==null&&l<.6&&l>.08},16)`);
   await A.juega(3500); await A.js(`clearInterval(__mt);IN.kb.ShiftLeft=IN.btn.gas=false;CAR.v=0`); await A.juega(1500);
   if (vale) di(await B.js(`return __vm.va&&__vm.truco&&__vm.alto&&__vm.casco&&!__vm.sube`), 'Beto ve a Ana saltar en la moto de motocross', JSON.stringify(await B.js('return __vm')));
   await B.js('clearInterval(window.__iv)'); await A.js(`setPh('free')`); await A.juega(400);

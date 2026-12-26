@@ -8,8 +8,8 @@ Los archivos van en el orden en que se cargan. «Lo usan» dice a quién puedes 
 
 LOS ICONOS: un solo juego de dibujos, todos con el mismo trazo, en lugar de emojis (que en cada móvil salen distintos). Se usan por su nombre: ICO.svg('kite') da el dibujo para meterlo en una página; ICO.pon(el, 'kite', 'Kite') lo pone en un botón con su…
 
-- Ofrece: `ICO` (19)
-- Lo usan: papel.js, inicio.js, notas.js, viaje.js, buceo.js, menus.js, mandos.js, futbol-mando.js, tenis.js, voley.js, minigolf.js, basquet.js, gruas.js, skate.js, equipo.js, salida.js, destinos.js, aprender.js, mejoras/mapa.js
+- Ofrece: `ICO` (20)
+- Lo usan: papel.js, inicio.js, notas.js, viaje.js, buceo.js, menus.js, mandos.js, futbol-mando.js, tenis.js, voley.js, minigolf.js, basquet.js, gruas.js, skate.js, equipo.js, motocross.js, salida.js, destinos.js, aprender.js, mejoras/mapa.js
 - Depende de: nada
 
 ## mapa.js (datos generados: no leer ni editar)
@@ -778,7 +778,7 @@ LOS MANDOS de lo que se conduce: un pulgar dirige (volante) y el otro hace cosas
 
 - Ofrece: nada
 - Lo usan: nadie
-- Depende de: escenario.js, iconos.js, controles.js, estado.js, andar.js, velero.js, pesca.js, jeep.js
+- Depende de: escenario.js, iconos.js, controles.js, estado.js, andar.js, velero.js, pesca.js, jeep.js, motocross.js
 
 ## futbol-campo.js
 
@@ -1052,13 +1052,21 @@ LAS MOTOS DE MOTOCROSS, su forma: chasis, motor, plásticos con dorsal, ruedas d
 - Lo usan: motocross.js
 - Depende de: coches.js, escenario.js, tierra.js
 
+## motocross-fisica.js
+
+LA FÍSICA DE LAS MOTOS DE MOTOCROSS: un cuerpo que sube, baja y cabecea sobre dos ruedas, cada una con su muelle. Sin dibujo ni mandos (motocross.js), así que se puede probar sola: solo pregunta por la altura del suelo. - En el suelo mandan los muelles: la…
+
+- Ofrece: `MXFIS` (1)
+- Lo usan: motocross.js
+- Depende de: nada
+
 ## motocross.js
 
-LAS MOTOS DE MOTOCROSS del circuito de buggys: cómo saltan, los trucos en el aire y las caídas. Su forma, en motocross-modelo.js. Conducir (gas, freno, girar, caballito) es lo de siempre, en jeep.js. Aquí está lo que las hace distintas: - Impulso: el botón del…
+LAS MOTOS DE MOTOCROSS del circuito de buggys: cómo se llevan, los trucos y las caídas. La física está en motocross-fisica.js y su forma, en motocross-modelo.js. El gas, el freno y el volante son los de siempre, en jeep.js. Aquí está lo que las hace distintas:…
 
-- Ofrece: `MOTOX` (4)
-- Lo usan: jeep.js, sala.js, juego.js, aprender.js
-- Depende de: escenario.js, trucos.js, jeep.js, andar.js, controles.js, pista-trazado.js, viento.js, estado.js, sonido.js, pista.js, viaje.js, papel.js, tierra.js, sala.js, postura.js, motocross-modelo.js, calles.js, material.js, recoge.js
+- Ofrece: `MOTOX` (5)
+- Lo usan: jeep.js, sala.js, juego.js, mandos.js, aprender.js
+- Depende de: escenario.js, motocross-fisica.js, jeep.js, andar.js, controles.js, pista-trazado.js, viento.js, estado.js, trucos.js, sonido.js, pista.js, viaje.js, papel.js, tierra.js, sala.js, postura.js, motocross-modelo.js, iconos.js, calles.js, material.js, recoge.js
 
 ## salida.js
 
