@@ -109,6 +109,10 @@ function ponGorra(h, c, k = 1, dy = 0) {   // gorra de visera, colgada del hueso
   inn.updateMatrixWorld(true); const g = new T.Mesh(mergeParts([[new T.SphereGeometry(0.108, 22, 12, 0, TAU, 0, Math.PI / 2), c, [0, 0.08, 0.006], [0, 0, 0], [0.95, 0.95, 1.12]], [new T.CylinderGeometry(0.108, 0.108, 0.014, 26, 1, true), c, [0, 0.075, 0.006], [0, 0, 0], [0.95, 1, 1.12]], [new T.CylinderGeometry(0.088, 0.088, 0.009, 22, 1, false, -Math.PI / 2, Math.PI), c, [0, 0.07, 0.1], [0.2, 0, 0], [1, 1, 1.05]], [new T.CylinderGeometry(0.01, 0.01, 0.01, 10), c, [0, 0.184, 0.006]]]), MAT(0xffffff, 0.85, 0, { vertexColors: true })); g.castShadow = true; g.scale.setScalar(k); g.position.copy(h.b.Head.getWorldPosition(V3())); g.position.y += dy; inn.add(g); inn.updateMatrixWorld(true); h.b.Head.attach(g);
 }
 function psViste(w) {   // el cuerpo con su ropa, su cara y su gorra: para los puestos y para elegirlo como personaje
+  if (w.chica) {   // con cuerpo de chica (chicas.js): mientras se descarga, todavía nadie; y si no llega, un chico
+    const c = CHICAS.viste(w.chica);
+    if (c || !CHICAS.falla()) return c;
+  }
   const src = RIDERS[w.src] || RIDERS.kai || RIDERS.leo; if (!src) return null; const h = setupHuman({ scene: T.SkeletonUtils.clone(src.sc0 || src.sc) }); if (!h) return null;
   h.sc.traverse(o => {
     if (!o.isMesh) return; if (/^(arnes|barra_arnes|dilatacion|ceja_|cartilago|casco|mo[ñn])/.test(o.name)) o.visible = false;

@@ -156,7 +156,7 @@ function buildPeer(P) {
     lines = new T.LineSegments(lg, new T.LineBasicMaterial({ color: 0xe9e9e2, transparent: true, opacity: 0.85 })); lines.frustumCulled = false; scene.add(lines);
   } else if (!isSurf(st.sb) || st.m !== 'sup') { wing = st.m === 'sup' ? PADDLE.clone(true) : makeWingFor(st.w); wing.visible = true; bodyG.add(wing); }
   const label = makeLabel(st.n || 'Rider'); scene.add(label);
-  return { board, inn, bodyG, h, kite, lines, wing, label, key: [P.ch, st.m, st.kb, st.fb, st.sb, st.w, st.n, st.kd].join('|') };
+  return { board, inn, bodyG, h, kite, lines, wing, label, key: [P.ch, !!RIDERS[P.ch], st.m, st.kb, st.fb, st.sb, st.w, st.n, st.kd].join('|') };
 }
 function dropPeerVis(P) { const V = P.vis; if (!V) return; if (window.__TW) __TW.drop(V); scene.remove(V.inn, V.label); if (V.kite) scene.remove(V.kite, V.lines); P.vis = null; }
 // la postura de otro jugador: la misma que la nuestra, calculada con sus datos (y dejando la nuestra como estaba)
@@ -172,7 +172,7 @@ function updatePeers(dt, t) {
   for (const id in NET.peers) {
     const P = NET.peers[id], st = P.st;
     if (!st || !st.p || performance.now() - P.seen > 6000) { dropPeerVis(P); continue; }
-    const key = [P.ch, st.m, st.kb, st.fb, st.sb, st.w, st.n, st.kd].join('|');
+    const key = [P.ch, !!RIDERS[P.ch], st.m, st.kb, st.fb, st.sb, st.w, st.n, st.kd].join('|');
     if (P.vis && P.vis.key !== key) dropPeerVis(P);
     if (!P.vis) { P.vis = buildPeer(P); P.first = true; if (!P.vis) continue; }
     const V = P.vis, k = P.first ? 1 : clamp(dt * 10, 0, 1);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="kite-ver" content="142">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
+<meta name="kite-ver" content="143">   <!-- súbelo a la vez que KITE_VER de escenario.js -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -257,6 +257,10 @@
     <div class="ptitle">Elige personaje</div>
     <div class="psub">Los de la sala te ven así. Las tablas, cometas y alas se cogen en la arena</div>
     <div class="cards four" id="riders">
+      <div class="rgrupo">Chicas</div>
+      <button class="opt card" data-r="vera"><span class="portrait" style="background-image:url(rider-vera.jpg?v=3)"></span><b>Vera</b><em>Policía · de largo y chaleco azul</em></button>
+      <button class="opt card" data-r="marina"><span class="portrait" style="background-image:url(rider-marina.jpg?v=3)"></span><b>Marina</b><em>En bañador rojo · melena</em></button>
+      <button class="opt card" data-r="noa"><span class="portrait" style="background-image:url(rider-noa.jpg?v=3)"></span><b>Noa</b><em>Neopreno largo · coleta</em></button>
       <div class="rgrupo">Con neopreno</div>
       <button class="opt card sel" data-r="kai"><span class="portrait" style="background-image:url(rider-kai.jpg?v=3)"></span><b>Kai</b><em>Neopreno corto · barba y pelo corto</em></button>
       <button class="opt card" data-r="leo"><span class="portrait" style="background-image:url(rider-leo.jpg?v=3)"></span><b>Leo</b><em>Neopreno manga larga · casco azul y arnés</em></button>
@@ -397,7 +401,7 @@
 <script>
   // en la web, los archivos se guardan entre visitas hasta que cambia la versión; probando en el ordenador, siempre se leen de nuevo
   const V_ = /^(localhost|127\.)/.test(location.hostname) || !location.protocol.startsWith('http') ? Date.now() : document.querySelector('meta[name="kite-ver"]').content;
-  for (const s of ['iconos.js', 'mapa.js', 'siles.js', 'pista-trazado.js', 'escenario.js', 'urbe.js', 'rutas.js', 'faro.js', 'calles.js', 'paseo.js', 'aparcamiento.js', 'canet.js', 'minigolf-campo.js', 'minigolf-dibujo.js', 'finca.js', 'complejo.js', 'rotondas.js', 'plazas.js', 'avenida.js', 'tierra.js', 'nautico.js', 'humano.js', 'pelo.js', 'actividades.js', 'mareo.js', 'andar.js', 'vuelco.js', 'jeep.js', 'moto.js', 'surf.js', 'estela.js', 'olas.js', 'base.js', 'rescate.js', 'voces.js', 'motores.js', 'torre.js', 'puesto.js', 'socorro.js', 'ambulancia.js', 'salvamento.js', 'pantalan.js', 'policia.js', 'quad.js', 'apoyo.js', 'coches.js', 'cupe.js', 'control.js', 'trafico.js', 'malabares.js', 'plataformas.js', 'acuaticas.js', 'bar.js', 'nado.js', 'sentarse.js', 'vallas.js', 'barcos.js', 'papel.js', 'pelea.js',
+  for (const s of ['iconos.js', 'mapa.js', 'siles.js', 'pista-trazado.js', 'escenario.js', 'urbe.js', 'rutas.js', 'faro.js', 'calles.js', 'paseo.js', 'aparcamiento.js', 'canet.js', 'minigolf-campo.js', 'minigolf-dibujo.js', 'finca.js', 'complejo.js', 'rotondas.js', 'plazas.js', 'avenida.js', 'tierra.js', 'nautico.js', 'humano.js', 'pelo.js', 'actividades.js', 'mareo.js', 'andar.js', 'vuelco.js', 'jeep.js', 'moto.js', 'surf.js', 'estela.js', 'olas.js', 'base.js', 'rescate.js', 'voces.js', 'motores.js', 'torre.js', 'puesto.js', 'socorro.js', 'ambulancia.js', 'salvamento.js', 'pantalan.js', 'policia.js', 'quad.js', 'apoyo.js', 'coches.js', 'cupe.js', 'control.js', 'trafico.js', 'malabares.js', 'plataformas.js', 'acuaticas.js', 'bar.js', 'nado.js', 'sentarse.js', 'vallas.js', 'barcos.js', 'papel.js', 'pelea.js', 'chicas.js',
   'viento.js', 'material.js', 'cometas.js', 'estado.js', 'controles.js', 'saltos.js', 'trucos.js', 'rumbo.js', 'fisica.js', 'postura.js', 'camara.js', 'minimapa.js', 'sonido.js', 'inicio.js', 'sala.js', 'notas.js', 'juego.js',
   'viaje.js',
   'wake-pantalla.js', 'wake-agua.js', 'wake-tabla.js', 'wake-postura.js', 'wake-efectos.js', 'wake-mandos.js', 'wake-trucos.js', 'wake.js', 'kayak.js', 'velero.js', 'fiesta.js', 'pesca.js', 'fondo.js', 'buceo.js', 'kiters.js', 'gente.js', 'compartir.js', 'recoge.js', 'musica.js', 'menus.js', 'mandos.js',

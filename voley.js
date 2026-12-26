@@ -409,9 +409,12 @@ const VOLEY = (() => {
     return 0;
   }
   const W_ = { ...STILL }, RO = [0.55, 0.05, 0.03], AZ = [0.02, 0.12, 0.42], NG = [0.02, 0.02, 0.025], CL = [0.5, 0.5, 0.48], suelto = { act: '', at: 9 };
+  // en cada equipo, un chico y una chica en biquini, del color de su equipo
+  const ELLA1 = { tr: 'biquini', c: 0xe8413a, pe: 'ponytail01', pc: [0.95, 0.5, 0.24], tz: [1, 0.9, 0.82] };
+  const ELLA2 = { tr: 'biquini', c: 0x2f7fd8, pe: 'ponytail01', pc: [0.14, 0.1, 0.08], tz: [0.78, 0.64, 0.55], gf: 1 };
   const QUIEN = [{ top: RO, bot: NG, face: 'kai', src: 'kai', hair: [0.28, 0.16, 0.07], sz: [0.98, 1] },
-    { top: AZ, bot: CL, face: 'pol4', src: 'leo', gorra: 0xe9e5da, sz: [1.02, 1.02] },
-    { top: RO, bot: NG, face: 'pol2', src: 'leo', hair: [0.04, 0.028, 0.02], sz: [1, 1.03] },
+    { top: AZ, bot: CL, face: 'pol4', src: 'leo', gorra: 0xe9e5da, sz: [0.96, 0.96], chica: ELLA2 },
+    { top: RO, bot: NG, face: 'pol2', src: 'leo', hair: [0.04, 0.028, 0.02], sz: [0.97, 0.97], chica: ELLA1 },
     { top: AZ, bot: CL, face: 'pol3', src: 'kai', gorra: 0x23506a, sz: [0.97, 0.98] }];
   const F = [];
   function nacen() {

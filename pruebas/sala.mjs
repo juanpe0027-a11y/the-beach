@@ -237,6 +237,8 @@ async function voley() {
 async function varadero() {
   const e0 = A.errores.length + B.errores.length;
   for (const p of [A, B]) { await p.js(`IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');VARADERO.ve()`); await p.juega(1500); }
+  await A.js(`setRider('marina')`); const ve = `Object.values(NET.peers).some(P=>P.ch==='marina'&&P.vis&&P.vis.key.startsWith('marina|true'))`;
+  di(await B.hasta(ve, 20000), 'Beto ve a Ana con el personaje de Marina');
   await A.js('VARADERO.entra()'); await A.juega(1800); di(await B.hasta('VARADERO.S.quien&&VARADERO.S.sl>0', 6000), 'Beto ve la grúa del varadero de Ana y la lancha que llega');
   await B.js('VARADERO.entra()'); di(await B.js(`return WK.ph!=='varadero'`), 'Beto no puede subirse a la grúa que lleva Ana');
   await A.js(`const S=VARADERO.S;S.slT=99;Object.assign(S,{x:-6.3,z:0,h:Math.PI,y:VARMOD.GAN-VARMOD.H});VARADERO.accion();Object.assign(S,{x:22,z:-11,h:Math.PI/2,y:VARMOD.REP+VARMOD.GAN});VARADERO.accion()`);

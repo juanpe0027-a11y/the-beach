@@ -175,12 +175,12 @@ const VARMOD = (() => {
   // =====================================================================================
   //  LAS ESLINGAS: los cables, la polea con su gancho y la cinta, que cuelga a los lados o pasa por debajo del casco
   // =====================================================================================
-  const cable = new T.CylinderGeometry(0.022, 0.022, 1, 6), mCa = MAT(0x2c3034, 0.4, 0.6), mCi = MAT(0xf2b51e, 0.85, 0, { side: T.DoubleSide }), v1 = V3(), v2 = V3(), arriba = V3(0, 1, 0);
+  const cable = new T.CylinderGeometry(0.035, 0.035, 1, 6), mCa = MAT(0x2c3034, 0.4, 0.6), mCi = MAT(0xff8a12, 0.8, 0, { side: T.DoubleSide, emissive: 0xff7a00, emissiveIntensity: 0.18 }), v1 = V3(), v2 = V3(), arriba = V3(0, 1, 0);
   const uve = (() => {   // la cinta por debajo del casco
     const V = [], I = [], n = 28;
     for (let i = 0; i <= n; i++) {
       const c = Math.cos(PI * i / n), z = -Math.sign(c) * 1.5 * Math.pow(Math.abs(c), 0.62), d = -1.72 * Math.pow(Math.max(0, Math.sin(PI * i / n)), 0.5);
-      V.push(-0.13, d, z, 0.13, d, z);
+      V.push(-0.25, d, z, 0.25, d, z);
       if (i) I.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1);
     }
     return malla(V, I);
@@ -192,18 +192,24 @@ const VARMOD = (() => {
     return { x, u, L: [-1, 1].map(s => {
       const p = new T.Group(), cs = [-0.09, 0.09].map(d => ({ d, c: new T.Mesh(cable, mCa) }));
       pieza([[rb(0.3, 0.34, 0.2, 0.05), AM, [0, 0.34, 0]], [cil(0.13, 0.24, 14), 0x5a6165, [0, 0.38, 0], [PI / 2, 0, 0]], [new T.TorusGeometry(0.09, 0.03, 8, 16, 4.6), 0x34393c, [0, 0.06, 0]]], p);
-      const t = pieza([[bx(0.26, 1.35, 0.02), 0xf2b51e, [0, -0.68, 0]], [bx(0.27, 0.12, 0.05), 0x34393c, [0, -1.33, 0]]], p);
+      const t = pieza([[bx(0.5, 1.7, 0.03), 0xffffff, [0, -0.85, 0]]], p, mCi);
       C.add(p, ...cs.map(q => q.c));
       return { p, t, cs, s };
     }) };
   });
-  function eslingas(y, lleno) {
+  // vacías cuelgan de lado a lado, como una hamaca; al llegar a un barco se abren (ab: 1) para poder bajar por fuera, y enganchadas pasan por debajo
+  let ab = 0;
+  function eslingas(y, lleno, sobre, dt) {
+    ab = clamp(ab + (sobre ? 2.4 : -2.4) * dt, 0, 1);
+    const uv = lleno ? 1 : clamp(1 - ab * 2, 0, 1), ti = lleno ? 0 : clamp(ab * 2 - 1, 0, 1);
     for (const { x, u, L: l } of ES) {
-      u.visible = lleno;
+      u.visible = uv > 0.02;
+      u.scale.y = Math.max(uv, 0.02);
       u.position.set(x, y, 0);
       for (const { p, t, cs, s } of l) {
         p.position.set(x, y, s * 1.52);
-        t.visible = !lleno;
+        t.visible = ti > 0.02;
+        t.scale.y = Math.max(ti, 0.02);
         for (const { c, d } of cs) {
           v1.set(x + d, 6.5, s * 2.6);
           v2.set(x + d, y + 0.48, s * 1.52);
@@ -234,15 +240,15 @@ const VARMOD = (() => {
   }
 
   let op = null, st = 0;
-  function pon(x, z, h, y, lleno, giro, rueda_, dentro, dt) {   // la grúa entera. giro: cuánto gira; rueda_: lo que ha rodado; dentro: va alguien en la cabina
+  function pon(x, z, h, y, lleno, sobre, giro, cr, rueda_, dentro, dt) {   // la grúa entera. sobre: hay un barco debajo; giro: cuánto gira; cr: hacia dónde ruedan; rueda_: lo que ha rodado; dentro: va alguien en la cabina
     C.position.set(x, 0, z);
     C.rotation.y = h;
     st = lerp(st, clamp(giro * 2.4, -0.6, 0.6), amort(dt, 5));
     for (const { w, rs, e } of RU) {
-      w.rotation.y = e * st;
+      w.rotation.y = lerp(w.rotation.y, cr + e * st, amort(dt, 6));
       for (const r of rs) r.rotation.z = -rueda_ / 0.6;
     }
-    eslingas(y, lleno);
+    eslingas(y, lleno, sobre, dt);
     if (dentro && !op && RIDERS.leo && (op = GRUMOD.estibador('kai'))) {
       cab.add(op.inn);
       op.inn.position.set(-0.4, 0.04, 0);

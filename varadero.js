@@ -8,7 +8,7 @@ const VARADERO = (() => {
   const { g, O, A, H, BX, BZ, GAN, REP, CAL, BA, mundo, local } = VARMOD, PI = Math.PI, r2 = n => Math.round(n * 100) / 100, GS = GRUAS.S;
   const FOSO = { x: -6.3, z: 0, h: PI }, CASA = { x: 5.2, z: 0, h: PI };
   // P: qué barco hay en cada calzo (-1, ninguno); sl: el del foso, +(id+1) si llega, -(id+1) si se va; box: el que cuelga; de: de dónde salió (1 agua, 2 tierra)
-  const S = { on: false, P: [0, -1, 1, 2, -1], sl: 0, slT: -1, rev: 0, x: CASA.x, z: 0, h: PI, y: 3.4, v: 0, w: 0, vy: 0, box: -1, ox: 0, oz: 0, oh: 0, de: 0, sube: 0, cam: 0, az: 0, n: 0, pts: 0, esp: 0, ia: null, quien: null, gx: 0, ce: false, sig: 0 };
+  const S = { on: false, P: [0, -1, 1, 2, -1], sl: 0, slT: -1, rev: 0, x: CASA.x, z: 0, h: PI, y: 3.4, v: 0, w: 0, vy: 0, box: -1, ox: 0, oz: 0, oh: 0, de: 0, sube: 0, cam: 0, az: 0, n: 0, pts: 0, esp: 0, ia: null, quien: null, gx: 0, cr: 0, eje: 'x', ce: false, sig: 0 };
   const cambia = () => { S.rev++; }, by = () => S.y - GAN;
   const enCal = (m, a) => CAL.findIndex(c => Math.hypot(S.x - c.x, S.z - c.z) < m && Math.abs(angDiff(S.h, c.h)) < a);
   const enFoso = (m = 0.6, a = 0.1) => S.x < -3.4 && S.x > -8.6 && Math.abs(S.z) < m && Math.abs(angDiff(S.h, PI)) < a;
@@ -22,6 +22,11 @@ const VARADERO = (() => {
     { p: [c0, mundo(-9, 0), mundo(-12.5, 0), mundo(-17, 0.6), mundo(-20.5, 2.5)], d: -1, v: 1.7, a: 0.5 },
     { p: [mundo(-20.5, 2.5), [-586.4, -187], [-585, -196], [-575, -203], [-556, -207], [-500, -210], [-440, -213], [-375, -215], [-300, -235], [-180, -300]], v: x => x < -565 ? 2.6 : x < -375 ? 5 : 12, a: 1.2 },
   ]);
+  const lejos = m => {   // ¿está la lancha a más de m metros del foso?
+    if (lugar.x === undefined) return false;
+    const [x, z] = local(lugar.x, lugar.z);
+    return Math.hypot(x - FOSO.x, z) > m;
+  };
   const llega = () => S.sl > 0 && S.slT >= IDA.TT, viaja = () => S.sl !== 0 && !llega();
   CRUCE.pon('vara', 1.25, 3.2, null, () => viaja() && lugar.x !== undefined ? lugar : { x: 9e4, z: 9e4, h: 0, moor: true });
   function llama() {   // que venga otra: la azul marino primero, y luego las demás, por turno
@@ -76,19 +81,52 @@ const VARADERO = (() => {
     golpe(0.4);
   }
   const bajo = () => S.box >= 0 && by() < (enCal(2.6, 0.5) >= 0 ? 1.3 : 0.55);   // el barco va demasiado bajo para moverse
+  // cómo se conduce: empujas hacia donde quieres ir, según lo ves, y ella sola se pone recta. Va como por raíles: el pasillo (z = 0), el foso al
+  // final y un ramal a cada calzo. En la entrada de cada uno se para, gira y entra centrada
+  const ANCHO = 5.2;   // de aquí al agua ya va encajada en el foso: solo recta
+  const mira = () => S.cam === 1 ? PI : S.cam ? PI + 0.9 - S.az : PI - S.az;   // hacia dónde mira la cámara
+  function ramal(s, dentro) {   // el calzo de ese lado al que vas: el más cercano que te sirva (con barco si vas vacía; libre, si llevas uno)
+    let m = null, d0 = 99;
+    for (let i = 0; i < CAL.length; i++) if (Math.sign(CAL[i].z) === s) {
+      const d = Math.abs(CAL[i].x - S.x) + (dentro || (S.P[i] >= 0) === (S.box < 0) ? 0 : 60);
+      if (d < d0) [m, d0] = [CAL[i], d];
+    }
+    return m;
+  }
+  function rumbo(dx, dz) {   // a qué punto va ahora, siempre en línea recta, y cómo tiene que ponerse
+    const recta = h => Math.abs(angDiff(S.h, h)) < 0.02, s = Math.sign(S.z), dentro = Math.abs(S.z) > 0.04;
+    if (S.x < ANCHO - 0.03) return { x: !dz && dx < 0 ? FOSO.x : ANCHO, z: 0, h: PI };
+    if (dz) {
+      const q = ramal(dentro ? s : dz, dentro);
+      if (dentro && dz !== s) return { x: S.x, z: 0, h: S.h };
+      if (Math.abs(S.x - q.x) > 0.04 && !dentro) return { x: q.x, z: 0, h: Math.abs(S.x - q.x) < 6 ? q.h : S.h };
+      return { x: S.x, z: recta(q.h) ? q.z : S.z, h: q.h };
+    }
+    if (dentro) return { x: S.x, z: 0, h: S.h };
+    if (dx > 0) return { x: 34, z: 0, h: S.h };
+    return { x: recta(PI) ? FOSO.x : Math.min(S.x, ANCHO), z: 0, h: S.x < 12.5 ? PI : S.h };
+  }
   function mueve(ix, iy, sube, dt) {
-    const m = S.box >= 0 ? 0.72 : 1, vm = 2.5 * m * (iy < 0 ? 0.85 : 1), quiere = Math.abs(ix) + Math.abs(iy) > 0.15, trabado = quiere && bajo();
-    if (trabado) avisa('SÚBELO UN POCO MÁS');
-    S.v += clamp((trabado ? 0 : iy * vm) - S.v, -2.2 * dt, 2.2 * dt);
-    S.w += clamp((trabado ? 0 : -ix * 0.46 * m) - S.w, -0.9 * dt, 0.9 * dt);
-    const h = S.h + S.w * dt, x = S.x + Math.cos(h) * S.v * dt, z = S.z - Math.sin(h) * S.v * dt, q = Math.abs(S.v) + Math.abs(S.w) > 0.01 ? choca(x, z, h) : '';
+    const fuerza = Math.hypot(ix, iy), quiere = fuerza > 0.25, trabado = quiere && (S.box < 0 ? S.y < 1.5 : bajo());
+    if (trabado || quiere && S.box < 0 && S.y < 3) sube = Math.max(sube, 1);   // si los ganchos van demasiado bajos, los sube ella sola
+    let V = 0, h = S.h, x = S.x, z = S.z;
+    if (quiere && !trabado) {
+      const a = mira(), c = Math.cos(a), s = Math.sin(a), dx = iy * c + ix * s, dz = ix * c - iy * s;
+      S.eje = Math.abs(dx) > Math.abs(dz) * (S.eje === 'x' ? 0.75 : 1.3) ? 'x' : 'z';
+      const o = S.eje === 'x' ? rumbo(Math.sign(dx), 0) : rumbo(0, Math.sign(dz)), ax = o.x - S.x, az = o.z - S.z, d = Math.hypot(ax, az), g_ = angDiff(S.h, o.h);
+      V = Math.min((S.box >= 0 ? 2.7 : 3.6) * Math.min(1, fuerza), 0.2 + d * 1.3);
+      S.v = d > 0.001 ? S.v + clamp(V - S.v, -4 * dt, 2.6 * dt) : 0;
+      const m = Math.min(d, S.v * dt);
+      if (d > 0.001) [x, z] = [S.x + ax / d * m, S.z + az / d * m];
+      h += clamp(g_, -0.75 * dt, 0.75 * dt);
+    } else S.v = Math.max(0, S.v - 6 * dt);
+    S.w = dt > 0 ? angDiff(S.h, h) / dt : 0;
+    const q = x !== S.x || z !== S.z || h !== S.h ? choca(x, z, h) : '';
     if (!q || choca(S.x, S.z, S.h)) Object.assign(S, { x, z, h });   // si ya estaba mal puesta, que pueda salir
     else {
-      if (Math.abs(S.v) > 0.5 || Math.abs(S.w) > 0.12) avisa(q);
-      S.v *= -0.1;
-      S.w *= -0.1;
+      if (S.v > 0.4 || Math.abs(S.w) > 0.12) avisa(q);
+      S.v = S.w = 0;
     }
-    S.gx += S.v * dt;
     // los ganchos: vacíos, por los lados del barco; con carga, hasta el agua, el calzo o casi el suelo
     const c = enCal(1.3, 0.17), f = enFoso(), y0 = S.y;
     let min = f ? GAN - H : S.box < 0 ? 1.2 : c >= 0 && S.P[c] < 0 ? REP + GAN : 0.62 + GAN;
@@ -96,17 +134,17 @@ const VARADERO = (() => {
     S.vy += (sube * (S.box >= 0 ? 0.95 : 1.5) - S.vy) * clamp(dt * 4, 0, 1);
     S.y = clamp(S.y + S.vy * dt, min, 5.35);
     if (S.box >= 0 && S.vy < -0.4 && S.y <= min + 0.001 && y0 > min + 0.001) f ? sfxSplash(0.35) : golpe(0.5);
-    if (!quiere && Math.abs(S.v) < 0.25 && Math.abs(S.w) < 0.1) centra(dt);
+    if (!quiere) centra(dt);
   }
   function meta() {   // dónde encaja ahora: el calzo que tiene debajo, o -1 si es el foso. Nada, null
     const lleno = S.box >= 0, i = CAL.findIndex((c, k) => (S.P[k] >= 0) !== lleno && Math.hypot(S.x - c.x, S.z - c.z) < 1.9 && Math.abs(angDiff(S.h, c.h)) < 0.3);
     if (i >= 0) return i;
-    return (lleno ? !S.sl : llega()) && Math.abs(S.x - FOSO.x) < 2 && enFoso(0.9, 0.2) ? -1 : null;
+    return (lleno ? !S.sl || S.sl < 0 && lejos(17) : llega()) && Math.abs(S.x - FOSO.x) < 2 && enFoso(0.9, 0.2) ? -1 : null;
   }
   function centra(dt) {   // sin tocar el mando y casi en su sitio, se centra sola
     const m = meta();
     if (m === null) return;
-    const q = m < 0 ? FOSO : CAL[m], k = 1 - Math.exp(-1.6 * dt), x = S.x + (q.x - S.x) * k, z = S.z + (q.z - S.z) * k, h = S.h + angDiff(S.h, q.h) * k;
+    const q = m < 0 ? FOSO : CAL[m], k = 1 - Math.exp(-2.4 * dt), x = S.x + (q.x - S.x) * k, z = S.z + (q.z - S.z) * k, h = S.h + angDiff(S.h, q.h) * k;
     if (!choca(x, z, h) || choca(S.x, S.z, S.h)) Object.assign(S, { x, z, h });
   }
   function listo() {   // ¿puede enganchar o soltar ya? Devuelve dónde, o null
@@ -231,7 +269,6 @@ const VARADERO = (() => {
       S.z += dz * m;
       S.h += clamp(a, -0.5 * dt, 0.5 * dt);
       S.v = I.v * (dx * Math.cos(S.h) - dz * Math.sin(S.h));
-      S.gx += S.v * dt;
       if (d < 0.02 && Math.abs(a) < 0.004) ya();
     }
   }
@@ -252,7 +289,7 @@ const VARADERO = (() => {
     MEMO.quieta(true);
     GS.otro = pulsa;
     GRUAS.pantalla(true);
-    say('LA GRÚA DEL VARADERO<small>viene una lancha: sácala del agua, o baja una de las de tierra</small>', 'clean', 4.5);
+    say('LA GRÚA DEL VARADERO<small>empuja el mando hacia donde quieras ir: ella gira y se centra sola</small>', 'clean', 4.5);
   }
   function deja() {
     if (!S.on) return;
@@ -289,8 +326,12 @@ const VARADERO = (() => {
     if (hit) return sal();
     const ix = q(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0)), iy = q(IN.L.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0));
     S.az += IN.R.x * 1.8 * dt;
-    if (Math.abs(ix) + Math.abs(iy) > 0.3 && Math.abs(IN.R.x) < 0.05) S.az *= Math.exp(-0.7 * dt);
     mueve(ix, iy, S.sube, dt);
+    if (S.box >= 0 && S.de === 2 && S.sl > 0 && (llega() || lejos(40))) {   // llevas uno de tierra al agua: la que esperaba en el foso, o venía, te deja el sitio
+      S.sl = llega() ? -S.sl : 0;
+      S.slT = -1;
+      cambia();
+    }
     if (!S.sl && S.box < 0 && (S.esp -= dt) <= 0) llama();   // otra lancha, si el foso está vacío
     const p = mundo(S.x, S.z);
     Object.assign(R, { x: p[0], z: p[1], y: H, h: -(S.h + A), v: Math.abs(S.v), turn: 0, yr: 0, yaw: PI / 2 });
@@ -302,7 +343,7 @@ const VARADERO = (() => {
   }
   const cu = V3(), cl = V3();
   function camara(dt) {
-    const port = camera.aspect < 1, fov = port ? 72 : 58, k = port ? 1.25 : 1, c = Math.cos(S.h), s = Math.sin(S.h);
+    const port = camera.aspect < 1, fov = port ? 72 : 58, k = port ? 1.25 : 1, a = mira(), c = Math.cos(a), s = Math.sin(a);   // no gira con la grúa: así el mando no se te cambia de lado
     if (camera.fov !== fov) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
@@ -311,8 +352,8 @@ const VARADERO = (() => {
       cu.set(S.x - c * 4, 21 * k, S.z + s * 4);
       cl.set(S.x + c * 1.5, 0, S.z - s * 1.5);
     } else {
-      const a = S.cam ? S.h - 0.95 - S.az : S.h + PI - S.az, d = (S.cam ? 13 : 14.5) * k;
-      cu.set(S.x + Math.cos(a) * d, S.cam ? 3.4 : 10.8, S.z - Math.sin(a) * d);
+      const d = (S.cam ? 13 : 14.5) * k;
+      cu.set(S.x - c * d, S.cam ? 3.4 : 10.8, S.z + s * d);
       cl.set(S.x + (S.cam ? 0 : c * 2.2), S.cam ? 1.6 : 1.2, S.z - (S.cam ? 0 : s * 2.2));
     }
     g.localToWorld(cu);
@@ -331,6 +372,7 @@ const VARADERO = (() => {
   };
   function consejo(m, l) {
     if (S.box < 0) return l !== null ? 'Engancha' : m !== null ? 'Baja los ganchos' : llega() ? 'Ponte sobre el foso' : 'Coge un barco';
+    if (m === null && S.sl && enFoso()) return 'Espera a que salga la lancha';
     return l !== null ? '¡Suéltalo!' : m !== null ? 'Bájalo' : bajo() ? 'Súbelo' : S.de === 1 ? 'A un calzo libre' : 'Al foso';
   }
   function marcador() {
@@ -389,9 +431,7 @@ const VARADERO = (() => {
       S.z += (z - S.z) * k;
       S.h += angDiff(S.h, h) * k;
       S.y += (y - S.y) * k;
-      const v = (S.x - x0) * Math.cos(S.h) - (S.z - z0) * Math.sin(S.h);
-      S.gx += v;
-      S.v = dt > 0 ? v / dt : 0;
+      S.v = dt > 0 ? Math.hypot(S.x - x0, S.z - z0) / dt : 0;
     } else if (S.quien) {   // se ha ido quien la llevaba: sigue el operario
       S.quien = null;
       if (!S.on) S.ia = { L: [] };
@@ -432,7 +472,19 @@ const VARADERO = (() => {
       coloca(BA[S.box], S.x + S.ox * c + S.oz * s, by(), S.z - S.ox * s + S.oz * c, S.h + S.oh + PI, q * Math.sin(t * 1.5), q * Math.sin(t * 1.1 + 1));
     }
     if (S.sl) navega(dt, t);
-    VARMOD.pon(S.x, S.z, S.h, S.y, S.box >= 0, S.w, S.gx, !!(S.on || S.quien || S.ia), dt);
+    {   // hacia dónde ruedan de verdad las ruedas, la lleve quien la lleve
+      const mx = S.x - (S.px ?? S.x), mz = S.z - (S.pz ?? S.z), m = Math.hypot(mx, mz);
+      S.px = S.x;
+      S.pz = S.z;
+      if (m > 0.002 && m < 1) {
+        let a = angDiff(S.h, Math.atan2(-mz, mx)), k = 1;
+        if (Math.abs(angDiff(S.cr, a)) > PI / 2) [a, k] = [a - Math.sign(a) * PI, -1];
+        S.cr = a;
+        S.gx += m * k;
+      }
+    }
+    const sobre = S.box < 0 && (S.sl && Math.hypot(S.x - FOSO.x, S.z) < 5.5 || CAL.some((c, i) => S.P[i] >= 0 && Math.hypot(S.x - c.x, S.z - c.z) < 6.5));
+    VARMOD.pon(S.x, S.z, S.h, S.y, S.box >= 0, sobre, S.w, S.cr, S.gx, !!(S.on || S.quien || S.ia), dt);
     pies.forEach((o, i) => {
       const a = i < 2 ? BX : -BX, b = i % 2 ? BZ : -BZ;
       [o[0], o[1]] = mundo(S.x + Math.cos(S.h) * a + Math.sin(S.h) * b, S.z - Math.sin(S.h) * a + Math.cos(S.h) * b);
