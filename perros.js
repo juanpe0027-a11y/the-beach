@@ -504,7 +504,7 @@ const PERROS = (() => {
       f.label.scale.set(3.6 * s, 0.45 * s, 1);
     }
   }
-  return { tick, S, C, sitio, hasta, RMAR };
+  return { perro, anda, posa, tick, S, C, sitio, hasta, RMAR };
 })();
 PLACES.push(['Playa de perros', ...PERROS.sitio(-3, PERROS.hasta(-3, 0) - 12)]);
 bigEl.querySelector('.bmP').insertAdjacentHTML('beforeend', `<button data-i="${PLACES.length - 1}">Playa de perros</button>`);

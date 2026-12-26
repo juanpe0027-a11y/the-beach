@@ -669,7 +669,7 @@ body.buz #mpEq {
   display: block;
 }
 /* subirse a un barco, las escaleras y la documentación */
-:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut, #bTen, #bVol, #bBas, #bPis, #bGru, #bCar, #bCaj, #bSil, #bGol) {
+:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut, #bTen, #bVol, #bBas, #bPis, #bGru, #bCar, #bCaj, #bSil, #bGol, #bVar, #bSka) {
   padding: 13px 20px 13px 50px !important;
   border: 3px solid #fff !important;
   border-radius: 16px !important;
@@ -2065,7 +2065,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #bPis,
 #bGru,
 #bCar,
-#bCaj, #bSil, #bGol {
+#bCaj, #bSil, #bGol, #bVar, #bSka {
   position: fixed;
   z-index: 4;
   left: 50%;
@@ -2083,7 +2083,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #bPis::first-letter,
 #bGru::first-letter,
 #bCar::first-letter,
-#bCaj::first-letter, #bSil::first-letter, #bGol::first-letter {
+#bCaj::first-letter, #bSil::first-letter, #bGol::first-letter, #bVar::first-letter, #bSka::first-letter {
   text-transform: uppercase;
 }
 #hud:is(.fut, .gru) :is(#bJump, #stR, #bRun, #vid, #bArena) {
@@ -2490,7 +2490,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #bPis,
   #bGru,
   #bCar,
-  #bCaj, #bSil, #bGol {
+  #bCaj, #bSil, #bGol, #bVar, #bSka {
     bottom: calc(300px + env(safe-area-inset-bottom));
   }
   #hud:is(.fut, .gru) #trick {
@@ -2948,4 +2948,79 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   #hud.golf #trick {
     top: calc(268px + env(safe-area-inset-top)) !important;
   }
+}
+/* el skate (skate.js): los trucos a la derecha, en abanico alrededor de saltar, y la barra del equilibrio */
+:is(#skaB, #skaE)[hidden] {
+  display: none;
+}
+#skaB button {
+  position: absolute;
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--osc);
+  color: #fff;
+  pointer-events: auto;
+  touch-action: manipulation;
+  font: 700 13px/1 var(--mbody);
+}
+#skaB .gr {
+  right: calc(var(--pr) + 14px);
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 82px;
+  height: 82px;
+  font-size: 14px;
+}
+#skaB .gr svg {
+  width: 26px;
+  height: 26px;
+}
+#skaB [data-k='manual'] {
+  right: calc(var(--pr) + 110px);
+  bottom: calc(14px + env(safe-area-inset-bottom));
+}
+#skaB [data-k='flip'] {
+  right: calc(var(--pr) + 102px);
+  bottom: calc(84px + env(safe-area-inset-bottom));
+}
+#skaB [data-k='180'] {
+  right: calc(var(--pr) + 46px);
+  bottom: calc(130px + env(safe-area-inset-bottom));
+}
+#skaB [data-k='360'] {
+  right: calc(var(--pr) + 116px);
+  bottom: calc(154px + env(safe-area-inset-bottom));
+}
+#skaB button.on {
+  background: var(--sun);
+  color: var(--mink);
+}
+#skaE {
+  position: absolute;
+  left: 50%;
+  bottom: 24%;
+  width: 140px;
+  height: 10px;
+  transform: translateX(-50%);
+  border: 2px solid #fff;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #d8482f, #e9b83a 25%, #58b368 42% 58%, #e9b83a 75%, #d8482f);
+}
+#skaE i {
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  width: 6px;
+  height: 16px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 0 3px #000;
 }

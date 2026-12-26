@@ -96,6 +96,7 @@ function frame() {
     CRONO.tick(dt);
     if (window.__GRU) { MUELLE.tick(dt); ASTILLERO.tick(dt, t); PRACTICOS.tick(dt); GRUAS.tick(dt, t); }
     if (window.__CAR) CARRES.tick(dt, t);
+    if (window.__VAR) VARADERO.tick(dt, t); if (window.__SKA) SKATE.tick(dt, t); if (window.__PAS) PASEANTES.tick(dt, t);
     if (window.__EST) ESTIB.tick(dt, t);
     if (window.__VEN) VENTA.tick(dt, t);
     PUERTAS.tick(dt);

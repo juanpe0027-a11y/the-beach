@@ -36,6 +36,48 @@ const BOTB = (() => {
 })();
 
 // =====================================================================================
+//  CRUCE: los barcos que van solos se apartan al cruzarse, para que no pase uno por dentro de otro. Cada uno sale de dónde toca estar por la hora, así
+//  que todos los jugadores ven lo mismo. Si a uno lo lleva alguien (suelto), no se mueve él: se aparta el que va solo
+//  pon(quién, media manga, medio largo, o => su sitio por la hora, () => su sitio de verdad si no va por la hora) · aplica(quién, o): lo corre a un lado
+// =====================================================================================
+const CRUCE = (() => {
+  const L = [], ID = {};
+  let t0 = -1;
+  function pon(id, r, l, base, suelto) { L.push(ID[id] = { id, r, l, base, suelto, o: {}, q: 0, a: 0, va: 0 }); }
+  function cabe(b, a) {   // a: metros hacia babor. ¿Queda agua a ese lado?
+    const m = a + Math.sign(a) * (b.r + 0.5), x = b.o.x + Math.cos(b.o.h) * m, z = b.o.z - Math.sin(b.o.h) * m, k = marAt(x, z);
+    return k ? k === 1 : groundH(x, z) < -0.8;
+  }
+  function par(a, b, mismo) {   // cuánto se aparta cada uno de esta pareja
+    const dx = b.o.x - a.o.x, dz = b.o.z - a.o.z, d = Math.hypot(dx, dz), sa = Math.sin(a.o.h), ca = Math.cos(a.o.h), sb = Math.sin(b.o.h), cb = Math.cos(b.o.h);
+    const cierra = Math.hypot(sa * a.o.v - sb * b.o.v, ca * a.o.v - cb * b.o.v), cerca = a.l + b.l + 2.5, f = 1 - smooth(cerca, cerca + 6 + cierra * 3.5, d);
+    if (f <= 0) return;
+    let la = dx * ca - dz * sa, lb = -dx * cb + dz * sb;
+    if (Math.abs(la) < 0.3 && Math.abs(lb) < 0.3 && sa * sb + ca * cb > 0) [la, lb] = [0.3, -0.3];   // en fila: uno a cada lado
+    const falta = v => Math.max(0, a.r + b.r + 1.1 - Math.abs(v)) * f, ma = la >= 0 ? -1 : 1, mb = lb >= 0 ? -1 : 1;
+    let ka = a.fijo ? 0 : b.fijo ? 1 : 0.5, kb = b.fijo ? 0 : a.fijo ? 1 : 0.5;
+    if (ka && !cabe(a, ma * falta(la) * ka)) { kb = kb ? 1 : 0; ka = 0; }
+    if (kb && !cabe(b, mb * falta(lb) * kb)) { ka = ka ? 1 : 0; kb = 0; }
+    a.q += ma * falta(la) * ka; b.q += mb * falta(lb) * kb;
+  }
+  function cuenta() {
+    if (GAME.t === t0) return;
+    const dt = clamp(GAME.t - t0, 0, 0.5); t0 = GAME.t;
+    for (const b of L) { const s = b.suelto && b.suelto(); b.fijo = !!s; b.q = 0; if (s) Object.assign(b.o, { x: s.x, z: s.z, h: s.h, v: s.v || 0, moor: s.moor }); else b.base(b.o); }
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+      const a = L[i], b = L[j]; if (a.o.moor || b.o.moor || a.fijo && b.fijo || a.id[0] === 'B' && b.id[0] === 'B') continue;   // las dos de buceo ya salen y vuelven por turno
+      par(a, b);
+    }
+    for (const b of L) { const v = b.a; b.a = b.o.moor || b.fijo ? 0 : lerp(b.a, clamp(b.q, -4, 4), amort(dt, 1.6)); b.va = dt > 0 ? lerp(b.va, (b.a - v) / dt, amort(dt, 4)) : 0; }
+  }
+  function aplica(id, o) {
+    cuenta(); const b = ID[id]; if (o.moor || !b || Math.abs(b.a) < 0.005) return o;
+    o.x += Math.cos(o.h) * b.a; o.z -= Math.sin(o.h) * b.a; if (o.v > 0.4) o.h += clamp(Math.atan2(b.va, Math.max(1.5, o.v)), -0.35, 0.35); return o;
+  }
+  return { pon, aplica, cuenta, L, ID };
+})();
+
+// =====================================================================================
 //  CANCELAR: mientras vas andando a subirte a algo, el botón pone CANCELAR (o mueves el círculo izquierdo)
 // =====================================================================================
 const ANU = () => R.state === 'walk' && (WK.ph === 'geton' || WK.ph === 'go' || WK.ph === 'push' && WK.t > 0.5);

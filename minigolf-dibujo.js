@@ -93,7 +93,11 @@ const GOLFD = (() => {
         caja(L, x, Y - 0.1, z, 0.11, 0.95, 0.11, BL);
         pieza(L, new T.SphereGeometry(0.085, 8, 6), i % 2 ? CO : 0x2f9fb8, [x, Y + 0.9, z]);
         choca(x, z, 0.35);
-        if (i < n) choca(x + (u1 - u0) / n / 2, z + (v1 - v0) / n / 2, 0.35);
+        OBST[OBST.length - 1].va = Y + 1;   // se puede saltar (vallas.js)
+        if (i < n) {
+          choca(x + (u1 - u0) / n / 2, z + (v1 - v0) / n / 2, 0.35);
+          OBST[OBST.length - 1].va = Y + 1;
+        }
       }
       for (const y of [0.3, 0.64]) caja(L, X + (u0 + u1) / 2, Y + y, Z + (v0 + v1) / 2, h ? l : 0.05, 0.09, h ? 0.05 : l, BL);
     };

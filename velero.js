@@ -419,6 +419,7 @@ const PIR = (() => {
   const at = (x, z) => { for (const k of L) { if (k.o && k.o.on && k.o.mio) continue; const dx = x - k.x, dz = z - k.z; if (dx * dx + dz * dz < 5 && Math.abs(dx * Math.cos(k.a) - dz * Math.sin(k.a)) < 0.8) return true; } return false; };
   return { L, tick, at, pon, postura };
 })();
+CRUCE.pon('velero', 2.2, 7, null, () => KET.S);
 window.__mov = (x, z) => KET.isSelf() ? null : KET.inHull(x, z, 0.4) && !KET.on.v ? 'el velero' : PIR.at(x, z) ? 'una piragua' : null;
 window.__KET = KET;
 PLACES.push(KET.PLV); bigEl.querySelector('.bmP').insertAdjacentHTML('beforeend', `<button data-i="${PLACES.length - 1}">${KET.PLV[0]}</button>`);
