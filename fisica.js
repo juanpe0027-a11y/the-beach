@@ -159,9 +159,12 @@ function updateRider(dt, S) {
       if (Math.abs(input) <= 0.45) { const tg = (o.v > 0 ? Math.ceil(o.a / step - 1e-3) : Math.floor(o.a / step + 1e-3)) * step; if ((o.v > 0 && nx >= tg) || (o.v < 0 && nx <= tg)) { o.a = tg; o.v = 0; return; } }
       o.a = nx;
     };
-    turnTo(A.roll, S.R.y, TAU, 5.2);
-    turnTo(A.spin, -S.R.x, GAME.mode === 'kite' ? Math.PI : TAU, 6.5);
-    if (GAME.mode === 'kite') {
+    if (TRUCO.on && GAME.running) TRUCO.vuela(A, dt, S.L.x, surf);
+    else {
+      turnTo(A.roll, S.R.y, TAU, 5.2);
+      turnTo(A.spin, -S.R.x, GAME.mode === 'kite' ? Math.PI : TAU, 6.5);
+    }
+    if (GAME.mode === 'kite' && !A.tr) {
       A.grab = lerp(A.grab, S.L.on ? 1 : 0, clamp(dt * 6, 0, 1)); if (A.grab > 0.7) A.grabT += dt;
       if (S.R.circle && !A.loop) { A.loop = true; KITE.loop = 1; R.vy += 2.5; R.v += 3; A.lift += 0.25; say('KITELOOP', 'clean', 1); }
     }
@@ -197,21 +200,22 @@ function startAir(vy, lift) {
   sfxThump(120, 0.3, 0.15);
 }
 function land(surf) {
-  const A = R.air;
+  const A = R.air, tr = A.tr ? TRUCO.cuenta(A, Math.max(A.maxY, 0)) : null;
   const rollN = Math.round(A.roll.a / TAU), rr = Math.abs(A.roll.a - rollN * TAU);
   const step = GAME.mode === 'kite' ? Math.PI : TAU, spinN = Math.round(A.spin.a / step), sr = Math.abs(A.spin.a - spinN * step);
-  const como = SALTO.on ? SALTO.aterriza(A, Math.max(rr, sr)) : '';
+  const como = SALTO.on ? SALTO.aterriza(A, tr ? tr.peor : Math.max(rr, sr)) : '';
   const ok = SALTO.on ? como !== 'caida' : rr < 0.6 && sr < 0.6 && A.roll.v === 0 && A.spin.v === 0;
   trick.rotation.set(0, 0, 0);
   R.y = surf; R.vy = 0; R.air = null;
-  if (!ok) { fall('¡CAÍDA!<small>acaba los giros antes de tocar el agua</small>'); return; }
+  if (!ok) { fall('¡CAÍDA!<small>' + (tr && tr.por || 'acaba los giros antes de tocar el agua') + '</small>'); return; }
   R.state = 'ride';
-  const parts = [], H = Math.max(A.maxY, 0);
-  if (rollN) parts.push((Math.abs(rollN) > 1 ? ['', '', 'Doble ', 'Triple '][Math.min(Math.abs(rollN), 3)] : '') + (rollN > 0 ? 'Back Roll' : 'Front Roll'));
-  if (spinN) parts.push(Math.abs(spinN) * (step === Math.PI ? 180 : 360) + '');
-  if (A.loop) parts.push('Kiteloop');
-  if (A.grabT > 0.3) parts.push('Grab');
+  const parts = tr ? tr.N : [], H = Math.max(A.maxY, 0);
+  if (rollN && !tr) parts.push((Math.abs(rollN) > 1 ? ['', '', 'Doble ', 'Triple '][Math.min(Math.abs(rollN), 3)] : '') + (rollN > 0 ? 'Back Roll' : 'Front Roll'));
+  if (spinN && !tr) parts.push(Math.abs(spinN) * (step === Math.PI ? 180 : 360) + '');
+  if (A.loop && !tr) parts.push('Kiteloop');
+  if (A.grabT > 0.3 && !tr) parts.push('Grab');
   let pts = Math.round(H * 40 + Math.abs(rollN) * 300 + Math.abs(spinN) * (step === Math.PI ? 150 : 300) + (A.loop ? 400 : 0) + (A.grabT > 0.3 ? 150 + A.grabT * 100 : 0));
+  if (tr) pts = tr.pts;
   let fin = '';
   if (SALTO.on) {
     const q = SALTO.puntos(pts, parts.join(' + '), como, H); pts = q.pts;

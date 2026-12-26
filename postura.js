@@ -30,11 +30,6 @@ function computePose(t) {
   if (m === 'kite') {
     const bz = 0.5 + 0.15 * (1 - pw);   // brazos casi estirados, la barra a la altura del pecho
     J.aF.copy(J.ch).add(V3(0.22, -0.02 + 0.1 * leanBack, bz)); J.aB.copy(J.ch).add(V3(-0.22, -0.02 + 0.1 * leanBack, bz));
-    if (R.air && R.air.grab > 0.01) {   // grab: la mano de atrás al canto de los dedos, entre los pies
-      riderRoot.updateMatrixWorld(true);
-      const g = body.worldToLocal(boardGroup.localToWorld(tmp.a.set(-0.08 * sb, 0.12, 0.2 * R.s)));
-      J.aB.lerp(g, R.air.grab); J.ch.y -= 0.12 * R.air.grab; J.hd.y -= 0.1 * R.air.grab;
-    }
   } else if (m === 'wing') {
     // el ala delante y por encima, con el borde de ataque hacia proa y la envergadura inclinada
     WP.C.copy(J.ch).add(V3(sb * 0.05, 0.32 - 0.1 * (1 - pw) + 0.1 * (R.surge || 0), 0.62 - 0.2 * (R.surge || 0)));   // con el tirón, el ala hacia el pecho
@@ -60,6 +55,13 @@ function computePose(t) {
       const leP = V3(sb * 0.45, 0.7, -0.03).applyQuaternion(WING.g.quaternion).add(WING.g.position);   // el tubo del borde de ataque, junto a la cadera
       J[sb > 0 ? 'aB' : 'aF'].lerp(leP, fk);                                                  // la de atrás lo coge por ahí, como en la foto
     }
+  }
+  if (R.air && R.air.grab > 0.01 && m !== 'sup') {   // grab: la mano al canto de la tabla. Cuál y dónde, en trucos.js; sin decirlo, la de atrás entre los pies
+    riderRoot.updateMatrixWorld(true);
+    const [, mano, largo, canto] = TRUCO.AGARRES[R.air.agK || 'indy'], k = R.air.grab, H = J[(mano === 'B') === (sb > 0) ? 'aB' : 'aF'];
+    const g = body.worldToLocal(boardGroup.localToWorld(tmp.a.set(largo * sb, 0.12, canto * R.s)));
+    H.lerp(g, k); J.ch.y -= 0.12 * k; J.hd.y -= 0.1 * k;
+    if (R.air.agK) { const q = clamp((g.x - J.ch.x) * 0.35, -0.16, 0.16) * k; for (const P of [J.ch, J.sF, J.sB, J.hd]) P.x += q; }
   }
   if (fallen) { J.aF.copy(J.sF).add(V3(0.3, 0.1, 0.3)); J.aB.copy(J.sB).add(V3(-0.3, 0.1, 0.3)); }
   J.eF.lerpVectors(J.sF, J.aF, 0.5).add(V3(0.04, -0.07, 0.03)); J.eB.lerpVectors(J.sB, J.aB, 0.5).add(V3(-0.04, -0.07, 0.03));
@@ -123,6 +125,7 @@ function updateKite(dt) {
   KITE.tilt = lerp(KITE.tilt || 0, tilt, clamp(dt * 3, 0, 1));   // la barra entra poco a poco: sin tirones
   // giro del morro: progresivo con la barra; en el kiteloop da la vuelta entera
   KITE.psi += KITE.tilt * (1.8 + 0.5 * R.power) * dt;
+  KITE.psi += TRUCO.morro(dt);
   if (KITE.loop > 0) { KITE.loop = Math.max(0, KITE.loop - dt / 1.3); KITE.psi += sd * TAU / 1.3 * dt; }
   // velocidad: corre en el centro de la ventana y se para en el borde
   const HP = Math.PI / 2, e0 = Math.hypot(KITE.kx, KITE.el / HP);

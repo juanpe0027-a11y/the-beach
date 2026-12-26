@@ -441,7 +441,7 @@ function updateRider(dt, t) {
       const dir = Math.sign(ry);
       if (a.spinDir && dir !== a.spinDir && Math.abs(a.spin) > Math.PI * 0.45) a.rewinding = true;
       if (!a.spinDir) a.spinDir = dir;
-      a.spinning = true; a.spin += dir * (4.6 + 4.2 * clamp((rr - 0.35) / 0.65, 0, 1)) * fast * dt;
+      a.vs = (4.6 + 4.2 * clamp((rr - 0.35) / 0.65, 0, 1)) * fast; a.spinning = true; a.spin += dir * a.vs * dt;
       a.maxSpinAbs = Math.max(a.maxSpinAbs, Math.abs(a.spin));
       if (a.rewinding && Math.abs(a.spin) < 0.25) { a.rewound = true; a.spin = 0; }
     } else if (a.spinning && !diag) {
@@ -451,7 +451,9 @@ function updateRider(dt, t) {
       a.spinTarget = target;
     }
     if (!a.spinning && a.spinTarget !== undefined) {
-      const st = 7 * fast * dt; a.spin = Math.abs(a.spinTarget - a.spin) < st ? a.spinTarget : a.spin + Math.sign(a.spinTarget - a.spin) * st;
+      // con los trucos de trucos.js, al soltar se abre y frena: si no se suelta a tiempo, no da para llegar derecho
+      if (TRUCO.on) a.vs = Math.max(1.7, (a.vs || 7) - 28 * dt);
+      const st = (TRUCO.on ? Math.abs(a.spinTarget - a.spin) < 0.4 ? Math.max(a.vs, 5) : a.vs : 7 * fast) * dt; a.spin = Math.abs(a.spinTarget - a.spin) < st ? a.spinTarget : a.spin + Math.sign(a.spinTarget - a.spin) * st;
     }
     // ---- invert con R a los lados (o en diagonal = mobe). Hacia donde vas o al contrario elige el flip.
     //      Armado (aro azul): tip flip, punta sobre cola. Mantener = doble (con Banger) o triple (con Double Up)
@@ -472,7 +474,12 @@ function updateRider(dt, t) {
     }
     // la vuelta, una vez empezada, se acaba sola y seguida (soltar el dedo no la para ni la echa atrás).
     // Seguir pulsando al pasar 3/4 de vuelta añade otra (doble con Banger, triple con Double Up)
-    if (a.flipName && a.flipTurns && !a.flipDone && !a.sbend && !a.whirly) {
+    // Con los trucos de trucos.js, no: se gira mientras se mantiene y hay que soltar a tiempo (el aro del círculo se pone verde)
+    if (TRUCO.on && a.flipName && a.flipTurns && !a.sbend && !a.whirly) {
+      const o = a.eje ||= TRUCO.eje(), mas = rollIn && Math.abs(o.a) < a.maxFlips * TAU + 0.3;   // más vueltas de las que tocan, no: te pasas
+      if (TRUCO.gira(o, mas ? a.flipDir : 0, dt, TAU, 8.6 * fast, !!a.grab)) a.flipDone = true;
+      a.flip = o.a; a.flipping = o.v !== 0; if (a.flipping) a.flipDone = false; a.verde = o.dentro && TRUCO.verde(o, TAU);
+    } else if (a.flipName && a.flipTurns && !a.flipDone && !a.sbend && !a.whirly) {
       a.flipping = true;
       if (rollIn && a.flipTurns < a.maxFlips && Math.abs(a.flip) > (a.flipTurns - 0.25) * TAU) a.flipTurns++;
       const ph = (Math.abs(a.flip) % TAU) / TAU;                    // arranca, acelera a media vuelta y frena para caer
@@ -513,7 +520,7 @@ function updateRider(dt, t) {
     const spinErr = Math.abs(a.spin - Math.round(a.spin / Math.PI) * Math.PI), flipErr = Math.abs(a.flip - Math.round(a.flip / TAU) * TAU);
     const prog = Math.max((Math.abs(a.spin) % Math.PI) / Math.PI, (Math.abs(a.flip) % TAU) / TAU);
     const ok = spinErr < 0.26 && flipErr < 0.3 && a.raley < 0.35;
-    setLandRing(a.spin || a.flip || a.raley ? (ok ? 1 : prog) : 0, ok);
+    setLandRing(a.spin || a.flip || a.raley ? (ok ? 1 : prog) : 0, ok || !!(a.flipping && a.verde));
     if (R.y <= sH && R.vy < 0) land();
   } else if (R.state === 'rail') {
     updateRail(dt, S);

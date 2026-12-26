@@ -28,6 +28,7 @@ const RUMBO = (() => {
   const frente = () => (CAM.mode === 0 ? Math.atan2(WIND.D.z, WIND.D.x) : CAM.mode < 4 ? CAM.h : Math.atan2(CAM.look.z - CAM.pos.z, CAM.look.x - CAM.pos.x))
     + (CAM.mode < 4 ? S.yaw : 0);
   function palanca() {
+    if (!TRUCO.suelto()) return null;   // el dedo viene de girar en el aire
     const k = IN.kb, x = IN.R.x + (k.ArrowRight ? 1 : 0) - (k.ArrowLeft ? 1 : 0), y = IN.R.y + (k.ArrowUp ? 1 : 0) - (k.ArrowDown ? 1 : 0);
     return Math.hypot(x, y) > 0.3 ? Math.atan2(x, y) : null;
   }

@@ -63,5 +63,5 @@ const SALTO = (() => {
     const v = S.on && S.t > 0 && S.mult > 1 && GAME.running ? 'x' + S.mult : ''; if (v !== visto) { visto = v; chip.textContent = v; chip.hidden = !v; }
     if (v) chip.style.setProperty('--q', (S.t / ESPERA).toFixed(2));
   }
-  return Object.assign(S, { carga, salida, vuela, aterriza, puntos, corta, tick, momento });
+  return Object.assign(S, { carga, salida, falta, vuela, aterriza, puntos, corta, tick, momento });
 })();
