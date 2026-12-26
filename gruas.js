@@ -271,15 +271,7 @@ const GRUAS = (() => {
       sfxBurst(1.1, 900, 250, 0.3);
       return true;
     }
-    const y = CARGA.apoyo(0, u, v, 0);
-    if (v < -1.4 && pie < y + 0.6 && Math.abs(piso(u, v) - y) < 0.1) {
-      CARGA.deja(0, id - 1, u, v, 0, y);
-      suma(40);
-      S.n++;
-      say('EN EL MUELLE<small>+40 · en el camión son 100 o más</small>', 'clean', 2);
-      return true;
-    }
-    return msg(v > 0.6 ? 'AQUÍ NO: AL CAMIÓN O AL MUELLE' : MUELLE.listo(q.tk) ? pie < 5 && du > 0.4 && du < 9 && Math.abs(dv) < 2.5 ? 'ESTÁ SOBRE LA CABINA: UN POCO ATRÁS' : 'BÁJALO SOBRE EL CAMIÓN' : 'ESPERA AL SIGUIENTE CAMIÓN', 1.6);
+    return msg(v > 0.6 ? 'AQUÍ NO: AL CAMIÓN' : MUELLE.listo(q.tk) ? pie < 5 && du > 0.4 && du < 9 && Math.abs(dv) < 2.5 ? 'ESTÁ SOBRE LA CABINA: UN POCO ATRÁS' : 'BÁJALO SOBRE EL CAMIÓN' : 'NO HAY CAMIÓN: ESPERA AL SIGUIENTE', 1.6);
   }
   function accion() {
     const q = yo();
@@ -443,9 +435,9 @@ const GRUAS = (() => {
     marca('', 'MUELLE DE CARGA');
     txt(a, `Barco ${cuenta(q.b)}/${q.b.META}`);
     txt(b, `${Math.max(0, q.y - (q.box ? ALTO : 0) - piso(u, v)).toFixed(1).replace('.', ',')} m`);
-    txt(c, q.box ? (S.ok ? q.y - ALTO < PLAT - Y + 1 ? '¡Suéltalo!' : 'Bájalo y suelta' : 'Al camión') : !quieto(q.b) ? 'Entra otro barco' : S.cand ? 'Engancha' : S.ok ? 'Baja' : 'Busca un contenedor');
+    txt(c, q.box ? (!MUELLE.listo(q.tk) ? 'Espera al camión' : S.ok ? q.y - ALTO < PLAT - Y + 1 ? '¡Suéltalo!' : 'Bájalo y suelta' : 'Al camión') : !quieto(q.b) ? 'Entra otro barco' : S.cand ? 'Engancha' : S.ok ? 'Baja' : 'Busca un contenedor');
     txt(bn.coge.lastChild, q.box ? 'Soltar' : 'Enganchar');
-    bn.coge.classList.toggle('ya', !!S.cand || (!!q.box && S.ok > 0));
+    bn.coge.classList.toggle('ya', !!S.cand || (!!q.box && S.ok > 0 && !!MUELLE.listo(q.tk)));
   }
   // el recuadro de debajo, que se pone verde cuando está bien puesta, y la flecha al sitio al que ir
   const mg = new T.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 0.9, depthWrite: false }), cuadro = new T.Group();

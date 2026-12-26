@@ -669,7 +669,7 @@ body.buz #mpEq {
   display: block;
 }
 /* subirse a un barco, las escaleras y la documentación */
-:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut, #bTen, #bBas, #bPis, #bGru, #bCar, #bCaj, #bSil) {
+:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut, #bTen, #bVol, #bBas, #bPis, #bGru, #bCar, #bCaj, #bSil) {
   padding: 13px 20px 13px 50px !important;
   border: 3px solid #fff !important;
   border-radius: 16px !important;
@@ -1989,6 +1989,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 /* ---------- El fútbol (futbol-mando.js) */
 #bFut,
 #bTen,
+#bVol,
 #bBas,
 #bPis,
 #bGru,
@@ -2006,6 +2007,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 }
 #bFut::first-letter,
 #bTen::first-letter,
+#bVol::first-letter,
 #bBas::first-letter,
 #bPis::first-letter,
 #bGru::first-letter,
@@ -2032,6 +2034,41 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   color: #fff;
   font: 700 15px/34px var(--mbody);
   white-space: nowrap;
+}
+#croV {
+  position: absolute;
+  left: 50%;
+  top: calc(56px + env(safe-area-inset-top));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px 6px 10px;
+  border-radius: 12px;
+  background: #ff7a1a;
+  color: #fff;
+  font: 700 19px/1.2 var(--mbody);
+  white-space: nowrap;
+}
+#croV[hidden] {
+  display: none;
+}
+#croV svg {
+  width: 34px;
+  height: 34px;
+  fill: #fff;
+}
+@media (max-height: 430px) {
+  #croV {
+    left: 47%;
+    top: calc(46px + env(safe-area-inset-top));
+    font-size: 16px;
+  }
+}
+@media (orientation: portrait) and (max-width: 620px) {
+  #croV {
+    top: calc(206px + env(safe-area-inset-top));
+  }
 }
 #croM[hidden],
 #croM i[hidden] {
@@ -2076,7 +2113,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
     top: calc(162px + env(safe-area-inset-top));
   }
 }
-:is(:is(#futM, #tenM, #basM), #gruM) {
+:is(:is(#futM, #tenM, #volM, #basM), #gruM) {
   position: absolute;
   left: 50%;
   top: calc(10px + env(safe-area-inset-top));
@@ -2088,35 +2125,35 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   color: #fff;
   font: 700 15px/34px var(--mbody);
 }
-:is(#futM, #tenM, #basM)[hidden],
-:is(#futB, #tenB, #basB)[hidden],
+:is(#futM, #tenM, #volM, #basM)[hidden],
+:is(#futB, #tenB, #volB, #basB)[hidden],
 #gruM[hidden],
 #gruB[hidden] {
   display: none;
 }
-:is(:is(#futM, #tenM, #basM), #gruM) > * {
+:is(:is(#futM, #tenM, #volM, #basM), #gruM) > * {
   padding: 0 11px;
   font-style: normal;
   text-decoration: none;
 }
-:is(:is(#futM, #tenM, #basM), #gruM) i {
+:is(:is(#futM, #tenM, #volM, #basM), #gruM) i {
   font-size: 19px;
   background: rgba(255, 255, 255, 0.14);
 }
-:is(:is(#futM, #tenM, #basM), #gruM) u {
+:is(:is(#futM, #tenM, #volM, #basM), #gruM) u {
   min-width: 60px;
   white-space: nowrap;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-:is(#futM, #tenM, #basM) .bl {
+:is(#futM, #tenM, #volM, #basM) .bl {
   background: #fff;
   color: #1d2a4d;
 }
-:is(#futM, #tenM, #basM) .ra {
+:is(#futM, #tenM, #volM, #basM) .ra {
   background: linear-gradient(90deg, #c4202f 0 22%, #20409a 22% 78%, #c4202f 78%);
 }
-:is(:is(#futB, #tenB, #basB), #gruB) button {
+:is(:is(#futB, #tenB, #volB, #basB), #gruB) button {
   position: absolute;
   padding: 0;
   border: 2px solid #fff;
@@ -2134,21 +2171,21 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   font: 700 14px/1 var(--mbody);
   background: var(--osc);
 }
-:is(:is(#futB, #tenB, #basB), #gruB) button.on {
+:is(:is(#futB, #tenB, #volB, #basB), #gruB) button.on {
   transform: scale(0.94);
 }
-:is(:is(#futB, #tenB, #basB), #gruB) button.no {
+:is(:is(#futB, #tenB, #volB, #basB), #gruB) button.no {
   opacity: 0.4;
 }
 /* el dedo siempre toca el botón, no el dibujo, que cambia al coger o perder el balón */
-:is(:is(#futB, #tenB, #basB), #gruB) button > * {
+:is(:is(#futB, #tenB, #volB, #basB), #gruB) button > * {
   pointer-events: none;
 }
-:is(:is(#futB, #tenB, #basB), #gruB) svg {
+:is(:is(#futB, #tenB, #volB, #basB), #gruB) svg {
   width: 27px;
   height: 27px;
 }
-:is(#futB, #tenB, #basB) .corre {
+:is(#futB, #tenB, #volB, #basB) .corre {
   right: calc(var(--pr) + 8px);
   bottom: calc(24px + env(safe-area-inset-bottom));
   width: 100px;
@@ -2159,11 +2196,11 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
     linear-gradient(0deg, rgba(120, 200, 70, 0.6) calc(var(--c, 1) * 100%), transparent 0),
     var(--osc);
 }
-:is(#futB, #tenB, #basB) .corre svg {
+:is(#futB, #tenB, #volB, #basB) .corre svg {
   width: 36px;
   height: 36px;
 }
-:is(#futB, #tenB, #basB) .tiro {
+:is(#futB, #tenB, #volB, #basB) .tiro {
   right: calc(var(--pr) + 16px);
   bottom: calc(134px + env(safe-area-inset-bottom));
   width: 84px;
@@ -2174,13 +2211,13 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
     linear-gradient(0deg, #ff5a3c calc(var(--c, 0) * 100%), transparent 0),
     var(--sun);
 }
-:is(#futB, #tenB, #basB) .pase {
+:is(#futB, #tenB, #volB, #basB) .pase {
   right: calc(var(--pr) + 118px);
   bottom: calc(24px + env(safe-area-inset-bottom));
   width: 84px;
   height: 84px;
 }
-:is(#futB, #tenB, #basB) .cambia {
+:is(#futB, #tenB, #volB, #basB) .cambia {
   right: calc(var(--pr) + 110px);
   bottom: calc(118px + env(safe-area-inset-bottom));
   width: 76px;
@@ -2331,12 +2368,12 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   opacity: 0.55;
 }
 @media (max-height: 430px) {
-  :is(#futM, #tenM, #basM) {
+  :is(#futM, #tenM, #volM, #basM) {
     left: 47%;
     font-size: 12px;
     line-height: 28px;
   }
-  :is(#futM, #tenM, #basM) > * {
+  :is(#futM, #tenM, #volM, #basM) > * {
     padding: 0 7px;
   }
   .fCam button {
@@ -2377,6 +2414,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   }
   #bFut,
 #bTen,
+#bVol,
 #bBas,
 #bPis,
   #bGru,
@@ -2387,7 +2425,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   #hud:is(.fut, .gru) #trick {
     top: calc(215px + env(safe-area-inset-top)) !important;
   }
-  :is(:is(#futM, #tenM, #basM), #gruM) {
+  :is(:is(#futM, #tenM, #volM, #basM), #gruM) {
     top: calc(162px + env(safe-area-inset-top));
     font-size: 13px;
   }
@@ -2397,32 +2435,32 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 }
 /* el fútbol en pantallas muy bajas, como un iPhone tumbado con la barra de Safari */
 @media (max-height: 350px) {
-  :is(#futB, #tenB, #basB) .corre {
+  :is(#futB, #tenB, #volB, #basB) .corre {
     bottom: calc(10px + env(safe-area-inset-bottom));
     width: 80px;
     height: 80px;
     font-size: 14px;
   }
-  :is(#futB, #tenB, #basB) .pase {
+  :is(#futB, #tenB, #volB, #basB) .pase {
     right: calc(var(--pr) + 96px);
     bottom: calc(10px + env(safe-area-inset-bottom));
     width: 68px;
     height: 68px;
   }
-  :is(#futB, #tenB, #basB) .tiro {
+  :is(#futB, #tenB, #volB, #basB) .tiro {
     right: calc(var(--pr) + 12px);
     bottom: calc(96px + env(safe-area-inset-bottom));
     width: 66px;
     height: 66px;
   }
-  :is(#futB, #tenB, #basB) .cambia {
+  :is(#futB, #tenB, #volB, #basB) .cambia {
     right: calc(var(--pr) + 86px);
     bottom: calc(86px + env(safe-area-inset-bottom));
     width: 62px;
     height: 62px;
     font-size: 11px;
   }
-  :is(:is(#futB, #tenB, #basB), #gruB) button svg {
+  :is(:is(#futB, #tenB, #volB, #basB), #gruB) button svg {
     width: 22px;
     height: 22px;
   }

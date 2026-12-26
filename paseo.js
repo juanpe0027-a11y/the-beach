@@ -526,7 +526,7 @@ const PASEO = (() => {
       for (const s of [-1.7, 1.7]) choca(u + s, -4.2, 0.5);
     }
     pieza(306.5, new T.SphereGeometry(0.45, 16, 10, 0, TAU, 0, Math.PI / 2), 0xc4553a, [306.5, y, -4.4]);
-    // las barras de calistenia, en la arena, y dos redes de vóley
+    // las barras de calistenia, en la arena (las redes de vóley, en voley.js)
     const s0 = (u, v) => groundH(...at(u, v));
     for (const [u, h] of [[116, 2.5], [118.2, 2.2], [120.4, 1.5]]) {
       const g = s0(u, -16);
@@ -535,15 +535,6 @@ const PASEO = (() => {
         choca(u, -16 + s * 1.1, 0.12);
       }
       tubo([u, g + h, -17.1], [u, g + h, -14.9], 0.028, 0xd6d9db);
-    }
-    for (const u of [160, 180]) {
-      const g = s0(u, -24);
-      for (const s of [-1, 1]) {
-        palo(u, -24 + s * 4.6, g - 0.2, 0.05, 2.75, 0xe2b81f);
-        choca(u, -24 + s * 4.6, 0.12);
-      }
-      for (const q of [1.55, 2, 2.45]) tubo([u, g + q, -28.6], [u, g + q, -19.4], 0.014, 0xf4f3ee);
-      for (let v = -28.4; v < -19.4; v += 0.45) tubo([u, g + 1.55, v], [u, g + 2.45, v], 0.006, 0xd9dadb);
     }
     // las olas de hormigón: cada una, un perfil con su cresta
     for (const u of [374.4, 379.4, 384.4, 389.4, 394.4]) {

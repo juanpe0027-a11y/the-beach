@@ -503,6 +503,12 @@ const MUELLE = (() => {
     o.position.set(a[0], Y, a[1]);
     o.rotation.y = -Math.atan2(a[1] - b[1], a[0] - b[0]);
   };
+  // por dónde pasan los camiones en el muelle: ahí no se deja nada en el suelo, que luego lo atraviesan
+  const PASOS = TRU.flatMap(q => [q.ent, q.sal].flatMap(r => Array.from({ length: Math.floor(r.L / 2) + 1 }, (_, i) => r.en(i * 2)))).filter(p => p[1] > -60 && p[0] > -760);
+  const paso = (u, v, h, a, b) => {   // una cosa en (u, v), girada h, de medio largo a y medio ancho b
+    const c = Math.cos(h), s = Math.sin(h);
+    return PASOS.some(p => Math.abs((p[0] - u) * c + (p[1] - v) * s) < a + 1.6 && Math.abs((p[1] - v) * c - (p[0] - u) * s) < b + 1.6);
+  };
   // el que está en su sitio, parado y vacío
   const listo = k => {
     const t = TRU[k].T2[TRU[k].n];
@@ -587,6 +593,6 @@ const MUELLE = (() => {
     if (x > 1845 && x < 2045) return 'PUERTO PESQUERO';
     return x > 2045 && x < 2400 ? 'ASTILLERO' : null;
   }
-  return { g, Y, zona, HAT, V0, PC, PLAT, nave, nave2, BAR, barco, casco, cambia, relevo: TUR[0], TUR, OESTE, PASA, pasan, fondo, sur, CX, TRU, mundo, local, patio, enBarco, listo, vete, bulto, tick, pon, caja, choca, estorba: () => false, cerca: () => ver };
+  return { g, Y, zona, HAT, V0, PC, PLAT, nave, nave2, BAR, barco, casco, cambia, relevo: TUR[0], TUR, OESTE, PASA, pasan, fondo, sur, CX, TRU, mundo, local, patio, enBarco, listo, paso, vete, bulto, tick, pon, caja, choca, estorba: () => false, cerca: () => ver };
 })();
 window.__MUE = MUELLE;

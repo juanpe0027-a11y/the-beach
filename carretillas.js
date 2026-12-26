@@ -170,11 +170,16 @@ const CARRES = (() => {
     GRUAS.pantalla(true);
     say(`${TIPO[k].nom}<small>${TIPO[k].ay || 'Coge contenedores, apílalos o súbelos al camión'}</small>`, 'clean', 4);
   }
+  const estorba = (c, u, v) => MUELLE.paso(u, v, giroDe(c), ...CARGA.MED[c.tr.t]);
   function deja() {
     if (!E.on) return;
     const c = yo();
     if (c.tr) {
-      const [u, v] = punta(c), y = CARGA.apoyo(c.tr.t, u, v, giroDe(c));
+      let [u, v] = punta(c), y = CARGA.apoyo(c.tr.t, u, v, giroDe(c));
+      for (let i = 0; i < 40 && estorba(c, u, v); i++) {   // fuera del paso de los camiones
+        v -= 1;
+        y = CARGA.apoyo(c.tr.t, u, v, giroDe(c));
+      }
       CARGA.deja(c.tr.t, c.tr.id, u, v, giroDe(c), y || 0);
       c.tr = null;
     }
@@ -262,6 +267,7 @@ const CARRES = (() => {
     } else {
       const y = CARGA.apoyo(c.tr.t, u, v, h), firme = !agua(u, v, 0) && URB_libre(u, v);
       if (!firme || Number.isNaN(y)) return msg('AQUÍ NO CABE', 1.4);
+      if (!y && estorba(c, u, v)) return msg('AHÍ NO: POR AHÍ PASAN LOS CAMIONES', 1.6);
       if (pie > y + 0.7) return msg(y ? 'BÁJALO SOBRE EL OTRO' : 'BÁJALO AL SUELO', 1.4);
       CARGA.deja(c.tr.t, c.tr.id, u, v, h, y);
       if (y) {
