@@ -124,6 +124,12 @@ async function partida() {
       `(clearInterval(__v),VOLEY.S.N>__n+4&&VOLEY.P.every(p=>Number.isFinite(p.u+p.v)))`],
     ['los botones del vóley se dejan tocar', ``, 300, `[...document.querySelectorAll('#volB button:not(.no),#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`],
     ['salir del vóley', `IN.kb.Enter=true`, 900, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible&&!VOLEY.S.on&&canWalk(R.x,R.z))`],
+    ['minigolf: entrar por la taquilla y tirar', `MINIGOLF.llega();MINIGOLF.entra();MINIGOLF.empieza(3);MINIGOLF.tira(0,.62)`, 6500,
+      `WK.ph==='golf'&&(MINIGOLF.S.P.h===1||MINIGOLF.S.P.b[0][2]===1&&MINIGOLF.S.P.b[0][0]>4)&&Number.isFinite(R.x+R.z+R.y)`],
+    ['minigolf: estirar con el dedo y soltar', `MINIGOLF.sal();MINIGOLF.entra();MINIGOLF.empieza(3);{const c=document.getElementById('golT'),e=(n,y)=>c.dispatchEvent(new PointerEvent(n,{pointerId:9,clientX:200,clientY:y,bubbles:true}));
+      e('pointerdown',150);e('pointermove',230);window.__p=MINIGOLF.S.tira&&MINIGOLF.S.tira.p;e('pointerup',230)}`, 700, `__p>.2&&MINIGOLF.S.P.b[0][2]===1`],
+    ['los botones del minigolf se dejan tocar', ``, 300, `[...document.querySelectorAll('#golB button,#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`],
+    ['salir del minigolf', `IN.kb.Enter=true`, 900, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible&&!MINIGOLF.S.on&&canWalk(R.x,R.z))`],
     ['la playa de perros', `const p=PLACES.find(p=>p[0]==='Playa de perros');landAt(p[1],p[2])`, 9000, `PERROS.S.hecho&&PERROS.S.D.every(d=>Number.isFinite(d.x+d.z+d.a)&&d.o.visible)`],
     ['tenis en la pista del complejo', `TENIS.llega(3);document.querySelector('#tenis .jugar').click();TENIS.saca(0,.6,0)`, 1300, `WK.ph==='tenis'&&TENIS.M.falta===0&&(TENIS.M.botes===1||TENIS.M.de===1)&&(TENIS.sal(),1)`],
     ['básquet: tirar y que entre', `BASQUET.llega();document.querySelector('#basquet .jugar').click()`, 2200, `(BASQUET.pulsa('corre',true),WK.ph==='basquet')`],

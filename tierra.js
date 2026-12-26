@@ -348,7 +348,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
   for (const [x, z] of PASEO.PALMAS) palms.push({ x, z, wash: true });   // las del paseo del Pantalán (paseo.js)
   for (const [x, z] of [[1214.3, 529.2], [1213.9, 531.3], [1549, 341], [1555, 335.5], [1562, 333], [1551, 332]]) palms.push({ x, z, wash: false });   // la rotonda del control y el parking de la travesía
   CANET.siembra();
-  for (const q of CANET.PALMAS) palms.push({ ...q, wash: false });
+  for (const q of [...CANET.PALMAS, ...GOLFD.PALMAS]) palms.push({ ...q, wash: false });
   const pt = [], pc = [];
   for (const q of palms) { const k = Math.abs((q.x * 13.7) % 1), h = q.h || (q.wash ? 9 + 5 * k : 5 + 3 * k), g = q.baja ? 0.2 : q.fina ? 0.16 : q.wash ? 0.19 : q.h ? 0.26 : 0.32, y = groundH(q.x, q.z); pt.push({ x: q.x, y: y - 0.1, z: q.z, sx: g, sy: h, sz: g, rz: 0.05 * (k - 0.5) }); pc.push({ x: q.x, y: y + h - 0.1, z: q.z, ry: k * 6, s: q.s || (q.wash ? 0.62 : 1.05) }); OBST.push([q.x, q.z, 0.55]); }
   const barkT = canvasTex(64, 256, (c, w, h) => { c.fillStyle = '#8a745a'; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 9) { c.fillStyle = y % 2 ? '#6d5a44' : '#9c866a'; for (let x = -8; x < w; x += 16) { c.beginPath(); c.moveTo(x + (y % 18 ? 8 : 0), y); c.lineTo(x + 8 + (y % 18 ? 8 : 0), y + 8); c.lineTo(x + 16 + (y % 18 ? 8 : 0), y); c.fill(); } } }, { repeat: true }); barkT.repeat.set(2, 5);
@@ -360,6 +360,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
   const benchG = mergeParts([[new T.BoxGeometry(1.8, 0.07, 0.45), 0xa77a4b, [0, 0.45, 0]], [new T.BoxGeometry(1.8, 0.4, 0.06), 0xa77a4b, [0, 0.78, 0.24], [0.15, 0, 0]], [new T.BoxGeometry(0.08, 0.45, 0.45), 0x55585c, [-0.75, 0.22, 0]], [new T.BoxGeometry(0.08, 0.45, 0.45), 0x55585c, [0.75, 0.22, 0]]]);
   const lamps = [], benches = [], vcM = MAT(0xffffff, 0.7, 0.1, { vertexColors: true });
   CANET.pon(canopy, leafM);
+  GOLFD.pon(canopy, leafM);
   const tapado = q => OBST.some(o => Math.hypot(o[0] - q.x, o[1] - q.z) < o[2] + 0.9);
   for (const P of PROMS) { for (const q of along(P, 30, P === URB.pc ? 6 : -2.6)) if (P !== URB.pc || URB.cls(q.x, q.z) === 2 && !tapado(q)) lamps.push({ x: q.x, y: groundH(q.x, q.z), z: q.z, ry: -q.a + (P === URB.pc ? 1 : -1) * Math.PI / 2 }); for (const q of along(P, 42, P === URB.pc ? -4.9 : -3.9)) if (P !== URB.pc || !tapado(q)) benches.push({ x: q.x, y: groundH(q.x, q.z), z: q.z, ry: -q.a }); }
   benches.mv = { r: 0.75, ma: 60, tu: 5.5, al: 0.28 }; lamps.mv = { r: 0.2, ma: 70, tu: 4, al: 0.12 }; instChunks(lampG, vcM, lamps, true); instChunks(benchG, vcM, benches, true); for (const b of benches) OBST.push([b.x, b.z, 0.9]); for (const l of lamps) OBST.push([l.x, l.z, 0.2]);

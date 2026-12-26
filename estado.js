@@ -96,6 +96,7 @@ function zoneName(x, z) {
   if (off > 1500 || x < -3600 || x > 3000) return 'MAR ABIERTO';
   if (off > 560) return 'EN MEDIO DE LA BAHÍA';
   if (enCampo(x, z, 5)) return 'CAMPO DE FÚTBOL';
+  if (GOLF.dentro(x, z, 2)) return 'MINIGOLF';
   if (TRAZO.libre(x, z, 6)) return 'CIRCUITO DE BUGGYS';
   if (window.__MUE) { const n = MUELLE.zona(x, z); if (n) return n; }
   if (x < -1840) return 'PLAYA DE ALMARDÀ';
