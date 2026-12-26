@@ -89,6 +89,7 @@ const CANET = (() => {
       AUTOS.push({ k: (i + n) % 3, x, z, h, l: 2.1, w: 0.88, c: (i * 7 + n * 5) % 12 });
     }
   });
+  const salida = (x, z) => x > -1299 && x < -1278.5 && z > 176 && z < 188;   // el hueco del seto por donde salen los coches: en la calle no se aparca delante
   const libre = (x, z) => x > -1262 && x < -1196 && z > 95 && z < 178 && (en(PLAZA, x, z) || Math.abs(x - eje(z)) < 7.6);   // ahí no crece nada
 
   // =====================================================================================
@@ -621,5 +622,5 @@ const CANET = (() => {
     TROZ.length = VID.length = 0;
   }
   // baldosa y carril: los dos materiales del paseo, que calles.js deja aquí para la calle peatonal
-  return { dentro, suyo, libre, siembra, pon, PALMAS, ADELFAS, AUTOS, eje, baldosa: null, carril: null };
+  return { dentro, suyo, libre, salida, siembra, pon, PALMAS, ADELFAS, AUTOS, eje, baldosa: null, carril: null };
 })();

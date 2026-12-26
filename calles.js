@@ -227,9 +227,9 @@ function buildCalles() {
     const k = URB.kAuto(x, z), c = Math.cos(a), s = Math.sin(a); if (!URB.autos.has(k)) URB.autos.set(k, []); URB.autos.get(k).push([x, z, c, s, l, w]);
     for (let u = 0.4 - l; u <= l - 0.3; u += 0.85) for (const v of [-0.45, 0.45]) { const X = x + c * u - s * v, Z = z + s * u + c * v; if (cls(X, Z) === 1) URB.inCell(X, Z, 6); }
   };
-  for (const o of [...APARCA.AUTOS, ...CANET.AUTOS]) { if (o.k in cl) cl[o.k].push({ x: o.x, y: gH0(o.x, o.z) + 0.05, z: o.z, ry: -o.h, c: PC[o.c] }); aparcado(o.x, o.z, o.h, o.l, o.w); }
+  for (const o of [...APARCA.AUTOS, ...CANET.AUTOS]) { if (CANET.salida(o.x, o.z)) continue; if (o.k in cl) cl[o.k].push({ x: o.x, y: gH0(o.x, o.z) + 0.05, z: o.z, ry: -o.h, c: PC[o.c] }); aparcado(o.x, o.z, o.h, o.l, o.w); }
   for (let i = 0; i < B4.length; i += 5) {
-    const x = B4[i] / 10, z = B4[i + 1] / 10, a = B4[i + 2] / 1000; if (estorba(x, z, a) || anteEntrada(x, z) || deCupe(x, z) || APARCA.dentro(x, z) || CANET.dentro(x, z)) continue; { const [q, d] = BARF.inv(x, z); if (d > 0 && d < 11.5 && q > 0.5 && q < 18.5) continue; } cl[B4[i + 3]].push({ x, y: gH0(x, z) + 0.04, z, ry: -a, c: PC[B4[i + 4]] });
+    const x = B4[i] / 10, z = B4[i + 1] / 10, a = B4[i + 2] / 1000; if (estorba(x, z, a) || anteEntrada(x, z) || deCupe(x, z) || APARCA.dentro(x, z) || CANET.dentro(x, z) || CANET.salida(x, z)) continue; { const [q, d] = BARF.inv(x, z); if (d > 0 && d < 11.5 && q > 0.5 && q < 18.5) continue; } cl[B4[i + 3]].push({ x, y: gH0(x, z) + 0.04, z, ry: -a, c: PC[B4[i + 4]] });
     aparcado(x, z, a);
   }
   const cm = new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.15, clearcoat: 0.6, clearcoatRoughness: 0.15 }); 
