@@ -147,10 +147,10 @@ const NAD = (() => {
     S.moto = CARS.filter(c => c.K.ski && !c.who && !c.npc && !c.onT && (groundH(c.x, c.z) < -0.7 || PLAT.en(c.x, c.z)) && Math.hypot(c.x - R.x, c.z - R.z) < 3.4).sort((a, b) => Math.hypot(a.x - R.x, a.z - R.z) - Math.hypot(b.x - R.x, b.z - R.z))[0] || null; S.pie = null;
     const en = pis(R.x, R.z); if (!S.moto && (en || marAt(R.x, R.z))) for (let r = 0.6; r < 2.6 && !S.pie; r += 0.4) for (let i = 0; i < 16; i++) { const x = R.x + Math.cos(i / 16 * TAU) * r, z = R.z + Math.sin(i / 16 * TAU) * r, q = marAt(x, z); if ((en ? !pis(x, z) : q === 2 || q === 3) && canWalk(x, z)) { S.pie = [x, z]; break; } }
     S.kay = S.moto ? null : KAY.cerca(); S.ns = S.moto || S.kay ? null : nearSled(); S.ps = S.moto || S.kay || S.ns ? null : SH.cerca();
-    S.lab = S.kay ? 'COGER EL KAYAK' : S.ns ? 'SUBIR A LA CAMILLA' : S.ps ? SH.letrero(S.ps) : S.moto ? S.moto.K.zod ? 'COGER LA ZODIAC' : S.moto.K.nm ? 'COGER ' + S.moto.K.nm : 'SUBIR A LA MOTO' : S.pie ? 'SALIR DEL AGUA' : '';
+    S.lab = S.kay ? 'COGER EL KAYAK' : S.ns ? 'SUBIR A LA CAMILLA' : S.ps ? SH.letrero(S.ps) : S.moto ? S.moto.K.zod ? 'COGER LA ZODIAC' : S.moto.K.nm ? 'COGER ' + S.moto.K.nm : 'SUBIR A LA MOTO' : S.pie ? 'SALIR DEL AGUA' : window.__APN && APN.tabla() ? 'VOLVER A LA TABLA' : '';
     const b = !!(IN.btn.exit || k.Enter), hit = b && !WK.pe && WK.t > 0.3; WK.pe = b; if (!hit) return;
     if (S.kay) KAY.coge(S.kay); else if (S.ns) beginSled(S.ns); else if (S.ps) SH.empieza(S.ps); else if (S.moto) { const c = S.moto; CAR = MOTO = c; c.n = (c.n || 0) + 1; c.tgt = null; c.used = true; c.p0 = [R.x, R.z]; c.seat = 0; c.v = c.st = c.gas = 0; c.vh = c.h; PL.keep = true; WK.press = true; setPh('sit'); sfxSplash(0.3); }
-    else if (S.pie) { [R.x, R.z] = S.pie; R.y = groundH(...S.pie); WK.sp = 0; WK.press = true; setPh('free'); sfxSplash(0.25); say('FUERA DEL AGUA', 'info', 1.2); }
+    else if (S.pie) { [R.x, R.z] = S.pie; R.y = groundH(...S.pie); WK.sp = 0; WK.press = true; setPh('free'); sfxSplash(0.25); say('FUERA DEL AGUA', 'info', 1.2); } else if (window.__APN) APN.vuelve();
   }
   function place(t) {
     const dt = clamp(t - wkLast, 0, 0.05); wkLast = t; const up = 0.95, lift = S.clava ? 0 : 0.045 * Math.sin(S.th), k = smooth(0.4, 1.4, S.th); pqt.y.setFromAxisAngle(UP, -R.h).multiply(pqt.z.setFromAxisAngle(pqt.Z, -S.th)); riderRoot.position.set(R.x, R.y + up + lift, R.z).sub(pqt.v.set(0, up, 0).applyQuaternion(pqt.y)); riderRoot.quaternion.copy(pqt.y);

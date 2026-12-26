@@ -56,7 +56,7 @@ const EQUIPO = (() => {
     const L = Object.keys(MUD);
     for (const k of L.slice(0, Math.max(0, L.length - 200))) delete MUD[k];
     guarda('beach-mudos', MUD);
-    aviso(ya ? 'Vuelves a oír a ' + nombre(P) : nombre(P) + ', silenciado');
+    aviso(ya ? 'Vuelves a oír a ' + nombre(P) : 'Has silenciado a ' + nombre(P));
     pinta();
   }
   const espera = {},

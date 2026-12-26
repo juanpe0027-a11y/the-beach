@@ -74,7 +74,9 @@ bigCv.addEventListener('pointermove', e => {
   else { BIG.mv = 99; const o = [...BIG.pts].find(([k]) => k !== e.pointerId)[1], d0 = Math.hypot(p[0] - o[0], p[1] - o[1]), d1 = Math.hypot(q[0] - o[0], q[1] - o[1]); if (d1 > 10) bigZoom(d0 / d1, (q[0] + o[0]) / 2, (q[1] + o[1]) / 2); }
   BIG.pts.set(e.pointerId, q);
 });
-bigCv.addEventListener('pointerup', e => { const had = BIG.pts.delete(e.pointerId); if (had && !BIG.pts.size && BIG.mv <= 9) travel(...bigInv(e.clientX, e.clientY)); });
+bigCv.addEventListener('pointerup', e => { const had = BIG.pts.delete(e.pointerId); if (!had || BIG.pts.size || BIG.mv > 9) return;
+  if (window.__KET && GAME.running && !KET.on.v) { const [u, v] = bigXY(KET.S.x, KET.S.z); if (Math.hypot(u - e.clientX, v - e.clientY) < 20) { BIG.was = false; closeMap(); KET.salta(); return; } }   // si tocas el velero, a bordo
+  travel(...bigInv(e.clientX, e.clientY)); });
 bigCv.addEventListener('pointercancel', e => { BIG.pts.delete(e.pointerId); BIG.mv = 99; });
 bigCv.addEventListener('wheel', e => { e.preventDefault(); bigZoom(e.deltaY > 0 ? 1.2 : 1 / 1.2, e.clientX, e.clientY); }, { passive: false });
 bigEl.querySelector('.bmX').onclick = closeMap;
