@@ -247,10 +247,10 @@ async function motos() {
   await js(`CAR=MOTOX.L[0];beginCar()`); di(await hasta(`WK.ph==='drive'&&CAR.K.cross`, 12000), 'subirse a la moto de motocross');
   // la lleva recta a la rampa grande; con impulso, se encoge antes y suelta en el borde. En el aire echa el peso atrás los segundos que se le digan
   const salta = (imp, peso) => js(`return JSON.stringify(await new Promise(fin=>{
-    const c=CAR,j=TRAZO.SALTOS[3],[x,z,h]=TRAZO.punto(j.s-32);Object.assign(c,{x,z,h,vh:h,v:14,st:0,off:false});MOTOX.quita(c);
+    const c=CAR,j=TRAZO.SALTOS[3],[x,z,h]=TRAZO.punto(j.s-27);Object.assign(c,{x,z,h,vh:h,v:14,st:0,off:false});MOTOX.quita(c);
     const u0=MOTOX.ultimo,t0=GAME.t;let ta=0;IN.btn.gas=true;
     const p=()=>{const aire=MOTOX.volando(c),q=TRAZO.donde(c.x,c.z);
-      if(!aire&&q){const o=TRAZO.punto(q[0]+7);IN.L.x=clamp(angDiff(c.h,Math.atan2(o[1]-c.z,o[0]-c.x))*2.2,-1,1);const l=MOTOX.labio(c);IN.btn.caba=${imp}&&l!==null&&l<.7&&l>.07;}
+      if(!aire&&q){const o=TRAZO.punto(q[0]+7);ta=IN.L.y=0;IN.L.x=clamp(angDiff(c.h,Math.atan2(o[1]-c.z,o[0]-c.x))*2.2,-1,1);const l=MOTOX.labio(c);IN.btn.caba=${imp}&&l!==null&&l<.7&&l>.07;}
       else{ta=ta||GAME.t;IN.btn.caba=false;IN.L.x=0;IN.L.y=GAME.t-ta<${peso}?-1:0;}
       if(MOTOX.ultimo!==u0||GAME.t-t0>9){IN.btn.gas=IN.btn.caba=false;IN.L.x=IN.L.y=0;setTimeout(()=>fin(MOTOX.ultimo!==u0?MOTOX.ultimo:null),400);}else requestAnimationFrame(p);};p();}))`)
     .then(JSON.parse);
