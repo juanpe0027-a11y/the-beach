@@ -1758,7 +1758,8 @@ body.buz #mpEq {
 #aprende.bien {
   box-shadow: 0 0 0 4px #c6f432;
 }
-body:has(#aprende:not([hidden], .ofrece)) #trick {
+body:has(#aprende:not([hidden])) #trick,
+body:has(#aprende:not([hidden])) #w_trick {
   top: 47%;
 }
 .luz {

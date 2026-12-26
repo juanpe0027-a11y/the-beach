@@ -45,7 +45,7 @@ const APRENDER = (() => {
       VERDE, CAER, GIRO, AGARRE] },
     wing: { n: 'Wing', ico: 'wing', va: () => alMar('wing'), es: () => navega('wing'), pasos: [
       { t: 'Vuela', x: 'Pulsa PUMP varias veces hasta despegar del agua', m: 'bJump', g: 'pulsa', r: 'Mantén el ala en la zona verde del dibujo',
-        p: (c, dt) => suma(c, dt, R.foilOn, 1.5) },
+        p: (c, dt) => suma(c, dt, R.foilOn && c.t > 3, 1.5) },
       { t: 'Lleva la tabla', x: 'Señala con el círculo hacia dónde quieres ir', m: 'stR', g: 'rodea', r: 'La zona roja es contra el viento: por ahí no se avanza',
         p: (c, dt) => suma(c, dt, RUMBO.sujeta() && R.v > 2, 2) },
       { t: 'Cambia de lado', x: 'Gira la tabla al otro lado y cruza el ala con la barra', m: 'dos', g: '', r: 'Las dos cosas casi a la vez', p: cambia },
@@ -54,7 +54,7 @@ const APRENDER = (() => {
       { t: 'Coge la ola', x: 'Rema hacia la playa, por delante de la ola', m: 'stL', g: 'arriba', r: 'Si se te escapa, Actividades → A las olas', p: () => R.sw ? 1 : 0 },
       { t: 'Baja y sube', x: 'Círculo abajo para coger velocidad y arriba para volver a subir', m: 'stL', g: 'altos', r: 'Bajando se corre, subiendo se frena',
         p: c => { const q = tubo(); if (q.th < -0.35) c.b = 1; if (c.b && q.th > 0.3) c.s = 1; return (c.b ? 0.5 : 0) + (c.s ? 0.5 : 0); } },
-      { t: 'Vuela', x: 'Baja del todo y sube rápido hasta salir por arriba', m: 'stL', g: 'altos', r: 'Cuanto más abajo empieces, más alto sales',
+      { t: 'Vuela', x: 'Baja del todo y sube rápido hasta salir por arriba', m: 'stL', g: 'altos', r: 'Aléjate antes de la espuma: pegado a ella te metes en el tubo',
         p: c => { if (tubo().air) c.v = 1; return c.v ? 1 : 0; } },
       { t: 'Da una vuelta', x: 'En el aire: mantén el círculo a un lado y suelta en lo verde', m: 'stL', g: 'lados', r: 'Suelta un poco antes de ir derecho',
         p: () => /180|360|540|FLIP/.test(tubo().last || '') && !/DOBLE 180|SNAP|ENTRY/.test(tubo().last) ? 1 : 0 },
@@ -66,8 +66,9 @@ const APRENDER = (() => {
         p: (c, dt) => { const x = IN.L.x + (IN.kb.KeyD ? 1 : 0) - (IN.kb.KeyA ? 1 : 0); if (x > 0.4) c.d = 1; if (x < -0.4) c.i = 1; return (c.d ? 0.5 : 0) + (c.i ? 0.5 : 0); } },
       { t: 'Rema fuerte', x: 'Mantén SPRINT mientras remas', m: 'bJump', g: 'mantiene', r: 'Las dos manos a la vez: círculo y botón',
         p: (c, dt) => suma(c, dt, (IN.btn.jump || IN.kb.Space) && (R.padK || 0) > 0.2, 1.5) }] },
-    wake: { n: 'Wake', ico: 'wake', va: () => EQUIPO.ve('wake', R.x, R.z), es: () => __TW.on.v, pasos: [
-      { t: 'Al agua', x: 'Pulsa HACER WAKE y la barca te arrastra', m: 'w_bSwap', g: 'pulsa', r: 'Está arriba, en el centro', p: () => __TW.on.mode === 'wake' ? 1 : 0 },
+    // al subir a la barca sale su menú: el tutorial elige él «Hacer wake», que es a lo que se viene
+    wake: { n: 'Wake', ico: 'wake', va: () => EQUIPO.ve('wake', R.x, R.z), es: () => __TW.on.v && __TW.on.mode === 'wake', espera: 25,
+      prepara: () => { const b = __TW.on.v && __TW.on.mode === 'menu' && !c.p && document.querySelector('.btn[data-a="wake"]'); if (b) { c.p = 1; b.click(); } }, pasos: [
       { t: 'De lado a lado', x: 'Círculo izquierdo a un lado y luego al otro', m: 'w_stL', g: 'lados', r: 'Cruza la estela de la barca',
         p: c => { const y = W().pos && IN_W().L.x; if (y > 0.4) c.d = 1; if (y < -0.4) c.i = 1; return (c.d ? 0.5 : 0) + (c.i ? 0.5 : 0); } },
       { t: 'Salta', x: 'Mantén el centro del círculo derecho y suelta', m: 'w_stR', g: 'mantiene', r: 'En lo alto de la estela se salta mucho más',
@@ -81,6 +82,7 @@ const APRENDER = (() => {
   function alMar(m) {   // mar abierto y tranquilo, lejos de la gente
     if (m === 'sup' && isSurf(GEAR.sb)) setSup('menta'); setMode(m);
     const q = nearestSpot(m === 'sup' ? 900 : 1400, m === 'sup' ? -420 : -1500, seaOK, 3000); if (q) sailAt(...q);
+    if (m === 'wing') { R.v = 1; R.foilOn = false; R.foil = 0; }   // parado en el agua: despegar es el primer paso
   }
   function ponSurf() { if (!isSurf(GEAR.sb)) setSup('s_fina'); setMode('sup'); }
 
@@ -131,7 +133,7 @@ const APRENDER = (() => {
     }
     const K = CURSOS[S.on], q = K.pasos[S.i];
     if (fin > 0) { if ((fin -= dt) <= 0) { fin = 0; paso(); } return; }
-    if (!K.es()) { c.f = (c.f || 0) + dt; if (c.f > 12 && !(S.on === 'wake')) para(); gesto(null); return; }   // se ha ido a otra cosa
+    if (!K.es()) { c.f = (c.f || 0) + dt; if (K.prepara) K.prepara(); if (c.f > (K.espera || 12)) para(); gesto(null); return; }   // se ha ido a otra cosa
     c.f = 0; c.t += dt; let v = 0; try { v = clamp(q.p(c, dt) || 0, 0, 1); } catch (e) { v = 0; }
     D.ba.style.width = Math.round(v * 100) + '%'; gesto(q);
     if (c.t > PISTA && !D.r.textContent) D.r.textContent = q.r;

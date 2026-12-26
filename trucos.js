@@ -25,7 +25,7 @@ const TRUCO = (() => {
   // ¿es el momento de soltar?
   function verde(o, paso) {
     const d = resto(o, paso) - viaje(o.v);
-    return Math.abs(d) < PLANTA || Math.abs(d - paso) < PLANTA;
+    return Math.abs(d) < PLANTA || Math.abs(o.a) > 0.9 * paso && Math.abs(d - paso) < PLANTA;   // recién empezado no cuenta: aún no hay vuelta
   }
   // un eje de giro: mete es -1, 0 o 1. Devuelve true cuando se planta después de dar alguna vuelta
   function gira(o, mete, dt, paso, vel, cogido) {

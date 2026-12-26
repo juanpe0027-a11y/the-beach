@@ -41,6 +41,15 @@ async function partida() {
     // cargar hasta el momento verde y tirar justo antes de caer: aterrizaje perfecto
     ['salto con aterrizaje perfecto', `SALTO.ultimo=null;IN.kb.Space=true;window.__sa=setInterval(()=>{if(SALTO.momento()==='verde'&&IN.kb.Space){IN.kb.Space=false;IN.kbRel=true}
       if(R.air&&R.air.pide)IN.kb.KeyR=true},15)`, 6500, `(clearInterval(__sa),IN.kb.KeyR=IN.kb.Space=false,SALTO.ultimo&&SALTO.ultimo.como==='perfecto')`],
+    // girar es cosa del jugador: mantener el círculo y soltarlo en lo verde es un mortal limpio; no soltarlo es caerse
+    ['kite: mortal soltando a tiempo', `setMode('kite');sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;SALTO.ultimo=null;startAir(12,.6);IN.R.y=1;
+      window.__tr=setInterval(()=>{const A=R.air;if(!A||!A.tr)return;if(Math.abs(A.roll.a)>1&&TRUCO.verde(A.roll,TAU))IN.R.y=0;IN.kb.KeyR=!!A.pide},8)`, 5000,
+      `(clearInterval(__tr),IN.R.y=0,IN.kb.KeyR=false,!!SALTO.ultimo&&SALTO.ultimo.N.join()==='Back Roll'&&SALTO.ultimo.como!=='feo')`],
+    ['kite: sin soltar el giro, te caes', `sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;window.__ca=0;startAir(7,.4);setTimeout(()=>IN.R.y=1,60);
+      window.__tr=setInterval(()=>{if(R.air&&R.vy<-3&&!__ca){R.air.roll.a=9;__ca=1}if(R.state==='fallen')__ca=2},8)`, 3500, `(clearInterval(__tr),IN.R.y=0,__ca===2)`],
+    // el tutorial avanza solo al hacer lo que pide, y «Salir» lo quita
+    ['tutorial de kite', `APRENDER.ve('kite');window.__tt=setInterval(()=>{IN.L.x=Math.sin(GAME.t*2)*.9},16)`, 6500, `(clearInterval(__tt),IN.L.x=0,APRENDER.on==='kite'&&APRENDER.i>=1&&!$('aprende').hidden)`],
+    ['salir del tutorial', `document.querySelector('#aprende .no').click()`, 400, `!APRENDER.on&&$('aprende').hidden`],
     ['pádel surf', `setMode('sup');const p=nearestSpot(900,-420,seaOK,1500);sailAt(...p)`, 1500, `R.state!=='walk'&&Number.isFinite(R.x)`],
     ['nadar', `setMode('kite');const p=PLACES[0],q=nearestSpot(p[1],p[2]-150,seaOK,900);landAt(p[1],p[2]);NAD.entra(q[0],q[1],0)`, 1200, `WK.ph==='nado'`],
     ['kayak', `KAY.coge(PIR.L[0]);const q=nearestSpot(900,-420,seaOK,1500);Object.assign(KAY.S.k.o,{x:q[0],z:q[1]});IN.kb.KeyW=true`, 2500, `WK.ph==='kayak'&&KAY.S.v>0.5`],
