@@ -14,7 +14,7 @@
 const MOTOX = (() => {
   const G = 9.8, NM = IS_MOBILE, CM = MXFIS.C.CM, MAL = 0.85, FEO = 0.36, azar = m => (Math.random() - 0.5) * m;
   const CUERPO = [['Superman', 170], ['Sin manos', 140], ['Nac-nac', 110]];
-  const S = { ultimo: null, impulsos: 0 };
+  const S = { ultimo: null, impulsos: 0, gasW: false };
   const nuevo = () => ({ f: null, air: 0, th0: 0, x: 0, z: 0, s: 0, w: 0, wt: 0, tk: 0, tg: 0, tt: [0, 0, 0], tl: false, pe: 0, ca: 0, sol: -9, cu: 0, cab: 0,
     de: 0, tum: 0, ro: 0, ds: 0, dv: 0, dh: 0, falta: 0, vt: 1, busca: 0, imp: 0, va: 0, bal: 0, gi: 0, s0: null });
   const de = c => c.mx || (c.mx = nuevo());
@@ -49,10 +49,11 @@ const MOTOX = (() => {
   }
 
   // ---- el peso del piloto: [a los lados, atrás (−) o delante (+)]
-  // en el suelo hay que pedirlo más claro, porque el mismo dedo lleva el volante. En el teclado: W y S (o las flechas) en el aire; en el suelo, gas y S
+  // en el suelo hay que pedirlo más claro, porque el mismo dedo lleva el volante. En el teclado: W y S (o las flechas) en el aire; en el suelo, gas y S.
+  // La W con la que se venía dando gas no cuenta en el aire hasta que se suelta: si no, todos los saltos acabarían de morro
   function palo(aire = mia(CAR) && volando(CAR)) {
     const k = IN.kb, up = k.KeyW || k.ArrowUp, dn = k.KeyS || k.ArrowDown, x = IN.L.x + tecla('KeyD', 'KeyA') + tecla('ArrowRight', 'ArrowLeft');
-    return [clamp(x, -1, 1), clamp(IN.L.y + (aire ? (up ? 1 : 0) - (dn ? 1 : 0) : up && dn ? -1 : k.Space && up || k.KeyW && k.ArrowUp ? 1 : 0), -1, 1)];
+    return [clamp(x, -1, 1), clamp(IN.L.y + (aire ? (up && !S.gasW ? 1 : 0) - (dn ? 1 : 0) : up && dn ? -1 : k.Space && up || k.KeyW && k.ArrowUp ? 1 : 0), -1, 1)];
   }
   function palanca(aire) {
     const [x, y] = palo(aire), m = aire ? 0.12 : 0.3;
@@ -151,6 +152,8 @@ const MOTOX = (() => {
     Object.assign(B, { x: c.x, z: c.z });
   }
   function lleva(c, B, dt, suelo, p) {
+    const up = IN.kb.KeyW || IN.kb.ArrowUp;
+    S.gasW = !!up && (S.gasW || B.air <= 0.1);
     const F = B.f, aire = B.air > 0.1, [x, y] = c.off ? [0, 0] : palanca(aire), an = Math.atan(p), enc = !aire && boton() && !c.off, carga = F.carga;
     const m = { v: c.v, gas: Math.max(0, c.gas || 0), freno: !!c.bk && c.v > 0.5, w: y, b: enc, busca: 0 };
     if (!F.toca) {
@@ -173,7 +176,7 @@ const MOTOX = (() => {
         F.th = an + rel;
         F.om *= 0.5;
         B.th0 = F.th;
-      } else if (Math.abs(rel) > 1.2) Object.assign(B, { va: 1, por: rel > 0 ? 'te has ido hacia atrás: suelta un poco la palanca' : 'te has ido de morro' });
+      } else if (Math.abs(rel) > 1.2) Object.assign(B, { va: 1, s0: null, por: rel > 0 ? 'te has ido hacia atrás: suelta un poco la palanca' : 'te has ido de morro' });
       limpia(B);
       rueda(c, B, F, rel, dt);
       c.v -= G * 0.4 * clamp(p, -0.5, 0.5) * dt;
