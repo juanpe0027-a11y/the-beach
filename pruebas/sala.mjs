@@ -217,7 +217,7 @@ async function voley() {
   for (const p of los) { await p.js(`IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');VOLEY.llega(1)`); di(await p.hasta('VOLEY.S.listo', 20000), 'aparece el partido de vóley'); }
   await A.js('MENUS.cierra();VOLEY.entra()'); await A.juega(1200); await B.js('MENUS.cierra();VOLEY.entra()'); await espera(1500);
   const pu = await ve('[VOLEY.S.yo,VOLEY.S.cl,VOLEY.S.oc.filter(Boolean).length]');
-  di(pu[0][0] !== pu[1][0] && pu[0][1] === pu[1][1] && pu.every(q => q[2] === 2), 'los dos en el mismo partido, cada uno en su puesto', JSON.stringify(pu));
+  di(pu[0][0] !== pu[1][0] && pu[0][1] === pu[1][1] && pu.every(q => q[2] === 2), 'los dos en el mismo partido, cada uno en su puesto', JSON.stringify([pu, await ve('[WK.ph,R.state,GAME.running,GAME.paused,Math.round(R.x),Math.round(R.z)]')]));
   for (const p of los) await p.js(`window.__ia=setInterval(()=>{const V=VOLEY;if(V.M.fase==='saque'&&V.M.saca===V.S.yo||V.M.a===V.S.yo)V.pulsa('corre')},120)`);
   let n = 0, ig = 0; const mal = [];
   for (let i = 0; i < 30; i++) {
