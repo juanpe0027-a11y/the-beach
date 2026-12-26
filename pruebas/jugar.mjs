@@ -65,11 +65,19 @@ async function partida() {
     // entre un coche aparcado y un quad no se queda uno encerrado
     ['salir de entre los coches', `setPh('free');R.state='walk';Object.assign(QUAD,{x:408.45,z:238.32,h:5.84,vh:5.84,v:0});VUELCO.quita(QUAD);R.x=408.1;R.z=236.19;R.y=groundH(R.x,R.z);
       IN.kb.KeyW=true`, 3500, `(IN.kb.KeyW=false,canWalk(R.x,R.z)&&!encerrado(R.x,R.z)&&Math.hypot(R.x-408.1,R.z-236.19)>1)`],
+    ['girar el móvil sin aviso: el dibujo llena la pantalla', `renderer.setSize(200,500)`, 900, `canvas.clientWidth===innerWidth&&canvas.clientHeight===innerHeight&&Math.abs(camera.aspect-innerWidth/innerHeight)<.01`],
     ['elegir futbolista', `setPh('free');FUT.llega();document.querySelector('.fCam .ca').click();IN.kb.KeyW=true`, 4500, `(IN.kb.KeyW=false,WK.ph==='futbol'&&FIGFUT.D.length===22&&FUT.yo().dor===15&&!GAME.paused)`],
     // lo que hay debajo del dedo en cada botón es el botón
     ['los botones del fútbol se dejan tocar', ``, 300, `[...document.querySelectorAll('#futB button,#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`],
     ['cambiar de futbolista sin haber tocado el balón', `FUT.sal();FUT.entra(4);FUT.S.tuvo=-9;__PAR.M.fase='juego';__PAR.coge(__PAR.J[20]);FUT.pulsa('cambia',true)`, 200,
       `(FUT.yo().i!==4&&(FUT.entra(5),FUT.yo().dor===15))`],
+    ['fútbol: al pasar, eres quien recibe', `const P=__PAR;FUT.entra(5);FUT.S.fijo=0;P.M.fase='juego';P.J.forEach((q,i)=>Object.assign(q,{u:i<11?-20:30,v:-28+i*2.4,stun:0}));
+      const p=P.J[5],r=P.J[7];Object.assign(p,{u:0,v:0,h:0,cd:0});Object.assign(r,{u:12,v:0,h:0,sp:0});P.coge(p);window.__f=[];FUT.pulsa('pase',true);FUT.pulsa('pase',false);__f.push(P.B.esp)`,
+    2600, `__f[0]===7&&FUT.yo().i===7&&(__PAR.B.who===7||__PAR.B.ult===7)`],
+    ['fútbol: sin balón, te cambia a una cercana', `const P=__PAR;FUT.entra(5);Object.assign(FUT.S,{fijo:0,espera:0,tuvo:-9});P.M.fase='juego';Object.assign(P.J[5],{u:-40,v:-25});
+      Object.assign(P.J[8],{u:8,v:9,stun:0});Object.assign(P.J[20],{u:12,v:10});P.coge(P.J[20])`, 400, `(FUT.yo().i!==5&&!FUT.yo().por&&Math.hypot(FUT.yo().u-__PAR.B.u,FUT.yo().v-__PAR.B.v)<12)`],
+    ['fútbol: la que eliges con el botón no se te va', `FUT.entra(5);FUT.S.tuvo=-9;const P=__PAR;P.M.fase='juego';Object.assign(P.J[20],{u:12,v:10});P.coge(P.J[20]);FUT.pulsa('cambia',true);window.__k=FUT.yo().i`, 300,
+      `(__k!==5&&FUT.yo().i===__k)&&(FUT.entra(5),1)`],
     ['tirar a puerta y marcar', `const P=__PAR,p=FUT.yo();P.J[11].v=20;Object.assign(p,{u:36,v:0,h:0,cd:0,stun:0});P.M.fase='juego';P.coge(p);P.tiro(p,.5,-.6)`, 1500, `__PAR.M.g[0]===1&&__PAR.M.fase==='gol'`],
     ['tras el gol, el partido sigue', `window.__r0=__PAR.M.reloj`, 11000, `__PAR.M.reloj<__r0-1&&__PAR.J.every(p=>Number.isFinite(p.u+p.v+p.h))`],
     ['salir del campo', `IN.kb.Enter=true`, 700, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible)`],

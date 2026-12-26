@@ -22,6 +22,7 @@ const PANT = {
   mide() { const v = renderer.getSize(new T.Vector2()); if (v.x === innerWidth && v.y === innerHeight) return; renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); sprayMat.uniforms.uScale.value = innerHeight * 0.5; },
 };
 for (const n of ['pointerup', 'touchend', 'click']) addEventListener(n, e => { if (GAME.running && !(e.target.closest && e.target.closest('#menu, #guia'))) PANT.entra(); }, true);
+setInterval(PANT.mide, 400);   // si se gira el móvil mientras carga no llega ningún aviso, y se quedaba dibujado a medias
 for (const n of ['fullscreenchange', 'webkitfullscreenchange', 'orientationchange']) (n[0] === 'o' ? window : document).addEventListener(n, () => { for (const t of [80, 350, 900]) setTimeout(PANT.mide, t); QUAL.z = 2.5; });
 const vuelve = () => { if (document.hidden) return; qualVuelve(); for (const t of [80, 500]) setTimeout(PANT.mide, t); for (const s of [IN.L, IN.R, IN.M]) { s.on = false; s.x = s.y = 0; } touches.clear(); IN.btn = Object.fromEntries(Object.keys(IN.btn).map(k => [k, false])); };
 document.addEventListener('visibilitychange', vuelve); addEventListener('pageshow', e => { if (e.persisted) vuelve(); });
