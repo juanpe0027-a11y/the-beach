@@ -6,6 +6,8 @@
 //  uno y la página se queda congelada. Si tarda demasiado o falla, se empieza igual.
 // =====================================================================================
 (async () => {
+  GAME.listo = true;   // ya han llegado todos los archivos
+  if (GAME.running) salen();   // ha pulsado JUGAR antes de tiempo (inicio.js)
   const tope = new Promise(ok => setTimeout(ok, 12000));
   try { await Promise.race([renderer.compileAsync(scene, camera), tope]); } catch (e) { /* se prepararán al dibujar */ }
   clock.getDelta();   // lo que ha tardado no cuenta como tiempo de juego

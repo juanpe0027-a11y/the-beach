@@ -456,8 +456,8 @@ LAS COMETAS: los diseños de la tela (colores inventados, sin marcas), las tabla
 
 EL ESTADO DE LA PARTIDA: el jugador (R), la pausa y el reloj (GAME), las olas, la costa con sus obstáculos y los mensajes en pantalla.
 
-- Ofrece: `GAME` (76), `R` (71), `say` (41), `solidAt` (11), `msg` (8), `SPOT` (6), `WAVES` (5), `setMode` (5), `zoneName` (4), `SPOTS` (3), `waveSet` (3), `updateWaves` (2), `waveRide` (2), `waveSide` (2), `waveTo` (2), `waveUnder` (2)
-- Lo usan: escenario.js, complejo.js, rotondas.js, nautico.js, actividades.js, mareo.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, salvamento.js, pantalan.js, policia.js, control.js, trafico.js, malabares.js, plataformas.js, bar.js, nado.js, sentarse.js, barcos.js, papel.js, pelea.js, viento.js, cometas.js, controles.js, saltos.js, trucos.js, rumbo.js, fisica.js, postura.js, camara.js, minimapa.js, sonido.js, inicio.js, sala.js, juego.js, viaje.js, wake-postura.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol-sala.js, futbol-mando.js, tenis.js, basquet.js, buggys.js, crono.js, muelle.js, practicos.js, gruas.js, carretillas.js, estibadores.js, venta.js, puertas.js, equipo.js, salida.js, destinos.js, aprender.js, mejoras/graficos.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, mejoras/memoria.js, mejoras/ligero.js
+- Ofrece: `GAME` (77), `R` (71), `say` (41), `solidAt` (11), `msg` (8), `SPOT` (6), `WAVES` (5), `setMode` (5), `zoneName` (4), `SPOTS` (3), `waveSet` (3), `updateWaves` (2), `waveRide` (2), `waveSide` (2), `waveTo` (2), `waveUnder` (2)
+- Lo usan: escenario.js, complejo.js, rotondas.js, nautico.js, actividades.js, mareo.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, salvamento.js, pantalan.js, policia.js, control.js, trafico.js, malabares.js, plataformas.js, bar.js, nado.js, sentarse.js, barcos.js, papel.js, pelea.js, viento.js, cometas.js, controles.js, saltos.js, trucos.js, rumbo.js, fisica.js, postura.js, camara.js, minimapa.js, sonido.js, inicio.js, sala.js, juego.js, viaje.js, wake-postura.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol-sala.js, futbol-mando.js, tenis.js, basquet.js, buggys.js, crono.js, muelle.js, practicos.js, gruas.js, carretillas.js, estibadores.js, venta.js, puertas.js, equipo.js, salida.js, destinos.js, aprender.js, mejoras/graficos.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, mejoras/memoria.js, mejoras/ligero.js, arranque.js
 - Depende de: viento.js, material.js, base.js, andar.js, escenario.js, surf.js, inicio.js, olas.js, muelle.js, tierra.js, pista-trazado.js, paseo.js
 
 ## controles.js
@@ -536,8 +536,8 @@ EL SONIDO hecho a mano: viento, agua, golpes y salpicaduras. La música está en
 
 LA PANTALLA DE INICIO: elegir modo, material y personaje, y el botón JUGAR. Cargar los personajes (loadModels). La pausa y los botones de la partida están en menus.js.
 
-- Ofrece: `faceSkin` (5), `showPanel` (3), `setBoard` (2), `toOpenSea` (2), `toWaves` (2), `gearSum` (1), `goTxt` (1), `loadModels` (1), `setRider` (1), `togglePause` (1)
-- Lo usan: base.js, rescate.js, torre.js, puesto.js, policia.js, papel.js, estado.js, controles.js, sala.js, juego.js, menus.js, gruas-modelo.js, equipo.js, salida.js, destinos.js, aprender.js
+- Ofrece: `faceSkin` (5), `showPanel` (3), `setBoard` (2), `toOpenSea` (2), `toWaves` (2), `gearSum` (1), `goTxt` (1), `loadModels` (1), `salen` (1), `setRider` (1), `togglePause` (1)
+- Lo usan: base.js, rescate.js, torre.js, puesto.js, policia.js, papel.js, estado.js, controles.js, sala.js, juego.js, menus.js, gruas-modelo.js, equipo.js, salida.js, destinos.js, aprender.js, arranque.js
 - Depende de: viento.js, escenario.js, iconos.js, estado.js, material.js, andar.js, base.js, papel.js, camara.js, sonido.js, humano.js, postura.js, olas.js, jeep.js, sala.js, controles.js, juego.js, salida.js, rumbo.js, minimapa.js, menus.js, rescate.js, puesto.js, gruas-modelo.js, surf.js, pelo.js
 
 ## sala.js
@@ -1090,4 +1090,4 @@ EL ARRANQUE: pone el juego en marcha. Es SIEMPRE el último archivo de la lista 
 
 - Ofrece: nada
 - Lo usan: nadie
-- Depende de: escenario.js, juego.js
+- Depende de: estado.js, inicio.js, escenario.js, juego.js
