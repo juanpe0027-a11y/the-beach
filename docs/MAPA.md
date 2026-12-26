@@ -978,7 +978,7 @@ LAS MOTOS DE MOTOCROSS del circuito de buggys: cómo saltan, los trucos en el ai
 
 - Ofrece: `MOTOX` (4)
 - Lo usan: jeep.js, sala.js, juego.js, aprender.js
-- Depende de: escenario.js, trucos.js, jeep.js, andar.js, controles.js, pista-trazado.js, viento.js, estado.js, sonido.js, pista.js, viaje.js, papel.js, tierra.js, postura.js, motocross-modelo.js, calles.js, sala.js, material.js, recoge.js
+- Depende de: escenario.js, trucos.js, jeep.js, andar.js, controles.js, pista-trazado.js, viento.js, estado.js, sonido.js, pista.js, viaje.js, papel.js, tierra.js, sala.js, postura.js, motocross-modelo.js, calles.js, material.js, recoge.js
 
 ## salida.js
 

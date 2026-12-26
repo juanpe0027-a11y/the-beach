@@ -297,15 +297,15 @@ const MOTOX = (() => {
 
   // ---- la postura: sentado despacio, de pie sobre las estriberas en marcha, y los trucos. J: z adelante, x a la izquierda, y desde el suelo
   const M = (v, x, y, z, k) => v.set(lerp(v.x, x, k), lerp(v.y, y, k), lerp(v.z, z, k));
-  function postura(st, t) {
-    const c = CAR, B = c.mx || nuevo(c), v = Math.abs(c.v), aire = B.air > 0.1, dt = clamp(t - (B.pt || 0), 0, 0.05), k = B.tg, tr = B.tk;
+  function postura(st, t, c) {
+    const P = c.who && NET.peers[c.who], B = de(c), v = Math.abs(P && P.st && P.st.j ? P.st.j[8] : c.v), aire = B.air > 0.1, dt = clamp(t - (B.pt || 0), 0, 0.05), k = B.tg, tr = B.tk;
     B.pt = t;
     B.de = lerp(B.de, aire || v > 4.5 ? 1 : 0, clamp(dt * 6, 0, 1));
     const e = B.de, b = 0.008 * Math.sin(t * 21) * Math.min(1, v / 6), enc = clamp(Math.abs(B.fl.v) / 6, 0, 1), hu = clamp(B.s, 0, 0.15);
     const hy = lerp(1.03, 1.2 - 0.12 * enc, e) - hu * 1.3 + b, hz = lerp(0.0, -0.1 + 0.05 * enc, e), L = Math.sin(st) * 0.14 - clamp(B.ro, -0.6, 0.6) * 0.1;
     J.ch.set(-L, hy + lerp(0.46, 0.35, e), hz + lerp(0.13, 0.33, e));
     if (k) M(J.ch, 0, tr ? hy + 0.44 : 1.5, tr ? hz + 0.12 : 0.1, k);
-    const parado = v < 0.15 && !aire && c.seat > 0.9;
+    const parado = v < 0.15 && !aire && (P || c.seat > 0.9);
     for (const [H, F, K, To, s] of [[J.hF, J.fF, J.kF, J.toeF, 1], [J.hB, J.fB, J.kB, J.toeB, -1]]) {
       H.set(s * 0.095, hy, hz);
       F.set(s * 0.19, 0.46, 0.17);

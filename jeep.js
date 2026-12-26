@@ -344,9 +344,9 @@ function tracks(dt, c, wet) {
 }
 
 // ---- postura al volante (mismo espacio del cuerpo que al andar: mira a +Z, izquierda = +X)
-function poseSeat(st, t, quad) {
+function poseSeat(st, t, quad, c = CAR) {   // c: en qué va (el de otro jugador, desde sala.js)
   if (quad && quad.pose) {   // la zodiac (zodiac.js)
-    quad.pose(st, t);
+    quad.pose(st, t, c);
     return;
   }
   if (quad && quad.hy) { poseRide(quad, st, t); return; }   // las motos y el patinete (coches.js)
