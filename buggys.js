@@ -4,12 +4,12 @@
 //  fuego. Su forma está en buggys-modelo.js y la pista en pista.js. Son de dos plazas (compartir.js: K.pl).
 //  Pesan más que las motos: despegan menos, caen antes y se tumban en las curvas, pero tiran mucho más al acelerar. Y como toda la fuerza va atrás, a gas
 //  y con el volante girado se cruzan: es el derrape de jeep.js (deriva), con los números de K.dv.
-//  c.bu = lo que lleva cada uno: { f: su física (null si no lo llevo yo), air: segundos en el aire, ro: inclinación, la, lv: lo que se tumba en las curvas,
+//  c.bu = lo que lleva cada uno: { fis: su física (null si no lo llevo yo), air: segundos en el aire, ro: inclinación, la, lv: lo que se tumba en las curvas,
 //         lodo: de 0 a 1, f, fl: la llamarada, cola: petardazos que faltan, mar: la marcha }
 // =====================================================================================
 const BUGGYS = (() => {
   const G = 9.8, NM = IS_MOBILE, azar = m => (Math.random() - 0.5) * m;
-  const nuevo = c => ({ f: null, air: 0, x: c.x, z: c.z, va: c.v, ro: 0, la: 0, lv: 0, lodo: 0, f: 0, fl: -1, cola: 0, tp: 0, gas: 0, mar: 0,
+  const nuevo = c => ({ fis: null, air: 0, x: c.x, z: c.z, va: c.v, ro: 0, la: 0, lv: 0, lodo: 0, f: 0, fl: -1, cola: 0, tp: 0, gas: 0, mar: 0,
     ac: 0, cb: 0 });
   const EX = V3(), EY = V3(), EZ = V3();
   function mira(c, p, r, k) {   // lo orienta con esa cuesta y esa inclinación
@@ -31,9 +31,9 @@ const BUGGYS = (() => {
       const k = dt < 0 || Math.abs(c.y - yt) > 3 ? 1 : clamp(dt * 11, 0, 1);
       c.y = lerp(c.y, yt, k);
       mira(c, p, r, k);
-      Object.assign(B, { f: null, air: 0, ro: r, la: 0 });
+      Object.assign(B, { fis: null, air: 0, ro: r, la: 0 });
     } else {
-      const F = B.f || (B.f = FI.nueva(yt, Math.atan(p))), cv = Math.cos(c.vh), sv = Math.sin(c.vh),
+      const F = B.fis || (B.fis = FI.nueva(yt, Math.atan(p))), cv = Math.cos(c.vh), sv = Math.sin(c.vh),
         gr = (d, b, e) => groundH(c.x + co * d - si * b + cv * e, c.z + si * d + co * b + sv * e), suelo = (d, e = 0) => (gr(d, -tk, e) + gr(d, tk, e)) / 2 - 0.01,
         m = { v: c.v, gas: Math.max(0, c.gas || 0), freno: !!c.bk && c.v > 0.5, w: 0, b: false, busca: 0 };
       if (!F.toca) {   // en el aire acompaña el salto y al final busca la cuesta donde va a caer; frenando baja el morro y con gas lo sube
