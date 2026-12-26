@@ -140,6 +140,7 @@ async function empieza() {
       `WK.ph==='free'&&PASEO.de(R.x,R.z)[1]<-7.6&&canWalk(R.x,R.z)`],
     ['y volver trepando el muro', `R.h=WK.cy=R.h+Math.PI;setTimeout(()=>{IN.btn.exit=true;setTimeout(()=>{IN.btn.exit=false},120)},900)`, 3800,
       `WK.ph==='free'&&PASEO.de(R.x,R.z)[1]>-7.4&&canWalk(R.x,R.z)`],
+    ['varadero: al llegar desde el mapa sale el botón', `VARADERO.ve()`, 1200, `document.getElementById('bVar').style.display==='block'`],
     ['varadero: subirse a la grúa y que venga una lancha', `VARADERO.ve();VARADERO.entra()`, 2600, `WK.ph==='varadero'&&VARADERO.S.sl>0`],
     ['varadero: sacar la lancha del agua', `{const S=VARADERO.S;S.slT=99;Object.assign(S,{x:-6.3,z:0,h:Math.PI,y:VARMOD.GAN-VARMOD.H});VARADERO.accion();S.y=4}`, 700, `VARADERO.S.box>=0&&VARADERO.S.sl===0`],
     ['varadero: no se cae por el borde', `IN.kb.KeyW=true`, 4500, `(IN.kb.KeyW=false,VARADERO.S.x>-9.5&&!VARADERO.choca(VARADERO.S.x,VARADERO.S.z,VARADERO.S.h))`],

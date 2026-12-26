@@ -242,7 +242,7 @@ const VARADERO = (() => {
   const vivo = P => P.st && P.st.p && performance.now() - P.seen < 6000;
   const ocupa = () => Object.values(NET.peers).some(P => vivo(P) && P.st.vj && P.st.vj[5] === 1), cerca = () => {
     const [x, z] = local(R.x, R.z);
-    return Math.hypot(x - S.x, z - S.z) < 6.5;
+    return Math.hypot(x - S.x, z - S.z) < 10;
   };
   function entra() {
     if (S.on || !GAME.running || ocupa()) return;
