@@ -266,7 +266,7 @@ const MOTOX = (() => {
         c.z = z;
       } else B.dv *= -0.2;
       CAR = C;
-      B.dv -= Math.sign(B.dv) * Math.min(Math.abs(B.dv), 7.5 * p);
+      B.dv -= Math.sign(B.dv) * Math.min(Math.abs(B.dv), 11 * p);
       c.h += B.dh * p;
       c.vh = c.h;
       B.dh *= Math.exp(-1.6 * p);
