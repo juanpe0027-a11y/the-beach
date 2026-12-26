@@ -16,6 +16,7 @@ const PLAT = (() => {
   function sup(x, z) { if (marAt(x, z) !== 1 && marAt(x, z) !== 3) return -9; for (const G of MAR.plat) { if (Math.abs(x - G.cx) > 9 || Math.abs(z - G.cz) > 9) continue; for (const b of G.b) { const [u, v] = loc(b, x, z); if (Math.abs(v) < 0.8 && u > 0 && u < 4.2) return lerp(-0.26, 0.16, smooth(0, 1.5, u)); } } return -9; }
   // conduciendo: cerca de una plaza vacía la cuna la guía, la frena y la para al fondo. Devuelve si va guiada
   function rail(C, dt, gas) {
+    if (C.K.zod) return false;   // la zodiac no cabe
     let b = C.ba; if (!b) { if (C.v < -0.05 && !en(C.x, C.z) || C.air || !marAt(C.x, C.z)) return false; b = L.find(q => { const [u, v] = loc(q, C.x, C.z); return u > FUERA && u < FIN + 0.4 && Math.abs(v) < 1.15 && Math.abs(angDiff(C.h, q.h)) < 0.65 && libre(q, C); }); if (!b) return false; C.ba = b; C.ep = loc(b, C.x, C.z)[0] > FIN - 0.25; if (!C.ep && C.v > 1) say('A LA PLATAFORMA<small>dale gas y sube sola</small>', 'info', 1.6); }
     let [u, v] = loc(b, C.x, C.z); const av = Math.abs(C.v), dentro = smooth(-2.6, -0.6, u), f = clamp(dt * (1.5 + 5 * dentro), 0, 1);
     if (C.v > 3.4) C.v = Math.max(3.4, C.v - 16 * dt); C.v -= Math.sign(C.v) * Math.min(av, (u > -1.2 ? gas < 0 ? 0.4 : gas > 0 ? 1.2 : 2.6 : 0.3) * dt); u += C.v * dt; v *= 1 - f; C.h += angDiff(C.h, b.h) * f; C.vh = C.h; C.st *= 1 - f * 0.8;

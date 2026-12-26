@@ -3,7 +3,19 @@
 //  EL VIENTO Y LOS MODOS: de dónde sopla, con qué fuerza, y lo que cambia entre kite, wing y pádel surf.
 //  Es el primero de los que antes formaban juego.js. Aquí están también los vectores de usar y tirar (tmp).
 // =====================================================================================
-SC.left = -34; SC.right = 34; SC.top = 34; SC.bottom = -34; SC.far = 220; SC.updateProjectionMatrix();
+SC.left = SC.bottom = -62; SC.right = SC.top = 62; SC.far = 300; SC.updateProjectionMatrix(); sun.shadow.bias = -0.0003;
+// las sombras se hacen en un cuadro de 124 m adelantado hacia donde miras, y en su borde se van apagando: así no aparecen de golpe al ir en coche
+const SOMBRA_DEL = 38, SOMBRA_V = V3();
+function sombraDelante(p) {
+  camera.getWorldDirection(SOMBRA_V).setY(0);
+  if (SOMBRA_V.lengthSq() > 1e-4) SOMBRA_V.normalize();
+  sun.target.position.copy(p).addScaledVector(SOMBRA_V, SOMBRA_DEL);
+  sun.position.copy(sun.target.position).addScaledVector(SUN_DIR, 130);
+  sun.target.updateMatrixWorld();
+}
+T.ShaderChunk.shadowmap_pars_fragment = T.ShaderChunk.shadowmap_pars_fragment.replace(') * 0.2;', `) * 0.2;
+        vec2 borde = min(shadowCoord.xy, 1.0 - shadowCoord.xy);
+        shadow = mix(1.0, shadow, smoothstep(0.0, 0.13, min(borde.x, borde.y)));`);
 const tmp = { a: V3(), b: V3(), c: V3(), d: V3(), H: V3(), n: V3(), m: new T.Matrix4(), q: new T.Quaternion() };
 const DEG = Math.PI / 180;
 const angDiff = (a, b) => { let d = b - a; d -= TAU * Math.round(d / TAU); return d; };

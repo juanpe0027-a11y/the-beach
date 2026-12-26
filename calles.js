@@ -28,11 +28,24 @@ const urbSolid = (x, z) => { const c = URB.cls(x, z); return c === 3 || c === 6;
 const nearAcc = (x, z, r) => URB.acc.some(l => { for (let i = 1; i < l.length; i++) { const [a, b] = l[i - 1], [c, d] = l[i], u = c - a, v = d - b, k = clamp(((x - a) * u + (z - b) * v) / (u * u + v * v), 0, 1); if (Math.hypot(a + u * k - x, b + v * k - z) < r) return true; } return false; });
 
 const HUECO = [-1273.9, -1265.2]; for (let x = Math.ceil(HUECO[0]) - 0.5; x < HUECO[1]; x++) for (let z = 97.5; z < 104; z++) if (URB.cls(x, z) === 3) URB.inCell(x, z, 2);
+// las dos entradas de coches de la urbanización de la avenida: hueco en el seto y la puerta de reja abierta hacia dentro
+const PORTONES = [[470.3, 216.63, 477.6, 218.71], [540.6, 236.7, 548.6, 238.97]];
+for (const [a, b, c, d] of PORTONES) {
+  const L = Math.hypot(c - a, d - b), u = (c - a) / L, v = (d - b) / L;
+  for (let t = 0.2; t < L - 0.2; t += 0.25) for (let o = -1.2; o <= 1.2; o += 0.3) {
+    const x = a + u * t - v * o, z = b + v * t + u * o;
+    if (URB.cls(x, z) === 3) URB.inCell(x, z, 1);
+  }
+}
 // por el circuito de buggys (pista-trazado.js) no pasa ningún camino
 for (let x = -140.5; x < 70; x++) for (let z = 95.5; z < 225; z++) {
   const c = URB.cls(x, z);
   if (c && c !== 7 && TRAZO.en(x, z, 3)) URB.inCell(x, z, 0);
 }
+const anteEntrada = (x, z) => PORTONES.some(([a, b, c, d]) => {   // ahí no aparca nadie
+  const L = Math.hypot(c - a, d - b), u = (c - a) / L, v = (d - b) / L, t = (x - a) * u + (z - b) * v, o = (z - b) * u - (x - a) * v;
+  return t > -1.5 && t < L + 1.5 && o > -17 && o < 5;
+});
 function buildCalles() {
   const { D, i16, u32, cls } = URB, K = i => clamp(Math.floor((i + 2560) / 512), 0, 9);
   const shade = (c, a, r) => { for (let i = 0; i < a; i++) { c.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,255,255'},${(Math.random() * r).toFixed(3)})`; const s = 1 + Math.random() * 3; c.fillRect(Math.random() * 1024, Math.random() * 1024, s, s); } }, RP = { repeat: true };
@@ -106,7 +119,30 @@ function buildCalles() {
     const [a, b, c, d] = [B2[i] / 10, B2[i + 1] / 10, B2[i + 2] / 10, B2[i + 3] / 10], t = B2[i + 4], u0 = Math.min(a, c), u1 = Math.max(a, c), [g0, g1] = HUECO; if (b < 97 || b > 103.5 || d < 97 || d > 103.5 || u1 < g0 || u0 > g1 || u1 - u0 < 1) { TP.push([a, b, c, d, t, i]); continue; }
     const at = x => [x, b + (d - b) * (x - a) / (c - a)], [l, r] = a < c ? [[a, b], [c, d]] : [[c, d], [a, b]]; if (u0 < g0 - 0.3) TP.push([...l, ...at(g0), t, i]); if (u1 > g1 + 0.3) TP.push([...at(g1), ...r, t, i]);
   }
+  for (const [a, b, c, d] of PORTONES) {   // se parte la tapia que pasa por ahí y se ponen los pilares y las dos hojas
+    const L = Math.hypot(c - a, d - b), u = (c - a) / L, v = (d - b) / L, H = L / 2 - 0.3, y = gH0((a + c) / 2, (b + d) / 2), V = [0.05, 0.24, 0.13], B = [0.93, 0.92, 0.88];
+    const k = TP.findIndex(([p, q, r, s, t]) => {
+      const m = Math.hypot(r - p, s - q), w = ((a - p) * (r - p) + (b - q) * (s - q)) / m;
+      return (t & 15) === 1 && w > 0 && w < m && Math.abs((a - p) * (s - q) - (b - q) * (r - p)) / m < 0.6;
+    });
+    if (k >= 0) {
+      const [p, q, r, s, t, i] = TP.splice(k, 1)[0], alReves = (r - p) * u + (s - q) * v < 0;
+      TP.push([p, q, ...(alReves ? [c, d] : [a, b]), t, i], [...(alReves ? [a, b] : [c, d]), r, s, t, i]);
+    }
+    for (const [x, z, s] of [[a, b, 1], [c, d, -1]]) {
+      const M = part('muro', x), X = x + u * s * 0.3, Z = z + v * s * 0.3;
+      slab(M, x - u * 0.28, z - v * 0.28, x + u * 0.28, z + v * 0.28, y - 0.2, 2.5, 0.28, B);
+      slab(M, x - u * 0.34, z - v * 0.34, x + u * 0.34, z + v * 0.34, y + 2.3, 0.1, 0.34, B);
+      const e = [X, Z, X - v * H, Z + u * H];
+      slab(M, ...e, y + 0.12, 0.38, 0.03, V);
+      slab(M, ...e, y + 1.75, 0.06, 0.03, V);
+      for (let q = 0; q <= H; q += 0.17) slab(M, X - v * q - u * 0.012, Z + u * q - v * 0.012, X - v * q + u * 0.012, Z + u * q + v * 0.012, y + 0.5, 1.25, 0.012, V);
+      for (let q = 0.4; q <= H; q += 0.8) OBST.push([X - v * q, Z + u * q, 0.12]);
+      OBST.push([x, z, 0.35]);
+    }
+  }
   for (const [a, b, c, d, B24, i] of TP) {
+    if (FARO.suyo(a, b, c, d)) continue;   // el muro del faro lo pone faro.js
     const ty = B24 & 15, k = B24 >> 4; if (IS_MOBILE && ty === 0 && b > 300) continue;
     const y = Math.min(gH0(a, b), gH0(c, d)) - 0.1, M = part('muro', a), col = COL[k];
     if (ty === 2) { slab(part('puerta', a), a, b, c, d, y + 0.12, 1.85, 0.03, DOOR[k], 1.2, 1.85); const L = Math.hypot(c - a, d - b), u = (c - a) / L * 0.2, v = (d - b) / L * 0.2; slab(M, a - u, b - v, a + u, b + v, y, 2.25, 0.2, col); slab(M, c - u, d - v, c + u, d + v, y, 2.25, 0.2, col); }
@@ -171,14 +207,14 @@ function buildCalles() {
   };
   for (const o of APARCA.AUTOS) { if (o.k in cl) cl[o.k].push({ x: o.x, y: gH0(o.x, o.z) + 0.05, z: o.z, ry: -o.h, c: PC[o.c] }); aparcado(o.x, o.z, o.h, o.l, o.w); }
   for (let i = 0; i < B4.length; i += 5) {
-    const x = B4[i] / 10, z = B4[i + 1] / 10, a = B4[i + 2] / 1000; if (estorba(x, z, a) || deCupe(x, z) || APARCA.dentro(x, z)) continue; { const [q, d] = BARF.inv(x, z); if (d > 0 && d < 11.5 && q > 0.5 && q < 18.5) continue; } if (IS_MOBILE && (z > 330 || (i / 5) % 3 === 2)) continue; cl[B4[i + 3]].push({ x, y: gH0(x, z) + 0.04, z, ry: -a, c: PC[B4[i + 4]] });
+    const x = B4[i] / 10, z = B4[i + 1] / 10, a = B4[i + 2] / 1000; if (estorba(x, z, a) || anteEntrada(x, z) || deCupe(x, z) || APARCA.dentro(x, z)) continue; { const [q, d] = BARF.inv(x, z); if (d > 0 && d < 11.5 && q > 0.5 && q < 18.5) continue; } cl[B4[i + 3]].push({ x, y: gH0(x, z) + 0.04, z, ry: -a, c: PC[B4[i + 4]] });
     aparcado(x, z, a);
   }
   const cm = new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.15, clearcoat: 0.6, clearcoatRoughness: 0.15 }); 
   // de lejos, un coche sencillo (cabe dentro del bueno); el bueno solo se dibuja a menos de cien y pico metros
   const lo = [[3.9, 0.6, 1.62, 0.95, 1.5, 0.4], [4.3, 0.58, 1.68, 0.93, 1.9, 0.44], [4.1, 0.64, 1.74, 1.06, 1.8, 0.52]].map(([l, h, w, y, c, k]) => mergeParts([[new T.BoxGeometry(l, h, w), 0xffffff, [0, y - h / 2 - 0.03, 0]], [new T.BoxGeometry(c + 0.5, k, w - 0.25), 0x232a31, [-0.45, y + k / 2 - 0.05, 0]], [new T.BoxGeometry(c, 0.05, w - 0.35), 0xffffff, [-0.6, y + k - 0.04, 0]], [new T.BoxGeometry(l * 0.8, 0.3, w - 0.15), 0x15161a, [0, 0.18, 0]]]));
   const lm = MAT(0xffffff, 0.5, 0.1, { vertexColors: true });
-  cl.forEach((l, i) => { instChunks(lo[i], lm, l); const by = {}; for (const o of l) (by[Math.floor(o.x / 96) + '_' + Math.floor(o.z / 96)] ||= []).push(o); for (const [k, q] of Object.entries(by)) { const m = inst(CG[i], cm, q, world, !IS_MOBILE), [a, b] = k.split('_'); m.visible = false; URB.near.push([m, a * 96 + 48, b * 96 + 48]); } });
+  cl.forEach((l, i) => { instChunks(lo[i], lm, l); const by = {}; for (const o of l) (by[Math.floor(o.x / 96) + '_' + Math.floor(o.z / 96)] ||= []).push(o); for (const [k, q] of Object.entries(by)) { const m = inst(CG[i], cm, q, world, true), [a, b] = k.split('_'); m.visible = false; URB.near.push([m, a * 96 + 48, b * 96 + 48]); } });
   // ---- el seto bajo que separa el paseo de la arena, con sus huecos en las pasarelas
   const hg = []; for (const [P, off] of [[URB.pc, -5.9], [URB.pp, -5.3]]) for (const q of along(P, 1.15, off)) { const k = Math.abs(q.x * 7.31 % 1); if (cls(q.x, q.z) || nearAcc(q.x, q.z, 2.4) || k > 0.93 || P === URB.pp && q.x < 640) continue; hg.push({ x: q.x, y: gH0(q.x, q.z) + 0.32, z: q.z + (k - 0.5) * 0.3, ry: k * 6, sx: 0.85, sy: 0.55 + 0.35 * k, sz: 0.62, c: [0xe2ecc2, 0xd2e0b0, 0xc4d8b4][k * 3 | 0] }); }
   // ---- terrazas: mesa, cuatro sillas y sombrilla blanca
@@ -189,4 +225,4 @@ function buildCalles() {
     for (const q of along(P, 3.6, off)) if (q.x > xa && q.x < xb && cls(q.x, q.z) === 2 && groundC(q.x, q.z) !== G_.BUILD && !OBST.some(o => Math.hypot(o[0] - q.x, o[1] - q.z) < 1.4)) { tt.push({ x: q.x, y: groundH(q.x, q.z), z: q.z, ry: -q.a }); OBST.push([q.x, q.z, 1.05]); }
   tt.mv = { r: 1, ma: 34, tu: 4, al: 0.4 }; instChunks(mergeParts(st), MAT(0xffffff, 0.75, 0, V), tt, true); return hg;
 }
-function updateCalles() { const p = camera.position, d = IS_MOBILE ? 95 : 150, h = p.y > 60; for (const [m, x, z, r = d] of URB.near) m.visible = !h && Math.abs(x - p.x) < r && Math.abs(z - p.z) < r; }
+function updateCalles() { const p = camera.position, d = IS_MOBILE ? 135 : 210, h = p.y > 60; for (const [m, x, z, r = d] of URB.near) m.visible = !h && Math.abs(x - p.x) < r && Math.abs(z - p.z) < r; }

@@ -53,34 +53,53 @@
       const i = G.p.length / 3, t = r * tam * az(0.85, 1.2); for (const [p, d] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { v.copy(n).multiplyScalar(r * 0.62).addScaledVector(u, p * t).addScaledVector(w, d * t); v.y *= ap; v.x += gx; v.y += gy; v.z += gz; o.copy(v).sub(cen); o.y *= 1.5; o.normalize().multiplyScalar(0.55).addScaledVector(n, 0.6); o.y += 0.22; o.normalize(); const luz = clamp(0.5 + 0.36 * n.y + 0.75 * (v.y - cen.y) + 0.5 * Math.hypot(v.x, v.z), 0.42, 1.15); G.v(v.x, v.y, v.z, o.x, o.y, o.z, (p + 1) / 2, (d + 1) / 2, luz); } G.quad(i, i + 1, i + 2, i + 3);
     } const g = G.build(), c = g.attributes.color; if (c) for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * E.tono[0], c.getY(i) * E.tono[1], c.getZ(i) * E.tono[2]); return g;
   }
-  function madera(E) {   // tronco algo torcido y una rama hasta cada grupo de hojas
+  function madera(E, lt = 9, lr = 5) {   // tronco algo torcido y una rama hasta cada grupo de hojas
     const G = new Geo(), tubo = (P, r0, r1, l) => { const b = G.p.length / 3, d = V3(), X = V3(), Z = V3(), N = P.length; for (let i = 0; i < N; i++) { d.copy(P[Math.min(N - 1, i + 1)]).sub(P[Math.max(0, i - 1)]).normalize(); X.crossVectors(d, Math.abs(d.z) > 0.9 ? UP : V3(0, 0, 1)).normalize(); Z.crossVectors(X, d); const r = lerp(r0, r1, i / (N - 1)); for (let k = 0; k <= l; k++) { const a = k / l * TAU, x = X.x * Math.cos(a) + Z.x * Math.sin(a), y = X.y * Math.cos(a) + Z.y * Math.sin(a), z = X.z * Math.cos(a) + Z.z * Math.sin(a); G.v(P[i].x + x * r, P[i].y + y * r, P[i].z + z * r, x, y, z, k / l * 2, P[i].y * 5, 1); } } for (let i = 0; i < N - 1; i++) for (let k = 0; k < l; k++) { const p = b + i * (l + 1) + k; G.quad(p, p + 1, p + l + 2, p + l + 1); } };
-    const cima = V3(0.02, E.tr, -0.015); tubo([V3(0, -0.02, 0), V3(0, 0.03, 0), V3(-0.012, E.tr * 0.45, 0.012), cima], E.ro * 1.35, E.ro * 0.72, 9);
-    for (const [x, y, z, r] of E.g) { const f = V3(x, y - r * 0.15, z), a = cima.clone(); a.y -= az(0, 0.1) * E.tr; const m = a.clone().lerp(f, 0.5); m.y -= Math.hypot(x, z) * 0.16; tubo([a, m, f], E.ro * 0.42, E.ro * 0.12, 5); } return G.build();
+    const cima = V3(0.02, E.tr, -0.015); tubo([V3(0, -0.02, 0), V3(0, 0.03, 0), V3(-0.012, E.tr * 0.45, 0.012), cima], E.ro * 1.35, E.ro * 0.72, lt);
+    for (const [x, y, z, r] of E.g) { const f = V3(x, y - r * 0.15, z), a = cima.clone(); a.y -= az(0, 0.1) * E.tr; const m = a.clone().lerp(f, 0.5); m.y -= Math.hypot(x, z) * 0.16; tubo([a, m, f], E.ro * 0.42, E.ro * 0.12, lr); } return G.build();
   }
 
   // ---- dónde están: se leen de las copas que ya hay (los árboles son los de 14 o 9 planos; el resto son matas y setos)
   const copas = []; world.traverse(o => { if (o.isInstancedMesh && MAQ.copas.has(o.material)) copas.push(o); });
   const NT = Math.max(...copas.map(m => m.geometry.attributes.position.count)), deArbol = copas.filter(m => m.geometry.attributes.position.count === NT), A = new T.Matrix4(), P = V3(), Q = new T.Quaternion(), S = V3(), L = [];
   const troncos = new Map(); world.traverse(o => { if (o.isInstancedMesh && o.material.color && o.material.color.getHex() === 0x6b5641 && o.material.roughness === 0.95) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, A); troncos.set(A.elements[12].toFixed(1) + '_' + A.elements[14].toFixed(1), [o, i, A.clone()]); } });
-  const NADA = new T.Matrix4().makeScale(0, 0, 0), LEJOS = IS_MOBILE ? 38 : 85, CABEN = 160;
+  const NADA = new T.Matrix4().makeScale(0, 0, 0), LEJOS = IS_MOBILE ? 40 : 85, CABEN = 160;
   // de lejos: una malla por especie y trozo de costa, en el sitio de la de antes
-  const lejosG = ESP.map(E => copa(E, IS_MOBILE ? 2 : 3, 1.0)), lejosM = ESP.map(E => follaje(E.map)), lejos = [], cercaG = ESP.map(E => [copa(E, IS_MOBILE ? 8 : 15, 0.72), madera(E)]);
+  const lejosG = ESP.map(E => copa(E, IS_MOBILE ? 4 : 5, 0.88)), lejosT = ESP.map(E => madera(E, 5, 3)), lejosM = ESP.map(E => follaje(E.map)), lejos = [], cercaG = ESP.map(E => [copa(E, IS_MOBILE ? 8 : 15, 0.72), madera(E)]);
+  const mad = MAT(0xffffff, 0.95, 0, { map: corteza, vertexColors: true });   // el mismo tronco de cerca y de lejos: si no, se ve cambiar al acercarse
   for (const m of deArbol) {
     const por = [[], [], []]; for (let i = 0; i < m.count; i++) {
       m.getMatrixAt(i, A); A.decompose(P, Q, S); const c = new T.Color(1, 1, 1); if (m.instanceColor) m.getColorAt(i, c); const y0 = groundH(P.x, P.z), H = Math.max(2.2, P.y - y0 + S.y * 1.05), k = Math.abs(Math.sin(P.x * 12.9898 + P.z * 78.233) * 43758.5453) % 1, zona = Math.sin(P.x * 0.012) + Math.sin(P.z * 0.021 + P.x * 0.005);
       const e = H < 3.4 ? 1 : zona + k > 0.9 ? 0 : k < 0.62 ? 1 : 2, an = clamp(S.x / (H * [0.43, 0.37, 0.27][e]), 0.75, 1.35), q = { e, x: P.x, z: P.z, c, cerca: false, M: new T.Matrix4().compose(V3(P.x, y0, P.z), new T.Quaternion().setFromAxisAngle(UP, k * TAU), V3(H * an, H, H * an)), tr: troncos.get(P.x.toFixed(1) + '_' + P.z.toFixed(1)) }; por[e].push(q); L.push(q);
     }
-    por.forEach((l, e) => { if (!l.length) return; const n = new T.InstancedMesh(lejosG[e], lejosM[e], l.length); l.forEach((q, i) => { n.setMatrixAt(i, q.M); n.setColorAt(i, q.c); q.le = [n, i]; }); n.castShadow = m.castShadow; n.receiveShadow = m.receiveShadow; n.visible = false; world.add(n); lejos.push(n); });
+    por.forEach((l, e) => { if (!l.length) return; const n = new T.InstancedMesh(lejosG[e], lejosM[e], l.length); l.forEach((q, i) => { n.setMatrixAt(i, q.M); n.setColorAt(i, q.c); q.le = [n, i]; });
+      const t = new T.InstancedMesh(lejosT[e], mad, l.length);
+      l.forEach((q, i) => {
+        t.setMatrixAt(i, q.M);
+        q.lt = [t, i];
+      });
+      t.castShadow = t.receiveShadow = true;
+      t.visible = false;
+      world.add(t);
+      lejos.push(t);
+      n.castShadow = m.castShadow; n.receiveShadow = m.receiveShadow; n.visible = false; world.add(n); lejos.push(n); });
   }
-  const mad = MAT(0xffffff, 0.95, 0, { map: corteza, vertexColors: true }), cerca = ESP.map((E, i) => [[cercaG[i][0], follaje(E.map, true)], [cercaG[i][1], mad]].map(([g, m], k) => { const n = new T.InstancedMesh(g, m, CABEN); if (!k) n.setColorAt(0, new T.Color(1, 1, 1)); n.count = 0; n.visible = false; n.frustumCulled = false; n.castShadow = n.receiveShadow = true; world.add(n); return n; }));
+  const cerca = ESP.map((E, i) => [[cercaG[i][0], follaje(E.map, true)], [cercaG[i][1], mad]].map(([g, m], k) => { const n = new T.InstancedMesh(g, m, CABEN); if (!k) n.setColorAt(0, new T.Color(1, 1, 1)); n.count = 0; n.visible = false; n.frustumCulled = false; n.castShadow = n.receiveShadow = true; world.add(n); return n; }));
   const hojasP = new Set(); world.traverse(o => { if (o.isInstancedMesh && o.material.map && o.material.alphaTest === 0.35 && o.material.roughness === 0.8) hojasP.add(o.material); }); const deP = new Map([...hojasP].map(m => [m, m.map]));
 
+  let viejos = false;
   let si = false; function reparte() {
     const p = camera.position, n = [0, 0, 0], sucio = new Set();
     for (const q of L) {
       const c = si && p.y < 60 && Math.hypot(q.x - p.x, q.z - p.z) < LEJOS + (q.cerca ? 5 : 0) && n[q.e] < CABEN; if (c) { const [a, b] = cerca[q.e], i = n[q.e]++; a.setMatrixAt(i, q.M); a.setColorAt(i, q.c); b.setMatrixAt(i, q.M); }
-      if (c !== q.cerca) { q.cerca = c; q.le[0].setMatrixAt(q.le[1], c ? NADA : q.M); sucio.add(q.le[0]); if (q.tr) { q.tr[0].setMatrixAt(q.tr[1], c ? NADA : q.tr[2]); sucio.add(q.tr[0]); } }
+      if (c !== q.cerca) { q.cerca = c; q.le[0].setMatrixAt(q.le[1], c ? NADA : q.M); sucio.add(q.le[0]); q.lt[0].setMatrixAt(q.lt[1], c ? NADA : q.M); sucio.add(q.lt[0]); }
+    }
+    if (viejos !== si) {   // los palos de antes, solo si las mejoras están apagadas
+      viejos = si;
+      for (const q of L) if (q.tr) {
+        q.tr[0].setMatrixAt(q.tr[1], si ? NADA : q.tr[2]);
+        sucio.add(q.tr[0]);
+      }
     }
     cerca.forEach(([a, b], e) => { a.count = b.count = n[e]; a.visible = b.visible = n[e] > 0; a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = a.instanceColor.needsUpdate = true; }); for (const m of sucio) m.instanceMatrix.needsUpdate = true;
   }

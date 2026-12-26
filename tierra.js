@@ -507,12 +507,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
   const light = (x, z, c, y = 3) => { const t = new T.Mesh(new T.CylinderGeometry(0.7, 1, 6, 14), MAT(c, 0.5)); t.position.set(x, y + 3, z); t.castShadow = true; world.add(t); const l = new T.Mesh(new T.CylinderGeometry(0.5, 0.5, 1.1, 10), MAT(0xffffff, 0.3, 0, { emissive: c, emissiveIntensity: 0.8 })); l.position.set(x, y + 6.6, z); world.add(l); };
   light(-413, -275, 0xc7302c); light(-386, -134, 0x2e8b45, 1.8);
 
-  // ---- el Faro de Canet
-  {
-    const g = new T.Group(); g.position.set(-557, groundH(-557, 345), 345); world.add(g); const st = MAT(0xe9e2d2, 0.85), dk = MAT(0x4a5a63, 0.4, 0.5);
-    box(14, 6, 14, st, 0, 3, 0, g); const tw = new T.Mesh(new T.CylinderGeometry(2.1, 3, 24, 8), st); tw.position.y = 17; g.add(tw); const ba = new T.Mesh(new T.CylinderGeometry(3, 2.2, 1, 16), st); ba.position.y = 29.3; g.add(ba);
-    const lt = new T.Mesh(new T.CylinderGeometry(1.4, 1.4, 2.6, 12), MAT(0xbfe0ea, 0.05, 0.3)); lt.position.y = 31.1; g.add(lt); const cu = new T.Mesh(new T.SphereGeometry(1.6, 16, 8, 0, TAU, 0, Math.PI / 2), dk); cu.position.y = 32.4; g.add(cu); rod(V3(0, 33.5, 0), V3(0, 36, 0), 0.05, dk, g);
-  }
+  FARO.pon();   // el Faro de Canet (faro.js)
 
   // ---- el Pantalán, mezcla del viejo y el de hoy (lo pidió el usuario): los pilares viejos de tres en tres con su viga, falta alguno,
   //      trozos de tablero a mitad y la plataforma del final, separada en el mar

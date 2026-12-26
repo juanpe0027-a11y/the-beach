@@ -250,7 +250,7 @@ const APARCA = (() => {
     // ---- autocaravanas y campers (los coches los pone calles.js con los demás). Las de los dos parkings nuevos, con menos detalle de lejos
     const y = o => { let a = -9; for (const u of [-1, 0, 1]) a = Math.max(a, gH0(o.x + Math.cos(o.h) * u * o.l * 0.6, o.z + Math.sin(o.h) * u * o.l * 0.6)); return a + 0.055; }, L = AUTOS.filter(o => o.k in TIPO).map(o => ({ ...o, y: y(o), ry: -o.h })), sm = !IS_MOBILE, xm = MAT(0xffffff, 0.45, 0.1, { vertexColors: true }), pm = MAT(0xffffff, 0.15, 0.1, { map: placaT() }), PI = {};
     inst(bicis(), xm, [{ ...L.find(o => o.v), c: 0xffffff }], world, sm);
-    const cerca = (m, l) => { const x = l.reduce((a, o) => a + o.x, 0) / l.length, z = l.reduce((a, o) => a + o.z, 0) / l.length; m.visible = false; URB.near.push([m, x, z, IS_MOBILE ? 58 : 150]); };
+    const cerca = (m, l) => { const x = l.reduce((a, o) => a + o.x, 0) / l.length, z = l.reduce((a, o) => a + o.z, 0) / l.length; m.visible = false; URB.near.push([m, x, z, IS_MOBILE ? 95 : 190]); };
     for (const k in TIPO) {
       const g = cuerpo(TIPO[k]), gn = cuerpo(TIPO[k], IS_MOBILE ? 4 : 2), gl = cuerpo(TIPO[k], 9), ex = extras(k), top = TIPO[k].P[TIPO[k].P.length - 1][0], ps = new T.PlaneGeometry(0.72, 1.36); ps.rotateX(-Math.PI / 2); ps.rotateY(Math.PI / 2); ps.translate(TIPO[k].sol, top + 0.062, 0);
       const grupos = {}; for (const o of L) if (o.k === k) (grupos[(k === 'camper' ? o.v : o.c) + '|' + (!o.n ? 0 : o.x < 1050 ? 1 : o.x < 1170 ? 2 : 3)] ||= []).push(o);

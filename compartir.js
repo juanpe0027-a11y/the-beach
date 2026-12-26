@@ -46,7 +46,7 @@ const SH = (() => {
     for (let i = 0; i < CARS.length; i++) { const c = CARS[i], P = c.who && NET.peers[c.who], j = P && live(P) && P.st.j; if (!j || j[10] < 0.95 || Math.abs(j[8]) > 1.6 || Math.hypot(R.x - c.x, R.z - c.z) > (c.K.ski ? 4.5 : c.K.l + 1.6) || lleno(c.who, i) || c.m.sled && !tumbado(c.who)) continue; return { id: c.who, i }; } return null;
   }
   const tumbado = id => Object.values(NET.peers).some(P => live(P) && P.st.sl === id);   // en las de rescate, el de detrás va siempre tumbado en la camilla
-  const letrero = o => (CARS[o.i].K.ski ? 'MONTAR CON ' : 'SUBIR CON ') + String((NET.peers[o.id].st || {}).n || 'el otro').toUpperCase().slice(0, 10);
+  const letrero = o => (CARS[o.i].K.ski && !CARS[o.i].K.zod ? 'MONTAR CON ' : 'SUBIR CON ') + String((NET.peers[o.id].st || {}).n || 'el otro').toUpperCase().slice(0, 10);
   function empieza(o) { const c = CAR = CARS[o.i], oc = van(o.id, o.i); o.k = [0, 1, 2].find(k => !oc.includes(k)) || 0; WK.pa = o; WK.sf = [R.x, R.y, R.z]; WK.press = true; WK.camT = 9; WK.near = WK.car = false; WK.item = WK.ns = WK.ps = null; WK.sp = WK.cr = 0; if (c.K.cap && WK.gear && !LOAD.on && Math.hypot(WK.gear.x - c.x, WK.gear.z - c.z) < 12) loadGear(); setPh('pass'); sfxThump(70, 0.3, 0.2); say('VAS CON ' + nom(o.id).toUpperCase() + '<small>si se baja, lo llevas tú</small>', 'clean', 2.6); }
   // ibas en la camilla y se ha ido quien conducía: subes tú a la moto
   function hereda(i) { const c = CARS[i]; if (!c || !c.K.ski || c.who || c.onT || c.npc || groundH(c.x, c.z) > -0.3) return false; CAR = c; WK.sled = null; coge(); return true; }
@@ -59,11 +59,16 @@ const SH = (() => {
     if (!c.who) { WK.lost = (WK.lost || 0) + dt; if (P && P.st && P.st.pc && P.st.pc[2].some(q => q[3] === 5)) suelta('OS HAN PILLADO<small>la policía se queda el ' + c.K.n.toLowerCase() + '</small>'); else if (WK.lost > 0.25) coge(); return; }
     WK.lost = 0; WK.pa.id = c.who; R.v = Math.abs(c.v); R.x = c.x; R.z = c.z; R.y = c.y; R.h = c.h;
     const cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0); WK.cy += cx * 2.4 * dt; WK.cp = clamp(lerp(WK.cp, 0.22, dt * 0.6) - IN.R.y * 1.4 * dt, -0.02, 1.1); WK.camT = Math.abs(cx) > 0.05 ? 0 : WK.camT + dt; if (WK.camT > 1.2) WK.cy += angDiff(WK.cy, c.h) * clamp(dt * Math.min(1, WK.camT - 1.2) * 2, 0, 1);
-    const act = IN.btn.jump || IN.btn.exit || k.Enter; if (act && !WK.press && WK.t > 0.8) { if (c.K.ski ? groundH(c.x, c.z) < -1.6 : Math.abs(c.v) > 4) say(c.K.ski ? 'AQUÍ CUBRE<small>espera a estar cerca de la arena</small>' : 'VAIS MUY RÁPIDO<small>espera a que frene</small>', 'info', 2); else { suelta(); return; } } WK.press = act; RIDER.pos.set(R.x, 0, R.z);
+    const act = IN.btn.jump || IN.btn.exit || k.Enter; if (act && !WK.press && WK.t > 0.8) { if (c.K.ski ? groundH(c.x, c.z) < -1.6 && !pantalanJunto(c) : Math.abs(c.v) > 4) say(c.K.ski ? 'AQUÍ CUBRE<small>espera a estar cerca de la arena</small>' : 'VAIS MUY RÁPIDO<small>espera a que frene</small>', 'info', 2); else { suelta(); return; } } WK.press = act; RIDER.pos.set(R.x, 0, R.z);
   }
-  function asiento(c, k = 0) { const s = c.K.seat; SP.p.set(...(k && c.K.pl ? [s[0] - 0.7, s[1] + 0.04, k === 1 ? s[2] : -s[2]] : c.K.bike ? [s[0] - (c.K.pie ? 0.26 : 0.34), s[1] + (c.K.pie ? 0 : 0.05), 0] : c.K.ski ? [s[0] - 0.46, s[1] + 0.05, 0] : c.K.quad ? [s[0] - 0.4, s[1] + 0.06, 0] : [s[0], s[1], -s[2]])).applyQuaternion(c.m.g.quaternion).add(c.m.g.position); SP.q.copy(c.m.g.quaternion); return SP; }
+  function asiento(c, k = 0) { const s = c.K.seat; SP.p.set(...(c.K.plazas ? c.K.plazas[k] : k && c.K.pl ? [s[0] - 0.7, s[1] + 0.04, k === 1 ? s[2] : -s[2]] : c.K.bike ? [s[0] - (c.K.pie ? 0.26 : 0.34), s[1] + (c.K.pie ? 0 : 0.05), 0] : c.K.ski ? [s[0] - 0.46, s[1] + 0.05, 0] : c.K.quad ? [s[0] - 0.4, s[1] + 0.06, 0] : [s[0], s[1], -s[2]])).applyQuaternion(c.m.g.quaternion).add(c.m.g.position); SP.q.copy(c.m.g.quaternion); return SP; }
   function postura(i, t) {
-    const c = CARS[i], C = CAR; CAR = c; poseSeat(0, t, c.K.quad); CAR = C; const b = 0.01 * Math.sin(t * 7);
+    const c = CARS[i], C = CAR;
+    if (c.K.quad && c.K.quad.va) {
+      c.K.quad.va(0, t);
+      return;
+    }
+    CAR = c; poseSeat(0, t, c.K.quad); CAR = C; const b = 0.01 * Math.sin(t * 7);
     if (c.K.quad) { for (const [A, E, S, s] of [[J.aF, J.eF, J.sF, 1], [J.aB, J.eB, J.sB, -1]]) { A.set(s * 0.17, (c.K.bike ? J.ch.y - 0.22 : 1.13) + b, 0.3); E.lerpVectors(S, A, 0.5); E.x += s * 0.14; E.y -= 0.05; } J.gF = J.gB = 0.8; }   // agarrado a quien conduce
     else { J.aF.set(0.16, 0.66 + b, 0.34); J.aB.set(-0.16, 0.66 + b, 0.34); J.eF.set(0.3, 0.8, 0.08); J.eB.set(-0.3, 0.8, 0.08); J.gF = J.gB = 0.3; }
   }

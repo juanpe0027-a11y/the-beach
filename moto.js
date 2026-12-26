@@ -96,7 +96,7 @@ function placeSleds(t) {   // los de la camilla, pegados a su moto cuando ya se 
   for (const id in NET.peers) { const P = NET.peers[id]; if (!P.vis || !P.st || !P.st.sl) continue; const mine = P.st.sl === NET.id && WK.ph === 'drive' && CAR === MOTO, h = mine ? null : sledHost(P.st.sl), m = mine ? MOTO.m : h && h.m; if (!m) continue; const s = sledSeat(m); P.pos.copy(s.p); P.q.copy(s.q); P.vis.inn.position.copy(s.p); P.vis.inn.quaternion.copy(s.q); P.vis.inn.updateMatrixWorld(true); P.vis.label.position.set(s.p.x, s.p.y + 1.6, s.p.z); }
   if (WK.ph === 'sled') placeSled(t); if (window.__SH) SH.coloca(t);
 }
-function motoHome(L = MOTOS) { for (const M of L) if (!M.npc && !M.who && !(L.length > 1 && M.n && window.__SH && !SH.solo(M.x, M.z, 60))) Object.assign(M, M.agua ? PLAT.casa(M) && M.home : M.home, { ba: null, ep: false, n: M.n ? M.n + 1 : 0, tgt: null, onT: !M.agua, v: 0, vh: M.home.h, st: 0, vy: 0, air: false, lean: 0, fold: 1, used: false, y: M.agua ? 0.16 : groundH(M.home.x, M.home.z) + 0.38 }); }
+function motoHome(L = MOTOS) { for (const M of L) if (!M.npc && !M.who && !(L.length > 1 && M.n && window.__SH && !SH.solo(M.x, M.z, 60))) Object.assign(M, M.agua ? PLAT.casa(M) && M.home : M.home, { ba: null, ep: false, n: M.n ? M.n + 1 : 0, tgt: null, onT: !M.agua && !M.K.zod, v: 0, vh: M.home.h, st: 0, vy: 0, air: false, lean: 0, fold: 1, used: false, y: M.agua || M.K.zod ? 0.16 : groundH(M.home.x, M.home.z) + 0.38 }); }
 const seaward = (x, z) => inland(x, z) + Math.PI;
 // apoyada en el remolque, varada en la orilla o flotando con las olas
 function settleMoto(dt, C = MOTO) {
@@ -105,12 +105,12 @@ function settleMoto(dt, C = MOTO) {
   if (dt > 0 && !C.onT && WK.ph === 'drive' && CARU === C) {   // salta en las olas si va rápida
     const up = (y - C.ly) / dt; C.vy -= 9.8 * dt; const ny = C.y + C.vy * dt;
     if (ny > y + 0.02) { C.y = ny; C.air = C.y > y + 0.25; C.jt = (C.jt || 0) + dt; C.jm = Math.max(C.jm || 0, C.y - y); } else {
-      if (C.jt > 0.7 && C.jm > 0.9 && GAME.running) { const n = Math.round(C.jm * 120 + C.jt * 60); R.score += n; say('¡SALTO CON LA MOTO!<small>' + C.jm.toFixed(1).replace('.', ',') + ' m · +' + n + '</small>', 'clean', 1.6); } C.jt = C.jm = 0;
+      if (C.jt > 0.7 && C.jm > 0.9 && GAME.running) { const n = Math.round(C.jm * 120 + C.jt * 60); R.score += n; say('' + (C.K.zod ? '¡SALTO CON LA ZODIAC!' : '¡SALTO CON LA MOTO!') + '<small>' + C.jm.toFixed(1).replace('.', ',') + ' m · +' + n + '</small>', 'clean', 1.6); } C.jt = C.jm = 0;
       if (C.air && C.vy < -2) { sfxSplash(C.vy < -5 ? 1.1 : 0.5); if (C.vy < -5) sfxThump(70, 0.5, 0.25); for (let i = 0; i < (C.vy < -5 ? 60 : 24); i++) emit(C.x, C.y + 0.2, C.z, (Math.random() - 0.5) * 6, 1 + Math.random() * 2.5, (Math.random() - 0.5) * 6, 0.3, 0.8); } C.air = false; C.y = lerp(C.y, y, clamp(dt * 14, 0, 1)); C.upk = Math.max(up, (C.upk || 0) - 22 * dt);   // lo rápido que subía hace un momento: al pasar la cresta sale despedida con esa velocidad
       const go = C.upk > 1.7 && up < C.upk * 0.45; C.vy = (go ? clamp(C.upk * 0.9 + 0.8, 2, 7.2) : clamp(up, -2, 3.2)) * plane; if (go) { C.upk = 0; if (plane > 0.5) { C.y = Math.max(C.y, y) + 0.05; sfxThump(110, 0.3, 0.2); } } }
   } else { C.y = lerp(C.y, y, k); C.vy = 0; C.air = false; }
   C.ly = y; const p = (f - b) / 2.4 + C.pit + 0.05 * plane, q = (r - l) - C.lean, X = V3(c, p, s).normalize(), Z = V3(-s, q, c).normalize(), Y = V3().crossVectors(Z, X).normalize(); Z.crossVectors(X, Y);
-  C.q.slerp(basisQ(X, Y, Z), C.air ? k * 0.2 : k); C.m.g.position.set(C.x, C.y, C.z); C.m.g.quaternion.copy(C.q); C.m.swm.rotation.y = -C.st; C.m.g.updateMatrixWorld(true);
+  C.q.slerp(basisQ(X, Y, Z), C.air ? k * 0.2 : k); C.m.g.position.set(C.x, C.y, C.z); C.m.g.quaternion.copy(C.q); C.m.swm.rotation.y = C.K.zod ? C.st : -C.st; C.m.g.updateMatrixWorld(true);
   { const on = C.npc === 2 || CARU === C && (WK.ph === 'flip' && WK.t > 1 || WK.ph === 'sit' || WK.ph === 'drive' || WK.ph === 'off' || PL.on && PL.moto); if (dt > 0) C.fold = clamp(C.fold + (on ? -dt : dt) / 1.1, 0, 1); dressSled(C.m, C.fold); }
   if (!C.trl) return; const t = C.tr2; if (C.onT) { t.x = C.x; t.z = C.z; t.h = C.h; }
   const tc = Math.cos(t.h), ts = Math.sin(t.h), g0 = groundH(t.x + tc * 0.4, t.z + ts * 0.4), g1 = groundH(t.x - tc * 0.9, t.z - ts * 0.9), TX = V3(tc, (g0 - g1) / 1.3, ts).normalize(), TZ = V3(-ts, 0, tc); C.trl.position.set(t.x, groundH(t.x, t.z), t.z); C.trl.quaternion.copy(basisQ(TX, V3().crossVectors(TZ, TX), TZ));
@@ -123,18 +123,18 @@ function updateMoto(dt) {
   if (WK.ph === 'geton' && !C.onT && (groundH(C.x, C.z) < -1.05 || PLAT.en(C.x, C.z)) && groundH(R.x, R.z) > 0) {   // está a flote al lado de un pantalán: se sube de un salto
     const a = Math.atan2(C.z - R.z, C.x - R.x); R.h += clamp(angDiff(R.h, a), -8 * dt, 8 * dt); WK.sp = 0; if (t > 0.25) { C.p0 = [R.x, R.z]; C.vh = C.h; PL.keep = true; setPh('sit'); if (C.K.nm) say(C.K.nm + '<small>hasta ' + Math.round(C.K.mv * 3.6) + ' km/h · en el puerto, despacio</small>', 'info', 2.4); }
   } else if (WK.ph === 'geton') {
-    const [x, z] = carPt(end * 2.12, 0), d = Math.hypot(x - R.x, z - R.z), a = Math.atan2(z - R.z, x - R.x), look = Math.atan2(C.z - R.z, C.x - R.x);
+    const [x, z] = carPt(end * (C.K.em || 2.12), 0), d = Math.hypot(x - R.x, z - R.z), a = Math.atan2(z - R.z, x - R.x), look = Math.atan2(C.z - R.z, C.x - R.x);
     if (d > 0.22 && t < 3.5) { R.h += clamp(angDiff(R.h, a), -9 * dt, 9 * dt); WK.sp = lerp(WK.sp, Math.min(3, d * 2.8 + 0.4), clamp(dt * 6, 0, 1)); stepTo(a, Math.min(d, WK.sp * dt)); WK.gait += gaitRate(WK.sp) * dt; }
     else { WK.sp = 0; R.h += clamp(angDiff(R.h, look), -7 * dt, 7 * dt); if (Math.abs(angDiff(R.h, look)) < 0.1 || t > 4.5) { C.pe = end; C.pv = 0; C.px = R.x; C.pz = R.z; setPh('push'); say('¡AL AGUA CON ELLA!', 'info', 1.6); } }
     R.y = groundH(R.x, R.z);
   } else if (WK.ph === 'push') {
     const want = groundH(C.x, C.z), e = C.pe; C.pv = lerp(C.pv, C.onT ? 3 : 1.8, clamp(dt * 1.6, 0, 1)); WK.pu = ease(t / 0.5);
     if (t > 0.5) { C.x += Math.cos(sea) * C.pv * dt; C.z += Math.sin(sea) * C.pv * dt; C.h += clamp(angDiff(C.h, sea + (e > 0 ? Math.PI : 0)), -0.6 * dt, 0.6 * dt); WK.sp = C.pv; } else WK.sp = 0;
-    const [x, z] = carPt(e * 2.12, 0), q = ease(t / 0.5); R.x = lerp(C.px, x, q); R.z = lerp(C.pz, z, q); R.h += angDiff(R.h, C.h + (e > 0 ? Math.PI : 0)) * clamp(dt * 8, 0, 1); R.y = groundH(R.x, R.z);
+    const [x, z] = carPt(e * (C.K.em || 2.12), 0), q = ease(t / 0.5); R.x = lerp(C.px, x, q); R.z = lerp(C.pz, z, q); R.h += angDiff(R.h, C.h + (e > 0 ? Math.PI : 0)) * clamp(dt * 8, 0, 1); R.y = groundH(R.x, R.z);
     const g0 = WK.gait; WK.gait += gaitRate(WK.sp) * dt; if (Math.floor(g0 / Math.PI) !== Math.floor(WK.gait / Math.PI)) footfall(Math.floor(WK.gait / Math.PI) % 2 ? 1 : -1);
     WK.cy += angDiff(WK.cy, sea + 0.5) * clamp(dt * 1.2, 0, 1);
     if (C.onT && want < -0.45) { C.onT = false; sfxSplash(0.4); }   // flota y el remolque se queda en la orilla
-    if (want < -0.8 || t > 60) { C.p0 = [R.x, R.z]; C.vh = C.h; WK.pu = 0; setPh('flip'); }
+    if (want < -0.8 || t > 60) { C.p0 = [R.x, R.z]; C.vh = C.h; WK.pu = 0; setPh(C.K.zod ? 'sit' : 'flip'); }
   } else if (WK.ph === 'flip') {   // se aparta a un lado y la camilla gira hacia atrás
     const q = ease(t / 1.1), a = C.pe * lerp(2.12, 0.1, q), b = -1.15 * Math.sin(Math.PI / 2 * Math.min(1, q * 1.6)), [x, z] = carPt(a, b); if (t < 1.1) { WK.sp = 1.6; R.h += angDiff(R.h, Math.atan2(z - R.z, x - R.x)) * clamp(dt * 8, 0, 1); WK.gait += gaitRate(1.6) * dt; } else { WK.sp = 0; R.h += angDiff(R.h, Math.atan2(C.z - R.z, C.x - R.x)) * clamp(dt * 6, 0, 1); }
     R.x = x; R.z = z; R.y = Math.max(groundH(x, z), -1.05); if (t > 2.15) { C.p0 = [R.x, R.z]; setPh('sit'); }
@@ -152,20 +152,20 @@ function updateMoto(dt) {
     if (!C.air) { if (bk) C.v -= Math.sign(C.v) * Math.min(av, 7.5 * dt); if (iy > 0) C.v += (C.v < 0 ? 9 : (C.K.ma || 8.5) * (1 - (C.v / (C.K.mv || 24)) ** 2)) * iy * dt; else if (iy < 0) C.v += (C.v > 0.3 ? 8 : 2.6 * Math.max(0, 1 + C.v / 3.5)) * iy * dt; C.v -= Math.sign(C.v) * Math.min(av, ((iy ? 0.1 : 0.7) + 0.10 * av * (iy ? 0 : 1) + (C.off ? 6 : 0) + Math.abs(ix) * av * 0.05) * dt); }
     C.st = lerp(C.st, ix * 0.45, clamp(dt * 6, 0, 1)); const yr = C.st / 0.45 * (0.25 + 1.25 * smooth(0, 7, av)) * (1 - 0.35 * av / 24) * (iy > 0.1 ? 1 : 0.7) * (C.air ? 0.3 : 1) * (C.v < -0.2 ? -1 : 1) * (bk ? 1.7 : 1);
     C.h += yr * dt; C.vh += angDiff(C.vh, C.h) * clamp(dt * (C.air ? 0 : bk ? 1 : 3.2), 0, 1); C.lean = lerp(C.lean, C.st / 0.45 * 0.34 * smooth(2, 12, av), clamp(dt * 4, 0, 1)); C.pit = lerp(C.pit, clamp((C.v - v0) / dt * 0.012, -0.05, 0.065), clamp(dt * 4, 0, 1));
-    const vx = Math.cos(C.vh) * C.v, vz = Math.sin(C.vh) * C.v, nx = clamp(C.x + vx * dt, -3350, 3350), nz = Math.max(C.z + vz * dt, -3350), nose = (C.v < 0 ? -1 : 1) * 1.5; let hit = null; const rl = PLAT.rail(C, dt, iy);
-    if (!rl) for (const [a, b] of [[nose, 0], [nose * 0.6, 0.5], [nose * 0.6, -0.5], [0, 0]]) { const h = solidAt(nx + Math.cos(C.h) * a - Math.sin(C.h) * b, nz + Math.sin(C.h) * a + Math.cos(C.h) * b, 'moto'); if (h && h !== 'playa') { hit = h; break; } if (h) hit = h; }
+    const vx = Math.cos(C.vh) * C.v, vz = Math.sin(C.vh) * C.v, nx = clamp(C.x + vx * dt, -3350, 3350), nz = Math.max(C.z + vz * dt, -3350), nose = (C.v < 0 ? -1 : 1) * (C.K.nz || 1.5), nw = C.K.nw || 0.5; let hit = null; const rl = PLAT.rail(C, dt, iy);
+    if (!rl) for (const [a, b] of [[nose, 0], [nose * 0.6, nw], [nose * 0.6, -nw], [0, 0]]) { const h = solidAt(nx + Math.cos(C.h) * a - Math.sin(C.h) * b, nz + Math.sin(C.h) * a + Math.cos(C.h) * b, 'moto') || C.K.zod && platEn(nx + Math.cos(C.h) * a - Math.sin(C.h) * b, nz + Math.sin(C.h) * a + Math.cos(C.h) * b) && 'la plataforma'; if (h && h !== 'playa') { hit = h; break; } if (h) hit = h; }
     if (rl) ; else if (hit && hit !== 'playa') { if (av > 2.5) { sfxThump(60, 0.5, 0.25); sfxSplash(0.5); say('¡CUIDADO!<small>' + hit + '</small>', 'fall', 1.1); } if (solidAt(C.x, C.z, 'moto')) { C.x = nx; C.z = nz; } C.v *= -0.3; }
     else { C.x = nx; C.z = nz; if (hit) { C.off = true; C.v *= Math.exp(-3.5 * dt); if (groundH(C.x, C.z) > 0.05) C.v = 0; } }   // vara en la arena
     R.v = Math.abs(C.v);
     if (bk && C.v > 3 && Math.random() < dt * 40) for (const s of [-1, 1]) { const [x, z] = carPt(-1.2, s * 0.6); emit(x, C.y + 0.2, z, vx * 0.6 + (Math.random() - 0.5) * 3, 1.5 + Math.random() * 2, vz * 0.6 + (Math.random() - 0.5) * 3, 0.36, 0.8); }   // clavada: levanta una cortina de agua
     if (av > 3 && !C.air && Math.random() < dt * (10 + av * 4)) { const [x, z] = carPt(-1.8, 0), f = av * 0.12, j = iy > 0 ? 1.6 : 0.7; emit(x, surfaceH(x, z, GAME.t) + 0.15, z, -Math.cos(C.h) * f + (Math.random() - 0.5) * 2, (1 + Math.random() * 1.6) * j, -Math.sin(C.h) * f + (Math.random() - 0.5) * 2, 0.32, 0.8); for (const s of [-1, 1]) { const [u, w] = carPt(0.5, s * 0.65); emit(u, C.y + 0.3, w, vx * 0.4 - Math.sin(C.h) * s * (1.5 + av * 0.12), 0.8 + Math.random(), vz * 0.4 + Math.cos(C.h) * s * (1.5 + av * 0.12), 0.24, 0.6); } }
     if (C.off && Math.abs(C.v) < 0.35) {
-      C.v = 0; C.gas = 0; const b = PLAT.en(C.x, C.z), o = b && canWalk(...b.pie) ? b.pie : [[-0.2, -1.15], [-0.2, 1.15], [2.2, 0], [-2.2, 0], [0.8, -1.3], [0.8, 1.3]].map(p => carPt(...p)).filter(p => canWalk(...p)).sort((a, b) => groundH(...b) - groundH(...a))[0] || pantalanJunto(C);
+      C.v = 0; C.gas = 0; const b = PLAT.en(C.x, C.z), o = b && canWalk(...b.pie) ? b.pie : (C.K.baja || [[-0.2, -1.15], [-0.2, 1.15], [2.2, 0], [-2.2, 0], [0.8, -1.3], [0.8, 1.3]]).map(p => carPt(...p)).filter(p => canWalk(...p)).sort((a, b) => groundH(...b) - groundH(...a))[0] || pantalanJunto(C);
       if (o) { C.p0 = o; C.nad = false; setPh('off'); } else if (groundH(C.x, C.z) < -0.7) { C.p0 = carPt(-0.3, 1.5); C.nad = true; setPh('off'); }   // donde cubre: al agua, y la moto se queda flotando
       else { C.off = false; if (!C.say) { C.say = 2.5; say('AQUÍ NO PUEDES BAJAR', 'info', 1.6); } }
     }
   } else if (WK.ph === 'off') {
-    C.seat = 1 - ease(t / 0.95); if (t > 1) { C.seat = 0; C.lean = C.pit = C.st = 0; [R.x, R.z] = C.p0; R.h = sea + Math.PI; R.y = groundH(R.x, R.z); WK.sp = 0; WK.press = WK.pe = true; if (C.nad && NAD.entra(R.x, R.z, Math.atan2(R.z - C.z, R.x - C.x), 'AL AGUA<small>la moto se queda flotando aquí · nada con el círculo izquierdo y vuelve a subirte cuando quieras</small>', 0.5)) return; setPh('free'); const b = PLAT.en(C.x, C.z); C.ba = null; if (b && C.agua) PLAT.casa(C, b); if (!(VIC.on && VIC.s > 2)) say(b ? 'EN SU PLATAFORMA<small>la moto se queda en su sitio</small>' : 'A PIE<small>la moto te espera donde la has dejado</small>', 'info', 2.2); return; }
+    C.seat = 1 - ease(t / 0.95); if (t > 1) { C.seat = 0; C.lean = C.pit = C.st = 0; [R.x, R.z] = C.p0; R.h = sea + Math.PI; R.y = groundH(R.x, R.z); WK.sp = 0; WK.press = WK.pe = true; if (C.nad && NAD.entra(R.x, R.z, Math.atan2(R.z - C.z, R.x - C.x), 'AL AGUA<small>la ' + (C.K.zod ? 'zodiac' : 'moto') + ' se queda flotando aquí · nada con el círculo izquierdo y vuelve a subirte cuando quieras</small>', 0.5)) return; setPh('free'); const b = PLAT.en(C.x, C.z); C.ba = null; if (b && C.agua) PLAT.casa(C, b); if (!(VIC.on && VIC.s > 2)) say(b ? 'EN SU PLATAFORMA<small>la moto se queda en su sitio</small>' : 'A PIE<small>la ' + (C.K.zod ? 'zodiac' : 'moto') + ' te espera donde la has dejado</small>', 'info', 2.2); return; }
   }
   if (WK.ph === 'sit' || WK.ph === 'drive' || WK.ph === 'off') { const [x, z] = carPt(C.K.seat[0], 0); R.x = x; R.z = z; R.h = C.h; R.y = C.y; }
   if (CAR.load && WK.gear) { WK.gear.x = WK.gear.bx = JEEP.x; WK.gear.z = WK.gear.bz = JEEP.z; }

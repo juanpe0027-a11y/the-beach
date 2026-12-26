@@ -276,6 +276,7 @@ const CAMPO = (() => {
     }
   }) }));
   balon.castShadow = true;
+  balon.frustumCulled = false;   // que ligero.js no lo quite por pequeño
   g.add(balon);
 
   // =====================================================================================

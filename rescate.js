@@ -5,21 +5,45 @@
 //  agarra y lo sube). Lo llevas a la arena y está a salvo. Lo lleva quien conduce; los demás lo ven por la sala.
 //  VIC.s: 0 pidiendo ayuda · 1 subiendo a la camilla · 2 en la camilla · 3 andando por la arena · 4 a salvo
 // =====================================================================================
-const VIC = { on: false, x: 0, z: 0, s: 0, t: 0, side: 1, h: 0, wait: 0, n: 0, lx: 1e9, lz: 0, cap: 0, hint: 0, x0: 0, z0: 0 }, VV = {};
+const VIC = { on: false, x: 0, z: 0, s: 0, t: 0, side: 1, h: 0, wait: 0, n: 0, lx: 1e9, lz: 0, cap: 0, hint: 0, x0: 0, z0: 0, id: 0, hecho: 0 }, VV = {};
+// los avisos de los rescates: pequeños, a un lado, sin tapar el centro de la pantalla
+const avisoR = (() => {
+  const e = document.createElement('div');
+  let reloj = 0;
+  e.id = 'socAv';
+  $('hud').appendChild(e);
+  return (html, cls = 'info', sec = 3) => {
+    e.innerHTML = html;
+    e.className = cls + ' ve';
+    clearTimeout(reloj);
+    reloj = setTimeout(() => e.classList.remove('ve'), sec * 1000 + 1200);
+  };
+})();
+const vicId = () => 1 + Math.floor(Math.random() * 1e6);   // para que dos jugadores vayan a por el mismo
+const vicDe = P => P.st && P.st.p && performance.now() - P.seen < 6000 && P.st.vi || null;
+const vicMismo = q => VIC.on && VIC.s === 0 && q[2] === 0 && q[9] === VIC.id;   // el de otro es también el mío: no se repite
 const VCOL = [[0xe8352c, 0xffffff], [0x1f7ae0, 0xffc21a], [0xf07f1c, 0x1c2f6b], [0x18a08a, 0xf04a7a], [0x1c2f6b, 0xe8352c], [0xf2c21a, 0x1d1f22], [0x7a3fb0, 0xf2f1ec], [0x2b2d31, 0x9adf2a]];
 let vcLast = -1; const vicQuien = () => { let c; do c = Math.random() * VCOL.length | 0; while (c === vcLast || VLOOK[c].id === RIDER_NAME); return vcLast = c; };   // al azar, sin repetir el último
 const rd2 = v => Math.round(v * 100) / 100;
-const vicData = () => VIC.on ? [rd2(VIC.x), rd2(VIC.z), VIC.s, rd2(VIC.t), VIC.side, rd2(VIC.h), VIC.cap, rd2(VIC.x0), rd2(VIC.z0)] : null;
+const vicData = () => VIC.on ? [rd2(VIC.x), rd2(VIC.z), VIC.s, rd2(VIC.t), VIC.side, rd2(VIC.h), VIC.cap, rd2(VIC.x0), rd2(VIC.z0), VIC.id] : null;
 const vicOf = id => id === NET.id ? vicData() : (NET.peers[id] && NET.peers[id].st && NET.peers[id].st.vi) || null;
-const motoOf = id => id === NET.id ? MOTO.m : (sledHost(id) || {}).m;
+const motoOf = id => id === NET.id ? MOTO.m : (window.__ZOD && ZOD.de(id) || sledHost(id) || {}).m;
 const conSoc = () => typeof SVS !== 'undefined' && SVS.some(S => S.M === MOTO && S.G.figs && S.G.figs[S.quien.ayu] && S.G.figs[S.quien.ayu].ay), helperOf = id => id === NET.id && conSoc() || (WK.ph === 'sled' && WK.sled === id) || Object.values(NET.peers).some(q => q.st && q.st.sl === id && performance.now() - q.seen < 6000);
 const vicBusy = q => !!q && (q[2] === 1 || q[2] === 2);
 
 function vicSpawn() {
   if (!MOTO.zone) return;   // las del puerto no son de salvamento
+  for (const k in NET.peers) {   // si otro va ya a por alguien, es el mismo para los dos
+    const q = vicDe(NET.peers[k]);
+    if (!q || q[2] || !q[9] || q[9] === VIC.hecho) continue;
+    Object.assign(VIC, { on: true, x: q[0], z: q[1], s: 0, t: 0, lx: q[0], lz: q[1], cap: q[6], hint: 0, h: q[5], id: q[9] });
+    avisoR('ALGUIEN SE AHOGA<small>vais los dos: círculo rojo del mapa</small>', 'fall', 3.4);
+    return;
+  }
+  const Z = MOTO.K.zod ? ZOD.zona() : MOTO.zone;
   for (let i = 0; i < 300; i++) {
-    const x = MOTO.zone[0] + Math.random() * (MOTO.zone[1] - MOTO.zone[0]), z = shoreZ(x) - 40 - Math.random() * 95; if (!seaOK(x, z) || Math.hypot(x - MOTO.x, z - MOTO.z) < 130 || Math.hypot(x - VIC.lx, z - VIC.lz) < 220) continue;
-    Object.assign(VIC, { on: true, x, z, s: 0, t: 0, lx: x, lz: z, cap: vicQuien(), hint: 0, h: Math.random() * TAU }); say('ALGUIEN SE AHOGA<small>ve al círculo rojo del mapa</small>', 'fall', 3.4); return;
+    const x = Z[0] + Math.random() * (Z[1] - Z[0]), z = shoreZ(x) - 40 - Math.random() * 95; if (!seaOK(x, z) || Math.hypot(x - MOTO.x, z - MOTO.z) < 130 || Math.hypot(x - VIC.lx, z - VIC.lz) < 220) continue;
+    Object.assign(VIC, { on: true, x, z, s: 0, t: 0, lx: x, lz: z, cap: vicQuien(), hint: 0, h: Math.random() * TAU, id: vicId() }); avisoR('ALGUIEN SE AHOGA<small>' + (Z[0] < 0 ? 'en Canet' : 'en el Puerto') + ': círculo rojo del mapa</small>', 'fall', 3.4); return;
   }
 }
 // la figura: sin camiseta y en bermudas, con su pelo. El torso y las bermudas vienen aparte (banista.glb), porque los riders no tienen cuerpo debajo del neopreno
@@ -53,20 +77,32 @@ function vicStep(dt) {
   if (!V.on) { V.wait = Math.max(0, V.wait - dt); if (at && GAME.running && V.wait === 0) vicSpawn(); return; }
   if (!GAME.running || !M.zone && V.s < 3 || V.s < 3 && M.onT && !at) { V.on = false; V.wait = 0; return; }   // la moto ha vuelto a su sitio
   V.t += dt;
+  if (M.K.zod && !at && V.s === 0 && (V.sola = (V.sola || 0) + dt) > 40) {   // la zodiac se ha quedado sola
+    Object.assign(V, { on: false, wait: 0, sola: 0 });
+    return;
+  }
+  if (at) V.sola = 0;
+  if (V.s < 2) for (const k in NET.peers) {   // iban dos a por el mismo: es del primero que lo sube
+    const q = vicDe(NET.peers[k]);
+    if (!q || q[9] !== V.id || !q[2] || V.s && !(q[2] > V.s || k < NET.id)) continue;
+    Object.assign(V, { on: false, wait: 7, hecho: V.id });
+    avisoR('YA LO TIENE ' + esc(String(NET.peers[k].st.n || 'tu compañero').toUpperCase()) + '<small>ahora saldrá otro</small>', 'clean', 3);
+    return;
+  }
   if (V.s === 0) {
     const [sx, sz] = (() => { const c = Math.cos(M.h), s = Math.sin(M.h); return [M.x - c * 2.6, M.z - s * 2.6]; })(), dm = Math.hypot(V.x - M.x, V.z - M.z), d = Math.min(dm, Math.hypot(V.x - sx, V.z - sz)), av = Math.abs(M.v);
-    if (dm < 1.7) { const a = Math.atan2(V.z - M.z, V.x - M.x); V.x = M.x + Math.cos(a) * 1.75; V.z = M.z + Math.sin(a) * 1.75; }   // no se le pasa por encima
-    if (drv && d < 7.5 && av < 5.5) { const dx = V.x - M.x, dz = V.z - M.z; V.side = -Math.sin(M.h) * dx + Math.cos(M.h) * dz < 0 ? -1 : 1; V.s = 1; V.t = 0; V.x0 = V.x; V.z0 = V.z; say(helperOf(NET.id) ? 'LO TIENE<small>tu compañero lo sube a la camilla</small>' : '¡YA SUBE!<small>espera a que se agarre a la camilla</small>', 'info', 2.4); }
-    else if (drv && d < 28 && av > 7 && V.t > V.hint) { V.hint = V.t + 5; say('FRENA<small>acércate despacio</small>', 'info', 1.6); }
+    if (dm < (M.K.zod ? 2.2 : 1.7)) { const a = Math.atan2(V.z - M.z, V.x - M.x); const r = M.K.zod ? 2.25 : 1.75; V.x = M.x + Math.cos(a) * r; V.z = M.z + Math.sin(a) * r; }   // no se le pasa por encima
+    if (drv && d < 7.5 && av < 5.5) { const dx = V.x - M.x, dz = V.z - M.z; V.side = -Math.sin(M.h) * dx + Math.cos(M.h) * dz < 0 ? -1 : 1; V.s = 1; V.t = 0; V.x0 = V.x; V.z0 = V.z; avisoR(helperOf(NET.id) ? 'LO TIENE<small>tu compañero lo sube a la camilla</small>' : '¡YA SUBE!<small>' + (M.K.zod ? 'espera a que suba por el costado' : 'espera a que se agarre a la camilla') + '</small>', 'info', 2.4); }
+    else if (drv && d < 28 && av > 7 && V.t > V.hint) { V.hint = V.t + 5; avisoR('FRENA<small>acércate despacio</small>', 'info', 1.6); }
   } else if (V.s === 1) {
-    M.v *= Math.exp(-2.2 * dt); if (V.t > 3.4) { V.s = 2; V.t = 0; sfxSplash(0.3); say('¡LO TENÉIS!<small>llévalo a la arena</small>'.replace('TENÉIS', helperOf(NET.id) ? 'TENÉIS' : 'TIENES'), 'clean', 2.6); }
+    M.v *= Math.exp(-2.2 * dt); if (V.t > 3.4) { V.s = 2; V.t = 0; sfxSplash(0.3); avisoR('¡LO TENÉIS!<small>llévalo a la arena</small>'.replace('TENÉIS', helperOf(NET.id) ? 'TENÉIS' : 'TIENES'), 'clean', 2.6); }
   } else if (V.s === 2) {
     V.x = M.x; V.z = M.z;
-    if (CAR === M && WK.ph === 'off' || WK.ph === 'free' && !M.onT) { const c = Math.cos(M.h), s = Math.sin(M.h), o = [[0.8, 1.5], [0.8, -1.5], [2.6, 0], [-0.4, 1.6], [-0.4, -1.6]].map(([a, b]) => [M.x + c * a - s * b, M.z + s * a + c * b]).filter(p => Math.hypot(p[0] - (M.p0 || [0, 0])[0], p[1] - (M.p0 || [0, 0])[1]) > 0.9).sort((a, b) => groundH(...b) - groundH(...a))[0]; [V.x, V.z] = o; V.s = 3; V.t = 0; V.h = inland(V.x, V.z); V.x0 = V.x; V.z0 = V.z; V.n++; R.score += 1000; say('¡LE HAS SALVADO!<small>rescate nº ' + V.n + ' · +1000</small>', 'clean', 3.6); }
+    if (CAR === M && WK.ph === 'off' || WK.ph === 'free' && !M.onT) { const c = Math.cos(M.h), s = Math.sin(M.h), o = [[0.8, 1.5], [0.8, -1.5], [2.6, 0], [-0.4, 1.6], [-0.4, -1.6]].map(([a, b]) => [M.x + c * a - s * b, M.z + s * a + c * b]).filter(p => Math.hypot(p[0] - (M.p0 || [0, 0])[0], p[1] - (M.p0 || [0, 0])[1]) > 0.9).sort((a, b) => groundH(...b) - groundH(...a))[0]; [V.x, V.z] = o; V.s = 3; V.t = 0; V.h = inland(V.x, V.z); V.x0 = V.x; V.z0 = V.z; V.n++; R.score += 1000; avisoR('¡LE HAS SALVADO!<small>rescate nº ' + V.n + ' · +1000</small>', 'clean', 3.6); }
   } else if (V.s === 3) {
     if (V.t > 0.7) { const a = groundH(V.x, V.z) > 0.6 ? V.h : inland(V.x, V.z); V.h += clamp(angDiff(V.h, a), -2 * dt, 2 * dt); const nx = V.x + Math.cos(V.h) * 1.35 * dt, nz = V.z + Math.sin(V.h) * 1.35 * dt; if (canWalk(nx, nz) || !canWalk(V.x, V.z)) { V.x = nx; V.z = nz; } else V.h += 1.6 * dt; }
     if (groundH(V.x, V.z) > 0.75 && V.t > 5 || V.t > 14) { V.s = 4; V.t = 0; }
-  } else { V.h += clamp(angDiff(V.h, Math.atan2(R.z - V.z, R.x - V.x)), -3 * dt, 3 * dt); if (V.t > 9) { V.on = false; V.wait = 4; } }
+  } else { V.h += clamp(angDiff(V.h, Math.atan2(R.z - V.z, R.x - V.x)), -3 * dt, 3 * dt); if (V.t > 9) { V.on = false; V.wait = 4; V.hecho = V.id; } }
 }
 
 // ---- posturas
@@ -100,6 +136,15 @@ function vicShow(key, q, m, dt, t) {
   V.label.visible = st === 0 || st === 4; if (st === 0) {
     const w = surfaceH(q[0], q[1], t), y = w - 1.42 + 0.13 * Math.sin(t * 2.3); I.position.set(q[0], y, q[1]); I.quaternion.setFromAxisAngle(UP, -(key === 'me' || !m ? Math.atan2(R.z - q[1], R.x - q[0]) : q[5])); poseDrown(V.h, t);
     if (Math.random() < dt * 14) { const a = Math.random() * TAU; emit(q[0] + Math.cos(a) * 0.5, w + 0.1, q[1] + Math.sin(a) * 0.5, Math.cos(a) * 1.2, 1.2 + Math.random() * 1.6, Math.sin(a) * 1.2, 0.2, 0.6); }
+  } else if ((st === 1 || st === 2) && m && m.zod) {   // a la zodiac: nada hasta el costado, sube y se sienta
+    const k = ZOD.rescatado(m, I, q, T0, t);
+    if (k > 0) {
+      poseSwim(V.h, t);
+      saveJ();
+      ZOD.va(0, t);
+      mixJ(ease(k));
+    } else poseSwim(V.h, t);
+    if (T0 < 2 && st === 1 && Math.random() < dt * 26) emit(I.position.x, surfaceH(I.position.x, I.position.z, t) + 0.2, I.position.z, (Math.random() - 0.5) * 2, 1 + Math.random() * 1.5, (Math.random() - 0.5) * 2, 0.22, 0.6);
   } else if ((st === 1 || st === 2) && m) {
     const s = sledPose(m); vs.a.copy(s.p); vs.q.copy(s.q);   // al final, tumbado en la camilla
     if (st === 1) {
@@ -111,21 +156,21 @@ function vicShow(key, q, m, dt, t) {
     const g = Math.max(groundH(q[0], q[1]), -0.9); if (I.position.distanceTo(vs.a.set(q[0], g, q[1])) > 6) I.position.copy(vs.a); else I.position.lerp(vs.a, k); vs.y.setFromAxisAngle(UP, -q[5]); I.quaternion.slerp(vs.y, k);
     if (st === 3) { const sp = T0 > 0.7 ? 1.35 : 0; V.gait += gaitRate(sp) * dt; poseWalk({ ...STILL, sp, gait: V.gait, cr: 0.35 * (1 - ease(T0 / 1.4)) }, V.h, 'kite', t); } else poseCheer(V.h, t);
   }
-  V.label.position.set(q[0], I.position.y + (st === 0 ? 2.5 : 2.3), q[1]); const ds = clamp(Math.hypot(q[0] - camera.position.x, q[1] - camera.position.z) / 14, 1, 9); V.label.scale.set(2.4 * ds, 0.6 * ds, 1);
+  V.label.position.set(q[0], I.position.y + (st === 0 ? 2.5 : 2.3), q[1]); const ds = clamp(Math.hypot(q[0] - camera.position.x, q[1] - camera.position.z) / 26, 0.6, 5); V.label.scale.set(2.4 * ds, 0.6 * ds, 1);
   if (st === 4 && !V.ok) { V.ok = true; scene.remove(V.label); V.label = makeLabel('¡GRACIAS!'); scene.add(V.label); }
   I.updateMatrixWorld(true); poseHuman(V.h, J);
 }
 function updateRescue(dt, t) {
   vicStep(dt); const seen = {};
   { const q = vicData(); if (q) { seen.me = 1; vicShow('me', q, MOTO.m, dt, t); } }
-  for (const id in NET.peers) { const P = NET.peers[id], q = P.st && P.st.p && performance.now() - P.seen < 6000 && P.st.vi; if (!q) { P.vs = 0; continue; } seen[id] = 1; const m = motoOf(id); vicShow(id, q, m, dt, t); if (m) m.hk = clamp((m.hk || 0) + (vicBusy(q) ? dt : -dt) / 0.5, 0, 1);
-    if (WK.sled === id && WK.ph === 'sled') P.rs = performance.now(); if (P.vs === 2 && q[2] === 3 && performance.now() - (P.rs || -1e9) < 4000) { R.score += 1000; say('¡LE HABÉIS SALVADO!<small>+1000</small>', 'clean', 3.4); } P.vs = q[2]; }
+  for (const id in NET.peers) { const P = NET.peers[id], q = vicDe(P); if (!q) { P.vs = 0; continue; } if (vicMismo(q)) { P.vs = 0; continue; } seen[id] = 1; const m = motoOf(id); vicShow(id, q, m, dt, t); if (m) m.hk = clamp((m.hk || 0) + (vicBusy(q) ? dt : -dt) / 0.5, 0, 1);
+    if (WK.sled === id && WK.ph === 'sled' || WK.ph === 'pass' && WK.pa && WK.pa.id === id) P.rs = performance.now(); if (P.vs === 2 && q[2] === 3 && performance.now() - (P.rs || -1e9) < 4000) { R.score += 1000; avisoR('¡LE HABÉIS SALVADO!<small>+1000</small>', 'clean', 3.4); } P.vs = q[2]; }
   MOTO.m.hk = clamp((MOTO.m.hk || 0) + (VIC.on && vicBusy(vicData()) ? dt : -dt) / 0.5, 0, 1);
   for (const M of MOTOS) if (M !== MOTO && !M.npc) M.m.hk = 0;
   for (const k in VV) if (!seen[k] && k.slice(0, 2) !== 'sv') vicDrop(k);
 }
 // ---- el círculo rojo de los mapas
-const vicAll = () => { const L = []; if (VIC.on && VIC.s === 0) L.push([VIC.x, VIC.z]); for (const S of SVS) if (S.on && S.V && S.vp === 0 && S.V[2] === 0) L.push([S.V[0], S.V[1]]); for (const id in NET.peers) { const P = NET.peers[id], q = P.st && P.st.p && performance.now() - P.seen < 6000 && P.st.vi; if (q && q[2] === 0) L.push([q[0], q[1]]); } return L; };
+const vicAll = () => { const L = []; if (VIC.on && VIC.s === 0) L.push([VIC.x, VIC.z]); for (const S of SVS) if (S.on && S.V && S.vp === 0 && S.V[2] === 0) L.push([S.V[0], S.V[1]]); for (const id in NET.peers) { const P = NET.peers[id], q = vicDe(P); if (q && q[2] === 0 && !vicMismo(q)) L.push([q[0], q[1]]); } return L; };
 function vicDots(g, xy, W, H, r, txt) {
   const k = (performance.now() / 1100) % 1; for (const [x, z] of vicAll()) { let [u, v] = xy(x, z); u = clamp(u, r + 3, W - r - 3); v = clamp(v, r + 3, H - r - 3); g.lineWidth = 3; g.strokeStyle = `rgba(255,40,30,${1 - k})`; g.beginPath(); g.arc(u, v, r + k * r * 1.8, 0, TAU); g.stroke(); g.fillStyle = '#ff2318'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(u, v, r, 0, TAU); g.fill(); g.stroke(); if (txt) txt('Socorro', u + r + 6, v + 5); }
 }

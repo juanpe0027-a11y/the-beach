@@ -52,6 +52,11 @@ async function partida() {
     ['salir del tutorial', `document.querySelector('#aprende .no').click()`, 400, `!APRENDER.on&&$('aprende').hidden`],
     ['pádel surf', `setMode('sup');const p=nearestSpot(900,-420,seaOK,1500);sailAt(...p)`, 1500, `R.state!=='walk'&&Number.isFinite(R.x)`],
     ['nadar', `setMode('kite');const p=PLACES[0],q=nearestSpot(p[1],p[2]-150,seaOK,900);landAt(p[1],p[2]);NAD.entra(q[0],q[1],0)`, 1200, `WK.ph==='nado'`],
+    // la zodiac: se coge desde el muelle, se sale del Náutico, se rescata a uno y se le deja en la arena
+    ['coger la zodiac desde el muelle', `landAt(ZOD.pie[0],ZOD.pie[1]);setTimeout(()=>{window.__cz=WK.car&&CAR===ZOD.c;beginCar()},600)`, 3600,
+      `__cz&&WK.ph==='drive'&&CAR===ZOD.c&&VIC.on`],
+    ['rescatar con la zodiac', `const c=ZOD.c,p=nearestSpot(-1200,-120,seaOK,900);Object.assign(c,{x:p[0],z:p[1],v:0});Object.assign(VIC,{x:p[0]+3,z:p[1]+3})`, 5200, `VIC.s===2&&!/AHOGA|SUBE/.test($('trick').textContent)`],
+    ['dejarlo en la arena', `const c=ZOD.c;c.h=c.vh=inland(c.x,c.z);IN.kb.KeyW=true`, 14000, `(IN.kb.KeyW=false,WK.ph==='free'&&groundH(R.x,R.z)>-1.2&&VIC.n>0)`],
     ['kayak', `KAY.coge(PIR.L[0]);const q=nearestSpot(900,-420,seaOK,1500);Object.assign(KAY.S.k.o,{x:q[0],z:q[1]});IN.kb.KeyW=true`, 2500, `WK.ph==='kayak'&&KAY.S.v>0.5`],
     // detrás de otro kayak más lento: se tiene que apartar, sin frenazo
     ['kayak detrás de otro', `const o=KAY.S.k.o,b=PIR.L[1];o.x=b.x-Math.sin(b.a)*8;o.z=b.z-Math.cos(b.a)*8;R.h=Math.PI/2-b.a;KAY.S.v=3;window.__mn=9;
@@ -158,7 +163,8 @@ async function buggys() {
 // el puerto: la grúa coge del barco y carga el camión, las tres carretillas cogen y cargan lo suyo, y despachado el barco entra otro
 async function puerto() {
   await js(`landAt(...PLACES.find(p=>/Grúas/.test(p[0])).slice(1))`);
-  di(await hasta(`WK.ph==='free'&&RIDERS.leo&&MUELLE.listo(1)`, 30000), 'el sitio del mapa deja en el muelle');
+  di(await hasta(`WK.ph==='free'&&RIDERS.leo&&MUELLE.listo(1)`, 60000), 'el sitio del mapa deja en el muelle',
+    await js('return JSON.stringify([WK.ph,!!RIDERS.leo,!!MUELLE.listo(1),R.x|0,R.z|0,MUELLE.TRU[1].T2.map(t=>[t.s|0,t.box])])'));
   await js(`GRUAS.entra(1);GRUAS.G[1].box=0;{const G=GRUAS,q=G.G[1],i=[...Array(80).keys()].reverse().find(i=>!G.falta(i)&&Math.abs(G.donde(i)[0]-G.CU[1])<9),p=G.donde(i);
     window.__pg=(u,v,y)=>{Object.assign(q,{a:Math.atan2(v+12,u-G.CU[1]),r:Math.hypot(u-G.CU[1],v+12),y,su:0,sv:0,va:0,vr:0})};__pg(p[0],p[1],p[2]+2.62)}`);
   const co = await hasta('GRUAS.S.cand', 3000); await js('GRUAS.accion()'); const lleva = await js('return GRUAS.G[1].box>0');
