@@ -77,7 +77,10 @@ const BUGGYS = (() => {
   function agarre(c) {
     const q = TRAZO.donde(c.x, c.z);
     let per = 0;
-    if (q && Math.abs(q[1]) < TRAZO.W + 0.5) per = clamp(Math.abs(TRAZO.SK[Math.round(q[0] / TRAZO.PASO) % TRAZO.M]) * 40, 0, 3.4);
+    if (q && Math.abs(q[1]) < TRAZO.W + 1) {   // y cuanto más arriba del peralte, más: apoyarse en él es la manera rápida de tomar la curva
+      const k = TRAZO.SK[Math.round(q[0] / TRAZO.PASO) % TRAZO.M];
+      per = clamp(Math.abs(k) * 40, 0, 3.4) * (1 + 0.9 * clamp((-Math.sign(k) * q[1]) / TRAZO.W, 0, 1) ** 2);
+    }
     return lerp(c.K.bug ? 8.6 + per : 10.4 + per * 1.25, c.K.bug ? 6 : 4.6, TRAZO.barro(c.x, c.z));   // la moto gira mejor; en el barro, el que pesa
   }
 

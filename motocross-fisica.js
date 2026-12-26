@@ -19,7 +19,7 @@ const MXFIS = (() => {
     MAS: 0.42, PE: 1, GAS: 1.6, FRE: 2.6, REC: 20,   // lo que el juego añade al salto, lo que pesa en el aire, lo que cabecea con gas y freno, y cómo se endereza
   };
   const BUGGY = { CM: 0.52, AX: 1.07, G: 10.5, HUNDE: 0.085, K: 61.8, CC: 5.2, CR: 7, TOPE: 0.2, KT: 620, I: 0.62, ENCOGE: 0, TIRON: 0, TT: 0.09, GIRO: 0, AG: 0,
-    MAS: 0.2, PE: 1.18, GAS: 3.4, FRE: 4.2, REC: 9, TUM: 0.7 };
+    MAS: 0.2, PE: 1.18, GAS: 3.4, FRE: 4.2, REC: 9, TUM: 0.7, VYM: 7 };
   const vuelta = a => a - Math.PI * 2 * Math.round(a / (Math.PI * 2));
   const lim = (v, a, b) => Math.max(a, Math.min(b, v));
   function hace(C) {
@@ -91,6 +91,7 @@ const MXFIS = (() => {
             b.vy += C.MAS * Math.min(b.vy, m.v * p) * (1 - 0.85 * lim((m.v * p - 4) / 3.5, 0, 1));   // en las muy empinadas no hace falta
             b.om = 0.35 * b.om - 1.1 * m.w;
           }
+          if (C.VYM) b.vy = Math.min(b.vy, C.VYM);   // lo que pesa no sale disparado al subirse cruzado a un peralte
         }
         b.om = lim(b.om + al * h, -9, 9);
         b.th += b.om * h;

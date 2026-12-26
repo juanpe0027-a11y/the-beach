@@ -244,7 +244,7 @@ function deriva(C, dt, ix, iy, bk, vm, g, ac, vuela) {
   let v = Math.max(0, C.v), d = -angDiff(C.h, C.vh), w = C.dw || 0, z = C.dz || 0; const N = 3, q = dt / N, gas = Math.max(0, iy), ai = Math.abs(ix);
   if (C.dl !== undefined && Math.abs(d - C.dl) > 0.5) w = 0;
   if (vuela) {   // en el aire sigue por donde iba y acaba de girar lo que llevaba
-    w *= Math.exp(-1.4 * dt); d += w * dt; C.h = C.vh + d; C.st = lerp(C.st, ix * 0.4, clamp(dt * 6, 0, 1)); C.dw = w; C.dl = C.slip = d;
+    w *= Math.exp(-2.6 * dt); d = clamp(d + w * dt, -1.1, 1.1); C.h = C.vh + d; C.st = lerp(C.st, ix * 0.4, clamp(dt * 6, 0, 1)); C.dw = w; C.dl = C.slip = d;
     return;
   }
   const mano = bk && v > 3 && (ai > 0.2 || Math.abs(d) > 0.2), sigue = z > 0.3 && Math.abs(d) > 0.1, on = mano || gas > 0.2 && !bk && (sigue || ai > DV.entra && v > 2.4);

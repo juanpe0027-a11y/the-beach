@@ -81,7 +81,7 @@ const TRAZO = (() => {
   const PER = Array.from({ length: M }, (_, i) => perfil(i * PASO)), PIZ = Array.from({ length: M }, (_, i) => perfil(i * PASO, true));
   // un punto de la pista: altura sobre el campo. El peralte sube por fuera de la curva y en los bordes queda un caballón de tierra
   function corte(i, d) {
-    const k = SK[i], a = Math.abs(d), per = Math.min(1.75, Math.max(0, Math.abs(k) - 0.02) * 26), u = Math.max(0, (-Math.sign(k) * d + W * 0.5) / (W * 1.5)),
+    const k = SK[i], a = Math.abs(d), per = Math.min(1.45, Math.max(0, Math.abs(k) - 0.02) * 23), u = Math.max(0, (-Math.sign(k) * d + W * 0.5) / (W * 1.5)),
       b = cierre(i * PASO), surco = b * 0.05 * (Math.exp(-(((a - 0.75) / 0.3) ** 2)) * -1 + 0.4 * Math.exp(-((a / 0.4) ** 2))), iz = Math.max(0, Math.min(1, (-0.2 - d) / 1.4)),
       hq = PER[i] + (PIZ[i] - PER[i]) * iz * iz * (3 - 2 * iz) + per * u * u + surco;
     if (a <= W) return hq + 0.24 * Math.max(0, (a - W + 1) / 1) ** 2;
