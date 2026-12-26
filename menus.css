@@ -1785,10 +1785,10 @@ body.buz #mpEq {
   background-size: 25px, auto;
 }
 /* SALIR guarda dentro «al puerto» y «al agua» */
-:is(#ketBar, #pesBar, .wbt):not(.sale, .uno) :is([data-a='port'], [data-a='off']),
-:is(#ketBar, #pesBar, .wbt).uno [data-a='port'],
-:is(#ketBar, #pesBar, .wbt).sale button:not([data-a='port'], [data-a='off'], .salir),
-:is(#ketBar, #pesBar, .wbt) .salir[hidden] {
+:is(#pesBar, .wbt):not(.sale, .uno) :is([data-a='port'], [data-a='off']),
+:is(#pesBar, .wbt).uno [data-a='port'],
+:is(#pesBar, .wbt).sale button:not([data-a='port'], [data-a='off'], .salir),
+:is(#pesBar, .wbt) .salir[hidden] {
   display: none;
 }
 /* ---------- aprender.js: la tarjeta de los tutoriales, el mando iluminado y el dedo que enseña el gesto */

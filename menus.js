@@ -243,7 +243,7 @@ const MENUS = (() => {
       if (!b.hidden)
         ICO.fondo(
           b,
-          ICO.segun(b.textContent) ||
+          (/ANCLA/.test(b.textContent) ? 'anchor' : ICO.segun(b.textContent)) ||
             (/LLEVAR|TIM[OÓ]N/.test(b.textContent) ? 'steering-wheel' : /PUERTO|NÁUTICO|ANCLA/.test(b.textContent) ? 'anchor' : 'chevron-right'),
         );
     // la vida va debajo de los textos, que ocupan más o menos según lo que hagas; y debajo, el equipo

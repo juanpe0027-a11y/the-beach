@@ -270,9 +270,12 @@ const APN = (() => {
       u.x = lerp(u.x, q[0], g); u.y = lerp(u.y, q[1], g); u.z = lerp(u.z, q[2], g); u.h += angDiff(u.h, q[3]) * g; u.p = lerp(u.p, q[4], g); u.k = q[5]; nada(D, u, dt, t, BUC.bajo());
     }
   }
+  // ---- para mirar el fondo sin bucear: la cámara del ancla (ancla.js)
+  const sitio = (x, z) => { monta(x, z); while (AG.COLA.length) AG.monta(); AG.sitio(SITIO); };
+  function vista(dt, p) { const { x, z } = on; on.x = p.x; on.z = p.z; cambia(); on.x = x; on.z = z; AG.tick(dt, Date.now() / 1000 % 86400, [[p.x, p.y, p.z]]); AG.foco.position.copy(camera.position); AG.foco.target.position.copy(p); AG.foco.target.updateMatrixWorld(); }
   const r2 = v => Math.round(v * 100) / 100, net = () => on.v ? [r2(on.x), r2(on.y), r2(on.z), r2(on.h), r2(on.p), r2(on.k)] : null;
   function marcador() { $('spd').innerHTML = on.sub ? `${Math.max(1, Math.round(-on.y))}<em>M DE FONDO</em>` : 'A FLOTE'; puntos(); marca((AG.act() && AG.act().pil || []).some(q => Math.hypot(q[0] - on.x, q[1] - on.z) < 25) ? 'LOS PILARES DEL PANTALÁN' : 'A PULMÓN'); }
-  return { AIRE, on, base, PILAR, puede, tabla, vuelve, entra, sal, step, place, cam, tick, net, bajo, marcador, monta, YO: () => YO };
+  return { AIRE, on, base, sitio, vista, agua, fuera: devuelve, PILAR, puede, tabla, vuelve, entra, sal, step, place, cam, tick, net, bajo, marcador, monta, YO: () => YO };
 })();
 window.__APN = APN;
 // su ficha (actividades.js)

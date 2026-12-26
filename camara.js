@@ -14,6 +14,7 @@ function engancha(x, z, P, L) {
 }
 function updateCamera(dt) {
   if (window.__TW && __TW.on.v) { __TW.cam(dt); return; }
+  if (window.__ANC && ANCLA.camara(dt)) return;
   if (window.__KET && KET.on.v) { KET.cam(dt); return; }
   if (window.__PES && PES.on.v) { PES.cam(dt); return; } if (window.__BUC && BUC.on.v) { BUC.cam(dt); return; }
   if (window.__REM && REM.camara(dt)) return;

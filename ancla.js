@@ -2,45 +2,49 @@
 // =====================================================================================
 //  EL ANCLA DEL VELERO: el botón ECHAR EL ANCLA lo para, arría las velas y baja el ancla con su cadena hasta el fondo (se ve también buceando).
 //  Con el barco fondeado, tres de las chicas de la fiesta (fiesta.js) se tiran al agua, nadan y juegan con una pelota. Al levarla, vuelven a bordo.
+//  Si vas a bordo, la cámara baja con ella: sale de la proa, entra en el agua, llega a la arena y vuelve arriba (camara); al levarla, al revés.
 //  KET.S.anc: null sin ancla · f 0 frenando, 1 fondeado, 2 levando · x, z dónde agarra · t segundos que lleva. A los demás va en st.an
 // =====================================================================================
 const ANCLA = (() => {
-  const S = KET.S, on = KET.on, g = new T.Group(), CAE = 2.6, NC = 190; g.visible = false; scene.add(g);
+  const S = KET.S, on = KET.on, g = new T.Group(), CAE = 5.2, SUBE = 5, NC = 190; g.visible = false; scene.add(g);
   const VC = { vertexColors: true }, HI = 0x8d9599, cy = (r, l, n = 10, r2 = r) => new T.CylinderGeometry(r2, r, l, n);
   const cadena = new T.InstancedMesh(new T.TorusGeometry(0.055, 0.017, 6, 12), MAT(HI, 0.45, 0.6), NC); cadena.frustumCulled = false; cadena.castShadow = true; g.add(cadena);
   const brazo = new T.TorusGeometry(0.42, 0.045, 8, 20, Math.PI); brazo.rotateZ(Math.PI);
   const pata = e => [new T.ConeGeometry(0.13, 0.26, 4), 0x6f777b, [e * 0.42, 0.06, 0], [0, 0.78, 0], [1, 1, 0.45]];
   const hierro = new T.Mesh(mergeParts([[cy(0.04, 1.15), HI, [0, 0.15, 0]], [brazo, 0x6f777b], pata(1), pata(-1), [cy(0.028, 0.85, 8), HI, [0, 0.6, 0], [Math.PI / 2, 0, 0]], [new T.TorusGeometry(0.08, 0.02, 6, 14), HI, [0, 0.8, 0]]]), MAT(0xffffff, 0.5, 0.5, VC)); hierro.castShadow = true; g.add(hierro);
+  const humo = canvasTex(64, 64, c => { const q = c.createRadialGradient(32, 32, 2, 32, 32, 31); q.addColorStop(0, 'rgba(255,255,255,.85)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.clearRect(0, 0, 64, 64); c.fillStyle = q; c.fillRect(0, 0, 64, 64); });
+  const POLVO = Array.from({ length: 12 }, (_, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: humo, color: 0xf3e3b8, transparent: true, depthWrite: false })); s.a = i * 2.4; s.visible = false; g.add(s); return s; });   // la arena que levanta al llegar
   const fondo = (x, z) => APN.base(x, z), proa = (b, y, o) => o.set(0.23, y, b).applyMatrix4(KET.g.matrixWorld);
 
   // ---- echarla y levarla
   const seco = () => fondo(S.x, S.z) > -1.9 || !!marAt(S.x, S.z) || Math.hypot(S.x - KET.BERTH[0], S.z - KET.BERTH[1]) < 260;
   function pulsa() {
     const a = S.anc;
-    if (a && a.f < 2) { if (!a.f) S.anc = null; else { a.f = 2; a.r = 0; sfxBurst(1.2, 900, 500, 0.07); say('LEVANDO EL ANCLA<small>las chicas vuelven a bordo</small>', 'info', 2.4); } return; }
+    if (a && a.f < 2) { if (!a.f) S.anc = null; else { sube(a); sfxBurst(1.2, 900, 500, 0.07); say('SUBIENDO EL ANCLA', 'info', 2); } return; }
     if (a) return;
     if (seco()) { say('AQUÍ NO SE PUEDE FONDEAR<small>sal del puerto, donde haya más agua</small>', 'info', 2.4); return; }
     if (on.seat && !on.auto) KET.toma();
-    S.anc = { f: 0, t: 0, x: 0, z: 0 }; S.moor = false; say('A FONDEAR<small>el velero se para y cae el ancla</small>', 'info', 2.4);
+    S.anc = { f: 0, t: 0, x: 0, z: 0 }; S.moor = false; APN.monta(S.x, S.z); say('A FONDEAR<small>el velero se para y cae el ancla</small>', 'info', 2.4);
   }
+  const sube = a => { a.u0 = a.f === 1 ? clamp(a.t / CAE, 0, 1) : 1; a.f = 2; a.r = 0; };
   function quieto(dt) {   // true si está fondeado o parándose: lo mueve esto y no el patrón ni tú
     const a = S.anc; if (!a) return false;
     on.sails = false; on.vT = 0; on.sh = 0; S.k = Math.max(0, S.k - dt / 5); S.steer = lerp(S.steer, 0, clamp(dt * 2, 0, 1));
     if (!a.f) {
       S.v = Math.max(0, S.v - (0.45 + 0.35 * Math.abs(S.v)) * dt); const x = S.x + Math.sin(S.h) * S.v * dt, z = S.z + Math.cos(S.h) * S.v * dt; if (KET.hits(x, z, S.h)) S.v = 0; else { S.x = x; S.z = z; }
-      if (S.v < 0.15) { const s = Math.sin(S.h), c = Math.cos(S.h); S.v = 0; Object.assign(a, { f: 1, t: 0, x: S.x + s * 13.5, z: S.z + c * 13.5, h: S.h }); }
-    } else { S.v = 0; if (a.h === undefined) a.h = S.h; S.h = a.h + 0.05 * Math.sin(a.t * 0.13) * smooth(0, 12, a.t); }
+      if (S.v < 0.15) { const s = Math.sin(S.h), c = Math.cos(S.h); S.v = 0; Object.assign(a, { f: 1, t: 0, x: S.x + s * 7.5, z: S.z + c * 7.5, h: S.h, at: 0 }); }
+    } else { S.v = 0; if (a.h === undefined) a.h = S.h; if (a.f === 1 && a.t > CAE && a.at < 5) { const q = 0.6 * smooth(0, 2, a.t - CAE) * dt, x = S.x - Math.sin(a.h) * q, z = S.z - Math.cos(a.h) * q; if (KET.hits(x, z, a.h)) a.at = 9; else { S.x = x; S.z = z; a.at += q; } } S.h = a.h + 0.05 * Math.sin(a.t * 0.13) * smooth(0, 12, a.t); }
     return true;
   }
   const net = () => S.anc && S.anc.f === 1 && (on.auto || on.v && !on.seat) ? [Math.round(S.anc.x * 10) / 10, Math.round(S.anc.z * 10) / 10] : null;
   function oye(q) {   // lo que manda quien lleva el barco
-    if (q && !S.anc) S.anc = { f: 1, t: 0, x: q[0], z: q[1] }; else if (!q && S.anc && S.anc.f === 1) { S.anc.f = 2; S.anc.r = 0; }
+    if (q && !S.anc) S.anc = { f: 1, t: 0, x: q[0], z: q[1] }; else if (!q && S.anc && S.anc.f === 1) sube(S.anc);
   }
 
   // ---- la cadena: de la roldana de proa al fondo, con su seno, y tumbada en la arena hasta el ancla
   const A = V3(), B = V3(), C = V3(), P = V3(), D = V3(), M = new T.Matrix4(), Q = new T.Quaternion(), Q2 = new T.Quaternion(), UNO = V3(1, 1, 1), EY = V3(0, 1, 0), EX = V3(1, 0, 0); let oida = 0;
   function pinta(a) {
-    const u = a.f === 2 ? 1 - clamp(a.r / 3, 0, 1) : clamp(a.t / CAE, 0, 1), y1 = fondo(a.x, a.z) + 0.1; proa(7.28, 1.56, A); B.set(lerp(A.x, a.x, u * u), lerp(A.y - 0.3, y1, u), lerp(A.z, a.z, u * u));
+    const u = a.f === 2 ? a.u0 * (1 - clamp(a.r / SUBE, 0, 1)) : clamp(a.t / CAE, 0, 1), tumba = a.f === 2 ? a.u0 === 1 ? 1 - smooth(0, 0.7, a.r) : 0 : smooth(0, 0.8, a.t - CAE), y1 = fondo(a.x, a.z) + lerp(1.3, 0.34, tumba); proa(7.28, 1.56, A); B.set(lerp(A.x, a.x, u * u), lerp(A.y - 0.3, y1, u), lerp(A.z, a.z, u * u));
     C.set(lerp(A.x, B.x, 0.32), B.y + 0.1, lerp(A.z, B.z, 0.32)); let n = 0, resto = 0; const L = 60, at = k => { const w = 1 - k; return P.set(w * w * A.x + 2 * w * k * C.x + k * k * B.x, Math.max(w * w * A.y + 2 * w * k * C.y + k * k * B.y, Math.min(B.y, y1)), w * w * A.z + 2 * w * k * C.z + k * k * B.z); };
     const p0 = A.clone(); let largo = 0; for (let i = 1; i <= L; i++) { at(i / L); largo += P.distanceTo(p0); p0.copy(P); }
     const paso = Math.max(0.088, largo / (NC - 2)); p0.copy(A);
@@ -49,10 +53,33 @@ const ANCLA = (() => {
       while (resto <= d && n < NC) { M.compose(B.copy(p0).addScaledVector(D, resto), Q2.copy(Q).multiply(M_[n % 2]), UNO); cadena.setMatrixAt(n++, M); resto += paso; } resto -= d; p0.copy(P);
     }
     cadena.count = n; cadena.instanceMatrix.needsUpdate = true;
-    hierro.position.copy(p0); const caido = u >= 1; hierro.rotation.set(0, S.h, 0, 'YXZ'); if (caido) { hierro.rotateX(-1.25); hierro.position.y += 0.12; hierro.position.y -= 0.02; } else hierro.position.y -= 0.8;
+    const y0 = hierro.position.y;   // la cadena va a la argolla; toca con las uñas y se tumba
+    hierro.position.copy(p0); hierro.rotation.set(0.06 * Math.sin(a.t * 3) * (1 - tumba), S.h, 0, 'YXZ'); hierro.rotateX(-1.25 * tumba); hierro.position.sub(D.set(0, 0.8, 0).applyQuaternion(hierro.quaternion));
+    if (g.visible && y0 * hierro.position.y < 0 && Math.abs(y0) < 1.5 && cerca()) { sfxSplash(0.6); for (let i = 0; i < 40; i++) { const q = Math.random() * TAU, r = 0.5 + Math.random(); emit(p0.x + Math.cos(q) * 0.3, 0.1, p0.z + Math.sin(q) * 0.3, Math.cos(q) * r, 1.5 + 2.6 * Math.random(), Math.sin(q) * r, 0.2, 0.8); } }
+    const p = a.f === 2 ? a.r / 2.6 : (a.t - CAE) / 3;
+    for (const s of POLVO) { s.visible = p > 0 && p < 1 && (a.f === 1 || a.u0 === 1); if (!s.visible) continue; const r = 0.25 + 1.1 * Math.sqrt(p) * (0.6 + 0.4 * Math.sin(s.a * 5)); s.position.set(a.x + Math.cos(s.a) * r, fondo(a.x, a.z) + 0.2 + 0.8 * p * (0.6 + 0.4 * Math.cos(s.a * 3)), a.z + Math.sin(s.a) * r); s.scale.setScalar(0.5 + 1.3 * p); s.material.opacity = 0.95 * (1 - p) * Math.min(1, p * 8); }
+    if (a.f === 1 && a.t >= CAE && !a.toca) { a.toca = 1; if (cerca()) sfxThump(70, 0.5, 0.25); }
     if (Math.floor(u * 14) !== oida && !(u >= 1 || u <= 0)) { oida = Math.floor(u * 14); if (cerca()) sfxBurst(0.09, 2600, 900, 0.09); }
   }
   const M_ = [new T.Quaternion(), new T.Quaternion().setFromAxisAngle(EX, Math.PI / 2)], cerca = () => Math.hypot(R.x - S.x, R.z - S.z) < 60;
+
+  // =====================================================================================
+  //  LA CÁMARA que la acompaña, si vas a bordo
+  // =====================================================================================
+  const C1 = V3(), C2 = V3(), cam = { v: false, ab: false, n: 0 };
+  function camara(dt) {   // true si la pone ella
+    const a = S.anc, si = !!a && on.v && a.f > 0 && !a.visto && (a.f === 1 ? a.t < CAE + 2.4 : a.r < SUBE + 0.7);
+    if (!si) { if (cam.v) { cam.v = cam.ab = false; APN.fuera(); APN.agua(); WK.look = null; CAM.pos.set(1e5, 0, 0); } return false; }
+    if (!cam.v) { cam.v = true; cam.corte = true; APN.sitio(a.x, a.z); }
+    const y = hierro.position.y, ab = cam.ab ? y < -0.25 : y < -0.75, s = Math.sin(S.h), c = Math.cos(S.h), port = camera.aspect < 1 ? 1.4 : 1;
+    if (ab !== cam.ab) { cam.ab = ab; cam.corte = true; APN.agua(); if (ab) sfxBurst(0.5, 700, 180, 0.12); }
+    proa(7.28, 1.56, C1); C2.copy(hierro.position);
+    if (ab) { const d = 3.6 * port; C1.set(C2.x + c * d + s * 1.8, clamp(y + 1.1, fondo(C2.x, C2.z) + 0.9, -0.75), C2.z - s * d + c * 1.8); AG.choca(C1, 0.4); C1.y = Math.min(C1.y, -0.7); C2.y += 0.25; }
+    else { const d = 5.2 * port; C1.set(C1.x + c * d + s * 3.4, 2.1, C1.z - s * d + c * 3.4); C2.y = lerp(1.1, y, 0.5); }
+    if (cam.corte || !WK.look) { cam.corte = false; CAM.pos.copy(C1); WK.look = C2.clone(); } else { CAM.pos.lerp(C1, amort(dt, 4)); WK.look.lerp(C2, amort(dt, 6)); }
+    camera.position.copy(CAM.pos); camera.lookAt(WK.look); return true;
+  }
+  const bajo = () => cam.v && cam.ab && !!AG.act();
 
   // =====================================================================================
   //  LAS CHICAS AL AGUA. Se mueven en las medidas del barco: +z proa, +x babor
@@ -96,10 +123,11 @@ const ANCLA = (() => {
   const toca = i => { const v = GAME.t / 2.2 % 1, mia = Math.floor(GAME.t / 2.2) % 2 === (i === 1 ? 0 : 1); return mia ? smooth(0.62, 0.9, v) : 1 - smooth(0.05, 0.35, v); };   // sube los brazos cuando le toca
 
   function tick(dt, t) {
-    const a = S.anc; if (a && a.f) { a.t += dt; if (a.f === 2 && (a.r += dt) > 4.2) { S.anc = null; if (on.auto && !on.v || on.v && on.seat && on.auto) KET.toma(); } }
+    const a = S.anc; if (a && a.f) { a.t += dt; if (a.f === 2 && (a.r += dt) > SUBE + 0.8) { S.anc = null; if (on.auto && !on.v || on.v && on.seat && on.auto) KET.toma(); } }
     const v = !!(S.anc && S.anc.f) && Math.hypot(camera.position.x - S.x, camera.position.z - S.z) < 400; if (g.visible !== v) g.visible = v; if (v) pinta(S.anc);
+    if (cam.v && !on.v) camara(dt); if (bajo()) APN.vista(dt, hierro.position); else if (cam.v) APN.fuera();
     chicas(dt, t, S.anc);
   }
-  return { g, tick, pulsa, quieto, net, oye, fuera: () => fuera, seco };
+  return { g, tick, camara, bajo, cam, hierro, pulsa, quieto, net, oye, fuera: () => fuera, seco };
 })();
 window.__ANC = ANCLA;
