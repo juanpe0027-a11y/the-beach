@@ -68,6 +68,13 @@ async function partida() {
     ['tutorial de kite', `APRENDER.ve('kite');window.__tt=setInterval(()=>{IN.L.x=Math.sin(GAME.t*2)*.9},16)`, 6500, `(clearInterval(__tt),IN.L.x=0,APRENDER.on==='kite'&&APRENDER.i>=1&&!$('aprende').hidden)`],
     ['salir del tutorial', `document.querySelector('#aprende .no').click()`, 400, `!APRENDER.on&&$('aprende').hidden`],
     ['pádel surf', `setMode('sup');const p=nearestSpot(900,-420,seaOK,1500);sailAt(...p)`, 1500, `R.state!=='walk'&&Number.isFinite(R.x)`],
+    // el surf: coger la ola, un giro abajo y otro arriba tumbándose, y que quede la estela
+    ['surf: giros con el canto y estela', `setMode('sup');setSup('s_fina');sailAt(1500,40);window.__su={c:0,ln:0,e:0,t:0};const go=()=>{if(!R.sw&&!(R.wipe>0)){toWaves(true);IN.L.y=1}};
+      setTimeout(go,300);window.__si=setInterval(()=>{const q=R.sw;if(!q){__su.t=0;if(Math.random()<.02)go();return}__su.t+=.05;__su.c++;const f=__su.t%2.4;IN.L.x=.5*q.D;IN.L.y=f<.8?-1:f<1.7?.8:-1;
+      __su.ln=Math.max(__su.ln,Math.abs(q.ln||0));if(ESTELA.o.visible)__su.e++},50)`, 11000,
+    `(clearInterval(__si),IN.L.x=IN.L.y=0,surfEnd(),__su.c>30&&__su.ln>.4&&__su.e>20&&Number.isFinite(R.x+R.y+R.z))`],
+    ['surf: el tubo por dentro', `updateWaves();window.__tu={m:0,cam:0};window.__si=setInterval(()=>{const q=R.sw;if(!q){if(!(R.wipe>0)&&Math.random()<.05)toWaves(true);IN.L.y=1;IN.L.x=0;return}
+      IN.L.y=0;IN.L.x=q.tk>.5?0:-q.D;__tu.m=Math.max(__tu.m,q.tk);if(CAM.tubo)__tu.cam++},50)`, 14000, `(clearInterval(__si),IN.L.x=IN.L.y=0,R.sw&&surfEnd(),__tu.m>.9&&__tu.cam>10)`],
     ['nadar', `setMode('kite');const p=PLACES[0],q=nearestSpot(p[1],p[2]-150,seaOK,900);landAt(p[1],p[2]);NAD.entra(q[0],q[1],0)`, 1200, `WK.ph==='nado'`],
     // la zodiac: se coge desde el muelle, se sale del Náutico, se rescata a uno y se le deja en la arena
     ['coger la zodiac desde el muelle', `landAt(ZOD.pie[0],ZOD.pie[1]);setTimeout(()=>{window.__cz=WK.car&&CAR===ZOD.c;beginCar()},600)`, 3600,

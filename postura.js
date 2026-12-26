@@ -88,7 +88,7 @@ function placeRider(t) {
   if (R.state === 'fallen') { trick.rotation.set(0, 0, -0.5 * R.s * Math.min(1, R.fallT * 2), 'YXZ'); }
   else if (R.state === 'ride') {   // la tabla se inclina con el canto en los giros y con la tracción
     const ang = GAME.mode === 'sup' ? R.yr * 0.09 + 0.012 * Math.sin(t * 1.3) : -R.s * 0.12 * clamp(R.v / 10, 0, 1) * (GAME.mode === 'kite' ? 1 : 0.5) + R.yr * 0.22;   // se tumba con el giro
-    if (GAME.mode === 'sup' && (R.sw || R.wipe > 0)) trick.rotation.set((R.tiltR || 0) + clamp((R.yr || 0) * 0.24, -0.62, 0.62) + (R.wipe > 0 ? 3 * R.wipe : 0), R.spin || 0, (R.tiltP || 0) + (R.flip || 0), 'YXZ'); else trick.rotation.set(ang, 0, 0);
+    if (GAME.mode === 'sup' && (R.sw || R.wipe > 0)) trick.rotation.set((R.tiltR || 0) + (R.sw ? (R.sw.ln || 0) * 0.92 : clamp((R.yr || 0) * 0.24, -0.62, 0.62)) + (R.wipe > 0 ? 3 * R.wipe : 0), R.spin || 0, (R.tiltP || 0) + (R.flip || 0), 'YXZ'); else trick.rotation.set(ang, 0, 0);
   }
   body.rotation.y = R.yaw; bodyLie(body, surfB() ? surfLie(R.surf) : 0);
   computePose(t);
