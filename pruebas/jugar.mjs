@@ -128,6 +128,8 @@ async function partida() {
       `WK.ph==='golf'&&(MINIGOLF.S.P.h===1||MINIGOLF.S.P.b[0][2]===1&&MINIGOLF.S.P.b[0][0]>4)&&Number.isFinite(R.x+R.z+R.y)`],
     ['minigolf: estirar con el dedo y soltar', `MINIGOLF.sal();MINIGOLF.entra();MINIGOLF.empieza(3);{const c=document.getElementById('golT'),e=(n,y)=>c.dispatchEvent(new PointerEvent(n,{pointerId:9,clientX:200,clientY:y,bubbles:true}));
       e('pointerdown',150);e('pointermove',230);window.__p=MINIGOLF.S.tira&&MINIGOLF.S.tira.p;e('pointerup',230)}`, 700, `__p>.2&&MINIGOLF.S.P.b[0][2]===1`],
+    ['minigolf: tirar con el botón', `MINIGOLF.sal();MINIGOLF.entra();MINIGOLF.empieza(3);{const b=document.querySelector('#golB .ti'),e=n=>b.dispatchEvent(new PointerEvent(n,{pointerId:8,bubbles:true}));setTimeout(()=>e('pointerdown'),300);
+      setTimeout(()=>{window.__p=MINIGOLF.S.tira&&MINIGOLF.S.tira.p;e('pointerup')},1300)}`, 2000, `__p>.2&&MINIGOLF.S.P.b[0][2]===1`],
     ['los botones del minigolf se dejan tocar', ``, 300, `[...document.querySelectorAll('#golB button,#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`],
     ['salir del minigolf', `IN.kb.Enter=true`, 900, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible&&!MINIGOLF.S.on&&canWalk(R.x,R.z))`],
     ['saltar la valla del paseo', `setPh('free');landAt(...PASEO.at(100,-6.75));R.h=WK.cy=Math.atan2(-.3467,-.938);setTimeout(()=>{IN.btn.exit=true;setTimeout(()=>{IN.btn.exit=false},120)},900)`, 3200,

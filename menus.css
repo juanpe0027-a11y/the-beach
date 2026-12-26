@@ -3024,3 +3024,60 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   background: #fff;
   box-shadow: 0 0 3px #000;
 }
+/* el minigolf: apuntar a la izquierda, tirar a la derecha y la vista encima */
+#golB .vi {
+  bottom: calc(132px + env(safe-area-inset-bottom));
+  width: 62px;
+  height: 62px;
+  font-size: 13px;
+}
+#golB :is(.ti, .ap) {
+  position: absolute;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  pointer-events: auto;
+  touch-action: none;
+}
+#golB .ti {
+  right: calc(var(--pr) + 14px);
+  width: 96px;
+  height: 96px;
+  background: var(--sun);
+  color: var(--mink);
+  font: 800 17px/1 var(--mbody);
+}
+#golB .ti svg {
+  width: 30px;
+  height: 30px;
+}
+#golB .ap {
+  left: calc(var(--pl, 0px) + 104px);
+  width: 72px;
+  height: 72px;
+  background: var(--osc);
+  color: #fff;
+}
+#golB .ap.iz {
+  left: calc(var(--pl, 0px) + 20px);
+}
+#golB .ap svg {
+  width: 30px;
+  height: 30px;
+}
+#golB .ap.iz svg {
+  transform: scaleX(-1);
+}
+#golB :is(.ti, .ap).on {
+  background: #fff;
+  color: var(--mink);
+}
+#golB button.no {
+  opacity: 0.4;
+}
