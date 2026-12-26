@@ -84,7 +84,7 @@ function netSend(dt) {
     if (window.__TW) { const q = __TW.net(), b = __TW.base(); if (q) st.tw = q; if (b) st.tb = b; }
     if (window.__PES) { const q = PES.net(); if (q) { st.pe = q; if (q[0]) st.hid = 1; } } if (window.__BUC) { const q = BUC.net(); if (q) { st.bu = q; st.hid = 1; } }
     if (window.__KET) { const q = KET.net(); if (q) { st.vl = q; if (q[0] || q[7]) st.hid = 1; } }
-    if (WK.ph === 'sled' && WK.sled) st.sl = WK.sled; { const q = pierNet(); if (q) st.sw = q; else if (NAD.on()) st.sw = [1, 0]; } { const q = KAY.net(); if (q) st.kj = q; } { const q = polNet(); if (q) st.pc = q; } { const q = CTL.net(); if (q) st.ct = q; } { const q = VUELCO.net(); if (q) st.vq = q; } { const q = window.__FUT && FUT.net(); if (q) Object.assign(st, q); }
+    if (WK.ph === 'sled' && WK.sled) st.sl = WK.sled; { const q = pierNet(); if (q) st.sw = q; else if (NAD.on()) st.sw = NAD.S.clava ? [3, r2(NAD.S.th)] : [1, 0]; } { const q = KAY.net(); if (q) st.kj = q; } { const q = polNet(); if (q) st.pc = q; } { const q = CTL.net(); if (q) st.ct = q; } { const q = VUELCO.net(); if (q) st.vq = q; } { const q = window.__FUT && FUT.net(); if (q) Object.assign(st, q); }
     { const q = window.__CRO && CRONO.net(); if (q) st.bg = q; }
     if (window.__GRU) GRUAS.net(st);
     if (window.__CAR) CARRES.net(st);

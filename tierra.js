@@ -226,6 +226,7 @@ function landMat(map) {
   const RAIL = [null, [0.66, 0.2, 0.15], [0.95, 0.94, 0.91], [0.8, 0.62, 0.45], null, [0.9, 0.87, 0.8]], AWN = [[0.1, 0.42, 0.27], [0.12, 0.45, 0.3], [0.15, 0.3, 0.5], [0.85, 0.8, 0.68], [0.7, 0.32, 0.15]];
   for (let q = 0; q < B.length;) {
     bi++; const n = B[q++], ESQ = bi === 236 || bi === 237, fl = ESQ ? bi === 236 ? 8 : 7 : B[q] & 255, sd = (B[q++] >> 8) & 63, P = []; for (let i = 0; i < n; i++) P.push([B[q++] / 10, B[q++] / 10]);
+    if (bi === PLAZAS.FALSO) continue;
     let ax = 0, zc = 0; for (const [x, z] of P) { ax += x / n; zc += z / n; }
     const nave = sd === 39 && ax > 1500, t = tileOf(ax), y0 = Math.max(0.4, groundH(ax, zc)) - 0.5, seaD = zc - Math.min(shoreZ(ax), 300);
     const AV = AVENIDA.FIN[bi], sh = AV && AV.sh, kind = AV && !(FLOJO && /lad[CO]|kios/.test(AV.kind)) ? AV.kind : ESQ ? 'rosa' : nave ? 'nave' : fl >= 11 ? 'torre' : fl <= 2 ? 'villa' : kinds[sd % (ax < -400 ? 7 : 6)], tej = URB.roof.get(bi), hb = fl >= 4 && !nave && (ax > 300 || zc < 135) ? 4.2 : 0, hf = nave ? 9 : fl * 3.05, top = y0 + 0.5 + hb + (hb ? (fl - 1) * 3.05 : hf);

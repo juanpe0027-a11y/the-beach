@@ -19,7 +19,7 @@ const DESTINOS = (() => {
     mar: ['wind', 'Mar adentro', enTierra(() => toOpenSea())],
     playa: ['beach', 'A la playa', enTierra(() => toBeach())],
   };
-  const ORDEN = 'kite wing surf sup kayak buceo wake olas velero pesca moto jeep quad futbol tenis buggy grua mar playa'.split(' ');
+  const ORDEN = 'kite wing surf sup kayak buceo wake olas velero pesca moto jeep quad futbol tenis basquet piscina buggy grua mar playa'.split(' ');
   const que = k => ATAJOS[k] || EQUIPO.ACTS[k];
   const caja = $('destinos').querySelector('.acts');
   caja.innerHTML = ORDEN.map(k => `<button data-k="${k}">${ICO.svg(que(k)[0])}${que(k)[1]}</button>`).join('');

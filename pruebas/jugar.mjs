@@ -63,6 +63,15 @@ async function partida() {
       `WK.ph==='tenis'&&TENIS.M.falta===0&&(TENIS.M.botes===1||TENIS.M.de===1)`],
     ['los botones del tenis se dejan tocar', ``, 300, `[...document.querySelectorAll('#tenB button:not(.no),#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`],
     ['salir del tenis', `IN.kb.Enter=true`, 900, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible&&camera.near<1&&canWalk(R.x,R.z))`],
+    ['tenis en la pista del complejo', `TENIS.llega(3);document.querySelector('#tenis .jugar').click();TENIS.saca(0,.6,0)`, 1300, `WK.ph==='tenis'&&TENIS.M.falta===0&&(TENIS.M.botes===1||TENIS.M.de===1)&&(TENIS.sal(),1)`],
+    ['básquet: tirar y que entre', `BASQUET.llega();document.querySelector('#basquet .jugar').click()`, 2200, `(BASQUET.pulsa('corre',true),WK.ph==='basquet')`],
+    ['básquet: la pelota sale hacia el aro', `setTimeout(()=>BASQUET.pulsa('corre',false),600)`, 900, `BASQUET.M.fase!=='bola'||BASQUET.B.y>1`],
+    ['los botones del básquet se dejan tocar', ``, 300, `[...document.querySelectorAll('#basB button:not(.no),#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`],
+    ['salir del básquet', `IN.kb.Enter=true`, 900, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible&&canWalk(R.x,R.z))`],
+    ['tirarse de cabeza a la piscina', `COMPLEJO.llega();setTimeout(()=>document.getElementById('bPis').click(),700)`, 4500, `WK.ph==='nado'&&COMPLEJO.piscina(R.x,R.z)&&!NAD.S.clava`],
+    ['nadar hasta el borde de la piscina', `IN.kb.KeyW=true`, 6000, `(IN.kb.KeyW=false,WK.ph==='nado'&&NAD.S.lab==='SALIR DEL AGUA')`],
+    ['salir de la piscina', `IN.kb.Enter=true`, 1800, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible&&!COMPLEJO.piscina(R.x,R.z)&&canWalk(R.x,R.z))`],
+    ['las terrazas de la avenida se pintan y cierran el paso', `landAt(...nearestSpot(815,300,footOK,60))`, 900, `URB.near.some(([m,x,z])=>m.visible&&Math.hypot(x-818,z-322)<25)&&OBST.some(o=>Math.hypot(o[0]-818,o[1]-319)<9)`],
   ];
   for (const [n, haz, ms, bien] of P) {
     const antes = errores.length; let ok = false, nota = '';

@@ -11,7 +11,7 @@ const AVENIDA = (() => {
   dime([19, 20, 21, 22], f('ladC', VID, [BLA, CRE], 2, [0.5, 0.48, 0.48])); dime([12, 13, 14], f('ladC', CRE, [AZ, BLA], 4, [0.4, 0.4, 0.42])); dime([15], f('blanco', NEG, [CRE, MARR], 2, [0.8, 0.95, 0.9]));
   dime([11], f('ladrillo', BLA, [NAR, CRE], 5, [1, 0.96, 0.88])); dime([125], f('ladrillo', BLA, [AZ, AZ], 3, [0.6, 0.75, 1])); dime([120, 121], f('ladO', BLA, [VER, VER], 4, [0.75, 0.86, 1]));
   dime([86, 87], f('ocre', BLA, [ROJ, BLA], 4, [1, 0.9, 0.72])); dime([111, 112], f('gris', [0.66, 0.2, 0.15], [CRE, ROJ], 1, [1, 0.72, 0.5])); dime([101, 102, 103, 104], f('ocre', [0.86, 0.7, 0.42], [VER, VER], 4, [1, 0.88, 0.66]));
-  dime([9, 10, 33, 35], { kind: 'kios' }); dime(FINCA.IDS, { kind: 'finca' }); FIN[21].ciega = 10;   // la medianera del mural
+  dime([9, 10, 33, 35], { kind: 'kios' }); dime(FINCA.IDS, { kind: 'finca' }); PLAZAS.tinta(FIN); FIN[21].ciega = 10;   // la medianera del mural
 
   // lo que falta en los datos y se levanta aquí: contorno (x, z), altura y color
   const C = c => { const k = new T.Color(c); return [k.r, k.g, k.b]; };
@@ -40,15 +40,18 @@ const AVENIDA = (() => {
   for (const [a, b, p] of [[[945, 284.5], [980, 291]], [[980, 291], [977.5, 308.6], 0], [[977.5, 308.6], [972.5, 308]], [[972.5, 308], [941.5, 301.5]], [[941.5, 301.5], [945, 284.5]], [[972.5, 308], [975.6, 313]], [[975.6, 313], [974, 326.5], 1], [[974, 326.5], [939, 319.5]], [[939, 319.5], [941.5, 301.5]], [[974, 326.5], [971.5, 335], 2], [[971.5, 335], [967, 343.5]], [[967, 343.5], [935, 336]], [[935, 336], [939, 319.5]]]) {
     if (p === undefined) { VALLA.push([a, b]); continue; } const L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], D = PUERTA[p], u = (D[0] - a[0]) * t[0] + (D[1] - a[1]) * t[1], q = k => [a[0] + t[0] * k, a[1] + t[1] * k]; VALLA.push([a, q(u - 1.3)], [q(u + 1.3), b]);
   }
+  VALLA.push(...COMPLEJO.VALLA);
   for (const [a, b] of VALLA) muro(a, b);
 
   // ---- el parque: cuatro jardines, sus placitas, la fuente y el redondel
   const CESPED = [[[1190, 315], [1201, 317], [1208.5, 324.5], [1206, 338], [1200.5, 337], [1198.5, 344.5], [1185, 342]], [[1217, 326], [1226.5, 322], [1237.5, 324], [1232.5, 351], [1218.5, 348.5], [1220, 340], [1214, 339.5]], [[1184, 346], [1197.5, 348], [1196, 357], [1202, 358], [1200, 367], [1194.5, 370.5], [1180, 367]], [[1210, 359], [1215, 360], [1216, 354], [1230.5, 355.5], [1226.5, 378.5], [1212, 375.5], [1208, 369]]];
   const PLAZA = [[1196, 327.5], [1227.5, 333.5], [1188.5, 362.5], [1220.3, 368.5]], FU = [1208.5, 347.5], PARQUE = [[1190, 311], [1200, 302], [1215, 299], [1230, 303], [1241, 317], [1240, 326], [1229, 380], [1177, 369]];
-  const libre = (x, z) => x > 930 && x < 1245 && (Object.values(CASAS).some(c => en(c.P, x, z)) || REC.some(P => en(P, x, z)) || PLAZA.some(p => Math.hypot(p[0] - x, p[1] - z) < 5) || Math.hypot(FU[0] - x, FU[1] - z) < 6);
+  const libre = (x, z) => COMPLEJO.libre(x, z) || x > 930 && x < 1245 && (Object.values(CASAS).some(c => en(c.P, x, z)) || REC.some(P => en(P, x, z)) || PLAZA.some(p => Math.hypot(p[0] - x, p[1] - z) < 5) || Math.hypot(FU[0] - x, FU[1] - z) < 6);
 
   function pon() {
     FINCA.pon();
+    COMPLEJO.pon();
+    PLAZAS.pon();
     OBST.push([...FU, 3.1]);
     const G = new Geo(), GV = new Geo(), GM = new Geo(), M = [], adel = [], y0 = (x, z) => Math.max(0.4, gH0(x, z)), V = { vertexColors: true };
     const quad = (g, p, n, c, uv) => { const s = g.p.length / 3; p.forEach((e, i) => g.v(...e, ...n, ...(uv ? uv[i] : [0, 0]), ...c)); g.quad(s, s + 1, s + 2, s + 3); };

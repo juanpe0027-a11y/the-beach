@@ -77,7 +77,6 @@ function poseDrown(h, t) {   // de pie en el agua, manoteando
   for (const [A, E, S, F, K, s] of [[J.aF, J.eF, J.sF, J.fF, J.kF, 1], [J.aB, J.eB, J.sB, J.fB, J.kB, -1]]) { const w = t * 6.5 + (s > 0 ? 0 : 2.2), u = Math.sin(w); A.set(s * (0.42 + 0.12 * Math.cos(w)), 1.62 + 0.3 * u, 0.16 + 0.12 * Math.cos(w * 0.7)); E.lerpVectors(S, A, 0.5); E.x += s * 0.1; E.z -= 0.04; F.z = 0.22 * Math.sin(t * 4 + (s > 0 ? 0 : Math.PI)); F.y += 0.12; K.z = F.z * 0.5 + 0.14; }
   J.gF = J.gB = 0.2;
 }
-function poseSwim(h, t) { poseProne(t); const s2 = [[J.aF, J.eF, J.sF, 1, 0], [J.aB, J.eB, J.sB, -1, Math.PI]]; for (const [A, E, S, s, o] of s2) { const w = t * 5.5 + o; A.set(s * 0.26, 1.5 + 0.42 * Math.cos(w), -0.12 + 0.4 * -Math.sin(w)); E.lerpVectors(S, A, 0.5); E.x += s * 0.1; } J.fF.z = 0.14 * Math.sin(t * 11); J.fB.z = -J.fF.z; J.gF = J.gB = 0.2; }
 function poseCheer(h, t) { poseWalk(STILL, h, 'kite', t); for (const [A, E, S, s] of [[J.aF, J.eF, J.sF, 1], [J.aB, J.eB, J.sB, -1]]) { A.set(s * (0.34 + 0.12 * Math.sin(t * 7)), 1.92, 0.1); E.lerpVectors(S, A, 0.5); E.x += s * 0.06; } J.gF = J.gB = 0.2; }
 // el segundo, de rodillas detrás: primero lo agarra por el lado y luego lo sujeta
 function poseHelp(q, t) {

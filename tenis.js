@@ -1,6 +1,6 @@
 'use strict';
 // =====================================================================================
-//  EL TENIS: las tres pistas que hay junto al parking (su sitio y sus vallas están en avenida.js). En la del centro se juega un partido
+//  EL TENIS: las tres pistas que hay junto al parking (avenida.js) y la azul del complejo (complejo.js). En la del centro y en esa se juega un partido
 //  contra un rival que lleva el juego: a individuales, el primero que gana cuatro juegos.
 //
 //  u va de fondo a fondo y v de lado a lado, en metros desde la red. Tú estás siempre en u < 0 y el rival en u > 0; tu derecha es +v.
@@ -8,8 +8,10 @@
 //  Es solo de este jugador: los demás de la sala te ven correr por la pista, pero no ven la pelota.
 // =====================================================================================
 const TENIS = (() => {
-  const L = 11.885, W = 4.115, WD = 5.485, SAQ = 6.4, RB = 0.045, G = 11, C0 = AVENIDA.PISTAS[1], AN = C0.a + Math.PI;
-  const ce = Math.cos(AN), se = Math.sin(AN), aMundo = (u, v) => [C0.x + ce * u - se * v, C0.z + se * u + ce * v];
+  const L = 11.885, W = 4.115, WD = 5.485, SAQ = 6.4, RB = 0.045, G = 11;
+  const PS = [...AVENIDA.PISTAS, COMPLEJO.PISTA], REC = [...AVENIDA.REC, COMPLEJO.REC], PU = [...AVENIDA.PUERTA, COMPLEJO.PUERTA];
+  let C0 = PS[1], AN = C0.a + Math.PI, ce = Math.cos(AN), se = Math.sin(AN);   // la pista en la que se juega: la del centro o la del complejo
+  const aMundo = (u, v) => [C0.x + ce * u - se * v, C0.z + se * u + ce * v];
   const redH = v => 0.914 + 0.156 * Math.min(1, Math.abs(v) / WD), V1 = V3(), V2 = V3(), Q1 = new T.Quaternion();
   const g = new T.Group();
   scene.add(g);
@@ -25,7 +27,17 @@ const TENIS = (() => {
     }
     return y + 0.075;
   };
-  const Y = alto(C0);
+  let Y = alto(C0);
+  function usa(n) {
+    C0 = PS[n];
+    AN = C0.a + Math.PI;
+    ce = Math.cos(AN);
+    se = Math.sin(AN);
+    Y = alto(C0);
+  }
+  const aca = () => {   // la que tienes más cerca
+    if (!S.on) usa(Math.hypot(R.x - PS[3].x, R.z - PS[3].z) < 200 ? 3 : 1);
+  };
   {
     const grano = canvasTex(256, 256, c => {
       c.fillStyle = '#fff';
@@ -36,10 +48,14 @@ const TENIS = (() => {
       }
     }, { repeat: true });
     const verde = MAT(0x7d9a72, 0.95, 0, { map: grano, envMapIntensity: 0.4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    const azul = verde.clone();
+    azul.color.set(0x6f9fd2);
+    azul.polygonOffsetFactor = -6;
+    azul.polygonOffsetUnits = -12;
     const pi = new T.MeshStandardMaterial({ map: grano, roughness: 0.92, vertexColors: true, envMapIntensity: 0.45 });
     pi.polygonOffset = true;
-    pi.polygonOffsetFactor = -4;
-    pi.polygonOffsetUnits = -8;
+    pi.polygonOffsetFactor = -8;
+    pi.polygonOffsetUnits = -16;
     const mt = canvasTex(64, 64, c => {
       c.clearRect(0, 0, 64, 64);
       c.strokeStyle = 'rgba(20,24,26,.95)';
@@ -54,8 +70,8 @@ const TENIS = (() => {
       }
     }, { repeat: true });
     const PG = new Geo(), RG = new Geo(), M_ = [];
-    for (const [n, P] of AVENIDA.PISTAS.entries()) {
-      APARCA.suelo(AVENIDA.REC[n], verde, 3, 0, 1.6);
+    for (const [n, P] of PS.entries()) {
+      APARCA.suelo(REC[n], n === 3 ? azul : verde, 3, n === 3 ? 0.02 : 0, 1.6);
       const y = alto(P), c = Math.cos(P.a), s = Math.sin(P.a), W_ = (u, v) => [P.x + c * u - s * v, P.z + s * u + c * v];
       const rect = (u0, u1, v0, v1, h, col) => {
         const k = PG.p.length / 3;
@@ -65,7 +81,7 @@ const TENIS = (() => {
         }
         PG.quad(k, k + 1, k + 2, k + 3);
       };
-      const rojo = [[0.62, 0.33, 0.24], [0.66, 0.2, 0.15], [0.6, 0.25, 0.19]][n], bl = [0.95, 0.95, 0.92], e = 0.028;
+      const rojo = [[0.62, 0.33, 0.24], [0.66, 0.2, 0.15], [0.6, 0.25, 0.19], [0.66, 0.27, 0.2]][n], bl = [0.95, 0.95, 0.92], e = 0.028;
       rect(-L - 0.9, L + 0.9, -WD - 0.7, WD + 0.7, 0, rojo);
       const ra = (u0, u1, v0, v1) => rect(u0, u1, v0, v1, 0.006, bl);
       for (const v of [-WD, -W, W, WD]) ra(-L, L, v - e, v + e);
@@ -613,9 +629,10 @@ const TENIS = (() => {
   // =====================================================================================
   //  ENTRAR, SALIR Y CADA FOTOGRAMA
   // =====================================================================================
-  const puerta = () => nearestSpot(AVENIDA.PUERTA[1][0] - 1.5, AVENIDA.PUERTA[1][1], footOK, 40) || [979, 318];
+  const puerta = () => nearestSpot(PU[C0.n][0] - 1.5, PU[C0.n][1], footOK, 40) || PU[C0.n];
   function entra() {
     if (!GAME.running || S.on) return;
+    aca();
     if (R.state !== 'walk' || WK.ph !== 'free' || Math.hypot(R.x - C0.x, R.z - C0.z) > 60) landAt(...puerta());
     S.on = true;
     Object.assign(WK, { near: false, car: false, item: null, ps: null, ns: null, press: true, pe: true, sp: 0, cr: 0, mix: 1 });
@@ -645,8 +662,9 @@ const TENIS = (() => {
     setPh('free');
     say('FUERA DE LA PISTA', 'info', 1.4);
   }
-  function llega() {   // desde el mapa: a la puerta de la pista
+  function llega(n = 1) {   // desde el mapa: a la puerta de la pista
     if (S.on) deja();
+    usa(n);
     landAt(...puerta());
     WK.cy = R.h = AN;
     abre();
@@ -734,10 +752,11 @@ const TENIS = (() => {
   let c = 0;
   function tick(dt, t) {
     if (S.on && (WK.ph !== 'tenis' || R.state !== 'walk' || !GAME.running)) deja();
-    g.visible = Math.hypot(camera.position.x - C0.x, camera.position.z - C0.z) < 420;
+    g.visible = PS.some(p => Math.hypot(camera.position.x - p.x, camera.position.z - p.z) < 420);
     if (c++ % 10 === 0) {
-      const ce_ = GAME.running && !S.on && R.state === 'walk' && WK.ph === 'free' && Math.hypot(R.x - C0.x, R.z - C0.z) < 30;
-      bot.style.display = ce_ && AVENIDA.libre(R.x, R.z) ? 'block' : 'none';
+      aca();
+      const ce_ = GAME.running && !S.on && R.state === 'walk' && WK.ph === 'free' && Math.hypot(R.x - C0.x, R.z - C0.z) < (C0.n === 3 ? 22 : 30);
+      bot.style.display = ce_ && (C0.n === 3 ? COMPLEJO.enTenis : AVENIDA.libre)(R.x, R.z) ? 'block' : 'none';
     }
     if (!S.on) return;
     if (!RV) montaRival();
@@ -757,10 +776,10 @@ const TENIS = (() => {
       cae.scale.setScalar(1 + clamp(e.t - M.t, 0, 2) * 1.6);
     }
   }
-  return { S, M, B, P, L, W, Y, tick, entra, sal, llega, abre, paso, ponlo, camara, marcador, pulsa, saca, aMundo, nuevo };
+  return { S, M, B, P, L, W, tick, entra, sal, llega, abre, paso, ponlo, camara, marcador, pulsa, saca, aMundo, nuevo };
 })();
 window.__TEN = TENIS;
-PLACES.push(['Tenis', ...TENIS.aMundo(-19.6, 0), TENIS.llega]);
+PLACES.push(['Tenis', ...TENIS.aMundo(-19.6, 0), () => TENIS.llega(1)]);
 bigEl.querySelector('.bmP').insertAdjacentHTML('beforeend', `<button data-i="${PLACES.length - 1}">Tenis</button>`);
 ACT.tenis = {   // su ficha (actividades.js)
   paso: TENIS.paso, pon: TENIS.ponlo, camara: TENIS.camara, marcador: TENIS.marcador, mando: 'MOVER', bajar: 'SALIR', accion: '', musica: 'pie', sinMaterial: true,

@@ -51,26 +51,58 @@ function anula() {   // true si se ha cancelado
 //  NADAR
 // =====================================================================================
 const NAD = (() => {
-  const on = () => WK.ph === 'nado' && R.state === 'walk', S = { th: 0.5, moto: null, pie: null, lab: '', bra: 0 };
-  function agua(x, z) { const m = marAt(x, z); if (m ? m !== 1 : groundC(x, z) !== G_.SEA || groundH(x, z) > -0.3) return false; const s = solidAt(x, z, 'moto'); return !s || s === 'playa'; }
+  const on = () => WK.ph === 'nado' && R.state === 'walk', S = { th: 0.5, moto: null, pie: null, lab: '', bra: 0, clava: false };
+  const azarN = r => (Math.random() * 2 - 1) * r, pis = (x, z) => COMPLEJO.piscina(x, z), nivel = (x, z) => pis(x, z) ? COMPLEJO.NIV : surfaceH(x, z, GAME.t);
+  function agua(x, z) { if (pis(x, z)) return true; const m = marAt(x, z); if (m ? m !== 1 : groundC(x, z) !== G_.SEA || groundH(x, z) > -0.3) return false; const s = solidAt(x, z, 'moto'); return !s || s === 'playa'; }
   function entra(x, z, h, txt, chof = 0.7) {   // al agua, en el sitio con agua más cercano
     let p = agua(x, z) ? [x, z] : null; for (let r = 0.8; r < 9 && !p; r += 0.8) for (let k = 0; k < 16 && !p; k++) { const u = x + Math.cos(k / 16 * TAU) * r, v = z + Math.sin(k / 16 * TAU) * r; if (agua(u, v)) p = [u, v]; } if (!p) return false;
-    Object.assign(R, { state: 'walk', x: p[0], z: p[1], v: 0, h, air: null, vy: 0, yaw: Math.PI / 2 }); R.y = surfaceH(p[0], p[1], GAME.t) - 1.3; Object.assign(WK, { mix: 1, sp: 0, cr: 0, carry: 0, right: 0, pu: 0, near: false, car: false, item: null, ns: null, ps: null, col: null, press: true, pe: true, camT: 9, look: chof ? null : WK.look, cp: 0.24, stuck: 0 }); if (chof) WK.cy = h; body.visible = true; S.th = 0.5; S.moto = S.pie = null; S.lab = ''; setPh('nado');
-    if (chof) splash(chof); if (txt !== '') say(txt || 'AL AGUA<small>círculo izquierdo para nadar · acércate a la moto o a un barco y súbete</small>', 'info', 2.8); return true;
+    Object.assign(R, { state: 'walk', x: p[0], z: p[1], v: 0, h, air: null, vy: 0, yaw: Math.PI / 2 }); S.clava = false; R.y = nivel(p[0], p[1]) - 1.3; Object.assign(WK, { mix: 1, sp: 0, cr: 0, carry: 0, right: 0, pu: 0, near: false, car: false, item: null, ns: null, ps: null, col: null, press: true, pe: true, camT: 9, look: chof ? null : WK.look, cp: 0.24, stuck: 0 }); if (chof) WK.cy = h; body.visible = true; S.th = 0.5; S.moto = S.pie = null; S.lab = ''; setPh('nado');
+    if (chof) {   // salta de cabeza desde donde estaba
+      R.y = nivel(p[0], p[1]) + 0.45;
+      clava(h, { f: 1, th: 0.6, vy: 2.5, sp: 2.1, hondo: pis(...p) ? 0.75 : 1.4 });
+    }
+    if (txt !== '') say(txt || 'AL AGUA<small>círculo izquierdo para nadar · acércate a la moto o a un barco y súbete</small>', 'info', 2.8); return true;
+  }
+  function clava(h, o) {   // de cabeza al agua, desde donde está; o son los datos del salto (nado.js)
+    S.moto = S.pie = null;
+    S.lab = '';
+    S.clava = true;
+    Object.assign(WK, { mix: 1, sp: 0, cr: 0, near: false, car: false, item: null, ns: null, ps: null, col: null, press: true, pe: true, camT: 9 });
+    setPh('nado');
+    NADO.salta(h, nivel, { cabe: agua, ...o });
+  }
+  function vuela(dt) {
+    WK.t += dt;
+    WK.pe = true;
+    Object.assign(R, { turn: 0, yr: 0, v: 0 });
+    RIDER.pos.set(R.x, 0, R.z);
+    RIDER.vel.set(0, 0, 0);
+    RIDER.state = 'walk';
+    WK.cy += angDiff(WK.cy, R.h) * clamp(dt * 1.6, 0, 1);
+    WK.cp = lerp(WK.cp, 0.3, clamp(dt * 2, 0, 1));
+    const q = NADO.paso(dt);
+    S.th = NADO.C.th;
+    if (q === 'fin') {
+      S.clava = false;
+      S.bra = NADO.C.br || 0;
+      WK.sp = 1.3;
+    }
   }
   function step(dt) {
+    if (S.clava) return vuela(dt);
     WK.t += dt; const k = IN.kb, ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), iy = clamp(IN.L.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1), m = Math.min(1, Math.hypot(ix, iy)), cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0), cy = IN.R.y;
     Object.assign(R, { turn: 0, yr: 0, kiteIn: 0, surge: 0, foil: 0, v: 0 }); R.power = lerp(R.power, 0.35, clamp(dt * 2, 0, 1)); RIDER.pos.set(R.x, 0, R.z); RIDER.vel.set(0, 0, 0); RIDER.edge = 0; RIDER.state = 'walk';
     WK.cy += cx * 2.4 * dt; WK.cp = clamp(WK.cp - cy * 1.4 * dt, 0.02, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
     let want = 0, dir = R.h; if (m > 0.12) { dir = WK.cy + Math.atan2(ix, iy); want = (k.ShiftLeft || k.ShiftRight || IN.btn.jump ? 2.9 : 1.9) * m; if (WK.camT > 1.2) WK.cy += angDiff(WK.cy, dir) * clamp(dt * 0.9, 0, 1) * (Math.abs(angDiff(WK.cy, dir)) < 2.2 ? smooth(0.22, 0.6, Math.abs(ix)) : 0); }
     R.h += clamp(angDiff(R.h, dir), -3.4 * dt, 3.4 * dt); WK.sp = lerp(WK.sp, want, clamp(dt * 2.4, 0, 1)); if (WK.sp < 0.03) WK.sp = 0;
-    if (WK.sp) { const d = WK.sp * dt, a0 = m > 0.12 ? dir : R.h, dentro = agua(R.x, R.z); let ok = false; for (const q of [0, 0.5, -0.5, 1, -1, 1.45, -1.45]) { const a = R.h + angDiff(R.h, a0) * 0.5 + q, x = R.x + Math.cos(a) * d, z = R.z + Math.sin(a) * d; if (agua(x, z) || !dentro || !marAt(x, z) && groundH(x, z) > -0.8 && canWalk(x, z)) { R.x = x; R.z = z; ok = true; break; } } if (!ok) WK.sp *= Math.exp(-10 * dt); }
-    const sy = surfaceH(R.x, R.z, GAME.t), mv = smooth(0.25, 1.1, WK.sp); S.th = lerp(S.th, lerp(0.32, Math.PI / 2, mv), clamp(dt * 3.5, 0, 1)); R.y = lerp(R.y, sy - lerp(1.42, 1, smooth(0.32, 1.5, S.th)) + 0.03 * Math.sin(GAME.t * 2.2) * (1 - mv), clamp(dt * 8, 0, 1));
-    if (Math.random() < dt * 16 * mv) { const s = Math.random() < 0.5 ? 1 : -1; emit(R.x + Math.cos(R.h) * 0.5 - Math.sin(R.h) * 0.35 * s, sy + 0.1, R.z + Math.sin(R.h) * 0.5 + Math.cos(R.h) * 0.35 * s, Math.cos(R.h) * 0.4, 0.8 + Math.random(), Math.sin(R.h) * 0.4, 0.16, 0.5); } if (Math.random() < dt * 2.4 * mv) sfxBurst(0.2, 1600, 400, 0.05);
-    if (!marAt(R.x, R.z) && groundH(R.x, R.z) > -0.55 && canWalk(R.x, R.z)) { R.y = groundH(R.x, R.z); WK.pe = WK.press = true; setPh('free'); return; }   // hace pie: anda
+    if (WK.sp) { const d = WK.sp * dt, a0 = m > 0.12 ? dir : R.h, dentro = agua(R.x, R.z); let ok = false; for (const q of [0, 0.5, -0.5, 1, -1, 1.45, -1.45]) { const a = R.h + angDiff(R.h, a0) * 0.5 + q, x = R.x + Math.cos(a) * d, z = R.z + Math.sin(a) * d; if (agua(x, z) && (!pis(x, z) || COMPLEJO.cabe(x, z, R.h)) || !dentro || !pis(R.x, R.z) && !marAt(x, z) && groundH(x, z) > -0.8 && canWalk(x, z)) { R.x = x; R.z = z; ok = true; break; } } if (!ok) WK.sp *= Math.exp(-10 * dt); }
+    S.bra += dt * (0.3 + 0.22 * WK.sp); const sy = nivel(R.x, R.z), mv = smooth(0.25, 1.1, WK.sp); S.th = lerp(S.th, lerp(0.32, 1.45, mv), clamp(dt * 3.5, 0, 1)); R.y = lerp(R.y, sy - lerp(1.42, 1, smooth(0.32, 1.5, S.th)) + 0.03 * Math.sin(GAME.t * 2.2) * (1 - mv), clamp(dt * 8, 0, 1));
+    if (Math.random() < dt * 16 * mv) { const s = Math.random() < 0.5 ? 1 : -1; emit(R.x + Math.cos(R.h) * 0.5 - Math.sin(R.h) * 0.35 * s, sy + 0.1, R.z + Math.sin(R.h) * 0.5 + Math.cos(R.h) * 0.35 * s, Math.cos(R.h) * 0.4, 0.8 + Math.random(), Math.sin(R.h) * 0.4, 0.16, 0.5); } if (Math.random() < dt * 22 * mv) emit(R.x - Math.cos(R.h) * 0.95 + azarN(0.15), sy + 0.06, R.z - Math.sin(R.h) * 0.95 + azarN(0.15), -Math.cos(R.h) * 0.5, 0.7 + Math.random() * 0.8, -Math.sin(R.h) * 0.5, 0.13, 0.4);   // los pies
+    if (Math.random() < dt * 2.4 * mv) sfxBurst(0.2, 1600, 400, 0.05);
+    if (!pis(R.x, R.z) && !marAt(R.x, R.z) && groundH(R.x, R.z) > -0.55 && canWalk(R.x, R.z)) { R.y = groundH(R.x, R.z); WK.pe = WK.press = true; setPh('free'); return; }   // hace pie: anda
     // a qué se puede subir: una moto que flote cerca o un pantalán
     S.moto = CARS.filter(c => c.K.ski && !c.who && !c.npc && !c.onT && (groundH(c.x, c.z) < -0.7 || PLAT.en(c.x, c.z)) && Math.hypot(c.x - R.x, c.z - R.z) < 3.4).sort((a, b) => Math.hypot(a.x - R.x, a.z - R.z) - Math.hypot(b.x - R.x, b.z - R.z))[0] || null; S.pie = null;
-    if (!S.moto && marAt(R.x, R.z)) for (let r = 0.6; r < 2.6 && !S.pie; r += 0.4) for (let i = 0; i < 16; i++) { const x = R.x + Math.cos(i / 16 * TAU) * r, z = R.z + Math.sin(i / 16 * TAU) * r, q = marAt(x, z); if ((q === 2 || q === 3) && canWalk(x, z)) { S.pie = [x, z]; break; } }
+    const en = pis(R.x, R.z); if (!S.moto && (en || marAt(R.x, R.z))) for (let r = 0.6; r < 2.6 && !S.pie; r += 0.4) for (let i = 0; i < 16; i++) { const x = R.x + Math.cos(i / 16 * TAU) * r, z = R.z + Math.sin(i / 16 * TAU) * r, q = marAt(x, z); if ((en ? !pis(x, z) : q === 2 || q === 3) && canWalk(x, z)) { S.pie = [x, z]; break; } }
     S.kay = S.moto ? null : KAY.cerca(); S.ns = S.moto || S.kay ? null : nearSled(); S.ps = S.moto || S.kay || S.ns ? null : SH.cerca();
     S.lab = S.kay ? 'COGER EL KAYAK' : S.ns ? 'SUBIR A LA CAMILLA' : S.ps ? SH.letrero(S.ps) : S.moto ? S.moto.K.nm ? 'COGER ' + S.moto.K.nm : 'SUBIR A LA MOTO' : S.pie ? 'SALIR DEL AGUA' : '';
     const b = !!(IN.btn.exit || k.Enter), hit = b && !WK.pe && WK.t > 0.3; WK.pe = b; if (!hit) return;
@@ -78,12 +110,13 @@ const NAD = (() => {
     else if (S.pie) { [R.x, R.z] = S.pie; R.y = groundH(...S.pie); WK.sp = 0; WK.press = true; setPh('free'); sfxSplash(0.25); say('FUERA DEL AGUA', 'info', 1.2); }
   }
   function place(t) {
-    const dt = clamp(t - wkLast, 0, 0.05); wkLast = t; const up = 0.95, lift = 0.08 * Math.sin(S.th), k = smooth(0.4, 1.4, S.th); pqt.y.setFromAxisAngle(UP, -R.h).multiply(pqt.z.setFromAxisAngle(pqt.Z, -S.th)); riderRoot.position.set(R.x, R.y + up + lift, R.z).sub(pqt.v.set(0, up, 0).applyQuaternion(pqt.y)); riderRoot.quaternion.copy(pqt.y);
+    const dt = clamp(t - wkLast, 0, 0.05); wkLast = t; const up = 0.95, lift = S.clava ? 0 : 0.045 * Math.sin(S.th), k = smooth(0.4, 1.4, S.th); pqt.y.setFromAxisAngle(UP, -R.h).multiply(pqt.z.setFromAxisAngle(pqt.Z, -S.th)); riderRoot.position.set(R.x, R.y + up + lift, R.z).sub(pqt.v.set(0, up, 0).applyQuaternion(pqt.y)); riderRoot.quaternion.copy(pqt.y);
     inner.position.y = -0.9; trick.rotation.set(0, 0, 0); body.rotation.y = Math.PI / 2; bodyLie(body, 0); riderRoot.updateMatrixWorld(true);
+    if (S.clava) { NADO.pose(HUMAN, t); placeGear(dt); if (HUMAN) poseHuman(HUMAN, J); return; }
     poseWalk(STILL, HUMAN, 'kite', t); for (const [A, E, S_, s, o] of [[J.aF, J.eF, J.sF, 1, 0], [J.aB, J.eB, J.sB, -1, 1.3]]) { const w = t * 2.6 + o; A.set(s * (0.52 + 0.12 * Math.sin(w)), 1.2 + 0.06 * Math.cos(w), 0.3 + 0.12 * Math.cos(w)); E.lerpVectors(S_, A, 0.5); E.y -= 0.07; } J.fF.z += 0.13 * Math.sin(t * 3.4); J.fB.z -= 0.13 * Math.sin(t * 3.4); J.gF = J.gB = 0.2;   // quieto: a flote, moviendo los brazos
-    saveJ(); poseSwim(HUMAN, t); mixJ(k * (1 - (WK.sl > 0 ? 1 : 0))); if (WK.sl > 0) { const u = WK.sl, q = u < 0.36 ? ease(u / 0.36) : 1 - ease((u - 0.36) / 0.64), F = WK.pz, A = F ? J.aF : J.aB, E = F ? J.eF : J.eB, s = F ? 1 : -1; A.lerp(pqt.v.set(s * 0.05, 1.5, 0.66), q); E.lerp(pqt.v.set(s * 0.18, 1.42, 0.34), q); } placeGear(dt); if (HUMAN) poseHuman(HUMAN, J);
+    saveJ(); poseSwim(HUMAN, t, S.bra); mixJ(k * (1 - (WK.sl > 0 ? 1 : 0))); if (WK.sl > 0) { const u = WK.sl, q = u < 0.36 ? ease(u / 0.36) : 1 - ease((u - 0.36) / 0.64), F = WK.pz, A = F ? J.aF : J.aB, E = F ? J.eF : J.eB, s = F ? 1 : -1; A.lerp(pqt.v.set(s * 0.05, 1.5, 0.66), q); E.lerp(pqt.v.set(s * 0.18, 1.42, 0.34), q); } placeGear(dt); if (HUMAN) poseHuman(HUMAN, J);
   }
-  return { on, S, agua, entra, step, place };
+  return { on, S, agua, entra, clava, step, place };
 })();
 
 // =====================================================================================

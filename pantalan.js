@@ -167,7 +167,7 @@ function updatePier(dt) {
 function pierTop(dt, hit, cx) {
   const k = IN.kb, ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), iy = clamp(IN.L.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1), m = Math.min(1, Math.hypot(ix, iy)); let want = 0, dir = R.h;
   WK.mix = 1; PL.th = 0; WK.cy += cx * 2.4 * dt; WK.cp = clamp(WK.cp - IN.R.y * 1.4 * dt, -0.05, 1.1); PL.edge = edgeAt();
-  if (hit && PL.edge !== null) { PL.a = PL.edge; PL.vy = 3.1; PL.sp = 3; PL.wt = 0; PL.lean = 0; PL.edge = null; WK.sp = 0; R.h = PL.a; setPl('dive'); sfxBurst(0.25, 700, 200, 0.12); return; }
+  if (hit && PL.edge !== null) { PL.a = PL.edge; NADO.salta(PL.a, (x, z) => surfaceH(x, z, GAME.t), { hondo: 2 }); PL.wt = 0; PL.lean = 0; PL.edge = null; WK.sp = 0; R.h = PL.a; setPl('dive'); sfxBurst(0.25, 700, 200, 0.12); return; }
   if (m > 0.12) { dir = WK.cy + Math.atan2(ix, iy); want = k.ShiftLeft || k.ShiftRight || IN.btn.corre || IN.btn.jump && PL.edge === null ? 4.3 : 0.5 + 1.25 * m; if (WK.camT > 1.2 && Math.abs(angDiff(WK.cy, dir)) < 2.2) WK.cy += angDiff(WK.cy, dir) * clamp(dt * 0.9, 0, 1) * smooth(0.22, 0.6, Math.abs(ix)); }
   R.h += clamp(angDiff(R.h, dir), -6 * dt, 6 * dt); WK.sp = lerp(WK.sp, want, clamp(dt * 6, 0, 1)); if (WK.sp < 0.03) WK.sp = 0;
   if (WK.sp > 0.05) {
@@ -182,14 +182,17 @@ function pierTop(dt, hit, cx) {
 }
 // ---- el salto, de cabeza
 function splash(k) { sfxSplash(k); for (let i = 0; i < 46 * k; i++) { const a = Math.random() * TAU, r = Math.random() * 1.6 * k; emit(R.x + Math.cos(a) * 0.3, 0.1, R.z + Math.sin(a) * 0.3, Math.cos(a) * r, 2 + Math.random() * 4 * k, Math.sin(a) * r, 0.3, 0.9); } }
-function pierDive(dt) {
-  const c = Math.cos(PL.a), s = Math.sin(PL.a), sy = surfaceH(R.x, R.z, GAME.t), t = PL.t; WK.mix = 1;
-  if (!PL.wt) {
-    PL.vy -= 9.8 * dt; R.y += PL.vy * dt; R.x += c * PL.sp * dt; R.z += s * PL.sp * dt; PL.th = 2.75 * ease((t - 0.3) / 1.0);
-    if (R.y + 0.95 < sy + 0.7) { PL.wt = 0.001; PL.y1 = R.y; splash(1.3); say('¡AL AGUA!<small>vuelves nadando a ' + (PL.moto ? 'la moto' : 'tu material') + '</small>', 'clean', 2.4); }
-  } else {   // bajo el agua y arriba otra vez
-    PL.wt += dt; const w = PL.wt; R.x += c * 1.8 * dt * (1 - w / 2); R.z += s * 1.8 * dt * (1 - w / 2); R.y = w < 0.7 ? lerp(PL.y1, sy - 3.4, ease(w / 0.7)) : lerp(sy - 3.4, sy - 1, ease((w - 0.7) / 0.9)); PL.th = lerp(2.75, Math.PI / 2, ease((w - 0.3) / 1.1)); R.h = PL.a;
-    if (w > 1.6) { PL.way = wayBack(...pl(R.x, R.z)); WK.camT = 9; sfxSplash(0.25); setPl('back'); }
+function pierDive(dt) {   // lo lleva nado.js
+  const q = NADO.paso(dt);
+  WK.mix = 1;
+  PL.th = NADO.C.th;
+  PL.wt = NADO.C.f === 2 ? NADO.C.w : 0;
+  if (q === 'agua') say('¡AL AGUA!<small>vuelves nadando a ' + (PL.moto ? 'la moto' : 'tu material') + '</small>', 'clean', 2.4);
+  if (q === 'fin') {
+    PL.th = Math.PI / 2;
+    PL.way = wayBack(...pl(R.x, R.z));
+    WK.camT = 9;
+    setPl('back');
   }
   if (WK.camT > 0.8) WK.cp = lerp(WK.cp, PL.wt ? 0.25 : 0.6, clamp(dt * 1.6, 0, 1));
 }
@@ -205,11 +208,6 @@ function poseClimb(h, ph, t) {   // de cara a la escalera: mano y pie contrarios
   J.ch.set(0, 1.4, 0.08); J.hd.set(0, 1.68, 0.09); J.fw.set(0, 0.1, 1).normalize(); J.gF = J.gB = 1;
 }
 const pdv = V3();
-function poseDive(h, th, t) {   // brazos por delante y piernas juntas
-  poseWalk(STILL, h, 'kite', t); const k = ease(th / 1.1);
-  for (const [A, E, F, K, To, s] of [[J.aF, J.eF, J.fF, J.kF, J.toeF, 1], [J.aB, J.eB, J.fB, J.kB, J.toeB, -1]]) { A.lerp(pdv.set(s * 0.05, 1.98, 0.06), k); E.lerp(pdv.set(s * 0.17, 1.7, 0.05), k); F.set(s * 0.05, 0.09, -0.03 * k); K.x = s * 0.07; K.z = 0.03; To.set(s * 0.05, lerp(0.06, -0.06, k), lerp(0.16, 0.05, k)); }
-  J.hd.z += 0.02 * k; J.gF = J.gB = 0.15;
-}
 function poseLean(k, t) {   // asomado al borde, mirando abajo
   if (k <= 0) return; k = ease(k); const b = 0.01 * Math.sin(t * 1.9), L = (p, x, y, z) => p.lerp(pdv.set(x, y, z), k); for (const H of [J.hF, J.hB]) { H.z -= 0.13 * k; H.y -= 0.04 * k; } J.kF.z -= 0.03 * k; J.kB.z -= 0.03 * k;
   L(J.ch, 0, 1.25 + b, 0.24); L(J.hd, 0, 1.4 + b, 0.47); L(J.sF, 0.19, 1.28 + b, 0.25); L(J.sB, -0.19, 1.28 + b, 0.25); L(J.aF, 0.17, 0.86, 0.3); L(J.eF, 0.38, 1.05, 0.16); L(J.aB, -0.17, 0.86, 0.3); L(J.eB, -0.38, 1.05, 0.16); J.gF = J.gB = 0.3;
@@ -224,7 +222,7 @@ function placePier(t) {   // true si ya lo ha colocado; si no, sigue placeWalk (
   const up = 0.95, lift = s === 'dive' ? 0 : 0.08 * Math.sin(clamp(PL.th, 0, Math.PI / 2)); riderRoot.position.set(R.x, R.y + up + lift, R.z).sub(pqt.v.set(0, up, 0).applyQuaternion(pqt.y)); riderRoot.quaternion.copy(pqt.y);   // gira por la cintura; en horizontal, a ras de agua
   inner.position.y = -0.9; trick.rotation.set(0, 0, 0); body.rotation.y = Math.PI / 2; bodyLie(body, 0); riderRoot.updateMatrixWorld(true);
   if (s === 'climb') { poseSwim(HUMAN, t); saveJ(); poseClimb(HUMAN, PL.cph, t); mixJ(ease(PL.t / 0.6)); }
-  else if (s === 'dive') { poseDive(HUMAN, PL.th, t); if (PL.wt > 0.8) { saveJ(); poseSwim(HUMAN, t); mixJ(ease((PL.wt - 0.8) / 0.8)); } }
+  else if (s === 'dive') NADO.pose(HUMAN, t);
   else if (s === 'board') { poseSwim(HUMAN, t); saveJ(); poseWalk(STILL, HUMAN, 'kite', t); mixJ(ease(PL.t / 0.5)); }
   else poseSwim(HUMAN, t);
   placeGear(dt); if (HUMAN) poseHuman(HUMAN, J); return true;

@@ -116,7 +116,8 @@ function buildCalles() {
   // ---- piscinas: borde de piedra y agua
   const B3 = i16(D.pis);
   for (let q = 0; q < B3.length;) {
-    const n = B3[q++], P = []; for (let i = 0; i < n; i++) P.push(new T.Vector2(B3[q++] / 10, B3[q++] / 10)); if (T.ShapeUtils.area(P) < 0) P.reverse(); const y = gH0(P[0].x, P[0].y), cx = P[0].x;
+    const n = B3[q++], P = []; for (let i = 0; i < n; i++) P.push(new T.Vector2(B3[q++] / 10, B3[q++] / 10)); if (P[0].x > 478 && P[0].x < 510 && P[0].y > 235 && P[0].y < 260) continue;   // la del complejo la hace complejo.js
+    if (T.ShapeUtils.area(P) < 0) P.reverse(); const y = gH0(P[0].x, P[0].y), cx = P[0].x;
     for (const [nm, e, h] of [['piedra', 0.55, 0.06], ['agua', -0.05, 0.09]]) {
       const G = part(nm, cx), s = G.p.length / 3;
       P.forEach((p, i) => { const a = P[(i + n - 1) % n], b = P[(i + 1) % n], t1 = V3(p.x - a.x, 0, p.y - a.y).normalize(), t2 = V3(b.x - p.x, 0, b.y - p.y).normalize(), nx = t1.z + t2.z, nz = -t1.x - t2.x, l = Math.hypot(nx, nz) || 1, f = e / Math.max(0.5, l / 2); G.v(p.x + nx / l * f, y + h, p.y + nz / l * f, 0, 1, 0, p.x / 3, p.y / 3); });
