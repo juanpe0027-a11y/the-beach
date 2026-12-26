@@ -66,16 +66,24 @@ async function masa(blob) {
 async function enviaVoz(blob) {
   try { blob = await masa(blob); if (!blob) { logVoice('No se te oye: acércate al micro'); return; } } catch (e) { if (blob.size < 1500 || blob.size > 280000) { logVoice('No se ha podido grabar'); return; } }
   const fr = new FileReader(); fr.onload = async () => {
-    const ref = NET.base.child('msgs').push(), dato = { au: String(fr.result), id: NET.id + (window.__EQ ? __EQ.voz() : ''), nm: myName(), at: firebase.database.ServerValue.TIMESTAMP }; logVoice(NET.connected ? 'Enviando…' : 'Sin cobertura: se enviará al volver');
+    const ref = NET.base.child('msgs').push(), ida = ref.onDisconnect().remove(); if (ida && ida.catch) ida.catch(() => {});   // si cierras antes, la borra la sala
+    const dato = { au: String(fr.result), id: NET.id + (window.__EQ ? __EQ.voz() : ''), nm: myName(), at: firebase.database.ServerValue.TIMESTAMP }; logVoice(NET.connected ? 'Enviando…' : 'Sin cobertura: se enviará al volver');
     for (let i = 0; i < 3; i++) try { await ref.set(dato); logVoice('Enviada'); setTimeout(() => ref.remove().catch(() => {}), 60000); return; } catch (e) { await new Promise(r => setTimeout(r, 700)); }   // se borra al minuto
     logVoice('No se ha podido enviar');
   }; fr.readAsDataURL(blob);
+}
+// las que se quedaron sin borrar (de cuando solo las borraba quien las mandó): fuera, de dos en dos para no gastar datos
+function voceaVieja() {
+  NET.base.child('msgs').orderByChild('at').endAt(Date.now() + MIC.off - 300000).limitToFirst(2).once('value', v => v.forEach(q => { q.ref.remove().catch(() => {}); }));
 }
 // las que llegan: en fila, una detrás de otra, y mientras suenan bajan la música y los ruidos
 function onVoice(m, key) {
   if (!m || typeof m.id !== 'string' || m.id.split('~')[0] === NET.id || typeof m.au !== 'string' || !/^data:audio\/[a-z0-9.+;=-]+;base64,/i.test(m.au)) return;
   if (key) { if (MIC.vistas.has(key)) return; MIC.vistas.add(key); }
-  if (typeof m.at === 'number' && Date.now() + MIC.off - m.at > 20000) return;
+  if (!(Math.abs(Date.now() + MIC.off - m.at) < 20000) || m.au.length > 420000) return;   // ni viejas, ni con la hora cambiada, ni enormes
+  const de = m.id.split('~')[0], P = NET.peers[de]; if (!P || window.__EQ && __EQ.mudo(de)) return;   // solo de quien está en la sala y no has silenciado
+  if (MIC.cola.filter(q => q.id.split('~')[0] === de).length > 1) return;
+  m.nm = P.st.n || 'Rider';
   if (m.id.includes('~') && !(window.__EQ && __EQ.mia(m.id.split('~')[1]))) return;   // es solo para otro equipo
   MIC.cola.push(m); if (MIC.cola.length > 5) MIC.cola.shift(); suena();
 }
@@ -98,7 +106,7 @@ async function suena() {
     if (!C || C.state !== 'running') throw 0; const s = atob(m.au.slice(m.au.indexOf(',') + 1)), b = Uint8Array.from(s, c => c.charCodeAt(0)); let buf;
     if (b[0] === 82 && b[20] === 7) { buf = C.createBuffer(1, b.length - 44, new DataView(b.buffer).getUint32(24, true)); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = muIn(b[44 + i]); } else buf = await abre(b.buffer);
     if (!MIC.sal) MIC.sal = vozSalida(C);
-    await new Promise(ok => { const o = C.createBufferSource(); o.buffer = buf; o.connect(MIC.sal); o.onended = ok; o.start(); setTimeout(ok, buf.duration * 1000 + 800); });
+    await new Promise(ok => { const o = C.createBufferSource(); o.buffer = buf; o.connect(MIC.sal); o.onended = ok; o.start(0, 0, 14); setTimeout(ok, Math.min(14, buf.duration) * 1000 + 800); });
   } catch (e) {
     await new Promise(ok => { voiceEl.onended = voiceEl.onerror = ok; setTimeout(ok, 14000); try { voiceEl.src = m.au; voiceEl.volume = 1; const p = voiceEl.play(); if (p && p.catch) p.catch(ok); } catch (q) { ok(); } });
   }

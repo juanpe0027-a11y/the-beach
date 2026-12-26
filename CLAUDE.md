@@ -28,6 +28,8 @@ node pruebas/jugar.mjs       juega solo a casi todo y mira si hay errores (unos 
 - Si has tocado algo que se ve entre jugadores (`netSend`, `updatePeers`, `compartir.js`, cómo se sube uno a las cosas): `node pruebas/sala.mjs`.
   Son dos jugadores en una sala de mentira, uno hace cosas y el otro mira si las ve. Tarda unos dos minutos; `--solo jeep,kayak` prueba solo eso.
   Con `--contra origin/main`, el segundo lleva la versión publicada: así sabes que la tuya y la de quien aún no ha recargado se entienden.
+- Si has tocado `guardia.js` o el modo en que una actividad lee lo de los demás: `node pruebas/raros.mjs` (`--paseando` y `--jugando` lo parten en dos).
+  Le manda al juego jugadores con datos rotos de todas las clases. Tarda un minuto y medio.
 - Sube la versión en los dos sitios, con el mismo número: `KITE_VER` en `escenario.js` y `kite-ver` en `index.html`.
 - Incluye `docs/MAPA.md` en el cambio: lo actualiza el revisor.
 - Al terminar, di qué has probado y qué no.
@@ -40,7 +42,7 @@ Para jugar a mano sin entrar en la sala: `node pruebas/jugar.mjs --ver`.
 - Un archivo nuevo va en esa lista, antes de `arranque.js`, que es siempre el último: pone el juego en marcha cuando ya está todo.
 - Lo que era `juego.js` está repartido por temas: `viento.js`, `material.js`, `estado.js` (`R`, `GAME`, olas, costa), `controles.js` (`IN`),
   `fisica.js`, `postura.js` (`J`), `camara.js`, `minimapa.js`, `sonido.js`, `inicio.js` (JUGAR), `sala.js` (`NET`) y `notas.js`. En `juego.js` queda el
-  bucle (`frame`): qué se hace en cada fotograma y en qué orden.
+  bucle (`fotograma`): qué se hace en cada fotograma y en qué orden.
 - Ejes: +X sur, -X norte, -Z mar, +Z tierra. Todo en metros.
 
 | Nombre | Qué es |
@@ -52,6 +54,7 @@ Para jugar a mano sin entrar en la sala: `node pruebas/jugar.mjs --ver`.
 | `J` | La postura del cuerpo |
 | `GAME` | Modo (`kite`, `wing`, `sup`), pausa y reloj |
 | `IN` | Mandos y teclado |
+| `GUARDIA` | El filtro de lo que mandan los demás, y lo que hace que un fallo no pare el juego (`guardia.js`) |
 | `NET` | La sala. `NET.peers` son los demás; `P.st`, lo último que han mandado |
 | `KET`, `PES`, `BUC`, `TW`, `KAY` | Velero, barca de pesca, buceo, barca de wake y kayak |
 | `ICO` | Los iconos (`iconos.js`): `ICO.svg('kayak')`. En los botones no se usan emojis, que en cada móvil salen distintos |
@@ -69,6 +72,8 @@ Para jugar a mano sin entrar en la sala: `node pruebas/jugar.mjs --ver`.
 - **Un cambio, un tema.** No reordenes de paso lo que no te han pedido.
 - **Lo que viaja por la sala no cambia de forma** (`st.*` en `netSend`): conviven jugadores con versiones distintas. Para algo nuevo, una clave
   nueva que los antiguos puedan ignorar.
+- **Lo que llega de otros jugadores no es de fiar.** Todo pasa por `guardia.js`: al añadir una clave a la sala, apunta su forma en `FORMA`. Si lo que llega es un número
+  de una lista (un barco, una pista), comprueba que existe antes de usarlo; los nombres, en pantalla, siempre con `esc()`.
 - **`CARS` no cambia de orden.** Por la sala se manda el número de cada vehículo en esa lista. Los nuevos, siempre al final.
 - **Encierra lo nuevo** en `const NOMBRE = (() => { …; return { … }; })();`, como `kayak.js`: un solo nombre global por archivo.
 - **No sustituyas funciones de otro archivo** (`groundH = …`). Cambia la original o añádele una opción.

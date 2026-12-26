@@ -80,6 +80,13 @@ function prepara(dt) {
   if (PREP.q.length && ++PREP.i % (GAME.running ? 3 : 1) === 0) { const x = PREP.q.shift(), im = x.image, w = im && (im.width || im.naturalWidth) || 0; if (w && w <= PREP.max && im.complete !== false && x.version > 0) try { renderer.initTexture(x); } catch (e) {} }
 }
 function frame() {
+  try { fotograma(); } catch (e) {   // un fallo no para el juego (guardia.js)
+    GUARDIA.mal(e);
+    try { renderer.render(scene, camera); } catch (q) { /* la gráfica no está: al siguiente */ }
+  }
+  requestAnimationFrame(frame);
+}
+function fotograma() {
   const rawDt = clock.getDelta(), dt = Math.min(rawDt, 0.05); quality(rawDt); prepara(rawDt);
   if (!GAME.paused) {
     GAME.t += dt;
@@ -122,7 +129,6 @@ function frame() {
   } catch (e) {   // si el móvil acaba de apagar la gráfica, se espera a que vuelva (mejoras/memoria.js)
     if (!renderer.getContext().isContextLost()) throw e;
   }
-  requestAnimationFrame(frame);
 }
 setMode(GAME.mode); setCam(CAM.mode);
 updateWind(0);

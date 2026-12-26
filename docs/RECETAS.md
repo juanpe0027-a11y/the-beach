@@ -26,9 +26,10 @@ Lo que la ficha todavía no cubre:
 | Archivo | Dónde | Para qué |
 |---|---|---|
 | `camara.js` | `updateCamera` | Solo si llevas tu propia cámara |
-| `juego.js` | `frame` | Si algo se mueve aunque no vayas subido: `tick(dt, t)` |
+| `juego.js` | `fotograma` | Si algo se mueve aunque no vayas subido: `tick(dt, t)` |
 | `sala.js` | `netSend` | Lo que mandas a los demás, con una clave nueva |
 | `sala.js` | `MOV`, dentro de `NTX` | Añade la clave si cambia sin parar: así gasta menos datos |
+| `guardia.js` | `FORMA` | La forma de esa clave: así, si a alguien le llega mal, no se rompe nada |
 | `sala.js` | `posePeer` | Cómo te ven los demás |
 | `barcos.js` | `NAD.step`, `ABO` | Subirse desde el agua o desde otro barco |
 | `viaje.js` | `travel`, `drawBig` | Viajar con el mapa mientras vas subido, y su punto |

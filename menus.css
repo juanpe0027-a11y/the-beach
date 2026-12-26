@@ -1026,6 +1026,10 @@ body.buz #mpEq {
   background: var(--lima);
   color: var(--mink);
 }
+.bo.solo {
+  min-width: 44px;
+  padding: 0 10px;
+}
 .bo:disabled {
   opacity: 0.55;
   cursor: default;

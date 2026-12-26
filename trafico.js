@@ -340,14 +340,15 @@ const TRA = [], TR = (() => {
   const EV = [], VI = {}; let ev = Math.floor(Date.now() / 1000) % 1e7 * 100;
   function manda(...e) { EV.push([++ev, Date.now(), ...e]); if (EV.length > 14) EV.shift(); }
   const net = () => { while (EV.length && Date.now() - EV[0][1] > 4000) EV.shift(); return EV.length ? EV.map(e => [e[0], ...e.slice(2)]) : null; };
+  const tope = v => clamp(+v || 0, -15, 15);   // nadie lanza nada más fuerte que esto
   function oye() {
     for (const id in NET.peers) {
       const P = NET.peers[id], l = P.st && P.st.tv; if (!l) continue; for (const [n, k, a, b, c, d, e] of l) {
         if (n <= (VI[id] || 0)) continue; VI[id] = n;
-        if (k === 'g') { const o = CARS[a]; if (o && o.tra && o.onT) golpea(o, b, c, d); }
-        else if (k === 'm') { const q = MUEB.find(m => Math.abs((m.ob ? m.x0 : m.o.x) - a) < 0.3 && Math.abs((m.ob ? m.z0 : m.o.z) - b) < 0.3); if (q) lanza(q, c, d); }
+        if (k === 'g') { const o = CARS[a]; if (o && o.tra && o.onT) golpea(o, tope(b), tope(c), tope(d)); }
+        else if (k === 'm') { const q = MUEB.find(m => Math.abs((m.ob ? m.x0 : m.o.x) - a) < 0.3 && Math.abs((m.ob ? m.z0 : m.o.z) - b) < 0.3); if (q) lanza(q, tope(c), tope(d)); }
         else if (k === 'c') {
-          const q = Math.hypot(b - R.x, c - R.z); if (a === NET.id) { PEL.impacto(HUMAN, d, inCar() ? CAR.h : R.h, e ? 1.15 : 0.9, !inCar()); WK.gp = 1; (e ? plas : pum)(1); VID.mePegan(id, e || 0, d); continue; } if (q < 30) (e ? plas : pum)((1 - q / 30) * 0.8); if (a) { const v = NET.peers[a] && NET.peers[a].vis; if (v && v.h) PEL.impacto(v.h, d, NET.peers[a].st.h || 0, 0.9); continue; }
+          const q = Math.hypot(b - R.x, c - R.z); if (a === NET.id) { if (!GUARDIA.alcanza(id, 'c', 8)) continue; PEL.impacto(HUMAN, d, inCar() ? CAR.h : R.h, e ? 1.15 : 0.9, !inCar()); WK.gp = 1; (e ? plas : pum)(1); VID.mePegan(id, e || 0, d); continue; } if (q < 30) (e ? plas : pum)((1 - q / 30) * 0.8); if (a) { const v = NET.peers[a] && NET.peers[a].vis; if (v && v.h) PEL.impacto(v.h, d, NET.peers[a].st.h || 0, 0.9); continue; }
           const f = [...CUERPO, ...ECH, ...PEL.VIVO].find(f => f && (f.w || f.est) && Math.hypot(f.x - b, f.z - c) < 2.5), g = f ? null : GENTE.find(g => Math.abs(g.o.x - b) < 0.2 && Math.abs(g.o.z - c) < 0.2); if (f) PEL.dale(f, d, e || 0, false); else if (g) recibeG(g, d); if (f || g) VID.golpe({ f, g }, e || 0, d, false);
         } else VID.oye(id, k, a, b, c);
       }

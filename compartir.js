@@ -61,9 +61,10 @@ const SH = (() => {
     const cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0); WK.cy += cx * 2.4 * dt; WK.cp = clamp(lerp(WK.cp, 0.22, dt * 0.6) - IN.R.y * 1.4 * dt, -0.02, 1.1); WK.camT = Math.abs(cx) > 0.05 ? 0 : WK.camT + dt; if (WK.camT > 1.2) WK.cy += angDiff(WK.cy, c.h) * clamp(dt * Math.min(1, WK.camT - 1.2) * 2, 0, 1);
     const act = IN.btn.jump || IN.btn.exit || k.Enter; if (act && !WK.press && WK.t > 0.8) { if (c.K.ski ? groundH(c.x, c.z) < -1.6 && !pantalanJunto(c) : Math.abs(c.v) > 4) say(c.K.ski ? 'AQUÍ CUBRE<small>espera a estar cerca de la arena</small>' : 'VAIS MUY RÁPIDO<small>espera a que frene</small>', 'info', 2); else { suelta(); return; } } WK.press = act; RIDER.pos.set(R.x, 0, R.z);
   }
-  function asiento(c, k = 0) { const s = c.K.seat; SP.p.set(...(c.K.plazas ? c.K.plazas[k] : k && c.K.pl ? [s[0] - 0.7, s[1] + 0.04, k === 1 ? s[2] : -s[2]] : c.K.bike ? [s[0] - (c.K.pie ? 0.26 : 0.34), s[1] + (c.K.pie ? 0 : 0.05), 0] : c.K.ski ? [s[0] - 0.46, s[1] + 0.05, 0] : c.K.quad ? [s[0] - 0.4, s[1] + 0.06, 0] : [s[0], s[1], -s[2]])).applyQuaternion(c.m.g.quaternion).add(c.m.g.position); SP.q.copy(c.m.g.quaternion); return SP; }
+  function asiento(c, k = 0) { const s = c.K.seat; SP.p.set(...(c.K.plazas ? c.K.plazas[k] || c.K.plazas[0] : k && c.K.pl ? [s[0] - 0.7, s[1] + 0.04, k === 1 ? s[2] : -s[2]] : c.K.bike ? [s[0] - (c.K.pie ? 0.26 : 0.34), s[1] + (c.K.pie ? 0 : 0.05), 0] : c.K.ski ? [s[0] - 0.46, s[1] + 0.05, 0] : c.K.quad ? [s[0] - 0.4, s[1] + 0.06, 0] : [s[0], s[1], -s[2]])).applyQuaternion(c.m.g.quaternion).add(c.m.g.position); SP.q.copy(c.m.g.quaternion); return SP; }
   function postura(i, t) {
     const c = CARS[i], C = CAR;
+    if (!c) return;
     if (c.K.quad && c.K.quad.va) {
       c.K.quad.va(0, t);
       return;
