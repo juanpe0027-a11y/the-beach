@@ -18,7 +18,7 @@ Responde siempre en español claro. Lo que entra en `main` se publica solo en ht
 
 ```
 node pruebas/revisar.mjs     lee el código: nombres que no existen, orden de carga, archivos que faltan, versión (segundos)
-node pruebas/jugar.mjs       juega solo una partida corta y mira si hay errores (menos de un minuto; necesita Chrome)
+node pruebas/jugar.mjs       juega solo a casi todo y mira si hay errores (unos minutos; necesita Chrome)
 ```
 
 - Si sale **FALLO**, arréglalo antes de subir. Si ya estaba antes de tu cambio, dilo.
