@@ -10,7 +10,7 @@ T.ColorManagement.enabled = true;   // vendor.js lo apaga para el juego de surf;
 const $ = id => document.getElementById(id);
 // versión: si el móvil tiene guardado un index.html viejo (de otra versión que juego.js), se recarga sin caché
 // (como mucho dos veces seguidas, para no entrar en bucle si la web aún no se ha actualizado)
-const KITE_VER = '146';
+const KITE_VER = '147';
 (() => {
   const m = document.querySelector('meta[name="kite-ver"]');
   try {
@@ -19,6 +19,28 @@ const KITE_VER = '146';
     if (n < 2) { sessionStorage.setItem('kite-reload', n + 1); location.replace(location.pathname + '?v=' + Date.now()); }
   } catch (e) {}
 })();
+// y si se publica una versión nueva con el juego abierto (o el móvil enseña la página de ayer), se pone al día solo: en el menú, nunca a media partida
+{
+  let toca = false, ult = 0;
+  const mira = async () => {
+    if (document.hidden || !/^https/.test(location.protocol)) return;
+    try {
+      if (!toca && Date.now() - ult > 12e4) {
+        ult = Date.now();
+        const v = (await (await fetch(location.pathname + '?mira=' + ult, { cache: 'no-store' })).text()).match(/name="kite-ver" content="(\d+)"/);
+        toca = !!v && +v[1] > +KITE_VER && sessionStorage.getItem('kite-nueva') !== v[1];
+        if (toca) sessionStorage.setItem('kite-nueva', v[1]);
+      }
+      if (toca && !GAME.running && document.activeElement?.tagName !== 'INPUT') {
+        const u = new URL(location.href);
+        u.searchParams.set('v', Date.now());
+        location.replace(u);
+      }
+    } catch (e) {}
+  };
+  setTimeout(mira, 1500);
+  setInterval(mira, 5000);
+}
 const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;

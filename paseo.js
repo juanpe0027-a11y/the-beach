@@ -352,7 +352,7 @@ const PASEO = (() => {
   const banco = (u, v, r = 0, l = 1.9) => {
     caja(u, v, suelo(u, v), l, 0.46, 0.55, BL, r);
     for (const s of [-0.6, 0, 0.6]) if (Math.abs(s) < l / 2) choca(u + Math.cos(r) * s, v - Math.sin(r) * s, 0.36, suelo(u, v) + 0.46);
-    rail('banco', [-0.5, 0.5].map(k => [u + Math.cos(r) * k * l, v - Math.sin(r) * k * l, suelo(u, v) + 0.47]));
+    rail('banco', [-0.54, 0.54].map(k => [u + Math.cos(r) * k * l, v - Math.sin(r) * k * l, suelo(u, v) + 0.47]));
   };
   function entrada() {
     for (const [i, g] of GRADAS.entries()) for (let k = 0; k < 4; k++) caja(g + 0.2 + k * 0.35, -0.45, Y0 + SUBE / 4 * i - 0.2, 0.36,
@@ -367,6 +367,9 @@ const PASEO = (() => {
     muro(31, 153.3, MAR, 1.7, BL);
     muro(189.8, 224, MAR, 1.7, BL);
     muro(238, FIN, MAR, 0.7, BL, 0.06);
+    for (let k = 0; k < 3; k++) rail('grada', [153.4, 189.7].map(u => [u, MAR - 1.28 - k * 1.3, 3.57 - k * 0.55]));   // el canto de cada grada
+    rail('grada', [[153.4, MAR + 0.02, Y0 + SUBE + 0.02], [189.7, MAR + 0.02, Y0 + SUBE + 0.02]]);
+    rail('bordillo', Array.from({ length: 91 }, (_, i) => [238.1 + i * 3, MAR, suelo(238.1 + i * 3, MAR + 0.3) + 0.07]));   // el murete que da al mar
     for (let k = 0; k < 3; k++) caja(171.5, MAR - 0.65 - k * 1.3, 1.6, 36.4, 2.16 - k * 0.55 - 0.2, 1.3,
         k % 2 ? 0xd8d5cc : 0xe9e6de);   // las gradas de la playa
     // el muro de la rampa y el de las gradas, con su baranda
@@ -400,7 +403,8 @@ const PASEO = (() => {
     mu.position.set(41 + L / 2, my + 0.6, 5.62);
     mu.rotation.y = Math.PI;
     cerca(mu, 55);
-    for (let u = 41; u < 68; u += 0.7) choca(u, 5.75, 0.3);
+    for (let u = 41; u < 68; u += 0.7) choca(u, 5.75, 0.3, my + 1.22);
+    rail('muro', [[41, 5.75, my + 1.23], [68, 5.75, my + 1.23]]);
     // la escultura azul y los bolardos
     const su = suelo(5.5, -19);
     for (const [a, b, y, r, s] of [[5.1, -19.4, 0.55, 0.75, [1.2, 0.75, 0.9]], [6.2, -18.5, 0.6, 0.7, [0.9, 0.85, 1.1]], [5.7, -18.9, 1.05, 0.5, [1.3,
@@ -425,6 +429,7 @@ const PASEO = (() => {
     }
     caja(403.7, -3.7, Y0 - 0.05, 2, 0.5, 2, 0xd8d5cc);
     choca(403.7, -3.7, 1.2);
+    for (const s of [-1, 1]) rail('bordillo', [[402.7, -3.7 + s, Y0 + 0.46], [404.7, -3.7 + s, Y0 + 0.46]]);
     for (const [u, v, r] of [[437.1, -5, 0], [469, -5, 0], [474, -5.6, 0], [500, -5, 0], [589.6, -2.6, 0], [590.4, -0.4, 1.57], [592, 1.8, 0], [593, 4,
         1.57]]) banco(u, v, r);
     // farolas: las altas oxidadas, del lado del puerto; las negras de siempre, del lado del mar
@@ -447,22 +452,28 @@ const PASEO = (() => {
     }
     BOLAS.forEach(([u, v], i) => {   // los asientos redondos
       pieza(u, new T.SphereGeometry(0.5, 20, 14), [0xf1f0ea, 0xe2b81f, 0x1d1f22][i % 3], [u, suelo(u, v) + 0.36, v], [0, 0, 0], [1, 0.82, 1]);
-      choca(u, v, 0.5);
+      choca(u, v, 0.5, suelo(u, v) + 0.77);
+      rail('bola', [-0.32, 0, 0.32].map(d => [u + d, v, suelo(u, v) + 0.78 - d * d * 0.7]));
     });
     for (const [u, v] of [[560.5, -3.3], [558.4, -3.8], [555.7, -3.5], [553.6, -4]]) {   // las tumbonas
       caja(u, v, Y0 + 0.25, 0.75, 0.12, 1.9, 0xefeee8, 0.35);
       pieza(u, new T.BoxGeometry(0.75, 0.1, 0.8), 0xefeee8, [u + 0.4, Y0 + 0.55, v + 1.15], [-0.7, 0.35, 0]);
       for (const s of [-0.6, 0.6]) caja(u + s * 0.34, v + s, Y0, 0.6, 0.27, 0.08, 0x8f8b82, 0.35);
-      choca(u, v, 0.8);
+      choca(u, v, 0.8, Y0 + 0.4);
+      rail('tumbona', [-0.95, 0.95].map(d => [u + d * Math.sin(0.35), v + d * Math.cos(0.35), Y0 + 0.38]));
     }
     const Z = [[354.4, -5], [356.2, -3.7], [358.6, -5.6], [363, -4.3]];   // el banco en zigzag y las flechas blancas
+    rail('banco', Z.map(([u, v]) => [u, v, Y0 + 0.49]));
     for (let i = 1; i < 4; i++) {
       const [a, b] = Z[i - 1], [c, d] = Z[i], l = Math.hypot(c - a, d - b), r = -Math.atan2(d - b, c - a);
       caja((a + c) / 2, (b + d) / 2, Y0, l + 0.4, 0.48, 0.5, 0xf0eee8, r);
-      for (let q = 0; q <= l; q += 0.7) choca(a + (c - a) * q / l, b + (d - b) * q / l, 0.36);
+      for (let q = 0; q <= l; q += 0.7) choca(a + (c - a) * q / l, b + (d - b) * q / l, 0.36, Y0 + 0.48);
     }
     for (const s of [-1, 1]) for (const k of [-1, 1]) tubo([515.2 + k * 0.03, Y0 + 0.2, s * 1.35], [515.2 + k * 1.3, Y0 + 0.35, s * 0.6], 0.16, 0xf3f2ee);
-    for (const s of [-1, 1]) choca(515.2, s, 0.7);
+    for (const s of [-1, 1]) {
+      choca(515.2, s, 0.7, Y0 + 0.5);
+      rail('flecha', [[513.9, s * 0.6, Y0 + 0.52], [515.2, s * 1.35, Y0 + 0.37], [516.5, s * 0.6, Y0 + 0.52]]);
+    }
     // la valla del carril bici y las del final
     baranda(Array.from({ length: 183 }, (_, i) => [8 + i * 3, bici(8 + i * 3) + 3.6, 2.25]));
     for (let u = 8; u < 555; u += 6) caja(u + 3, bici(u + 3) + 3.6, 2, 6.02, 0.3, 0.2, 0xc3c0b7);
@@ -476,6 +487,7 @@ const PASEO = (() => {
   // =====================================================================================
   function chiringuito() {
     const y = Y0 + sube(231), MA = 0x6a4a38;
+    rail('tarima', [[224, 0.1, y + 0.14], [238, 0.1, y + 0.14]]);
     caja(231, -4.1, 1.4, 14, y + 0.1 - 1.4, 8.4, 0x74533f);
     for (let i = 0; i < 28; i++) caja(224.25 + i * 0.5, -4.1, y + 0.1, 0.47, 0.03, 8.4, [0x7d5a45, 0x86634c, 0x735140][i * 5 % 3]);
     caja(234.6, -2.6, y + 0.12, 6.4, 0.95, 4.2, 0xf1f0ec);   // el quiosco: abajo, el mostrador; arriba, el hueco y el tejado
@@ -575,7 +587,9 @@ const PASEO = (() => {
       const g = new T.ExtrudeGeometry(s, { depth: 1.1, bevelEnabled: false, curveSegments: 14 });
       g.translate(0, 0, -0.55);
       pieza(u, g, 0xd3cfc5, [u, y, -5.2], [0, -Math.PI / 2, 0]);
-      for (const v of [-6.8, -6, -5.2]) choca(u, v, 0.55);
+      for (const v of [-6.8, -6, -5.2]) choca(u, v, 0.55, y + 0.9);
+      const P = s.getPoints(14).slice(0, 29).filter(p => p.y > 0.02 || p.x < 0);   // se desliza por el lomo, de punta a punta
+      rail('ola', P.map(p => [u, -5.2 + p.x, y + p.y + 0.01]));
     }
   }
 

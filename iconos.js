@@ -154,7 +154,7 @@ const ICO = (() => {
   // qué dibujo le toca a un botón según lo que pone
   const PONE = [[/SENTARSE/, 'silla'], [/BEBER/, 'vaso'], [/LLAMAR/, 'hand-stop'], [/PONERSE|QUITARSE|EQUIPO/, 'scuba-mask'], [/KITE/, 'kite'], [/WING/, 'wing'], [/PÁDEL|^REMO$/, 'sup'], [/COGER TABLA|SURF/, 'surf'], [/MATERIAL/, 'hanger-2'], [/CORRER|DEPRISA|SPRINT/, 'run'],
     [/VELERO|VELAS/, 'sailboat'], [/KAYAK/, 'kayak'], [/PANTALÁN/, 'ladder'], [/QUAD/, 'quad'], [/WAKE/, 'wake'], [/MOTOCROSS/, 'motorbike'], [/MOTO|CAMILLA/, 'jetski'], [/BARCA/, 'speedboat'],
-    [/JEEP|BUGGY|4X4/, 'car-4wd'], [/COCHE|CUPÉ|BERLINA|PATRULLA|SUBIR/, 'steering-wheel'], [/FRENAR/, 'hand-stop'], [/ATRÁS/, 'arrow-back-up'], [/BAJAR|^SALIR$/, 'logout'],
+    [/JEEP|BUGGY|4X4/, 'car-4wd'], [/COCHE|CUPÉ|BERLINA|PATRULLA|SUBIR/, 'steering-wheel'], [/FRENAR/, 'hand-stop'], [/ATRÁS/, 'arrow-back-up'], [/BAJAR|DEJAR|^SALIR$/, 'logout'],
     [/AGUA/, 'swimming'], [/CANCELAR/, 'x'], [/VUELTA/, 'rotate'], [/SALTO|PUMP|SALTAR/, 'salto'], [/TRUCO/, 'star'], [/CURAR|LEVANTAR/, 'first-aid-kit'],
     [/DETENER/, 'shield'], [/PESCAR/, 'fish-hook'], [/COGER/, 'hand-grab']];
   const segun = t => { for (const [r, n] of PONE) if (r.test(t)) return n; return ''; };

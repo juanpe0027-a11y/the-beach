@@ -1002,7 +1002,7 @@ EL SKATE, cómo rueda: empujar, girar, saltar, los trucos en el aire, deslizar p
 
 - Ofrece: `SKF` (1)
 - Lo usan: skate.js
-- Depende de: paseo.js, escenario.js, calles.js, jeep.js, tierra.js, viento.js, camara.js, coches.js, postura.js, andar.js
+- Depende de: paseo.js, escenario.js, viento.js, camara.js, calles.js, jeep.js, tierra.js, coches.js, postura.js, andar.js
 
 ## skate.js
 

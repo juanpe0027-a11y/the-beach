@@ -3076,6 +3076,10 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   width: 26px;
   height: 26px;
 }
+#skaB .gr.ya {
+  background: #f7c873;
+  color: #0d1620;
+}
 #skaB [data-k='manual'] {
   right: calc(var(--pr) + 110px);
   bottom: calc(14px + env(safe-area-inset-bottom));

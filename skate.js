@@ -165,7 +165,8 @@ const SKATE = (() => {
     RIDER.state = 'walk';
     WK.sp = 0;
   }
-  let ult = 0;
+  let ult = 0, gri = false;
+  const letra = bar.querySelector('.gr span');
   function pon(t) {
     const dt = clamp(t - ult, 0, 0.05), q = SKF.foto(S.k);
     ult = t;
@@ -212,6 +213,14 @@ const SKATE = (() => {
     puntos();
     marca(n ? k.com[n - 1] : '');
     if (eqi.hidden === !!e) eqi.hidden = !e;
+    if (S.n % 6 === 0) {   // con algo delante para deslizar, el botón lo dice
+      const g = !k.air && !k.rail && !k.cae && k.v > 0.8 && !!SKF.apunta(k);
+      if (g !== gri) {
+        gri = g;
+        letra.textContent = g ? 'Grindar' : 'Saltar';
+        letra.parentNode.classList.toggle('ya', g);
+      }
+    }
     if (e) aguja.style.transform = `translateX(${(clamp(k.eq, -1, 1) * 62).toFixed(1)}px)`;
   }
 
@@ -301,7 +310,11 @@ const SKATE = (() => {
   // =====================================================================================
   const net = () => S.on ? SKF.foto(S.k).map(r2) : null;
   function posa(V, st, t) {   // otro jugador en skate: la tabla va colgada de su cuerpo
-    const q = st.sk;
+    const q = V.skq ||= [...st.sk], dt = clamp(t - (V.skt || t), 0, 0.1), D = st.sk;   // los datos llegan a saltos: se va de uno a otro, y el empuje sigue solo
+    V.skt = t;
+    for (let i = 0; i < D.length; i++) if (i !== 1 && i !== 9) q[i] = Math.abs(D[i] - q[i]) > 2.5 ? D[i] : lerp(q[i], D[i], amort(dt, 14));
+    q[9] = D[9];
+    q[1] = D[1] < 0 ? -1 : q[1] < 0 || Math.abs(D[1] - q[1]) > 0.3 ? D[1] : q[1] + dt * 0.9;
     if (!V.ska) V.inn.add(V.ska = SKF.tabla(0x2f7f6a, 0xe9c64a));
     V.ska.visible = true;
     SKF.ponTabla(V.ska, q);
