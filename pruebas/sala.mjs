@@ -104,10 +104,24 @@ async function juegan() {
     } catch (e) { nota = e.message.split('\n')[0]; }
     const err = [...A.unicos(a0).map(e => 'Ana: ' + e), ...B.unicos(b0).map(e => 'Beto: ' + e)]; if (err.length) { ok = false; nota += ' ' + err.join(' · '); } di(ok, 'Beto ve a Ana: ' + n, nota);
   }
-  if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('grua') && await A.js('return !!window.__CAR')) await puerto(); if (toca('bar') && await A.js('return !!window.__SEN') && await B.js('return !!window.__SEN')) await bar(); if (toca('voley') && await A.js('return !!window.__VOL') && await B.js('return !!window.__VOL')) await voley(); if (toca('tenis') && await A.js('return !!(window.__TEN&&TENIS.net)') && await B.js('return !!(window.__TEN&&TENIS.net)')) await tenis(); if (toca('zodiac') && await A.js('return !!window.__ZOD') && await B.js('return !!window.__ZOD')) await zodiac(); if (toca('pasajero')) await pasajero(); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
+  if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('motocross')) await motocross(); if (toca('grua') && await A.js('return !!window.__CAR')) await puerto(); if (toca('bar') && await A.js('return !!window.__SEN') && await B.js('return !!window.__SEN')) await bar(); if (toca('voley') && await A.js('return !!window.__VOL') && await B.js('return !!window.__VOL')) await voley(); if (toca('tenis') && await A.js('return !!(window.__TEN&&TENIS.net)') && await B.js('return !!(window.__TEN&&TENIS.net)')) await tenis(); if (toca('zodiac') && await A.js('return !!window.__ZOD') && await B.js('return !!window.__ZOD')) await zodiac(); if (toca('pasajero')) await pasajero(); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
   di(!raras.size, 'los datos de la sala no han cambiado de forma', [...raras].join(' · '));
   const nuevas = Object.keys(vista).filter(k => !CONOCIDA[k]);
   if (hay('--apunta')) { const t = { ...CONOCIDA }; for (const k in vista) t[k] = junta(t[k], vista[k]); writeFileSync(FICHA, JSON.stringify(Object.fromEntries(Object.entries(t).sort(([a], [b]) => a < b ? -1 : 1)), null, 1) + '\n'); console.log('Apuntadas en sala.json: ' + (nuevas.join(' ') || 'ninguna nueva')); } else if (nuevas.length) console.log('AVISO  claves nuevas en la sala: ' + nuevas.join(' ') + ' · si son a propósito, pasa --apunta');
+}
+// la moto de motocross: Beto ve a Ana saltar y hacer el truco, con el casco puesto, y no se le puede subir detrás
+async function motocross() {
+  const e0 = A.errores.length + B.errores.length, vale = await B.js('return !!window.__MX');
+  await B.js(`setPh('free');{const p=TRAZO.punto(TRAZO.SALTOS[3].s,14);landAt(p[0],p[1])}`);
+  if (vale) await B.js(`window.__vm={};clearInterval(window.__iv);window.__iv=setInterval(()=>{const P=${ANA},c=MOTOX.L[0];if(!P||c.who!==P.id)return;__vm.va=1;
+    if(P.st.mx&&P.st.mx[1]>.3)__vm.truco=1;if(c.y-groundH(c.x,c.z)>.8)__vm.alto=1;if(P.vis&&P.vis.h.mxC&&P.vis.h.mxC.parent)__vm.casco=1;if(SH.cerca())__vm.sube=1},50)`);
+  await A.js(`IN.kb.KeyW=false;setPh('free');R.state='walk';const j=TRAZO.SALTOS[3],[x,z,h]=TRAZO.punto(j.s-24),c=MOTOX.L[0];
+    Object.assign(c,{x,z,h,vh:h,v:16,used:true,seat:1,off:false,hb:0,n:(c.n||0)+1,st:0});MOTOX.quita(c);CAR=c;setPh('drive');IN.btn.gas=true;
+    clearInterval(window.__mt);window.__mt=setInterval(()=>{IN.kb.ShiftLeft=MOTOX.volando(c)},50)`);
+  await A.juega(3500); await A.js(`clearInterval(__mt);IN.kb.ShiftLeft=IN.btn.gas=false;CAR.v=0`); await A.juega(1500);
+  if (vale) di(await B.js(`return __vm.va&&__vm.truco&&__vm.alto&&__vm.casco&&!__vm.sube`), 'Beto ve a Ana saltar en la moto de motocross', JSON.stringify(await B.js('return __vm')));
+  await B.js('clearInterval(window.__iv)'); await A.js(`setPh('free')`); await A.juega(400);
+  di(A.errores.length + B.errores.length === e0, 'la moto de motocross, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
 }
 // el circuito: Beto ve el buggy de Ana, se paran los dos en la salida y es uno contra otro; luego se sube con ella
 async function buggys() {

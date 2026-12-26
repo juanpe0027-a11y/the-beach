@@ -9,7 +9,7 @@ const SH = (() => {
   const live = P => !!(P && P.st && P.st.p && performance.now() - P.seen < 4500), nom = id => { const P = NET.peers[id]; return esc((P && P.st && P.st.n) || 'el otro'); };
   const X = V3(), SP = { p: V3(), q: new T.Quaternion() }, r2 = v => Math.round(v * 100) / 100;
   const mio = c => CAR === c && (inCar() || WK.ph === 'steal' || PL.on && PL.moto && PL.s === 'moor'), rumbo = j => { X.set(1, 0, 0).applyQuaternion(SP.q.set(j[3], j[4], j[5], j[6]).normalize()); return Math.atan2(X.z, X.x); };
-  const van = (id, i) => Object.values(NET.peers).filter(P => live(P) && P.st.pa && P.st.pa[0] === id && P.st.pa[1] === i).map(P => P.st.pa[2] || 0), lleno = (id, i) => van(id, i).length >= (CARS[i].K.pl || 1);   // en los coches caben varios
+  const van = (id, i) => Object.values(NET.peers).filter(P => live(P) && P.st.pa && P.st.pa[0] === id && P.st.pa[1] === i).map(P => P.st.pa[2] || 0), lleno = (id, i) => van(id, i).length >= (CARS[i].K.pl ?? 1);   // en los coches caben varios
   function a_pie(p) { [R.x, R.z] = p; R.y = groundH(...p); R.v = 0; Object.assign(WK, { sp: 0, look: null, press: true, camT: 9, pa: null, cr: 0, pu: 0, mix: 1 }); setPh('free'); }
   const bajada = c => { const C = CAR; CAR = c; const d = c.K.door, l = [[d[0], 1], [d[0], -1], [-c.K.l - 0.8, 0], [c.K.l + 0.8, 0]].map(([a, s]) => carPt(a, s * (d[1] + 0.05))).find(q => canWalk(...q)); CAR = C; return l || nearestSpot(c.x, c.z, canWalk, 1500) || [BASE.x, BASE.z + 7]; };
 

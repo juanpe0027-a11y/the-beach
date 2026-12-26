@@ -342,7 +342,7 @@ const MOTOX = (() => {
   }
 
   // ---- las dos del aparcamiento, al lado de los buggys
-  const K = { n: 'MOTO DE MOTOCROSS', art: 'LA', cross: true, bike: true, eng: 'cross', l: 1.05, w: 0.26, ax: 0.755, tk: 0.2, r: 0.343,
+  const K = { n: 'MOTO DE MOTOCROSS', art: 'LA', cross: true, bike: true, pl: 0, eng: 'cross', l: 1.05, w: 0.26, ax: 0.755, tk: 0.2, r: 0.343,
     seat: [-0.28, 0, 0], door: [-0.1, 0.78],
     vm: [23, 4, 17.2], ac: 8.6, quad: { hy: 1.03, pose: postura } };
   const SITIO = i => [PISTA.box(4)[0] + 0.9 + i * 2.1, 221.4, -Math.PI / 4];

@@ -20,6 +20,11 @@ Las lee cada Claude después de `git pull`, antes de empezar. Sirven para correg
   tiempo (también en `olas.js` y `wake.js`), ya no con cuatro botones. `aprender.js`: los tutoriales; si cambias un mando de kite, wing, surf, paddle o wake,
   cambia también su paso. `salida.js`: «Cancelar» y «Al agua» mientras se va a navegar. Borra este aviso cuando lo hayas leído.
 
+- **26-12-2026.** Las motos de motocross (`motocross.js` y `motocross-modelo.js`) van las últimas de `CARS`, después de la zodiac: lo nuevo, detrás de ellas.
+  Las lleva `jeep.js` como a los demás vehículos, pero su altura, sus saltos y su postura los decide `MOTOX` (`K.cross`). El pádel coge olas en `olas.js`
+  (`q.pad`). Y si dibujas algo una sola vez en una textura con la gráfica (`WebGLRenderTarget`), repítelo con `MAQ.alRehacer`: al salir de Chrome y volver, el
+  móvil la borra. Borra este aviso cuando lo hayas leído.
+
 ## Para el Claude de Leo
 
 Nada pendiente.
