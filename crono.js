@@ -34,7 +34,8 @@ const CRONO = (() => {
   const nom = id => String((NET.peers[id] && NET.peers[id].st && NET.peers[id].st.n) || 'el otro').slice(0, 12);
   const enLinea = () => Object.keys(NET.peers).sort().find(id => (suya(id) || [])[0] === FASE.linea);
   // otro que viene hacia la salida con su buggy: se le espera un poco
-  const viene = () => Object.values(NET.peers).find(P => vivo(P) && P.st.j && P.st.j[14] && (CARS[P.st.j[11]] || {}).K && CARS[P.st.j[11]].K.bug &&
+  const corre2 = P => { const c = CARS[P.st.j[11]]; return !!c && !!(c.K.bug || c.K.cross); };   // en buggy o en moto de motocross
+  const viene = () => Object.values(NET.peers).find(P => vivo(P) && P.st.j && P.st.j[14] && corre2(P) &&
     !(P.st.bg && P.st.bg[0] > 1) && Math.hypot(P.st.j[0] - PX[0], P.st.j[2] - PX[1]) < 60);
   const PX = TRAZO.punto(-5);
 
