@@ -591,8 +591,8 @@ const CANET = (() => {
       for (let i = 0; i < 5; i++) k(-1 + i * 0.5, -0.8, 1.35, 0.34, 0.5, 0.03, [0x3f9aa8, 0xe07a48, 0xf1d37a, 0xb84a6a, 0x7aa85a][(i * 2 + n) % 5]);
       for (const u of [-0.9, 0, 0.9]) choca(...p(u, 0.1), 0.85);
     });
-    // los tres mástiles del cruce
-    [[-1349, 0xc23a33], [-1346.4, 0xf3f3ef], [-1343.8, 0x2f6fb5]].forEach(([x, col], i) => {
+    // los tres mástiles: donde los marcó Juanpe, junto a la entrada a la playa de la caseta blanca
+    [[-1293, 0xc23a33], [-1290.4, 0xf3f3ef], [-1287.8, 0x2f6fb5]].forEach(([x, col], i) => {
       const q = along(URB.pc, 0.5, -5).reduce((a, b) => Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a), y = groundH(q.x, q.z);
       palo(q.x, y, q.z, 0.07, 7.6, 0xf0f1f1, 0.045);
       for (let k = 0; k < 6; k++) pieza(new T.BoxGeometry(0.32, 1.1, 0.02), col, [q.x + 0.2 + k * 0.3, y + 6.9 - k * 0.035, q.z + 0.1 * Math.sin(k * 1.2 + i)], [0, -0.36 * Math.cos(k * 1.2 + i), 0]);

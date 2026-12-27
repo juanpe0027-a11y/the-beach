@@ -423,6 +423,7 @@ const PLAZAS = (() => {
     }
     ROTONDAS.pon(zona);
     CENTRO.pon(zona);
+    ESQUINA.pon(zona);
     velas();
     rojo();
     quioscos();

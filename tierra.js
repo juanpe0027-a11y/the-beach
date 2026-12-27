@@ -230,7 +230,7 @@ function landMat(map) {
     let ax = 0, zc = 0; for (const [x, z] of P) { ax += x / n; zc += z / n; }
     if (CANET.suyo(ax, zc) || CENTRO.suyo(ax, zc)) continue;   // los de la plaza de Canet, en canet.js
     const nave = sd === 39 && ax > 1500, t = tileOf(ax), y0 = Math.max(0.4, groundH(ax, zc)) - 0.5, seaD = zc - Math.min(shoreZ(ax), 300);
-    const AV = AVENIDA.FIN[bi], sh = AV && AV.sh, kind = AV && !(FLOJO && /lad[CO]|kios/.test(AV.kind)) ? AV.kind : ESQ ? 'rosa' : nave ? 'nave' : fl >= 11 ? 'torre' : fl <= 2 ? 'villa' : kinds[sd % (ax < -400 ? 7 : 6)], tej = URB.roof.get(bi), hb = fl >= 4 && !nave && (ax > 300 || zc < 135) ? 4.2 : 0, hf = nave ? 9 : fl * 3.05, top = y0 + 0.5 + hb + (hb ? (fl - 1) * 3.05 : hf);
+    const AV = AVENIDA.FIN[bi], sh = AV && AV.sh, kind = AV && !(FLOJO && /lad[CO]|kios/.test(AV.kind)) ? AV.kind : ESQ ? 'rosa' : nave ? 'nave' : fl >= 11 ? 'torre' : fl <= 2 ? 'villa' : kinds[sd % (ax < -400 ? 7 : 6)], tej = URB.roof.get(bi), hb = fl >= 4 && !nave && !(AV && AV.sinBajos) && (ax > 300 || zc < 135) ? 4.2 : 0, hf = nave ? 9 : fl * 3.05, top = y0 + 0.5 + hb + (hb ? (fl - 1) * 3.05 : hf);
     const k0 = 0.74 + (sd % 9) * 0.02, warm = 1 - ((sd >> 2) % 5) * 0.012, G = grp(kind, t), Gb = hb ? grp(kind === 'finca' ? 'bajoF' : 'bajo', t) : null, GL = grp('liso', t), floors = hb ? fl - 1 : fl;
     const wc = hex(FAC[kind][0]), clear = kind === 'ocre' || kind === 'torre';
     for (let i = 0; i < n; i++) {

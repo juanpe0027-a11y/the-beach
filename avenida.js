@@ -11,7 +11,7 @@ const AVENIDA = (() => {
   dime([19, 20, 21, 22], f('ladC', VID, [BLA, CRE], 2, [0.5, 0.48, 0.48])); dime([12, 13, 14], f('ladC', CRE, [AZ, BLA], 4, [0.4, 0.4, 0.42])); dime([15], f('blanco', NEG, [CRE, MARR], 2, [0.8, 0.95, 0.9]));
   dime([11], f('ladrillo', BLA, [NAR, CRE], 5, [1, 0.96, 0.88])); dime([125], f('ladrillo', BLA, [AZ, AZ], 3, [0.6, 0.75, 1])); dime([120, 121], f('ladO', BLA, [VER, VER], 4, [0.75, 0.86, 1]));
   dime([86, 87], f('ocre', BLA, [ROJ, BLA], 4, [1, 0.9, 0.72])); dime([111, 112], f('gris', [0.66, 0.2, 0.15], [CRE, ROJ], 1, [1, 0.72, 0.5])); dime([101, 102, 103, 104], f('ocre', [0.86, 0.7, 0.42], [VER, VER], 4, [1, 0.88, 0.66]));
-  dime([9, 10, 33, 35], { kind: 'kios' }); dime(FINCA.IDS, { kind: 'finca' }); PLAZAS.tinta(FIN); FIN[21].ciega = 10; dime([1863, 1864, 1866], { kind: 'blanco', rail: BLA, aw: [BLA, BLA], ad: 0 });   // la medianera del mural
+  dime([9, 10, 33, 35], { kind: 'kios' }); dime(FINCA.IDS, { kind: 'finca' }); PLAZAS.tinta(FIN); FIN[21].ciega = 10; dime([1863, 1864, 1866], { kind: 'blanco', rail: BLA, aw: [BLA, BLA], ad: 0 }); dime([1793, 1794, 1795, 1796, 1797, 1798, 1799], { ...f('ladrillo', BLA, [VER, VER], 3), sinBajos: true });   // la medianera del mural
 
   // lo que falta en los datos y se levanta aquí: contorno (x, z), altura y color
   const C = c => { const k = new T.Color(c); return [k.r, k.g, k.b]; };

@@ -37,8 +37,8 @@ const CENTRO = (() => {
   const OSCURA = [[-1214, 383.6], [-1202, 382.6], [-1202, 400], [-1214, 401]];
 
   // ---- lo que ya había y aquí se hace de otra forma
-  const suyo = (x, z) => x > -1251 && x < -1180 && z > 354 && z < 401;
-  const CAJAS = [[-1119, 438, -1103, 480], [-1251.5, 349, -1150, 404], [-1303, 409, -1282, 467], [-1166, 400, -1134, 406]];
+  const suyo = (x, z) => x > -1251 && x < -1180 && z > 354 && z < 401 || x > -1352 && x < -1343 && z > 140 && z < 180;   // lo segundo, esquina.js
+  const CAJAS = [[-1119, 438, -1103, 480], [-1251.5, 349, -1150, 404], [-1303, 409, -1282, 467], [-1166, 400, -1134, 406], [-1360, 103, -1337, 184]];
   const sinTapia = (x, z) => CAJAS.some(([a, b, c, d]) => x > a && x < c && z > b && z < d);
   for (const [a, b, c, d] of CAJAS) for (let x = a + 0.5; x < c; x++) for (let z = b + 0.5; z < d; z++) if (URB.cls(x, z) === 3) URB.inCell(x, z, 0);
   for (let j = Math.floor((354 - TERR.z0) / 2); j < (408 - TERR.z0) / 2; j++) for (let i = Math.floor((-1252 - TERR.x0) / 2); i < (-1166 - TERR.x0) / 2; i++) {
@@ -537,5 +537,5 @@ const CENTRO = (() => {
     for (const [a, b, t] of VALLAS) valla(V[Math.round(a[0] / 60) + '|' + Math.round(a[1] / 60)] ||= zona(a[0], a[1]), a, b, t);
     cartel(-1207.6, Y + 13.4, 334.4, 0.9, 9, 1.6, letras('HOTEL', '#f3f1ea', '#5a6b7a', 0.85), 420);
   }
-  return { suyo, sinTapia, PALMAS, SETOS, pon };
+  return { suyo, sinTapia, PALMAS, SETOS, pon, marco, cartel, letras, suelo, baldosa, cierra };
 })();
