@@ -576,7 +576,7 @@ LA POSTURA del cuerpo navegando (J) y el vuelo de la cometa y del ala, con sus l
 
 LAS CÁMARAS de navegar y lo que las acerca o las cambia. La de a pie está en andar.js.
 
-- Ofrece: `CAM` (25), `amort` (23), `engancha` (5), `nextCam` (3), `setCam` (2), `updateCamera` (1)
+- Ofrece: `CAM` (25), `amort` (23), `engancha` (6), `nextCam` (3), `setCam` (2), `updateCamera` (1)
 - Lo usan: andar.js, olas.js, barcos.js, controles.js, rumbo.js, fisica.js, inicio.js, sala.js, juego.js, viaje.js, wake.js, velero.js, pesca.js, buceo.js, futbol-mando.js, tenis.js, perros.js, voley.js, minigolf.js, basquet.js, gruas.js, carretillas.js, varadero-modelo.js, varadero.js, skate-fisica.js, skate.js, paseantes.js, apnea.js, ancla.js, remolques.js, salida.js, mejoras/nitidez.js
 - Depende de: escenario.js, remolques.js, estado.js, ancla.js, velero.js, pesca.js, buceo.js, actividades.js, viento.js, material.js, rumbo.js, andar.js, trucos.js
 

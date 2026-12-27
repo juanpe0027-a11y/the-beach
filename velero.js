@@ -285,7 +285,7 @@ const KET = (() => {
   };
   function espera() {
     if (A.esp) {
-      if (on.v || peersOn().length) { A.esp = false; A.tt = -25; engancha(); } else if (!cercaDe(R, BERTH[0], BERTH[1], PTO + 70)) A.esp = on.auto = false;
+      if (on.v || peersOn().length) { A.esp = false; A.tt = -25; alaRuta(); } else if (!cercaDe(R, BERTH[0], BERTH[1], PTO + 70)) A.esp = on.auto = false;
       else { Object.assign(S, { x: BERTH[0], z: BERTH[1], h: H0, v: 0, k: 0, steer: 0, moor: true }); on.auto = true; }
       return A.esp;
     }
@@ -296,11 +296,11 @@ const KET = (() => {
   }
   function toma() {
     on.auto = true; on.vT = 0; on.sh = 0; Object.assign(A, { ev: 0, hold: 0, stk: 0, far: 0, free: true }); const now = lugar(reloj(), O3);
-    if (Math.hypot(now.x - S.x, now.z - S.z) < 9 && Math.abs(angDiff(now.h, S.h)) < 0.6) { A.tt = reloj(); engancha(); return; }
-    if (Math.hypot(S.x - BERTH[0], S.z - BERTH[1]) < 3) { A.tt = -25; engancha(); return; }
+    if (Math.hypot(now.x - S.x, now.z - S.z) < 9 && Math.abs(angDiff(now.h, S.h)) < 0.6) { A.tt = reloj(); alaRuta(); return; }
+    if (Math.hypot(S.x - BERTH[0], S.z - BERTH[1]) < 3) { A.tt = -25; alaRuta(); return; }
     let bd = 1e9; const p = enPuerto(); RT.forEach((q, i) => { if (q[4] < 0 || i % 4 || !p && q[4] < 4) return; const d = Math.hypot(q[1] - S.x, q[2] - S.z) + 14 * Math.abs(angDiff(q[3], S.h)); if (d < bd) { bd = d; A.i = i; } }); A.tt = RT[A.i][0];
   }
-  function engancha() { const o = lugar(A.tt, O3); A.free = false; A.ox = S.x - o.x; A.oz = S.z - o.z; A.oh = angDiff(o.h, S.h); }
+  function alaRuta() { const o = lugar(A.tt, O3); A.free = false; A.ox = S.x - o.x; A.oz = S.z - o.z; A.oh = angDiff(o.h, S.h); }
   // Si vas nadando o remando hacia él, el patrón se para y te espera (minuto y medio como mucho); al subirte, sigue
   function teEspera(dt, P) {
     const q = on.v || P || S.moor || S.anc || A.esp || enPuerto() ? null : WK.ph === 'apnea' ? 'nado' : ABO.de('ket'), d = Math.hypot(R.x - S.x, R.z - S.z), si = (q === 'nado' || q === 'tabla' && GAME.mode === 'sup') && d < 55 && A.nt < 90;
@@ -319,7 +319,7 @@ const KET = (() => {
     if (A.ev > 0) { A.ev -= dt; want = A.h; vt = 3.2; if (A.ev <= 0) { const n = A.stk; const t0 = A.tt; toma(); A.stk = n; if (A.free && Math.abs(A.tt - t0) > 200 && RT[A.i][4] > 4 && Math.hypot(at(t0, O3).x - S.x, O3.z - S.z) < 120) { A.tt = t0; A.i = O3.i; } } }
     else {
       let bd = 1e9, bi = A.i; for (let i = Math.max(0, A.i - 20); i < Math.min(RT.length, A.i + 90); i++) { const q = RT[i], d = Math.hypot(q[1] - S.x, q[2] - S.z); if (d < bd) { bd = d; bi = i; } } A.i = bi; const q = RT[bi], far = Math.min(RT.length - 1, bi + (port ? 12 : Math.round(26 + bd * 0.5))); at(RT[far][0], O3); want = Math.atan2(O3.x - S.x, O3.z - S.z); vt = Math.min(4.8, Math.abs(q[4]) + 0.4);
-      at(RT[bi][0], O1); const dd = Math.hypot(O1.x - S.x, O1.z - S.z); if (dd < (port ? 7 : 5) && Math.abs(angDiff(S.h, O1.h)) < 0.7 || bi > RT.length - 30 && dd < 12) { A.tt = RT[bi][0]; A.stk = 0; engancha(); return; }
+      at(RT[bi][0], O1); const dd = Math.hypot(O1.x - S.x, O1.z - S.z); if (dd < (port ? 7 : 5) && Math.abs(angDiff(S.h, O1.h)) < 0.7 || bi > RT.length - 30 && dd < 12) { A.tt = RT[bi][0]; A.stk = 0; alaRuta(); return; }
     }
     const ghost = A.stk > 5, dh = angDiff(S.h, want); S.steer = lerp(S.steer, clamp(dh * 1.8, -1, 1), clamp(dt * 2, 0, 1)); S.v = lerp(S.v, vt * (Math.abs(dh) > 1.2 ? 0.6 : 1), clamp(dt * 0.35, 0, 1)); S.k = clamp(S.k + (port ? -1 : 1) * dt / 8, 0, 1);
     const h = S.h + S.steer * (S.v / lerp(8, 15, clamp(S.v / 6, 0, 1)) + 0.05) * dt, x = S.x + Math.sin(h) * S.v * dt, z = S.z + Math.cos(h) * S.v * dt, c = ghost ? null : hits(x, z, h); if (ghost) A.stk += dt;
