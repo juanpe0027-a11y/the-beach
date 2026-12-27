@@ -176,7 +176,7 @@ const AG = (() => {
   function fauna(S, r) {
     const H = S.H, en = (a, b) => a + (b - a) * r(), top = S.M.map(([x, z, R_]) => [x, H(x, z), z, R_]), N = n => Math.round(n * L_);
     // los bancos: geometría, cuántos, largo, cómo se mueve el centro y lo anchos que van
-    const ban = (k, gf, n, L0, L1, cen, an, v, op = {}) => { const m = new T.InstancedMesh(geo(k, gf), mat_(k, () => PHO({ pez: op.pez || [0.05, 5, 9] }, { side: T.DoubleSide })), n), q = []; m.frustumCulled = false; for (let i = 0; i < n; i++) { const a = r() * TAU, R_ = Math.cbrt(r()); q.push({ a, r: R_, y: (r() * 2 - 1) * Math.sqrt(1 - R_ * R_ * 0.8), s: L0 + (L1 - L0) * r(), f: r() * TAU, w: 0.75 + 0.5 * r(), x: NaN, y0: 0, z: 0, ex: 0, ey: 0, ez: 0, h: 0, p: 0 }); } S.g.add(m); S.ani.push({ t: 'ban', m, q, cen, an, v }); };
+    const ban = (k, gf, n, L0, L1, cen, an, v, op = {}) => { const m = new T.InstancedMesh(geo(k, gf), mat_(k, () => PHO({ pez: op.pez || [0.05, 5, 9] }, { side: T.DoubleSide })), n), q = []; m.frustumCulled = false; for (let i = 0; i < n; i++) { const a = r() * TAU, R_ = Math.cbrt(r()); q.push({ a, r: R_, y: (r() * 2 - 1) * Math.sqrt(1 - R_ * R_ * 0.8), s: L0 + (L1 - L0) * r(), f: r() * TAU, w: 0.75 + 0.5 * r(), x: NaN, y0: 0, z: 0, ex: 0, ey: 0, ez: 0, h: 0, p: 0 }); } S.g.add(m); S.ani.push({ t: 'ban', m, q, cen, an, v, pz: k }); };
     const ronda = (cx, cz, A, B, w, f, y) => (t, o) => { const a = w * t + f; o.x = cx + A * Math.cos(a); o.z = cz + B * Math.sin(a + 0.4 * Math.sin(a)); o.y = Math.max(y + 1.2 * Math.sin(a * 1.7), H(o.x, o.z) + 2); return o; }, quieto = (x, y, z) => (t, o) => { o.x = x + Math.sin(t * 0.07) * 1.5; o.y = y + Math.sin(t * 0.11) * 0.4; o.z = z + Math.cos(t * 0.06) * 1.5; return o; };
     const cast = () => pez({ a: 0.2, g: 0.075, cola: 0.2, hor: 0.75, na: 8, nz: 9, col: (u, y, f) => f ? 0x2a1c1c : mez(0x3a2620, 0x5d4030, 0.5 - y * 0.5) });
     const sarg = () => pez({ a: 0.24, g: 0.075, cola: 0.17, hor: 0.6, na: 10, nz: 13, col: (u, y, f) => f ? 0x8d8a7a : u > 0.82 && u < 0.93 ? 0x1b1a19 : u > 0.2 && u < 0.26 ? 0x4a4640 : mez(0xcfc9b4, 0x8b8468, 0.5 + y * 0.5) });
@@ -185,7 +185,15 @@ const AG = (() => {
     const sard = () => pez({ a: 0.1, g: 0.045, cola: 0.13, na: 6, nz: 7, dor: 0, ojo: 0, col: (u, y, f) => f ? 0x9fb0ae : y > 0.25 ? 0x3f6a78 : 0xe4ecea });
     const fred = () => pez({ a: 0.13, g: 0.055, cola: 0.12, hor: 0.2, na: 10, nz: 12, col: (u, y, f) => f ? 0xd2662a : u < 0.3 ? 0x2f58a8 : y > 0.45 ? 0x3d8a4a : y > -0.1 ? 0xd8552a : 0x5a9a6a });
     const anth = () => pez({ a: 0.19, g: 0.07, cola: 0.24, hor: 0.85, na: 8, nz: 10, col: (u, y, f) => f ? 0xe8743c : y < -0.4 ? 0xe9b05a : mez(0xd9502a, 0xe06a6a, u) });
-    if (S.P) { S.P.peces(S, { ban, ronda, quieto, N, top, cast, sarg, salp, barr, sard, fred }); return; }
+    // los que se pescan con el fusil (fusil.js), además de los espetones, los sargos y las salpas
+    const dora = () => pez({ a: 0.2, g: 0.075, cola: 0.17, hor: 0.62, na: 12, nz: 14, morro: 0.55, col: (u, y, f) => f ? 0x7d8688 : u > 0.13 && u < 0.19 && y > 0.1 ? 0xe8b83a
+      : u > 0.24 && u < 0.31 && y > 0.05 && y < 0.7 ? 0x2a2624 : mez(0xe6eaea, 0x6f7d80, 0.42 + y * 0.55) });
+    const llam = () => pez({ a: 0.135, g: 0.05, cola: 0.23, hor: 0.88, na: 12, nz: 16, morro: 0.42, col: (u, y, f) => f ? 0x2b86a8 : y > 0.35 ? 0x1c7f9c
+      : h2(Math.round(u * 22), Math.round(y * 6)) > 0.86 ? 0x2c6f8c : mez(0xe6e08a, 0x4fae8c, 0.5 + y) });
+    const atun = () => pez({ a: 0.15, g: 0.105, cola: 0.21, hor: 0.92, na: 12, nz: 15, ojo: 0.014, morro: 0.8, col: (u, y, f) => f ? 0x2c3742 : y > 0.15 ? 0x14263c : mez(0xdfe6e8, 0x8fa0aa, 0.5 + y) });
+    if (S.P) { S.P.peces(S, { ban, ronda, quieto, N, top, cast, sarg, salp, barr, sard, fred, dora, llam, atun }); return; }
+    ban('dora', dora, N(16), 0.36, 0.56, ronda(3, 2, 11, 14, -0.04, 1, -15), [2.8, 0.9, 2.8], 0.14, { pez: [0.045, 5, 6] }); ban('llam', llam, N(12), 0.7, 1.05, ronda(0, 0, 21, 17, 0.08, 2, -5), [3.2, 0.9, 3.2], 0.2, { pez: [0.05, 4.5, 7] });
+    ban('atun', atun, N(8), 1.2, 1.7, ronda(0, -2, 27, 25, -0.09, 5, -10), [4, 1.1, 4], 0.16, { pez: [0.03, 4, 8] });
     for (const [k, n] of [[0, 90], [1, 80], [2, 90], [3, 60]]) { const q = top[k]; ban('cast', cast, N(n), 0.11, 0.17, quieto(q[0], q[1] + 2.6, q[2]), [q[3] * 0.42, 1.7, q[3] * 0.42], 0.09, { pez: [0.05, 5, 8] }); }
     { const a = top[1], b = top[2]; ban('anth', anth, N(80), 0.1, 0.16, quieto(a[0] + 3, a[1] + 1.1, a[2] - 2), [3.2, 0.9, 3.2], 0.1); ban('anth', anth, N(70), 0.1, 0.16, quieto(b[0] - 3, b[1] + 1.1, b[2] + 4), [3, 0.8, 3], 0.12); }
     ban('sarg', sarg, N(46), 0.26, 0.4, ronda(0, 0, 13, 11, 0.045, 0, -15), [3.2, 1.3, 3.2], 0.16); ban('salp', salp, N(70), 0.24, 0.34, ronda(4, -3, 19, 15, -0.05, 2, -16.4), [3.4, 0.9, 3.4], 0.2); ban('barr', barr, N(26), 0.7, 1.0, ronda(-2, 4, 20, 20, 0.05, 4, -8.5), [4.2, 1.2, 4.2], 0.18, { pez: [0.035, 4, 5] });
@@ -279,7 +287,7 @@ const AG = (() => {
         const a = q.a + t * A.v * q.w * 2.2 / (0.45 + q.r), w = Math.sin(t * 0.9 * q.w + q.f), x = c.x + Math.cos(a) * q.r * A.an[0] + 0.25 * w, z = c.z + Math.sin(a) * q.r * A.an[2] + 0.25 * Math.cos(t * 0.7 + q.f); let y = c.y + q.y * A.an[1] + 0.12 * w; if (i % 4 === fr || q.fl === undefined) q.fl = S.H(x, z) + 0.3; if (y < q.fl) y = q.fl; if (y > -0.7) y = -0.7;
         q.ex *= 1 - dt * 0.8; q.ey *= 1 - dt * 0.8; q.ez *= 1 - dt * 0.8; if (D < 20) for (const b of BZ) { const dx = x + q.ex - b[0] + S.X, dy = y + q.ey - b[1], dz = z + q.ez - b[2] + S.Z, d2 = dx * dx + dy * dy + dz * dz; if (d2 < 3.2) { const f = (1.8 - Math.sqrt(d2)) * dt * 5 / Math.sqrt(d2 + 0.01); q.ex += dx * f; q.ey += dy * f * 0.6; q.ez += dz * f; } }
         const X = x + q.ex, Y = y + q.ey, Z = z + q.ez; if (q.x === q.x && dt > 0) { const dx = X - q.x, dy = Y - q.y0, dz = Z - q.z, l = Math.hypot(dx, dz); if (l > 1e-5) { q.h += angDiff(q.h, Math.atan2(dx, dz)) * g; q.p = lerp(q.p, clamp(-Math.atan2(dy, l) * 0.8, -0.6, 0.6), g); } } else q.h = vh;
-        q.x = X; q.y0 = Y; q.z = Z; Eu.set(q.p, q.h, 0, 'YXZ'); M4.compose(Vp.set(X, Y, Z), Qq.setFromEuler(Eu), Vs.setScalar(q.s)); A.m.setMatrixAt(i++, M4);
+        q.x = X; q.y0 = Y; q.z = Z; Eu.set(q.p, q.h, 0, 'YXZ'); M4.compose(Vp.set(X, Y, Z), Qq.setFromEuler(Eu), Vs.setScalar(q.no > t ? 0 : q.s)); A.m.setMatrixAt(i++, M4);   // q.no: pescado hasta esa hora (fusil.js)
       }
       A.m.instanceMatrix.needsUpdate = true;
     }

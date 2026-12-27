@@ -101,7 +101,7 @@ function fotograma() {
     placeRider(t); if (window.__TW) __TW.tick(dt, t); SILMOT.tick(); if (window.__ZOD) ZOD.tick(); MAREO.tick(dt); if (window.__SEN) SENTAR.tick(); TERRAZA.tick(dt, t); ROTONDAS.tick(dt, t); MALABARES.tick(dt, t); if (window.__KET) { KET.tick(dt, t); PIR.tick(dt, t); } if (window.__FI) __FI.tick(dt, t); if (window.__PES) PES.tick(dt, t); if (window.__BUC) BUC.tick(dt, t); if (NAUT.near) NAUT.near();
     updateKite(dt);
     netSend(dt); updatePeers(dt, t); if (window.__KTR) KITERS.tick(dt, t); if (window.__GEN) __GEN.tick(dt, t); if (window.__FUT) FUT.tick(dt, t); if (window.__TEN) TENIS.tick(dt, t); if (window.__VOL) { VOLEY.tick(dt, t); PERROS.tick(dt, t); } if (window.__GOL) MINIGOLF.tick(dt, t); if (window.__COM) { COMPLEJO.tick(dt, t); NADO.tick(dt); } if (window.__BAS) BASQUET.tick(dt, t);
-    if (window.__ANC) { ANCLA.tick(dt, t); APN.tick(dt, t); TUBOS.tick(dt, t); }
+    if (window.__ANC) { ANCLA.tick(dt, t); APN.tick(dt, t); FUSIL.tick(dt); TUBOS.tick(dt, t); }
     CRONO.tick(dt);
     if (window.__GRU) { MUELLE.tick(dt); BORDE.tick(dt); ASTILLERO.tick(dt, t); PRACTICOS.tick(dt); GRUAS.tick(dt, t); }
     if (window.__CAR) CARRES.tick(dt, t);

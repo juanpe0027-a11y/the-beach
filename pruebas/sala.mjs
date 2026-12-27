@@ -274,7 +274,9 @@ async function varadero() {
   await A.js(`const m=V3(3,0,-2).applyMatrix4(KET.g.matrixWorld);R.x=m.x;R.z=m.z`); await A.juega(150); await A.js('KET.getOn()'); await A.juega(1500); await A.js('ANCLA.pulsa()');
   di(await A.hasta('KET.S.anc&&KET.S.anc.f===1', 30000), 'Ana echa el ancla del velero'); di(await B.hasta('KET.S.anc&&KET.S.anc.f===1', 12000), 'Beto ve el velero fondeado');
   await A.js(`KET.leave();NAD.entra(KET.S.x+20,KET.S.z+6,0)`); await A.hasta('APN.puede()', 20000); await A.js('APN.entra();APN.on.dn=true');
-  di(await B.hasta(`Object.values(NET.peers).some(P=>P.st&&P.st.ap&&P.st.ap[1]<-1.2)`, 12000), 'Beto ve a Ana bucear a pulmón'); await A.js('APN.on.dn=false;APN.sal()');
+  di(await B.hasta(`Object.values(NET.peers).some(P=>P.st&&P.st.ap&&P.st.ap[1]<-1.2)`, 12000), 'Beto ve a Ana bucear a pulmón');
+  if (await A.js('return !!window.__FUS')) { await A.js(`VID.V.inv.push(9);VID.V.mano=9;VID.caja()`); di(await B.hasta(`(${ANA}).st.ob===9&&(${ANA}).st.ap`, 8000), 'y con el fusil de pesca en la mano'); await A.js(`VID.V.mano=0;VID.caja()`); }
+  await A.js('APN.on.dn=false;APN.sal()');
   for (const p of [A, B]) { await p.js(`IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');VARADERO.ve()`); await p.juega(1500); }
   await A.js(`setRider('marina')`); const ve = `Object.values(NET.peers).some(P=>P.ch==='marina'&&P.vis&&P.vis.key.startsWith('marina|true'))`;
   di(await B.hasta(ve, 20000), 'Beto ve a Ana con el personaje de Marina');

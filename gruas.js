@@ -271,7 +271,7 @@ const GRUAS = (() => {
       sfxBurst(1.1, 900, 250, 0.3);
       return true;
     }
-    return msg(v > 0.6 ? 'AQUÍ NO: AL CAMIÓN' : MUELLE.listo(q.tk) ? pie < 5 && du > 0.4 && du < 9 && Math.abs(dv) < 2.5 ? 'ESTÁ SOBRE LA CABINA: UN POCO ATRÁS' : 'BÁJALO SOBRE EL CAMIÓN' : 'NO HAY CAMIÓN: ESPERA AL SIGUIENTE', 1.6);
+    return msg(v > 0.6 ? 'AQUÍ NO: AL CAMIÓN' : MUELLE.listo(q.tk) ? pie < 5 && du < -0.4 && du > -9 && Math.abs(dv) < 2.5 ? 'ESTÁ SOBRE LA CABINA: UN POCO ATRÁS' : 'BÁJALO SOBRE EL CAMIÓN' : 'NO HAY CAMIÓN: ESPERA AL SIGUIENTE', 1.6);
   }
   function accion() {
     const q = yo();

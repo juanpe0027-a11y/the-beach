@@ -683,7 +683,7 @@ body.buz #mpEq {
   display: block;
 }
 /* subirse a un barco, las escaleras y la documentación */
-:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut, #bTen, #bVol, #bBas, #bPis, #bGru, #bCar, #bCaj, #bSil, #bGol, #bVar, #bSka, #bRem, #bBot, #bApn) {
+:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut, #bTen, #bVol, #bBas, #bPis, #bGru, #bCar, #bCaj, #bSil, #bGol, #bVar, #bSka, #bArp, #bRem, #bBot, #bApn) {
   padding: 13px 20px 13px 50px !important;
   border: 3px solid #fff !important;
   border-radius: 16px !important;
@@ -2174,7 +2174,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #bPis,
 #bGru,
 #bCar,
-#bCaj, #bSil, #bGol, #bVar, #bSka, #bRem, #bBot, #bApn {
+#bCaj, #bSil, #bGol, #bVar, #bSka, #bArp, #bRem, #bBot, #bApn {
   position: fixed;
   z-index: 4;
   left: 50%;
@@ -2192,7 +2192,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #bPis::first-letter,
 #bGru::first-letter,
 #bCar::first-letter,
-#bCaj::first-letter, #bSil::first-letter, #bGol::first-letter, #bVar::first-letter, #bSka::first-letter, #bRem::first-letter, #bBot::first-letter, #bApn::first-letter {
+#bCaj::first-letter, #bSil::first-letter, #bGol::first-letter, #bVar::first-letter, #bSka::first-letter, #bArp::first-letter, #bRem::first-letter, #bBot::first-letter, #bApn::first-letter {
   text-transform: uppercase;
 }
 #hud:is(.fut, .gru) :is(#bJump, #stR, #bRun, #vid, #bArena) {
@@ -2602,7 +2602,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #bPis,
   #bGru,
   #bCar,
-  #bCaj, #bSil, #bGol, #bVar, #bSka, #bRem, #bBot, #bApn {
+  #bCaj, #bSil, #bGol, #bVar, #bSka, #bArp, #bRem, #bBot, #bApn {
     bottom: calc(300px + env(safe-area-inset-bottom));
   }
   #hud:is(.fut, .gru) #trick {
@@ -3196,6 +3196,86 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 }
 #golB button.no {
   opacity: 0.4;
+}
+
+/* el fusil de pesca (fusil.js): la mira y el botón de disparar */
+#fusM, #bFus {
+  position: fixed;
+  z-index: 4;
+}
+:is(#fusM, #bFus)[hidden] {
+  display: none !important;
+}
+#fusM {
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  pointer-events: none;
+}
+#fusM i {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.6);
+}
+#fusM i::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  border-radius: 50%;
+  background: #fff;
+}
+#fusM.pez i {
+  border-color: #ffd23a;
+}
+#fusM.pez i::after {
+  background: #ffd23a;
+}
+#fusM span {
+  position: absolute;
+  left: 50%;
+  top: 44px;
+  transform: translateX(-50%);
+  color: #fff;
+  font: 700 12px/1 var(--mbody);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+}
+#bFus {
+  pointer-events: auto;
+  right: calc(186px + env(safe-area-inset-right));
+  bottom: calc(168px + env(safe-area-inset-bottom));
+  width: 82px;
+  height: 82px;
+  padding: 0;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(206, 74, 26, 0.82);
+  font: 900 12px/1 var(--mbody);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#bFus.on {
+  background: #ff8a3a;
+}
+#bFus.no {
+  opacity: 0.45;
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  #bFus {
+    right: calc(48px + env(safe-area-inset-right));
+    bottom: calc(286px + env(safe-area-inset-bottom));
+  }
 }
 
 /* snorkel y apnea (apnea.js): el aire, los botones de subir y bajar y el borde oscuro */

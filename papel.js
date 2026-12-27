@@ -160,7 +160,7 @@ const VID = (() => {
     const cerca = (k, x, z, r0, r1, lib) => { for (let i = 0; i < 40; i++) { const a = rn(0, TAU), r = rn(r0, r1); if (pon(k, x + Math.cos(a) * r, z + Math.sin(a) * r, lib)) return; } };
     for (const [x, z] of [[-575, 22], [-520, 24], [-610, 20]]) cerca(4, x, z, 0, 16, true); for (const P of POSTS) { cerca(1, P.x, P.z + 6, 5, 15); cerca(3, P.x, P.z + 4, 6, 18); cerca(5, P.x, P.z + 8, 6, 18); } for (const t of TOWERS) { cerca(3, ...t, 7, 16); cerca(8, ...t, 8, 22); } for (const p of POSTAS) { cerca(1, ...p, 7, 20); cerca(2, ...p, 8, 24); }
     const R0 = [1, 2, 3, 7, 5, 1, 2, 6, 3, 8]; for (let i = 0; i < 170 && SIT.length < 95; i++) { const x = i % 2 ? rn(-1690, -790) : rn(470, 1495); pon(R0[i % 10], x, shoreZ(x) + rn(3, 46)); }
-    OB.forEach((o, k) => { if (o) o.im = inst(o.geo, o.mat, L[k], world, false); });
+    OB.forEach((o, k) => { if (o && L[k].length) o.im = inst(o.geo, o.mat, L[k], world, false); });
   }
   const pinta = (e, on) => { Obj.position.set(e.x, e.y, e.z); Obj.rotation.set(e.rx, 0, e.rz); Obj.scale.setScalar(on ? 1 : 0); Obj.updateMatrix(); OB[e.k].im.setMatrixAt(e.i, Obj.matrix); OB[e.k].im.instanceMatrix.needsUpdate = true; };
   let lb = null; function objetos(dt) {
@@ -171,6 +171,7 @@ const VID = (() => {
   function coge(e) {
     if (e.out) return; e.out = GAME.t + 90; pinta(e, false); V.ag = 0.6; if (!V.inv.includes(e.k)) V.inv.push(e.k); V.mano = e.k; caja(); sfxBurst(0.1, 1400, 500, 0.12); say(OB[e.k].n + '<small>guardado en la mochila · pégale a quien tengas delante</small>', 'clean', 2.2);
   }
+  const kind = () => OB[V.mano] && OB[V.mano].agua ? 0 : V.mano;   // con lo que se pega: el fusil de pesca solo vale debajo del agua (fusil.js)
   const empuna = k => { V.mano = V.mano === k ? 0 : k; caja(); };
   // en la mano derecha: perpendicular al antebrazo, un poco hacia fuera
   function enMano(m, h, q) {
@@ -180,7 +181,7 @@ const VID = (() => {
   const nueva = k => { const m = new T.Mesh(OB[k].geo, OB[k].mat); m.castShadow = true; m.frustumCulled = false; m.k = k; scene.add(m); return m; }; let mia = null;
   function armas() {
     const k = V.mano && R.state === 'walk' && WK.ph === 'free' && !V.tor && GAME.running ? V.mano : 0; if (mia && mia.k !== k) { scene.remove(mia); mia = null; } if (k && HUMAN) { mia ||= nueva(k); enMano(mia, HUMAN, riderRoot.quaternion); }
-    for (const id in NET.peers) { const P = NET.peers[id], W = P.vis, q = W && P.st && P.st.s === 3 && OB[P.st.ob] ? P.st.ob : 0; if (P.arma && P.arma.k !== q) { scene.remove(P.arma); P.arma = null; } if (q) { P.arma ||= nueva(q); enMano(P.arma, W.h, W.inn.quaternion); if (P.st.hid) P.arma.visible = false; } }
+    for (const id in NET.peers) { const P = NET.peers[id], W = P.vis, q = W && P.st && P.st.s === 3 && !P.st.ap && !P.st.bu && OB[P.st.ob] ? P.st.ob : 0; if (P.arma && P.arma.k !== q) { scene.remove(P.arma); P.arma = null; } if (q) { P.arma ||= nueva(q); enMano(P.arma, W.h, W.inn.quaternion); if (P.st.hid) P.arma.visible = false; } }
     for (const m of PAR) if (!NET.peers[m.id]) { scene.remove(m.m); PAR.delete(m); } for (const id in NET.peers) { const P = NET.peers[id]; if (P.arma && ![...PAR].some(m => m.m === P.arma)) PAR.add({ id, m: P.arma }); }
   }
   const PAR = new Set();
@@ -191,7 +192,7 @@ const VID = (() => {
   const enSuelo = o => o.id ? (NET.peers[o.id].st.vd ?? 100) < 60 : (o.f || o.g).ko > 0;
   const fuera = o => o.c || o.k ? false : rol() !== 'soc' && !o.id && (o.f || o.g).ko > 0 || (o.f || {}).kk > 0 && !(o.f.ko > 0);
   function verbo(b) {
-    if (!b) return null; if (b.ctl) return b; const pg = V.mano ? 'PEGAR' : 'PUÑETAZO'; b.q = pg; if (b.c || b.k || b.f && b.f.cop) return b; const e = b.f || b.g; if (rol() === 'soc' && enSuelo(b)) b.q = 'CURAR'; else if (rol() === 'poli' && !(b.id && esPoli(b.id)) && !((b.id ? V.solto[b.id] || 0 : e.pre || 0) > GAME.t)) b.q = 'DETENER'; return b;
+    if (!b) return null; if (b.ctl) return b; const pg = kind() ? 'PEGAR' : 'PUÑETAZO'; b.q = pg; if (b.c || b.k || b.f && b.f.cop) return b; const e = b.f || b.g; if (rol() === 'soc' && enSuelo(b)) b.q = 'CURAR'; else if (rol() === 'poli' && !(b.id && esPoli(b.id)) && !((b.id ? V.solto[b.id] || 0 : e.pre || 0) > GAME.t)) b.q = 'DETENER'; return b;
   }
   function conCoche(ve) { if (rol() !== 'poli') return; for (const id in NET.peers) { if (esPoli(id)) continue; const P = NET.peers[id], s = P.st; if (s && s.p && s.s === 3 && s.j && s.j[14] && s.j[10] > 0.5 && Math.abs(s.j[8]) < 2.5 && performance.now() - P.seen < 4000 && dR(s.x, s.z) < 3.2) ve(R.x + (s.x - R.x) * 0.4, R.z + (s.z - R.z) * 0.4, { id }); } }
   function actua(b, ya) {   // un toque detiene o cura; dos o más seguidos, a pegar: por eso espera un momento
@@ -284,6 +285,6 @@ const VID = (() => {
   function menu() { if (typeof goTxt === 'function' && ab) goTxt(); const r = rol(), d = el('salida'); d.hidden = r !== 'soc'; if (!r) return; const t = ['Torre', 'Posta']; d.querySelectorAll('button').forEach((b, i) => { b.textContent = t[i]; b.classList.toggle('sel', i === (V.sal ? 1 : 0)); }); el('riderSub').hidden = false; el('riderSub').textContent = r === 'poli' ? 'Policía de ' + (delPuerto() ? 'Puerto City' : 'Canet City') : 'Socorrista de ' + (delPuerto() ? 'Puerto City' : 'Canet City'); }
   el('salida').querySelectorAll('button').forEach((b, i) => b.onclick = () => { V.sal = i; try { localStorage.setItem('kite-sal', i); } catch (e) {} menu(); });
   const sir = () => V.sir && patrulla() ? { cars: [CAR] } : null, puede = c => !c.papel;
-  return { V, OB, abre, nuevo, PV, MED, rol, sale, torre, dano, cae, quieto, manos, pose, npc, limpia, tumba, levanta, verbo, fuera, conCoche, actua, golpe, toque, mePegan, oye, coge, empuna, tick, show, menu, sir, puede, NOM, caja, renace, puestos, sitios: () => SIT, get k() { return V.k; }, kind: () => V.mano, vista: () => Math.round(V.v) };
+  return { V, OB, abre, nuevo, PV, MED, rol, sale, torre, dano, cae, quieto, manos, pose, npc, limpia, tumba, levanta, verbo, fuera, conCoche, actua, golpe, toque, mePegan, oye, coge, empuna, tick, show, menu, sir, puede, NOM, caja, renace, puestos, sitios: () => SIT, get k() { return V.k; }, kind, vista: () => Math.round(V.v) };
 })();
 window.__VID = VID;

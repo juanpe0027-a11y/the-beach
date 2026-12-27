@@ -404,6 +404,8 @@ const MUELLE = (() => {
 
   // =====================================================================================
   //  LOS CAMIONES (gr: los de las grúas): tres por grúa, tres en la punta para las bobinas y los palés, y tres en cada patio de carpas. Uno espera en el canto; al cargarlo se va y entra el siguiente
+  //  Los del muelle de carga dan la vuelta en un solo sentido: entran por la recta de detrás de las naves hacia el mar, giran al final (o por la calle
+  //  del medio, los del barco del oeste), esperan turno en la explanada, cargan en el canto y salen tierra adentro por la calle que hay entre las naves
   // =====================================================================================
   const PLAT = Y + 1.38, CX = 15, ADEL = 1.8;   // la altura de la plataforma y dónde para, a partir de la grúa
   function ruta(p) {   // una línea con las esquinas redondeadas, medida
@@ -434,19 +436,23 @@ const MUELLE = (() => {
   };
   // las tres carreteras por las que llegan de lejos y se van hasta perderse de vista: la del muelle de carga, la del fondo y la del sur
   const corre = (l, d) => l.map(([x, z]) => local(x + d, z));
-  const VIA = [[[1492, 1273], [1545, 950], [1600, 760]], [[1656, 1656], [1735, 1200], [1795, 965]], [[2010, 1777], [2235, 1250], [2325, 1000]]], CARRIL = 3.8;
+  const VIA = [[[1492, 1273], [1545, 950], [1558, 640]], [[1656, 1656], [1735, 1200], [1795, 965]], [[2010, 1777], [2235, 1250], [2325, 1000]]];
+  const RE = -105.5, FIN = 252, MED = 99.5, SAL = -272, LN = 1.9;   // la recta de detrás (v), dónde gira al final, la calle del medio y la de salir (u), y medio carril
   const fon = (u, v) => {
     const p = fondo.localToWorld(V3(u, 0, v));
     return local(p.x, p.z);
   };
   // cada sitio: dónde queda el centro de la plataforma, por dónde entra y por dónde sale. p0: hasta dónde es carretera
   const SITIO = k => {
-    const via = VIA[k === 4 ? 2 : k === 5 ? 1 : 0], n = k > 5 ? k - 2 : k, va = corre(via, n < 4 || k > 5 ? -n * CARRIL - 5 : -5), viene = corre([...via].reverse(), n < 4 || k > 5 ? n * CARRIL : 0);
+    const via = VIA[k === 4 ? 2 : k === 5 ? 1 : 0], m = k === 4 || k === 5, va = corre(via, m ? -5 : LN), viene = corre([...via].reverse(), m ? 0 : -LN);
     if (k === 4) return [patio(-150, -10), [...va, patio(-8, -26), patio(-128, -26), patio(-128, -10)], [patio(-176, -10), patio(-176, -30), patio(-8, -30), ...viene]];
     if (k === 5) return [fon(-320, -48), [...va, fon(-255, -48)], [fon(-388, -48), fon(-388, -128), ...viene]];
-    const cu = [-48, 0, 48, -100, 0, 0, OESTE - 24, OESTE + 24][k], w = k > 5 ? -25 + (k - 6) * 3.5 : -29;   // los del oeste, por su carril, que los otros pasan de largo
-    return [[cu + CX, -4], [...va, [-390, w], [cu - 10.5, w], [cu - 10.5, -4]], [[cu + 29, -4], [cu + 29, -33], [-394, -33], ...viene]];
+    const cu = [-48, 0, 48, -100, 0, 0, OESTE - 24, OESTE + 24][k], fila = -37 - k * 4, u = MED + (k - 6.5) * 5;   // cada uno espera en su fila; los del oeste, en la calle del medio
+    const gira = k > 5 ? [[u, RE + LN], [u, -33]] : [[30, RE + LN], [FIN, -101.6], [FIN, fila], [116, fila], [99, -33]];
+    return [[cu + CX, -4], [...va, [-403, -95.7], [-372, RE + LN], ...gira, [cu + 29, -33], [cu + 29, -4]],
+      [[cu - 10.5, -4], [cu - 10.5, -29], [SAL, -29], [SAL, RE - LN], [-372, RE - LN], [-404, -99.4], ...viene], k > 5 ? [u, -66] : [124, fila]];
   };
+  const piso = (u, v) => Math.max(Y, groundH(...mundo(u, v)));   // detrás de las naves el suelo sube un poco
   {   // el asfalto de las tres, con sus rayas
     const t = canvasTex(128, 128, (c, w, h) => {
       c.fillStyle = '#55585a';
@@ -461,13 +467,14 @@ const MUELLE = (() => {
     });
     t.wrapT = T.RepeatWrapping;
     const m = MAT(0xffffff, 0.95, 0, { map: t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });
-    [[...corre(VIA[0], -2.5), [-392, -31], [-335, -31]], [...corre(VIA[1], -2.5), fon(-250, -48)], [...corre(VIA[2], -2.5), patio(-8, -28)]].forEach((l, k) => {
-      const r = ruta(l), n = Math.ceil(r.L / 6), P = [], U = [], I = [], w = k ? 6 : 23;
+    // la recta con la vuelta del final hasta el muelle, las otras dos carreteras y las dos calles que cruzan entre las naves
+    [[...corre(VIA[0], 0), [-403, -97.6], [-372, RE], [30, RE], [FIN, -103.5], [FIN, -31], [84, -31]], [...corre(VIA[1], -2.5), fon(-250, -48)], [...corre(VIA[2], -2.5), patio(-8, -28)],
+      [[MED, RE + 3.6], [MED, -34.6]], [[SAL, RE + 3.6], [SAL, -26]]].forEach((l, k) => {
+      const r = ruta(l), n = Math.ceil(r.L / 3), P = [], U = [], I = [], f = [4.1, 6, 6, 5, 4.1][k];
       for (let i = 0; i <= n; i++) {
         const s = (r.L * i) / n, p = r.en(s), q = r.en(s - 1), z = r.en(s + 1), d = Math.hypot(z[0] - q[0], z[1] - q[1]) || 1, a = (z[0] - q[0]) / d, b = (z[1] - q[1]) / d;
-        const f = k ? w : lerp(w, 6, smooth(r.L - 130, r.L - 60, s));
         for (const e of [-1, 1]) {
-          P.push(p[0] - b * f * e, Y + 0.05, p[1] + a * f * e);
+          P.push(p[0] - b * f * e, piso(p[0] - b * f * e, p[1] + a * f * e) + 0.05, p[1] + a * f * e);
           U.push(e > 0 ? 1 : 0, s / 12);
         }
         if (i < n) I.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);
@@ -485,22 +492,45 @@ const MUELLE = (() => {
       o.receiveShadow = true;
       g.add(o);
     });
+    // las flechas del suelo: por la recta hacia el mar, y por el muelle tierra adentro
+    const F = new T.Shape([[-1.6, -0.14], [0.3, -0.14], [0.3, -0.5], [1.6, 0], [0.3, 0.5], [0.3, 0.14], [-1.6, 0.14]].map(p => new T.Vector2(...p))), G = new T.ShapeGeometry(F).rotateX(-Math.PI / 2);
+    const L = [...[-340, -300, -230, -170, -110, -50, 10, 70, 130, 190].map(u => [u, RE + LN, 0]), [FIN - LN, -70, -Math.PI / 2], ...[220, 170].map(u => [u, -31, Math.PI]),
+      [MED - 2.5, -88, -Math.PI / 2], [MED + 2.5, -88, -Math.PI / 2], [SAL, -45, Math.PI / 2], [SAL, -85, Math.PI / 2], [-310, RE - LN, Math.PI], [-350, RE - LN, Math.PI]];
+    const m2 = new T.InstancedMesh(G, MAT(0xe8e8e2, 0.9, 0, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -12 }), L.length), q = new T.Object3D();
+    L.forEach(([u, v, h], i) => {
+      q.position.set(u, piso(u, v) + 0.07, v);
+      q.rotation.y = h;
+      q.updateMatrix();
+      m2.setMatrixAt(i, q.matrix);
+    });
+    m2.frustumCulled = false;
+    g.add(m2);
   }
+  const hasta = (r, [u, v]) => {   // a qué distancia del principio pasa por ahí
+    let m = 0, d = 1e9;
+    for (let s = 0; s < r.L; s++) {
+      const p = r.en(s), e = Math.hypot(p[0] - u, p[1] - v);
+      if (e < d) [m, d] = [s, e];
+    }
+    return m;
+  };
   const TRU = [0, 1, 2, 3, 4, 5, 6, 7].map(k => {
-    const [sit, va, viene] = SITIO(k), a = va[va.length - 1], n = Math.hypot(sit[0] - a[0], sit[1] - a[1]), K = [0, 1].map(i => sit[i] + ((sit[i] - a[i]) / n) * 4.5);
-    const ent = ruta([...va, K]), sal = ruta([K, ...viene]), p0 = ruta(va.slice(0, 3)).L - 25;
+    const [sit, va, viene, esp] = SITIO(k), a = va[va.length - 1], n = Math.hypot(sit[0] - a[0], sit[1] - a[1]), K = [0, 1].map(i => sit[i] + ((sit[i] - a[i]) / n) * 4.5);
+    const ent = ruta([...va, K]), sal = ruta([K, ...viene]), p0 = esp ? hasta(ent, esp) : ruta(va.slice(0, 3)).L - 25;
+    // p1: el siguiente, justo detrás de la esquina. sU y sG: dónde acaban de entrar y dónde empiezan a salir, para no correr por el muelle
+    const p1 = ent.L - (esp ? 26 : 46), sU = esp && hasta(ent, k > 5 ? [MED, -95] : [FIN, -90]), sG = esp && hasta(sal, [SAL, -95]);
     const T2 = [0, 1, 2].map(i => {
       const cab = CAMOD.cabina(COL[k % 6][i]), pla = new T.Mesh(CAMOD.plataforma, CAMOD.mat);
       cab.castShadow = pla.castShadow = true;
       g.add(cab, pla);
       const ob = [1.4, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3].map(r => Object.assign([0, 0, r], { cg: true }));   // para que no se atraviesen andando ni en coche
       OBST.push(...ob);
-      return { cab, pla, ob, cc: [0, 0], r: ent, s: [ent.L, ent.L - 46, p0][i], v: 0, box: null };
+      return { cab, pla, ob, cc: [0, 0], r: ent, s: [ent.L, p1, p0][i], v: 0, box: null };
     });
-    return { gr: k < 3 || k > 5, cu: sit[0] - CX, sit, ent, sal, p0, T2, n: 0 };
+    return { gr: k < 3 || k > 5, cu: sit[0] - CX, sit, ent, sal, p0, p1, sU, sG, T2, n: 0 };
   });
   const coloca = (o, a, b) => {   // de b (atrás) a a (delante)
-    o.position.set(a[0], Y, a[1]);
+    o.position.set(a[0], piso(a[0], a[1]), a[1]);
     o.rotation.y = -Math.atan2(a[1] - b[1], a[0] - b[0]);
   };
   // por dónde pasan los camiones en el muelle: ahí no se deja nada en el suelo, que luego lo atraviesan
@@ -521,16 +551,31 @@ const MUELLE = (() => {
     q.n = (q.n + 1) % 3;
     return true;
   }
+  function otro(t) {   // otro camión cruzado delante: se le deja pasar
+    const [a, b] = [7, 11].map(e => t.r.en(t.s + ADEL + e));
+    let antes = true;
+    for (const q of TRU) for (const o of q.T2) {
+      if (o === t) antes = false;
+      if (o === t || !o.cn || !t.cn || Math.hypot(o.cn[0] - a[0], o.cn[1] - a[1]) > 20) continue;
+      const l = Math.hypot(t.cc[0] - t.cn[0], t.cc[1] - t.cn[1]) || 1, c = (t.cc[0] - t.cn[0]) / l, s = (t.cc[1] - t.cn[1]) / l, x = o.cn[0] - t.cn[0], y = o.cn[1] - t.cn[1];
+      const e = x * c + y * s;   // si va por el mismo carril, espera el de detrás; a la par, el último de la lista
+      if (Math.abs(y * c - x * s) < 2.6 && (e > 3 && e < 19 || antes && Math.abs(e) <= 3)) return true;
+      for (const p of [o.cc, o.cn, o.r.en(o.s - 9)]) if (Math.hypot(p[0] - a[0], p[1] - a[1]) < 3 || Math.hypot(p[0] - b[0], p[1] - b[1]) < 3) return true;
+    }
+    return false;
+  }
   function mueve(dt) {
     const o = TRU[5], [x, z] = mundo(...o.sit);   // en la carpa del fondo, si no hay nadie cerca, lo cargan ellos
     o.t = listo(5) && Math.hypot(R.x - x, R.z - z) > 140 ? (o.t || 0) + dt : 0;
     if (o.t > 22) vete(5, 1010 + Math.floor(Math.random() * 4));
     for (const q of TRU) q.T2.forEach((t, i) => {
-      const sale = t.r === q.sal, puesto = [q.ent.L, q.ent.L - 46, q.p0][(i - q.n + 3) % 3], fin = sale ? q.sal.L : puesto, d = fin - t.s, tope = clamp(9 + ((sale ? t.s : d) - 170) * 0.06, 9, 20);   // por la carretera, más deprisa
-      const f = t.r.en(t.s + 6);
-      t.para = t.v > 0.2 && MUELLE.estorba(...f) && (t.para || 0) < 8 ? (t.para || 0) + dt : Math.max(0, (t.para || 0) - dt * 0.1);
+      const sale = t.r === q.sal, puesto = [q.ent.L, q.p1, q.p0][(i - q.n + 3) % 3], fin = sale ? q.sal.L : puesto, d = fin - t.s, s0 = t.s;
+      const tope = !q.sU ? clamp(9 + ((sale ? t.s : d) - 170) * 0.06, 9, 20) : sale ? clamp(9 + (t.s - q.sG) * 0.06, 9, 20)
+        : Math.min(20, 14 + Math.max(0, 600 - s0) * 0.05, 9 + Math.max(0, q.sU - s0) * 0.06);   // por la carretera, más deprisa
+      const f = t.r.en(t.s + 6), tapa = MUELLE.estorba(...f) || q.sU && t.v > 0.2 && otro(t);
+      t.para = t.v > 0.2 && tapa && (t.para || 0) < 8 ? (t.para || 0) + dt : Math.max(0, (t.para || 0) - dt * 0.1);
       if (t.esp > 0) t.esp -= dt;
-      else if (t.para > 0 && t.para < 8 && MUELLE.estorba(...f)) t.v = 0.21;
+      else if (t.para > 0 && t.para < 8 && tapa) t.v = 0.21;
       else {
         t.v = clamp(Math.min(t.v + 2.2 * dt, tope, sale ? 99 : Math.sqrt(Math.max(0, d) * 3)), 0, 20);
         t.s = Math.min(fin, t.s + Math.max(t.v, d > 0.01 ? 0.15 : 0) * dt);
@@ -539,7 +584,7 @@ const MUELLE = (() => {
       const p = t.r.en(t.s), cola = t.r.en(t.s - 9);
       const n = t.r.en(t.s + ADEL);   // la cabina, por delante de la caja sin tocarla
       coloca(t.cab, t.r.en(t.s + ADEL + 1.6), t.r.en(t.s + ADEL - 1.6));
-      t.cab.position.set(n[0], Y, n[1]);
+      t.cab.position.set(n[0], piso(n[0], n[1]), n[1]);
       t.cc = t.r.en(t.s + ADEL + 1.55);
       coloca(t.pla, p, cola);
       t.cn = t.r.en(t.s - 4.5);

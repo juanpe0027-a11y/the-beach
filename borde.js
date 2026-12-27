@@ -11,7 +11,7 @@ const BORDE = (() => {
   // de la playa del norte, por detrás del pueblo y de los muelles, hasta la punta del sur
   const L = [[X0, -40], [X0, Z], [1641, Z], [1642, 923], [2152, 1099], [2170, 1060], [X1, 1060], [X1, -140]];
   // las puertas: [x, z, media anchura, rumbo de la valla]
-  const PUERTA = [[1625, Z, 15, 0], [1790, 974.1, 9, 0.3323], [2301, 1060, 9, 0]];
+  const PUERTA = [[1558, Z, 7, 0], [1790, 974.1, 9, 0.3323], [2301, 1060, 9, 0]];
   const ZONA = [[X0, -5000], ...L.slice(1, -1), [X1, -5000]];
   const dentro = (x, z) => {
     if (x > X0 + 0.5 && x < X1 - 0.5 && z < Z - 0.5) return true;

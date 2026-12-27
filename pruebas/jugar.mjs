@@ -186,6 +186,10 @@ async function empieza() {
     ['nadando hasta la escalera del Pantalán: sale SUBIR y se trepa', `if(PL.on)pierQuit();setPh('free');{const p=pw(LADS[2].u+6,LADS[2].e+8);NAD.entra(p[0],p[1],0,'',0)}PL.wait=0;setTimeout(()=>{window.__es=!bLad.hidden;bLad.click()},900)`,
       17000, `__es&&PL.on&&PL.s==='top'&&R.y>7`],
     ['y de un salto, otra vez al agua y a nadar', `PL.a=VDIR;R.h=VDIR;[R.x,R.z]=pw(LADS[2].u,LADS[2].e+2.6);NADO.salta(VDIR,(x,z)=>surfaceH(x,z,GAME.t),{hondo:2});setPl('dive')`, 7000, `!PL.on&&WK.ph==='nado'`],
+    ['los camiones del muelle dan la vuelta en un solo sentido', `if(PL.on)pierQuit();setPh('free');landAt(...MUELLE.mundo(-60,-24));window.__tk=MUELLE.TRU[1].T2[MUELLE.TRU[1].n];MUELLE.vete(1,1010);window.__tu=[]
+      window.__ti=setInterval(()=>__tk.cn&&__tu.push(__tk.cn[0]),200)`, 9000, `(clearInterval(__ti),__tu.length>5&&__tu.every((u,i)=>!i||u<=__tu[i-1]+.2)&&__tu[0]-__tu.at(-1)>15&&MUELLE.TRU.every(q=>!q.sU||q.ent.en(q.sU)[1]<-80&&q.sal.en(q.sG)[1]<-80))`],
+    ['en el faro del Pantalán hay un fusil de pesca para cada uno', `{const p=pw(PIER.h1+106.6,8.4);Object.assign(R,{x:p[0],z:p[1],y:7.4,state:'walk'});Object.assign(PL,{on:true,L:LADS[0],moto:false,libre:true,wet:false,way:[]});setPh('pier');setPl('top')}
+      setTimeout(()=>{const b=document.getElementById('bArp');window.__ar=b.style.display==='block';b.click()},1200)`, 2000, `__ar&&VID.V.inv.includes(9)&&VID.V.mano===9&&VID.kind()===0&&(pierQuit(),setPh('free'),landAt(PLACES[0][1],PLACES[0][2]),true)`],
     ['por debajo del Pantalán, a lo largo, en moto de agua', `{const m=MOTOS[0];CAR=MOTO=m;m.onT=false;R.state='walk';m.v=0;[m.x,m.z]=pw(1118,0);m.h=m.vh=UDIR+Math.PI;m.seat=1;m.p0=[m.x,m.z];setPh('drive');VIC.wait=1e9;IN.kb.KeyW=true}`, 6000,
       `(IN.kb.KeyW=false,CAR.v=0,pl(CAR.x,CAR.z)[0]<1098&&Math.abs(pl(CAR.x,CAR.z)[1])<4&&camera.position.y<4.8&&(setPh('free'),true))`],
     ['y el velero no cabe por debajo, ni la moto atraviesa un pilar', ``, 100, `KET.hits(...pw(1000,0),0)&&PIER.pies.every(q=>solidAt(...pw(...q),'moto'))`],
@@ -196,7 +200,13 @@ async function empieza() {
     ['bucear junto a los pilares del Pantalán', `{const q=APN.PILAR.find(q=>APN.base(q[0],q[1])<-7);NAD.entra(q[0]+6,q[1]+3,0)}setTimeout(()=>APN.entra(),4500)`, 6500,
       `WK.ph==='apnea'&&APN.bajo()&&AG.act().pil.length>0`],
     ['bajar a pulmón: gasta aire', `APN.on.dn=true`, 3000, `APN.on.y<-2&&APN.on.air<59.9&&APN.on.sub`],
-    ['sin aire se sube solo y se sale a nadar', `APN.on.dn=false;APN.on.air=.5;0`, 8000, `WK.ph==='nado'&&body.visible&&KET.g.parent===scene`],
+    ['el fusil de pesca no hace nada si no lo llevas en la mano', `VID.V.mano=0;VID.caja()`, 200, `!FUSIL.dispara()&&document.getElementById('fusM').hidden`],
+    ['con el fusil: un disparo al aire falla y el arpón vuelve', `VID.V.inv.includes(9)||VID.V.inv.push(9);VID.V.mano=9;VID.caja();APN.on.dn=false;APN.on.air=60;APN.on.y=-5;FUSIL.S.n=0;
+      setTimeout(()=>{APN.on.cp=.6;APN.on.air=60},400);setTimeout(()=>{const t=Date.now()/1000%86400;FUSIL.bancos((A,q)=>{q.no=t+2});window.__di=FUSIL.dispara()},1200)`, 5500, `__di&&FUSIL.S.f===0&&FUSIL.S.n===0&&!document.getElementById('fusM').hidden`],
+    ['apuntando bien se pesca', `{const f=()=>{let m=null,d=9e9;const o=APN.on;o.air=60;FUSIL.bancos((A,q,L)=>{if(q.y0>-1.2)return;const e=Math.hypot(L.X+q.x-o.x,q.y0-o.y,L.Z+q.z-o.z);if(e<d){d=e;m=[A,q,L]}});if(!m)return;const [A,q,L]=m,x=L.X+q.x,z=L.Z+q.z;
+      if(d>6){const k=Math.min(.5,(d-4)/d);o.x+=(x-o.x)*k;o.y+=(q.y0-o.y)*k;o.z+=(z-o.z)*k}const p=camera.position;o.cy=Math.atan2(x-p.x,z-p.z);o.cp=Math.atan2(q.y0-p.y,Math.hypot(x-p.x,z-p.z));if(FUSIL.S.ve)FUSIL.dispara()};window.__fi=setInterval(f,60)}`, 9000,
+      `(clearInterval(__fi),FUSIL.S.n>0&&FUSIL.S.kg>0)`],
+    ['sin aire se sube solo y se sale a nadar', `VID.V.mano=0;VID.caja();APN.on.dn=false;APN.on.air=.5;0`, 8000, `WK.ph==='nado'&&body.visible&&KET.g.parent===scene`],
     ['desde el mapa, el velero te deja a bordo', `KET.salta()`, 1500, `WK.ph==='ketch'&&KET.on.v&&KET.on.seat>0`],
     ['el ancla cae y la cámara baja con ella', `KET.put(...nearestSpot(900,-420,seaOK,1500));KET.timon();KET.S.v=0;ANCLA.pulsa()`, 3800, `KET.S.anc.f===1&&ANCLA.bajo()&&ANCLA.hierro.position.y<-1`],
     ['con el ancla echada no se acelera', `IN.kb.KeyW=true`, 6000, `(IN.kb.KeyW=false,KET.S.v===0&&KET.on.vT===0&&!ANCLA.cam.v&&KET.g.parent===scene)`],
