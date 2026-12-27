@@ -39,7 +39,8 @@ const EQUIPO = (() => {
     elegida = null,
     soloEq = lee('beach-voz', true) !== false,
     cola = [],
-    enPantalla = null;
+    enPantalla = null,
+    fijo = false; // en una partida el equipo no se cambia ni se guarda
   // ---- silenciar a alguien: ni se le oye, ni llegan sus invitaciones, ni te puede pegar. Se recuerda en este móvil
   const MUD = lee('beach-mudos', {}) || {};
   const mudo = id => {
@@ -108,14 +109,22 @@ const EQUIPO = (() => {
     avisos.push([Date.now(), [++num, para, ...q]]);
     NET.sendT = 0;
   }
+  function fija(e) {
+    fijo = true;
+    mio = { e, t: Date.now() + MIC.off };
+    NET.sendT = 0;
+    pinta();
+  }
+  const cerrado = () => fijo && (aviso('En la partida el equipo no se cambia'), true);
   function entra(e) {
+    if (cerrado()) return;
     mio = { e, t: Date.now() + MIC.off };
     guarda('beach-equipo', { e, t: Date.now() });
     NET.sendT = 0;
     pinta();
   }
   function sal(txt) {
-    if (!mio) return;
+    if (!mio || fijo) return;
     mio = null;
     guarda('beach-equipo', null);
     NET.sendT = 0;
@@ -123,6 +132,7 @@ const EQUIPO = (() => {
     pinta();
   }
   function invita(P) {
+    if (cerrado()) return;
     if (otros().length >= MAX - 1) {
       aviso('El equipo está completo');
       return;
@@ -230,6 +240,7 @@ const EQUIPO = (() => {
     if (GAME.running && !GAME.menu) setTimeout(f, 300); // sin nombre no se entra
   }
   function con(P) {
+    if (PARTIDA.quieto()) return;
     dentro(() => {
       const s = P.st;
       if (!s || !s.p) {
@@ -311,6 +322,7 @@ const EQUIPO = (() => {
   // el IR del mapa y la pantalla Actividades: a bordo; si no se puede, al lado
   const PLAZA = { velero: 'El velero', pesca: 'La barca de pesca', wake: 'Barca de wake' };
   function aBordo(k) {
+    if (PARTIDA.quieto()) return;
     sube(BARCO[k](), () => {
       const p = PLACES.find(q => q[0] === PLAZA[k]);
       travel(p[1], p[2]);
@@ -319,6 +331,7 @@ const EQUIPO = (() => {
   }
   for (const k of ['pesca', 'wake']) PLACES.find(q => q[0] === PLAZA[k])[3] = () => aBordo(k);
   function ve(k, x, z) {
+    if (PARTIDA.quieto()) return;
     dentro(() => {
       if (BARCO[k]) {
         aBordo(k);
@@ -527,7 +540,7 @@ const EQUIPO = (() => {
       }
     if (E.length >= MAX && E.filter(P => (P.st.eq[1] || 0) < mio.t || (P.st.eq[1] === mio.t && P.id < NET.id)).length >= MAX)
       sal('Ese equipo ya está completo'); // entraron dos a la vez: se queda el primero
-    if (mio && performance.now() - (tick.g || 0) > 60000) {
+    if (mio && !fijo && performance.now() - (tick.g || 0) > 60000) {
       tick.g = performance.now();
       guarda('beach-equipo', { e: mio.e, t: Date.now() });
     }
@@ -538,7 +551,9 @@ const EQUIPO = (() => {
     const u = new URLSearchParams(location.search),
       e = u.get('equipo'),
       g = lee('beach-equipo', null);
-    if (vale(e)) {
+    if (SALA_P) {
+      // en una partida, el equipo lo pone ella (partida.js)
+    } else if (vale(e)) {
       entra(e);
       u.delete('equipo');
       history.replaceState(null, '', location.pathname + (u.size ? '?' + u : ''));
@@ -554,6 +569,7 @@ const EQUIPO = (() => {
   pinta();
   return {
     net,
+    fija,
     color,
     abre,
     invita,

@@ -166,7 +166,7 @@ function carNear() {   // el más cercano que se pueda coger: ni los que lleva o
 function beginCar() { if (WK.ph !== 'free') return; if (CAR.K.ski) MOTO = CAR; CAR.n = (CAR.n || 0) + 1; CAR.tgt = null; CAR.side = carLocal(R.x, R.z)[1] < 0 ? -1 : 1; if (Math.abs(carLocal(R.x, R.z)[1]) < 0.9) CAR.side = -1; if (CAR.tra && CAR.onT) { TR.coge(CAR); PEL.roba(CAR); } setPh('geton'); WK.stuck = 0; fija(CAR); WK.pe = true; }
 // la tecla V: te lleva hasta el jeep; en el agua, sales a la arena por el pasillo más cercano a él
 function toJeep() {
-  if (!GAME.running) return;
+  if (!GAME.running || PARTIDA.quieto()) return;
   if (WK.ph === 'free') {
     CAR = JEEP; if (Math.hypot(R.x - CAR.x, R.z - CAR.z) > 3.4) { const s = [-1, 1].find(k => { const [x, z] = carPt(-0.3, k * 1.8); return canWalk(x, z); }) || -1; [R.x, R.z] = carPt(-0.3, s * 1.8); if (WK.gear && !CAR.load) loadGear(); }
     say('EL JEEP<small>toca SUBIR AL JEEP</small>', 'info', 1.8);

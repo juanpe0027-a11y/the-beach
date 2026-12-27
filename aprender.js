@@ -134,7 +134,7 @@ const APRENDER = (() => {
   function pon(n, t, x, r, no, si) {
     D.n.textContent = n; D.t.textContent = t; D.x.textContent = x; D.r.textContent = r; D.no.textContent = no; D.si.textContent = si; D.si.hidden = !si; D.e.hidden = false;
   }
-  function empieza(k) { S.on = k; S.i = 0; c = {}; fin = 0; ofrece = null; paso(); }
+  function empieza(k) { if (PARTIDA.quieto()) return; S.on = k; S.i = 0; c = {}; fin = 0; ofrece = null; paso(); }
   function paso() {
     const P = CURSOS[S.on].pasos, q = P[S.i]; c = { t: 0 }; if (q.va) q.va();
     pon(S.i + 1 + '/' + P.length, q.t, q.x, '', 'Salir', ''); D.e.className = ''; D.ba.style.width = '0%'; luz(q.m === 'dos' ? ['stL', 'stR'] : [q.m]);

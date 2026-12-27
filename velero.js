@@ -265,7 +265,9 @@ const KET = (() => {
 
     say('¡A BORDO!<small>' + (otroLleva() ? 'lo lleva ' + esc(P.st.n || 'otro jugador') : 'lo lleva el patrón; si quieres, llévalo tú') + (on.tow ? ' · ' + (bar_ ? 'la barca' : 'la moto') + ' va detrás, a remolque' : '') + '</small>', 'info', 3.6); if (!otroLleva()) dice(on.tow ? ['¡Menudo salto! Bienvenido', '¡Agárrate, que ya te tengo!'] : ['¡Bienvenido a bordo!', '¡Sube, que hay buen viento!']);
   }
-  function salta() {   // desde el mapa: apareces ya a bordo, esté donde esté
+  function salta() {
+    if (PARTIDA.quieto()) return;
+     // desde el mapa: apareces ya a bordo, esté donde esté
     if (on.v || !GAME.running) return; if (lleno()) { say('EL VELERO VA LLENO', 'info', 2); return; }
     if (PL.on) pierQuit(); if (R.state !== 'walk' || WK.ph !== 'free') { const o = ABO.de('ket'); if (o) ABO.deja(o); }
     landAt(DOCK[0], DOCK[1]); embarca(null); CAM.pos.set(S.x - Math.sin(S.h) * 12, 7, S.z - Math.cos(S.h) * 12); camera.position.copy(CAM.pos); WK.look = null;

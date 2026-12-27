@@ -68,6 +68,7 @@ const APN = (() => {
       L.forEach((q, i) => { if (i % 5 !== 2) return; const x = q[0] - S.X + 3 * hz(i, 1) - 1.5, z = q[1] - S.Z + 3 * hz(i, 2) + 1.5; V.push({ x, y: S.H(x, z) + 0.12, z, ry: hz(i, 3) * TAU, rz: 0.12 * hz(i, 4), s: [0.5 + 2.4 * hz(i, 5), 0.3, 0.5 + hz(i, 6)], c: hz(i, 7) > 0.5 ? 0x6b4a36 : 0x8a8272 }); });
       if (V.length) K.add(K.tinta(new T.BoxGeometry(1, 1, 1, 3, 1, 2), 0xffffff), K.LAM({ gr: 2 }), V);
     },
+    () => ANFORA.pon(S, K),   // la de la partida, si cae por aquí
   ];
   function peces(S, F) {   // pocos y cerca: alrededor de los pilares, si los hay, y encima de las rocas
     const N = F.N, H = S.H, Q = (S.pil || []).filter((q, i) => i % 3 === 0).map(q => [q[0] - S.X, q[1] - S.Z]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b)), en = (x, z, u) => lerp(H(x, z), 0, u);
@@ -304,7 +305,7 @@ const APN = (() => {
   function vista(dt, p) { const { x, z } = on; on.x = p.x; on.z = p.z; cambia(); on.x = x; on.z = z; AG.tick(dt, Date.now() / 1000 % 86400, [[p.x, p.y, p.z]]); AG.foco.position.copy(camera.position); AG.foco.target.position.copy(p); AG.foco.target.updateMatrixWorld(); }
   const r2 = v => Math.round(v * 100) / 100, net = () => on.v ? [r2(on.x), r2(on.y), r2(on.z), r2(on.h), r2(on.p), r2(on.k)] : null;
   function marcador() { $('spd').innerHTML = on.sub ? `${Math.max(1, Math.round(-on.y))}<em>M DE FONDO</em>` : 'A FLOTE'; puntos(); marca((AG.act() && AG.act().pil || []).some(q => Math.hypot(q[0] - on.x, q[1] - on.z) < 25) ? 'LOS PILARES DEL PANTALÁN' : 'A PULMÓN'); }
-  return { AIRE, on, hombro, base, sitio, vista, agua, fuera: devuelve, PILAR, puede, tabla, vuelve, entra, sal, step, place, cam, tick, net, bajo, marcador, monta, YO: () => YO };
+  return { AIRE, on, hombro, base, mar, macizos, pilares, fondo: (x, z) => terreno(x, z).H(0, 0), sitio, vista, agua, fuera: devuelve, PILAR, puede, tabla, vuelve, entra, sal, step, place, cam, tick, net, bajo, marcador, monta, YO: () => YO };
 })();
 window.__APN = APN;
 // su ficha (actividades.js)

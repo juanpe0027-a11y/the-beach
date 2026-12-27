@@ -39,7 +39,7 @@ const PERROS = (() => {
       c.stroke();
     }
   }, { repeat: true });
-  // cada raza: tamaño, ancho, orejas, pelo de la cola y sus colores según la parte (t tronco, h cabeza, c cola, d pata de delante, p de atrás)
+  // cada raza: tamaño, ancho, orejas, pelo de la cola, largo del cuerpo (len), de las patas (pata), cabeza (cab) y sus colores según la parte (t tronco, h cabeza, c cola, d pata de delante, p de atrás)
   const RAZAS = {
     dorado: { s: 1.02, w: 1.06, cola: 1.7, c: (q, x, y) => (q === 'o' ? 0xa86f35 : y < -0.08 && q === 't' ? 0xe0bb83 : 0xc98f4c) },
     negro: { s: 1.03, w: 1.05, cola: 1, c: () => 0x1b1b1d },
@@ -62,6 +62,20 @@ const PERROS = (() => {
       if (q === 't') return mancha(x, y, z, 0.7) > 0.75 ? 0xa8673a : 0xefe9dc;
       return q === 'h' ? (Math.abs(x) > 0.028 && z < 0.27 && y > 0.17 ? 0xa8673a : 0xefe9dc) : q === 'o' ? 0x8f5730 : 0xefe9dc;
     } },
+    salchicha: { s: 0.6, w: 1, cola: 0.8, len: 1.62, pata: 0.46, cab: 1.12, c: (q, x, y, z) => {
+      if (q === 't') return y < -0.09 || z > 0.3 && y < 0.02 ? 0xb06a34 : 0x1d1816;
+      return q === 'h' ? (z > 0.24 && y < 0.232 ? 0xb06a34 : 0x1d1816) : q === 'd' || q === 'p' ? (y < -0.1 ? 0xb06a34 : 0x1d1816) : 0x1d1816;
+    } },
+    salchicha2: { s: 0.54, w: 1, cola: 0.8, len: 1.55, pata: 0.46, cab: 1.15, c: q => (q === 'o' ? 0x6f3216 : 0x9c4c22) },
+    husky: { s: 1.02, w: 1.14, cola: 2.6, tiesas: 1, c: (q, x, y, z) => {
+      if (q === 't') return y > -0.02 + 0.02 * mancha(x, 0, z) && z < 0.3 ? 0x5a6068 : 0xf0efea;
+      return q === 'h' ? (y > 0.235 || y < 0.17 && z < 0.1 && y > 0.02 ? 0x5a6068 : 0xf0efea) : q === 'o' ? 0x3e434a : q === 'c' ? (y > 0.14 ? 0xf0efea : 0x5a6068) : 0xf0efea;
+    } },
+    dalmata: { s: 1, w: 0.96, cola: 0.8, c: (q, x, y, z) => (q === 'o' ? 0x17171a : mancha(x + 0.3, y, z, 1.9) > 1.05 ? 0x17171a : 0xf4f2ec) },
+    bulldog: { s: 0.62, w: 1.5, cola: 0.5, tiesas: 1, len: 0.84, pata: 0.68, cab: 1.24, c: (q, x, y, z) => (q === 'h' && z > 0.25 ? 0x3a302a : q === 't' && z > 0.26 ? 0xf0e8d8 : 0xcfae80) },
+    galgo: { s: 1.06, w: 0.7, cola: 0.7, len: 1.08, pata: 1.12, c: (q, x, y, z) => (q === 't' && z > 0.27 || (q === 'd' || q === 'p') && y < -0.13 ? 0xe9e6df : 0x70737a) },
+    caniche: { s: 0.62, w: 1.36, cola: 2.8, len: 0.9, cab: 1.1, c: (q, x, y, z) => (mancha(x, y, z, 1.6) > 0.4 ? 0xe9e3d6 : 0xf6f2e9) },
+    chihuahua: { s: 0.4, w: 0.95, cola: 0.8, tiesas: 1, pata: 0.92, cab: 1.3, c: (q, x, y, z) => (q === 't' && z > 0.25 || q === 'h' && z > 0.28 ? 0xf0e6d2 : 0xb9814a) },
     canela: { s: 0.93, w: 0.94, cola: 1.1, c: (q, x, y, z) => (q === 't' && z > 0.25 && Math.abs(x) < 0.07 || y < -0.13 && q !== 't' ? 0xeadfcb : 0x9a5a30) },
   };
   const col = new T.Color();
@@ -154,17 +168,20 @@ const PERROS = (() => {
       p.add(q);
       return q;
     };
-    M(G.t, cu, 0, 0, 0);
-    const cz = M(G.h, cu, 0, 0.045, 0.25), le = M(G.lengua, cz, 0, 0, 0), co = M(G.c, cu, 0, 0.06, -0.33), pa = [];
-    for (const [q, z] of [['d', 0.2], ['p', -0.24]]) for (const s of [-1, 1]) {
+    const L = r.len || 1, pt = r.pata || 1;
+    M(G.t, cu, 0, 0, 0).scale.z = L;
+    const cz = M(G.h, cu, 0, 0.045, 0.25 + 0.36 * (L - 1)), le = M(G.lengua, cz, 0, 0, 0), co = M(G.c, cu, 0, 0.06, -0.33 * L), pa = [];
+    cz.scale.setScalar(r.cab || 1);
+    for (const [q, z] of [['d', 0.2 * L], ['p', -0.24 * L]]) for (const s of [-1, 1]) {
       const a = M(G[q + 1], cu, s * 0.072 * r.w, q === 'd' ? -0.045 : -0.02, z), b = M(G[q + 2], a, 0, -0.18, 0);
+      a.scale.y = pt;
       pa.push({ a, b, q, f: (q === 'd' ? 0 : Math.PI) + (s > 0 ? 0 : Math.PI) });
     }
     o.add(cu);
     o.scale.setScalar(r.s);
     o.visible = false;
     scene.add(o);
-    return { id, r, o, cu, cz, co, le, pa, m, x: 0, z: 0, a: 0, sp: 0, f: Math.random() * 9, nada: 0, moj: 0, sac: 0, sent: 0, tum: 0, boca: false, t: Math.random() * 5, ...w };
+    return { id, r, h: 0.045 + (H0 - 0.045) * pt, o, cu, cz, co, le, pa, m, x: 0, z: 0, a: 0, sp: 0, f: Math.random() * 9, nada: 0, moj: 0, sac: 0, sent: 0, tum: 0, boca: false, t: Math.random() * 5, ...w };
   }
 
   // ---- anda hacia un punto; en lo hondo, nada. Devuelve si ha llegado
@@ -208,10 +225,10 @@ const PERROS = (() => {
       p.b.rotation.x = b;
       p.a.rotation.z = u * (p.f > 3 && p.f < 6 ? 0.14 : -0.14);
     }
-    const bota = ga * 0.05 * Math.sin(f + 0.8) + paso * (1 - ga) * 0.012 * Math.sin(2 * f), y0 = lerp(g, ag - (H0 + 0.115) * s + 0.02 * Math.sin(f), n);
+    const bota = ga * 0.05 * Math.sin(f + 0.8) + paso * (1 - ga) * 0.012 * Math.sin(2 * f), y0 = lerp(g, ag - (d.h + 0.115) * s + 0.02 * Math.sin(f), n);
     d.o.position.set(d.x, y0, d.z);
     d.o.rotation.set(0, Math.PI / 2 - d.a, 0);
-    d.cu.position.set(0, H0 + bota - 0.075 * q - 0.29 * u, -0.04 * q);
+    d.cu.position.set(0, d.h + bota - 0.075 * q - 0.29 * u * d.h / H0, -0.04 * q);
     d.cu.rotation.set(-0.13 * n - 0.5 * q + ga * 0.1 * Math.sin(f + 2.2), 0, sac + 0.02 * Math.sin(f) * paso);
     const jad = Math.sin(t * 17 + d.t) * 0.02 * (1 - n);
     d.cz.rotation.set(0.12 + 0.4 * q - 0.1 * n - 0.1 * u + 0.28 * ga + jad - (d.ladra > 0 ? 0.35 : 0), (d.sp < 0.4 ? 0.35 * Math.sin(t * 0.5 + d.t) * (1 - d.fijo) : 0), -sac * 0.7);
@@ -251,7 +268,8 @@ const PERROS = (() => {
     { k: 'kitero2', t: 'corta', l: [0.03, 0.22, 0.16], l2: NG, b: [0.3, 0.26, 0.18], b2: NG, sa: 1, p: [0.5, 0.46, 0.42], c: 'short02', gorra: 0xe6e0d0, sz: [1.02, 0.98] },
     { k: 'kitero3', t: 'torso', l: NG, l2: NG, b: [0.42, 0.2, 0.02], b2: NG, sa: 1, p: [0.1, 0.08, 0.07], c: 'afro01', sz: [0.97, 1.03] },
     { k: 'kitera2', t: 'corta', l: [0.05, 0.12, 0.34], l2: BL, r: BL, b: NG, b2: [0.05, 0.12, 0.34], sa: 1, p: [0.26, 0.16, 0.09], sz: [0.96, 0.97] },
-    { k: 'kitera', t: 'licra', l: [0.32, 0.26, 0.05], l2: BL, r: BL, b: NG, b2: NG, sa: 1, p: [1.2, 0.72, 0.36], tz: [0.93, 0.85, 0.78], sz: [0.98, 0.98] }];
+    { k: 'kitera', t: 'licra', l: [0.32, 0.26, 0.05], l2: BL, r: BL, b: NG, b2: NG, sa: 1, p: [1.2, 0.72, 0.36], tz: [0.93, 0.85, 0.78], sz: [0.98, 0.98] },
+    { k: 'kitera2', t: 'corta', l: [0.62, 0.3, 0.02], l2: BL, r: BL, b: [0.03, 0.1, 0.16], b2: [0.62, 0.3, 0.02], sa: 1, p: [0.035, 0.022, 0.018], tz: [0.88, 0.76, 0.64], sz: [0.9, 0.87] }];   // la de la manada (manada.js)
   const S = { D: [], F: [], hecho: false, calla: 0, n: 0, dice: 0 }, a3 = V3();
   function gente(i, a, h, w = {}) {
     const p = ROPA[i], cu = KITERS.cuerpo(p);
@@ -485,6 +503,7 @@ const PERROS = (() => {
     S.on = on;
     S.calla -= dt;
     S.dice -= dt;
+    if (on) MANADA.nace();
     for (const q of S.D) {
       q.o.visible = on;
       if (q.bola) q.bola.visible = on;
@@ -504,7 +523,7 @@ const PERROS = (() => {
       f.label.scale.set(3.6 * s, 0.45 * s, 1);
     }
   }
-  return { perro, anda, posa, tick, S, C, sitio, hasta, RMAR };
+  return { gente, di, mira, ladra, POCOS, perro, anda, posa, tick, S, C, sitio, hasta, RMAR };
 })();
 PLACES.push(['Playa de perros', ...PERROS.sitio(-3, PERROS.hasta(-3, 0) - 12)]);
 bigEl.querySelector('.bmP').insertAdjacentHTML('beforeend', `<button data-i="${PLACES.length - 1}">Playa de perros</button>`);

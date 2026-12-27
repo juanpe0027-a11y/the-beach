@@ -390,7 +390,56 @@ async function seVa() {
   await A.cdp('Page.navigate', { url: 'about:blank' }); di(await B.hasta(`!(${ANA})&&!JEEP.who`, 9000), 'Ana se va y desaparece'); if (voz) di(habia > 0 && !notas(), 'y su nota de voz se borra con ella', `${habia} antes, ${notas()} después`);
   di(await B.js('return GAME.running') && !B.errores.length, 'Beto sigue jugando sin errores', B.unicos().join(' · ')); }
 
-try { await juegan(); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
+// UNA PARTIDA (partida.js): Ana la crea, Beto la ve en la lista y entra, la empiezan, no se puede saltar por el mapa y Beto coge el ánfora
+async function partida() {
+  const pulsa = (p, k, v = '') => p.js(`const b=document.querySelector('[data-p="${k}"]${v !== '' ? `[data-v="${v}"]` : ''}');if(!b||b.disabled)throw new Error('no se puede pulsar ${k}');b.click()`);
+  const foto = async (p, n) => { if (hay('--foto')) writeFileSync(`partida-${n}.jpg`, Buffer.from((await p.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 85 })).data, 'base64')); };
+  for (const [p, n] of [[A, 'Ana'], [B, 'Beto']]) {
+    await p.abre(nuevo.puerto);
+    if (!await p.cargado(90000) || !await p.hasta('NET.connected', 15000)) throw new Error(n + ' no carga');
+    await p.js(`$('nick').value='${n}';$('nick').dispatchEvent(new Event('input'))`);
+  }
+  await A.js(`$('iPart').children[0].click();document.querySelector('.paN').value='Los <b>del</b>|Puerto'`);
+  await pulsa(A, 'tam', 1); await foto(A, 'crear'); await pulsa(A, 'crea');
+  const dentro = await A.hasta(`location.search.includes('partida=')&&window.__game&&typeof PARTIDA!=='undefined'&&PARTIDA.C&&PARTIDA.jefe()`, 60000);
+  di(dentro && await A.js('return PARTIDA.C.tam===1&&!/[<>|]/.test(PARTIDA.C.n)'), 'Ana crea una partida de 1 contra 1');
+  await B.js(`$('iPart').children[1].click()`);
+  const ve = await B.hasta(`document.querySelector('[data-p="entra"]')`, 9000); await foto(B, 'lista');
+  di(ve, 'Beto la ve en la lista'); await pulsa(B, 'entra');
+  const los2 = await B.hasta(`location.search.includes('partida=')&&window.__game&&typeof PARTIDA!=='undefined'&&PARTIDA.reparto().L.every(l=>l.length===1)`, 60000);
+  di(los2 && await A.hasta('PARTIDA.reparto().L.every(l=>l.length===1)', 5000), 'cada uno en un equipo');
+  for (const p of [A, B]) { await p.cargado(90000); await p.hasta(`document.querySelector('[data-p="listo"]:not([disabled])')`, 9000); await p.js(`$('nick').value='${p === A ? 'Ana' : 'Beto'}'`); await pulsa(p, 'listo'); }
+  await A.hasta(`document.querySelector('[data-p="empieza"]:not([disabled])')`, 9000); await foto(A, 'sala'); await pulsa(A, 'empieza');
+  const sale = await A.hasta('PARTIDA.juega&&GAME.running', 15000) && await B.hasta('PARTIDA.juega&&GAME.running', 15000); await espera(4500); await foto(B, 'cuenta');
+  const P_ = await Promise.all([A, B].map(p => p.js('return [ANFORA.P.x,ANFORA.P.z,Math.hypot(R.x-BASE.x,R.z-BASE.z),PARTIDA.mio]')));
+  di(sale && P_[0][0] === P_[1][0] && P_[0][1] === P_[1][1] && P_[0][3] !== P_[1][3], 'empiezan los dos y el ánfora está en el mismo sitio', JSON.stringify(P_));
+  await A.hasta('Date.now()+MIC.off>PARTIDA.salida+300', 20000); await B.hasta(`document.getElementById('paCuenta').hidden`, 20000); await espera(700); await foto(A, 'juega');
+  const quieto = await A.js(`const x=R.x,z=R.z;travel(-1284,60);DESTINOS.ir('kite');EQUIPO.ve('quad',0,0);toWaves(false);toOpenSea();toJeep();toBeach();toCrew(false);irSitio(1);KET.salta();
+    return Math.hypot(R.x-x,R.z-z)<1&&R.state==='walk'`);
+  di(quieto, 'en la partida no se salta por el mapa');
+  await A.js('openMap()'); await espera(600); await foto(A, 'mapa'); await A.js('closeMap()');
+  di(!Object.keys(datos.salas['kite-wing-tatanka']?.players || {}).length && !Object.keys(datos.salas['kite-wing-partidas']?.players || {}).length,
+    'los que juegan libres no ven a nadie de la partida, ni sale ya en la lista');
+  di(await A.hasta(`Object.values(NET.peers).some(P=>P.st&&P.st.n==='Beto'&&P.vis&&PARTIDA.rival(P.id))`, 6000), 'entre ellos sí se ven');
+  await B.js('landAt(BASE.x,BASE.z+7);NAD.entra(ANFORA.P.x+5,ANFORA.P.z+3,0)'); await B.hasta('APN.on.v||(APN.entra(),APN.on.v)', 9000); await B.js('APN.on.dn=1'); await B.juega(900); await B.js('APN.on.dn=0');
+  await B.js('Object.assign(APN.on,{x:ANFORA.P.x+4,z:ANFORA.P.z+3,y:ANFORA.P.y+2,vx:0,vy:0,vz:0,cy:Math.atan2(-4,-3),h:Math.atan2(-4,-3),cp:-0.3})'); await B.juega(700); await foto(B, 'anfora');
+  if (hay('--foto')) for (const d of [4, 12, 22]) {
+    await B.js(`Object.assign(APN.on,{x:ANFORA.P.x+${d}*0.8,z:ANFORA.P.z+${d}*0.6,y:ANFORA.P.y+1.6,vx:0,vy:0,vz:0,k:0,p:0,cy:Math.atan2(-4,-3)+0.3,h:Math.atan2(-4,-3)+0.3,cp:-0.1})`);
+    await B.juega(900); await foto(B, 'anfora' + d);
+  }
+  di(await B.js('return PARTIDA.juega'), 'a cuatro metros aún no la tiene');
+  await B.js('Object.assign(APN.on,{x:ANFORA.P.x+0.8,z:ANFORA.P.z,y:ANFORA.P.y+0.8})');
+  const gana = await B.hasta('PARTIDA.gana', 8000) && await A.hasta('PARTIDA.gana', 8000), G = await Promise.all([A, B].map(p => p.js('return [PARTIDA.gana&&PARTIDA.gana.n,PARTIDA.gana&&PARTIDA.gana.e,PARTIDA.mio]')));
+  await espera(300); await foto(A, 'fin');
+  di(gana && G[0][0] === 'Beto' && G[1][0] === 'Beto' && G[1][1] === G[1][2] && G[0][1] !== G[0][2], 'Beto la coge y los dos ven que gana su equipo', JSON.stringify(G));
+  await pulsa(A, 'otra'); await pulsa(B, 'otra'); await espera(500); for (const p of [A, B]) await pulsa(p, 'listo');
+  await A.hasta(`document.querySelector('[data-p="empieza"]:not([disabled])')`, 9000); await pulsa(A, 'empieza');
+  di(await A.hasta('PARTIDA.juega&&PARTIDA.C.r===2', 9000) && await B.hasta('PARTIDA.juega&&!APN.on.v', 9000), 'otra partida, sin recargar');
+  await B.js('PARTIDA.sal()'); di(await B.hasta(`!location.search.includes('partida')&&window.__game&&NET.connected`, 60000), 'Beto sale y vuelve a la playa de siempre');
+  di(!A.errores.length && !B.errores.length, 'la partida, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
+}
+
+try { await juegan(); if (toca('partida') && !vieja) await partida(); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
 console.log(`\n${cuantosFallos() ? 'HAY FALLOS: no lo publiques así' : 'TODO BIEN'}`);
 await chrome.cierra(); nuevo.cierra(); if (otro !== nuevo) otro.cierra(); if (vieja) try { rmSync(vieja, { recursive: true, force: true }); } catch { /* Windows aún lo tiene cogido */ }
 process.exit(cuantosFallos() ? 1 : 0);

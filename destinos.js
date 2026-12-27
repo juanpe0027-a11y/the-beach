@@ -24,6 +24,7 @@ const DESTINOS = (() => {
   const caja = $('destinos').querySelector('.acts');
   caja.innerHTML = ORDEN.map(k => `<button data-k="${k}">${ICO.svg(que(k)[0])}${que(k)[1]}</button>`).join('');
   function ir(k) {
+    if (PARTIDA.quieto()) return;
     if (ATAJOS[k]) EQUIPO.dentro(ATAJOS[k][2]);
     else EQUIPO.ve(k, R.x, R.z);
   }

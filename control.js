@@ -111,6 +111,7 @@ const CTL = (() => {
   const ventana = p => { const c = CAR; if (c.K.bike || c.K.quad) return [carPt(0.1, -(c.K.w + 0.75)), carPt(0.1, c.K.w + 0.75)].sort((a, b) => Math.hypot(a[0] - p.x, a[1] - p.z) - Math.hypot(b[0] - p.x, b[1] - p.z))[0]; return carPt(c.K.seat[0] + 0.15, -(c.K.w + 0.5)); };
   // ---- fuga: cada uno al coche que le toca, y el que conduce arranca
   function fuga(S, txt) {
+    if (PARTIDA.juega) return;   // en una partida no persiguen a nadie
     fase(S, 'caza'); S.far = S.pg = S.cor = S.ch = 0; S.p = S.b = null; S.rob = CAR.ctl && montado() ? 1 : 0; const L = hay(S); if (!L.length) L.push(S.cars[0]); for (const c of S.cars) if (!ido(c)) { c.i = -1; c.v = 0; } const A = L[0], d = p => Math.hypot(p.x - A.x, p.z - A.z);
     const pl = L.flatMap(c => [[c, -1, 0], [c, 1, 0]]); if (L.length < 2) pl.push([A, -1, 1], [A, 1, 1]);   // si solo queda un coche, van los cuatro en él
     const sen = S.cops.filter(p => p.s === 'seat' && L.includes(p.car)); for (const p of sen) { const k = pl.findIndex(q => q[0] === p.car && q[1] === p.seat && q[2] === (p.tr || 0)); if (k >= 0) pl.splice(k, 1); }
@@ -212,7 +213,7 @@ const CTL = (() => {
     if (S.imm && d > S.r + 20 && (S.f === 'libre' || S.f === 'vuelve')) S.imm = 0;   // te has ido: si vuelves, te vuelven a parar
     const H = S.f === 'libre' ? enSala(S) : null; if (H) { ajeno(S, H, dt); return; } if (S.host) { S.host = null; fase(S, 'vuelve'); S.tr.length = 0; for (const c of S.cars) c.j = -1; for (const p of S.cops) if (p.s === 'hold') setCop(p, 'run'); return; }
     if (S.f === 'libre') {
-      if (cam(S) > LEJOS) return; const u = !S.imm && alVolante() && !CAR.pol && VID.rol() !== 'poli' && GAME.running && R.state === 'walk' && !CTL.preso, g = Math.sign(CAR.v), viene = v > 0.5 && Math.cos(CAR.vh) * g * (S.x - R.x) + Math.sin(CAR.vh) * g * (S.z - R.z) > 0;
+      if (cam(S) > LEJOS || PARTIDA.juega) return; const u = !S.imm && alVolante() && !CAR.pol && VID.rol() !== 'poli' && GAME.running && R.state === 'walk' && !CTL.preso, g = Math.sign(CAR.v), viene = v > 0.5 && Math.cos(CAR.vh) * g * (S.x - R.x) + Math.sin(CAR.vh) * g * (S.z - R.z) > 0;
       if (CAR.ctl && alVolante() && GAME.running && R.state === 'walk' && VID.rol() !== 'poli' && !CTL.preso && !S.imm && d < S.r + 14) { S.tr.length = 0; fuga(S, 'es el coche que les robaste'); return; }
       bots(S, dt);
       S.cops.forEach((p, i) => { if (S.b && S.b.p === p) return; const q = S.post[i], n = dJ(p), a = q[2] + 0.5 * Math.sin(S.t * 0.4 + i); p.ac = 'jarras'; if (Math.hypot(q[0] - p.x, q[1] - p.z) > 0.6 && p.stuck < 3) { p.ac = 'nada'; copGo(p, q[0], q[1], 1.6, dt); } else copFace(p, n < 16 ? R.x : p.x + Math.cos(a), n < 16 ? R.z : p.z + Math.sin(a), dt); if (alVolante()) copDodge(p, dt); else if (n < 6 && !p.hola && WK.ph === 'free' && GAME.running) { p.hola = true; di(p, MAREO.t > 0 ? 'Uy... ¿Cuántas llevamos? No coja el coche, ¿eh?' : (VID.rol() === 'poli' ? ['¡Hombre, compañero!', '¿Te quedas al control?', 'Hoy hay faena', 'Échanos una mano'] : ['¡Buenas!', '¿Todo bien?', 'Circule, circule', 'Vaya sol, ¿eh?'])[i], i % 2 || MAREO.t > 0 ? null : 'pol-hola', 2.4); } if (n > 30) p.hola = false; });

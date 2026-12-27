@@ -46,7 +46,8 @@ function drawBig() {
   if (VID.rol() === 'poli') for (const c of UNITS.filter(u => u.m === 'ser' && u.c).map(u => u.c)) dot(c.x, c.z, 6, '#7fb2ff', m < 1.6 ? 'Tu ' + c.K.n.toLowerCase() : '', true);
   for (const S of CTL.SITIOS) dot(S.x, S.z, 7, '#2563ff', m < 2.4 ? 'Control de policía' : '', true);
   dot(JEEP.x, JEEP.z, 7, '#e2582a', m < 1.2 ? 'Jeep' : '', true); for (const C of CARS) if (C.K === QUAD.K || C === QCA) dot(C.x, C.z, 6, '#d01c20', m < 1.2 ? 'Quad' : '', true);
-  for (const id in NET.peers) { const P = NET.peers[id]; if (P.st && P.st.p && performance.now() - P.seen < 6000) { const eq = window.__EQ && __EQ.color(id); dot(P.st.x, P.st.z, eq ? 10 : 7, eq || '#ff9a3c', P.st.n || 'Rider'); } }
+  PARTIDA.dibuja(g, bigXY);
+  for (const id in NET.peers) { const P = NET.peers[id]; if (!PARTIDA.rival(id) && P.st && P.st.p && performance.now() - P.seen < 6000) { const eq = window.__EQ && __EQ.color(id); dot(P.st.x, P.st.z, eq ? 10 : 7, eq || '#ff9a3c', P.st.n || 'Rider'); } }
   for (const L of LADS) dot(...pw(L.u, L.e + 3), 5, '#f2c21a', m < 1.6 ? 'Escalera' : '');
   if (window.__GEN) __GEN.draw(g, bigXY, W, H, 4);
   if (window.__KET && !KET.on.v) KET.draw(g, bigXY, 11); if (window.__PES && !PES.on.v) PES.draw(g, bigXY, 9); if (window.__BUC) BUC.draw(g, bigXY, 10);
@@ -84,7 +85,7 @@ bigEl.querySelector('.bmX').onclick = closeMap;
 // ir a un sitio de PLACES por su número: lo usan los botones de aquí y el IR del mapa nuevo (mejoras/mapa.js)
 function irSitio(i) {
   const p = PLACES[i];
-  if (!p || !GAME.running) return;
+  if (!p || !GAME.running || PARTIDA.quieto()) return;
   if (!p[3]) return travel(p[1], p[2]);
   BIG.was = false;
   closeMap();
@@ -109,7 +110,7 @@ const footOK = (x, z) => inTerr(x, z) && groundH(x, z) > 0.3 && groundC(x, z) !=
 const seaOK = (x, z) => groundC(x, z) === G_.SEA && groundH(x, z) < -1.2 && [0, 1, 2, 3, 4, 5, 6, 7].every(k => [12, 25].every(r => !solidAt(x + Math.cos(k * TAU / 8) * r, z + Math.sin(k * TAU / 8) * r, GAME.mode)));
 const carOK = (x, z) => { if (!inTerr(x, z, 20) || groundH(x, z) < 0.3) return false; CAR.near = OBST.filter(o => Math.abs(o[0] - x) < 8 && Math.abs(o[1] - z) < 8); for (const it of BASE.items) if (it.g.visible) CAR.near.push([it.x, it.z, 0.8]); for (const o of CARS) if (o !== CAR) CAR.near.push([o.x, o.z, o.K.l + 0.5]); return carHit(x, z, CAR.h) === 0; };
 function travel(x, z) {
-  if (!GAME.running) return; x = clamp(x, -3350, 3350); z = clamp(z, -3350, 625);
+  if (!GAME.running || PARTIDA.quieto()) return; x = clamp(x, -3350, 3350); z = clamp(z, -3350, 625);
   if (WK.ph === 'drive' && CAR.K.ski) { const q = nearestSpot(x, z, seaOK, 1500); if (!q) return; Object.assign(MOTO, { x: q[0], z: q[1], v: 0, vy: 0, air: false, off: false }); MOTO.h = MOTO.vh = groundC(x, z) === G_.SEA && z < -900 ? MOTO.h : seaward(q[0], q[1]); settleMoto(-1); WK.look = null; WK.cy = MOTO.h; trail.pts.length = 0; BIG.was = false; closeMap(); say(zoneName(...q), 'info', 1.6); return; }
   // en la barca de wake o en el velero, si pinchas en el mar vas con ellos
   if (window.__PES && PES.on.v && !PES.on.seat && groundC(x, z) === G_.SEA && groundH(x, z) < -0.3) { const q = nearestSpot(x, z, seaOK, 1500); if (q) { PES.put(...q); BIG.was = false; closeMap(); say(zoneName(...q), 'info', 2); return; } }

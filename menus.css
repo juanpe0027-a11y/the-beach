@@ -3703,3 +3703,243 @@ body:not(.jugando) .prof {
 #telon .loadbar {
   margin-top: 10px;
 }
+
+/* ---------- las partidas (partida.js) */
+#iPart {
+  right: var(--pr);
+  bottom: calc(200px + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 9px;
+}
+#iPart button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--osc);
+  color: #fff;
+  font: 700 16px var(--mbody);
+  white-space: nowrap;
+  cursor: pointer;
+}
+#iPart button:first-child {
+  background: #ffd046;
+  color: #1a1503;
+}
+#iPart .ico {
+  font-size: 20px;
+}
+body.conpartida #iEquipo {
+  display: none;
+}
+#partida .caja {
+  width: min(620px, 100%);
+}
+#partida label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#partida input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 11px;
+  box-sizing: border-box;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font: 700 18px var(--mbody);
+  user-select: text;
+  -webkit-user-select: text;
+}
+#partida p {
+  margin: 0;
+}
+#partida p b {
+  color: #ffd046;
+}
+#partida small {
+  font-size: 14px;
+  opacity: 0.85;
+}
+#partida footer .paNota {
+  flex: 1;
+  text-align: right;
+}
+#partida footer .si {
+  min-width: 110px;
+}
+.paF {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.paL {
+  display: grid;
+  gap: 7px;
+}
+.paL > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.paL b {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 18px;
+}
+.paC {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.paE {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 9px;
+  border-radius: 12px;
+  border-top: 4px solid var(--c);
+  background: rgba(255, 255, 255, 0.07);
+}
+.paE h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  color: var(--c);
+  font: 400 20px/1 var(--display);
+}
+.paE h3 small {
+  color: #fff;
+  font: 600 14px var(--mbody);
+}
+.paE > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.paE > div b {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.paE > div .ico {
+  color: var(--lima);
+  font-size: 22px;
+}
+.paE .cara {
+  width: 32px;
+  height: 32px;
+}
+#paFin,
+#paCuenta {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  color: #fff;
+  font: 700 17px var(--mbody);
+}
+#paFin {
+  top: calc(var(--pt) + 8px);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: rgba(13, 22, 32, 0.94);
+}
+#paFin > b {
+  display: block;
+  font: 400 30px/1.05 var(--display);
+}
+#paFin > div {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 10px;
+}
+#paCuenta {
+  top: 24%;
+  pointer-events: none;
+  text-shadow: 0 2px 8px #000;
+}
+#paCuenta b {
+  display: block;
+  font: 400 76px/1 var(--display);
+}
+#paCuenta small {
+  display: block;
+  font-size: 19px;
+}
+#paChip {
+  /* en el borde de abajo del mapa pequeño: es del mapa de lo que habla, y ahí no pisa nada */
+  position: fixed;
+  z-index: 6;
+  right: var(--pr);
+  top: calc(var(--pt) + var(--mapaH) - 25px);
+  width: var(--mapa);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 3px 4px;
+  border-radius: 0 0 11px 11px;
+  background: rgba(13, 22, 32, 0.86);
+  color: #fff;
+  font: 700 15px/19px var(--mbody);
+  white-space: nowrap;
+  pointer-events: none;
+}
+#paChip i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+#paChip small {
+  font-size: 13px;
+  opacity: 0.9;
+}
+#paFin[hidden],
+#paCuenta[hidden],
+#paChip[hidden] {
+  display: none;
+}
+body.enpartida #bigmap :is(.mpL, .mpF) {
+  display: none;
+}
+@media (orientation: portrait) {
+  #iPart {
+    left: var(--pl);
+    bottom: calc(298px + env(safe-area-inset-bottom));
+  }
+  #iPart button {
+    flex: 1;
+  }
+  body.conpartida #iPart {
+    bottom: calc(202px + env(safe-area-inset-bottom));
+  }
+  #partida footer .paNota {
+    flex-basis: 100%;
+    order: -1;
+    text-align: left;
+  }
+}

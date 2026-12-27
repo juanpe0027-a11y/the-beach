@@ -32,8 +32,9 @@ function drawMap() {
   for (const C of CARS) if (C.apa && !C.used) continue; else if (C.tra && C.onT) { const [a, b] = mp(C.x, C.z); if (a > 0 && a < W && b > 0 && b < mapCv.height) { g.fillStyle = '#cfd8dc'; g.fillRect(a - 2, b - 2, 4, 4); } } else { const [a, b] = mp(C.x, C.z); if (a > 0 && a < W && b > 0 && b < mapCv.height) { g.fillStyle = C.pol || C.ctl ? '#2563ff' : C.K.zod ? '#ff5a1f' : C.K.ski ? '#ffd100' : C.K.quad ? '#d01c20' : '#e2582a'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); if (C !== JEEP) g.rect(a - 4, b - 4, 8, 8); else g.rect(a - 7, b - 5, 14, 10); g.fill(); g.stroke(); } }   // el jeep
   if (R.state === 'walk' && WK.gear && !CAR.load) { const [a, b] = mp(WK.gear.x, WK.gear.z); g.fillStyle = '#ffc56b'; g.strokeStyle = '#0d1620'; g.lineWidth = 2; g.beginPath(); g.rect(clamp(a, 6, W - 6) - 5, clamp(b, 6, mapCv.height - 6) - 5, 10, 10); g.fill(); g.stroke(); }   // tu material
   // los demás de la sala: puntos naranjas con la inicial
+  PARTIDA.dibuja(g, mp);
   for (const id in NET.peers) {
-    const P = NET.peers[id]; if (!P.st || !P.st.p || performance.now() - P.seen > 6000) continue;
+    const P = NET.peers[id]; if (PARTIDA.rival(id) || !P.st || !P.st.p || performance.now() - P.seen > 6000) continue;
     let [pu, pv] = mp(P.st.x, P.st.z); pu = clamp(pu, 5, W - 5); pv = clamp(pv, 5, mapCv.height - 5);
     const eq = window.__EQ && __EQ.color(id);   // los de tu equipo, con su color y más grandes
     g.fillStyle = eq || '#ff9a3c'; g.strokeStyle = eq ? '#fff' : '#0d1620'; g.lineWidth = 2; g.beginPath(); g.arc(pu, pv, eq ? 8 : 5, 0, TAU); g.fill(); g.stroke();

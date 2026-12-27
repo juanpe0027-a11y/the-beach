@@ -224,6 +224,7 @@ function updateUnit(u, dt) {
   const c0 = u.cars[0], dist = Math.min(...u.cars.map(c => Math.hypot(R.x - c.x, R.z - c.z)));
   if (!GAME.running && u.m !== 'pat') { polSnap(u); return; }
   if (u.m === 'ser') { polServicio(u, dt); return; } if (VID.rol() === 'poli' && (u.m === 'chase' || u.m === 'rob') && WK.ph !== 'steal' && WK.ph !== 'arrest') { if (thief(u)) { polSirve(u.c); return; } u.free = true; u.imm = Math.max(u.imm, 2); }   // a un compañero no se le detiene
+  if (PARTIDA.juega && u.m === 'chase') { u.free = true; u.imm = Math.max(u.imm, 2); }   // en una partida no persiguen a nadie
   if (u.m === 'pat') {
     if (dist > 320) { if (Math.abs(((polClock(u) - u.s + u.L * 1.5) % u.L) - u.L / 2) > 12 || u.off.some(o => o[0] || o[1])) polSnap(u); }
     const diff = ((polClock(u) - u.s + u.L * 1.5) % u.L) - u.L / 2, gt = WK.ph === 'geton' && u.cars.includes(CAR);

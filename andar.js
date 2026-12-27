@@ -55,7 +55,7 @@ function walkOff() { if (!WK.ph && R.state !== 'walk') return; if (PL.on) pierQu
 // toBeach (la B): te acerca a la playa más próxima y sales solo a la arena; andando, te lleva a tu material
 const SANDS = [[-2480, -810], [-300, 320], [540, 1600]];
 function toBeach(fx) {
-  if (!GAME.running) return;
+  if (!GAME.running || (R.state === 'walk' || PL.on) && PARTIDA.quieto()) return;
   if (PL.on) { if (WK.none) { beginShore(); say('LA BASE', 'info', 1.4); return; } walkOff(); }
   if (R.state === 'walk' && WK.ph === 'free' && (!WK.gear || CAR.load || Math.hypot(R.x - WK.gear.x, R.z - WK.gear.z) < 4)) { goBase(postNear()); say('LA BASE<small>acércate a lo que quieras y cógelo</small>', 'info', 1.8); return; }
   if (R.state === 'walk') { if (WK.ph === 'free' && WK.gear && !CAR.load) { R.x = WK.gear.x + 1.6; R.z = WK.gear.z + 1.6; say('TU MATERIAL', 'info', 1.2); } return; }
@@ -63,7 +63,7 @@ function toBeach(fx) {
   { const rx = typeof fx === 'number' ? fx : R.x; for (const P of POSTS) if (Math.abs(P.lane - rx) < bd) { bd = Math.abs(P.lane - rx); bx = P.lane; } }   // el pasillo de la base
   bd = Math.abs(bx - R.x);
   const sz = shoreZ(bx), off = sz - R.z, a = inland(bx, sz);
-  if (bd > 95 || off > 90 || off < 8 || solidAt(R.x, R.z, GAME.mode)) { const of = GAME.mode === 'sup' ? 26 : 60; R.x = bx - Math.cos(a) * of; R.z = sz - Math.sin(a) * of; trail.pts.length = 0; CAM.off = CAM.lookOff = null; }
+  if (bd > 95 || off > 90 || off < 8 || solidAt(R.x, R.z, GAME.mode)) { if ((bd > 95 || off > 90) && PARTIDA.quieto()) return; const of = GAME.mode === 'sup' ? 26 : 60; R.x = bx - Math.cos(a) * of; R.z = sz - Math.sin(a) * of; trail.pts.length = 0; CAM.off = CAM.lookOff = null; }
   R.state = 'ride'; R.air = null; R.vy = 0; trick.rotation.set(0, 0, 0); R.v = Math.max(R.v, 7); R.h = a; R.yr = 0; R.turn = 0; R.gybe = 0; R.charge = 0; R.surf = 0; CAM.h = R.h; R.toShore = { a }; snapKite();
   say('A LA PLAYA<small>sales solo a la arena</small>', 'info', 1.8);
 }

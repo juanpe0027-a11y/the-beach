@@ -7,6 +7,8 @@
 //  (Firebase: el mismo proyecto que los otros juegos, con su propia sala «kite-wing-tatanka»)
 // =====================================================================================
 const FIREBASE_CONFIG = { apiKey: 'AIzaSyBYEgJnEQxYbgT97giPRuTaRNd5d9vF8tg', authDomain: 'surf-sagunto.firebaseapp.com', databaseURL: 'https://surf-sagunto-default-rtdb.europe-west1.firebasedatabase.app', projectId: 'surf-sagunto', storageBucket: 'surf-sagunto.firebasestorage.app', messagingSenderId: '669179228796', appId: '1:669179228796:web:1e39377632d94fa1c50ff9' };
+// las partidas (partida.js) son otra sala: se entra con ?partida=xxxxxx en la dirección
+const SALA_P = (location.search.match(/[?&]partida=([a-z0-9]{6})(?:&|$)/) || [])[1] || '';
 const NET = { db: null, me: null, id: 'k' + Math.random().toString(36).slice(2, 10), peers: {}, connected: false, sendT: 0 };
 try { $('nick').value = localStorage.getItem('kite-nick') || ''; } catch (e) {}
 $el('nick').addEventListener('input', () => { try { localStorage.setItem('kite-nick', $('nick').value.trim()); } catch (e) {} });
@@ -17,7 +19,7 @@ function loadScript(src) { return new Promise((res, rej) => { const e = document
   try {
     if (!window.firebase) { await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js'); await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js'); }
     firebase.initializeApp(FIREBASE_CONFIG); NET.db = firebase.database();
-    NET.base = NET.db.ref('salas/kite-wing-tatanka'); NET.me = NET.base.child('players/' + NET.id);
+    NET.base = NET.db.ref(SALA_P ? 'salas/kite-wing-p-' + SALA_P : 'salas/kite-wing-tatanka'); NET.me = NET.base.child('players/' + NET.id);
     NET.db.ref('.info/connected').on('value', v => { NET.connected = !!v.val(); if (NET.connected) { NET.me.onDisconnect().remove(); NET.sendT = 0; NTX.S.full = true; } netMenu(); });
     const pl = NET.base.child('players');
     // la hora buena es la de la sala: si el reloj del móvil iba adelantado, se perdían las notas de voz
@@ -215,6 +217,7 @@ function muevePeer(P, dt, t) {
 function crewList() { return Object.values(NET.peers).filter(P => P.st && P.st.p && performance.now() - P.seen < 6000); }
 function crewNear() { const l = crewList(); return l.length ? Math.min(...l.map(P => Math.hypot(P.st.x - R.x, P.st.z - R.z))) : 0; }
 function toCrew(quiet) {
+  if (PARTIDA.quieto()) return;
   const l = crewList();
   if (!l.length) { if (!quiet) say('NO HAY NADIE MÁS<small>pasa el enlace y entrad a la vez</small>', 'info', 2); return; }
   NET.crewI = ((NET.crewI || 0) + 1) % l.length;
