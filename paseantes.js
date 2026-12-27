@@ -316,7 +316,7 @@ const PASEANTES = (() => {
       if (!GAME.running) return;
       gen ||= limpia();
       const t0 = performance.now();
-      while (performance.now() - t0 < 1.5) if (gen.next().done) {
+      while (performance.now() - t0 < (TELON.puesto() ? 20 : 1.5)) if (gen.next().done) {
         S.hecho = true;
         break;
       }

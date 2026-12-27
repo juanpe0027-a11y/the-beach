@@ -45,6 +45,12 @@ const SALIDA = (() => {
   function directo() {
     const s = inland(R.x, R.z), c = -Math.cos(s), n = -Math.sin(s); if (!A) return; A = null;
     if (window.__KTR) KITERS.suelta();
+    if (GAME.mode === 'sup' && PICO.cerca()) {   // junto a las olas: directo a donde rompen, mirando a la playa
+      sailAt(...PICO.sitio());
+      R.h = CAM.h = PICO.playa();
+      WK.dust = false; WK.pul = WK.cr = 0; IN.kb.Space = false; IN.btn.jump = false; say('¡AL AGUA!', 'clean', 1.4); sfxSplash(0.5);
+      return;
+    }
     let d = 0; while (d < 400 && groundH(R.x + c * d, R.z + n * d) > -0.42) d += 4;
     d += FUERA[GAME.mode] || 90; const p = nearestSpot(R.x + c * d, R.z + n * d, seaOK, 900); if (!p) return;
     R.s = leaveSide(s); sailAt(...p); if (GAME.mode === 'sup') R.h = s + Math.PI; CAM.h = R.h;

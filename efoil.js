@@ -79,10 +79,20 @@ const EFOIL = (() => {
   function enMano() {   // después de la postura (postura.js)
     const si = foilE() && R.state === 'ride';
     if (si && !mando.parent) body.add(mando);
-    mando.visible = si;
+    mando.visible = si; suena(si);
     if (si) mando.position.copy(J.aB).add(mano);
   }
-  const mano = V3(0, 0.0, 0.03);
+  const mano = V3(0, 0, 0.03);
+  let zum = null;
+  function suena(si) {   // un zumbido eléctrico flojito, solo con gas: al soltarlo, silencio
+    const c = SFX.ctx; if (!c || !zum && !si) return;
+    if (!zum) {
+      const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = 'triangle'; f.type = 'lowpass'; f.frequency.value = 1500; g.gain.value = 0;
+      o.connect(f).connect(g).connect(SFX.master); o.start(); zum = { o, g };
+    }
+    const k = si && S.gas > 0.08 ? S.gas : 0;
+    zum.g.gain.setTargetAtTime(0.022 * k, c.currentTime, 0.12); zum.o.frequency.setTargetAtTime(330 + 260 * k + 14 * R.v, c.currentTime, 0.2);
+  }
 
   // ---- navegar
   const S = { gas: 0, lean: 0, pit: 0, ola: 0, planea: 0, dicho: false };

@@ -61,7 +61,7 @@ const PREVIA = (() => {
     if (!si || document.hidden || PREVIA.para || FLOJO > 1 || !HUMAN) return;   // mientras cargan los personajes, no estorba
     const t0 = performance.now(), jugando = GAME.running && !GAME.paused;
     if (!cola.length && !pedidas.length && !nuevas.length) { if (t0 < espera) return; busca(); espera = t0 + 2500; return; }
-    const tope = jugando ? 2.5 : 12, queda = () => performance.now() - t0 < tope;
+    const tope = TELON.puesto() ? 40 : jugando ? 2.5 : 12, queda = () => performance.now() - t0 < tope;
     while (nuevas.length && queda()) { const o = nuevas.shift(); if (o.parent && !(o.isSkinnedMesh && !o.skeleton)) pide(o); }
     while (cola.length && pedidas.length < 400 && queda()) { const o = cola.pop(); if (o.parent && vale(o)) { pedidas.push(o); pide(o); } }
     for (let n = pedidas.length; n > 0 && queda(); n--) {
@@ -77,5 +77,6 @@ const PREVIA = (() => {
   };
   function olvida() { hechas = new WeakMap(); vistas = new WeakSet(); pedidos.clear(); cola = []; pedidas = []; nuevas = []; espera = 0; }   // la gráfica se ha vaciado: a empezar
   MAQ.al(n => { si = n > 0; }); MAQ.info.previa = info;
-  return { info, busca, tick, olvida, para: false };
+  const quedan = () => si && !PREVIA.para && FLOJO < 2 ? cola.length + pedidas.length + nuevas.length : 0;
+  return { info, busca, tick, olvida, quedan, para: false };
 })();

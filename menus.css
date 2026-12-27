@@ -3588,3 +3588,36 @@ body:not(.jugando) .prof {
     top: calc(162px + env(safe-area-inset-top));
   }
 }
+
+/* ---------- el telón: la carga al entrar a jugar (telon.js) */
+#telon {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  background: linear-gradient(#0e4a63, #0d1620);
+  color: var(--paper);
+  transition: opacity 0.4s;
+}
+#telon[hidden] {
+  display: none;
+}
+#telon.sube {
+  opacity: 0;
+  pointer-events: none;
+}
+#telon .logo {
+  align-self: center;
+}
+#telon .telCarga {
+  width: 220px;
+  text-align: center;
+  font: 700 15px var(--mbody);
+}
+#telon .loadbar {
+  margin-top: 10px;
+}

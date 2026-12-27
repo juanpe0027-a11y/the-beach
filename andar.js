@@ -186,10 +186,10 @@ function updateWalk(dt, S) {
   } else if (WK.ph === 'in') {   // baja hasta el agua
     if (!WK.side) WK.side = leaveSide(WK.in);
     { const P = postNear(); if (Math.hypot(R.x - P.x, R.z - P.z) < 45) WK.in = Math.atan2(R.z - P.out[1], R.x - P.out[0]); }   // desde la base, directo al agua
-    const s = inland(R.x, R.z), a = groundH(R.x, R.z) > 1.1 ? WK.in : s; dir = a + Math.PI; want = groundH(R.x, R.z) < -0.1 ? 1.6 : 2.55;
+    const s = inland(R.x, R.z), a = groundH(R.x, R.z) > 1.1 ? WK.in : s; dir = a + Math.PI; want = groundH(R.x, R.z) < -0.1 ? 1.6 : GAME.mode === 'sup' && PICO.cerca() ? 4.4 : 2.55;   // a las olas se va corriendo
     if (groundH(R.x, R.z) < -0.42 || t > 60) {
       const F = WIND.F, phi = Math.atan2(F.z, F.x), sea = s + Math.PI, sd = WK.side;
-      R.s = sd; WK.leaveH = GAME.mode === 'sup' ? sea : sea + clamp(angDiff(sea, phi + sd * 100 * DEG), -0.75, 0.75); setPh('mount'); moveGear('bd', boardGroup, 'feet', 0.75); if (!kite) WK.wg = { to: 'ride' }; WK.yg = R.y;
+      R.s = sd; WK.leaveH = GAME.mode === 'sup' ? PICO.rumbo(sea) : sea + clamp(angDiff(sea, phi + sd * 100 * DEG), -0.75, 0.75); setPh('mount'); moveGear('bd', boardGroup, 'feet', 0.75); if (!kite) WK.wg = { to: 'ride' }; WK.yg = R.y;
     }
   } else if (WK.ph === 'mount') {   // tabla al agua, se sube y sale navegando
     dir = WK.leaveH; turn = 5; WK.mix = 1 - ease(t / 0.8); WK.carry = WK.right = 1 - ease(t / 0.5); WK.cr = 0.6 * Math.sin(Math.PI * clamp(t / 0.9, 0, 1));
