@@ -228,7 +228,7 @@ function landMat(map) {
     bi++; const n = B[q++], ESQ = bi === 236 || bi === 237, fl = ESQ ? bi === 236 ? 8 : 7 : B[q] & 255, sd = (B[q++] >> 8) & 63, P = []; for (let i = 0; i < n; i++) P.push([B[q++] / 10, B[q++] / 10]);
     if (bi === PLAZAS.FALSO) continue;
     let ax = 0, zc = 0; for (const [x, z] of P) { ax += x / n; zc += z / n; }
-    if (CANET.suyo(ax, zc)) continue;   // los de la plaza de Canet, en canet.js
+    if (CANET.suyo(ax, zc) || CENTRO.suyo(ax, zc)) continue;   // los de la plaza de Canet, en canet.js
     const nave = sd === 39 && ax > 1500, t = tileOf(ax), y0 = Math.max(0.4, groundH(ax, zc)) - 0.5, seaD = zc - Math.min(shoreZ(ax), 300);
     const AV = AVENIDA.FIN[bi], sh = AV && AV.sh, kind = AV && !(FLOJO && /lad[CO]|kios/.test(AV.kind)) ? AV.kind : ESQ ? 'rosa' : nave ? 'nave' : fl >= 11 ? 'torre' : fl <= 2 ? 'villa' : kinds[sd % (ax < -400 ? 7 : 6)], tej = URB.roof.get(bi), hb = fl >= 4 && !nave && (ax > 300 || zc < 135) ? 4.2 : 0, hf = nave ? 9 : fl * 3.05, top = y0 + 0.5 + hb + (hb ? (fl - 1) * 3.05 : hf);
     const k0 = 0.74 + (sd % 9) * 0.02, warm = 1 - ((sd >> 2) % 5) * 0.012, G = grp(kind, t), Gb = hb ? grp(kind === 'finca' ? 'bajoF' : 'bajo', t) : null, GL = grp('liso', t), floors = hb ? fl - 1 : fl;
@@ -346,7 +346,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
     }
     return G.build();
   })();
-  const HG = buildCalles(); instChunks(canopy(IS_MOBILE ? 5 : 8, 0.8), leafM, HG); instChunks(canopy(IS_MOBILE ? 7 : 10, 1), leafM, AVENIDA.pon(), true);   // calles, paseos, tapias, coches… (calles.js) y el seto del paseo
+  const HG = buildCalles(); instChunks(canopy(IS_MOBILE ? 5 : 8, 0.8), leafM, HG); instChunks(canopy(IS_MOBILE ? 7 : 10, 1), leafM, [...AVENIDA.pon(), ...CENTRO.SETOS], true);   // calles, paseos, tapias, coches… (calles.js) y el seto del paseo
   const palms = []; for (const [P, off, st] of [[PROMS[1], 8, 11], [PROMS[1], 13, 11]]) for (const q of along(P, st, off)) if (URB.cls(q.x, q.z) === 2 && groundC(q.x, q.z) !== G_.BUILD && !nearAcc(q.x, q.z, 1.6) && Math.hypot(q.x - 601, q.z - 247.6) > 12 && !OBST.some(o => Math.hypot(o[0] - q.x, o[1] - q.z) < o[2] + 0.9)) palms.push({ ...q, wash: (Math.abs(q.x) * 7 | 0) % 5 === 0 });
   for (const q of along([[-690, -14], [-440, -8]], 12)) if (![[0, 0], [1.6, 0], [-1.6, 0]].some(([a, b]) => URB.cls(q.x + a, q.z + b) === 1)) palms.push({ ...q, wash: true });
   for (const [x, z] of [[-1333, 21], [-1335.6, 17.5], [-1338, 21.6], [-1339.4, 16.4], [-1342, 19.5], [-1336.8, 12.8], [-1341.6, 13.6]]) palms.push({ x, z, wash: true });   // el grupo de palmeras altas del Racó de Mar
@@ -354,6 +354,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
   for (const [x, z] of [[1214.3, 529.2], [1213.9, 531.3], [1549, 341], [1555, 335.5], [1562, 333], [1551, 332]]) palms.push({ x, z, wash: false });   // la rotonda del control y el parking de la travesía
   CANET.siembra();
   for (const q of [...CANET.PALMAS, ...GOLFD.PALMAS]) palms.push({ ...q, wash: false });
+  palms.push(...CENTRO.PALMAS);
   const pt = [], pc = [];
   for (const q of palms) { const k = Math.abs((q.x * 13.7) % 1), h = q.h || (q.wash ? 9 + 5 * k : 5 + 3 * k), g = q.baja ? 0.2 : q.fina ? 0.16 : q.wash ? 0.19 : q.h ? 0.26 : 0.32, y = groundH(q.x, q.z); pt.push({ x: q.x, y: y - 0.1, z: q.z, sx: g, sy: h, sz: g, rz: 0.05 * (k - 0.5) }); pc.push({ x: q.x, y: y + h - 0.1, z: q.z, ry: k * 6, s: q.s || (q.wash ? 0.62 : 1.05) }); OBST.push([q.x, q.z, 0.55]); }
   const barkT = canvasTex(64, 256, (c, w, h) => { c.fillStyle = '#8a745a'; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 9) { c.fillStyle = y % 2 ? '#6d5a44' : '#9c866a'; for (let x = -8; x < w; x += 16) { c.beginPath(); c.moveTo(x + (y % 18 ? 8 : 0), y); c.lineTo(x + 8 + (y % 18 ? 8 : 0), y + 8); c.lineTo(x + 16 + (y % 18 ? 8 : 0), y); c.fill(); } } }, { repeat: true }); barkT.repeat.set(2, 5);

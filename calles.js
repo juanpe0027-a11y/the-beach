@@ -162,7 +162,7 @@ function buildCalles() {
     }
   }
   for (const [a, b, c, d, B24, i] of TP) {
-    if (CANET.dentro((a + c) / 2, (b + d) / 2)) continue;   // ahí no hay tapias: jardines, setos y paso abierto
+    if (CANET.dentro((a + c) / 2, (b + d) / 2) || CENTRO.sinTapia((a + c) / 2, (b + d) / 2)) continue;   // ahí no hay tapias: jardines, setos y paso abierto
     if (FARO.suyo(a, b, c, d)) continue;   // el muro del faro lo pone faro.js
     const ty = B24 & 15, k = B24 >> 4; if (IS_MOBILE && ty === 0 && b > 300) continue;
     const y = Math.min(gH0(a, b), gH0(c, d)) - 0.1, M = part('muro', a), col = COL[k];

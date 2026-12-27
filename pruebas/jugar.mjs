@@ -161,6 +161,8 @@ async function empieza() {
     ['rampa del Náutico: y se recoge', `REM.agua();setTimeout(()=>{window.__rb=RAMPA.c.onT;REM.suelta(RAMPA.c.tr2)},4200)`, 5000, `__rb===true`],
     ['la valla del final del mapa no se atraviesa y las casas de Canet están', `setPh('free');landAt(-1690,622);WK.cy=R.h=Math.PI/2;IN.kb.KeyW=true`, 3500,
       `(IN.kb.KeyW=false,R.z<633&&!canWalk(-1690,634)&&canWalk(-1690,620)&&CASAS.B.length>TERR.B.length+4000)`],
+    ['centro de Canet: se pasea por la gasolinera, las terrazas y la plaza', `landAt(-1137,461)`, 1500,
+      `[[-1133,435],[-1205.6,440],[-1230,386],[-1196,367],[-1255,505]].every(p=>canWalk(...p))&&![[-1260,436],[-1152,420],[-1086.7,494.7]].some(p=>canWalk(...p))`],
     ['por debajo del Pantalán en pádel, de lado a lado', `setPh('free');setMode('sup');sailAt(PIER.x+PIER.ax*1089-PIER.az*14,PIER.z+PIER.az*1089+PIER.ax*14);R.h=Math.atan2(-PIER.ax,PIER.az);R.v=3;IN.kb.KeyW=IN.kb.ShiftLeft=true`, 9500,
       `(IN.kb.KeyW=IN.kb.ShiftLeft=false,(R.z-PIER.z)*PIER.ax-(R.x-PIER.x)*PIER.az<-6)`],
     ['el remolque tirado: viene uno en quad, lo engancha y se lo lleva', `{const [a,b]=nearestSpot(-2300,30,(x,z)=>canWalk(x,z)&&groundC(x,z)===G_.SAND,200),x=REM.zod.tr2,p={x:a+16,z:b,h:2.6};landAt(a,b);REM.zod.onT=true;Object.assign(x,p,{tug:-1,va:null,n:x.n+1,tir:24});Object.assign(REM.zod,p,{n:(REM.zod.n||0)+1});window.__ar=0;const T=setInterval(()=>{if(x.tug>=0&&ARR.S.f===5){__ar=1;clearInterval(T)}},100)}`, 45000, `__ar===1`],

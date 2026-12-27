@@ -63,11 +63,11 @@ const ROTONDAS = (() => {
     world.add(m);
     return y;
   }
-  function bordillo(Q, [X, Z, R], y, n) {   // a tramos rojos y blancos, y la rodada de losa gris por fuera
+  function bordillo(Q, [X, Z, R], y, n, C = [ROJ, BLA]) {   // a tramos de dos colores, y la rodada de losa gris por fuera
     const l = TAU * R / n;
     for (let i = 0; i < n; i++) {
       const a = i / n * TAU, c = Math.cos(a), s = Math.sin(a), g = [0, Math.PI / 2 - a, 0];
-      Q.M.push([new T.BoxGeometry(l + 0.03, 0.3, 0.3), (i >> 1) % 2 ? ROJ : BLA, [X + c * R, y + 0.12, Z + s * R], g]);
+      Q.M.push([new T.BoxGeometry(l + 0.03, 0.3, 0.3), C[1 - (i >> 1) % 2], [X + c * R, y + 0.12, Z + s * R], g]);
       Q.M.push([new T.BoxGeometry(l * 1.08, 0.12, 0.4), 0xb3aea4, [X + c * (R + 0.34), y + 0.03, Z + s * (R + 0.34)], g]);
     }
   }
@@ -444,5 +444,5 @@ const ROTONDAS = (() => {
     control(zona);
     ancla(zona);
   }
-  return { pon, tick, CTL, ANC, S };
+  return { pon, tick, CTL, ANC, S, disco, trozos, cantos, bordillo, senales, cierra };
 })();
