@@ -102,7 +102,7 @@ function fotograma() {
     netSend(dt); updatePeers(dt, t); if (window.__KTR) KITERS.tick(dt, t); if (window.__GEN) __GEN.tick(dt, t); if (window.__FUT) FUT.tick(dt, t); if (window.__TEN) TENIS.tick(dt, t); if (window.__VOL) { VOLEY.tick(dt, t); PERROS.tick(dt, t); } if (window.__GOL) MINIGOLF.tick(dt, t); if (window.__COM) { COMPLEJO.tick(dt, t); NADO.tick(dt); } if (window.__BAS) BASQUET.tick(dt, t);
     if (window.__ANC) { ANCLA.tick(dt, t); APN.tick(dt, t); TUBOS.tick(dt, t); }
     CRONO.tick(dt);
-    if (window.__GRU) { MUELLE.tick(dt); ASTILLERO.tick(dt, t); PRACTICOS.tick(dt); GRUAS.tick(dt, t); }
+    if (window.__GRU) { MUELLE.tick(dt); BORDE.tick(dt); ASTILLERO.tick(dt, t); PRACTICOS.tick(dt); GRUAS.tick(dt, t); }
     if (window.__CAR) CARRES.tick(dt, t);
     if (window.__VAR) VARADERO.tick(dt, t); if (window.__SKA) SKATE.tick(dt, t); if (window.__PAS) PASEANTES.tick(dt, t);
     if (window.__EST) ESTIB.tick(dt, t);

@@ -17,7 +17,7 @@ const acorn = createRequire(import.meta.url)('internal/deps/acorn/acorn/dist/aco
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MIRAR = process.argv.includes('--solo-mirar') || !!process.env.CI;
-const DATOS = new Set(['mapa.js', 'siles.js', 'urbe.js', 'rutas.js']);   // generados: solo se mira qué nombre declaran
+const DATOS = new Set(['mapa.js', 'siles.js', 'urbe.js', 'rutas.js', 'casas-datos.js']);   // generados: solo se mira qué nombre declaran
 const LIBRERIA = 'vendor.js';
 // nombres del navegador que se usan en el juego. Si usas uno nuevo del navegador, añádelo aquí
 const NAVEGADOR = new Set([...Object.getOwnPropertyNames(globalThis), ...`window document location history screen innerWidth innerHeight devicePixelRatio

@@ -220,9 +220,9 @@ function landMat(map) {
   const mats = { bajoF: MAT(0xffffff, 0.8, 0, { map: FINCA.bajos(), vertexColors: true }), teja: MAT(0xffffff, 0.9, 0, { map: tejaT, vertexColors: true }), bajo: MAT(0xffffff, 0.7, 0, { map: shopTex, vertexColors: true }), liso: MAT(0xffffff, 0.9, 0, { vertexColors: true }), vidrio: MAT(0xffffff, 0.12, 0.1, { vertexColors: true, side: T.DoubleSide }) };
   const groups = new Map(), grp = (k, t) => { const id = k + '|' + t; let g = groups.get(id); if (!g) groups.set(id, g = new Geo()); return g; };
   const tileOf = x => clamp(Math.floor((x - TERR.x0) / TILE), 0, 4), hex = c => { const k = new T.Color(c); return [k.r, k.g, k.b]; };
-  const kinds = ['crema', 'ocre', 'salmon', 'blanco', 'gris', 'ladrillo', 'ladrillo'], B = TERR.B, WHITE = [0.9, 0.89, 0.86];
+  const kinds = ['crema', 'ocre', 'salmon', 'blanco', 'gris', 'ladrillo', 'ladrillo'], B = CASAS.B, WHITE = [0.9, 0.89, 0.86];
   const face = (g, p, r, ya, yb, nx, nz, c) => { const s = g.p.length / 3; g.v(r[0], ya, r[1], nx, 0, nz, 0, 0, ...c); g.v(p[0], ya, p[1], nx, 0, nz, 0, 0, ...c); g.v(p[0], yb, p[1], nx, 0, nz, 0, 0, ...c); g.v(r[0], yb, r[1], nx, 0, nz, 0, 0, ...c); g.quad(s, s + 1, s + 2, s + 3); };
-  let bi = -1; const TV = URB.i16(URB.D.tej.v), TI = URB.u32(URB.D.tej.i), street = (x, z, nx, nz) => { for (let k = 2; k < 11; k += 2) { const c = URB.cls(x + nx * k, z + nz * k); if (c === 1 || c === 2) return true; } return false; };
+  let bi = -1; const { TV, TI } = CASAS, street = (x, z, nx, nz) => { for (let k = 2; k < 11; k += 2) { const c = URB.cls(x + nx * k, z + nz * k); if (c === 1 || c === 2) return true; } return false; };
   const RAIL = [null, [0.66, 0.2, 0.15], [0.95, 0.94, 0.91], [0.8, 0.62, 0.45], null, [0.9, 0.87, 0.8]], AWN = [[0.1, 0.42, 0.27], [0.12, 0.45, 0.3], [0.15, 0.3, 0.5], [0.85, 0.8, 0.68], [0.7, 0.32, 0.15]];
   for (let q = 0; q < B.length;) {
     bi++; const n = B[q++], ESQ = bi === 236 || bi === 237, fl = ESQ ? bi === 236 ? 8 : 7 : B[q] & 255, sd = (B[q++] >> 8) & 63, P = []; for (let i = 0; i < n; i++) P.push([B[q++] / 10, B[q++] / 10]);
@@ -318,6 +318,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
     if (IS_MOBILE && (i / 3) % 5 > 2) continue; { const c = URB.cls(Q[i] / 4, Q[i + 1] / 4); if (c === 1 || c === 4 || c === 2 && Q[i + 2] >> 8) continue; const x = Q[i] / 4, z = Q[i + 1] / 4, r = (Q[i + 2] & 255) / 20 * 1.15 + 0.3; if (x > -420 && x < 345 && [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r], [r * 0.7, -r * 0.7], [-r * 0.7, -r * 0.7]].some(([a, b]) => URB.cls(x + a, z + b) === 7)) continue; }   // la pista, despejada
     if (AVENIDA.libre(Q[i] / 4, Q[i + 1] / 4) || CANET.libre(Q[i] / 4, Q[i + 1] / 4)) continue;
     if (enPaseo(Q[i] / 4, Q[i + 1] / 4)) continue;
+    if (Q[i] < -1680 && groundC(Q[i] / 4, Q[i + 1] / 4) === G_.BUILD) continue;   // en Canet, ninguno sale de un tejado
     if (enCampo(Q[i] / 4, Q[i + 1] / 4, 5 + (Q[i + 2] & 255) / 20)) continue;
     if (CLUB.campo(Q[i] / 4, Q[i + 1] / 4)) continue;   // ni en el césped del Náutico
     if (TRAZO.libre(Q[i] / 4, Q[i + 1] / 4, 5 + (Q[i + 2] & 255) / 16)) continue;   // ni en el circuito de buggys

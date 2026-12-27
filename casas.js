@@ -1,0 +1,46 @@
+'use strict';
+// =====================================================================================
+//  LAS CASAS DEL INTERIOR DE CANET: en mapa.js solo estaban los edificios altos y los de cerca de la playa. Aquí se suman las casas,
+//  los adosados y los bajos que faltaban (casas-datos.js), con su contorno, sus plantas y su tejado de verdad.
+//
+//  tierra.js las levanta con las demás: B son todos los edificios (los de siempre delante, para que nadie cambie de número) y TV y TI,
+//  los tejados. Aquí se apunta también su hueco en el suelo, para que ni la gente ni los coches las atraviesen.
+// =====================================================================================
+const CASAS = (() => {
+  const D = CASAS_DATA, { i16, u32 } = URB, junta = (T_, a, b) => {
+    const o = new T_(a.length + b.length);
+    o.set(a);
+    o.set(b, a.length);
+    return o;
+  };
+  const N = i16(D.b), v0 = i16(URB.D.tej.v), i0 = u32(URB.D.tej.i), q = u32(D.tq);
+  const B = junta(Int16Array, TERR.B, N), TV = junta(Int16Array, v0, i16(D.tv)), TI = junta(Uint32Array, i0, u32(D.ti).map(i => i + v0.length / 3));
+  for (let i = 0, a = 0; i < q.length; i += 4) {
+    const c = [q[i + 2] & 255, q[i + 2] >> 8 & 255, q[i + 3]].map(v => v / 255);
+    URB.roof.set(q[i], { a: i0.length + a * 3, b: i0.length + q[i + 1] * 3, c });
+    a = q[i + 1];
+  }
+  const dentro = (P, x, z) => {
+    let d = false;
+    for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+      const [a, b] = P[i], [c, e] = P[j];
+      if ((b > z) !== (e > z) && x < (c - a) * (z - b) / (e - b) + a) d = !d;
+    }
+    return d;
+  };
+  // el suelo va en casillas de 2 m; la calzada y la acera se quedan como estaban
+  function tapa(P) {
+    const [x0, x1, z0, z1] = cajaDe(P).map((v, i) => Math.floor((v - (i < 2 ? TERR.x0 : TERR.z0)) / 2));
+    for (let j = z0; j <= z1; j++) for (let i = x0; i <= x1; i++) {
+      const x = TERR.x0 + i * 2 + 1, z = TERR.z0 + j * 2 + 1, c = URB.cls(x, z);
+      if (j >= 0 && j < TERR.CZ && i >= 0 && i < TERR.CX && c !== 1 && c !== 2 && dentro(P, x, z)) TERR.C[j * TERR.CX + i] = G_.BUILD;
+    }
+  }
+  for (let k = 0; k < N.length;) {
+    const n = N[k], P = [];
+    k += 2;
+    for (let i = 0; i < n; i++) P.push([N[k++] / 10, N[k++] / 10]);
+    tapa(P);
+  }
+  return { B, TV, TI, dentro, tapa };
+})();
