@@ -51,7 +51,11 @@ function initBase() {
     if (m !== 'kite' && !isSurf(id)) { const w = m === 'wing' ? makeWingFor(id2) : PADDLE.clone(true); w.visible = true; g.add(w); wingTarget('ground', w.position, w.quaternion); it.wo = w; }
     WK.gear = G; GAME.mode = md; it.bx = x + Math.cos(a) * 0.75; it.bz = z + Math.sin(a) * 0.75; BASE.items.push(it); it.mu = suelto(g, { x: x + 0.2, y: groundH(x, z), z }, { r: 0.8, ma: 9, tu: 99, al: 0, it });
   };
-  if (P.surf) { P.ids.forEach((id, i) => add('sup', id, '', (i - 2) * 1.9, 0.25 * (i % 2), -1.5 - 0.06 * (i - 2))); flagSign('SURF', '#1d6fa8', P.x - 6, P.z + 1.5); continue; }
+  if (P.surf) {
+    P.ids.forEach((id, i) => add('sup', id, '', (i - 2) * 1.9, 0.25 * (i % 2), -1.5 - 0.06 * (i - 2))); flagSign('SURF', '#1d6fa8', P.x - 6, P.z + 1.5);
+    const x = (P.ids.length - 2) * 1.9 + 2;   // y al lado, los de pádel con su remo
+    ['menta', 'coral', 'sol'].forEach((id, i) => add('sup', id, '', x + 1.8 + 2.4 * i, 0.2 * (i % 2), -1.5 - 0.05 * i)); flagSign('PÁDEL SURF', '#1f8f86', P.x + x, P.z + 1.5); continue;
+  }
   add('kite', 'lima', '', -15, 0, -1.2); add('kite', 'roja', '', -12.2, 0.3, -1.35); add('kite', 'blanca', '', -9.4, 0, -1.15);
   // las cometas nuevas: cada una con su tabla, tumbada en la arena y lista para cogerla
   [['picos', 'violeta'], ['aurora', 'noche'], ['marea', 'turquesa'], ['roja', 'naranja'], ['blanca', 'marina'], ['lima', 'negra']].slice(0, FLOJO ? 4 : 6).forEach(([b, k], i) => {
@@ -114,11 +118,13 @@ function updateSup(dt, S, surf, H) {
   const go = Math.abs(iy) > 0.12 || Math.abs(ix) > 0.2, surfing = (R.surf || 0) > 0.5; R.power = clamp(Math.abs(iy) * (fast ? 1 : 0.7), 0.15, 1); R.charge = 0; R.foilOn = false; R.foil = 0;
   if (go && !surfing) { const p0 = R.pad || 0; R.pad = p0 + dt * (fast ? 6.6 : 4.6) * (iy < -0.12 ? -1 : 1); R.padK = lerp(R.padK || 0, 1, clamp(dt * 5, 0, 1)); if (Math.floor(p0 / TAU) !== Math.floor(R.pad / TAU)) { R.padS = Math.abs(ix) > 0.35 ? -Math.sign(ix) : Math.floor(R.pad / TAU) % 4 === 0 ? -(R.padS || 1) : R.padS || 1; sfxBurst(0.3, 1300, 350, 0.07); } }   // remada; para girar, rema por el lado contrario
   else R.padK = lerp(R.padK || 0, 0, clamp(dt * 3, 0, 1));
-  const push = Math.max(0, Math.sin(R.pad || 0)), vT = iy > 0.12 ? (fast || led ? 3.3 : 1.2 + 1.2 * iy) : iy < -0.12 ? -0.9 : 0;
+  const ola = led || surfing ? null : PICO.ayuda(H, iy); PICO.cuenta();   // esperando una ola, la tabla se pone sola (pico.js)
+  const push = Math.max(0, Math.sin(R.pad || 0)), rema = iy > 0.12 ? Math.max(fast || led ? 3.3 : 1.2 + 1.2 * iy, PICO.sale(H, fast || led) * iy)
+    : iy < -0.12 ? -0.9 : 0, vT = ola ? Math.max(rema, ola[1]) : rema;
   if (!surfing) R.v += (vT - R.v) * dt * (vT ? 0.5 + 1.3 * push : 0.45);
-  if (!surfing) { R.yr += (ix * 0.95 - R.yr) * clamp(dt * 3, 0, 1); }
+  if (!surfing) { R.yr += ((ola ? ola[0] : ix * 0.95) - R.yr) * clamp(dt * (ola ? 5 : 3), 0, 1); }
   // la ola te coge si vas hacia la playa con algo de velocidad; de lado a lado con la dirección
-  const wu = waveUnder(R.x, R.z), can = !!wu && !led && !(R.noW > 0) && waveTo(H) > (surfing ? -0.5 : -0.3) && (R.v > 1.1 || surfing); R.surf = lerp(R.surf || 0, can ? 1 : 0, clamp(dt * 2.5, 0, 1));
+  const wu = waveUnder(R.x, R.z), can = !!wu && !led && !(R.noW > 0) && waveTo(H) > (surfing ? -0.5 : -0.3) && (R.v > (ola ? 0.5 : 1.1) || surfing); R.surf = lerp(R.surf || 0, can ? 1 : 0, clamp(dt * 2.5, 0, 1));
   if (surfing) { if (!R.surfDir) R.surfDir = waveSide(H) || 1; if (Math.abs(ix) > 0.3) { const c = tmp.d.setFromMatrixColumn(camera.matrixWorld, 0); R.surfDir = waveSide(c) * Math.sign(ix) || R.surfDir; } R.yr = clamp(angDiff(R.h, SPOT.rot + Math.atan2(0.55 - iy * 0.4, R.surfDir * (Math.abs(ix) > 0.1 ? 1 : 0.55))) * 1.8, -1.3, 1.3); }
   if (wu && R.surf > 0.02) { waveRide({ dt, w: wu.w }, 0.9); R.v = lerp(R.v, 6, clamp(dt * R.surf, 0, 1)); }
   R.wave = R.surf; if (R.surf > 0.45 && wu && !R.sw && can) { surfStart(wu); return; }

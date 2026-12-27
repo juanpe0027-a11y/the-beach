@@ -87,7 +87,8 @@ function frame() {
   requestAnimationFrame(frame);
 }
 function fotograma() {
-  const rawDt = clock.getDelta(), dt = Math.min(rawDt, 0.05); quality(rawDt); prepara(rawDt);
+  if (TELON.espera()) return;
+  const rawDt = clock.getDelta(), dt = Math.min(rawDt, 0.05); if (TELON.puesto()) QUAL.z = 2.5; quality(rawDt); prepara(rawDt); TELON.tick();   // con el telón echado no se juzga la fluidez
   if (!GAME.paused) {
     GAME.t += dt;
     const t = GAME.t;

@@ -96,6 +96,7 @@ $el('go').onclick = () => {
     const r = $('nick').closest('.nickrow'); r.classList.remove('falta'); void r.offsetWidth; r.classList.add('falta'); $('nick').placeholder = 'Pon tu nombre para entrar'; $('nick').focus(); return;
   }
   if (GAME.menu) { if (!VID.nuevo()) { sigue(); return; } deNuevo(); }
+  if (!deNuevo.ya) TELON.echa(); deNuevo.ya = true;   // solo la primera vez: después ya está todo preparado
   sfxInit(); if (SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume();
   $('menu').hidden = true; GAME.running = true; GAME.paused = false;
   try { roomJoinOrCreate(); } catch (e) {}

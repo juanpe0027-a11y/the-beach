@@ -123,5 +123,6 @@ const FLU = (() => {
 
   MAQ.al(n => { si = n > 0; med = deuda = 0; pon(); });
   let veces = 0; const id = setInterval(() => { if (GAME.running && veces) { clearInterval(id); return; } if (document.readyState !== 'complete') return; junta(); if (++veces > 4) clearInterval(id); }, 2500);
-  MAQ.info.fluidez = info; return { info, piezas, bloques, junta, gente, figuras, CERCA, solo: n => { si = n > 0; med = deuda = 0; pon(); } };   // solo(0): apaga esto y deja el resto de las mejoras
+  const pronto = () => { junta(); veces = 1; };   // antes de la primera imagen (arranque.js): si no, el parón llegaba ya jugando
+  MAQ.info.fluidez = info; return { pronto, info, piezas, bloques, junta, gente, figuras, CERCA, solo: n => { si = n > 0; med = deuda = 0; pon(); } };   // solo(0): apaga esto y deja el resto de las mejoras
 })();

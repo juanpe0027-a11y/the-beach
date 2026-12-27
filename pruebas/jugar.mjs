@@ -1,6 +1,6 @@
 // PRUEBA RÁPIDA: abre el juego en un Chrome invisible, entra, viaja, se sube a todo y mira si hay errores. No instala nada (Node 22 o más y Chrome).
 //   node pruebas/jugar.mjs                 una partida que lo prueba todo, en dos pestañas a la vez (unos minutos);  --fila, en una sola
-//   node pruebas/jugar.mjs --solo motos,padel   solo esos trozos: mandos, buggys, motos, padel, vuelve (salir de Chrome y volver) o puerto
+//   node pruebas/jugar.mjs --solo motos,padel   solo esos trozos: mandos, buggys, motos, padel, pico, vuelve (salir de Chrome y volver) o puerto
 //   node pruebas/jugar.mjs --movil         lo mismo con pantalla, dedo y ajustes de móvil (no imita su potencia)
 //   node pruebas/jugar.mjs --lento         conexión lenta: retiene los últimos archivos uno a uno y entra a jugar sin ellos (unos minutos)
 //   node pruebas/jugar.mjs --lento pesca.js      solo ese archivo;  --lento --parte 1/2, la mitad (para lanzar dos a la vez)
@@ -34,6 +34,7 @@ async function empieza() {
   }
   // lo primero que se ve ya son los mandos de a pie, sin esperar a que se dibuje nada: antes salía un momento la barra del kite
   const ya = await js(`return window.__ya||''`); di(ya === 'walk', 'nada más entrar, los mandos de a pie', ya);
+  di(await hasta('!TELON.puesto()', 15000), 'el telón de carga se levanta', await js('return JSON.stringify(TELON.info)'));
   di(await hasta('GAME.running&&GAME.t>0.2', 15000), 'entrar a jugar'); await espera(1500);
   // cada prueba: qué se hace, cuánto se espera y qué tiene que cumplirse
   const P = [
@@ -291,6 +292,7 @@ async function menus() {
   await buggys();
   await motos();
   await padel();
+  await pico();
   await vuelve();
   await puerto();
   if (errores.length > antes) di(false, 'menús y equipos sin errores', [...new Set(errores.slice(antes))].join(' · '));
@@ -305,6 +307,17 @@ async function padel() {
   await js(`clearInterval(__po);IN.btn.jump=true;window.__po=setInterval(()=>{const q=R.sw;if(!q)return;IN.L.x=.2*q.D;IN.L.y=Math.sin(GAME.t*3);if(q.pala)__pm=Math.max(__pm,Math.abs(q.om))},16)`);
   di(await hasta(`__pm>1`, 6000), 'clavando el remo gira cerrado', String(await js(`return __pm`)));
   await js(`clearInterval(__po);IN.btn.jump=false;IN.L.x=IN.L.y=0`);
+}
+// desde el puesto de surf: se coge el pádel de al lado, «Al agua» deja donde rompen las olas y, sin tocar nada, la tabla coge una
+async function pico() {
+  for (const [n, id] of [['pádel', 'menta'], ['surf', 's_rayo']]) {
+    await js(`IN.L.x=IN.L.y=0;if(R.sw)surfEnd();R.wipe=0;beginShore();updateBase();const i=BASE.items.find(i=>i.post===BASE4&&i.id==='${id}');R.x=i.x+1;R.z=i.z+1;updateWaves();takeItem(i)`);
+    await espera(500); await js('SALIDA.directo()');
+    di(await hasta(`R.state==='ride'&&WAVES.far<30`, 2000), `${n}: al agua, donde rompen las olas`);
+    di(await hasta('R.sw', 40000), `${n}: esperando sin tocar nada, coge una ola`);
+    di(await hasta('R.sw&&R.sw.t>4', 9000), `${n}: y sigue en ella`);
+  }
+  await js('if(R.sw)surfEnd();R.wipe=0');
 }
 // salir de Chrome y volver: el móvil apaga la gráfica y al volver hay que repetir lo que se dibuja una sola vez, sin perder calidad
 async function vuelve() {
@@ -464,7 +477,7 @@ async function mandos() {
   }
 }
 
-const TROZOS = { mandos, buggys, motos, padel, vuelve, puerto };
+const TROZOS = { mandos, buggys, motos, padel, pico, vuelve, puerto };
 return empieza();
 }
 async function mitades() {
