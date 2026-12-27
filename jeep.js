@@ -239,7 +239,8 @@ function suelta(dt, nx, nz, nh, now) {   // busca el hueco libre más cercano y 
 //  C.da: cuánto va cruzado el morro respecto a por dónde corre (+, a la derecha) · C.dw: con qué rapidez cambia · C.dz: 0 agarrado, 1 derrapando
 //  Cada coche lleva sus números en K.dv: cuánto volante hace falta para cruzarlo (entra), hasta cuánto se cruza (ang), lo que frena cruzado (fre),
 //  lo rápido que se mueve (k), cuánto cierra la curva (cur) y cuánto aguanta cruzado sin girar (ag)
-const DV0 = { entra: 0.5, ang: 0.94, fre: 6.2, k: 4.3, cur: 1, ag: 1.4 };
+//  y para que sea fácil de llevar: amo, lo que se amortigua el coletazo (1, nada) · sal, qué parte del motor da al arrancar · emp, cuánto empuja cruzado
+const DV0 = { entra: 0.55, ang: 0.68, fre: 5.4, k: 4, cur: 1.2, ag: 0.7, amo: 0.88, sal: 0.72, emp: 1.15 };
 function deriva(C, dt, ix, iy, bk, vm, g, ac, vuela) {
   const DV = C.K.dv || DV0;
   let v = Math.max(0, C.v), d = -angDiff(C.h, C.vh), w = C.dw || 0, z = C.dz || 0; const N = 3, q = dt / N, gas = Math.max(0, iy), ai = Math.abs(ix);
@@ -249,16 +250,17 @@ function deriva(C, dt, ix, iy, bk, vm, g, ac, vuela) {
     return;
   }
   const mano = bk && v > 3 && (ai > 0.2 || Math.abs(d) > 0.2), sigue = z > 0.3 && Math.abs(d) > 0.1, on = mano || gas > 0.2 && !bk && (sigue || ai > DV.entra && v > 2.4);
+  ac *= lerp(DV.sal, 1, smooth(0, 8, v)) * (1 - 0.3 * Math.min(1, ai) * (1 - smooth(5, 12, v)));   // al salir, menos motor: así no se cruza al pisar el gas
   if (ai > 0.15) C.dd = Math.sign(ix); else if (Math.abs(d) > 0.08) C.dd = Math.sign(d);
   C.dn = ai > 0.08 ? 0 : (C.dn || 0) + dt;   // sin girar aguanta un momento y luego se endereza
   for (let i = 0; i < N; i++) {
     const s = Math.abs(d), sn = Math.sin(s), rap = smooth(1, 5, v);
     z = clamp(z + q * (on ? 5 : s < 0.12 ? -5 : -1.5), 0, 1);
-    const T = on ? (mano ? (C.dd || 1) * (0.72 + 0.4 * ai) : ai > 0.08 ? Math.sign(ix) * DV.ang * Math.pow(ai, 0.8) : 0.24 * (C.dd || 1) * clamp(DV.ag - C.dn, 0, 1)) * rap : ix * 0.05 * smooth(4, 14, v), k = mano ? DV.k + 1.1 : on ? DV.k : DV.k + 0.9;
-    w += (k * k * (T - d) - 2 * (on ? 0.72 : 0.9) * k * w) * q; w = clamp(w, -3.6, 3.6); d += w * q;
+    const T = on ? (mano ? (C.dd || 1) * (0.6 + 0.3 * ai) : ai > 0.08 ? Math.sign(ix) * DV.ang * Math.pow(ai, 0.8) : 0.24 * (C.dd || 1) * clamp(DV.ag - C.dn, 0, 1)) * rap : ix * 0.05 * smooth(4, 14, v), k = mano ? DV.k + 1.1 : on ? DV.k : DV.k + 0.9;
+    w += (k * k * (T - d) - 2 * (on ? DV.amo : 1) * k * w) * q; w = clamp(w, -3.6, 3.6); d += w * q;
     const dT = clamp(-d * 0.85 * z + ix * lerp(0.6 / (1 + v * 0.055), 0.3, z), -0.72, 0.72); C.st = lerp(C.st, dT, clamp(q * 10, 0, 1));
     const lim = 9.5 * DV.cur * g / Math.max(v, 2.2), rueda = clamp(v * Math.tan(C.st) / 2.6, -lim, lim), corre = clamp(Math.sign(d) * 11.5 * DV.cur * g * Math.sin(Math.min(s * 1.9, Math.PI / 2)) / Math.max(v, 3.5), -2.6, 2.6), p = lerp(rueda, corre, z * smooth(0.03, 0.2, s));
-    v += (mano ? -4.2 : bk ? -7.4 : gas ? ac * gas * (1 - v / vm) * lerp(1, 1.45, z) * (1 - 0.25 * sn) - DV.fre * sn * sn * smooth(3, 9, v) * z : -1 - 3.5 * sn) * q; if (v < 0) v = 0;
+    v += (mano ? -4.2 : bk ? -7.4 : gas ? ac * gas * (1 - v / vm) * lerp(1, DV.emp, z) * (1 - 0.25 * sn) - DV.fre * sn * sn * smooth(3, 9, v) * z : -1 - 3.5 * sn) * q; if (v < 0) v = 0;
     C.vh += p * q;
   }
   C.v = v; C.h = C.vh + d; C.dw = w; C.dz = z; C.dl = d; C.slip = v > 1.5 ? d : 0;

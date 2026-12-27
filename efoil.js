@@ -83,6 +83,9 @@ const EFOIL = (() => {
     if (si) mando.position.copy(J.aB).add(mano);
   }
   const mano = V3(0, 0, 0.03);
+  function guarda() {   // en cada fotograma: si ya no lo llevas, ni gatillo ni zumbido
+    if (mando.visible && !(foilE() && R.state === 'ride')) { mando.visible = false; suena(false); }
+  }
   let zum = null;
   function suena(si) {   // un zumbido eléctrico flojito, solo con gas: al soltarlo, silencio
     const c = SFX.ctx; if (!c || !zum && !si) return;
@@ -167,5 +170,5 @@ const EFOIL = (() => {
     J.gB = 1; J.gF = 0.25;
   }
   const letrero = () => R.surf > 0.5 ? 'SURFEANDO' : R.foilOn ? S.gas > 0.1 ? 'VOLANDO' : 'PLANEANDO' : 'ELECTROFOIL';
-  return { TABLAS, IDS, S, haz, paso, pose, enMano, inclina, letrero, mando };
+  return { TABLAS, IDS, S, haz, paso, pose, enMano, guarda, inclina, letrero, mando };
 })();

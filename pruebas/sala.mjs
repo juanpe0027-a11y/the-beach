@@ -83,6 +83,7 @@ const COSAS = [
   ['wing foil', alMar('wing'), 2500, yoA, ella, `(${ANA}).vis.wing`, 9],
   ['electrofoil', `setSup('e_azul');${alMar('sup')}`, 2500, yoA, ella, `(${ANA}).st.sb==='e_azul'&&(${ANA}).vis.board.visible`, 9],
   ['pádel surf', `setSup('menta');${alMar('sup')}`, 2000, yoA, ella, `(${ANA}).st.m==='sup'`, 6],
+  ['mortal desde el Pantalán', `pierSobre(...pw(1000,8.8));R.h=WK.cy=VDIR;setTimeout(()=>MORTAL.pide('atras'),300)`, 1500, yoA, ella, `(${ANA}).st.sw&&(${ANA}).st.sw[0]===3`, 9],
   ['nadar', `setMode('kite');const p=PLACES[0],q=nearestSpot(p[1],p[2]-150,seaOK,900);landAt(p[1],p[2]);NAD.entra(q[0],q[1],0)`, 1500, yoA, ella, `(${ANA}).st.sw`, 4],
   ['kayak', `KAY.coge(PIR.L[0]);const q=nearestSpot(900,-420,seaOK,1500);Object.assign(KAY.S.k.o,{x:q[0],z:q[1]});IN.kb.KeyW=true`, 2500, '[KAY.S.k.o.x,KAY.S.k.o.z]', '[PIR.L[0].x,PIR.L[0].z]', `PIR.L[0].o&&PIR.L[0].o.de===(${ANA}).id`, 5],
   ['velero', `IN.kb.KeyW=false;IN.kb.Enter=true;await new Promise(r=>setTimeout(r,700));IN.kb.Enter=false;${sube('KET.S', 'KET')}`, 3000, '[KET.S.x,KET.S.z]', '[KET.S.x,KET.S.z]', `(${ANA}).st.vl`, 9],

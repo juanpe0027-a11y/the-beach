@@ -115,7 +115,7 @@ const NADO = (() => {
   }
   const PRE = 0.62, C = { on: false, f: 0, t: 0, th: 0, vy: 0, sp: 0, niv: null, hondo: 1.5, y0: 0, w: 0 };
   function salta(h, niv, o = {}) {   // hacia h; niv(x, z) dice a qué altura está el agua
-    Object.assign(C, { on: true, f: 0, t: 0, th: 0, h, niv, vy: 3.3, sp: 2.7, hondo: 1.5, w: 0, cabe: null }, o);
+    Object.assign(C, { on: true, f: 0, t: 0, th: 0, h, niv, vy: 3.3, sp: 2.7, hondo: 1.5, w: 0, cabe: null, tr: null, u: 0 }, o);   // tr: el mortal (mortales.js)
     C.y0 = R.y;
     R.h = h;
     WK.sp = 0;
@@ -145,26 +145,29 @@ const NADO = (() => {
     const c = Math.cos(C.h), s = Math.sin(C.h);
     R.h = C.h;
     if (C.f === 0) {
-      C.th = 0.55 * smooth(0.6, 1, C.t / PRE) ** 1.4;   // al estirar las piernas ya se inclina hacia delante
+      C.th = (C.tr ? C.tr.a : 0.55) * smooth(0.6, 1, C.t / PRE) ** 1.4;   // al estirar las piernas ya se inclina hacia delante
       if (C.t < PRE) return '';
       C.f = 1;
       C.t = 0;
       sfxBurst(0.22, 800, 240, 0.1);
+      if (C.tr) C.T = MORTAL.vuelo(R.y - C.niv(R.x + c * C.sp * 1.5, R.z + s * C.sp * 1.5), C.vy);
     }
     if (C.f === 1) {
       C.vy -= 9.8 * dt;
       R.y += C.vy * dt;
       avanza(c * C.sp * dt, s * C.sp * dt);
-      C.th += (Math.min(2.62, Math.atan2(C.sp, C.vy)) - C.th) * clamp(dt * 9, 0, 1);   // el cuerpo sigue la curva que va haciendo
-      const manos = R.y + 0.95 + Math.cos(C.th) * 1.02;
+      if (C.tr) C.th = MORTAL.angulo(C.tr, C.u = C.t / C.T);
+      else C.th += (Math.min(2.62, Math.atan2(C.sp, C.vy)) - C.th) * clamp(dt * 9, 0, 1);   // el cuerpo sigue la curva que va haciendo
+      const manos = C.tr && C.tr.pies ? R.y : R.y + 0.95 + Math.cos(C.th) * 1.02;   // lo primero que toca el agua
       if (manos > C.niv(R.x, R.z) + 0.02 && C.t < 4) return '';
+      if (C.tr) C.th = C.tr.pies ? 0 : C.th - TAU;
       moja(0.95, Math.sin(C.th));
       C.f = 2;
       C.w = 0.001;
       C.a0 = C.th;
       C.y1 = R.y;
-      C.pies = false;
-      C.v2 = 4.2;
+      C.pies = !!C.tr && C.tr.pies;
+      C.v2 = C.pies ? 1.4 : 4.2;
       return 'agua';
     }
     const w = C.w += dt, sy = C.niv(R.x, R.z);
@@ -192,12 +195,19 @@ const NADO = (() => {
         E.lerp(v.set(s * 0.29, J.ch.y - 0.2, -0.24), smooth(0.05, 0.5, k));
       }
       flecha(t, sube, 0.12 * sube, 0);
+    } else if (C.f === 1 && C.tr) {
+      MORTAL.posa(C.tr.n, C.u, h, t);
     } else if (C.f === 1) {
       poseWalk(STILL, h, 'kite', t);
       flecha(t, 1, 0.12 + 0.2 * Math.sin(Math.PI * clamp(C.t / 0.75, 0, 1)) - 0.12 * clamp(C.t / 0.75, 0, 1), 0);
     } else {
       poseWalk(STILL, h, 'kite', t);
       flecha(t, 1, 0, smooth(0.35, 0.7, C.w));
+      if (C.tr && C.tr.pies && C.w < 0.7) {   // ha entrado de pies: baja recto y luego estira los brazos
+        saveJ();
+        MORTAL.posa(C.tr.n, 1, h, t);
+        mixJ(1 - ease((C.w - 0.25) / 0.45));
+      }
       if (C.w > 1.25) {   // asoma y empieza a nadar
         saveJ();
         crol(h, t, C.br = (C.w - 1.25) * 0.4);

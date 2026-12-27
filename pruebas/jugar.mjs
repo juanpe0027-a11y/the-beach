@@ -206,6 +206,17 @@ async function empieza() {
     ['nadando hasta la escalera del Pantalán: sale SUBIR y se trepa', `if(PL.on)pierQuit();setPh('free');{const p=pw(LADS[2].u+6,LADS[2].e+8);NAD.entra(p[0],p[1],0,'',0)}PL.wait=0;setTimeout(()=>{window.__es=!bLad.hidden;bLad.click()},900)`,
       17000, `__es&&PL.on&&PL.s==='top'&&R.y>7`],
     ['y de un salto, otra vez al agua y a nadar', `PL.a=VDIR;R.h=VDIR;[R.x,R.z]=pw(LADS[2].u,LADS[2].e+2.6);NADO.salta(VDIR,(x,z)=>surfaceH(x,z,GAME.t),{hondo:2});setPl('dive')`, 7000, `!PL.on&&WK.ph==='nado'`],
+    // el Pantalán desde el mapa, los mortales, y que al caer te quedes libre
+    ['en coche, si tocas el agua en el mapa vas al agua y el coche se queda', `if(PL.on)pierQuit();setPh('free');setMode('kite');{const j=JEEP;landAt(j.x+2,j.z);CAR=j;j.used=true;j.seat=1;setPh('drive');window.__j=[j.x,j.z]}setTimeout(()=>travel(900,-420),500)`, 1500,
+      `R.state==='ride'&&foilE()&&Math.hypot(JEEP.x-__j[0],JEEP.z-__j[1])<.5`],
+    ['en coche, si tocas el Pantalán te deja encima y el coche se queda', `{const j=JEEP;landAt(j.x+2,j.z);CAR=j;j.seat=1;setPh('drive');window.__j=[j.x,j.z]}setTimeout(()=>{BIG.m=2;travel(...pw(1000,2))},500)`, 1500,
+      `PL.on&&PL.s==='top'&&R.y>7&&Math.hypot(JEEP.x-__j[0],JEEP.z-__j[1])<.5&&!EFOIL.mando.visible`],
+    ['mortal atrás: da la vuelta entera y entra de pies', `[R.x,R.z]=pw(1000,8.8);R.h=WK.cy=VDIR;window.__mt=[];setTimeout(()=>document.querySelector('#mortales [data-k=atras]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})),700);
+      window.__mi=setInterval(()=>{if(NADO.C.on&&NADO.C.f===1)__mt.push(NADO.C.th)},16)`, 6500, `Math.min(...__mt)<-5.9&&WK.ph==='nado'&&!NAD.S.clava&&!PL.on`],
+    ['mortal adelante: vuelta y media y de cabeza', `pierSobre(...pw(1000,8.8));R.h=WK.cy=VDIR;__mt.length=0;setTimeout(()=>MORTAL.pide('adelante'),900)`, 6800, `(clearInterval(__mi),Math.max(...__mt)>8.3&&WK.ph==='nado'&&!NAD.S.clava)`],
+    ['subiendo con tu electrofoil, al saltar nadas libre y él te espera', `setSup('e_negra');setMode('sup');sailAt(...pw(1031,40));pierBegin(LADS[2]);[R.x,R.z]=[PL.mx,PL.mz];R.h=PL.h1;dropAfloat();[R.x,R.z]=pw(1031,11.1);R.y=7.7;setPl('top');
+      R.h=WK.cy=UDIR;[R.x,R.z]=pw(1010,8.8);R.h=WK.cy=VDIR;setTimeout(()=>MORTAL.pide('atras'),900)`, 8000, `WK.ph==='nado'&&!PL.on&&PL.wet&&!!WK.gear&&GEAR.sb==='e_negra'`],
+    ['y vuelve a él cuando quiere', `APN.vuelve()`, 24000, `R.state==='ride'&&GEAR.sb==='e_negra'&&foilE()`],
     ['los camiones del muelle dan la vuelta en un solo sentido', `if(PL.on)pierQuit();setPh('free');landAt(...MUELLE.mundo(-60,-24));window.__tk=null;window.__tu=[];{const q=MUELLE.TRU[1];Object.assign(q.T2[q.n],{r:q.ent,s:q.ent.L,v:0,box:null})}
       window.__ti=setInterval(()=>{const q=MUELLE.TRU[1];if(__tk)__tu.push(__tk.cn[0]);else if(MUELLE.listo(1)&&q.T2[q.n].cn){__tk=q.T2[q.n];MUELLE.vete(1,1010);__tu.t=GAME.t}},200)`, 52000, `(__tu.length>5&&(L=>L.every((u,i)=>!i||u<=L[i-1]+.2)&&L[0]-L.at(-1)>15)(__tu.slice(0,__tu.findIndex(u=>u<-266)>>>0))&&MUELLE.TRU.every(q=>!q.sU||q.ent.en(q.sU)[1]<-80&&q.sal.en(q.sG)[1]<-80)&&(clearInterval(__ti),true))`],
     ['en el faro del Pantalán hay un fusil de pesca para cada uno', `{const p=pw(PIER.h1+106.6,8.4);Object.assign(R,{x:p[0],z:p[1],y:7.4,state:'walk'});Object.assign(PL,{on:true,L:LADS[0],moto:false,libre:true,wet:false,way:[]});setPh('pier');setPl('top')}
@@ -400,7 +411,7 @@ async function buggys() {
   di(await hasta('BUGGYS.L[1].bu.air>.25', 6000), 'el buggy salta');
   // a gas y girando se cruza; al soltar el volante se endereza solo. Se mide en la curva cerrada, girando hacia donde gira ella
   await js(`IN.kb.KeyW=false;${enPista(1, 248, 11)};window.__gi=TRAZO.SK[510]>0?'KeyD':'KeyA';IN.kb.KeyW=IN.kb[__gi]=true`);
-  const cruza = await hasta('Math.abs(CAR.slip)>.5', 2500); await js('IN.kb[__gi]=false');
+  const cruza = await hasta('Math.abs(CAR.slip)>.35&&Math.abs(CAR.slip)<.8', 2500); await js('IN.kb[__gi]=false');
   di(cruza && await hasta('Math.abs(CAR.slip)<.12', 2500), 'el buggy derrapa a gas y se endereza al soltar', await js('return CAR.slip.toFixed(2)'));
   await js(`IN.kb.KeyW=false;${enPista(0, 318, 9)};IN.kb.KeyW=true`);
   di(await hasta('BUGGYS.L[0].bu.lodo>.05', 6000), 'el buggy se llena de barro');

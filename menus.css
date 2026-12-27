@@ -716,6 +716,41 @@ body.buz #mpEq {
   letter-spacing: 0 !important;
   background: var(--ico, none) 15px center/27px no-repeat var(--sun) !important;
 }
+/* los mortales, asomado al borde del Pantalán (mortales.js) */
+#mortales {
+  position: fixed;
+  z-index: 4;
+  left: 50%;
+  transform: translateX(-55%);
+  bottom: calc(34px + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+#mortales[hidden] {
+  display: none;
+}
+#mortales button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 3px solid #fff;
+  border-radius: 16px;
+  color: var(--mink);
+  background: var(--sun);
+  font: 700 15px/1.1 var(--mbody);
+  touch-action: manipulation;
+}
+#mortales svg {
+  width: 24px;
+  height: 24px;
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  #mortales {
+    bottom: calc(330px + env(safe-area-inset-bottom));
+  }
+}
 /* lo que se puede hacer en cada barco: abajo, entre los dos mandos (en la barca de wake, arriba) */
 :is(#ketBar, #pesBar, #bucBar) {
   top: auto !important;

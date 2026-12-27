@@ -114,13 +114,15 @@ function travel(x, z) {
   // en la barca de wake o en el velero, si pinchas en el mar vas con ellos
   if (window.__PES && PES.on.v && !PES.on.seat && groundC(x, z) === G_.SEA && groundH(x, z) < -0.3) { const q = nearestSpot(x, z, seaOK, 1500); if (q) { PES.put(...q); BIG.was = false; closeMap(); say(zoneName(...q), 'info', 2); return; } }
   if (window.__KET && (KET.on.v && !KET.on.seat || __TW.on.v && __TW.on.mode === 'pilot') && groundC(x, z) === G_.SEA && groundH(x, z) < -0.3) { const q = nearestSpot(x, z, seaOK, 1500); if (q) { KET.on.v ? KET.put(...q) : __TW.put(...q); BIG.was = false; closeMap(); say(zoneName(...q), 'info', 2); return; } }
-  const drv = WK.ph === 'drive', c = groundC(x, z), land = c !== G_.SEA || groundH(x, z) > -0.3 || drv; let p;
+  const arriba = Math.abs(pl(x, z)[1]) < 40 && nearestSpot(x, z, pisoPier, clamp(4 * BIG.m, 3, 12), 1);   // encima del Pantalán
+  if (arriba) { BIG.was = false; closeMap(); pierSobre(...arriba); return; }
+  const c = groundC(x, z), land = c !== G_.SEA || groundH(x, z) > -0.3, drv = WK.ph === 'drive' && land; let p;   // conduciendo, si tocas el agua, el coche se queda
   if (land) { x = clamp(x, TERR.x0 + 25, TERR.x1 - 25); z = clamp(z, TERR.z0 + 25, TERR.z1 - 25); }
   if (drv) { p = nearestSpot(x, z, carOK, 1500, 4); if (p) { CAR.x = p[0]; CAR.z = p[1]; CAR.v = CAR.st = 0; CAR.vh = CAR.h; WK.look = null; WK.cy = CAR.h; const C = CAR; settleCar(-1); CAR = C; } }
   else if (land) { p = nearestSpot(x, z, footOK); if (p) landAt(...p); }
   else {
     p = nearestSpot(x, z, seaOK);
-    if (p && R.state === 'walk') {   // si ibas andando, siempre en electrofoil
+    if (p && R.state === 'walk') {   // si ibas andando o en coche, siempre en electrofoil
       if (!isFoilE(GEAR.sb)) setSup(EFOIL.IDS[0]);
       setMode('sup');
     }

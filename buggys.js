@@ -153,7 +153,7 @@ const BUGGYS = (() => {
 
   // ---- los cuatro: dos de cada, en el aparcamiento de la pista
   const K0 = { n: 'BUGGY', art: 'EL', eng: 'buggy', pl: 1, rwd: true, bug: true, dri: true,
-    dv: { entra: 0.36, ang: 1.02, fre: 4, k: 4.4, cur: 1.5, ag: 0.9 } };   // el derrape (jeep.js, deriva)
+    dv: { entra: 0.5, ang: 0.62, fre: 3.6, k: 4, cur: 1.75, ag: 0.5, amo: 0.9, sal: 0.7, emp: 1.12 } };   // el derrape (jeep.js, deriva)
   const KA = { ...K0, mo: 0, l: 1.5, w: 0.84, ax: 1.03, tk: 0.7, r: 0.33, seat: [-0.18, 0.02, -0.36], door: [-0.1, 1.34], vm: [20, 6, 17.8], ac: 11 };
   const KB = { ...K0, mo: 1, l: 1.55, w: 0.9, ax: 1.11, tk: 0.76, r: 0.365, seat: [-0.16, 0.06, -0.36], door: [-0.1, 1.42], vm: [21, 6, 18.2], ac: 10.4 };
   const L = [KA, KB, KA, KB].map((K, i) => {
