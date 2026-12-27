@@ -2,10 +2,10 @@
 // =====================================================================================
 //  EL PAPEL DE CADA UNO, LA VIDA Y LOS OBJETOS
 //  - Se puede salir de socorrista (desde la torre o desde la posta) o de policía (al volante del buggy o del quad).
-//  - Vida de 0 a 100: la quitan los golpes y los atropellos. Con poca, viene un socorrista y te cura; a cero, despiertas en el puesto más cercano.
+//  - Vida de 0 a 100: la quitan los golpes. Con poca, viene un socorrista y te cura; a cero, despiertas en el puesto más cercano.
 //  - Por la playa hay palas, raquetas, palos… (y cadenas en el Náutico): se guardan en «Objetos» y se pega con ellos.
 //  - A quien tumbas, los socorristas van y lo levantan. Si eres socorrista, lo curas tú; si eres policía, detienes.
-//  En la sala: st.vd (vida), st.ob (lo que llevas en la mano) y los avisos de TR.manda: 'c' golpe, 'a' atropello, 'd' detención, 's' y 'h' curas
+//  En la sala: st.vd (vida), st.ob (lo que llevas en la mano) y los avisos de TR.manda: 'c' golpe, 'd' detención, 's' y 'h' curas
 // =====================================================================================
 const RPOLIS = { bruno: ['Bruno', { look: 0, cara: 'pol1' }], dani: ['Dani', { look: 1, cara: 'leo' }], ivan: ['Iván', { look: 2, cara: 'pol3' }], oscar: ['Óscar', { look: 3, cara: 'soc' }], vera: ['Vera', { look: 0, chica: 1 }] };
 const poliViste = p => { const base = p.chica && CHICAS.agente(); if (p.chica && !base) return null; const f = CTL.viste({ ...p, base, tipo: { w: 1, h: 1, b: p.chica ? -1 : 0 } }); if (!f) return null; scene.remove(f.inn, f.label); return f.h; };
@@ -79,9 +79,9 @@ const VID = (() => {
   // =====================================================================================
   const KG = [], SUELO = ['¡Ay, ay, ay!', '¡Mi espalda!', '¡Un socorrista!', '¿Qué ha pasado?', '¡Que me levanten!'], GRAC = ['¡Gracias! Ya estoy mejor', '¡Como nuevo!', '¡Menos mal que estabais!'], lug = e => e === V ? [R.x, R.z] : e.o ? [e.o.x, e.o.z] : [e.x, e.z];
   function tumbado(f, dt, t) { const I = f.inn; I.position.set(f.x, Math.max(groundH(f.x, f.z), -0.8) + 0.05 * f.kk, f.z); I.rotation.set(0, -f.a, 1.5 * ease(f.kk)); poseWalk({ ...STILL, cr: 0.6 * Math.sin(Math.PI * f.kk) }, f.h, 'kite', t); dolor(f.kk); I.updateMatrixWorld(true); poseHuman(f.h, J); }
-  function tumba(e, a, v = 0) {
-    if (e.ko > 0) return; e.ko = 45; e.ka = a; e.kv = Math.min(5, v * 0.5); e.vi = 0; e.go = 0; e.man = 0; if (e.o) { if (!KG.includes(e)) { KG.push(e); e.kk = 0; } if (!e.ob0) e.ob0 = OBST.find(o => Math.abs(o[0] - e.o.x) < 0.05 && Math.abs(o[1] - e.o.z) < 0.05) || []; e.ob0[2] = 0; } else { e.kk = e.kk || 0; e.a = a + Math.PI; e.ride = tumbado; }
-    e.lt = 0; TR.habla(e, SUELO); const [x, z] = lug(e); for (let i = 0; i < 8; i++) emit(x, groundH(x, z) + 0.2, z, (Math.random() - 0.5) * 2.5, 0.8 + Math.random(), (Math.random() - 0.5) * 2.5, 0.25, 0.5); pide(e);
+  function tumba(e, a, v = 0, seg = 0) {   // seg: si se levanta solo, a los cuántos segundos
+    if (e.ko > 0) return; e.ko = seg || 45; e.ka = a; e.kv = Math.min(5, v * 0.5); e.vi = 0; e.go = 0; e.man = 0; if (e.o) { if (!KG.includes(e)) { KG.push(e); e.kk = 0; } if (!e.ob0) e.ob0 = OBST.find(o => Math.abs(o[0] - e.o.x) < 0.05 && Math.abs(o[1] - e.o.z) < 0.05) || []; e.ob0[2] = 0; } else { e.kk = e.kk || 0; e.a = a + Math.PI; e.ride = tumbado; }
+    e.lt = 0; TR.habla(e, SUELO); const [x, z] = lug(e); for (let i = 0; i < 8; i++) emit(x, groundH(x, z) + 0.2, z, (Math.random() - 0.5) * 2.5, 0.8 + Math.random(), (Math.random() - 0.5) * 2.5, 0.25, 0.5); if (!seg) pide(e);
   }
   const levanta = e => { if (!(e.ko > 0)) return; e.ko = 0; e.vi = 100; e.lt = 0; TR.habla(e, GRAC); };
   function npc(f, dt) {   // true = no hace nada más (lo llama trafico.js antes de que ande)
@@ -96,17 +96,46 @@ const VID = (() => {
       X1.set(Math.sin(g.ka), 0, -Math.cos(g.ka)); Q1.setFromAxisAngle(UP, o.ry || 0); if (g.la) Q2.setFromAxisAngle(X1.set(Math.sin(o.ry || 0), 0, Math.cos(o.ry || 0)), Math.PI * k); else Q2.setFromAxisAngle(X1, -1.5 * k); Q1.premultiply(Q2); M1.compose(X2.set(o.x, o.y + (g.la ? 0.14 * (1 - Math.cos(Math.PI * k)) + 0.25 * Math.sin(Math.PI * k) : 0.16 * k), o.z), Q1, S1.set(s, s, s)); g.m.setMatrixAt(g.i, M1); g.m.instanceMatrix.needsUpdate = true;
     }
   }
-  // ---- los atropellos
-  function atropella(e) {
-    const v = Math.max(Math.abs(CAR.v), V.cv || 0), a = CAR.vh + (CAR.v < -0.5 ? Math.PI : 0), [x, z] = lug(e); if (e.o) TR.recibeG(e, a); tumba(e, a, v); CAR.v = (CAR.v < -0.5 ? -1 : 1) * v * 0.85; sfxThump(75, 0.5, 0.2); sfxBurst(0.16, 1800, 300, 0.25); TR.manda('a', r2(x), r2(z), r2(a)); say('¡ATROPELLO!<small>ahora vienen los socorristas</small>', 'fall', 1.8);
+  // ---- los coches: a nadie se le atropella, la gente se aparta (los que tienen cuerpo, en TR.aparta)
+  const HUIDOS = new Map();
+  function seAparta(g) {   // un muñeco fijo de la playa: si le viene el coche, salta a un lado; cuando ha pasado, vuelve
+    if (g.no || g.ko > 0 || g.kk > 0 || HUIDOS.has(g) || Math.abs(g.o.x - CAR.x) > 26 || Math.abs(g.o.z - CAR.z) > 26) return;
+    const c = CAR, [a, b] = carLocal(g.o.x, g.o.z), v = Math.abs(c.v), u = a * Math.sign(c.v), W = c.K.w + (g.la ? 1.7 : 1.1);
+    if (u < -c.K.l || u > c.K.l + 2 + v * 0.8 || Math.abs(b) > W) return;
+    const l0 = b < 0 ? -1 : 1;
+    for (const l of [l0, -l0]) {
+      const m = l * (W + 0.3) - b, X = g.o.x - Math.sin(c.h) * m, Z = g.o.z + Math.cos(c.h) * m;
+      if (!TR.pisa(X, Z)) continue;
+      if (!g.ob0) g.ob0 = OBST.find(o => Math.abs(o[0] - g.o.x) < 0.05 && Math.abs(o[1] - g.o.z) < 0.05) || [];
+      HUIDOS.set(g, { x: g.o.x, y: g.o.y, z: g.o.z, X, Z, k: 0 });
+      return;
+    }
   }
-  const conCuerpo = function* () { for (const M of MED) if (M.st && M.f) yield M.f; for (const f of PEL.VIVO) if (f.est) yield f; if (window.__RCG) for (const O of RCG.OS) if (O.f && O.f.oc) yield O.f; };
   function coches(dt) {
-    const va = WK.ph === 'drive' && !CAR.K.ski ? Math.abs(CAR.v) : 0, v0 = Math.max(va, V.cv || 0); if (va + v0 && v0 > 3.4 && WK.ph === 'drive') for (const g of GENTE) { if (g.viv || g.ko > 0 || Math.abs(g.o.x - CAR.x) > 6 || Math.abs(g.o.z - CAR.z) > 6) continue; const [a, b] = carLocal(g.o.x, g.o.z); if (Math.abs(a) < CAR.K.l + 0.62 + v0 * dt && (va < 1 || a * CAR.v > 0) && Math.abs(b) < CAR.K.w + 0.4) { atropella(g); break; } }
-    if (v0 > 3.4 && WK.ph === 'drive' && !CAR.K.ski) for (const f of conCuerpo()) { if (f.ko > 0 || f.kk > 0.3 || !f.inn.visible || Math.abs(f.x - CAR.x) > 6 || Math.abs(f.z - CAR.z) > 6) continue; const [a, b] = carLocal(f.x, f.z); if (Math.abs(a) < CAR.K.l + 0.5 + v0 * dt && (va < 1 || a * CAR.v > 0) && Math.abs(b) < CAR.K.w + 0.4) { atropella(f); break; } }
-    V.cv = va;
-    if (V.inm > 0 || V.cae > 0 || WK.ph !== 'free' || R.state !== 'walk') return; const C = CAR;   // y a ti, si te pilla otro de la sala
-    for (const c of CARS) if (c.who && !c.K.ski && Math.abs(c.v) > 3.4 && dR(c.x, c.z) < 6) { CAR = c; const [a, b] = carLocal(R.x, R.z); CAR = C; if (Math.abs(a) < c.K.l + 0.5 && Math.abs(b) < c.K.w + 0.35) { const v = Math.abs(c.v), d = c.h + (c.v < 0 ? Math.PI : 0); V.inm = 3; cae(2, d, v * 0.5); sfxThump(75, 0.5, 0.2); say('¡TE HA ATROPELLADO ' + SH.nom(c.who).toUpperCase() + '!', 'fall', 2.4); dano(clamp(v * 3.5, 15, 60), d); return; } }
+    const va = WK.ph === 'drive' && !CAR.K.ski;
+    if (va && Math.abs(CAR.v) > 2.5) for (const g of GENTE) seAparta(g);
+    if (va && window.__RCG) for (const O of RCG.OS) if (O.f && O.f.oc && !(O.f.ko > 0)) TR.aparta(O.f, dt);
+    for (const [g, q] of HUIDOS) {
+      const o = g.o, cerca = va && Math.hypot(CAR.x - q.x, CAR.z - q.z) < CAR.K.l + 3 + Math.abs(CAR.v) * 0.8;
+      q.k = clamp(q.k + dt * (cerca ? 4 : -0.7), 0, 1);
+      const k = ease(q.k), fin = !cerca && !q.k || g.no;
+      o.x = fin ? q.x : lerp(q.x, q.X, k);
+      o.z = fin ? q.z : lerp(q.z, q.Z, k);
+      o.y = fin ? q.y : q.y + 0.22 * Math.sin(Math.PI * q.k);
+      g.ob0[0] = o.x;
+      g.ob0[1] = o.z;
+      if (!g.no) TR.planta(g);
+      if (fin) HUIDOS.delete(g);
+    }
+    if (V.inm > 0 || V.cae > 0 || WK.ph !== 'free' || R.state !== 'walk') return;
+    const C = CAR;   // y a ti, si te viene otro de la sala, te echa a un lado sin hacerte daño
+    for (const c of CARS) {
+      if (!c.who || c.K.ski || dR(c.x, c.z) > 7) continue;
+      CAR = c;
+      const [a, b] = carLocal(R.x, R.z), W = c.K.w + 0.4, [x, z] = carPt(a, (b < 0 ? -1 : 1) * W);
+      CAR = C;
+      if (Math.abs(a) < c.K.l + 0.4 && Math.abs(b) < W && canWalk(x, z)) [R.x, R.z] = [x, z];
+    }
   }
 
   // =====================================================================================
@@ -255,6 +284,6 @@ const VID = (() => {
   function menu() { if (typeof goTxt === 'function' && ab) goTxt(); const r = rol(), d = el('salida'); d.hidden = r !== 'soc'; if (!r) return; const t = ['Torre', 'Posta']; d.querySelectorAll('button').forEach((b, i) => { b.textContent = t[i]; b.classList.toggle('sel', i === (V.sal ? 1 : 0)); }); el('riderSub').hidden = false; el('riderSub').textContent = r === 'poli' ? 'Policía de ' + (delPuerto() ? 'Puerto City' : 'Canet City') : 'Socorrista de ' + (delPuerto() ? 'Puerto City' : 'Canet City'); }
   el('salida').querySelectorAll('button').forEach((b, i) => b.onclick = () => { V.sal = i; try { localStorage.setItem('kite-sal', i); } catch (e) {} menu(); });
   const sir = () => V.sir && patrulla() ? { cars: [CAR] } : null, puede = c => !c.papel;
-  return { V, OB, abre, nuevo, PV, MED, rol, sale, torre, dano, cae, quieto, manos, pose, npc, limpia, atropella, tumba, levanta, verbo, fuera, conCoche, actua, golpe, toque, mePegan, oye, coge, empuna, tick, show, menu, sir, puede, NOM, caja, renace, puestos, sitios: () => SIT, get k() { return V.k; }, kind: () => V.mano, vista: () => Math.round(V.v) };
+  return { V, OB, abre, nuevo, PV, MED, rol, sale, torre, dano, cae, quieto, manos, pose, npc, limpia, tumba, levanta, verbo, fuera, conCoche, actua, golpe, toque, mePegan, oye, coge, empuna, tick, show, menu, sir, puede, NOM, caja, renace, puestos, sitios: () => SIT, get k() { return V.k; }, kind: () => V.mano, vista: () => Math.round(V.v) };
 })();
 window.__VID = VID;

@@ -3,11 +3,12 @@
 //  LAS ESCALERAS DEL PANTALÁN: te acercas con lo que lleves (kite, wing, tabla o moto de agua), SUBIR, y amarras al lado,
 //  nadas hasta la escalera y trepas. Arriba se anda por el tablero, la plataforma y la pasarela hasta el faro; en el borde te
 //  asomas y SALTAR AL AGUA, de cabeza. Luego vuelves nadando solo hasta tu material o la moto y sigues.
+//  Nadando por tu cuenta también sale SUBIR (PL.libre): entonces, al saltar, sigues nadando.
 //  WK.ph === 'pier' y PL.s: moor → hop → swim → climb → over → top → dive → back → board (→ mount o sit, de andar.js y moto.js)
 //  u: a lo largo del Pantalán; v: a lo ancho (+v, el lado de las escaleras). La altura del tablero va en y.
 // =====================================================================================
 const LADS = [{ u: 465, e: 4, y: 7.5, round: true }, { u: 911, e: 10, y: 7.7 }, { u: 1031, e: 10, y: 7.7 }];
-const PL = { on: false, s: '', t: 0, L: null, moto: false, wet: false, near: null, wait: 0, edge: null, lean: 0, cph: 0, th: 0, way: [], left: 0, keep: false, craft: null };
+const PL = { on: false, s: '', t: 0, L: null, moto: false, libre: false, wet: false, near: null, wait: 0, edge: null, lean: 0, cph: 0, th: 0, way: [], left: 0, keep: false, craft: null };
 const pw = (u, v) => [PIER.x + PIER.ax * u - PIER.az * v, PIER.z + PIER.az * u + PIER.ax * v], pl = (x, z) => { const a = x - PIER.x, b = z - PIER.z; return [a * PIER.ax + b * PIER.az, b * PIER.ax - a * PIER.az]; };
 const VDIR = Math.atan2(PIER.ax, -PIER.az), UDIR = Math.atan2(PIER.az, PIER.ax);   // hacia dónde miran +v y +u
 const gearH = (x, z) => PL.wet ? surfaceH(x, z, GAME.t) : groundH(x, z);   // el material: en la arena o flotando
@@ -69,6 +70,10 @@ const riding = () => R.state === 'ride' && !R.toShore && GAME.running, onMoto = 
 const bLad = document.getElementById('bLad');
 function pierWatch(dt) {   // el botón SUBIR y los bloques, que no se atraviesan
   PL.wait = Math.max(0, PL.wait - dt); const mo = onMoto(), ok = riding() || mo, X = mo ? MOTO : R; PL.near = null;
+  if (!PL.on && !PL.wait && GAME.running && NAD.on() && !NAD.S.clava) {   // nadando
+    const [u, v] = pl(R.x, R.z);
+    PL.near = LADS.find(L => v > L.e - 1 && Math.hypot(u - L.u, v - vLad(L)) < 14) || null;
+  }
   if (ok) {
     const [u, v] = pl(X.x, X.z);
     if (u > 420 && u < 1080 && Math.abs(v) < 60) for (const L of LADS) {
@@ -81,14 +86,23 @@ function pierWatch(dt) {   // el botón SUBIR y los bloques, que no se atraviesa
   if (lab !== PL.lab) { PL.lab = lab; bLad.textContent = lab; bLad.hidden = !lab; }
 }
 function ladPress() {
-  if (GAME.paused || !GAME.running) return; if (PL.near) { pierBegin(PL.near); return; }
+  if (GAME.paused || !GAME.running) return; if (PL.near) { if (NAD.on()) pierNada(PL.near); else pierBegin(PL.near); return; }
   if (PL.on && PL.s === 'back' && PL.way.length) { const q = PL.way[PL.way.length - 1]; [R.x, R.z] = pw(q[0], q[1] + 2.5); PL.way = [q]; WK.look = null; }
 }
 bLad.onclick = ladPress; addEventListener('keydown', e => { if (e.code === 'KeyT' && !e.repeat && !e.target.closest('input')) ladPress(); });
 const setPl = s => { PL.s = s; PL.t = 0; };
+function pierNada(L) {   // ya estás en el agua: vas a la escalera, rodeando el bloque si hace falta, y trepas
+  const [u, v] = pl(R.x, R.z), way = [[L.u, vLad(L) + 1]];
+  if (v < vLad(L) + 0.6) way.unshift([L.u + (u < L.u ? -3 : 3), vLad(L) + 0.8]);
+  IN.btn.jump = false;
+  Object.assign(PL, { on: true, L, moto: false, libre: true, near: null, lean: 0, edge: null, th: Math.PI / 2, craft: null, way, left: 0, wt: 0 });
+  Object.assign(WK, { near: false, car: false, item: null, ns: null, press: true, camT: 9, look: null });
+  setPh('pier');
+  setPl('swim');
+}
 function pierBegin(L) {
   const mo = onMoto(), X = mo ? MOTO : R, a0 = X.h, [mx, mz] = pw(...mooring(L)), al = Math.cos(a0 - UDIR) >= 0 ? UDIR : UDIR + Math.PI; IN.btn.jump = false;
-  Object.assign(PL, { on: true, L, moto: mo, wet: false, near: null, lean: 0, edge: null, th: 0, x0: X.x, z0: X.z, h0: a0, h1: al, mx, mz, craft: [mx, mz], d: clamp(Math.hypot(X.x - mx, X.z - mz) / 5.5, 0.9, 4.5), way: [], left: 0, wt: 0 });
+  Object.assign(PL, { on: true, L, moto: mo, libre: false, wet: false, near: null, lean: 0, edge: null, th: 0, x0: X.x, z0: X.z, h0: a0, h1: al, mx, mz, craft: [mx, mz], d: clamp(Math.hypot(X.x - mx, X.z - mz) / 5.5, 0.9, 4.5), way: [], left: 0, wt: 0 });
   if (mo) { MOTO.v = 0; MOTO.gas = 0; MOTO.st = 0; MOTO.lean = 0; MOTO.pit = 0; MOTO.seat = 1; }
   else { R.air = null; trick.rotation.set(0, 0, 0); Object.assign(WK, { mix: 0, sp: 0, cr: 0, carry: 0, right: 0, kg: 0, pu: 0, side: 0, bar: 'hand', gear: null, ks: null, none: false, bd: { to: 'feet' }, wg: { to: 'ride' }, stuck: 0 }); Object.assign(R, { toShore: false, gybe: 0, charge: 0, surf: 0, surfOn: false, foilOn: false, state: 'walk' }); }
   Object.assign(WK, { near: false, car: false, item: null, ns: null, press: true, camT: 9, cy: VDIR + Math.PI + 0.55, cp: 0.16, cd: 9, look: null }); setPh('pier'); setPl('moor'); say('AL PANTALÁN<small>amarras y nadas hasta la escalera</small>', 'info', 2);
@@ -187,9 +201,17 @@ function pierDive(dt) {   // lo lleva nado.js
   WK.mix = 1;
   PL.th = NADO.C.th;
   PL.wt = NADO.C.f === 2 ? NADO.C.w : 0;
-  if (q === 'agua') say('¡AL AGUA!<small>vuelves nadando a ' + (PL.moto ? 'la moto' : 'tu material') + '</small>', 'clean', 2.4);
+  if (q === 'agua') say('¡AL AGUA!' + (PL.libre ? '' : '<small>vuelves nadando a ' + (PL.moto ? 'la moto' : 'tu material') + '</small>'), 'clean', 2.4);
   if (q === 'fin') {
     PL.th = Math.PI / 2;
+    if (PL.libre) {   // sigues nadando por tu cuenta
+      const w = PL.wet;
+      pierQuit();
+      PL.wet = w;
+      PL.wait = 1;
+      if (!NAD.entra(R.x, R.z, R.h, '', 0)) landAt(R.x, R.z);
+      return;
+    }
     PL.way = wayBack(...pl(R.x, R.z));
     WK.camT = 9;
     setPl('back');

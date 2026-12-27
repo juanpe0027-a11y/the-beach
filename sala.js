@@ -81,6 +81,7 @@ function netSend(dt) {
     const w3 = o => { const p = o.getWorldPosition(V3()), q = o.getWorldQuaternion(new T.Quaternion()); return [r2(p.x), r2(p.y), r2(p.z), r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; };
     if (window.__SH && (CAR.used || inCar()) && !CAR.who) { const q = CAR.q; st.j = [r2(CAR.x), r2(CAR.y), r2(CAR.z), r3(q.x), r3(q.y), r3(q.z), r3(q.w), r2(CAR.st), r2(CAR.v), CAR.load ? 1 : 0, r2(WK.ph === 'drive' || PL.on && PL.moto && PL.s === 'moor' ? 1 : inCar() && WK.ph !== 'geton' ? CAR.seat : 0), CARS.indexOf(CAR), r2(CAR.K.ski ? CAR.fold : 1), ...SH.j()]; }
     if (window.__SH) SH.manda(st);
+    { const q = window.__APA && APARCADOS.net(); if (q) st.ca = q; }
     if (window.__TW) { const q = __TW.net(), b = __TW.base(); if (q) st.tw = q; if (b) st.tb = b; }
     if (window.__PES) { const q = PES.net(); if (q) { st.pe = q; if (q[0]) st.hid = 1; } } if (window.__APN) { const q = APN.net(), a = ANCLA.net(); if (q) { st.ap = q; st.hid = 1; } if (a) st.an = a; } if (window.__BUC) { const q = BUC.net(); if (q) { st.bu = q; st.hid = 1; } }
     if (window.__KET) { const q = KET.net(); if (q) { st.vl = q; if (q[0] || q[7]) st.hid = 1; } }

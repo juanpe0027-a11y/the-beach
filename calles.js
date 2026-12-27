@@ -221,16 +221,34 @@ function buildCalles() {
   const PC = [0xf2f3f3, 0xf2f3f3, 0xeceeee, 0xb9bdc0, 0xa3a8ac, 0x6c7277, 0x33373b, 0x1a1c1f, 0x9c1f1f, 0x243f6b, 0x3e6f8c, 0x8a7a62], cl = [[], [], []], B4 = i16(D.car);
   const RPT = Object.values(RUTAS).flatMap(r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push([r[i] / 10, r[i + 1] / 10]); return o; }), estorba = (x, z, a) => { const c = Math.cos(a), s = Math.sin(a); return RPT.some(([X, Z]) => { const dx = X - x, dz = Z - z; return Math.abs(dx) < 5 && Math.abs(dz) < 5 && Math.hypot(Math.max(0, Math.abs(c * dx + s * dz) - 2.1), Math.max(0, Math.abs(-s * dx + c * dz) - 0.88)) < 1.0; }); };   // los aparcados que pisan el carril del tráfico (rutas.js), fuera
   // algunos de los sitios son para el cupé de derrapes, que se puede coger (trafico.js); se le deja hueco delante y detrás para salir
-  URB.cup = [1082, 503, 527, 3033, 1543, 81, 215, 206, 176].map(i => ({ x: B4[i * 5] / 10, z: B4[i * 5 + 1] / 10, h: B4[i * 5 + 2] / 1000 }))
+  const CUPES = [[-1341.7, 112.7, 1.451], [-1197.4, 97.2, -1.477], [-904.7, 169.3, 1.536], [-502.2, -53.3, 1.447], [707.9, 289.6, -1.366], [889.3, 329.6, -2.729], [1107.5, 322.9, 1.789],
+    [1228.2, 485.9, 2.008], [1358.1, 359.3, 1.544]];
+  URB.cup = CUPES.map(([x, z, h]) => ({ x, z, h }))
     .map(q => CANET.dentro(q.x, q.z) ? { x: -1271, z: 122, h: 0.05 } : q).filter(q => !estorba(q.x, q.z, q.h)); const deCupe = (x, z) => URB.cup.some(q => { const dx = x - q.x, dz = z - q.z, c = Math.cos(q.h), s = Math.sin(q.h); return Math.abs(-s * dx + c * dz) < 1.3 && Math.abs(c * dx + s * dz) < 7; });
+  // se queda uno de cada dos coches normales; de los que quedan, uno de cada cinco se puede coger (aparcados.js)
+  let turno = 0;
+  const falta = () => turno++ % 2 === 1;
+  const libre = (o, k, h, c, sitio) => { if (turno % 10 === 3) URB.libres.push({ x: o.x, z: o.z, h, k, c, ...sitio }); };
+  URB.libres = [];
+  URB.PC = PC;
   const aparcado = (x, z, a, l = 2.1, w = 0.88) => {   // para que nadie lo atraviese
-    const k = URB.kAuto(x, z), c = Math.cos(a), s = Math.sin(a); if (!URB.autos.has(k)) URB.autos.set(k, []); URB.autos.get(k).push([x, z, c, s, l, w]);
-    for (let u = 0.4 - l; u <= l - 0.3; u += 0.85) for (const v of [-0.45, 0.45]) { const X = x + c * u - s * v, Z = z + s * u + c * v; if (cls(X, Z) === 1) URB.inCell(X, Z, 6); }
+    const au = [x, z, Math.cos(a), Math.sin(a), l, w], cel = [];
+    const k = URB.kAuto(x, z), c = Math.cos(a), s = Math.sin(a); if (!URB.autos.has(k)) URB.autos.set(k, []); URB.autos.get(k).push(au);
+    for (let u = 0.4 - l; u <= l - 0.3; u += 0.85) for (const v of [-0.45, 0.45]) { const X = x + c * u - s * v, Z = z + s * u + c * v; if (cls(X, Z) === 1) { URB.inCell(X, Z, 6); cel.push([X, Z]); } }
+    return { au: [URB.autos.get(k), au], cel };
   };
-  for (const o of [...APARCA.AUTOS, ...CANET.AUTOS]) { if (CANET.salida(o.x, o.z)) continue; if (o.k in cl) cl[o.k].push({ x: o.x, y: gH0(o.x, o.z) + 0.05, z: o.z, ry: -o.h, c: PC[o.c] }); aparcado(o.x, o.z, o.h, o.l, o.w); }
+  for (const o of [...APARCA.AUTOS, ...CANET.AUTOS]) {
+    if (CANET.salida(o.x, o.z) || o.k in cl && falta()) continue;
+    const sitio = aparcado(o.x, o.z, o.h, o.l, o.w);
+    if (!(o.k in cl)) continue;
+    cl[o.k].push({ x: o.x, y: gH0(o.x, o.z) + 0.05, z: o.z, ry: -o.h, c: PC[o.c] });
+    libre(o, o.k, o.h, o.c, sitio);
+  }
   for (let i = 0; i < B4.length; i += 5) {
-    const x = B4[i] / 10, z = B4[i + 1] / 10, a = B4[i + 2] / 1000; if (estorba(x, z, a) || anteEntrada(x, z) || deCupe(x, z) || APARCA.dentro(x, z) || CANET.dentro(x, z) || CANET.salida(x, z)) continue; { const [q, d] = BARF.inv(x, z); if (d > 0 && d < 11.5 && q > 0.5 && q < 18.5) continue; } cl[B4[i + 3]].push({ x, y: gH0(x, z) + 0.04, z, ry: -a, c: PC[B4[i + 4]] });
-    aparcado(x, z, a);
+    const x = B4[i] / 10, z = B4[i + 1] / 10, a = B4[i + 2] / 1000; if (estorba(x, z, a) || anteEntrada(x, z) || deCupe(x, z) || APARCA.dentro(x, z) || CANET.dentro(x, z) || CANET.salida(x, z)) continue; { const [q, d] = BARF.inv(x, z); if (d > 0 && d < 11.5 && q > 0.5 && q < 18.5) continue; }
+    if (falta()) continue;
+    cl[B4[i + 3]].push({ x, y: gH0(x, z) + 0.04, z, ry: -a, c: PC[B4[i + 4]] });
+    libre({ x, z }, B4[i + 3], a, B4[i + 4], aparcado(x, z, a));
   }
   const cm = new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.15, clearcoat: 0.6, clearcoatRoughness: 0.15 }); 
   // de lejos, un coche sencillo (cabe dentro del bueno); el bueno solo se dibuja a menos de cien y pico metros

@@ -76,7 +76,11 @@ const PEL = (() => {
   }
   // ---- el socorrista que viene a curar
   function med(M, dt, t) {
-    const f = M.f, p = M.p; if (!f || !M.st) return false; if (!(f.ko > 0 || f.kk > 0 || f.zv > 0.15 || f.ze > 0 || f.zp > 0 || f.zh > 0)) { if (f.h) f.h.tapa = f.h.gu = 0; return false; }
+    const f = M.f, p = M.p; if (!f || !M.st) return false; if (!(f.ko > 0 || f.kk > 0 || f.zv > 0.15 || f.ze > 0 || f.zp > 0 || f.zh > 0)) {
+      f.x = p.x;
+      f.z = p.z;
+      if (TR.aparta(f, dt)) { p.x = f.x; p.z = f.z; }
+      if (f.h) f.h.tapa = f.h.gu = 0; return false; }
     brazo(f, dt); rea(f, dt); M.t -= dt; p.x = f.x; p.z = f.z; p.h = f.a; p.sp = f.sp; f.cr = 0; psPose(f, dt, t); TR.rotulo(f, f.x, f.inn.position.y + 2.1, f.z, dt); return true;
   }
   // ---- la policía, y los de la terraza
@@ -86,7 +90,8 @@ const PEL = (() => {
   function terraza(f, a, k) { impacto(f.h, a, f.a, k ? 1.1 : 0.8, 0); f.lt = 0; psSay(f, sel(['¡Oiga, que estoy comiendo!', '¡Será posible!', '¡Camarera, este me pega!', '¡Pero bueno!']), 2.6); if (f.obS && !(f.obS.ob && Math.hypot(f.obS.x - f.obS.x0, f.obS.z - f.obS.z0) > 0.35)) TR.lanza(f.obS, Math.cos(a) * 2.4, Math.sin(a) * 2.4); }
   // ---- a quien va en coche, en moto o en patinete: se baja (o lo bajas)
   function coche(c, a, k) {
-    if (!c.onT || c.who) return; const moto = c.K.bike || c.K.pie; c.n = (c.n || 0) + 1; c.used = true; TR.coge(c); const f = TR.ECH.find(q => q.est && q.c === c); if (!f) return; limpia(f); f.zira = 1; f.te = 9; if (moto) { dale(f, a, k, true); VID.golpe({ f }, k, a, true); } else enfada(f);
+    if (c.pas) { PASEANTES.tira(c.pas, Math.cos(a) * 3, Math.sin(a) * 3); return; }   // uno que va en bici
+    if (!c.onT || c.who) return; const moto = c.K.bike || c.K.pie; c.n = (c.n || 0) + 1; c.used = true; TR.coge(c); const f = TR.ECH.find(q => q.est && q.c === c); if (!f) return; limpia(f); f.zira = 1; f.te = 9; c.tum = !!moto; if (moto) { dale(f, a, k, true); VID.golpe({ f }, k, a, true); } else enfada(f);
   }
   const roba = c => { const f = TR.ECH.find(q => q.est && q.c === c); if (f) { limpia(f); f.zira = Math.random() < 0.7 ? 1 : 0; } };
   // ---- los del mar: al agua
@@ -129,6 +134,10 @@ const PEL = (() => {
       for (const f of [...TERRAZA.FIG, TERRAZA.cam()]) if (f) { f.bar = 1; v2(f); }
       { for (const S of CTL.SITIOS) for (const p of S.cops) if (p.fig && p.s === 'run') v2(cop(p, S)); for (const u of UNITS) if (!u.hid) for (const p of u.cops) if (p.fig && p.s === 'run') v2(cop(p, null)); }
       for (const c of CARS) if (c.tra && c.onT && !c.who && Math.abs(c.v) < 4.2 && Math.abs(c.x - R.x) < 5 && Math.abs(c.z - R.z) < 5) { const C = CAR; CAR = c; const [a, b] = carLocal(R.x, R.z); CAR = C; if (Math.abs(a) < c.K.l + 0.5 && Math.abs(b) < c.K.w + 1.15) { const d = Math.atan2(c.z - R.z, c.x - R.x); ve(R.x + Math.cos(d) * 0.9, R.z + Math.sin(d) * 0.9, { c }); } }
+    }
+    if (!nada && window.__PAS) for (const f of PASEANTES.CU) if (f.w && f.w.bici && Math.hypot(f.x - R.x, f.z - R.z) < 2.6) {
+      const d = Math.atan2(f.z - R.z, f.x - R.x);
+      ve(R.x + Math.cos(d) * 0.9, R.z + Math.sin(d) * 0.9, { c: f.co ||= { pas: f, K: {} } });
     }
     if (window.__GMAR) for (const k of GMAR.L) if (k.on && k.V && Math.hypot(k.x - R.x, k.z - R.z) < 3) { const d = Math.atan2(k.z - R.z, k.x - R.x); ve(R.x + Math.cos(d), R.z + Math.sin(d), { k }); }
     for (const id in NET.peers) {   // los de la sala que van montados o por el agua

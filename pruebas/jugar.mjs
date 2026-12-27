@@ -171,6 +171,21 @@ async function empieza() {
     ['todo lo que se conduce tiene quien lo devuelva', ``, 300, `CARS.every(c=>c.pol||c.ctl||c.papel||RCG.L.some(q=>q.c===c))`],
     ['el velero, al devolver el timón lejos, vuelve navegando y sin saltos', `KET.salta();KET.S.anc=null;KET.on.seat&&KET.timon();KET.put(900,-620);KET.S.v=4;KET.S.anc=null;KET.on.seat||KET.timon();window.__kv=0;let a=KET.S,p=[a.x,a.z],t=GAME.t;window.__ki=setInterval(()=>{const d=GAME.t-t;if(d>.05){__kv=Math.max(__kv,Math.hypot(a.x-p[0],a.z-p[1])/d);p=[a.x,a.z];t=GAME.t}},100)`, 6000, `(clearInterval(__ki),__kv>1&&__kv<9&&KET.on.seat>0&&!KET.S.moor)`],
     ['la pareja de la torre 1 habla con el socorrista', `setPh('free');landAt(-876,-81)`, 5000, `!!PAREJA.F.v&&!!PAREJA.F.m&&PAREJA.Q.i>=0`],
+    ['coches aparcados: uno de cada cinco se coge', `if(PL.on)pierQuit();setPh('free');{const p=URB.libres.find(p=>p.k<3&&!p.us&&p.x<-1300&&p.x>-1450),q=nearestSpot(p.x-Math.sin(p.h)*2,p.z+Math.cos(p.h)*2,canWalk,9);window.__pl=p;landAt(...q)}
+      setTimeout(()=>{const c=APARCADOS.LUG.map(i=>CARS[i]).find(c=>c.pk===__pl);window.__co=c;if(c){CAR=c;beginCar()}},900)`, 5500, `__co&&CAR===__co&&WK.ph==='drive'&&__pl.us===1`],
+    ['y al dejarlo lejos vuelve a su plaza', `IN.kb.KeyW=true;setTimeout(()=>{IN.kb.KeyW=false;CAR.v=0;setPh('free');landAt(-700,20);__co.sola=60},1500)`, 3500, `!__co.pk&&__pl.us===0&&__co.hid`],
+    ['la gente de la playa se aparta del coche y no hay atropellos', `{const g=GENTE.filter(g=>!g.no&&!g.la&&canWalk(g.o.x+14,g.o.z)&&canWalk(g.o.x+7,g.o.z))[3],c=JEEP;window.__g=g;window.__gx=[g.o.x,g.o.z];window.__gm=0;landAt(g.o.x+14,g.o.z);
+      Object.assign(c,{x:g.o.x+14,z:g.o.z+.1,h:Math.PI,vh:Math.PI,v:9,used:true,seat:1,off:false});CAR=c;setPh('drive');IN.kb.KeyW=true;
+      window.__gi=setInterval(()=>{__gm=Math.max(__gm,Math.hypot(g.o.x-__gx[0],g.o.z-__gx[1]))},30)}`, 2600, `(clearInterval(__gi),IN.kb.KeyW=false,__gm>.8&&!(__g.ko>0)&&!(__g.kk>0))`],
+    ['un golpe fuerte tira al de la moto, y la moto se queda', `{const c=CARS.find(c=>c.tra&&c.onT&&c.K.bike&&!c.K.pie),j=JEEP;window.__mo=c;const a=c.h;Object.assign(j,{x:c.x-Math.cos(a)*7,z:c.z-Math.sin(a)*7,h:a,vh:a,v:17,used:true,seat:1});CAR=j;R.x=j.x;R.z=j.z;setPh('drive');IN.kb.KeyW=true}`,
+      2500, `(IN.kb.KeyW=false,!__mo.onT&&__mo.tum&&TR.ECH.some(f=>f.c===__mo&&f.est))`],
+    ['y al de la bici, que deja la bici para quien la quiera', `setPh('free');{const w=PASEANTES.V.find(w=>w.bici&&Math.abs(w.x)<9e3);landAt(w.x+4,w.z+4);window.__w=w;setTimeout(()=>{const f=__w.cu;window.__f=f;if(!f)return;const j=JEEP,a=f.a;
+      Object.assign(j,{x:f.x-Math.cos(a)*6,z:f.z-Math.sin(a)*6,h:a,vh:a,v:15,seat:1});CAR=j;setPh('drive');IN.kb.KeyW=true},2500)}`, 5500,
+      `(IN.kb.KeyW=false,JEEP.v=0,__f&&__w.no>0&&APARCADOS.LUG.some(i=>CARS[i].pk&&CARS[i].pk.k===3))`],
+    ['y se monta en bici', `setPh('free');{const c=APARCADOS.LUG.map(i=>CARS[i]).find(c=>c.pk&&c.pk.k===3);window.__b=c;JEEP.x+=40;landAt(c.x+1,c.z+1);CAR=c;beginCar();setTimeout(()=>IN.kb.KeyW=true,3200)}`, 6500, `(IN.kb.KeyW=false,CAR===__b&&WK.ph==='drive'&&__b.v>1)`],
+    ['nadando hasta la escalera del Pantalán: sale SUBIR y se trepa', `if(PL.on)pierQuit();setPh('free');{const p=pw(LADS[2].u+6,LADS[2].e+8);NAD.entra(p[0],p[1],0,'',0)}PL.wait=0;setTimeout(()=>{window.__es=!bLad.hidden;bLad.click()},900)`,
+      17000, `__es&&PL.on&&PL.s==='top'&&R.y>7`],
+    ['y de un salto, otra vez al agua y a nadar', `PL.a=VDIR;R.h=VDIR;[R.x,R.z]=pw(LADS[2].u,LADS[2].e+2.6);NADO.salta(VDIR,(x,z)=>surfaceH(x,z,GAME.t),{hondo:2});setPl('dive')`, 7000, `!PL.on&&WK.ph==='nado'`],
     ['por debajo del Pantalán, a lo largo, en moto de agua', `{const m=MOTOS[0];CAR=MOTO=m;m.onT=false;R.state='walk';m.v=0;[m.x,m.z]=pw(1118,0);m.h=m.vh=UDIR+Math.PI;m.seat=1;m.p0=[m.x,m.z];setPh('drive');VIC.wait=1e9;IN.kb.KeyW=true}`, 6000,
       `(IN.kb.KeyW=false,CAR.v=0,pl(CAR.x,CAR.z)[0]<1098&&Math.abs(pl(CAR.x,CAR.z)[1])<4&&camera.position.y<4.8&&(setPh('free'),true))`],
     ['y el velero no cabe por debajo, ni la moto atraviesa un pilar', ``, 100, `KET.hits(...pw(1000,0),0)&&PIER.pies.every(q=>solidAt(...pw(...q),'moto'))`],

@@ -102,10 +102,8 @@ const PASEANTES = (() => {
     m(cuadro(c), 0, 0);
     return Object.assign(g, { ru: [m(rueda, -0.52, RB), m(rueda, 0.52, RB)], bi: m(biela, -0.09, 0.3) });
   }
-  function pedalea(f, dt, t) {
-    const h = f.h, a = h.thigh || 0.43, b = h.shin || 0.43, p = f.ped, B = f.bici;
-    for (const r of B.ru) r.rotation.z = -f.rod;
-    B.bi.rotation.z = -p;
+  const COLB = [0x2f8f86, 0xc4552a, 0xe6e3da, 0x2b4f8c];
+  function piernas(p, a, b) {   // la postura de quien pedalea; p: la vuelta que llevan los pedales
     for (const [H, K, F, To, s] of [[J.hF, J.kF, J.fF, J.toeF, -1], [J.hB, J.kB, J.fB, J.toeB, 1]]) {   // +X del cuerpo cae en −Z de la bici
       const z = -0.09 + s * 0.17 * Math.cos(p), y = 0.3 - s * 0.17 * Math.sin(p);
       H.set(-s * 0.09, 1.0, -0.25);
@@ -123,6 +121,12 @@ const PASEANTES = (() => {
       psElb(J[E], J[S_], J[A], s, 0.09, -0.05, -0.02);
     }
     J.gF = J.gB = 0.85;
+  }
+  function pedalea(f, dt, t) {
+    const h = f.h, B = f.bici;
+    for (const r of B.ru) r.rotation.z = -f.rod;
+    B.bi.rotation.z = -f.ped;
+    piernas(f.ped, h.thigh || 0.43, h.shin || 0.43);
     f.inn.position.set(f.x, groundH(f.x, f.z), f.z);
     f.inn.rotation.set(0, -f.a, 0, 'YXZ');
     f.inn.updateMatrixWorld(true);
@@ -140,7 +144,7 @@ const PASEANTES = (() => {
       ...(c > 0.72 ? { gorra: [0x23303f, 0xe8e4d8, 0x8c2a22][i % 3] } : {}), sz: [0.94 + 0.09 * c, 0.95 + 0.1 * az(i + 9)], pose: conPerro });
     if (!f) return false;
     f.esBici = i % 4 === 2 && CU.filter(q => q.esBici).length < NB;
-    if (f.esBici) f.inn.add(f.bici = bici([0x2f8f86, 0xc4552a, 0xe6e3da, 0x2b4f8c][i % 4]));
+    if (f.esBici) f.inn.add(f.bici = bici(COLB[f.col = CU.length % 4]));
     f.inn.visible = false;
     if (POCOS) f.inn.traverse(o => { o.castShadow = false; });
     CU.push(f);
@@ -157,10 +161,11 @@ const PASEANTES = (() => {
     for (const w of V) {
       donde(w, S.t, w);
       w.d = Math.hypot(w.x - cx, w.z - cz);
+      if (w.no && S.n > w.no && w.d > CERCA) w.no = 0;
       if (w.cu && w.d > CERCA * 1.18) suelta(w);
     }
     if (CU.length < NC && V.some(w => w.d < (S.n % 24 ? 25 : 160) && !w.cu) && (RIDERS.kai || RIDERS.leo)) nace(CU.length);
-    for (const w of V.filter(q => q.d < CERCA && !q.cu).sort((a, b) => a.d - b.d)) {
+    for (const w of V.filter(q => q.d < CERCA && !q.cu && !q.no).sort((a, b) => a.d - b.d)) {
       let f = CU.find(q => !q.w && q.esBici === w.bici);
       if (!f) {   // si no queda, el que esté bastante más lejos deja el suyo
         const m = CU.filter(q => q.w && q.esBici === w.bici).sort((a, b) => b.w.d - a.w.d)[0];
@@ -169,7 +174,7 @@ const PASEANTES = (() => {
         f = m;
       }
       w.cu = f;
-      Object.assign(f, { w, x: w.x, z: w.z, a: Math.atan2(w.dz, w.dx), sp: w.v, ped: w.id, rod: 0, dog: null });
+      Object.assign(f, { w, x: w.x, z: w.z, a: Math.atan2(w.dz, w.dx), sp: w.v, ped: w.id, rod: 0, dog: null, qx: 0, qz: 0 });
       f.ride = w.bici ? pedalea : null;
       f.inn.visible = true;
       if (w.perro) ata(f, w);
@@ -226,7 +231,7 @@ const PASEANTES = (() => {
       IM[k].setColorAt(N[k]++, C.set(c));
     };
     for (const w of V) {
-      if (w.cu || w.d > LEJOS) continue;
+      if (w.cu || w.no || w.d > LEJOS) continue;
       donde(w, S.t, w);
       O.position.set(w.x, groundH(w.x, w.z), w.z);
       O.rotation.set(0, -Math.atan2(w.dz, w.dx), 0);
@@ -251,15 +256,42 @@ const PASEANTES = (() => {
   //  CADA FOTOGRAMA
   // =====================================================================================
   const p0 = {}, ma = V3(), mb = V3();
+  function tira(f, vx, vz) {   // el de la bici, al suelo: la suya queda tumbada y se puede coger (aparcados.js)
+    const w = f.w, { x, z, a } = f, c = APARCADOS.bici(x, z, a, f.col);
+    if (!c) return;
+    suelta(w);
+    w.no = S.n + 5400;   // ese no vuelve a pasar en un buen rato
+    c.quien = w.id % 7;
+    TR.tira(c, vx, vz);
+  }
+  function coche(f, w, dt) {   // tu coche contra uno que va en bici: si es fuerte, lo tira (true); si no, lo echa a un lado
+    if (WK.ph !== 'drive' || CAR.K.ski || Math.abs(CAR.x - f.x) > 6 || Math.abs(CAR.z - f.z) > 6) return false;
+    const [a, b] = carLocal(f.x, f.z), L = CAR.K.l + 0.6, W = CAR.K.w + 0.35;
+    if (Math.abs(a) > L || Math.abs(b) > W) return false;
+    const vx = Math.cos(CAR.vh) * CAR.v, vz = Math.sin(CAR.vh) * CAR.v;
+    if (Math.abs(CAR.v) > 3 && Math.hypot(vx - p0.dx * f.sp, vz - p0.dz * f.sp) > 4.5) {
+      tira(f, vx * 0.8, vz * 0.8);
+      CAR.v *= 0.93;
+      return true;
+    }
+    const m = (b < 0 ? -1 : 1) * Math.min(W - Math.abs(b), 9 * dt);
+    f.qx -= Math.sin(CAR.h) * m;
+    f.qz += Math.cos(CAR.h) * m;
+    return false;
+  }
   function anda(f, dt, t) {
     const w = f.w, l = w.bici ? 5 : 2.6;
     donde(w, S.t, p0);
     const rx = R.x - f.x, rz = R.z - f.z, de = rx * p0.dx + rz * p0.dz, la = rz * p0.dx - rx * p0.dz;   // si estás en medio, se aparta
     const quita = GAME.running && de > -0.6 && de < l && Math.abs(la - 0) < 0.85 && !inCar() ? (la > 0 ? -1 : 1) * 0.95 : 0;
     w.ev += (quita - w.ev) * amort(dt, quita ? 4 : 1.2);
-    const k = amort(dt, 8), x0 = f.x, z0 = f.z;
-    f.x += (p0.x - f.x) * k;
-    f.z += (p0.z - f.z) * k;
+    if (w.bici && coche(f, w, dt)) return;
+    const q = w.bici ? null : TR.esquiva(f, dt), k = amort(dt, 8), x0 = f.x, z0 = f.z, v = q ? 1 : 1 - amort(dt, 0.9);
+    if (q) { f.x += q[0]; f.z += q[1]; f.qx += q[0]; f.qz += q[1]; }   // lo que se ha apartado de un coche, y vuelve poco a poco
+    f.qx *= v;
+    f.qz *= v;
+    f.x += (p0.x + f.qx - f.x) * k;
+    f.z += (p0.z + f.qz - f.z) * k;
     f.a += angDiff(f.a, Math.atan2(p0.dz, p0.dx)) * amort(dt, 5);
     f.sp += (Math.min(6, Math.hypot(f.x - x0, f.z - z0) / Math.max(dt, 0.001)) - f.sp) * amort(dt, 6);
     f.rod += f.sp * dt / RB;
@@ -293,6 +325,6 @@ const PASEANTES = (() => {
     if (S.n % (POCOS ? 4 : 2) === 0) lejos();
     if (dt > 0) for (const f of CU) if (f.w) anda(f, dt, t);
   }
-  return { S, RU, V, CU, DOG, IM, tick, donde };
+  return { S, RU, V, CU, DOG, IM, tick, donde, tira, bici, piernas, COLB };
 })();
 window.__PAS = PASEANTES;

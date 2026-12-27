@@ -85,11 +85,31 @@ const TRA = [], TR = (() => {
   }
   const pisa = (x, z) => { const c = groundC(x, z); return c !== G_.BUILD && c !== G_.ROCK && c !== G_.BASIN && groundH(x, z) > -0.35 && !urbSolid(x, z); };
   const anda = (f, a, s) => { const x = f.x + Math.cos(a) * s, z = f.z + Math.sin(a) * s; if (!pisa(x, z)) return false; f.x = x; f.z = z; return true; };
-  function aparta(f, dt) {   // si se le viene encima un coche, salta a un lado
-    if (WK.ph !== 'drive' || CAR.K.ski) return false; const c = CAR, [a, b] = carLocal(f.x, f.z), v = Math.abs(c.v), g = c.v < 0 ? -1 : 1, W = c.K.w + 0.45, L = c.K.l + 0.35, h = Math.cos(c.h), s = Math.sin(c.h); f.jig = Math.max(0, (f.jig || 0) - dt); if (!f.jig) f.js = b < 0 ? -1 : 1; let q = b, hit = false; if (Math.abs(a) > 26) f.torpe = undefined; else if (f.torpe === undefined) f.torpe = Math.random() < 0.45;   // no todos llegan a apartarse
-    if (!f.torpe && v > 2.5 && a * g > -c.K.l && a * g < c.K.l + 1.5 + v * 0.8 && Math.abs(b) < W + 0.7) { q += f.js * 5.4 * dt; if (!f.jig) { f.jig = 0.55; habla(f, QUITA); } hit = true; }
-    if (Math.abs(a) < L && Math.abs(b) < W) { if (v > 3.4) { VID.atropella(f); return true; } q = f.js * Math.min(W, Math.abs(b) + 9 * dt); hit = true; }
-    if (!hit) return false; const x = c.x + h * a - s * q, z = c.z + s * a + h * q; if (pisa(x, z)) { f.x = x; f.z = z; } psTurn(f, Math.atan2(h * f.js, -s * f.js), dt, 11); f.sp = lerp(f.sp, v > 2.5 ? 4.4 : 0.8, clamp(dt * 9, 0, 1)); return true;
+  function esquiva(f, dt) {   // tu coche contra f (lo que tenga x, z): lo que se aparta en este fotograma y si va con prisa, o nada
+    if (WK.ph !== 'drive' || CAR.K.ski || Math.abs(CAR.x - f.x) > 32 || Math.abs(CAR.z - f.z) > 32) return null;
+    const c = CAR, [a, b] = carLocal(f.x, f.z), v = Math.abs(c.v), g = c.v < 0 ? -1 : 1, W = c.K.w + 0.5, L = c.K.l + 0.4, h = Math.cos(c.h), s = Math.sin(c.h);
+    f.jig = Math.max(0, (f.jig || 0) - dt);
+    if (!f.jig) f.js = b < 0 ? -1 : 1;
+    const viene = v > 2.5 && a * g > -c.K.l && a * g < c.K.l + 2 + v * 0.9 && Math.abs(b) < W + 0.8, toca = Math.abs(a) < L && Math.abs(b) < W;
+    if (!viene && !toca) return null;
+    if (viene && !f.jig) { f.jig = 0.7; if (f.inn) habla(f, QUITA); }
+    let m = 0;
+    for (const lado of [f.js, -f.js]) {   // si por ese lado hay una pared, por el otro
+      m = (viene ? 6.5 : 0) * dt;
+      if (toca) m = Math.max(m, Math.min(W - b * lado, (v > 3.4 ? 26 : 9) * dt));
+      m *= lado;
+      if (pisa(f.x - s * m, f.z + h * m)) { f.js = lado; return [-s * m, h * m, viene]; }
+    }
+    return null;
+  }
+  function aparta(f, dt) {   // si se le viene encima un coche, salta a un lado: a nadie se le atropella
+    const q = esquiva(f, dt);
+    if (!q) return false;
+    f.x += q[0];
+    f.z += q[1];
+    psTurn(f, Math.atan2(q[1], q[0]), dt, 11);
+    f.sp = lerp(f.sp, q[2] ? 4.4 : 0.8, clamp(dt * 9, 0, 1));
+    return true;
   }
   // ---- los que pasean: uno cada pocos metros por los dos paseos, y de cada tres, uno por la orilla. Cada cuerpo se reutiliza lejos
   const NB = IS_MOBILE ? 5 : 8, PASEO = [], CUERPO = [], VISTO = IS_MOBILE ? 75 : 110;
@@ -193,12 +213,33 @@ const TRA = [], TR = (() => {
     c.bx *= k; c.bz *= k; if (v > 2 && Math.random() < dt * 20) emit(x, groundH(x, z) + 0.1, z, Math.random() - 0.5, 0.7, Math.random() - 0.5, 0.35, 0.6); return [vx, vz, c.bh * dt];
   }
   // tú contra los demás vehículos y contra los muebles (lo llama updateJeep antes de moverte)
+  function tira(c, vx, vz) {   // quien va en c (moto, patinete o bici) se cae, y ella queda tumbada para quien la quiera
+    const v = Math.hypot(vx, vz);
+    c.n = (c.n || 0) + 1;
+    c.used = true;
+    if (c.tra && c.onT) coge(c); else echa(c);
+    Object.assign(c, { tum: true, bx: vx * 0.7, bz: vz * 0.7, bh: (Math.random() - 0.5) * 3 });
+    const f = ECH.find(q => q.est && q.c === c);
+    sfxThump(75, 0.5, 0.2);
+    sfxBurst(0.2, 2600, 400, 0.25);
+    if (!f) return;
+    PEL.limpia(f);
+    f.te = 9;
+    f.zira = 1;
+    VID.tumba(f, Math.atan2(vz, vx), Math.max(3, v), 7);
+  }
   const empuja = o => !(o.K.ski || o.pol || o.npc || o.who);
   function choca(dt) {
     const c = CAR, vx = Math.cos(c.vh) * c.v, vz = Math.sin(c.vh) * c.v; c.cg = Math.max(0, (c.cg || 0) - dt);
     for (const o of CARS) {
       if (o === c || !empuja(o) || Math.abs(o.x - c.x) > 7 || Math.abs(o.z - c.z) > 7) continue; const q = roce(c, c.x + vx * dt, c.z + vz * dt, c.h, o); if (!q) continue;
       const [e, nx, nz, pl] = q, mA = masa(c.K), mB = masa(o.K), ov = o.onT && !o.bt ? o.v : 0, rel = (vx - (o.bx || 0) - Math.cos(o.h) * ov) * nx + (vz - (o.bz || 0) - Math.sin(o.h) * ov) * nz;
+      if (rel > 4.5 && o.K.bike && o.tra && o.onT) {   // un golpe fuerte a uno que va en moto o en patinete: al suelo, y la moto se queda ahí
+        const I = rel * 1.2 / (mA + mB);
+        tira(o, nx * I * mA, nz * I * mA);
+        c.v *= 1 - 0.3 * mB / (mA + mB);
+        continue;
+      }
       if (rel > 0.25) {
         const I = rel * 1.2, kb = I * mA / (mA + mB), w = (Math.cos(o.h) * nz - Math.sin(o.h) * nx) * pl * kb * 0.28; golpea(o, nx * kb, nz * kb, w); c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), 0.75 * I * mB / (mA + mB) * Math.abs(Math.cos(c.vh) * nx + Math.sin(c.vh) * nz)); if (rel > 1.5) { const f = rel * 0.5 * mB / (mA + mB); bota(-nx * f, -nz * f, (Math.cos(c.h) * nz - Math.sin(c.h) * nx) * -Math.min(0.7, rel * 0.05)); }
         if (!c.cg) { c.cg = 0.35; const f = clamp(rel / 9, 0.12, 1); sfxThump(62, 0.55 * f, 0.22); sfxBurst(0.16 + 0.2 * f, 2600, 220, 0.3 * f); if (rel > 5) sfxBurst(0.3, 6500, 1800, 0.1 * f); if (o.tra && o.onT) manda('g', CARS.indexOf(o), r2(nx * kb), r2(nz * kb), r2(w)); }
@@ -254,7 +295,7 @@ const TRA = [], TR = (() => {
     for (const c of TRA) {
       if (c.onT && !c.who) { circula(c, dt, t); continue; }
       const d = Math.hypot(camera.position.x - c.x, camera.position.z - c.z), mio = CAR === c && inCar(), va = mio && WK.ph === 'drive' || c.who; c.m.g.visible = d < LEJOS || mio; if (c.m.drv) c.m.drv.visible = false; if (c.rid) c.rid.inn.visible = false; if (c.label) c.label.visible = false;
-      c.lean = lerp(c.lean, c.K.bike ? va ? clamp(c.v * c.v * Math.tan(c.st) / (c.K.ax * 2.2) / 9.8, -0.6, 0.6) : -0.13 : 0, clamp(dt * 7, 0, 1)); if (mio || c.who || WK.ph === 'pass' && CAR === c) { c.dejado = 0; continue; }
+      c.lean = lerp(c.lean, c.K.bike ? va ? clamp(c.v * c.v * Math.tan(c.st) / (c.K.ax * 2.2) / 9.8, -0.6, 0.6) : c.tum ? 1.25 : -0.13 : 0, clamp(dt * 7, 0, 1)); if (va || c.onT) c.tum = false; if (mio || c.who || WK.ph === 'pass' && CAR === c) { c.dejado = 0; continue; }
       // abandonado y lejos: vuelve a circular con su dueño
       c.dejado = (c.dejado || 0) + dt; if (c.dejado > (c.used ? 90 : 150) && d > 130 && Math.hypot(R.x - c.x, R.z - c.z) > 130 && SH.solo(c.x, c.z, 130)) { if (c.used) c.n = (c.n || 0) + 1; if (c.casa) { Object.assign(c, { ...c.casa, vh: c.casa.h, v: 0, st: 0, used: false, dejado: 0, bx: 0, bz: 0, bh: 0 }); continue; } const tt = mod(ahora() + c.fase * c.ruta.T, c.ruta.T), p = en(c.ruta, tt); Object.assign(c, { onT: true, tgt: null, dejado: 0, bt: 0, tt, ox: 0, oz: 0, oh: 0, bx: 0, bz: 0, bh: 0, x: p[0], z: p[1], h: p[2] }); }
     }
@@ -360,6 +401,6 @@ const TRA = [], TR = (() => {
     }
   }
   const solido = (x, z) => PEL.solido(x, z) || [...CUERPO, ...ECH].some(f => f && (f.w || f.est) && f.inn.visible && Math.hypot(f.x - x, f.z - z) < 0.42 && Math.hypot(f.x - R.x, f.z - R.z) > Math.hypot(f.x - x, f.z - z));
-  return { tick, tras, sitio, coge, echa, choca, empuja, blanco, colleja, pega, net, solido, RT, PASEO, CUERPO, ECH, MU, en, lanza, golpea, LOOK, monta, pose, sentado, pinta, anda, pisa, habla, coloca, manda, recibeG, rotulo, aparta, planta, apunta: g => { g.t = 0; if (!DADOS.includes(g)) DADOS.push(g); } };
+  return { tick, tras, sitio, coge, echa, choca, empuja, blanco, colleja, pega, net, solido, RT, PASEO, CUERPO, ECH, MU, en, lanza, golpea, LOOK, monta, pose, sentado, pinta, anda, pisa, habla, coloca, manda, recibeG, rotulo, aparta, esquiva, tira, planta, apunta: g => { g.t = 0; if (!DADOS.includes(g)) DADOS.push(g); } };
 })();
 window.__TR = TR;

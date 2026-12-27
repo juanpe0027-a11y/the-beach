@@ -122,6 +122,7 @@ function aparcadoYa(c) {
   return false;
 }
 function settleCar(dt) {
+  if (CAR.apa && !CAR.pk) return;   // un hueco vacío (aparcados.js)
   if (CAR.who && CAR.fol) { SH.pinta(CAR); return; }   // lo conduce otro de la sala (compartir.js)
   if (CAR.K.bug) { BUGGYS.posa(CAR, dt, CAR === CARU && WK.ph === 'drive'); return; }   // los del circuito llevan su suspensión (buggys.js)
   if (CAR.K.cross) { MOTOX.posa(CAR, dt, CAR === CARU && WK.ph === 'drive'); return; }   // las de motocross saltan (motocross.js)

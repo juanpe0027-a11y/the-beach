@@ -32,8 +32,15 @@
   const curva = P => x => { if (x <= P[0][0]) return P[0][1]; let i = 0; while (i < P.length - 2 && x > P[i + 1][0]) i++; const [x0, y0] = P[i], [x1, y1] = P[i + 1], k = clamp((x - x0) / (x1 - x0), 0, 1), s = j => { const a = P[Math.max(0, j - 1)], b = P[Math.min(P.length - 1, j + 1)]; return (b[1] - a[1]) / (b[0] - a[0]); }, h = x1 - x0, k2 = k * k, k3 = k2 * k; return (2 * k3 - 3 * k2 + 1) * y0 + (k3 - 2 * k2 + k) * h * s(i) + (3 * k2 - 2 * k3) * y1 + (k3 - k2) * h * s(i + 1); };
 
   const LIG = IS_MOBILE, Q = (a, b) => LIG ? b : a;   // Q(ordenador, móvil)
-  function coche(e) {
+  function rueda(G, e, x, y, z, s) {   // s: de qué lado
+    const r = e.r;
+    const goma = new T.LatheGeometry([[0.66, -0.5], [0.93, -0.5], [0.99, -0.36], [1, 0], [0.99, 0.36], [0.93, 0.5], [0.66, 0.5]].map(p => new T.Vector2(p[0] * r, p[1] * e.rw)), Q(26, 16)); goma.rotateX(Math.PI / 2);
+    const f = z + s * e.rw * 0.34; G.pieza(goma, M.goma, [x, y, z]); G.pieza(new T.CylinderGeometry(r * 0.68, r * 0.68, 0.02, Q(22, 12)), M.disco, [x, y, z + s * e.rw * 0.14], [Math.PI / 2, 0, 0]); G.pieza(new T.TorusGeometry(r * 0.66, r * 0.045, Q(6, 3), Q(26, 16)), M.llanta, [x, y, z + s * e.rw * 0.44]); G.pieza(new T.CylinderGeometry(r * 0.15, r * 0.17, 0.05, Q(12, 6)), M.llanta, [x, y, f], [Math.PI / 2, 0, 0]);
+    for (let k = 0; k < e.radios; k++) { const a = k / e.radios * TAU + x; G.pieza(new T.BoxGeometry(r * 0.56, r * (e.radios > 6 ? 0.075 : 0.17), 0.025), M.llanta, [x + Math.cos(a) * r * 0.38, y + Math.sin(a) * r * 0.38, f], [0, 0, a]); }
+  }
+  function coche(e, parte) {   // entero, o por partes para los que se conducen: 'cuerpo', o la rueda de un lado (-1 o 1)
     const G = new Malla(), { X, hw, r, ej, bajo } = e, arc = r + 0.055, alto = curva(e.hombro), an = x => hw * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(x) / X, 8)), 1 / 3.6), CO = X * 0.86;
+    if (typeof parte === 'number') { rueda(G, e, 0, 0, 0, parte); return G.hecha(); }
     // ---- el contorno en planta, del centro del morro al centro de la cola
     const xs = new Set(); for (let x = CO; x >= -CO; x -= Q(0.075, 0.2)) xs.add(+x.toFixed(3)); for (const j of e.juntas) for (const d of [-0.007, 0.007]) xs.add(+(j + d).toFixed(3)); for (const w of ej) for (let k = 0; k <= Q(12, 7); k++) xs.add(+(w + arc * Math.cos(k / Q(12, 7) * Math.PI)).toFixed(3));
     const lado = [...xs].sort((a, b) => b - a).filter((x, i, L) => !i || L[i - 1] - x > 0.006), PL = [], punta = z => X * Math.pow(Math.max(0, 1 - Math.pow(z / hw, 3.6)), 1 / 8);
@@ -70,11 +77,7 @@
 
     // ---- bajos, ruedas, retrovisores, tiradores, matrículas y barras
     G.pieza(new T.BoxGeometry(X * 1.66, 0.4, hw * 2 - 0.52), M.junta, [0, bajo + 0.22, 0]); const caja = LIG ? (a, b, c) => new T.BoxGeometry(a, b, c) : COCHES.rb;
-    const goma = new T.LatheGeometry([[0.66, -0.5], [0.93, -0.5], [0.99, -0.36], [1, 0], [0.99, 0.36], [0.93, 0.5], [0.66, 0.5]].map(p => new T.Vector2(p[0] * r, p[1] * e.rw)), Q(26, 16)); goma.rotateX(Math.PI / 2);
-    for (const x of ej) for (const s of [-1, 1]) {
-      const z = s * (hw - e.rw / 2 - 0.02), f = z + s * e.rw * 0.34; G.pieza(goma, M.goma, [x, r, z]); G.pieza(new T.CylinderGeometry(r * 0.68, r * 0.68, 0.02, Q(22, 12)), M.disco, [x, r, z + s * e.rw * 0.14], [Math.PI / 2, 0, 0]); G.pieza(new T.TorusGeometry(r * 0.66, r * 0.045, Q(6, 3), Q(26, 16)), M.llanta, [x, r, z + s * e.rw * 0.44]); G.pieza(new T.CylinderGeometry(r * 0.15, r * 0.17, 0.05, Q(12, 6)), M.llanta, [x, r, f], [Math.PI / 2, 0, 0]);
-      for (let k = 0; k < e.radios; k++) { const a = k / e.radios * TAU + x; G.pieza(new T.BoxGeometry(r * 0.56, r * (e.radios > 6 ? 0.075 : 0.17), 0.025), M.llanta, [x + Math.cos(a) * r * 0.38, r + Math.sin(a) * r * 0.38, f], [0, 0, a]); }
-    }
+    if (parte !== 'cuerpo') for (const x of ej) for (const s of [-1, 1]) rueda(G, e, x, r, s * (hw - e.rw / 2 - 0.02), s);
     const bola = new T.SphereGeometry(1, Q(14, 8), Q(10, 6)); for (const s of [-1, 1]) {
       const x = xa - 0.28, y = alto(x) + 0.09; G.pieza(bola, M.chapa, [x, y, s * (hw + 0.075)], [0, s * 0.18, 0], [0.075, 0.068, 0.115]); G.pieza(caja(0.05, 0.025, 0.12, 0.01), M.negro, [x + 0.01, y - 0.05, s * (hw - 0.02)]); G.pieza(caja(0.012, 0.1, 0.17, 0.004), M.cristal, [x - 0.068, y, s * (hw + 0.075)], [0, s * 0.18, 0]);
       for (const t of e.tiradores) G.pieza(caja(0.17, 0.024, 0.03, 0.01), M.chapa, [t, e.nervio + 0.045, s * (an(t) + 0.002)]); if (e.barras) G.pieza(caja(Math.abs(xb - xc) * 0.9, 0.028, 0.03, 0.01), M.negro, [(xb + xc) / 2, yt + 0.035, s * wt * 0.84]);
@@ -83,11 +86,11 @@
     G.pieza(bola, M.brillo, [xc + 0.12, yt + 0.045, 0], [0, 0, -0.35], [0.075, 0.022, 0.02]);   // la antena
     return G.hecha();
   }
-  const MODELOS = [
-    coche({ X: 2.0, hw: 0.88, r: 0.315, rw: 0.205, ej: [1.24, -1.27], bajo: 0.2, medio: 0.52, nervio: 0.74, plastico: 0.05, hombro: [[-2, 0.93], [-1.7, 0.99], [-0.8, 0.965], [0.3, 0.935], [1.0, 0.9], [1.5, 0.82], [1.85, 0.72], [2, 0.66]], cab: [1.12, 0.24, -1.42, -1.84], an: [0.8, 0.585], techo: 1.46, trasero: -0.66, mont: [0.06], juntas: [0.78, -0.3, -0.98], tiradores: [-0.16, -0.86], luz: [0.6, 0.72, 0.42], parrilla: false, piloto: [0.74, 0.92, 0.5], placa: 0.62, radios: 10 }),
-    coche({ X: 2.25, hw: 0.9, r: 0.325, rw: 0.215, ej: [1.36, -1.38], bajo: 0.19, medio: 0.52, nervio: 0.73, plastico: 0.05, hombro: [[-2.25, 0.93], [-1.9, 0.99], [-0.8, 0.96], [0.3, 0.925], [1.0, 0.89], [1.6, 0.81], [2.05, 0.71], [2.25, 0.64]], cab: [1.16, 0.26, -1.68, -2.08], an: [0.82, 0.6], techo: 1.47, trasero: -0.84, mont: [0.12, -0.48], juntas: [0.82, -0.26, -1.08], tiradores: [-0.12, -0.94], luz: [0.59, 0.7, 0.4], parrilla: true, piloto: [0.73, 0.89, 0.38], placa: 0.6, radios: 5, barras: true }),
-    coche({ X: 2.18, hw: 0.94, r: 0.36, rw: 0.235, ej: [1.32, -1.34], bajo: 0.27, medio: 0.64, nervio: 0.88, plastico: 0.16, hombro: [[-2.18, 1.04], [-1.85, 1.13], [-0.8, 1.1], [0.3, 1.075], [1.0, 1.05], [1.6, 0.98], [2.0, 0.87], [2.18, 0.79]], cab: [1.14, 0.34, -1.56, -1.98], an: [0.86, 0.65], techo: 1.67, trasero: -0.76, mont: [0.1, -0.46], juntas: [0.82, -0.24, -1.04], tiradores: [-0.1, -0.92], luz: [0.74, 0.86, 0.46], parrilla: true, piloto: [0.84, 1.02, 0.52], placa: 0.72, radios: 5, barras: true }),
-  ];
+  const FICHAS = [
+    { X: 2.0, hw: 0.88, r: 0.315, rw: 0.205, ej: [1.24, -1.27], bajo: 0.2, medio: 0.52, nervio: 0.74, plastico: 0.05, hombro: [[-2, 0.93], [-1.7, 0.99], [-0.8, 0.965], [0.3, 0.935], [1.0, 0.9], [1.5, 0.82], [1.85, 0.72], [2, 0.66]], cab: [1.12, 0.24, -1.42, -1.84], an: [0.8, 0.585], techo: 1.46, trasero: -0.66, mont: [0.06], juntas: [0.78, -0.3, -0.98], tiradores: [-0.16, -0.86], luz: [0.6, 0.72, 0.42], parrilla: false, piloto: [0.74, 0.92, 0.5], placa: 0.62, radios: 10 },
+    { X: 2.25, hw: 0.9, r: 0.325, rw: 0.215, ej: [1.36, -1.38], bajo: 0.19, medio: 0.52, nervio: 0.73, plastico: 0.05, hombro: [[-2.25, 0.93], [-1.9, 0.99], [-0.8, 0.96], [0.3, 0.925], [1.0, 0.89], [1.6, 0.81], [2.05, 0.71], [2.25, 0.64]], cab: [1.16, 0.26, -1.68, -2.08], an: [0.82, 0.6], techo: 1.47, trasero: -0.84, mont: [0.12, -0.48], juntas: [0.82, -0.26, -1.08], tiradores: [-0.12, -0.94], luz: [0.59, 0.7, 0.4], parrilla: true, piloto: [0.73, 0.89, 0.38], placa: 0.6, radios: 5, barras: true },
+    { X: 2.18, hw: 0.94, r: 0.36, rw: 0.235, ej: [1.32, -1.34], bajo: 0.27, medio: 0.64, nervio: 0.88, plastico: 0.16, hombro: [[-2.18, 1.04], [-1.85, 1.13], [-0.8, 1.1], [0.3, 1.075], [1.0, 1.05], [1.6, 0.98], [2.0, 0.87], [2.18, 0.79]], cab: [1.14, 0.34, -1.56, -1.98], an: [0.86, 0.65], techo: 1.67, trasero: -0.76, mont: [0.1, -0.46], juntas: [0.82, -0.24, -1.04], tiradores: [-0.1, -0.92], luz: [0.74, 0.86, 0.46], parrilla: true, piloto: [0.84, 1.02, 0.52], placa: 0.72, radios: 5, barras: true },
+  ], MODELOS = FICHAS.map(e => coche(e));
   const mat = new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 1.15 });
   mat.onBeforeCompile = sh => {   // el color de cada coche solo tiñe la chapa
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aMat; varying vec2 vRM;').replace('#include <color_vertex>', 'vColor = vec4(color, 1.0); vRM = aMat.yz;\n#ifdef USE_INSTANCING_COLOR\n vColor.rgb *= mix(vec3(1.0), instanceColor.rgb, aMat.x);\n#endif');
@@ -104,9 +107,24 @@
   const L = [...todos.values()], CABEN = 70, LEJOS = IS_MOBILE ? 42 : 62, NADA = new T.Matrix4().makeScale(0, 0, 0), nuevos = MODELOS.map(g => { const m = new T.InstancedMesh(g, mat, CABEN); m.setColorAt(0, new T.Color(1, 1, 1)); m.count = 0; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; world.add(m); return m; });
   let si = false; function reparte() {
     const p = camera.position, d = si ? LEJOS : 0, n = [0, 0, 0], sucio = new Set();
-    for (const q of L) { const e = Math.hypot(q.x - p.x, q.z - p.z), c = si && p.y < 60 && e < d + (q.cerca ? 4 : 0) && n[q.tipo] < CABEN; if (c) { const m = nuevos[q.tipo]; m.setMatrixAt(n[q.tipo], q.M); m.setColorAt(n[q.tipo]++, q.c); } if (c !== q.cerca) { q.cerca = c; for (const [m, i] of q.en) { m.setMatrixAt(i, c ? NADA : q.M); sucio.add(m); } } }
+    for (const q of L) { const e = Math.hypot(q.x - p.x, q.z - p.z), c = si && !q.fuera && p.y < 60 && e < d + (q.cerca ? 4 : 0) && n[q.tipo] < CABEN; if (c) { const m = nuevos[q.tipo]; m.setMatrixAt(n[q.tipo], q.M); m.setColorAt(n[q.tipo]++, q.c); } if (c !== q.cerca) { q.cerca = c; for (const [m, i] of q.en) { m.setMatrixAt(i, c ? NADA : q.M); sucio.add(m); } } }
     nuevos.forEach((m, i) => { m.count = n[i]; m.visible = n[i] > 0; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }); for (const m of sucio) m.instanceMatrix.needsUpdate = true;
   }
   setInterval(() => { if (si) reparte(); }, 250); MAQ.al(n => { si = n > 0; reparte(); });
+  // para los que se conducen (aparcados.js): sus piezas sueltas, y quitar o volver a poner el dibujado
+  const PIEZAS = [];
+  MAQ.autos = {
+    mat,
+    modelo: k => PIEZAS[k] ||= (e => ({ cuerpo: coche(e, 'cuerpo'), ruedas: [coche(e, -1), coche(e, 1)], ej: e.ej, r: e.r, z: e.hw - e.rw / 2 - 0.02 }))(FICHAS[k]),
+    quita(x, z, fuera) {
+      const q = todos.get(x.toFixed(1) + '_' + z.toFixed(1));
+      if (!q) return false;
+      q.fuera = fuera;
+      q.cerca = false;
+      for (const [m, i] of q.en) { m.setMatrixAt(i, fuera ? NADA : q.M); m.instanceMatrix.needsUpdate = true; }
+      if (si) reparte();
+      return true;
+    },
+  };
   MAQ.info.coches = { total: L.length, tipos: geos.length, triangulos: MODELOS.map(g => g.attributes.position.count / 3), lista: L };
 })();

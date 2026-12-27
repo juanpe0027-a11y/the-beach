@@ -107,11 +107,35 @@ async function juegan() {
     const err = [...A.unicos(a0).map(e => 'Ana: ' + e), ...B.unicos(b0).map(e => 'Beto: ' + e)]; if (err.length) { ok = false; nota += ' ' + err.join(' · '); } di(ok, 'Beto ve a Ana: ' + n, nota);
   }
   if (toca('minigolf') && await A.js('return !!window.__GOL') && await B.js('return !!window.__GOL')) await minigolf(); if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('motocross')) await motocross(); if (toca('grua') && await A.js('return !!window.__CAR')) await puerto(); if (toca('bar') && await A.js('return !!window.__SEN') && await B.js('return !!window.__SEN')) await bar(); if (toca('voley') && await A.js('return !!window.__VOL') && await B.js('return !!window.__VOL')) await voley(); if (toca('tenis') && await A.js('return !!(window.__TEN&&TENIS.net)') && await B.js('return !!(window.__TEN&&TENIS.net)')) await tenis(); if (toca('zodiac') && await A.js('return !!window.__ZOD') && await B.js('return !!window.__ZOD')) await zodiac(); if (toca('pasajero')) await pasajero(); await limpio(A, 'Ana'); await limpio(B, 'Beto'); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
+  if (toca('aparcado') && await A.js('return !!window.__APA')) await aparcado();
   if (toca('varadero') && await A.js('return !!window.__VAR') && await B.js('return !!window.__VAR')) await varadero();
   di(!raras.size, 'los datos de la sala no han cambiado de forma', [...raras].join(' · '));
   await limpio(B, 'Beto');
   const nuevas = Object.keys(vista).filter(k => !CONOCIDA[k]);
   if (hay('--apunta')) { const t = { ...CONOCIDA }; for (const k in vista) t[k] = junta(t[k], vista[k]); writeFileSync(FICHA, JSON.stringify(Object.fromEntries(Object.entries(t).sort(([a], [b]) => a < b ? -1 : 1)), null, 1) + '\n'); console.log('Apuntadas en sala.json: ' + (nuevas.join(' ') || 'ninguna nueva')); } else if (nuevas.length) console.log('AVISO  claves nuevas en la sala: ' + nuevas.join(' ') + ' · si son a propósito, pasa --apunta');
+}
+// un coche aparcado (aparcados.js): Ana coge uno, Beto lo ve salir de su plaza y luego los dos cogen a la vez otros distintos
+async function aparcado() {
+  const e0 = A.errores.length + B.errores.length, vale = await B.js('return !!window.__APA');
+  const va = n => `IN.kb.KeyW=false;setPh('free');R.state='walk';const p=URB.libres.filter(p=>p.k<3&&p.x<-1300&&p.x>-1600)[${n}],q=nearestSpot(p.x-Math.sin(p.h)*2,p.z+Math.cos(p.h)*2,canWalk,9);window.__p=p;landAt(...q)`;
+  const sube = `const c=APARCADOS.LUG.map(i=>CARS[i]).find(c=>c.pk===__p);if(!c)return false;Object.assign(c,{used:true,seat:1,off:false,n:(c.n||0)+1});CAR=c;setPh('drive');IN.kb.KeyW=true;return true`;
+  await A.js(va(2)); if (vale) await B.js(va(2).replace('landAt(...q)', 'landAt(q[0]+6,q[1])')); await A.juega(1200); const cogido = await A.js(sube); await A.juega(1500); await A.js('IN.kb.KeyW=false;CAR.v=0');
+  const suyo = `(P=>P&&CARS.find(c=>c.who===P.id))(${ANA})`;
+  if (vale) {
+    await espera(1200); const a = await A.js('return [CAR.x,CAR.z,CARS.indexOf(CAR)]'), b = await B.js(`const c=${suyo};return c&&c.pk?[c.x,c.z,CARS.indexOf(c),c.pk===__p,__p.us]:null`);
+    di(cogido && b && b[3] && b[2] === a[2] && Math.hypot(a[0] - b[0], a[1] - b[1]) < 3, 'Beto ve a Ana llevarse un coche aparcado', JSON.stringify([cogido, a, b]));
+    await A.js(`setPh('free')`); await espera(900); const l = await B.js(`return CARS[${a[2]}].pk===__p&&!CARS[${a[2]}].who&&[CARS[${a[2]}].x,CARS[${a[2]}].z]`);
+    di(l && Math.hypot(a[0] - l[0], a[1] - l[1]) < 3, 'y al bajarse, sigue donde lo ha dejado', JSON.stringify([a, l]));
+    // los dos a la vez y en el mismo hueco, cada uno con el suyo
+    await Promise.all([A.js(va(9)), B.js(va(16))]); await A.juega(1200);
+    const mismo = `{const c=APARCADOS.LUG.map(i=>CARS[i]).find(c=>c.pk===__p),o=CARS[APARCADOS.LUG[5]];if(c&&c!==o){const q=c.pk;APARCADOS.guarda(c);APARCADOS.pon(o,q)}}`;
+    await Promise.all([A.js(mismo + sube), B.js(mismo + sube)]); await A.juega(1200); await Promise.all([A.js('IN.kb.KeyW=false;CAR.v=0'), B.js('IN.kb.KeyW=false;CAR.v=0')]); await espera(1500);
+    const [p, q] = await Promise.all([A, B].map(p => p.js(`return [CARS.indexOf(CAR),CAR.pk===__p,WK.ph,CAR.x,CAR.z]`))), v = await B.js(`const c=${suyo};return c&&[CARS.indexOf(c),c.x,c.z]`);
+    di(p[1] && q[1] && p[0] !== q[0] && p[2] === 'drive' && q[2] === 'drive' && v && v[0] === p[0] && Math.hypot(v[1] - p[3], v[2] - p[4]) < 4, 'dos coches distintos en el mismo hueco: cada uno sigue con el suyo', JSON.stringify([p, q, v]));
+    await B.js(`setPh('free')`);
+  }
+  await A.js(`setPh('free')`); await A.juega(400);
+  di(A.errores.length + B.errores.length === e0, 'los coches aparcados, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
 }
 // la moto de motocross: Beto ve a Ana saltar y hacer el truco, con el casco puesto, y no se le puede subir detrás
 async function motocross() {

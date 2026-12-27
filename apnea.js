@@ -145,7 +145,7 @@ const APN = (() => {
   function vuelve() {   // nadando a la tabla, y se sube (pantalan.js)
     if (!tabla()) return;
     const [u, v] = pl(WK.gear.x, WK.gear.z), [, w] = pl(R.x, R.z);
-    Object.assign(PL, { on: true, L: LADS[0], moto: false, wet: true, near: null, lean: 0, edge: null, th: Math.PI / 2, craft: null, way: [[u + 0.4, v + (w > v ? 0.75 : -0.75)]], left: 0, wt: 0 });
+    Object.assign(PL, { on: true, L: LADS[0], moto: false, libre: false, wet: true, near: null, lean: 0, edge: null, th: Math.PI / 2, craft: null, way: [[u + 0.4, v + (w > v ? 0.75 : -0.75)]], left: 0, wt: 0 });
     Object.assign(WK, { press: true, camT: 9, cp: 0.24 }); setPh('pier'); setPl('back');
   }
 

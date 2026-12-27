@@ -16,6 +16,7 @@ const SH = (() => {
   // ---- cada fotograma, antes que nada: quién lleva cada uno y dónde están los aparcados
   function tick(dt) {
     CARS.forEach((c, i) => {
+      if (c.apa && !c.pk) return;   // un hueco vacío (aparcados.js)
       let D = null, j = null; for (const id in NET.peers) { const P = NET.peers[id], q = live(P) && P.st.j; if (!q || q[11] !== i || !q[14]) continue; if (!D || q[13] > j[13] || q[13] === j[13] && id < D) { D = id; j = q; } }
       if (D && mio(c)) { if (j[13] > (c.n || 0) || j[13] === (c.n || 0) && D < NET.id) pierde(c, i, D, j); else D = null; }   // los dos a la vez: se lo queda uno y el otro sube con él
       if (D) {
@@ -84,7 +85,7 @@ const SH = (() => {
   // ---- lo que se manda
   let ns = 0;
   const j = () => [CAR.n || 0, mio(CAR) && WK.ph !== 'steal' ? 1 : 0, CAR.onT ? 1 : 0];
-  function manda(st) { if (WK.ph === 'pass' && WK.pa) st.pa = [WK.pa.id, WK.pa.i, WK.pa.k || 0]; { const g = window.__RCG && RCG.net(); if (g) st.rg = g; if (ns++ % 6 && !g) return; } const L = CARS.map((c, i) => c.n && !c.pol && !c.who && !c.npc && !mio(c) ? [i, c.n, c.used ? 1 : 0, r2(c.x), r2(c.z), Math.round(c.h * 1000) / 1000, c.onT ? 1 : 0] : null).filter(Boolean); if (L.length) st.cs = L; }
+  function manda(st) { if (WK.ph === 'pass' && WK.pa) st.pa = [WK.pa.id, WK.pa.i, WK.pa.k || 0]; { const g = window.__RCG && RCG.net(); if (g) st.rg = g; if (ns++ % 6 && !g) return; } const L = CARS.map((c, i) => c.n && !c.pol && !c.who && !c.npc && !mio(c) && (!c.apa || c.pk && c.used) ? [i, c.n, c.used ? 1 : 0, r2(c.x), r2(c.z), Math.round(c.h * 1000) / 1000, c.onT ? 1 : 0] : null).filter(Boolean); if (L.length) st.cs = L; }
   const solo = (x, z, d) => !Object.values(NET.peers).some(P => live(P) && Math.hypot(P.st.x - x, P.st.z - z) < d);
   return { tick, sigue, pinta, cerca, letrero, empieza, paso, hereda, coloca, yo, postura, j, manda, live, nom, solo };
 })();
