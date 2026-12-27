@@ -183,6 +183,15 @@ const REM = (() => {
   // ---- detrás del coche: el enganche va en la bola y las ruedas ruedan hacia donde apuntan, sin irse de lado. Con eso sale solo lo de verdad:
   //      marcha atrás el remolque se va al lado contrario del volante, hay que contravolantear y, si te pasas, hace la tijera (TOPE) y toca ir adelante
   const TOPE = 1.15, ATRAS = 2.3;
+  // el tope de la rampa del Náutico: marcha atrás, el eje no pasa del final de la losa ni se sale por los lados o por el canto del muelle
+  const FIN = 7.8;
+  function sinSuelo(px, pz, h) {
+    if (Math.hypot(px - RA.o[0], pz - RA.o[1]) > 60) return false;
+    return [-0.75, 0.75].some(s => {
+      const X = px - Math.sin(h) * s, Z = pz + Math.cos(h) * s;
+      return marAt(X, Z) === 1 || (X - RA.o[0]) * RA.n[0] + (Z - RA.o[1]) * RA.n[1] > FIN && marAt(X, Z) === 2 && MAR.ram(X, Z) < 1;
+    });
+  }
   function sigue(x, dt) {
     const c = CARS[x.tug], [a, b] = bola(c), e = x.eje || [x.x, x.z], v = Math.abs(c.v);
     let g = angDiff(c.h, Math.atan2(b - e[1], a - e[0]));
@@ -196,6 +205,19 @@ const REM = (() => {
     if (!mio(c) && x.hr) g += angDiff(g, angDiff(c.h, x.hr)) * clamp(dt * 5, 0, 1);   // el de otro, como lo ve él
     g = clamp(g, -TOPE, TOPE);
     const h = c.h + g, px = a - Math.cos(h) * x.L, pz = b - Math.sin(h) * x.L;
+    if (mio(c) && x.k >= 1) {
+      if (c.v < 0 && x.firme && sinSuelo(px, pz, h)) {   // se queda donde estaba; hacia delante sale
+        const q = x.firme;
+        if (c.v < -0.5) sfxThump(90, 0.35, 0.14);
+        [c.x, c.z, c.h] = q.c;
+        c.vh = c.h;
+        c.v = 0;
+        [x.x, x.z] = x.eje = q.e.slice();
+        x.h = q.h;
+        return;
+      }
+      x.firme = { c: [c.x, c.z, c.h], e: [px, pz], h };
+    } else x.firme = null;
     x.eje = [px, pz];
     x.k = Math.min(1, x.k + Math.max(dt, 0) / 0.9);
     const k = ease(x.k), f = x.f;

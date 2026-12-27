@@ -150,7 +150,7 @@ const RCG = (() => {
   // ---- tu material, si te lo dejas y te vas
   let ol = 0; function material(dt) {
     const g = WK.gear; if (!g || WK.none || LOAD.on || !GAME.running || R.state !== 'walk' || Math.hypot(g.x - R.x, g.z - R.z) < 60 || (ficha() ? ficha().sinMaterial : WK.ph !== 'free')) { ol = 0; return; }
-    if ((ol += dt) < 60) return; ol = 0; Object.assign(WK, { gear: null, none: true, ks: BASE.ks || null, bd: { to: 'feet' }, wg: { to: 'ride' }, bar: 'hand', kg: 1, carry: 0, right: 0, item: null, near: false }); nude(); say('TU MATERIAL ESTÁ EN EL PUESTO<small>lo ha recogido un ayudante</small>', 'info', 2.6);
+    if ((ol += dt) < 60) return; ol = 0; Object.assign(WK, { gear: null, none: true, ks: BASE.ks || null, bd: { to: 'feet' }, wg: { to: 'ride' }, bar: 'hand', kg: 1, carry: 0, right: 0, item: null, near: false }); nude();
   }
   function tick(dt, t) { pareja(dt); for (const q of L) vehiculo(q, dt); for (const O of OS) mobiliario(dt, t, O); material(dt); }
   return { L, OS, FIG, SEVA, M2, fig, va, deja, seva, mira, camino, tierra, alisa, pillado, enCasa, cerca, mando, estorbos, llega, trae, lleva, vuelta, ida, tick, tras, act: () => L.some(q => q.v && q.v.A), net: () => { const l = L.filter(q => q.v && (q.v.A || q.v.sale || q.v.pausa !== undefined)).map(q => q.i); return l.length ? l : null; } };

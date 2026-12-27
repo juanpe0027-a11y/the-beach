@@ -156,6 +156,8 @@ async function empieza() {
     ['rampa del Náutico: la barca solo baja al agua desde la rampa', `RAMPA.llega();{const q=RAMPA.quad,x=RAMPA.c.tr2,h=RAMPA.h,pon=d=>{const p=RAMPA.en(d);Object.assign(x,{x:p[0],z:p[1],h,k:1,eje:null,pt:null});q.h=q.vh=h;q.x=p[0]+Math.cos(h)*(x.L+1.3);q.z=p[1]+Math.sin(h)*(x.L+1.3)};
       pon(-5);[R.x,R.z]=[q.x+1,q.z];CAR=q;beginCar();setPh('drive');q.v=0;q.seat=1;q.p0=[R.x,R.z];REM.engancha(x);setTimeout(()=>{window.__r0=REM.S.b;pon(6);CAR.v=0},900);setTimeout(()=>REM.agua(),1900)}`, 6000,
       `__r0===0&&!RAMPA.c.onT&&marAt(RAMPA.c.x,RAMPA.c.z)===1`],
+    ['rampa del Náutico: el remolque topa al final y sale hacia delante', `IN.kb.KeyS=true;setTimeout(()=>{const x=REM.lleva(CAR),e=()=>(x.x-MAR.ra.o[0])*MAR.ra.n[0]+(x.z-MAR.ra.o[1])*MAR.ra.n[1];window.__d1=e();IN.kb.KeyS=false;IN.kb.KeyW=true;setTimeout(()=>{IN.kb.KeyW=false;CAR.v=0;window.__d2=e()},900)},4000)`, 5600,
+      `__d1>7&&__d1<7.95&&__d2<__d1-.5&&__d2>2.5`],
     ['rampa del Náutico: y se recoge', `REM.agua();setTimeout(()=>{window.__rb=RAMPA.c.onT;REM.suelta(RAMPA.c.tr2)},4200)`, 5000, `__rb===true`],
     ['por debajo del Pantalán en pádel, de lado a lado', `setPh('free');setMode('sup');sailAt(PIER.x+PIER.ax*1089-PIER.az*14,PIER.z+PIER.az*1089+PIER.ax*14);R.h=Math.atan2(-PIER.ax,PIER.az);R.v=3;IN.kb.KeyW=IN.kb.ShiftLeft=true`, 9500,
       `(IN.kb.KeyW=IN.kb.ShiftLeft=false,(R.z-PIER.z)*PIER.ax-(R.x-PIER.x)*PIER.az<-6)`],
