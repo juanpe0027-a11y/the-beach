@@ -3,139 +3,23 @@
 //  LAS CARRETILLAS DEL MUELLE, que se conducen: la verde coge contenedores por arriba, los apila y los sube al camión;
 //  la roja mete el espolón por el agujero de las bobinas y la azul, con uñas, lleva palés: las dos, al camión de la punta.
 //  En el patio de las carpas, la roja 13 apila contenedores y la verde 4 coge bobinas con un gancho en C. Lo que se coge está en carga.js.
-//  Por cómo son, siguen las fotos del puerto, sin nombres de marcas. En el sistema del muelle: u, v y h (hacia dónde miran); la herramienta, delante
+//  Cómo son está en carretillas-modelo.js, y quien las aparca, en carretillas-aparca.js. En el sistema del muelle: u, v y h (hacia dónde miran); la herramienta, delante
 // =====================================================================================
 const CARRES = (() => {
-  const { g, Y, TRU, PLAT, mundo, caja, pon } = MUELLE, { rb, bar, cil } = COCHES, { ALTO, ALT } = CARGA, NG = 0x1a1c1e, GR = 0xb7bcbf, KB = 3, P0 = PLAT - Y, S = GRUAS.S, OE = MUELLE.OESTE, r2 = n => Math.round(n * 100) / 100;
-  const VC = MAT(0xffffff, 0.55, 0.12, { vertexColors: true });
+  const { g, Y, TRU, PLAT, mundo } = MUELLE, { ALTO, ALT } = CARGA, KB = 3, P0 = PLAT - Y, S = GRUAS.S, OE = MUELLE.OESTE, r2 = n => Math.round(n * 100) / 100;
   const PA = MUELLE.patio(-200, -45), PB = MUELLE.patio(-156, -37), DE = [[0, 1, 2, 4, 6, 7], [KB, 4, 5], [KB, 4, 5]];   // DE: a qué camiones va cada clase de carga
   const TIPO = [   // t: lo que lleva; d: a cuánto queda la herramienta por delante; R: radio del cuerpo; ej: del centro a cada extremo; vm: a tope; b: batalla; alto: hasta dónde sube
     { nom: 'LA PORTACONTENEDORES', c: 0x24413a, d: 7.2, R: 1.75, ej: 2.6, vm: 7, b: 5.3, alto: 8.6, cont: true, t: 0, u: -16, v: -38 },
     { nom: 'LA CARRETILLA DE BOBINAS', ay: 'Mete el espolón por el agujero y llévala al camión de la punta', c: 0xd8401f, d: 4.6, R: 1.35, ej: 2, vm: 6.5, b: 3.8, alto: 3.6, t: 1, u: -28, v: -38 },
-    { nom: 'LA CARRETILLA AZUL', ay: 'Lleva los palés al camión de la punta', c: 0x24459a, d: 2.7, R: 0.85, ej: 1, vm: 5.5, b: 2, alto: 3.4, k: 0.58, t: 2, u: -38, v: -38 },
+    { nom: 'LA CARRETILLA AZUL', ay: 'Lleva los palés al camión de la punta', c: 0x24459a, d: 3.05, R: 1, ej: 1.4, vm: 5.5, b: 2.8, alto: 3.4, k: 0.72, t: 2, u: -38, v: -38 },
     { nom: 'LA ROJA DEL PATIO', ay: 'Apila contenedores o súbelos al camión', c: 0xc9291f, br: 0x6d7276, num: '13', d: 7.2, R: 1.75, ej: 2.6, vm: 7, b: 5.3, alto: 8.6, cont: true, t: 0, u: PA[0], v: PA[1] },
     { nom: 'LA DEL GANCHO', ay: 'Lleva las bobinas al camión o a la carpa', c: 0x24413a, num: '4', gan: true, d: 7.2, R: 1.75, ej: 2.6, vm: 7, b: 5.3, alto: 5.4, t: 1, u: PB[0], v: PB[1] },
     { nom: 'LA PORTACONTENEDORES AMARILLA', c: 0xd9a21b, num: '7', d: 7.2, R: 1.75, ej: 2.6, vm: 7, b: 5.3, alto: 8.6, cont: true, t: 0, u: OE - 16, v: -40 },   // las del barco del oeste
-    { nom: 'LA CARRETILLA VERDE', ay: 'Lleva los palés al camión de las bobinas', c: 0x2f7d55, d: 2.7, R: 0.85, ej: 1, vm: 5.5, b: 2, alto: 3.4, k: 0.58, t: 2, u: OE + 34, v: -39 },
+    { nom: 'LA CARRETILLA VERDE', ay: 'Lleva los palés al camión de las bobinas', c: 0x2f7d55, d: 3.05, R: 1, ej: 1.4, vm: 5.5, b: 2.8, alto: 3.4, k: 0.72, t: 2, u: OE + 34, v: -39 },
   ];
 
-  // =====================================================================================
-  //  CÓMO SON. Miran a +X
-  // =====================================================================================
-  const ruedas = (P, L) => L.map(([x, z, r, w]) => {
-    const o = new T.Mesh(mergeParts([[cil(r, w, 22), NG, [0, 0, 0], [Math.PI / 2, 0, 0]], [cil(r * 0.52, w + 0.05, 14), GR, [0, 0, 0], [Math.PI / 2, 0, 0]], ...[0, 1, 2, 3].map(i => caja(r * 0.24, r * 0.24, w + 0.08, 0x6d7478, Math.cos(i * 1.57) * r * 0.34, Math.sin(i * 1.57) * r * 0.34, 0))]), VC), e = new T.Group();
-    o.castShadow = true;
-    e.position.set(x, r, z);
-    e.add(o);
-    P.add(e);
-    return { e, o, r, gira: x < 0 };
-  });
-  const viga = (padre, w, h, c) => {   // una viga que se pone entre dos puntos
-    const o = new T.Mesh(mergeParts([caja(1, h, w, c, 0, 0, 0)]), VC);
-    o.castShadow = true;
-    padre.add(o);
-    return (a, b) => {
-      o.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2] || 0);
-      o.scale.x = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      o.rotation.z = Math.atan2(b[1] - a[1], b[0] - a[0]);
-    };
-  };
-  function gancho() {   // el gancho en C: la barra de abajo entra por el agujero de la bobina y arriba cuelga del brazo
-    const o = new T.Group(), H = 0x3a332c;
-    pon([[cil(0.17, 1.9, 14), H, [-0.25, 0.97, 0], [0, 0, Math.PI / 2]], [rb(0.42, 1.7, 0.4, 0.12), H, [-1.3, 1.75, 0]], bar([-1.3, 1.1, 0], [-1.1, 0.95, 0], 0.22, H, 8), bar([-1.3, 2.5, 0], [-0.75, 3, 0], 0.24, H, 8),
-      [rb(1.3, 0.42, 0.4, 0.12), H, [-0.25, 3.02, 0]], bar([0, 3.1, 0], [0, 3.6, 0], 0.14, NG, 8)], o, VC);
-    return o;
-  }
-  function verde({ c, d, br = c, gan, num }) {
-    const G = new T.Group(), P = [], Z = -0.75;
-    P.push([rb(7.6, 1.0, 2.9, 0.14), c, [0, 1.55, 0]], [rb(2.2, 1.4, 3.1, 0.25), c, [-3.3, 2.35, 0]], [rb(1.1, 1.5, 0.9, 0.1), br, [-3.4, 3.6, Z]], caja(2.2, 0.12, 0.8, 0x7d8589, 0, 2.12, 1.9), caja(0.12, 0.5, 2.7, 0xe0b01c, -4.36, 2.2, 0));
-    for (const z of [-1.2, 1.2]) P.push(caja(0.1, 0.24, 0.4, 0xfff4d0, 3.82, 1.7, z), caja(0.1, 0.2, 0.34, 0xc2202a, -4.42, 2.7, z));
-    pon(P, G, VC);
-    if (num) {   // su número, pintado en los costados
-      const t = canvasTex(64, 64, (x, w, h) => {
-        x.clearRect(0, 0, w, h);
-        x.fillStyle = '#f2f2ee';
-        x.font = 'bold 50px Arial';
-        x.textAlign = 'center';
-        x.fillText(num, w / 2, h * 0.76);
-      }), mt = MAT(0xffffff, 0.7, 0, { map: t, transparent: true });
-      for (const s of [-1, 1]) {
-        const o = new T.Mesh(new T.PlaneGeometry(0.85, 0.85), mt);
-        o.position.set(-0.6, 1.6, s * 1.46);
-        if (s < 0) o.rotation.y = Math.PI;
-        G.add(o);
-      }
-    }
-    const cab = GRUMOD.cabina(c, G, -0.3, 2.15, 0.72), rs = ruedas(G, [[2.7, 1.5, 0.95, 1.15], [2.7, -1.5, 0.95, 1.15], [-2.6, 1.3, 0.8, 0.62], [-2.6, -1.3, 0.8, 0.62]]);
-    const v1 = viga(G, 0.8, 0.85, br), v2 = viga(G, 0.58, 0.62, NG), pis = [-0.45, 0.45].map(q => [q, viga(G, 0.2, 0.2, GR)]), mk = gan ? gancho() : GRUMOD.marco(), up = gan ? 2.4 : 0, cz = new T.Group();
-    mk.rotation.y = gan ? 0 : Math.PI / 2;
-    pon([[rb(1.3, 1.2, 1.2, 0.1), br, [0, 1.5, 0]], [cil(0.5, 0.5, 16), NG, [0, 0.95, 0]]], cz, VC);
-    G.add(mk, cz);
-    return { G, cab, rs, alza(y) {   // y: a qué altura va el marco, encima del contenedor
-      const a = [-3.4, 4, Z], b = [d, y + 1.7 + up, Z], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = q => [lerp(a[0], b[0], q / L), lerp(a[1], b[1], q / L), Z];
-      v1(a, k(Math.min(L, 7.2)));
-      v2(k(4), b);
-      for (const [q, f] of pis) {
-        const m = k(4.6);
-        f([1.4, 2, Z + q], [m[0], m[1] - 0.2]);
-      }
-      mk.position.set(d, y, 0);
-      cz.position.set(d, y + up, Z * 0.4);
-    } };
-  }
-  function bobinera({ c, d }) {   // la de las bobinas: larga y baja, cabina oscura delante, mástil alto y un espolón que entra por el agujero
-    const G = new T.Group(), P = [], M = [], X = 2.75, OS = 0x2b3036;
-    P.push([rb(4.9, 0.95, 2.2, 0.12), c, [-0.55, 1.35, 0]], [rb(3, 0.55, 1.7, 0.14), c, [-1.5, 2, 0]], [rb(1, 1.25, 2.5, 0.22), c, [-3.1, 1.75, 0]], [rb(2, 0.2, 2.7, 0.08), c, [1.65, 1.86, 0]], caja(0.06, 0.4, 1.5, 0xe0b01c, -3.62, 1.75, 0));
-    P.push(caja(3, 0.5, 2.3, NG, -0.7, 0.85, 0), [cil(0.07, 1.1, 10), 0xa9793f, [-1.9, 2.75, 0.55]], [cil(0.07, 0.3, 10), 0xa9793f, [-2, 3.33, 0.55], [0, 0, 0.9]], [cil(0.2, 0.5, 14), NG, [-1.35, 2.45, -0.5]]);
-    for (const z of [-1, 1]) {   // peldaños, pasamanos, faros y pilotos
-      for (let q = 0; q < 2; q++) P.push(caja(1, 0.07, 0.34, GR, -0.25, 0.85 + q * 0.45, z * 1.24));
-      for (const x of [-0.7, 0.3]) P.push(bar([x, 1.8, z * 1.14], [x - 0.12, 2.65, z * 1.14], 0.03, 0xf2f2ee, 6), bar([x - 0.12, 2.65, z * 1.14], [x + 0.4, 2.65, z * 1.14], 0.03, 0xf2f2ee, 6), bar([x + 0.4, 2.65, z * 1.14], [x + 0.52, 1.8, z * 1.14], 0.03, 0xf2f2ee, 6));
-      P.push(caja(0.1, 0.24, 0.3, 0xfff4d0, 2.5, 2.1, z * 1.1), caja(0.08, 0.24, 0.3, 0xc2202a, -3.62, 2.12, z * 0.95));
-      P.push(caja(0.26, 5, 0.24, OS, X, 2.95, z * 0.72), bar([1.5, 1.7, z * 0.6], [X, 3.1, z * 0.6], 0.11, c, 8), bar([1.1, 1.55, z * 0.6], [1.9, 2.1, z * 0.6], 0.15, NG, 8), [cil(0.06, 4.6, 8), GR, [X + 0.1, 2.9, z * 0.45]]);
-    }
-    for (const y of [0.55, 5.35]) P.push(caja(0.28, 0.36, 1.75, OS, X, y, 0));
-    P.push([new T.SphereGeometry(0.13, 10, 8), 0xf0961c, [-0.2, 4.62, 0]]);
-    pon(P, G, VC);
-    const cab = GRUMOD.cabina(OS, G, -0.25, 2.15, 0), rs = ruedas(G, [[1.65, 1.05, 0.88, 0.8], [1.65, -1.05, 0.88, 0.8], [-2.3, 0.95, 0.74, 0.5], [-2.3, -0.95, 0.74, 0.5]]), movil = new T.Group(), un = new T.Group();
-    for (const z of [-0.5, 0.5]) M.push(caja(0.18, 4.7, 0.17, 0x3a3f45, X + 0.16, 2.95, z));
-    pon([...M, caja(0.16, 0.2, 1.1, 0x3a3f45, X + 0.16, 5.2, 0)], movil, VC);
-    // el carro con sus dos garras y el espolón. Su altura es la del agujero de la bobina
-    pon([caja(0.14, 0.24, 2.2, OS, X + 0.34, 1.75, 0), caja(0.14, 0.24, 2.2, OS, X + 0.34, 0.75, 0), ...[-0.42, 0.42].map(z => [rb(0.3, 1.5, 0.26, 0.05), OS, [X + 0.42, 1.25, z]]), [rb(0.2, 0.95, 1.15, 0.06), OS, [X + 0.55, 0.97, 0]],
-      [cil(0.23, d - X + 0.35, 18), 0x33425a, [(d + X + 1.55) / 2, 0.97, 0], [0, 0, Math.PI / 2]], [new T.CylinderGeometry(0.16, 0.23, 0.2, 18), 0x4a5a72, [d + 1.05, 0.97, 0], [0, 0, -Math.PI / 2]]], un, VC);
-    G.add(movil, un);
-    return { G, cab, rs, alza(y) {
-      un.position.y = y;
-      movil.position.y = Math.max(0, y * 0.62);
-    } };
-  }
-  function unas({ c, d, k }) {   // la de uñas, con jaula
-    const G = new T.Group(), B = new T.Group(), P = [], X = 2.75;
-    B.scale.setScalar(k);
-    G.add(B);
-    P.push([rb(5, 1.0, 2.3, 0.14), c, [-0.2, 1.3, 0]], [rb(1.6, 1.3, 2.3, 0.3), 0x2a2d30, [-2.2, 2, 0]], [cil(0.1, 1.8, 8), NG, [-1.3, 3.3, 0.8]], caja(0.1, 0.5, 1.6, 0xeceae2, -3.02, 1.7, 0));
-    for (const x of [-1.3, 1.1]) for (const z of [-0.95, 0.95]) P.push(bar([x, 1.8, z], [x * 0.8, 4, z], 0.08, NG, 6));
-    P.push(caja(2.2, 0.12, 2.1, NG, -0.1, 4, 0), [rb(0.9, 0.2, 0.9, 0.05), NG, [-0.6, 2, 0]], [rb(0.2, 1, 0.8, 0.05), NG, [-1.05, 2.5, 0]], bar([0.8, 1.8, 0], [0.45, 2.7, 0], 0.05, NG, 6));
-    for (const z of [-0.8, 0.8]) P.push(caja(0.1, 0.24, 0.34, 0xfff4d0, 2.32, 2.0, z), caja(0.08, 0.2, 0.26, 0xc2202a, -3.04, 2.3, z));
-    P.push([new T.SphereGeometry(0.13, 10, 8), 0xf0961c, [-0.2, 4.16, 0]]);
-    pon(P, B, VC);
-    const cab = new T.Group();
-    cab.position.set(-0.1, 1.62, 0);
-    B.add(cab);
-    const rs = ruedas(B, [[1.7, 1.05, 0.8, 0.7], [1.7, -1.05, 0.8, 0.7], [-2, 0.95, 0.66, 0.5], [-2, -0.95, 0.66, 0.5]]), fijo = [], movil = new T.Group(), un = new T.Group();
-    for (const z of [-0.75, 0.75]) fijo.push(caja(0.24, 4.6, 0.2, NG, X, 2.6, z), bar([1.6, 1.4, z], [X, 3.4, z], 0.07, GR, 6));
-    for (const y of [0.6, 4.8]) fijo.push(caja(0.2, 0.2, 1.6, NG, X, y, 0));
-    pon(fijo, B, VC);
-    pon([...[-0.55, 0.55].map(z => caja(0.18, 4.4, 0.16, 0x33373b, X + 0.14, 2.6, z)), caja(0.16, 0.18, 1.2, 0x33373b, X + 0.14, 4.7, 0)], movil, VC);
-    const largo = d / k - X + 0.95;
-    pon([caja(0.12, 1.1, 1.9, NG, X + 0.3, 0.62, 0), ...[-0.3, 0.3].flatMap(z => [caja(0.14, 1.2, 0.22, 0x55595d, X + 0.42, 0.66, z), caja(largo, 0.09, 0.22, 0x55595d, X + 0.4 + largo / 2, 0.09, z)])], un, VC);
-    B.add(movil, un);
-    return { G, cab, rs, alza(y) {
-      un.position.y = y / k;
-      movil.position.y = Math.max(0, (y / k) * 0.62);
-    } };
-  }
   const L = TIPO.map((q, k) => {
-    const m = [verde, bobinera, unas, verde, verde, verde, unas][k](q), c = { k, q, m, u: q.u, v: q.v, h: Math.PI / 2, y: q.cont ? 4.6 : 0.3, vel: 0, st: 0, tr: null, vy: 0, giro: 0, quien: null, op: null, caja: CARGA.malla(m.G), t: 0 };
+    const m = (q.cont || q.gan ? CARMOD.brazo : CARMOD.pesada)(q), c = { k, q, m, u: q.u, v: q.v, h: Math.PI / 2, y: q.cont ? 4.6 : 0.3, vel: 0, st: 0, tr: null, vy: 0, giro: 0, quien: null, op: null, caja: CARGA.malla(m.G), t: 0 };
     c.b = [-1, 1].map(() => Object.assign([9e4, 9e4, q.R], { cg: true }));
     OBST.push(...c.b);
     g.add(m.G);
@@ -359,13 +243,13 @@ const CARRES = (() => {
   // =====================================================================================
   const cu = V3(), cl = V3();
   function camara(dt) {
-    const c = yo(), k = c.q.R > 1.5 ? 1 : c.k === 1 ? 0.8 : 0.6, C = Math.cos(c.h), N = Math.sin(c.h), fov = camera.aspect < 1 ? 74 : 60, [a, b] = punta(c);
+    const c = yo(), k = c.q.R > 1.5 ? 1 : c.q.k ? 0.76 : 0.88, C = Math.cos(c.h), N = Math.sin(c.h), fov = camera.aspect < 1 ? 74 : 60, [a, b] = punta(c);
     if (camera.fov !== fov) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
     if (E.cam) {
-      cu.set(0.05, c.q.t === 2 ? 2.1 : 1.45, 0);
+      cu.set(0.05, c.q.t === 2 ? 1.72 : 1.45, 0);
       c.m.cab.updateWorldMatrix(true, false);
       c.m.cab.localToWorld(cu);
       cl.set(a, Y + Math.max(1, c.y * 0.6), b);
@@ -430,6 +314,7 @@ const CARRES = (() => {
       st.hid = 1;
     }
     CARGA.net(st);
+    RETIRA.net(st);
   }
   function recibe(dt) {
     for (const c of L) c.quien = null;
@@ -472,8 +357,8 @@ const CARRES = (() => {
         c.op = GRUMOD.estibador(['leo', 'kai', 'pol2', 'kai', 'leo', 'pol2', 'kai'][c.k]);
         if (c.op) {
           cab.add(c.op.inn);
-          c.op.inn.position.set(c.q.t === 2 ? -0.5 : -0.4, 0.04, 0);
-          c.op.inn.scale.setScalar(c.q.t === 2 ? 1 / 0.58 : 1);
+          c.op.inn.position.set(-0.4, 0.04, 0);
+          c.op.inn.scale.setScalar(1 / (c.q.k || 1));
           GRUMOD.postura(c.op, () => poseSeat(0, 0));
         }
       }
@@ -495,6 +380,7 @@ const CARRES = (() => {
   function tick(dt, t) {
     if (E.on && (WK.ph !== 'carretilla' || R.state !== 'walk' || !GAME.running)) deja();
     recibe(dt);
+    RETIRA.tick(dt, t);
     if (n++ % 10 === 0) {
       const [u, v] = MUELLE.local(R.x, R.z), pie = !E.on && !S.on && GAME.running && R.state === 'walk' && WK.ph === 'free';
       const c = pie && L.filter(q => !ocupa(q.k)).map(q => [q.k, Math.hypot(q.u - u, q.v - v) - q.q.ej]).sort((a, b) => a[1] - b[1])[0];
@@ -505,7 +391,7 @@ const CARRES = (() => {
     pinta();
     guia(t);
   }
-  return { E, L, tick, net, entra, sal, paso, ponlo: GRUAS.ponlo, camara, marcador, accion, pulsa, punta, camion, topa };
+  return { E, L, tick, net, entra, sal, paso, ponlo: GRUAS.ponlo, camara, marcador, accion, pulsa, punta, camion, topa, ocupa, aparca };
 })();
 window.__CAR = CARRES;
 ACT.carretilla = {   // su ficha (actividades.js)

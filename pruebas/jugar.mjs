@@ -151,9 +151,17 @@ async function empieza() {
     ['remolques: echarla al mar', `{const s=nearestSpot(CAR.x,CAR.z,(x,z)=>groundC(x,z)===0&&groundH(x,z)<-.05,500,2),a=seaward(...s),x=REM.lleva(CAR);CAR.h=CAR.vh=a+Math.PI;
       CAR.x=s[0]-Math.cos(a);CAR.z=s[1]-Math.sin(a);CAR.v=0;x.eje=x.pt=null;x.x=s[0]+Math.cos(a)*3;x.z=s[1]+Math.sin(a)*3}setTimeout(()=>REM.agua(),500)`, 4600, `!REM.moto.onT&&!!REM.lleva(CAR)`],
     ['remolques: recogerla con el remolque vacío y soltarlo', `REM.agua();setTimeout(()=>{window.__rm=REM.moto.onT;REM.suelta(REM.moto.tr2)},3600)`, 4600, `__rm&&!REM.lleva(CAR)`],
+    ['Náutico: las dos puertas abiertas y el muro cerrado', `window.__pu=(()=>{const L=(x0,z0,x1,z1)=>{for(let i=0;i<=40;i++)if(!canWalk(x0+(x1-x0)*i/40,z0+(z1-z0)*i/40))return false;return true};
+      return [L(-441,-74,-430,-74),L(-441,-62,-430,-62),L(-600.3,-24,-600.3,-9)]})()`, 300, `__pu[0]&&!__pu[1]&&__pu[2]`],
+    ['rampa del Náutico: la barca solo baja al agua desde la rampa', `RAMPA.llega();{const q=RAMPA.quad,x=RAMPA.c.tr2,h=RAMPA.h,pon=d=>{const p=RAMPA.en(d);Object.assign(x,{x:p[0],z:p[1],h,k:1,eje:null,pt:null});q.h=q.vh=h;q.x=p[0]+Math.cos(h)*(x.L+1.3);q.z=p[1]+Math.sin(h)*(x.L+1.3)};
+      pon(-5);[R.x,R.z]=[q.x+1,q.z];CAR=q;beginCar();setPh('drive');q.v=0;q.seat=1;q.p0=[R.x,R.z];REM.engancha(x);setTimeout(()=>{window.__r0=REM.S.b;pon(6);CAR.v=0},900);setTimeout(()=>REM.agua(),1900)}`, 6000,
+      `__r0===0&&!RAMPA.c.onT&&marAt(RAMPA.c.x,RAMPA.c.z)===1`],
+    ['rampa del Náutico: y se recoge', `REM.agua();setTimeout(()=>{window.__rb=RAMPA.c.onT;REM.suelta(RAMPA.c.tr2)},4200)`, 5000, `__rb===true`],
+    ['por debajo del Pantalán en pádel, de lado a lado', `setPh('free');setMode('sup');sailAt(PIER.x+PIER.ax*1089-PIER.az*14,PIER.z+PIER.az*1089+PIER.ax*14);R.h=Math.atan2(-PIER.ax,PIER.az);R.v=3;IN.kb.KeyW=IN.kb.ShiftLeft=true`, 9500,
+      `(IN.kb.KeyW=IN.kb.ShiftLeft=false,(R.z-PIER.z)*PIER.ax-(R.x-PIER.x)*PIER.az<-6)`],
     ['el remolque tirado: viene uno en quad, lo engancha y se lo lleva', `{const [a,b]=nearestSpot(-2300,30,(x,z)=>canWalk(x,z)&&groundC(x,z)===G_.SAND,200),x=REM.zod.tr2,p={x:a+16,z:b,h:2.6};landAt(a,b);REM.zod.onT=true;Object.assign(x,p,{tug:-1,va:null,n:x.n+1,tir:24});Object.assign(REM.zod,p,{n:(REM.zod.n||0)+1});window.__ar=0;const T=setInterval(()=>{if(x.tug>=0&&ARR.S.f===5){__ar=1;clearInterval(T)}},100)}`, 45000, `__ar===1`],
     ['todo lo que se conduce tiene quien lo devuelva', ``, 300, `CARS.every(c=>c.pol||c.ctl||c.papel||RCG.L.some(q=>q.c===c))`],
-    ['el velero, al devolver el timón lejos, vuelve navegando y sin saltos', `KET.salta();KET.timon();KET.put(900,-620);KET.S.v=4;KET.S.anc=null;KET.timon();window.__kv=0;let a=KET.S,p=[a.x,a.z],t=GAME.t;window.__ki=setInterval(()=>{const d=GAME.t-t;if(d>.05){__kv=Math.max(__kv,Math.hypot(a.x-p[0],a.z-p[1])/d);p=[a.x,a.z];t=GAME.t}},100)`, 6000, `(clearInterval(__ki),__kv>1&&__kv<9&&KET.on.auto)`],
+    ['el velero, al devolver el timón lejos, vuelve navegando y sin saltos', `KET.salta();KET.S.anc=null;KET.on.seat&&KET.timon();KET.put(900,-620);KET.S.v=4;KET.S.anc=null;KET.on.seat||KET.timon();window.__kv=0;let a=KET.S,p=[a.x,a.z],t=GAME.t;window.__ki=setInterval(()=>{const d=GAME.t-t;if(d>.05){__kv=Math.max(__kv,Math.hypot(a.x-p[0],a.z-p[1])/d);p=[a.x,a.z];t=GAME.t}},100)`, 6000, `(clearInterval(__ki),__kv>1&&__kv<9&&KET.on.seat>0&&!KET.S.moor)`],
     ['la pareja de la torre 1 habla con el socorrista', `setPh('free');landAt(-876,-81)`, 5000, `!!PAREJA.F.v&&!!PAREJA.F.m&&PAREJA.Q.i>=0`],
     ['por debajo del Pantalán, a lo largo, en moto de agua', `{const m=MOTOS[0];CAR=MOTO=m;m.onT=false;R.state='walk';m.v=0;[m.x,m.z]=pw(1118,0);m.h=m.vh=UDIR+Math.PI;m.seat=1;m.p0=[m.x,m.z];setPh('drive');VIC.wait=1e9;IN.kb.KeyW=true}`, 6000,
       `(IN.kb.KeyW=false,CAR.v=0,pl(CAR.x,CAR.z)[0]<1098&&Math.abs(pl(CAR.x,CAR.z)[1])<4&&camera.position.y<4.8&&(setPh('free'),true))`],
@@ -381,6 +389,9 @@ async function puerto() {
     await espera(150); await js('CARRES.accion()'); di(v && espera1 && await js('return CARRES.E.n===1&&!CARRES.L[CARRES.E.k].tr'), n + ' coge su carga y la sube al camión'); await js('CARRES.sal()'); await espera(300);
     if (k === 4) di(await hasta(`MUELLE.TRU[4].n!==__n0&&MUELLE.TRU[4].T2[__n0].s>20&&MUELLE.listo(4)`, 45000), 'el camión cargado sale y entra el siguiente, que para y espera');
   }
+  // la carretilla que se deja por ahí: viene uno, la aparca y se va (carretillas-aparca.js)
+  await js(`{const c=CARRES.L[2],p=MUELLE.mundo(-62,-30);Object.assign(c,{u:-84,v:-26,h:-.6});CARRES.aparca(c);landAt(...p);RETIRA.solo[2]=29;window.__ap=0}`);
+  di(await hasta(`(RETIRA.A.c===CARRES.L[2]&&RETIRA.A.st===2&&(__ap=1),__ap&&!RETIRA.fuera(CARRES.L[2]))`, 75000), 'la carretilla abandonada: viene uno y la aparca en su sitio');
   // el segundo barco, el del oeste: su grúa, su camión y sus carretillas
   await js(`PLACES.find(p=>/oeste/.test(p[0]))[3]()`);
   di(await hasta(`WK.ph==='free'&&MUELLE.listo(6)&&MUELLE.zona(R.x,R.z)==='MUELLE DE CARGA'`, 45000), 'el sitio del mapa deja en el barco del oeste');

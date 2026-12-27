@@ -94,6 +94,17 @@ function solidAt(x, z, mode) {
   }
   return null;
 }
+// la tabla de remar que toca un pilar del Pantalán lo rodea en vez de quedarse clavada: adónde la aparta
+function rodeaPilar(x, z) {
+  const dx = x - PIER.x, dz = z - PIER.z, u = dx * PIER.ax + dz * PIER.az, w = dz * PIER.ax - dx * PIER.az;
+  for (const [a, b] of PIER.pies) {
+    const d = Math.hypot(u - a, w - b);
+    if (d > 0.9) continue;
+    const n = d < 0.05 ? [1, 0] : [(u - a) / d, (w - b) / d], U = a + n[0] * 0.92, W = b + n[1] * 0.92;
+    return [PIER.x + PIER.ax * U - PIER.az * W, PIER.z + PIER.az * U + PIER.ax * W];
+  }
+  return null;
+}
 function zoneName(x, z) {
   const on = R.state === 'walk' && groundC(x, z) >= G_.QUAY, off = Math.min(shoreZ(clamp(x, -2500, 1650)), 300) - z;
   if (off > 1500 || x < -3600 || x > 3000) return 'MAR ABIERTO';

@@ -34,10 +34,10 @@ const NAUT = { boats: [], g: new T.Group() }; world.add(NAUT.g);
     for (let i = 0; i < q.length - 1; i++) {
       const [a, b] = q[i], [c, d] = q[i + 1], L = Math.hypot(c - a, d - b), ux = (c - a) / L, uz = (d - b) / L, mx = (a + c) / 2, mz = (b + d) / 2, s = marAt(mx - uz * 1.2, mz + ux * 1.2) === 1 ? 1 : -1, nx = -uz * s, nz = ux * s;   // n: hacia el agua
       for (const [y0, y1, c0, c1] of [[-3, 0.15, [0.16, 0.2, 0.15], [0.2, 0.26, 0.17]], [0.15, 0.6, [0.2, 0.26, 0.17], [0.62, 0.6, 0.54]], [0.6, MAR.H, [0.72, 0.7, 0.65], [0.9, 0.88, 0.83]]]) { const k = W.p.length / 3; for (const [x, z, y, u, e] of [[a, b, y0, 0, c0], [c, d, y0, L, c0], [c, d, y1, L, c1], [a, b, y1, 0, c1]]) W.v(x, y, z, nx, 0, nz, u / 4, y / 4, ...e); W.quad(k, k + 1, k + 2, k + 3); }
-      const ry = -Math.atan2(uz, ux); cap.push({ x: mx - nx * 0.3, y: MAR.H + 0.03, z: mz - nz * 0.3, ry, sx: L + 0.3, sy: 1, sz: 1 });
+      const ry = -Math.atan2(uz, ux); if (i !== 19) cap.push({ x: mx - nx * 0.3, y: MAR.H + 0.03, z: mz - nz * 0.3, ry, sx: L + 0.3, sy: 1, sz: 1 });
       for (let t = 3; t < L - 2; t += 7) {
         const x = a + ux * t - nx * 0.45, z = b + uz * t - nz * 0.45;
-        if (Math.hypot(x + 573.3, z + 181) > 7.5) nor.push({ x, y: MAR.H + 0.14, z });   // junto al foso del varadero no hay: por ahí pasan las ruedas de la grúa
+        if (Math.hypot(x + 573.3, z + 181) > 7.5 && i !== 19) nor.push({ x, y: MAR.H + 0.14, z });   // junto al foso del varadero no hay: por ahí pasan las ruedas de la grúa
         def.push({ x: a + ux * (t + 2) + nx * 0.12, y: 1.25, z: b + uz * (t + 2) + nz * 0.12, ry }); }
       if (L > 30) for (let t = 12; t < L; t += 30) { const x = a + ux * t - nx * 3.2, z = b + uz * t - nz * 3.2; lamp.push({ x, y: MAR.H, z, ry: Math.atan2(nx, nz) }); OBST.push([x, z, 0.12]); }
     }
@@ -153,7 +153,7 @@ const NAUT = { boats: [], g: new T.Group() }; world.add(NAUT.g);
   for (const k in by) { const m = inst(KIND[k.slice(0, -1)].g, bm, by[k], NAUT.g, !IS_MOBILE); m.receiveShadow = false; }
 
   // ---- las marquesinas blancas y el cartel de la barca de wake
-  for (const [x, z, L] of [[-685, -31, 26], [-642, -36.6, 44]]) {
+  for (const [x, z, L] of [[-685, -31, 26], [-642, -36.6, 44], [-503.5, -55.7, 60]]) {   // la tercera, encima del aparcamiento de levante
     const g = new T.Group(); g.position.set(x, 2.2, z); g.rotation.y = 0.135; NAUT.g.add(g); const s = new T.Shape(); s.moveTo(-5.6, 0); s.lineTo(-5.6, 0.25); s.quadraticCurveTo(0, 2.4, 5.6, 0.25); s.lineTo(5.6, 0);
     const r = new T.Mesh(new T.ExtrudeGeometry(s, { depth: L, bevelEnabled: false, curveSegments: 10 }), MAT(0xf6f6f3, 0.6, 0, { side: T.DoubleSide })); r.rotation.y = Math.PI / 2; r.position.set(-L / 2, 3.4, 0); r.castShadow = true; g.add(r);
     const ps = []; for (let k = 0; k <= Math.round(L / 6.5); k++) for (const e of [-5.4, 5.4]) { const q = -L / 2 + 0.3 + k * (L - 0.6) / Math.round(L / 6.5); ps.push([cy(0.09, 0.09, 3.5, 8), 0xe4e6e6, [q, 1.75, e]]); OBST.push([x + q * Math.cos(0.135) + e * Math.sin(0.135), z - q * Math.sin(0.135) + e * Math.cos(0.135), 0.15]); }
@@ -163,7 +163,8 @@ const NAUT = { boats: [], g: new T.Group() }; world.add(NAUT.g);
   {   // ---- el aparcamiento: setos que lo separan del parque, farolas entre las filas y la barrera de la entrada (siempre levantada)
     const N = URBE_DATA.nau, hj = [], fa = []; for (const S of N.seto) for (let i = 0; i < S.length - 1; i++) { const [a, b] = S[i], [c, d] = S[i + 1], L = Math.hypot(c - a, d - b), ry = -Math.atan2(d - b, c - a); for (let t = 0.6; t < L; t += 1.1) { const x = a + (c - a) * t / L, z = b + (d - b) * t / L, k = rn(); if (URB.cls(x, z)) continue; hj.push({ x, y: gH0(x, z) + 0.4, z, ry: ry + k * 0.4, sx: 0.85, sy: 0.6 + 0.25 * k, sz: 0.62, c: [0xc9d9a6, 0xb4c98f, 0xd6cfa0][k * 3 | 0] }); if (hj.length % 2) OBST.push([x, z, 0.55, 1]); } }
     inst(new T.IcosahedronGeometry(0.8, 1), MAT(0x5d7a38, 0.95), hj, NAUT.g);
-    fa.mv = { r: 0.2, ma: 70, tu: 4, al: 0.12 }; for (const [x, z] of N.faro) { fa.push({ x, y: gH0(x, z), z, ry: 0.13 }); OBST.push([x, z, 0.16]); }
+    fa.mv = { r: 0.2, ma: 70, tu: 4, al: 0.12 }; for (const [x, z] of N.faro) if (x < -535 || z > -45) {   // las de debajo de la marquesina, no
+      fa.push({ x, y: gH0(x, z), z, ry: 0.13 }); OBST.push([x, z, 0.16]); }
     inst(mergeParts([[cy(0.22, 0.26, 0.5, 10), 0xb9b4a8, [0, 0.25, 0]], [cy(0.05, 0.09, 7.4, 8), 0x59636b, [0, 3.9, 0]], [bx(0.08, 0.08, 2.4), 0x59636b, [0, 7.5, 0]], [bx(0.3, 0.1, 0.62), 0xf2f2ee, [0, 7.46, 1.25]], [bx(0.3, 0.1, 0.62), 0xf2f2ee, [0, 7.46, -1.25]]]), MAT(0xffffff, 0.45, 0.3, { vertexColors: true }), fa, NAUT.g);
     const B = []; for (const [e, s] of [[-3.7, 1], [3.7, -1]]) { B.push([bx(0.36, 1.05, 0.36), 0xe9b52c, [e, 0.52, 0]]); for (let k = 0; k < 6; k++) B.push([bx(0.07, 0.46, 0.1), k % 2 ? 0xc42a22 : 0xf4f4f0, [e + s * (0.05 + k * 0.05), 1.25 + k * 0.45, 0]]); }
     const m = new T.Mesh(mergeParts(B), MAT(0xffffff, 0.5, 0.1, { vertexColors: true })); m.position.set(-600.3, gH0(-600.3, -16), -16); m.castShadow = true; NAUT.g.add(m); for (const e of [-3.7, 3.7]) OBST.push([-600.3 + e, -16, 0.25]);
