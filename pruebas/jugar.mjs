@@ -352,6 +352,9 @@ async function motos() {
   // sin volver a empezar: el impulso se puede cargar otra vez
   const carga = async () => { await js('IN.btn.caba=true'); const c = await hasta('CAR.mx.f&&CAR.mx.f.carga>.5', 2500); await js('IN.btn.caba=false'); await espera(500); return c; };
   di(await carga() && await carga(), 'el impulso se carga una y otra vez');
+  await js(`const c=CAR,q=nearestSpot(-1450,-26,canWalk,200);Object.assign(c,{x:q[0],z:q[1],h:0,vh:0,v:13,st:0,off:false});MOTOX.quita(c);IN.kb.KeyW=IN.kb.KeyD=true;0`);
+  di(await hasta(`Math.abs(CAR.mx.dr)>.2&&HUMAN.mxT&&HUMAN.mxT.o&&HUMAN.mxT.o.visible`, 3000), 'en la curva se cruza, con la camiseta puesta', await js(`return [CAR.slip,CAR.v,CAR.pw].join()`));
+  await js(`IN.kb={};CAR.v=0;0`); await espera(500);
   const b = await salta(true, 0.95); di(b && b.como === 'caida' && await hasta(`WK.ph==='free'&&MOTOX.L[0].mx.tum`, 3000), 'si no suelta a tiempo, se cae y la moto queda tumbada', JSON.stringify(b));
   di(await hasta(`!document.getElementById('mxO').hidden`, 4000), 'después de caerse sale «Otra vez»'); await js(`document.getElementById('mxO').click()`);
   di(await hasta(`WK.ph==='drive'&&CAR.K.cross&&!CAR.mx.tum&&CAR.v>1&&document.getElementById('mxO').hidden`, 3000), 'y vuelve a la moto, antes de la rampa');

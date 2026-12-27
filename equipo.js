@@ -302,6 +302,7 @@ const EQUIPO = (() => {
     for (let i = 0; i < 16 && !B.on.v; i++) {
       alAgua(S.x + [3, -3, 0, 0][i % 4], S.z + [0, 0, 3, -3][i % 4]);
       B.getOn();
+      if (B.on.v) return;   // ya está: si se baja enseguida, no se le vuelve a subir
       await new Promise(r => setTimeout(r, 160));
     }
     if (!B.on.v) si_no();

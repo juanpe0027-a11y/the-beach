@@ -364,7 +364,7 @@ const PISTA = (() => {
     pun.visible = true;
   }
   // ---- el polvo de la tierra seca: nubes pardas que se abren y se van
-  const NP = NM ? 70 : 180, pp = new Float32Array(NP * 3).fill(-50), pv = new Float32Array(NP * 3), pc = new Float32Array(NP * 4).fill(1), pl = new Float32Array(NP);
+  const NP = NM ? 110 : 260, pp = new Float32Array(NP * 3).fill(-50), pv = new Float32Array(NP * 3), pc = new Float32Array(NP * 4).fill(1), pl = new Float32Array(NP), pf = new Float32Array(NP);
   const GD = new T.BufferGeometry();
   let id = 0;
   GD.setAttribute('position', new T.BufferAttribute(pp, 3));
@@ -380,8 +380,11 @@ const PISTA = (() => {
   }) }));
   nube.frustumCulled = false;
   nube.visible = false;
+  nube.renderOrder = 3;   // después de la pista, que si no se pinta encima y no se ve
   scene.add(nube);
-  function polvo(x, y, z, vx, vy, vz) {
+  function polvo(x, y, z, vx, vy, vz, f = 0) {   // f: 1, la tierra recién arrancada, más oscura y espesa
+    pc.set([1 - 0.58 * f, 1 - 0.63 * f, 1 - 0.68 * f], id * 4);
+    pf[id] = 0.34 + 0.46 * f;
     pp.set([x, y, z], id * 3);
     pv.set([vx, vy, vz], id * 3);
     pl[id] = 1;
@@ -397,7 +400,7 @@ const PISTA = (() => {
         pp[i * 3 + j] += pv[i * 3 + j] * dt;
         pv[i * 3 + j] *= Math.exp(-1.6 * dt);
       }
-      pc[i * 4 + 3] = clamp(pl[i], 0, 1) * 0.34;
+      pc[i * 4 + 3] = clamp(pl[i], 0, 1) * pf[i];
       if (pl[i] <= 0) pp[i * 3 + 1] = -50;
       else hay = true;
     }

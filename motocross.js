@@ -16,7 +16,8 @@ const MOTOX = (() => {
   const CUERPO = [['Superman', 170], ['Sin manos', 140], ['Nac-nac', 110]];
   const S = { ultimo: null, impulsos: 0, gasW: false };
   const nuevo = () => ({ f: null, air: 0, th0: 0, x: 0, z: 0, s: 0, w: 0, wt: 0, tk: 0, tg: 0, tt: [0, 0, 0], tl: false, pe: 0, ca: 0, sol: -9, cu: 0, cab: 0,
-    de: 0, tum: 0, ro: 0, ds: 0, dv: 0, dh: 0, falta: 0, vt: 1, hop: 0, busca: 0, imp: 0, va: 0, bal: 0, gi: 0, s0: null });
+    de: 0, tum: 0, ro: 0, ds: 0, dv: 0, dh: 0, falta: 0, vt: 1, hop: 0, busca: 0, imp: 0, va: 0, bal: 0, gi: 0, s0: null,
+    dr: 0, cz: 0, cu2: 0, cu3: 0, ti: 0, wq: 0 });   // lo cruzada que se ve, el cuerpo, y el tirón de la camiseta
   const de = c => c.mx || (c.mx = nuevo());
   const X1 = V3(1, 0, 0), Y1 = V3(0, 1, 0), Z1 = V3(0, 0, 1), O = V3(), Q = new T.Quaternion(), QB = new T.Quaternion(), EX = V3(), EY = V3(), EZ = V3();
   const volando = c => !!(c.mx && c.mx.air > 0.1);
@@ -65,6 +66,7 @@ const MOTOX = (() => {
     // en un botecito no se cruza: ahí la palanca a un lado es la de tomar la curva
     const w = Math.abs(y) > Math.abs(x) * 1.7 || Math.abs(x) < 0.3 || B.hop < 0.65 ? 0 : x, k = dt * (w ? 2.8 : 3.8);
     B.w += clamp(w - B.w, -k, k);
+    B.wq = w - B.w;   // hacia dónde la está llevando
     if (Math.abs(B.w) > 0.6) B.wt += dt;
     const b = boton() && !c.off;
     if (!b) B.tl = true;
@@ -119,7 +121,7 @@ const MOTOX = (() => {
     }
     return false;
   }
-  const limpia = B => Object.assign(B, { air: 0, w: 0, wt: 0, tg: 0, tt: [0, 0, 0], tl: false, vt: 1, hop: 0, imp: 0 });
+  const limpia = B => Object.assign(B, { air: 0, w: 0, wq: 0, wt: 0, tg: 0, tt: [0, 0, 0], tl: false, vt: 1, hop: 0, imp: 0 });
 
   // ---- apoyarla en el suelo o llevarla por el aire (lo llama settleCar, en jeep.js). yo: la llevo yo
   function posa(c, dt, yo) {
@@ -133,6 +135,8 @@ const MOTOX = (() => {
       let ro = nadie ? enCasa(c) ? 0 : -0.17 : CAR === c && inCar() ? -0.12 * (1 - smooth(0.5, 2, Math.abs(c.v))) : 0;
       limpia(B);
       B.f = null;
+      if (nadie) B.cz = B.cu2 = 0;
+      B.dr = lerp(B.dr, 0, 0.2);
       B.s = lerp(B.s, 0, 0.2);
       B.pe = B.ca = B.bal = B.gi = 0;
       B.ro = ro = dt < 0 ? ro : lerp(B.ro, ro, clamp(dt * 5, 0, 1));
@@ -184,11 +188,13 @@ const MOTOX = (() => {
       rueda(c, B, F, rel, dt);
       c.v -= G * 0.4 * clamp(p, -0.5, 0.5) * dt;
       B.bal = Math.max(0, B.bal - dt * 0.9);
-      const lean = clamp((c.v * c.v * Math.tan(c.st)) / (c.K.ax * 2.2) / G, -0.72, 0.72) * smooth(1.5, 5, c.v);
+      B.dr = lerp(B.dr, clamp(c.slip || 0, -0.8, 0.8), clamp(dt * 9, 0, 1));   // cruzada en el suelo: se tumba más hacia dentro
+      const lean = clamp((c.v * c.v * Math.tan(c.st)) / (c.K.ax * 2.2) / G + 0.5 * B.dr, -0.78, 0.78) * smooth(1.5, 5, c.v);
       B.ro = lerp(B.ro, lean + 0.22 * Math.sin(GAME.t * 13) * B.bal - 0.12 * (1 - smooth(0.5, 2, Math.abs(c.v))), clamp(dt * 8, 0, 1));
     } else {
       if (!B.air) sale(c, B, F);
       B.air += dt;
+      B.dr = lerp(B.dr, 0, clamp(dt * 6, 0, 1));
       if (B.air > 0.1) mando(c, B, x, y, dt);
       B.ro = lerp(B.ro, 0, clamp(dt * 4, 0, 1));
     }
@@ -235,10 +241,21 @@ const MOTOX = (() => {
     }
     c.inv = s < 0;
   }
+  // cruzada, la rueda de delante sigue mirando adonde vas: el manillar gira al revés que la moto
+  // y derrapando en una curva, igual: contravolante
+  const giro = c => clamp(c.st - 0.55 * de(c).cz - 0.9 * de(c).dr, -0.75, 0.75);
+  // lo cruzada que va, −1 a 1. La de los demás no viaja por la sala: se saca de cómo está puesta la moto
+  function cruzada(c, B, yo) {
+    if (yo) return B.w;
+    if (!B.air) return 0;
+    EZ.copy(Z1).applyQuaternion(c.q);
+    EY.copy(Y1).applyQuaternion(c.q);
+    return Math.abs(EY.y) < 0.35 ? B.cz : clamp((-Math.asin(clamp(EZ.y, -1, 1)) / 0.95) * Math.sign(EY.y), -1, 1);
+  }
   function dibuja(c) {
     c.m.g.position.set(c.x + (c.ox || 0), c.y, c.z + (c.oz || 0));
     c.m.g.quaternion.copy(c.q);
-    dressJeep(c.m, c.st, c.spin, '');
+    dressJeep(c.m, giro(c), c.spin, '');
     c.m.g.updateMatrixWorld(true);
   }
   function tierra(c, golpe) {   // el golpe y la polvareda al caer
@@ -341,12 +358,28 @@ const MOTOX = (() => {
     const e = B.de, b = 0.008 * Math.sin(t * 21) * Math.min(1, v / 6), enc = B.f && aire ? clamp(Math.abs(B.f.om) / 6, 0, 1) : 0, hu = clamp(B.s, 0, 0.15);
     const at = Math.max(0, -B.pe) * e, dl = Math.max(0, B.pe) * e, ca = B.ca;   // el peso atrás o delante, y encogido
     const hy = lerp(1.03, 1.2 - 0.12 * enc, e) - hu * 1.1 + b - 0.13 * at - 0.05 * dl - 0.1 * ca, hz = lerp(0.0, -0.1 + 0.05 * enc, e) - 0.26 * at + 0.13 * dl - 0.05 * ca;
-    const L = Math.sin(st) * 0.14 - clamp(B.ro, -0.6, 0.6) * 0.1;
+    // al cruzarla, el cuerpo no se tumba con la moto: la cadera se va hacia arriba, el pecho sigue derecho y mira adonde va a caer.
+    // El cuerpo se adelanta un poco a la moto al empezar y al volver, que es lo que se ve cuando la empujas con las piernas
+    const wo = cruzada(c, B, mia(c)), wa = mia(c) && aire ? clamp(wo + 0.3 * (B.wq || 0), -1, 1) : wo;
+    B.cz = lerp(B.cz, wo, clamp(dt * 14, 0, 1));
+    B.cu2 = lerp(B.cu2, wa, clamp(dt * 9, 0, 1));
+    const cz = B.cu2 * (1 - k), ab = Math.abs(cz), a = 0.95 * cz, g = 0.8 * cz, ux = Math.sin(a), uy = Math.cos(a);
+    st = giro(c);
+    // derrapando: el pie de dentro fuera de la estribera por si acaso, el codo de fuera arriba y la vista en la salida de la curva
+    const dr = B.dr, pie = smooth(0.16, 0.42, Math.abs(dr)) * smooth(3, 6, v) * (1 - k);
+    const L = Math.sin(c.st) * 0.14 - clamp(B.ro, -0.6, 0.6) * 0.1;
     J.ch.set(-L, hy + lerp(0.46, 0.35, e) - 0.1 * ca + 0.03 * at, hz + lerp(0.13, 0.33, e) + 0.1 * at + 0.02 * dl);
+    const cx = ux * 0.13, tx = 0.62 * a;   // la cadera a un lado, y el tronco girado hacia arriba
+    if (ab > 0.01) {
+      const alto = J.ch.y - hy;
+      J.ch.x += cx + Math.sin(tx) * alto;
+      J.ch.y = hy + Math.cos(tx) * alto - 0.03 * ab;
+      J.ch.z -= 0.05 * ab;
+    }
     if (k) M(J.ch, 0, tr ? hy + 0.44 : 1.5, tr ? hz + 0.12 : 0.1, k);
     const parado = v < 0.15 && !aire && (P || c.seat > 0.9);
     for (const [H, F, K, To, s] of [[J.hF, J.fF, J.kF, J.toeF, 1], [J.hB, J.fB, J.kB, J.toeB, -1]]) {
-      H.set(s * 0.095, hy, hz);
+      H.set(s * 0.095 + cx, hy + s * 0.03 * cz - 0.05 * ab, hz - 0.06 * ab);
       F.set(s * 0.19, 0.46, 0.17);
       if (parado && s > 0) F.set(0.33, 0.17, 0.12);   // parado, un pie en el suelo
       To.set(F.x + s * 0.03, F.y - 0.04, F.z + 0.17);
@@ -358,13 +391,21 @@ const MOTOX = (() => {
         M(F, 0.42, 1.02, -0.42, k);
         M(To, 0.5, 0.98, -0.28, k);
       }
+      if (pie > 0.01 && s * dr < 0) {
+        M(F, s * 0.42, 0.33, 0.5, pie);
+        M(To, s * 0.47, 0.36, 0.67, pie);
+      }
       kneeIK(H, F, 0.43, 0.43, K);
       K.x += s * 0.07 * (1 - k * (tr ? 0 : 1));
+      if (ab > 0.01 && s * cz < 0) K.x += s * 0.1 * ab;   // la rodilla de abajo se abre; la otra aprieta el asiento
     }
-    J.fw.set(-L, 0, 1).normalize();
-    J.sF.set(J.ch.x + 0.185, J.ch.y + 0.05, J.ch.z);
-    J.sB.set(J.ch.x - 0.185, J.ch.y + 0.05, J.ch.z);
-    J.hd.set(J.ch.x * 1.2, J.ch.y + 0.29, J.ch.z + lerp(0.07, 0.13, e));
+    J.fw.set(-L + 0.6 * Math.sin(g) * uy + 0.7 * dr, -0.6 * Math.sin(g) * ux, 1).normalize();
+    const hx = Math.cos(tx) * J.fw.z, hz2 = -J.fw.x;   // la línea de los hombros
+    J.sF.set(J.ch.x + 0.185 * hx + 0.05 * Math.sin(tx), J.ch.y + 0.05 - 0.185 * Math.sin(tx), J.ch.z + 0.185 * hz2);
+    J.sB.set(J.ch.x - 0.185 * hx + 0.05 * Math.sin(tx), J.ch.y + 0.05 + 0.185 * Math.sin(tx), J.ch.z - 0.185 * hz2);
+    // la cabeza, casi derecha del todo y hacia la caída
+    const hq = 0.85 * a, hf = lerp(0.07, 0.13, e);
+    J.hd.set(J.ch.x + L * -0.2 + 0.29 * Math.sin(hq) + hf * Math.sin(g) + 0.08 * dr, J.ch.y + 0.29 * Math.cos(hq), J.ch.z + hf * Math.cos(g));
     const co = Math.cos(st), si = Math.sin(st);
     for (const [A, E, H, s] of [[J.aF, J.eF, J.sF, 1], [J.aB, J.eB, J.sB, -1]]) {
       const x = s * 0.355;
@@ -372,6 +413,8 @@ const MOTOX = (() => {
       E.lerpVectors(H, A, 0.5);
       E.x += s * lerp(0.08, 0.14, e);
       E.y += lerp(-0.07, 0.03, e);
+      if (pie > 0.01) E.y += (s * dr > 0 ? 0.13 : -0.04) * pie;
+      if (ab > 0.01) E.y += (s * cz > 0 ? 0.1 : -0.03) * ab;   // el codo de fuera sube
       if (k && tr === 1) {   // sin manos: los brazos abiertos
         M(A, s * 0.72, 1.86 + 0.05 * Math.sin(t * 7 + s), 0.12, k);
         M(E, s * 0.47, 1.68, 0.14, k);
@@ -381,7 +424,7 @@ const MOTOX = (() => {
   }
 
   // ---- las dos del aparcamiento, al lado de los buggys
-  const K = { n: 'MOTO DE MOTOCROSS', art: 'LA', cross: true, bike: true, pl: 0, eng: 'cross', l: 1.05, w: 0.26, ax: 0.755, tk: 0.2, r: 0.343,
+  const K = { n: 'MOTO DE MOTOCROSS', art: 'LA', cross: true, bike: true, rwd: true, pl: 0, eng: 'cross', l: 1.05, w: 0.26, ax: 0.755, tk: 0.2, r: 0.343,
     seat: [-0.28, 0, 0], door: [-0.1, 0.78],
     vm: [23, 4, 17.2], ac: 8.6, quad: { hy: 1.03, pose: postura } };
   const SITIO = i => [PISTA.box(4)[0] + 0.9 + i * 2.1, 221.4, -Math.PI / 4];
@@ -453,9 +496,26 @@ const MOTOX = (() => {
       for (let n = Math.floor(v * dt * (NM ? 1.6 : 3) + Math.random()); n > 0; n--) PISTA.salpica(c, v);
       return;
     }
+    const cr = Math.abs(B.dr);   // cruzada y con gas, un chorro de tierra hacia fuera de la curva
+    if (cr > 0.14 && gas > 0.2) {
+      const a = c.h + 0.5 * B.dr, w = 3 + v * 0.35;
+      for (let n = Math.floor(cr * v * dt * (NM ? 8 : 16) + Math.random()); n > 0; n--) {
+        const q = w * (0.5 + Math.random() * 0.7);
+        PISTA.polvo(c.x - Math.cos(c.h) * 0.9 + azar(0.3), y + 0.15, c.z - Math.sin(c.h) * 0.9 + azar(0.3), -Math.cos(a) * q + azar(1.2), 1.8 + Math.random() * 3, -Math.sin(a) * q + azar(1.2), 1);
+      }
+    }
     if (Math.random() > dt * (NM ? 0.7 : 1.4) * v * (0.4 + gas + 2 * Math.min(1, Math.abs(c.slip || 0) * 3))) return;
     const co = Math.cos(c.h), si = Math.sin(c.h);
     PISTA.polvo(c.x - co * 0.95, y + 0.2, c.z - si * 0.95, -co * v * 0.12 + azar(1), 0.6 + Math.random() * 0.9, -si * v * 0.12 + azar(1));
+  }
+  // la camiseta: el viento de la velocidad, y el tirón cuando el cuerpo cambia de lado
+  const TELA = [0x1f55d6, 0xe4571b];
+  function viste(h, si, c, dt, v = c && c.v) {
+    if (!si) { if (h.mxT) CAMISETA.pon(h, false); return; }
+    const B = de(c), x = B.cu2, q = dt > 0 ? (x - (B.cu3 || 0)) / dt : 0;
+    B.cu3 = x;
+    B.ti = lerp(B.ti || 0, clamp(-0.45 * q - 0.5 * x, -1.5, 1.5), clamp(dt * 7, 0, 1));
+    CAMISETA.pon(h, true, TELA[Math.max(0, L.indexOf(c)) % 2], Math.abs(v) / 15 + (B.air > 0.1 ? 0.25 : 0), B.ti);
   }
   const VER = NM ? 150 : 260;
   function tick(dt) {
@@ -470,10 +530,17 @@ const MOTOX = (() => {
       c.m.g.visible = ve;
       if (ve) echa(c, dt);
     }
-    if (HUMAN) MXMOD.casco(HUMAN, !!CAR.K.cross && inCar() && CAR.seat > 0.5);
+    const va = !!CAR.K.cross && inCar() && CAR.seat > 0.5;
+    if (HUMAN) {
+      MXMOD.casco(HUMAN, va);
+      viste(HUMAN, va, CAR, dt);
+    }
     for (const id in NET.peers) {
       const P = NET.peers[id], h = P.vis && P.vis.h, j = P.st && P.st.j;
-      if (h) MXMOD.casco(h, !!(j && j[10] > 0.5 && CARS[j[11]] && CARS[j[11]].K.cross));
+      if (!h) continue;
+      const c = j && j[10] > 0.5 && CARS[j[11]], si = !!(c && c.K.cross);
+      MXMOD.casco(h, si);
+      viste(h, si, c, dt, si ? +j[8] || 0 : 0);
     }
     pantalla();
   }
