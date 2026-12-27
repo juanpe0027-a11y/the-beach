@@ -612,7 +612,10 @@ const GRUAS = (() => {
   return { S, G, BQ, tick, net, entra, sal, llega, accion, pulsa, paso, ponlo, camara, marcador, cuenta, falta, donde, carg, piso, ocupa, CU, ronda, suceso, pantalla, bn, mar };
 })();
 window.__GRU = GRUAS;
-PLACES.push(['Grúas del puerto', ...MUELLE.mundo(-6, -22), GRUAS.llega], ['Grúas del oeste', ...MUELLE.mundo(MUELLE.OESTE - 4, -22), () => GRUAS.llega(MUELLE.OESTE - 4)], ['Puerto pesquero', 1935, 26], ['Astillero', ...ASTILLERO.mundo(140, -52)], ['Carpas del puerto', ...MUELLE.mundo(...MUELLE.patio(-180, -33))]);
+PLACES.push(['Grúas del puerto', ...MUELLE.mundo(-6, -22), GRUAS.llega], ['Grúas del oeste', ...MUELLE.mundo(MUELLE.OESTE - 4, -22), () => GRUAS.llega(MUELLE.OESTE - 4)], ['Puerto pesquero', 1935, 26], ['Astillero', ...ASTILLERO.mundo(140, -52)], ['Carpas del puerto', ...MUELLE.mundo(...MUELLE.patio(-180, -33)), () => {   // travel no pasa de z 625
+  const p = nearestSpot(...MUELLE.mundo(...MUELLE.patio(-180, -33)), canWalk, 80);
+  if (p) landAt(...p);
+}]);
 bigEl.querySelector('.bmP').insertAdjacentHTML('beforeend', [5, 4, 3, 2, 1].map(i => `<button data-i="${PLACES.length - i}">${PLACES[PLACES.length - i][0]}</button>`).join(''));
 ACT.grua = {   // su ficha (actividades.js)
   paso: GRUAS.paso, pon: GRUAS.ponlo, camara: GRUAS.camara, marcador: GRUAS.marcador, mando: 'MOVER', bajar: 'BAJAR', accion: '', musica: 'pie', sinMaterial: true,

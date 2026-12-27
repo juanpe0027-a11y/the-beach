@@ -382,9 +382,9 @@ LOS RESCATES DE LOS SOCORRISTAS (Puerto y Canet), nada más acercarte y luego ca
 
 LAS ESCALERAS DEL PANTALÁN: te acercas con lo que lleves (kite, wing, tabla o moto de agua), SUBIR, y amarras al lado, nadas hasta la escalera y trepas. Arriba se anda por el tablero, la plataforma y la pasarela hasta el faro; en el borde te asomas y SALTAR AL…
 
-- Ofrece: `PL` (14), `pw` (5), `LADS` (3), `gearH` (2), `onMoto` (2), `pierQuit` (2), `pl` (2), `dropAfloat` (1), `pierCam` (1), `pierCamMin` (1), `pierHud` (1), `pierNet` (1), `pierTecho` (1), `pierWatch` (1), `placePier` (1), `poseClimb` (1), `poseLean` (1), `posePL` (1), `pqt` (1), `setPl` (1), `splash` (1), `updatePier` (1)
-- Lo usan: andar.js, jeep.js, moto.js, barcos.js, papel.js, pelea.js, controles.js, postura.js, minimapa.js, sala.js, juego.js, viaje.js, velero.js, buceo.js, compartir.js, recoge.js, musica.js, apnea.js, fusil.js, tubos.js, salida.js
-- Depende de: tierra.js, escenario.js, estado.js, andar.js, jeep.js, moto.js, barcos.js, controles.js, material.js, base.js, viento.js, cometas.js, humano.js, sonido.js, postura.js, nado.js, viaje.js, rescate.js, surf.js
+- Ofrece: `PL` (15), `pw` (5), `LADS` (3), `gearH` (2), `onMoto` (2), `pierQuit` (2), `pl` (2), `dropAfloat` (1), `pierArriba` (1), `pierCam` (1), `pierCamMin` (1), `pierHud` (1), `pierNet` (1), `pierTecho` (1), `pierWatch` (1), `placePier` (1), `poseClimb` (1), `poseLean` (1), `posePL` (1), `pqt` (1), `setPl` (1), `splash` (1), `updatePier` (1)
+- Lo usan: andar.js, jeep.js, moto.js, barcos.js, papel.js, pelea.js, controles.js, postura.js, minimapa.js, sala.js, juego.js, viaje.js, velero.js, buceo.js, compartir.js, recoge.js, musica.js, menus.js, apnea.js, fusil.js, tubos.js, salida.js
+- Depende de: tierra.js, escenario.js, estado.js, andar.js, jeep.js, moto.js, barcos.js, controles.js, material.js, viaje.js, base.js, viento.js, cometas.js, humano.js, sonido.js, postura.js, nado.js, rescate.js, surf.js
 
 ## policia.js
 
@@ -510,8 +510,8 @@ LOS BARCOS CON SU GENTE, NADAR Y PASAR DE UNO A OTRO · BOTB: la ruta de la barc
 
 EL PAPEL DE CADA UNO, LA VIDA Y LOS OBJETOS - Se puede salir de socorrista (desde la torre o desde la posta) o de policía (al volante del buggy o del quad). - Vida de 0 a 100: la quitan los golpes. Con poca, viene un socorrista y te cura; a cero, despiertas en…
 
-- Ofrece: `VID` (18), `RPOLIS` (2), `poliViste` (1)
-- Lo usan: andar.js, vuelco.js, jeep.js, policia.js, apoyo.js, control.js, trafico.js, sentarse.js, pelea.js, material.js, controles.js, inicio.js, sala.js, juego.js, viaje.js, recoge.js, estibadores.js, fusil.js, motocross.js
+- Ofrece: `VID` (19), `RPOLIS` (2), `poliViste` (1)
+- Lo usan: andar.js, vuelco.js, jeep.js, policia.js, apoyo.js, control.js, trafico.js, sentarse.js, pelea.js, material.js, controles.js, inicio.js, sala.js, juego.js, viaje.js, recoge.js, menus.js, estibadores.js, fusil.js, motocross.js
 - Depende de: chicas.js, control.js, escenario.js, estado.js, material.js, tierra.js, jeep.js, policia.js, andar.js, viaje.js, sonido.js, base.js, controles.js, viento.js, humano.js, postura.js, rescate.js, trafico.js, puesto.js, recoge.js, sala.js, pantalan.js, compartir.js, pelea.js, guardia.js, fisica.js, socorro.js, iconos.js, inicio.js
 
 ## pelea.js
@@ -678,7 +678,7 @@ THE BEACH — kitesurf, wing foil y mucho más, en mundo libre por la bahía del
 
 EL MAPA EN GRANDE: se abre al tocar el pequeño. Se arrastra, se acerca con dos dedos (o la rueda, o + y −) y, al pinchar un sitio, te lleva: a la arena o a la calle, andando y con tu material; al agua, navegando; y si vas en el jeep o en el quad, con él.
 
-- Ofrece: `nearestSpot` (28), `landAt` (21), `PLACES` (20), `bigEl` (16), `footOK` (6), `BIG` (5), `seaOK` (5), `sailAt` (3), `bigClamp` (1), `bigCv` (1), `bigG` (1), `bigXY` (1), `closeMap` (1), `drawBig` (1), `irSitio` (1), `openMap` (1), `travel` (1)
+- Ofrece: `nearestSpot` (28), `landAt` (21), `PLACES` (20), `bigEl` (16), `footOK` (6), `BIG` (5), `seaOK` (5), `sailAt` (4), `bigClamp` (1), `bigCv` (1), `bigG` (1), `bigXY` (1), `closeMap` (1), `drawBig` (1), `irSitio` (1), `openMap` (1), `travel` (1)
 - Lo usan: complejo.js, andar.js, vuelco.js, moto.js, rescate.js, salvamento.js, pantalan.js, sentarse.js, barcos.js, papel.js, wake.js, kayak.js, velero.js, pesca.js, buceo.js, compartir.js, recoge.js, menus.js, futbol-mando.js, tenis.js, perros.js, voley.js, minigolf.js, basquet.js, crono.js, gruas.js, carretillas.js, carretillas-aparca.js, varadero.js, skate.js, apnea.js, electrico.js, equipo.js, zodiac.js, remolques.js, arrastre.js, motocross.js, rampa.js, salida.js, destinos.js, aprender.js, mejoras/mapa.js
 - Depende de: base.js, surf.js, tierra.js, escenario.js, paseo.js, pantalan.js, iconos.js, minimapa.js, nautico.js, estado.js, olas.js, plataformas.js, acuaticas.js, zodiac.js, moto.js, jeep.js, papel.js, policia.js, control.js, quad.js, sala.js, velero.js, pesca.js, buceo.js, rescate.js, sonido.js, controles.js, andar.js, humano.js, material.js, viento.js, camara.js, postura.js
 
@@ -848,7 +848,7 @@ LOS MENÚS: los botones de la partida con su dibujo, la pausa (música, sonido, 
 
 - Ofrece: `MENUS` (6)
 - Lo usan: inicio.js, futbol-mando.js, tenis.js, basquet.js, equipo.js, destinos.js
-- Depende de: estado.js, escenario.js, controles.js, sonido.js, juego.js, iconos.js, musica.js, inicio.js, viaje.js, sala.js, andar.js
+- Depende de: estado.js, escenario.js, controles.js, sonido.js, juego.js, iconos.js, musica.js, inicio.js, viaje.js, sala.js, papel.js, andar.js, pantalan.js
 
 ## mandos.js
 

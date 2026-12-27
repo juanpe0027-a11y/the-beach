@@ -107,6 +107,18 @@ function pierBegin(L) {
   else { R.air = null; trick.rotation.set(0, 0, 0); Object.assign(WK, { mix: 0, sp: 0, cr: 0, carry: 0, right: 0, kg: 0, pu: 0, side: 0, bar: 'hand', gear: null, ks: null, none: false, bd: { to: 'feet' }, wg: { to: 'ride' }, stuck: 0 }); Object.assign(R, { toShore: false, gybe: 0, charge: 0, surf: 0, surfOn: false, foilOn: false, state: 'walk' }); }
   Object.assign(WK, { near: false, car: false, item: null, ns: null, press: true, camT: 9, cy: VDIR + Math.PI + 0.55, cp: 0.16, cd: 9, look: null }); setPh('pier'); setPl('moor'); say('AL PANTALÁN<small>amarras y nadas hasta la escalera</small>', 'info', 2);
 }
+function pierArriba(L) {   // desde el mapa: ya arriba, con el material amarrado abajo como si hubieras subido tú
+  sailAt(...pw(...mooring(L)));
+  pierBegin(L);
+  [R.x, R.z] = [PL.mx, PL.mz];
+  R.h = PL.h1;
+  dropAfloat();
+  [R.x, R.z] = pw(L.u, L.e + 1.1);
+  Object.assign(R, { y: L.y, h: VDIR + Math.PI });
+  Object.assign(WK, { mix: 1, sp: 0, cy: R.h });
+  setPl('top');
+  say('ESTÁS ARRIBA<small>anda hasta el borde, asómate y salta al agua</small>', 'clean', 3);
+}
 function pierQuit() { PL.on = PL.wet = false; PL.lean = 0; PL.edge = null; PL.s = ''; PL.craft = null; PL.wait = 6; }
 
 // ---- el material se queda flotando junto a la escalera; la cometa, tumbada en el agua lejos del Pantalán

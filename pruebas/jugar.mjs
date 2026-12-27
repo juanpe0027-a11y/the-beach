@@ -460,8 +460,26 @@ async function mandos() {
   di(await hasta(`document.getElementById('hud').dataset.mando==='ped'&&document.querySelector('#pFre b').textContent==='Marcha atrás'`, 3000), 'parado, el freno es la marcha atrás');
   await pulsa('#pGas', 1); di(await hasta('JEEP.v>3', 6000), 'pedal de acelerar'); await pulsa('#pGas', 0);
   await pulsa('#pFre', 1); di(await hasta('JEEP.v<-.5', 9000), 'pedal de frenar y marcha atrás'); await pulsa('#pFre', 0);
+  // correr no se mueve de su esquina cuando sale el de coger, y se dejan tocar los dos
+  const caja = id => js(`const r=document.getElementById('${id}').getBoundingClientRect();return [r.x,r.y,r.width].map(Math.round).join()`);
+  await js('landAt(-1500,-3)'); await hasta(`!document.getElementById('bRun').hidden`, 2000); const c0 = await caja('bRun');
+  await js(`const it=BASE.items.find(q=>q.m==='kite');landAt(it.x+.6,it.z+.6)`);
+  di(await hasta(`document.getElementById('bJump').classList.contains('take')`, 3000) && c0 === await caja('bRun') && await js(`return ['bRun','bJump'].every(i=>{
+    const b=document.getElementById(i),r=b.getBoundingClientRect();return r.width>60&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})`),
+    'correr se queda en su sitio y coger sale al lado', c0 + ' / ' + await caja('bRun'));
   // el mapa grande: el IR de cada ficha funciona, y el de los barcos te deja ya subido
   const elige = n => js(`openMap();[...document.querySelectorAll('#bigmap button')].length;MAPA.lista().find(o=>o.n===${JSON.stringify(n)}).ir()`);
+  // todos: el mapa se cierra y apareces donde dice (o a bordo de lo que has elegido)
+  const sitios = await js('return MAPA.lista().map(o=>[o.id,o.n,o.x,o.z])'), mal = [];
+  for (const [id, n, x, z] of sitios) {
+    await js(`GAME.running&&landAt(${Math.abs(x + 1600) < 150 ? -700 : -1600},-5);openMap();0`);
+    await js(`MAPA.lista().find(o=>o.id==='${id}').ir()`);
+    const bien = await hasta(`!BIG.on&&(Math.hypot(R.x-(${x}),R.z-(${z}))<30||KET.on.v||PES.on.v||BUC.on.v||__TW.on.v||(CAR.K.zod&&WK.ph!=='free'))`, 9000);
+    if (!bien) mal.push(n + ' ' + await js(`return [WK.ph,BIG.on,R.x|0,R.z|0].join()`));
+    await js(`document.querySelectorAll('button[aria-label^="Cerrar"],.cx').forEach(b=>b.offsetParent&&b.click());0`);
+    await js(`if(GAME.paused)GAME.paused=false;KET.on.v&&KET.leave();PES.on.v&&PES.leave();BUC.on.v&&BUC.leave();__TW.on.v&&__TW.leave();setPh('free')`);
+  }
+  di(!mal.length, `el mapa: el IR de los ${sitios.length} sitios te lleva`, mal.join(' | '));
   for (const [n, va, sal] of [['Remolques', `WK.ph==='free'&&Math.hypot(R.x-REM.PX,R.z-REM.PZ)<25`, ''], ['Wakeboard', '__TW.on.v', '__TW.leave&&__TW.leave()'],
     ['Barca de pesca', 'PES.on.v', 'PES.leave()'], ['Zodiac de rescate', `WK.ph==='drive'&&CAR===ZOD.c`, `setPh('free')`], ['Buceo', 'BUC.on.v', 'BUC.leave()'], ['Velero', 'KET.on.v', 'KET.leave()']]) {
     await js(`landAt(PLACES[1][1],PLACES[1][2])`);

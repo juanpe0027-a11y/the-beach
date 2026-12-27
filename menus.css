@@ -602,13 +602,37 @@ body.buz #mpEq {
   padding: 38px 5px 0;
   font-size: 14px;
 }
-#hud #bRun {
-  right: calc(var(--pr) + 130px);
-  bottom: calc(26px + env(safe-area-inset-bottom));
-}
 #hud.pie #bExit {
   right: calc(var(--pr) + 130px);
   bottom: calc(100px + env(safe-area-inset-bottom));
+}
+/* andando (.corre, en menus.js): correr no se mueve nunca de su esquina; coger, subir y demás salen a su izquierda */
+#hud #bRun {
+  right: calc(var(--pr) + 14px);
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  width: 104px;
+  height: 104px;
+  padding-top: 47px;
+  font-size: 16px;
+  background-size: 36px, auto;
+  background-position:
+    center 17%,
+    center;
+}
+#hud.corre #bJump:not(.take) {
+  display: none;
+}
+#hud.corre #bJump.take,
+#hud.walk.corre.sube:not(.drive) #bExit {
+  right: calc(var(--pr) + 132px);
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  width: 94px;
+  height: 94px;
+  padding: 44px 6px 0;
+  font-size: 14px;
+}
+#hud.walk.corre.toma.sube:not(.drive) #bExit {
+  bottom: calc(132px + env(safe-area-inset-bottom));
 }
 #hud.pie #stR {
   visibility: hidden;
@@ -1388,9 +1412,14 @@ body.buz #mpEq {
     right: calc(var(--pr) + 112px);
     bottom: calc(165px + env(safe-area-inset-bottom));
   }
-  #hud.pie #bExit {
-    right: calc(var(--pr) + 24px);
+  #hud.pie #bExit,
+  #hud.corre #bJump.take,
+  #hud.walk.corre.sube:not(.drive) #bExit {
+    right: calc(var(--pr) + 19px);
     bottom: calc(142px + env(safe-area-inset-bottom));
+  }
+  #hud.walk.corre.toma.sube:not(.drive) #bExit {
+    bottom: calc(248px + env(safe-area-inset-bottom));
   }
   #aviso {
     right: 3vw;
