@@ -92,13 +92,16 @@ function fotograma() {
   if (!GAME.paused) {
     GAME.t += dt;
     const t = GAME.t;
+    GUARDIA.firme();
     U.uTime.value = t; skyMat.uniforms.uTime.value = t;
     updateWind(Date.now() / 1000 % 100000);   // las rachas van con la hora: las mismas para todos
     updateWaves();
     const S = readSticks();
     if (window.__APA) APARCADOS.tick(dt);
     if (window.__SH) SH.tick(dt); VUELCO.sala();
-    updateRider(dt, S); pierWatch(dt); if (surfB() || foilE()) WK.right = 0;   // la tabla de surf y el electrofoil no llevan remo
+    updateRider(dt, S);
+    GUARDIA.firme();
+    pierWatch(dt); if (surfB() || foilE()) WK.right = 0;   // la tabla de surf y el electrofoil no llevan remo
     placeRider(t); if (window.__TW) __TW.tick(dt, t); SILMOT.tick(); if (window.__ZOD) ZOD.tick(); MAREO.tick(dt); if (window.__SEN) SENTAR.tick(); TERRAZA.tick(dt, t); ROTONDAS.tick(dt, t); MALABARES.tick(dt, t); if (window.__KET) { KET.tick(dt, t); PIR.tick(dt, t); } if (window.__FI) __FI.tick(dt, t); if (window.__PES) PES.tick(dt, t); if (window.__BUC) BUC.tick(dt, t); if (NAUT.near) NAUT.near();
     updateKite(dt);
     netSend(dt); updatePeers(dt, t); PARTIDA.tick(dt); MORTAL.mira(); EFOIL.guarda(); if (window.__KTR) KITERS.tick(dt, t); if (window.__GEN) __GEN.tick(dt, t); if (window.__FUT) FUT.tick(dt, t); if (window.__TEN) TENIS.tick(dt, t); if (window.__VOL) { VOLEY.tick(dt, t); PERROS.tick(dt, t); } if (window.__GOL) MINIGOLF.tick(dt, t); if (window.__COM) { COMPLEJO.tick(dt, t); NADO.tick(dt); } if (window.__BAS) BASQUET.tick(dt, t);

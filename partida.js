@@ -349,3 +349,4 @@ const PARTIDA = (() => {
     get gana() { return gana; }, get mio() { return mio; }, get salida() { return salida; },
   };
 })();
+window.__PDA = PARTIDA;   // inicio.js pregunta si ya está: JUGAR se puede tocar antes de que llegue este archivo

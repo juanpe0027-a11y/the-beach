@@ -242,12 +242,18 @@ async function empieza() {
     ['las cuatro cámaras del fusil', `APN.on.air=60;APN.on.cp=0;window.__cs=[];{const b=document.getElementById('fusC');let i=0;const f=()=>{__cs.push(camera.position.clone());if(++i<5){b.click();setTimeout(f,1100)}};setTimeout(f,300)}`, 5400,
       `__cs.length===5&&__cs.slice(1).every((p,i)=>p.distanceTo(__cs[i])>.8)&&__cs[4].distanceTo(__cs[0])<1.5`],
     ['quieto en el fondo, los peces van más despacio', `APN.on.air=60;APN.on.up=0;APN.on.y=AG.suelo(APN.on.x,APN.on.z)+.6;APN.on.vx=APN.on.vy=APN.on.vz=0`, 4000, `FUSIL.S.cal<.4&&APN.on.sub`],
+    ['el círculo de subir, escondido con el dedo puesto, no rompe nada', `{const e=document.querySelector('.prof'),h=e.hidden,b=e.getBoundingClientRect(),
+      p=(n,x,y)=>e.dispatchEvent(new PointerEvent(n,{pointerId:77,clientX:x,clientY:y,bubbles:true}));e.hidden=false;p('pointerdown',300,200);p('pointermove',330,150);
+      e.hidden=true;p('pointermove',340,140);p('pointerup',340,140);e.hidden=h}`, 700,
+      `[R.x,R.z,R.h,WK.cy,IN.R.x,IN.R.y,camera.position.x].every(Number.isFinite)&&IN.R.x===0&&!GUARDIA.info.rotos`],
     ['apuntando bien se pesca', `{const f=()=>{let m=null,d=9e9;const o=APN.on;o.air=60;FUSIL.bancos((A,q,L)=>{if(q.y0>-1.2)return;const e=Math.hypot(L.X+q.x-o.x,q.y0-o.y,L.Z+q.z-o.z);if(e<d){d=e;m=[A,q,L]}});if(!m)return;const [A,q,L]=m,x=L.X+q.x,z=L.Z+q.z;
       if(d>6){const k=Math.min(.5,(d-4)/d);o.x+=(x-o.x)*k;o.y+=(q.y0-o.y)*k;o.z+=(z-o.z)*k}const p=camera.position;o.cy=Math.atan2(x-p.x,z-p.z);o.cp=Math.atan2(q.y0-p.y,Math.hypot(x-p.x,z-p.z));if(!FUSIL.S.f&&FUSIL.S.ve)FUSIL.dispara()};
       window.__lu=window.__f5=0;APN.on.up=0;window.__en=0;window.__ei=setInterval(()=>{if(FUSIL.S.f===6&&camera.position.y>0&&FUSIL.S.pez&&FUSIL.S.pez.parent===scene)__en++},100);window.__fi=setInterval(()=>{if(FUSIL.S.f===4)__lu++;if(FUSIL.S.f===5){__f5=1;clearInterval(__fi)}if(FUSIL.S.f<4&&!FUSIL.S.pez)f()},60)}`, 15000,
       `__f5&&__lu>20&&FUSIL.S.n>0&&FUSIL.S.kg>0`],
     ['con el pez sube solo y lo enseña a la cámara', ``, 12000,
       `(__en>25&&!FUSIL.S.pez&&WK.ph==='nado'&&(clearInterval(__ei),true))`],
+    ['un número roto en tu sitio se cura solo', `window.__rx=R.x;R.x=NaN;APN.on.x=NaN;WK.cy=NaN;CAM.pos.x=NaN`, 700,
+      `[R.x,WK.cy,CAM.pos.x,camera.position.x].every(Number.isFinite)&&GUARDIA.info.rotos>0`],
     ['y se vuelve a bajar', `APN.on.air=60;APN.entra();setTimeout(()=>{APN.on.dn=1},600)`, 3500, `WK.ph==='apnea'&&APN.on.sub`],
     ['sin aire se sube solo y se sale a nadar', `VID.V.mano=0;VID.caja();APN.on.dn=false;APN.on.air=.5;0`, 8000, `WK.ph==='nado'&&body.visible&&KET.g.parent===scene`],
     ['desde el mapa, el velero te deja a bordo', `KET.salta()`, 1500, `WK.ph==='ketch'&&KET.on.v&&KET.on.seat>0`],

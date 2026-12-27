@@ -52,7 +52,7 @@ function togglePause() { if (!GAME.running || GAME.menu) return; if (window.__ME
 $el('bPause').onclick = togglePause; $el('bCam').onclick = nextCam;
 // mar adentro: te lleva al punto del mapa más lejos de la costa, navegando al través
 function toOpenSea() {
-  if (PARTIDA.quieto()) return;
+  if (window.__PDA && PARTIDA.quieto()) return;
   if (!GAME.running) return;
   walkOff(); const phi = Math.atan2(WIND.F.z, WIND.F.x);
   R.x = 400; R.z = -2350; R.y = 0; R.vy = 0; R.air = null; R.state = 'ride'; R.v = 6; R.charge = 0; R.gybe = 0; R.foil = 0; R.foilOn = false;
@@ -63,7 +63,7 @@ function toOpenSea() {
 $el('bSea').onclick = toOpenSea;
 // ---- A LAS OLAS: te pone en el pico más cercano, justo delante de la ola que viene (o donde nacen, si hay calma)
 function toWaves(quiet) {
-  if (PARTIDA.quieto()) return;
+  if (window.__PDA && PARTIDA.quieto()) return;
   walkOff();
   updateWaves();
   const w = WAVES.list.filter(v => v.t > 2 && v.t < SPOT.life - 14).sort((a, b) => a.t - b.t)[0];   // una ola ya formada
@@ -85,7 +85,7 @@ $el('bBeach').onclick = () => toBeach(); $el('bJeep').onclick = toJeep;
 $el('bMenu').onclick = () => { try { recSave(); } catch (e) {} GAME.menu = GAME.paused = true; VID.abre(); $('hud').hidden = true; $('menu').hidden = false; document.body.classList.add('enmenu'); showPanel('pMain'); msg(''); goTxt(); sfxUpdate(); };
 function goTxt() { const s = GAME.menu && !VID.nuevo(); $('go').textContent = s ? 'Seguir' : 'Jugar'; $('otra').hidden = !s; }
 function sigue() { GAME.menu = GAME.paused = false; $('menu').hidden = true; $('hud').hidden = false; document.body.classList.remove('enmenu'); touches.clear(); IN.kb = {}; clock.getDelta(); if (SFX.ctx && SFX.ctx.state === 'suspended') SFX.ctx.resume(); sfxUpdate(); PANT.entra(); }
-$el('otra').onclick = () => { if (PARTIDA.quieto()) return; deNuevo(); $('go').onclick(); };
+$el('otra').onclick = () => { if (window.__PDA && PARTIDA.quieto()) return; deNuevo(); $('go').onclick(); };
 function deNuevo() { GAME.menu = GAME.paused = GAME.running = false; document.body.classList.remove('enmenu'); beginShore(); goTxt(); }
 addEventListener('keydown', e => { if (!GAME.menu) return; if (e.code === 'Escape' && !VID.nuevo()) sigue(); if (!/INPUT|TEXTAREA/.test(e.target.tagName || '')) e.stopImmediatePropagation(); }, true);
 // la cámara y los mandos, ya en su sitio antes de enseñarlos: si no, por un momento salía la barra del kite y la cámara venía desde lejos
@@ -94,7 +94,7 @@ function salen() {
   hud(); drawSticks(); SALIDA.tick(); RUMBO.tick(0); drawMap(); $('hud').hidden = false; MENUS.mira();
 }
 $el('go').onclick = () => {
-  if (PARTIDA.espera()) { PARTIDA.abre('sala'); return; }   // en la sala de una partida se empieza todos a la vez
+  if (window.__PDA && PARTIDA.espera()) { PARTIDA.abre('sala'); return; }   // en la sala de una partida se empieza todos a la vez
   if (!$('nick').value.trim()) {   // sin nombre no se entra: lo ven los demás encima de tu personaje
     const r = $('nick').closest('.nickrow'); r.classList.remove('falta'); void r.offsetWidth; r.classList.add('falta'); $('nick').placeholder = 'Pon tu nombre para entrar'; $('nick').focus(); return;
   }

@@ -184,5 +184,27 @@ const GUARDIA = (() => {
     hechos.set(k, t);
     return true;
   }
-  return { FORMA, ficha, texto, numero, pasa, culpa, sale, mal, alcanza, info };
+  // ---- tu sitio, tu rumbo, la cámara y los mandos son siempre números: si uno se rompe, se vuelve al último bueno.
+  // Sin esto, un solo NaN deja la pantalla en negro hasta recargar.
+  const buenos = [], roto = v => typeof v === 'number' && !Number.isFinite(v);
+  let ultimo = null, buceo = false;
+  function firme() {
+    if (!buenos.length) {
+      for (const [o, L] of [[R, 'x y z h v'], [WK, 'cy cp sp'], [CAM.pos, 'x y z'], [CAM.look, 'x y z'], [IN.L, 'x y'], [IN.R, 'x y']]) for (const k of L.split(' ')) buenos.push([o, k]);
+    }
+    if (!buceo && window.__APN) {
+      buceo = true;
+      for (const k of 'x y z h p cy cp vx vy vz k up dn'.split(' ')) buenos.push([APN.on, k]);
+    }
+    if (!buenos.some(([o, k]) => roto(o[k]))) {
+      if (!ultimo) ultimo = [];
+      for (let i = 0; i < buenos.length; i++) ultimo[i] = buenos[i][0][buenos[i][1]];
+      return true;
+    }
+    info.rotos = (info.rotos || 0) + 1;
+    buenos.forEach(([o, k], i) => { if (roto(o[k])) o[k] = o === IN.L || o === IN.R || !ultimo || ultimo[i] === undefined ? 0 : ultimo[i]; });
+    WK.look = null;
+    return false;
+  }
+  return { FORMA, firme, ficha, texto, numero, pasa, culpa, sale, mal, alcanza, info };
 })();

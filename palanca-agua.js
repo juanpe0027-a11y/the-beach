@@ -20,6 +20,7 @@ const PROFUNDO = (() => {
     const bola = e.lastChild;
     const mueve = q => {
       const b = e.getBoundingClientRect(), r = b.width * 0.42;
+      if (!(r > 1)) { suelta(); return; }   // al sacar la cabeza se esconde con el dedo aún puesto: mide 0 y dividiría entre cero
       let x = (q.clientX - b.left - b.width / 2) / r, y = (b.top + b.height / 2 - q.clientY) / r;
       const l = Math.hypot(x, y);
       if (l > 1) { x /= l; y /= l; }
