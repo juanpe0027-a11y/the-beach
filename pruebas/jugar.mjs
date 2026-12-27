@@ -179,10 +179,13 @@ async function empieza() {
       window.__gi=setInterval(()=>{__gm=Math.max(__gm,Math.hypot(g.o.x-__gx[0],g.o.z-__gx[1]))},30)}`, 2600, `(clearInterval(__gi),IN.kb.KeyW=false,__gm>.8&&!(__g.ko>0)&&!(__g.kk>0))`],
     ['un golpe fuerte tira al de la moto, y la moto se queda', `{const c=CARS.find(c=>c.tra&&c.onT&&c.K.bike&&!c.K.pie),j=JEEP;window.__mo=c;const a=c.h;Object.assign(j,{x:c.x-Math.cos(a)*7,z:c.z-Math.sin(a)*7,h:a,vh:a,v:17,used:true,seat:1});CAR=j;R.x=j.x;R.z=j.z;setPh('drive');IN.kb.KeyW=true}`,
       2500, `(IN.kb.KeyW=false,!__mo.onT&&__mo.tum&&TR.ECH.some(f=>f.c===__mo&&f.est))`],
-    ['y al de la bici, que deja la bici para quien la quiera', `setPh('free');{const w=PASEANTES.V.find(w=>w.bici&&Math.abs(w.x)<9e3);landAt(w.x+4,w.z+4);window.__w=w;setTimeout(()=>{const f=__w.cu;window.__f=f;if(!f)return;const j=JEEP,a=f.a;
-      Object.assign(j,{x:f.x-Math.cos(a)*6,z:f.z-Math.sin(a)*6,h:a,vh:a,v:15,seat:1});CAR=j;setPh('drive');IN.kb.KeyW=true},2500)}`, 5500,
-      `(IN.kb.KeyW=false,JEEP.v=0,__f&&__w.no>0&&APARCADOS.LUG.some(i=>CARS[i].pk&&CARS[i].pk.k===3))`],
-    ['y se monta en bici', `setPh('free');{const c=APARCADOS.LUG.map(i=>CARS[i]).find(c=>c.pk&&c.pk.k===3);window.__b=c;JEEP.x+=40;landAt(c.x+1,c.z+1);CAR=c;beginCar();setTimeout(()=>IN.kb.KeyW=true,3200)}`, 6500, `(IN.kb.KeyW=false,CAR===__b&&WK.ph==='drive'&&__b.v>1)`],
+    ['y al de la bici, que deja la bici para quien la quiera', `setPh('free');JEEP.v=0;landAt(...URB.pc[Math.floor(URB.pc.length/2)]);window.__w=null;let ve=0;window.__bi=setInterval(()=>{
+      if(__w){if(__w.no>0){clearInterval(__bi);IN.kb.KeyW=false;return}}else __w=PASEANTES.V.filter(w=>w.bici&&w.d<9e8).sort((a,b)=>a.d-b.d)[0];
+      if(!__w)return;const f=__w.cu;if(!f){setPh('free');landAt(__w.x+4,__w.z+4);return}if(--ve>0)return;ve=12;const j=JEEP,a=f.a;
+      Object.assign(j,{x:f.x-Math.cos(a)*5,z:f.z-Math.sin(a)*5,h:a,vh:a,v:15,used:true,seat:1});CAR=j;setPh('drive');IN.kb.KeyW=true},100)`, 11000,
+      `(clearInterval(__bi),IN.kb.KeyW=false,JEEP.v=0,__w&&__w.no>0&&APARCADOS.LUG.some(i=>CARS[i].pk&&CARS[i].pk.k===3))`],
+    ['y se monta en bici', `setPh('free');{const c=APARCADOS.LUG.map(i=>CARS[i]).find(c=>c.pk&&c.pk.k===3);window.__b=c;JEEP.x+=40;landAt(...nearestSpot(c.x+1,c.z+1,canWalk,9));CAR=c;beginCar();setTimeout(()=>IN.kb.KeyW=true,3200)}`, 7500,
+      `(IN.kb.KeyW=false,CAR===__b&&WK.ph==='drive'&&__b.v>.5)`],
     ['nadando hasta la escalera del Pantalán: sale SUBIR y se trepa', `if(PL.on)pierQuit();setPh('free');{const p=pw(LADS[2].u+6,LADS[2].e+8);NAD.entra(p[0],p[1],0,'',0)}PL.wait=0;setTimeout(()=>{window.__es=!bLad.hidden;bLad.click()},900)`,
       17000, `__es&&PL.on&&PL.s==='top'&&R.y>7`],
     ['y de un salto, otra vez al agua y a nadar', `PL.a=VDIR;R.h=VDIR;[R.x,R.z]=pw(LADS[2].u,LADS[2].e+2.6);NADO.salta(VDIR,(x,z)=>surfaceH(x,z,GAME.t),{hondo:2});setPl('dive')`, 7000, `!PL.on&&WK.ph==='nado'`],

@@ -573,9 +573,11 @@ const MUELLE = (() => {
       const tope = !q.sU ? clamp(9 + ((sale ? t.s : d) - 170) * 0.06, 9, 20) : sale ? clamp(9 + (t.s - q.sG) * 0.06, 9, 20)
         : Math.min(20, 14 + Math.max(0, 600 - s0) * 0.05, 9 + Math.max(0, q.sU - s0) * 0.06);   // por la carretera, más deprisa
       const f = t.r.en(t.s + 6), tapa = MUELLE.estorba(...f) || q.sU && t.v > 0.2 && otro(t);
-      t.para = t.v > 0.2 && tapa && (t.para || 0) < 8 ? (t.para || 0) + dt : Math.max(0, (t.para || 0) - dt * 0.1);
+      if (t.pasa > 0) t.pasa -= dt;
+      t.para = t.v > 0.2 && tapa && !(t.pasa > 0) ? (t.para || 0) + dt : 0;
+      if (t.para > 8) Object.assign(t, { para: 0, pasa: 7 });   // ya ha esperado bastante: si no, dos que se ceden el paso se quedarían así para siempre
       if (t.esp > 0) t.esp -= dt;
-      else if (t.para > 0 && t.para < 8 && tapa) t.v = 0.21;
+      else if (t.para > 0) t.v = 0.21;
       else {
         t.v = clamp(Math.min(t.v + 2.2 * dt, tope, sale ? 99 : Math.sqrt(Math.max(0, d) * 3)), 0, 20);
         t.s = Math.min(fin, t.s + Math.max(t.v, d > 0.01 ? 0.15 : 0) * dt);
