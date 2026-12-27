@@ -519,13 +519,13 @@ const MUELLE = (() => {
     const ent = ruta([...va, K]), sal = ruta([K, ...viene]), p0 = esp ? hasta(ent, esp) : ruta(va.slice(0, 3)).L - 25;
     // p1: el siguiente, justo detrás de la esquina. sU y sG: dónde acaban de entrar y dónde empiezan a salir, para no correr por el muelle
     const p1 = ent.L - (esp ? 26 : 46), sU = esp && hasta(ent, k > 5 ? [MED, -95] : [FIN, -90]), sG = esp && hasta(sal, [SAL, -95]);
-    const T2 = [0, 1, 2].map(i => {
-      const cab = CAMOD.cabina(COL[k % 6][i]), pla = new T.Mesh(CAMOD.plataforma, CAMOD.mat);
+    const T2 = (esp ? [0, 1, 2, 3] : [0, 1, 2]).map(i => {   // la vuelta al muelle es larga: con tres, la grúa esperaría
+      const cab = CAMOD.cabina(COL[(k + (i > 2)) % 6][i % 3]), pla = new T.Mesh(CAMOD.plataforma, CAMOD.mat);
       cab.castShadow = pla.castShadow = true;
       g.add(cab, pla);
       const ob = [1.4, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3].map(r => Object.assign([0, 0, r], { cg: true }));   // para que no se atraviesen andando ni en coche
       OBST.push(...ob);
-      return { cab, pla, ob, cc: [0, 0], r: ent, s: [ent.L, p1, p0][i], v: 0, box: null };
+      return { cab, pla, ob, cc: [0, 0], r: ent, s: [ent.L, p1, p0, p0 - 20][i], v: 0, box: null };
     });
     return { gr: k < 3 || k > 5, cu: sit[0] - CX, sit, ent, sal, p0, p1, sU, sG, T2, n: 0 };
   });
@@ -548,7 +548,7 @@ const MUELLE = (() => {
     const q = TRU[k], t = listo(k);
     if (!t) return false;
     Object.assign(t, { box, r: q.sal, s: 0, v: 0, esp: 1.2 });
-    q.n = (q.n + 1) % 3;
+    q.n = (q.n + 1) % q.T2.length;
     return true;
   }
   function otro(t) {   // otro camión cruzado delante: se le deja pasar
@@ -564,14 +564,15 @@ const MUELLE = (() => {
     }
     return false;
   }
+  const LEJOS = 260;   // los del muelle de carga dan media vuelta antes de llegar al final de la carretera, a casi 400 m de la valla
   function mueve(dt) {
     const o = TRU[5], [x, z] = mundo(...o.sit);   // en la carpa del fondo, si no hay nadie cerca, lo cargan ellos
     o.t = listo(5) && Math.hypot(R.x - x, R.z - z) > 140 ? (o.t || 0) + dt : 0;
     if (o.t > 22) vete(5, 1010 + Math.floor(Math.random() * 4));
     for (const q of TRU) q.T2.forEach((t, i) => {
-      const sale = t.r === q.sal, puesto = [q.ent.L, q.p1, q.p0][(i - q.n + 3) % 3], fin = sale ? q.sal.L : puesto, d = fin - t.s, s0 = t.s;
+      const sale = t.r === q.sal, N = q.T2.length, puesto = [q.ent.L, q.p1, q.p0, q.p0 - 20][(i - q.n + N) % N], fin = sale ? q.sal.L - (q.sU ? LEJOS : 0) : puesto, d = fin - t.s, s0 = t.s;
       const tope = !q.sU ? clamp(9 + ((sale ? t.s : d) - 170) * 0.06, 9, 20) : sale ? clamp(9 + (t.s - q.sG) * 0.06, 9, 20)
-        : Math.min(20, 14 + Math.max(0, 600 - s0) * 0.05, 9 + Math.max(0, q.sU - s0) * 0.06);   // por la carretera, más deprisa
+        : Math.min(20, 16 + Math.max(0, 600 - s0) * 0.05, 9 + Math.max(0, q.sU - s0) * 0.06);   // por la carretera, más deprisa
       const f = t.r.en(t.s + 6), tapa = MUELLE.estorba(...f) || q.sU && t.v > 0.2 && otro(t);
       if (t.pasa > 0) t.pasa -= dt;
       t.para = t.v > 0.2 && tapa && !(t.pasa > 0) ? (t.para || 0) + dt : 0;
@@ -582,7 +583,7 @@ const MUELLE = (() => {
         t.v = clamp(Math.min(t.v + 2.2 * dt, tope, sale ? 99 : Math.sqrt(Math.max(0, d) * 3)), 0, 20);
         t.s = Math.min(fin, t.s + Math.max(t.v, d > 0.01 ? 0.15 : 0) * dt);
       }
-      if (sale && d < 0.1) Object.assign(t, { r: q.ent, s: 0, v: 20, box: null });
+      if (sale && d < 0.1) Object.assign(t, { r: q.ent, s: q.sU ? LEJOS : 0, v: 20, box: null });
       const p = t.r.en(t.s), cola = t.r.en(t.s - 9);
       const n = t.r.en(t.s + ADEL);   // la cabina, por delante de la caja sin tocarla
       coloca(t.cab, t.r.en(t.s + ADEL + 1.6), t.r.en(t.s + ADEL - 1.6));
