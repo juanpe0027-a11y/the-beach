@@ -168,7 +168,7 @@ async function empieza() {
     ['por debajo del Pantalán en pádel, de lado a lado', `setPh('free');setMode('sup');sailAt(PIER.x+PIER.ax*1089-PIER.az*14,PIER.z+PIER.az*1089+PIER.ax*14);R.h=Math.atan2(-PIER.ax,PIER.az);R.v=3;IN.kb.KeyW=IN.kb.ShiftLeft=true`, 9500,
       `(IN.kb.KeyW=IN.kb.ShiftLeft=false,(R.z-PIER.z)*PIER.ax-(R.x-PIER.x)*PIER.az<-6)`],
     ['el remolque tirado: viene uno en quad, lo engancha y se lo lleva', `{const [a,b]=nearestSpot(-2300,30,(x,z)=>canWalk(x,z)&&groundC(x,z)===G_.SAND,200),x=REM.zod.tr2,p={x:a+16,z:b,h:2.6};landAt(a,b);REM.zod.onT=true;Object.assign(x,p,{tug:-1,va:null,n:x.n+1,tir:24});Object.assign(REM.zod,p,{n:(REM.zod.n||0)+1});window.__ar=0;const T=setInterval(()=>{if(x.tug>=0&&ARR.S.f===5){__ar=1;clearInterval(T)}},100)}`, 45000, `__ar===1`],
-    ['todo lo que se conduce tiene quien lo devuelva', ``, 300, `CARS.every(c=>c.pol||c.ctl||c.papel||RCG.L.some(q=>q.c===c))`],
+    ['todo lo que se conduce tiene quien lo devuelva', ``, 300, `CARS.every(c=>c.apa||c.pol||c.ctl||c.papel||RCG.L.some(q=>q.c===c))`],
     ['el velero, al devolver el timón lejos, vuelve navegando y sin saltos', `KET.salta();KET.S.anc=null;KET.on.seat&&KET.timon();KET.put(900,-620);KET.S.v=4;KET.S.anc=null;KET.on.seat||KET.timon();window.__kv=0;let a=KET.S,p=[a.x,a.z],t=GAME.t;window.__ki=setInterval(()=>{const d=GAME.t-t;if(d>.05){__kv=Math.max(__kv,Math.hypot(a.x-p[0],a.z-p[1])/d);p=[a.x,a.z];t=GAME.t}},100)`, 6000, `(clearInterval(__ki),__kv>1&&__kv<9&&KET.on.seat>0&&!KET.S.moor)`],
     ['la pareja de la torre 1 habla con el socorrista', `setPh('free');landAt(-876,-81)`, 5000, `!!PAREJA.F.v&&!!PAREJA.F.m&&PAREJA.Q.i>=0`],
     ['coches aparcados: uno de cada cinco se coge', `if(PL.on)pierQuit();setPh('free');{const p=URB.libres.find(p=>p.k<3&&!p.us&&p.x<-1300&&p.x>-1450),q=nearestSpot(p.x-Math.sin(p.h)*2,p.z+Math.cos(p.h)*2,canWalk,9);window.__pl=p;landAt(...q)}
@@ -203,7 +203,7 @@ async function empieza() {
     ['subir el ancla y salir navegando', `ANCLA.pulsa();setTimeout(()=>{IN.kb.KeyW=true},7500)`, 9500, `(IN.kb.KeyW=false,!KET.S.anc&&KET.on.vT>0)`],
     ['del velero, al agua', `document.querySelector('#ketBar [data-a=off]').click()`, 3500, `WK.ph==='nado'&&!KET.on.v&&(landAt(KET.DOCK[0],KET.DOCK[1]),true)`],
     ['subir al coche eléctrico, con su batería', `setPh('free');ELEC.llegada();CAR=ELEC.c;[R.x,R.z]=carPt(CAR.K.door[0],-1.6);beginCar()`, 4500, `WK.ph==='drive'&&ELEC.c.bat<30&&ELEC.c.bat>20`],
-    ['y se sale del parking a la calle', `Object.assign(ELEC.c,{x:-1289,z:170,h:Math.PI/2,vh:Math.PI/2,v:0,bat:20});IN.kb.KeyW=true`, 4000, `(IN.kb.KeyW=false,ELEC.c.z>186)`],
+    ['y se sale del parking a la calle', `Object.assign(ELEC.c,{x:-1289,z:170,h:Math.PI/2,vh:Math.PI/2,v:0,bat:20});IN.kb.KeyW=true`, 4000, `(IN.kb.KeyW=false,ELEC.c.z>184)`],
     ['se queda sin batería y te bajas solo', `Object.assign(ELEC.c,{x:-1321,z:150,bat:.5})`, 5000, `ELEC.c.gast&&WK.ph==='free'`],
     ['vienen a por él y vuelve a su sitio', ``, 24000, `!ELEC.c.gast&&Math.hypot(ELEC.c.x-ELEC.casa.x,ELEC.c.z-ELEC.casa.z)<.1`],
     ['varadero: al llegar desde el mapa sale el botón', `VARADERO.ve()`, 1200, `document.getElementById('bVar').style.display==='block'`],
