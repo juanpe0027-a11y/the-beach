@@ -8,8 +8,8 @@ Los archivos van en el orden en que se cargan. «Lo usan» dice a quién puedes 
 
 LOS ICONOS: un solo juego de dibujos, todos con el mismo trazo, en lugar de emojis (que en cada móvil salen distintos). Se usan por su nombre: ICO.svg('kite') da el dibujo para meterlo en una página; ICO.pon(el, 'kite', 'Kite') lo pone en un botón con su…
 
-- Ofrece: `ICO` (23)
-- Lo usan: papel.js, mortales.js, inicio.js, notas.js, viaje.js, buceo.js, menus.js, mandos.js, futbol-mando.js, tenis.js, voley.js, minigolf.js, basquet.js, gruas.js, skate.js, fusil-captura.js, equipo.js, remolques.js, motocross.js, salida.js, destinos.js, aprender.js, mejoras/mapa.js
+- Ofrece: `ICO` (24)
+- Lo usan: papel.js, mortales.js, inicio.js, notas.js, viaje.js, palanca-agua.js, buceo.js, menus.js, mandos.js, futbol-mando.js, tenis.js, voley.js, minigolf.js, basquet.js, gruas.js, skate.js, fusil-captura.js, equipo.js, remolques.js, motocross.js, salida.js, destinos.js, aprender.js, mejoras/mapa.js
 - Depende de: nada
 
 ## mapa.js (datos generados: no leer ni editar)
@@ -222,7 +222,7 @@ EL NÁUTICO, lo que se ve del recinto: el muro blanco con su valla, el espaldón
 
 PIEZAS COPIADAS DEL JUEGO DEL WAKE: la tabla de wake, las salpicaduras, la estela de espuma de la tabla y el montaje del personaje (esqueleto de MakeHuman) con su postura por articulaciones
 
-- Ofrece: `poseHuman` (40), `emit` (28), `RIDER` (22), `setupHuman` (11), `loader` (10), `humanoDe` (8), `trail` (5), `setRod` (3), `loadGLB` (2), `relQuat` (2), `setBoneRelQuat` (2), `sprayMat` (2), `encogeDibujo` (1), `hM` (1), `hq` (1), `updateSpray` (1), `updateTrail` (1)
+- Ofrece: `poseHuman` (40), `emit` (28), `RIDER` (22), `setupHuman` (11), `loader` (10), `humanoDe` (8), `trail` (5), `setRod` (3), `loadGLB` (2), `relQuat` (2), `setBoneRelQuat` (2), `sprayMat` (2), `aimBone` (1), `encogeDibujo` (1), `hM` (1), `hq` (1), `updateSpray` (1), `updateTrail` (1)
 - Lo usan: andar.js, vuelco.js, jeep.js, moto.js, efoil.js, olas.js, rescate.js, torre.js, puesto.js, salvamento.js, pantalan.js, policia.js, control.js, trafico.js, acuaticas.js, bar.js, nado.js, sentarse.js, vallas.js, barcos.js, papel.js, chicas.js, fisica.js, postura.js, telon.js, inicio.js, sala.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, futbol-campo.js, futbol-figuras.js, futbol-mando.js, tenis.js, perros.js, voley.js, minigolf.js, basquet.js, gruas-modelo.js, gruas.js, carretillas.js, varadero.js, skate.js, paseantes.js, venta.js, pareja.js, apnea.js, fusil.js, fusil-captura.js, ancla.js, tubos.js, zodiac.js, salida.js, mejoras/personas.js, mejoras/ligero.js
 - Depende de: escenario.js, material.js, pelea.js
 
@@ -566,8 +566,8 @@ LAS COMETAS: los diseños de la tela (colores inventados, sin marcas), las tabla
 
 EL ESTADO DE LA PARTIDA: el jugador (R), la pausa y el reloj (GAME), las olas, la costa con sus obstáculos y los mensajes en pantalla.
 
-- Ofrece: `GAME` (99), `R` (96), `say` (55), `msg` (14), `solidAt` (12), `SPOT` (8), `WAVES` (6), `setMode` (6), `waveTo` (4), `zoneName` (4), `SPOTS` (3), `waveRide` (3), `waveSet` (3), `waveUnder` (3), `updateWaves` (2), `waveAl` (2), `waveSide` (2), `rodeaPilar` (1)
-- Lo usan: escenario.js, complejo.js, rotondas.js, borde.js, nautico.js, actividades.js, mareo.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, efoil.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, salvamento.js, pantalan.js, policia.js, control.js, trafico.js, malabares.js, plataformas.js, bar.js, nado.js, sentarse.js, vallas.js, barcos.js, papel.js, pelea.js, viento.js, cometas.js, pico.js, controles.js, saltos.js, trucos.js, rumbo.js, fisica.js, postura.js, mortales.js, camara.js, minimapa.js, sonido.js, telon.js, inicio.js, guardia.js, sala.js, juego.js, viaje.js, wake-postura.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol-sala.js, futbol-mando.js, tenis.js, perros.js, voley.js, minigolf.js, basquet.js, camiseta.js, buggys.js, crono.js, muelle.js, practicos.js, gruas.js, carretillas.js, carretillas-aparca.js, varadero.js, skate.js, paseantes.js, estibadores.js, venta.js, pareja.js, apnea.js, fusil.js, fusil-captura.js, ancla.js, tubos.js, electrico.js, puertas.js, equipo.js, zodiac.js, remolques.js, arrastre.js, motocross.js, rampa.js, aparcados.js, salida.js, destinos.js, aprender.js, mejoras/graficos.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, mejoras/memoria.js, mejoras/ligero.js, arranque.js
+- Ofrece: `GAME` (100), `R` (96), `say` (55), `msg` (14), `solidAt` (12), `SPOT` (8), `WAVES` (6), `setMode` (6), `waveTo` (4), `zoneName` (4), `SPOTS` (3), `waveRide` (3), `waveSet` (3), `waveUnder` (3), `updateWaves` (2), `waveAl` (2), `waveSide` (2), `rodeaPilar` (1)
+- Lo usan: escenario.js, complejo.js, rotondas.js, borde.js, nautico.js, actividades.js, mareo.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, efoil.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, salvamento.js, pantalan.js, policia.js, control.js, trafico.js, malabares.js, plataformas.js, bar.js, nado.js, sentarse.js, vallas.js, barcos.js, papel.js, pelea.js, viento.js, cometas.js, pico.js, controles.js, saltos.js, trucos.js, rumbo.js, fisica.js, postura.js, mortales.js, camara.js, minimapa.js, sonido.js, telon.js, inicio.js, guardia.js, sala.js, juego.js, viaje.js, wake-postura.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, palanca-agua.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol-sala.js, futbol-mando.js, tenis.js, perros.js, voley.js, minigolf.js, basquet.js, camiseta.js, buggys.js, crono.js, muelle.js, practicos.js, gruas.js, carretillas.js, carretillas-aparca.js, varadero.js, skate.js, paseantes.js, estibadores.js, venta.js, pareja.js, apnea.js, fusil.js, fusil-captura.js, ancla.js, tubos.js, electrico.js, puertas.js, equipo.js, zodiac.js, remolques.js, arrastre.js, motocross.js, rampa.js, aparcados.js, salida.js, destinos.js, aprender.js, mejoras/graficos.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, mejoras/memoria.js, mejoras/ligero.js, arranque.js
 - Depende de: viento.js, material.js, base.js, andar.js, escenario.js, surf.js, efoil.js, inicio.js, olas.js, muelle.js, tierra.js, minigolf-campo.js, pista-trazado.js, paseo.js
 
 ## pico.js
@@ -820,11 +820,11 @@ EL FONDO DEL MAR: lo que se ve buceando (buceo.js). Es una escena aparte que se 
 
 ## palanca-agua.js
 
-EL CÍRCULO DE SUBIR Y BAJAR: el de la derecha al bucear, con botella (buceo.js), a pulmón (apnea.js) o con el fusil. Hacia arriba subes y hacia abajo bajas, más deprisa cuanto más lejos lleves el dedo; a los lados, gira la vista. PROFUNDO.crea(id, on): on.up y…
+EL CÍRCULO DE SUBIR Y BAJAR: el de la derecha al bucear, con botella (buceo.js), a pulmón (apnea.js) o con el fusil. Hacia arriba subes y hacia abajo bajas, más deprisa cuanto más lejos lleves el dedo; a los lados, gira la vista. La vista va siempre con el…
 
 - Ofrece: `PROFUNDO` (2)
 - Lo usan: buceo.js, apnea.js
-- Depende de: controles.js
+- Depende de: iconos.js, controles.js, estado.js
 
 ## buceo.js
 
@@ -1172,7 +1172,7 @@ LA PAREJA DE LA TORRE 1 DE CANET: un matrimonio de unos 65 años, él calvo, de 
 
 ## apnea.js
 
-A PULMÓN: siempre que nadas tienes BAJAR (y ya abajo, el círculo de palanca-agua.js); te pones unas gafas de bucear (con la ropa de tu personaje) y aguantas un minuto. También desde la tabla, si estás parado: BUCEAR. Arriba se nada como siempre (barcos.js),…
+A PULMÓN: siempre que nadas tienes BAJAR (y ya abajo, el círculo de palanca-agua.js); te pones unas gafas de bucear (con la ropa de tu personaje) y aguantas un minuto y medio. También desde la tabla, si estás parado: BUCEAR. Arriba se nada como siempre…
 
 - Ofrece: `APN` (7)
 - Lo usan: barcos.js, sala.js, juego.js, buceo.js, fusil.js, fusil-captura.js, ancla.js
@@ -1188,11 +1188,11 @@ EL FUSIL DE PESCA SUBMARINA - Está apoyado en el faro de la punta del Pantalán
 
 ## fusil-captura.js
 
-LA CAPTURA: lo que pasa desde que el arpón toca un pez (fusil.js) hasta que lo enseñas arriba, y las cámaras del fusil - S.f = 4: el pez lucha en el cabo unos segundos y tira de ti. Después S.f = 2: el cabo lo trae. - S.f = 5: lo llevas colgando de la mano.…
+LA CAPTURA: lo que pasa desde que el arpón toca un pez (fusil.js) hasta que lo enseñas arriba, y las cámaras del fusil - S.f = 4: el pez lucha en el cabo unos segundos y tira de ti. Después S.f = 2: el cabo lo trae. - S.f = 5: lo llevas colgando de la mano y…
 
 - Ofrece: `CAPTURA` (3)
 - Lo usan: buceo.js, apnea.js, fusil.js
-- Depende de: fusil.js, escenario.js, iconos.js, estado.js, fondo.js, camara.js, viento.js, sonido.js, humano.js, controles.js, andar.js, postura.js, apnea.js
+- Depende de: fusil.js, escenario.js, iconos.js, estado.js, fondo.js, camara.js, viento.js, sonido.js, apnea.js, humano.js, controles.js, andar.js, postura.js
 
 ## ancla.js
 

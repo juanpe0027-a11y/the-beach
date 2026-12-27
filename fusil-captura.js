@@ -2,7 +2,7 @@
 // =====================================================================================
 //  LA CAPTURA: lo que pasa desde que el arpón toca un pez (fusil.js) hasta que lo enseñas arriba, y las cámaras del fusil
 //  - S.f = 4: el pez lucha en el cabo unos segundos y tira de ti. Después S.f = 2: el cabo lo trae.
-//  - S.f = 5: lo llevas colgando de la mano. Los puntos ya son tuyos; al llegar arriba, S.f = 6: lo levantas mirando a la cámara.
+//  - S.f = 5: lo llevas colgando de la mano y subes solo (sube), sin gastar aire. Los puntos ya son tuyos; al llegar arriba, S.f = 6: lo levantas mirando a la cámara.
 //  - Cámaras (S.cam): 0 por encima del hombro · 1 con tus ojos · 2 desde lejos · 3 de lado.
 //  Lo usan apnea.js (a pulmón) y buceo.js (con botella); o es siempre su «on»: dónde está el cuerpo y hacia dónde mira.
 // =====================================================================================
@@ -66,6 +66,7 @@ const CAPTURA = (() => {
   // =====================================================================================
   //  EN LA MANO, Y ARRIBA A ENSEÑARLO
   // =====================================================================================
+  const sube = () => S.f === 5;
   function lleva(D, h) {   // colgando de la mano del fusil, que es la que se ve por encima del hombro
     const m = D.h.knuckR || D.h.b.RightHand, s = S.pez.scale.x;
     if (S.pez.parent !== D.o.parent) D.o.parent.add(S.pez);
@@ -73,12 +74,24 @@ const CAPTURA = (() => {
     S.pez.position.set(a.x - Math.cos(h) * 0.3 - Math.sin(h) * s * 0.3, a.y - 0.08 - s * 0.2, a.z + Math.sin(h) * 0.3 - Math.cos(h) * s * 0.3);
     S.pez.rotation.set(-0.45, h + 0.12 * Math.sin(GAME.t * 5), 0.1 * Math.sin(GAME.t * 3));
   }
+  // hacia dónde se pone para la foto: donde ningún pilar del Pantalán se meta entre la cámara y él
+  function claro(o) {
+    const P = APN.PILAR.filter(q => Math.hypot(q[0] - o.x, q[1] - o.z) < 7);
+    const libre = h => {
+      const x = Math.sin(h + 0.2), z = Math.cos(h + 0.2);
+      return P.every(q => {
+        const X = q[0] - o.x, Z = q[1] - o.z, l = clamp(X * x + Z * z, 0, 3);
+        return Math.hypot(X - x * l, Z - z * l) > 1.3;
+      });
+    };
+    return o.cy + ([0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, 2.8].find(a => libre(o.cy + a)) || 0);
+  }
   function luce(o) {   // la cabeza ya está fuera. true: que espere el cuerpo, que se está enseñando el pez
     if (S.f === 6) return true;
     if (S.f !== 5 || !S.pez) return false;
     const { n, kg } = S.pez.userData;
     Object.assign(S, { f: 6, t: 0 });
-    Object.assign(o, { vx: 0, vy: 0, vz: 0, k: 0, h: o.cy, fu: true, ab: false, sub: false, cb: false });
+    Object.assign(o, { vx: 0, vy: 0, vz: 0, k: 0, h: claro(o), fu: true, ab: false, sub: false, cb: false });
     say(`¡${n}!<small>${kg.toFixed(1).replace('.', ',')} kg</small>`, 'clean', VER - 0.6);
     sfxSplash(0.5);
     const y = surfaceH(o.x, o.z, GAME.t);
@@ -95,7 +108,7 @@ const CAPTURA = (() => {
     o.y = surfaceH(o.x, o.z, GAME.t) - 0.42 + 0.38 * smooth(0, 0.7, S.t);
     o.p = lerp(o.p, 1.52, amort(dt, 6));
     Object.assign(R, { x: o.x, z: o.z, y: 0, h: Math.PI / 2 - o.h, v: 0 });
-    if (S.t < VER && !(mv && S.t > 1.5)) return true;
+    if (S.t < VER && !(mv && S.t > 2.6)) return true;
     suelta();
     // la cámara vuelve detrás de golpe: si no, pasaría por dentro del cuerpo
     CAM.pos.set(o.x - Math.sin(o.cy) * 3.4, surfaceH(o.x, o.z, GAME.t) + 1.3, o.z - Math.cos(o.cy) * 3.4);
@@ -133,7 +146,8 @@ const CAPTURA = (() => {
     if (S.pez && S.f < 5 && S.cam !== 1) return pelea(look, want, o);
     const p = Math.cos(o.cp), x = Math.sin(o.cy) * p, y = Math.sin(o.cp), z = Math.cos(o.cy) * p;
     if (S.cam === 1 && S.f !== 5) {
-      want.set(o.x + Math.sin(o.h) * 0.5, o.y + 0.15 + 0.5 * Math.sin(o.p), o.z + Math.cos(o.h) * 0.5);
+      const f = 0.58, g = 0.17;   // en los ojos: por delante del pecho y un poco por encima, girando con la vista
+      want.set(o.x + x * f - Math.sin(o.cy) * y * g, o.y + y * f + p * g, o.z + z * f - Math.cos(o.cy) * y * g);
       look.set(want.x + x * 4, want.y + y * 4, want.z + z * 4);
     } else if (S.cam === 2) {
       want.set(o.x - x * 5.2, o.y + 1.5 - y * 5.2, o.z - z * 5.2);
@@ -162,6 +176,6 @@ const CAPTURA = (() => {
     camera.lookAt(c);
     WK.look = null;
   }
-  return { L, N, bot, engancha, lucha, clavado, lleva, luce, flota, posa, suelta, encuadre, prisa, retrato };
+  return { L, N, bot, sube, engancha, lucha, clavado, lleva, luce, flota, posa, suelta, encuadre, prisa, retrato };
 })();
 window.__CAP = CAPTURA;

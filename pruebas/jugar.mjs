@@ -207,9 +207,9 @@ async function empieza() {
       17000, `__es&&PL.on&&PL.s==='top'&&R.y>7`],
     ['y de un salto, otra vez al agua y a nadar', `PL.a=VDIR;R.h=VDIR;[R.x,R.z]=pw(LADS[2].u,LADS[2].e+2.6);NADO.salta(VDIR,(x,z)=>surfaceH(x,z,GAME.t),{hondo:2});setPl('dive')`, 7000, `!PL.on&&WK.ph==='nado'`],
     // el Pantalán desde el mapa, los mortales, y que al caer te quedes libre
-    ['en coche, si tocas el agua en el mapa vas al agua y el coche se queda', `if(PL.on)pierQuit();setPh('free');setMode('kite');{const j=JEEP;landAt(j.x+2,j.z);CAR=j;j.used=true;j.seat=1;setPh('drive');window.__j=[j.x,j.z]}setTimeout(()=>travel(900,-420),500)`, 1500,
+    ['en coche, si tocas el agua en el mapa vas al agua y el coche se queda', `if(PL.on)pierQuit();setPh('free');setMode('kite');{const j=JEEP;landAt(j.x+2,j.z);CAR=j;j.used=true;j.seat=1;setPh('drive')}setTimeout(()=>{window.__j=[JEEP.x,JEEP.z];travel(900,-420)},900)`, 1500,
       `R.state==='ride'&&foilE()&&Math.hypot(JEEP.x-__j[0],JEEP.z-__j[1])<.5`],
-    ['en coche, si tocas el Pantalán te deja encima y el coche se queda', `{const j=JEEP;landAt(j.x+2,j.z);CAR=j;j.seat=1;setPh('drive');window.__j=[j.x,j.z]}setTimeout(()=>{BIG.m=2;travel(...pw(1000,2))},500)`, 1500,
+    ['en coche, si tocas el Pantalán te deja encima y el coche se queda', `{const j=JEEP;landAt(j.x+2,j.z);CAR=j;j.seat=1;setPh('drive')}setTimeout(()=>{window.__j=[JEEP.x,JEEP.z];BIG.m=2;travel(...pw(1000,2))},500)`, 1500,
       `PL.on&&PL.s==='top'&&R.y>7&&Math.hypot(JEEP.x-__j[0],JEEP.z-__j[1])<.5&&!EFOIL.mando.visible`],
     ['mortal atrás: da la vuelta entera y entra de pies', `[R.x,R.z]=pw(1000,8.8);R.h=WK.cy=VDIR;window.__mt=[];setTimeout(()=>document.querySelector('#mortales [data-k=atras]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})),700);
       window.__mi=setInterval(()=>{if(NADO.C.on&&NADO.C.f===1)__mt.push(NADO.C.th)},16)`, 6500, `Math.min(...__mt)<-5.9&&WK.ph==='nado'&&!NAD.S.clava&&!PL.on`],
@@ -233,18 +233,20 @@ async function empieza() {
     ['el círculo derecho: hacia abajo baja y hacia arriba sube', `window.__ci=(t,y)=>{const e=document.getElementById('apVer'),b=e.getBoundingClientRect();
       e.dispatchEvent(new PointerEvent(t,{pointerId:77,bubbles:true,clientX:b.left+b.width/2,clientY:b.top+b.height/2+y}))};__ci('pointerdown',55);window.__a=[APN.on.dn>.8&&!APN.on.up,APN.on.y];
       setTimeout(()=>{__a.push(APN.on.y);__ci('pointermove',-55);__a.push(APN.on.up>.8&&!APN.on.dn);__ci('pointerup',0)},1500)`, 2200, `__a[0]&&__a[2]<__a[1]-.5&&__a[3]&&!APN.on.up&&!APN.on.dn`],
-    ['bajar a pulmón: gasta aire', `APN.on.dn=true`, 3000, `APN.on.y<-2&&APN.on.air<59.9&&APN.on.sub`],
+    ['bajar a pulmón: gasta aire', `APN.on.dn=true`, 3000, `APN.on.y<-2&&APN.on.air<89.9&&APN.on.sub`],
+    ['a toques en el centro del círculo va deprisa, y al subir mira hacia arriba', `APN.on.dn=0;APN.on.cp=0;APN.on.y=-4;APN.on.vx=APN.on.vz=0;window.__tp=[];{let i=0;const f=()=>{__ci('pointerdown',0);__ci('pointerup',0);__tp.push(APN.on.k);if(++i<8)setTimeout(f,250);else{__cp=APN.on.cp;__ci('pointerdown',-50);setTimeout(()=>{__tp.push(APN.on.cp-__cp);__ci('pointerup',0)},700)}};window.__cp=0;f()}`, 3600,
+      `__tp[7]>2&&__tp[8]>.2`],
     ['el fusil de pesca no hace nada si no lo llevas en la mano', `VID.V.mano=0;VID.caja()`, 200, `!FUSIL.dispara()&&document.getElementById('fusM').hidden`],
     ['con el fusil: un disparo al aire falla y el arpón vuelve', `VID.V.inv.includes(9)||VID.V.inv.push(9);VID.V.mano=9;VID.caja();APN.on.dn=false;APN.on.air=60;APN.on.y=-5;FUSIL.S.n=0;
       setTimeout(()=>{APN.on.cp=.6;APN.on.air=60},400);setTimeout(()=>{const t=Date.now()/1000%86400;FUSIL.bancos((A,q)=>{q.no=t+2});window.__di=FUSIL.dispara()},1200)`, 5500, `__di&&FUSIL.S.f===0&&FUSIL.S.n===0&&!document.getElementById('fusM').hidden`],
     ['las cuatro cámaras del fusil', `APN.on.air=60;APN.on.cp=0;window.__cs=[];{const b=document.getElementById('fusC');let i=0;const f=()=>{__cs.push(camera.position.clone());if(++i<5){b.click();setTimeout(f,1100)}};setTimeout(f,300)}`, 5400,
       `__cs.length===5&&__cs.slice(1).every((p,i)=>p.distanceTo(__cs[i])>.8)&&__cs[4].distanceTo(__cs[0])<1.5`],
+    ['quieto en el fondo, los peces van más despacio', `APN.on.air=60;APN.on.up=0;APN.on.y=AG.suelo(APN.on.x,APN.on.z)+.6;APN.on.vx=APN.on.vy=APN.on.vz=0`, 4000, `FUSIL.S.cal<.4&&APN.on.sub`],
     ['apuntando bien se pesca', `{const f=()=>{let m=null,d=9e9;const o=APN.on;o.air=60;FUSIL.bancos((A,q,L)=>{if(q.y0>-1.2)return;const e=Math.hypot(L.X+q.x-o.x,q.y0-o.y,L.Z+q.z-o.z);if(e<d){d=e;m=[A,q,L]}});if(!m)return;const [A,q,L]=m,x=L.X+q.x,z=L.Z+q.z;
       if(d>6){const k=Math.min(.5,(d-4)/d);o.x+=(x-o.x)*k;o.y+=(q.y0-o.y)*k;o.z+=(z-o.z)*k}const p=camera.position;o.cy=Math.atan2(x-p.x,z-p.z);o.cp=Math.atan2(q.y0-p.y,Math.hypot(x-p.x,z-p.z));if(!FUSIL.S.f&&FUSIL.S.ve)FUSIL.dispara()};
-      window.__lu=0;window.__fi=setInterval(()=>{if(FUSIL.S.f===4)__lu++;if(FUSIL.S.f<4&&!FUSIL.S.pez)f()},60)}`, 15000,
-      `(FUSIL.S.f===5&&clearInterval(__fi),FUSIL.S.f===5&&__lu>20&&FUSIL.S.n>0&&FUSIL.S.kg>0)`],
-    ['quieto en el fondo, los peces van más despacio', `APN.on.air=60;APN.on.up=0;APN.on.y=AG.suelo(APN.on.x,APN.on.z)+.6;APN.on.vx=APN.on.vy=APN.on.vz=0`, 4000, `FUSIL.S.cal<.4&&APN.on.sub`],
-    ['arriba se enseña el pez a la cámara', `APN.on.air=60;APN.on.up=1;window.__en=0;window.__ei=setInterval(()=>{if(FUSIL.S.f===6&&camera.position.y>0&&FUSIL.S.pez&&FUSIL.S.pez.parent===scene)__en++},100)`, 14000,
+      window.__lu=window.__f5=0;APN.on.up=0;window.__en=0;window.__ei=setInterval(()=>{if(FUSIL.S.f===6&&camera.position.y>0&&FUSIL.S.pez&&FUSIL.S.pez.parent===scene)__en++},100);window.__fi=setInterval(()=>{if(FUSIL.S.f===4)__lu++;if(FUSIL.S.f===5){__f5=1;clearInterval(__fi)}if(FUSIL.S.f<4&&!FUSIL.S.pez)f()},60)}`, 15000,
+      `__f5&&__lu>20&&FUSIL.S.n>0&&FUSIL.S.kg>0`],
+    ['con el pez sube solo y lo enseña a la cámara', ``, 12000,
       `(__en>25&&!FUSIL.S.pez&&WK.ph==='nado'&&(clearInterval(__ei),true))`],
     ['y se vuelve a bajar', `APN.on.air=60;APN.entra();setTimeout(()=>{APN.on.dn=1},600)`, 3500, `WK.ph==='apnea'&&APN.on.sub`],
     ['sin aire se sube solo y se sale a nadar', `VID.V.mano=0;VID.caja();APN.on.dn=false;APN.on.air=.5;0`, 8000, `WK.ph==='nado'&&body.visible&&KET.g.parent===scene`],
@@ -515,7 +517,7 @@ async function mandos() {
   // y el gas, en ese mismo círculo, se lleve lo que se lleve (cr: el sitio de correr)
   const cr = await caja('bRun'), otros = [];
   for (const [n, id, haz] of [['electrofoil', 'bJump', `setSup('e_blanca');setMode('sup');sailAt(...nearestSpot(900,-420,seaOK,900))`], ['pádel', 'bJump', `setSup('menta');setMode('sup');sailAt(...nearestSpot(900,-420,seaOK,900))`],
-    ['jeep', 'pGas', `landAt(JEEP.x+2,JEEP.z);CAR=JEEP;JEEP.seat=1;setPh('drive')`], ['nadando', 'bJump', `setPh('free');NAD.entra(...nearestSpot(900,-420,seaOK,900),0,'',0)`], ['buceando', 'bJump', `APN.entra()`]]) {
+    ['jeep', 'pGas', `landAt(JEEP.x+2,JEEP.z);CAR=JEEP;JEEP.seat=1;setPh('drive')`], ['nadando', 'bJump', `setPh('free');NAD.entra(...nearestSpot(900,-420,seaOK,900),0,'',0)`]]) {
     await js(haz); await espera(1400); const c = await caja(id); if (c !== cr) otros.push(n + ' ' + c);
   }
   await js(`APN.sal();setPh('free');setMode('kite');beginShore()`); await espera(700);

@@ -3369,10 +3369,10 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 }
 #bFus {
   pointer-events: auto;
-  right: calc(186px + env(safe-area-inset-right));
-  bottom: calc(168px + env(safe-area-inset-bottom));
-  width: 82px;
-  height: 82px;
+  right: calc(max(18px, env(safe-area-inset-right)) + 154px);   /* al lado del círculo de subir y bajar */
+  bottom: calc(34px + env(safe-area-inset-bottom));
+  width: 104px;
+  height: 104px;
   padding: 0;
   border: 3px solid #fff;
   border-radius: 50%;
@@ -3392,8 +3392,12 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 }
 @media (max-width: 520px) and (orientation: portrait) {
   #bFus {
-    right: calc(48px + env(safe-area-inset-right));
-    bottom: calc(286px + env(safe-area-inset-bottom));
+    right: calc(28px + env(safe-area-inset-right));
+    bottom: calc(158px + env(safe-area-inset-bottom));
+  }
+  #fusC {
+    right: calc(146px + env(safe-area-inset-right));
+    bottom: calc(185px + env(safe-area-inset-bottom));
   }
 }
 
@@ -3450,7 +3454,7 @@ body:has(#objs:not([hidden])) :is(#apGas, #bucGas) {
 .prof {
   position: fixed;
   z-index: 4;
-  right: calc(var(--pr) + 128px);   /* la esquina es de «Deprisa», como «Correr» */
+  right: max(18px, env(safe-area-inset-right));
   bottom: calc(22px + env(safe-area-inset-bottom));
   width: 140px;
   height: 140px;
@@ -3511,6 +3515,30 @@ body:not(.jugando) .prof {
 .prof.on i {
   opacity: 1;
 }
+/* el centro: a toques, patadas para ir deprisa */
+.prof i {
+  display: grid;
+  place-items: center;
+  color: var(--mink);
+  font-size: 28px;
+  opacity: 0.8;
+}
+.prof i svg {
+  position: static;
+  width: 1em;
+  height: 1em;
+}
+.prof i path {
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+.prof.toc i {
+  animation: profToc 0.28s ease-out;
+}
+@keyframes profToc {
+  0% { box-shadow: 0 0 0 0 rgba(198, 244, 50, 0.95); background: var(--lima); }
+  100% { box-shadow: 0 0 0 26px rgba(198, 244, 50, 0); }
+}
 #apBaja {
   position: fixed;
   z-index: 4;
@@ -3544,8 +3572,6 @@ body:not(.jugando) .prof {
     bottom: calc(150px + env(safe-area-inset-bottom));
   }
   .prof {
-    right: calc(var(--pr) + 4px);
-    bottom: calc(142px + env(safe-area-inset-bottom));
     width: 124px;
     height: 124px;
   }

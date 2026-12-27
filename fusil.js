@@ -171,24 +171,52 @@ const FUSIL = (() => {
   arpon.frustumCulled = cabo.frustumCulled = false;
   AG.sc.add(arpon, cabo);
   arpon.visible = cabo.visible = false;
-  // en las manos: brazo derecho estirado hacia delante y la izquierda en el tubo. D: el cuerpo de apnea.js o buceo.js, ya colocado; d: hacia dónde
+  // ---- la mano, bien puesta: los dedos hacia f y el índice hacia arriba (s). Así el puño envuelve el mango y no queda torcido
+  const mB = new T.Matrix4(), mC = new T.Matrix4(), v1 = V3(), v2 = V3(), v3 = V3();
+  const base = (m, f, s) => { v1.copy(f).normalize(); v2.copy(s).addScaledVector(v1, -s.dot(v1)).normalize(); return m.makeBasis(v1, v2, v3.crossVectors(v1, v2)); };
+  function mano(D, l, f, s) {
+    const h = D.h.b[l === 'r' ? 'RightHand' : 'LeftHand'], G = D.dedos ||= {}, q = G[l] ||= ['middle', 'index', 'pinky'].map(n => D.h.sc.getObjectByName(`${n}_01_${l}`));
+    if (q.some(e => !e)) return;
+    const [m, i, p] = q.map(e => e.getWorldPosition(V3()));
+    base(mB, m.sub(h.getWorldPosition(V3())), i.sub(p));
+    q1.setFromRotationMatrix(base(mC, f, s).multiply(mB.transpose()));
+    h.quaternion.copy(h.parent.getWorldQuaternion(q2).invert().multiply(q1.multiply(h.getWorldQuaternion(new T.Quaternion()))));
+    h.updateMatrixWorld(true);
+  }
+  // en las manos: la derecha en el mango y la izquierda sujetando el tubo; con tus ojos, solo la derecha, estirada.
+  // D: el cuerpo de apnea.js o buceo.js, ya colocado; h y p: hacia dónde
   function sujeta(D, h, p, mio) {
-    J.aF.set(0.1, 1.86, 0.1);
-    J.eF.set(0.25, 1.6, 0.13);
-    J.aB.set(-0.02, 1.78, 0.2);
-    J.eB.set(-0.27, 1.52, 0.14);
-    J.gF = J.gB = 1;
+    const ojos = mio && S.cam === 1 && S.f < 5;
+    if (ojos) {
+      J.aB.set(-0.15, 1.93, 0.0); J.eB.set(-0.22, 1.66, 0.1);
+      J.aF.set(0.28, 1.0, 0.1); J.eF.set(0.33, 1.2, 0.04);
+    } else {
+      J.aB.set(-0.08, 1.66, 0.24); J.eB.set(-0.33, 1.44, 0.17);
+      J.aF.set(0.06, 1.8, 0.26); J.eF.set(0.24, 1.55, 0.2);
+    }
+    J.gB = 1;
+    J.gF = 0.55;
     poseHuman(D.h, J);
-    if (mio) cabeza(D, S.cam === 1 && S.f !== 5);   // con tus ojos, la tuya no se ve
+    if (mio) cabeza(D, ojos);   // con tus ojos, la tuya no se ve
     if (!D.fus) { D.fus = new T.Mesh(gA, mat); D.o.add(D.fus); D.fus.frustumCulled = false; D.vara = new T.Mesh(entero, mat); D.o.add(D.vara); D.vara.frustumCulled = false; }
     D.o.updateMatrixWorld(true);
-    (D.h.knuckR || D.h.b.RightHand).getWorldPosition(b);
-    const c = Math.cos(p), pos = b.clone();
-    w.set(Math.sin(h) * c, Math.sin(p), Math.cos(h) * c);
-    if (mio) w.copy(S.pez && S.f < 5 ? S.p : apunta()).sub(pos).normalize();   // con un pez en el cabo, hacia él
+    const nud = D.h.knuckR || D.h.b.RightHand, c = Math.cos(p), pos = nud.getWorldPosition(V3()), W = V3(Math.sin(h) * c, Math.sin(p), Math.cos(h) * c);
+    if (mio) W.copy(S.pez && S.f < 5 ? S.p : apunta()).sub(pos).normalize();   // con un pez en el cabo, hacia él
     // de pie sobre su eje: el mango siempre hacia abajo
-    const z = u.set(0, 1, 0).addScaledVector(w, -w.y).normalize(), x = a.crossVectors(w, z).normalize();
-    q1.setFromRotationMatrix(new T.Matrix4().makeBasis(x, w, z));
+    const z = V3(0, 1, 0).addScaledVector(W, -W.y).normalize(), x = V3().crossVectors(W, z).normalize();
+    mano(D, 'r', V3().copy(W).addScaledVector(z, -0.12), z);
+    nud.getWorldPosition(pos).addScaledVector(x, -0.026).addScaledVector(W, 0.012).addScaledVector(z, 0.07);   // el hueco del puño, en medio del mango
+    if (!ojos) {   // la izquierda, por debajo del tubo
+      const H = D.h, A = V3().copy(pos).addScaledVector(W, 0.2).addScaledVector(z, -0.05).addScaledVector(x, -0.02);
+      H.root.worldToLocal(A);
+      const M = V3().addVectors(J.sF, A).multiplyScalar(0.5), d = J.sF.distanceTo(A);
+      J.aF.copy(A);
+      J.eF.copy(M).addScaledVector(v1.set(0.75, -0.2, 0.6).normalize(), Math.sqrt(Math.max(0.0004, 0.072 - d * d / 4)));
+      aimBone(H.b.LeftArm, H.b.LeftForeArm, J.eF);
+      aimBone(H.b.LeftForeArm, H.b.LeftHand, J.aF);
+      mano(D, 'l', V3().copy(W).addScaledVector(x, 0.35), V3().copy(x).multiplyScalar(-1));
+    }
+    q1.setFromRotationMatrix(new T.Matrix4().makeBasis(x, W, z));
     const suelto = mio && (S.f === 1 || S.f === 2 || S.f === 4);
     D.fus.visible = suelto;
     D.vara.visible = !suelto;
@@ -243,6 +271,13 @@ const FUSIL = (() => {
     mira.style.top = clamp(50 - p.y * 50, 8, 92).toFixed(1) + '%';
   }
   let n = 0;
+  // con tus ojos, el brazo está a un palmo de la cámara: lo cercano también se dibuja, o saldría cortado
+  function lente(v) {
+    if (v === lente.v || !v && !lente.v) return;
+    lente.v = v;
+    camera.near = v ? 0.05 : 0.25;
+    camera.updateProjectionMatrix();
+  }
   function tick(dt) {
     if (n++ % 10 === 0) {
       const c = cerca();
@@ -251,6 +286,7 @@ const FUSIL = (() => {
     }
     const o = va(), B = VID.V.mano === K && GAME.running && (APN.on.v ? APN : WK.ph === 'buzo' && BUC.on.m === 2 ? BUC : null), D = B && B.YO();
     remansa(dt, o);
+    lente(!!o && S.cam === 1 && S.f < 5);
     if (mira.hidden !== !o) {
       mira.hidden = CAPTURA.bot.hidden = !o;
       if (!o) { dedo = null; dis.classList.remove('on'); }
@@ -268,7 +304,7 @@ const FUSIL = (() => {
         CAPTURA.lleva(D, B.on.h);
       }
       if (S.f === 5) S.t += dt;
-      if (o) letrero(S.t < 2.3 ? '' : 'SÚBELO A LA SUPERFICIE');   // cuando ya se ha ido el nombre del pez
+      if (o) letrero(S.t < 2.3 ? '' : 'SUBIENDO A ENSEÑARLO');   // cuando ya se ha ido el nombre del pez
       return;
     }
     if (o && D && D.o.visible) {
