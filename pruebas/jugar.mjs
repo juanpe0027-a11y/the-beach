@@ -106,6 +106,12 @@ async function empieza() {
     // detrás de otro kayak más lento: se tiene que apartar, sin frenazo
     ['kayak detrás de otro', `const o=KAY.S.k.o,b=PIR.L[1];o.x=b.x-Math.sin(b.a)*8;o.z=b.z-Math.cos(b.a)*8;R.h=Math.PI/2-b.a;KAY.S.v=3;window.__mn=9;
       window.__va=setInterval(()=>{R.h=Math.atan2(b.z-o.z,b.x-o.x);__mn=Math.min(__mn,KAY.S.v)},20)`, 5000, `(clearInterval(__va),__mn>2)`],
+    ['por una calle con coches a los dos lados, el jeep pasa sin tocar el volante', `CAR=JEEP;Object.assign(JEEP,{x:-1058.2,z:229,h:1.51,vh:1.51,v:4,st:0,rx:0,rzz:0,used:true,seat:1,sal:null,ap:null,off:false});
+      Object.assign(R,{state:'walk',x:-1058,z:229});setPh('drive');IN.kb.KeyW=true`, 5000, `(IN.kb.KeyW=false,JEEP.z>253)`],
+    ['los kayaks de la arena están en seco y se puede andar a su lado', `R.x=911;R.z=140`, 900,
+      `PIR.L.filter(k=>k.solo).length===8&&PIR.L.filter(k=>k.playa).every(k=>groundH(k.playa[0],k.playa[1])>.3&&canWalk(k.playa[0],k.playa[1]))`],
+    ['de la arena al agua en kayak', `KAY.suelta();const k=PIR.L.find(k=>k.solo&&k.cx===911);R.state='walk';R.x=k.playa[0]+1;R.z=k.playa[1]+1.5;setPh('free');setTimeout(()=>{window.__ky=WK.ky===k;KAY.coge(k)},500)`, 6000,
+      `__ky&&WK.ph==='kayak'&&!KAY.S.bota&&groundH(R.x,R.z)<-.22`],
     ['bajar del kayak', `IN.kb.KeyW=false;IN.kb.Enter=true`, 700, `WK.ph!=='kayak'`],
     ['velero', `IN.kb.Enter=false;${sube('KET.S', 'KET')}`, 2500, `WK.ph==='ketch'&&KET.on.v`],
     ['barca de pesca', `KET.leave();${sube('PES.S', 'PES')}`, 2500, `WK.ph==='pesca'&&PES.on.v`],
@@ -281,6 +287,9 @@ async function empieza() {
     ['dejar el skate', `IN.kb.Enter=true`, 900, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible&&!SKATE.S.on&&canWalk(R.x,R.z))`],
     ['gente, perros y bicis por los paseos', `landAt(...PASEO.at(112,0))`, 9000, `PASEANTES.V.length>40&&PASEANTES.CU.some(f=>f.w)&&PASEANTES.V.every(w=>Number.isFinite(w.x+w.z))&&PASEANTES.CU.every(f=>Number.isFinite(f.x+f.z+f.a))`],
     ['la playa de perros', `const p=PLACES.find(p=>p[0]==='Playa de perros');landAt(p[1],p[2])`, 9000, `PERROS.S.hecho&&PERROS.S.D.every(d=>Number.isFinite(d.x+d.z+d.a)&&d.o.visible)`],
+    ['la chica llama a los perros, se sientan y hacen piruetas', `landAt(...PERROS.sitio(-31,PERROS.hasta(-31,0)-11));window.__pe=new Set();window.__tr=0;window.__se=0;
+      window.__pi=setInterval(()=>{MANADA.M.s=Math.min(MANADA.M.s,0);MANADA.M.q=60;__pe.add(MANADA.M.e);__tr=Math.max(__tr,MANADA.M.D.filter(d=>d.tr).length);__se=Math.max(__se,MANADA.M.D.filter(d=>d.sent>.8).length)},100)`, 38000,
+      `(clearInterval(__pi),['llama','sienta','trucos','premio'].every(e=>__pe.has(e))&&__tr>1&&__se>=MANADA.M.D.length-1)`],
     ['tenis en la pista del complejo', `TENIS.llega(3);document.querySelector('#tenis .jugar').click();TENIS.saca(0,.6,0)`, 1300, `WK.ph==='tenis'&&TENIS.M.falta===0&&(TENIS.M.botes===1||TENIS.M.de===1)&&(TENIS.sal(),1)`],
     ['básquet: tirar y que entre', `BASQUET.llega();document.querySelector('#basquet .jugar').click()`, 2200, `(BASQUET.pulsa('corre',true),WK.ph==='basquet')`],
     ['básquet: la pelota sale hacia el aro', `setTimeout(()=>BASQUET.pulsa('corre',false),600)`, 900, `BASQUET.M.fase!=='bola'||BASQUET.B.y>1`],

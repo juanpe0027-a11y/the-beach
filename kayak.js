@@ -1,6 +1,7 @@
 'use strict';
 // =====================================================================================
-//  LOS KAYAKS QUE VAN REMANDO (los pinta PIR, en velero.js) SE PUEDEN COGER NADANDO
+//  LOS KAYAKS (los pinta PIR, en velero.js): SE COGEN LOS QUE VAN REMANDO, NADANDO, Y LOS QUE ESPERAN EN LA ARENA, A PIE
+//  El de la arena no tiene dueño (k.solo): te sientas, se desliza hasta el agua (S.bota) y, si te vas lejos, vuelve a su sitio.
 //  Su dueño cae al agua. Cuando te alejas se lleva la moto de agua que hayas dejado flotando y la guarda en su sitio (recoge.js);
 //  si no hay ninguna, nada hasta tierra. Al dejar el kayak se queda flotando, y si te vas lejos vuelve a su vuelta con su dueño.
 //  k.o = kayak fuera de su vuelta: { x, z, a, f (pedalea la pala), on (va alguien), mio, de (de otro de la sala) }
@@ -38,8 +39,28 @@ const KAY = (() => {
 
   // ---- subir, remar y bajar
   function coge(k) {
-    if (S.k && S.k !== k) suelta(); const nuevo = !k.o; if (nuevo) { if (S.N) vuelve(); tira(k); k.o = { x: k.x, z: k.z, a: k.a, f: 0, mio: true }; } k.o.on = true; k.o.mio = true; delete k.o.de; k.o.n = Math.max(Date.now(), (k.o.n || 0) + 1); S.k = k; S.on = true; S.v = 0; S.rem = 0;
+    if (S.k && S.k !== k) suelta(); const nuevo = !k.o; S.bota = null; if (nuevo) { if (S.N) vuelve(); tira(k); k.o = { x: k.x, z: k.z, a: k.a, f: 0, mio: true }; }
+    if (!libre(k.o.x, k.o.z)) alAgua(k);
+    k.o.on = true; k.o.mio = true; delete k.o.de; k.o.n = Math.max(Date.now(), (k.o.n || 0) + 1); S.k = k; S.on = true; S.v = 0; S.rem = 0;
     R.h = Math.PI / 2 - k.a; Object.assign(R, { x: k.o.x, z: k.o.z, v: 0 }); Object.assign(WK, { sf: [R.x, R.y, R.z], sp: 0, press: true, pe: true, camT: 9, cy: R.h, cp: 0.24, mix: 1 }); setPh('kayak'); sfxSplash(0.35); say('EN EL KAYAK<small>círculo izquierdo: adelante remas, atrás frenas y a los lados giras</small>', 'clean', 3);
+  }
+  function alAgua(k) {   // de la arena al mar, deslizándose
+    const o = k.o, p = nearestSpot(o.x, o.z, (x, z) => libre(x, z) && [0, 1, 2, 3].every(i => libre(x + 2 * Math.cos(i * 1.57), z + 2 * Math.sin(i * 1.57))), 90, 1);
+    if (p) S.bota = { a: [o.x, o.z], b: p, t: 0, T: clamp(Math.hypot(p[0] - o.x, p[1] - o.z) / 4.5, 1.2, 5) };
+  }
+  function resbala(dt) {
+    const o = S.k.o, B = S.bota, u = (B.t += dt / B.T) >= 1 ? 1 : B.t, e = u * u * (3 - 2 * u), h = Math.atan2(B.b[1] - B.a[1], B.b[0] - B.a[0]);
+    o.x = lerp(B.a[0], B.b[0], e);
+    o.z = lerp(B.a[1], B.b[1], e);
+    R.h += angDiff(R.h, h) * clamp(dt * 4, 0, 1);
+    WK.cy += angDiff(WK.cy, R.h) * clamp(dt * 3, 0, 1);
+    if (groundH(o.x, o.z) < 0.05 && !B.s) {
+      B.s = 1;
+      sfxSplash(0.5);
+    }
+    if (u < 1) return;
+    S.bota = null;
+    S.v = 1.6;
   }
   function suelta() { const k = S.k; S.k = null; S.on = false; if (k) { k.o = null; k.ox = k.oz = 0; } }   // vuelve a su vuelta
   function baja() {
@@ -50,12 +71,13 @@ const KAY = (() => {
   const libre = (x, z) => { const m = marAt(x, z); if (m ? m !== 1 : groundH(x, z) > -0.22) return false; const s = solidAt(x, z, 'moto'); return !s || s === 'playa'; };
   function step(dt) {
     WK.t += dt; const o = S.k && S.k.o; if (!o) { S.on = false; NAD.entra(R.x, R.z, R.h); return; } const k = IN.kb, ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), iy = clamp(IN.L.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1), cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0), pr = IN.btn.jump || k.ShiftLeft || k.ShiftRight;
+    if (S.bota) resbala(dt);
     Object.assign(R, { turn: 0, yr: 0, kiteIn: 0, surge: 0, foil: 0, yaw: Math.PI / 2 }); R.power = lerp(R.power, 0.35, clamp(dt * 2, 0, 1)); RIDER.vel.set(0, 0, 0); RIDER.edge = 0; RIDER.state = 'walk';
     const want = iy > 0.1 ? iy * (pr ? 4.2 : 3) : iy < -0.1 ? iy * 1.3 : 0, act = Math.max(Math.abs(iy), Math.abs(ix) * 0.7); S.v += clamp(want - S.v, -(want ? 1.6 : 0.5) * dt, 1.3 * dt); R.h += ix * (0.55 + 0.35 * (1 - Math.min(1, Math.abs(S.v) / 3))) * dt * (S.v < -0.2 ? -1 : 1); o.r = S.rem = lerp(S.rem, act > 0.1 ? 1 : 0, clamp(dt * 4, 0, 1)); if (act > 0.1) o.f = (o.f + (iy < -0.1 ? -1 : 1) * (pr ? 4.6 : 3.2) * dt + TAU * 100) % (TAU * 100);
-    const c = Math.cos(R.h), s = Math.sin(R.h), nx = o.x + c * S.v * dt, nz = o.z + s * S.v * dt, g = S.v < 0 ? -1 : 1, dentro = libre(o.x, o.z); if (!dentro || [1.9, 0.8].every(q => libre(nx + c * q * g, nz + s * q * g))) { o.x = nx; o.z = nz; } else { if (Math.abs(S.v) > 1.2) sfxThump(90, 0.2, 0.15); S.v *= -0.25; }
-    o.a = Math.PI / 2 - R.h; R.x = o.x; R.z = o.z; R.y = surfaceH(o.x, o.z, GAME.t); R.v = Math.abs(S.v); RIDER.pos.set(R.x, 0, R.z);
+    const c = Math.cos(R.h), s = Math.sin(R.h), nx = o.x + c * S.v * dt, nz = o.z + s * S.v * dt, g = S.v < 0 ? -1 : 1, dentro = libre(o.x, o.z); if (S.bota) S.v = 0; else if (!dentro || [1.9, 0.8].every(q => libre(nx + c * q * g, nz + s * q * g))) { o.x = nx; o.z = nz; } else { if (Math.abs(S.v) > 1.2) sfxThump(90, 0.2, 0.15); S.v *= -0.25; }
+    o.a = Math.PI / 2 - R.h; R.x = o.x; R.z = o.z; R.y = Math.max(surfaceH(o.x, o.z, GAME.t), S.k.solo ? groundH(o.x, o.z) + 0.1 : -9); R.v = Math.abs(S.v); RIDER.pos.set(R.x, 0, R.z);
     WK.cy += cx * 2.4 * dt; WK.cp = clamp(WK.cp - IN.R.y * 1.4 * dt, 0.02, 1.1); WK.camT = Math.abs(cx) + Math.abs(IN.R.y) > 0.05 ? 0 : WK.camT + dt; if (WK.camT > 1.2) WK.cy += angDiff(WK.cy, R.h) * clamp(dt * 1.6, 0, 1);
-    const b = !!(IN.btn.exit || k.Enter), hit = b && !WK.pe && WK.t > 0.5; WK.pe = b; if (hit) baja();
+    const b = !!(IN.btn.exit || k.Enter), hit = b && !WK.pe && WK.t > 0.5 && !S.bota; WK.pe = b; if (hit) baja();
   }
   function sienta(k, pos, q) { pos.set(0, 0, -0.1).applyQuaternion(k.g.quaternion).add(k.g.position); q.copy(k.g.quaternion).multiply(A); }
   function place(t) {

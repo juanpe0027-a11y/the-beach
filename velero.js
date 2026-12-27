@@ -419,16 +419,37 @@ const PIR = (() => {
   // [centro, radios, color, quién, velocidad, fase]
   const D = [[-135, -262, 52, 22, 0xf2b31b, 0, 1.5, 0], [-135, -262, 52, 22, 0xd8351f, 3, 1.5, 0.13], [-128, -258, 30, 14, 0x2a9d5c, 1, 1.25, 2.2], [-178, -268, 34, 18, 0x1f7fd0, 5, 1.35, 4], [-75, -262, 26, 20, 0xe86a1c, 6, 1.4, 5.2], [-1180, -170, 60, 18, 0xf2b31b, 2, 1.4, 1], [-1180, -170, 60, 18, 0x1f7fd0, 7, 1.4, 1.15], [760, 40, 60, 16, 0xd8351f, 4, 1.4, 3]];
   const mk = () => { const j = {}; for (const k of ['hB', 'hF', 'kB', 'kF', 'fB', 'fF', 'ch', 'hd', 'sB', 'sF', 'eB', 'eF', 'aB', 'aF', 'fw', 'toeB', 'toeF']) j[k] = V3(); return j; }, j = mk();
+  // y los que esperan en la arena, vacíos: van al final, porque por la sala se manda su número. Cada uno, en [x, z] al lado del agua (ver arena)
+  const PLAYA = [[BASE.x + 21, 0], [BASE.x + 23.5, 1], [BASE2.x - 21, 2], [BASE2.x - 23.5, 3], [-880, 4], [-882.5, 0], [911, 1], [913.5, 3]];
+  const TONO = [0xd8351f, 0xf2b31b, 0x1f7fd0, 0x2a9d5c, 0xe86a1c];
+  for (const [x, c] of PLAYA) D.push([x, 0, 0, 0, TONO[c], 0, 0, 0]);
+  const PRIMERO = D.length - PLAYA.length;
+  function arena(k) {   // su sitio: subido a la arena, con la punta hacia el mar
+    const p = nearestSpot(k.cx, shoreZ(k.cx) + 5, (x, z) => canWalk(x, z) && groundH(x, z) > 0.35 && !marAt(x, z), 40, 1) || [k.cx, shoreZ(k.cx) + 5];
+    k.playa = [...p, Math.PI + (k.cx % 1 ? 0.08 : -0.06)];
+  }
+  function varado(k) {   // en la arena, con la pala apoyada encima
+    if (!k.playa) arena(k);
+    const [x, z, a] = k.playa, y = groundH(x, z), s = Math.sin(a), c = Math.cos(a);
+    Object.assign(k, { x, z, a });
+    k.g.visible = Math.hypot(R.x - x, R.z - z) < 300;
+    if (!k.g.visible) return;
+    k.g.position.set(x, y + 0.08, z);
+    k.g.rotation.set(-(groundH(x + s * 1.3, z + c * 1.3) - groundH(x - s * 1.3, z - c * 1.3)) / 2.6, a, 0, 'YXZ');
+    k.p.position.set(0.05, 0.31, 0.55);
+    k.p.rotation.set(0, 1.25, 0, 'YXZ');
+    k.far.visible = k.tw.visible = false;
+  }
   for (const [cx, cz, rx, rz, c, who, v, ph] of D) {
     const g = new T.Group(), s = new T.SphereGeometry(1, 28, 16), P = s.attributes.position; for (let i = 0; i < P.count; i++) { const z = P.getZ(i), y = P.getY(i); P.setXYZ(i, P.getX(i) * 0.33 * (1 - 0.15 * z * z), (y > 0 ? y * 0.15 : y * 0.2) + 0.1 + 0.13 * z * z * z * z, z * 2.15); } s.computeVertexNormals();
     const m = new T.Mesh(mergeParts([[s, c], [new T.TorusGeometry(0.24, 0.025, 8, 24), 0x14181c, [0, 0.255, -0.08], [Math.PI / 2, 0, 0], [1, 1.7, 1]], [new T.SphereGeometry(1, 16, 8), 0x14181c, [0, 0.235, -0.08], [0, 0, 0], [0.22, 0.03, 0.38]], [new T.BoxGeometry(0.36, 0.2, 0.05), 0x14181c, [0, 0.36, -0.3], [-0.2, 0, 0]]]), MAT(0xffffff, 0.35, 0, { vertexColors: true })); m.castShadow = true; g.add(m);
     const p = new T.Mesh(pg, pm); g.add(p); const tw = new T.Group(); tw.position.set(0, 0.24, -0.1); g.add(tw); const ve = new T.Mesh(vest, MAT(who % 2 ? 0xf2d21b : 0xe8501f, 0.8)); ve.position.set(0, 0.33, 0.02); ve.scale.set(1.32, 1, 1.02); tw.add(ve);
     const far = new T.Mesh(mergeParts([[new T.SphereGeometry(0.11, 10, 8), 0x8a5a40, [0, 0.95, -0.05]], [new T.CapsuleGeometry(0.03, 0.4, 3, 6), 0xb98262, [0.24, 0.55, 0.1], [-0.6, 0, 0.5]], [new T.CapsuleGeometry(0.03, 0.4, 3, 6), 0xb98262, [-0.24, 0.55, 0.1], [-0.6, 0, -0.5]]]), MAT(0xffffff, 0.8, 0, { vertexColors: true })); g.add(far);
-    g.visible = false; world.add(g); L.push({ g, p, tw, far, cx, cz, rx, rz, v, ph, who, h: null, x: cx, z: cz, a: 0, ox: 0, oz: 0 });
+    g.visible = false; world.add(g); L.push({ g, p, tw, far, cx, cz, rx, rz, v, ph, who, solo: L.length >= PRIMERO, h: null, x: cx, z: cz, a: 0, ox: 0, oz: 0 });
   }
   // el kayak sobre el agua y la pala: f, por dónde va la palada; r = 0, la pala cruzada delante
   function pon(k, x, z, a, f, r, t) {
-    const y = surfaceH(x, z, t), s = Math.sin(f) * r, c = Math.cos(f) * r; k.x = x; k.z = z; k.a = a; k.g.position.set(x, y - 0.02, z); k.g.rotation.set(-(surfaceH(x + Math.sin(a) * 1.5, z + Math.cos(a) * 1.5, t) - y) / 1.5, a, s * 0.035, 'YXZ');
+    const y = Math.max(surfaceH(x, z, t), k.solo ? groundH(x, z) + 0.1 : -9), s = Math.sin(f) * r, c = Math.cos(f) * r; k.x = x; k.z = z; k.a = a; k.g.position.set(x, y - 0.02, z); k.g.rotation.set(-(surfaceH(x + Math.sin(a) * 1.5, z + Math.cos(a) * 1.5, t) - y) / 1.5, a, s * 0.035, 'YXZ');
     k.p.position.set(s * 0.05, lerp(k.o && !k.o.on ? 0.4 : 0.55, 0.62 + 0.03 * Math.abs(s), r), 0.36); k.p.rotation.set(0, c * 0.55, s * 0.62, 'YXZ'); k.tw.rotation.y = c * 0.28;
   }
   function postura(k, j) {
@@ -440,6 +461,7 @@ const PIR = (() => {
   function tick(dt, t) {
     KAY.tick(dt, t); const T0 = (Date.now() / 1000) % 1e6; n++;
     L.forEach((k, i) => {
+      if (k.solo && !k.o) { varado(k); return; }
       const r = Math.sqrt((k.rx ** 2 + k.rz ** 2) / 2), a = k.ph + T0 * k.v / r, x = k.cx + Math.cos(a) * k.rx, z = k.cz + Math.sin(a) * k.rz; k.ox *= 1 - Math.min(1, dt * 0.25); k.oz *= 1 - Math.min(1, dt * 0.25);
       for (const [bx, bz, br] of [[__TW.TRK.x, __TW.TRK.z, 5.5], [KET.S.x, KET.S.z, 9.5], ...(R.state === 'ride' ? [[R.x, R.z, 2.2]] : []), ...(KAY.S.on ? [[R.x, R.z, 5.2]] : [])]) { const dx = k.x - bx, dz = k.z - bz, d = Math.hypot(dx, dz); if (d < br && d > 0.01) { k.ox += dx / d * (br - d) * dt * 5; k.oz += dz / d * (br - d) * dt * 5; } }   // se apartan de los barcos y de tu kayak
       if (k.o) { k.x = k.o.x; k.z = k.o.z; k.a = k.o.a; } else { k.x = x + k.ox; k.z = z + k.oz; k.a = Math.atan2(-Math.sin(a) * k.rx, Math.cos(a) * k.rz); } const d = Math.hypot(R.x - k.x, R.z - k.z), v = d < 1200; if (k.g.visible !== v) k.g.visible = v; if (!v) return;

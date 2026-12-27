@@ -226,6 +226,7 @@ function buildCalles() {
   URB.cup = CUPES.map(([x, z, h]) => ({ x, z, h }))
     .map(q => CANET.dentro(q.x, q.z) ? { x: -1271, z: 122, h: 0.05 } : q).filter(q => !estorba(q.x, q.z, q.h)); const deCupe = (x, z) => URB.cup.some(q => { const dx = x - q.x, dz = z - q.z, c = Math.cos(q.h), s = Math.sin(q.h); return Math.abs(-s * dx + c * dz) < 1.3 && Math.abs(c * dx + s * dz) < 7; });
   // se queda uno de cada dos coches normales; de los que quedan, uno de cada cinco se puede coger (aparcados.js)
+  const enMedio = (x, z) => Math.hypot(x - 428.6, z - 226.5) < 8;   // cerraba la calle de la pizzería, al lado del espigón
   let turno = 0;
   const falta = () => turno++ % 2 === 1;
   const libre = (o, k, h, c, sitio) => { if (turno % 10 === 3) URB.libres.push({ x: o.x, z: o.z, h, k, c, ...sitio }); };
@@ -239,6 +240,7 @@ function buildCalles() {
   };
   for (const o of [...APARCA.AUTOS, ...CANET.AUTOS]) {
     if (CANET.salida(o.x, o.z) || o.k in cl && falta()) continue;
+    if (enMedio(o.x, o.z)) continue;
     const sitio = aparcado(o.x, o.z, o.h, o.l, o.w);
     if (!(o.k in cl)) continue;
     cl[o.k].push({ x: o.x, y: gH0(o.x, o.z) + 0.05, z: o.z, ry: -o.h, c: PC[o.c] });
@@ -246,7 +248,7 @@ function buildCalles() {
   }
   for (let i = 0; i < B4.length; i += 5) {
     const x = B4[i] / 10, z = B4[i + 1] / 10, a = B4[i + 2] / 1000; if (estorba(x, z, a) || anteEntrada(x, z) || deCupe(x, z) || APARCA.dentro(x, z) || CANET.dentro(x, z) || CANET.salida(x, z)) continue; { const [q, d] = BARF.inv(x, z); if (d > 0 && d < 11.5 && q > 0.5 && q < 18.5) continue; }
-    if (falta()) continue;
+    if (falta() || enMedio(x, z)) continue;
     cl[B4[i + 3]].push({ x, y: gH0(x, z) + 0.04, z, ry: -a, c: PC[B4[i + 4]] });
     libre({ x, z }, B4[i + 3], a, B4[i + 4], aparcado(x, z, a));
   }
