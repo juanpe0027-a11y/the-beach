@@ -162,17 +162,23 @@ function encoge(o) {
   const F = new Set();
   o.traverse(q => {
     for (const m of [].concat(q.material || [])) for (const k in m) {
-      const t = m[k], i = t && t.isTexture && t.image, w = i && i.width, A = (w || 0) * ((i && i.height) || 0);
-      if (A <= 262144 || i.data || F.has(t.source)) continue;
+      const t = m[k];
+      if (!t || !t.isTexture || F.has(t.source)) continue;
       F.add(t.source);
-      const c = document.createElement('canvas'), e = Math.sqrt(262144 / A);
-      c.width = Math.round(w * e);
-      c.height = Math.round(i.height * e);
-      c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
-      t.source.data = c;
-      if (i.close) i.close();
+      encogeDibujo(t);
     }
   });
+}
+function encogeDibujo(t) {
+  const tope = FLOJO > 1 ? 65536 : 262144, i = t.image, A = i ? (i.width || 0) * (i.height || 0) : 0;
+  if (A <= tope || i.data) return;
+  const c = document.createElement('canvas'), e = Math.sqrt(tope / A);
+  c.width = Math.round(i.width * e);
+  c.height = Math.round(i.height * e);
+  c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+  t.source.data = c;
+  t.needsUpdate = true;
+  if (i.close) i.close();
 }
 if (FLOJO) {   // todos los modelos pasan por aquí
   const carga = loader.load.bind(loader);

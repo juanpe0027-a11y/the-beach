@@ -141,8 +141,19 @@ function setRider(n) {
 document.querySelectorAll('#riders .opt').forEach(b => b.onclick = () => setRider(b.dataset.r));
 setRider(RIDER_NAME);
 // la cara, en alta definición: ocupa muy poco en la textura del cuerpo, así que lleva la suya encima (cara-<id>.jpg)
+const CARAS = {};   // una por foto, para todos los que la llevan: si cada personaje carga la suya, el iPhone se queda sin memoria y se cierra
+function laCara(id) {
+  if (CARAS[id]) return CARAS[id];
+  const kc = { value: 0 }, x = new T.TextureLoader().load('cara-' + id + '.jpg?v=1', () => {
+    if (FLOJO) encogeDibujo(x);
+    kc.value = 1;
+  }, undefined, () => { delete CARAS[id]; });
+  x.colorSpace = T.SRGBColorSpace;
+  x.anisotropy = 8;
+  return CARAS[id] = { kc, x };
+}
 function faceSkin(sc, id) {
-  const kc = { value: 0 }, x = new T.TextureLoader().load('cara-' + id + '.jpg?v=1', () => { kc.value = 1; }); x.colorSpace = T.SRGBColorSpace; x.anisotropy = 8;
+  const { kc, x } = laCara(id);
   sc.traverse(o => { if (!o.isMesh || o.material.name !== 'piel') return; const m = o.material = o.material.clone(); m.name = 'piel'; m.roughness = 0.62;
     m.onBeforeCompile = s => { s.uniforms.tCara = { value: x }; s.uniforms.kCara = kc; s.fragmentShader = 'uniform sampler2D tCara; uniform float kCara;\n' + s.fragmentShader.replace('#include <map_fragment>', `vec3 dc0 = diffuseColor.rgb;
       #include <map_fragment>

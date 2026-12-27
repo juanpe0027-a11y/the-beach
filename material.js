@@ -325,7 +325,7 @@ const $el = id => $(id) || DUMMY[id] || (DUMMY[id] = document.createElement('div
 let HUMAN = null;   // el rider elegido cuando ha cargado
 const RIDERS = {}, RNAMES = { kai: 'Kai', leo: 'Leo', nico: 'Nico' }; for (const v of VLOOK) RNAMES[v.id] = v.nm;
 const RSOCOS = { pau: ['Pau', PS_WHO[0]], nando: ['Nando', PS_WHO.find(w => w.k === 'dentro')], alex: ['Álex', SOC_WHO[1]], rafa: ['Rafa', SOC_WHO[0]], lucas: ['Lucas', SOC_WHO[4]] }; for (const k in RSOCOS) RNAMES[k] = RSOCOS[k][0];   for (const k in RPOLIS) RNAMES[k] = RPOLIS[k][0];   // socorristas y policías de cada playa
-const RESTIB = { tono: ['Toño', 'pol2', 0, 0xf2c21a], cuello: ['El Cuello', 'pol3', 1] }; for (const k in RESTIB) RNAMES[k] = RESTIB[k][0];   // los portuarios: nombre, cara, fuerte y casco
+const RESTIB = { tono: ['Toño', 'pol2', 0, 0xf2c21a] }; for (const k in RESTIB) RNAMES[k] = RESTIB[k][0];   // los portuarios: nombre, cara, fuerte y casco. El Cuello solo está en el muelle (estibadores.js)
 for (const k in CHICAS.QUIEN) RNAMES[k] = CHICAS.QUIEN[k][0];
 let RIDER_NAME = 'kai';
 try { const r = localStorage.getItem('kite-rider'); if (RNAMES[r]) RIDER_NAME = r; } catch (e) {}

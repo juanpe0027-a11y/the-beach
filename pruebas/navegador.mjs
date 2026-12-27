@@ -98,9 +98,10 @@ async function prepara({ cdp, oye }) {
   P.entra = (nombre = 'Prueba') => P.js(`const n=document.getElementById('nick');n.value='${nombre}';n.dispatchEvent(new Event('input'));document.getElementById('go').click();
     { const h = document.getElementById('hud'), b = document.getElementById('barG').getBoundingClientRect().width; window.__ya = h.hidden ? 'sin mandos' : b ? 'barra del kite' : h.classList.contains('walk') ? 'walk' : h.className; }`);
   P.unicos = (desde = 0) => [...new Set(P.errores.slice(desde))];
-  P.movil = async () => {
+  P.movil = async (iphone = false) => {
     await cdp('Emulation.setDeviceMetricsOverride', { width: 844, height: 390, deviceScaleFactor: 2, mobile: true }); await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-    await cdp('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36' });
+    await cdp('Emulation.setUserAgentOverride', { userAgent: iphone ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1'
+      : 'Mozilla/5.0 (Linux; Android 16; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36' });
   };
   for (const d of ['Runtime', 'Page', 'Network']) await cdp(d + '.enable');
   return P;

@@ -1,6 +1,7 @@
 // PRUEBA RÁPIDA: abre el juego en un Chrome invisible, entra, viaja, se sube a todo y mira si hay errores. No instala nada (Node 22 o más y Chrome).
 //   node pruebas/jugar.mjs                 una partida que lo prueba todo, en dos pestañas a la vez (unos minutos);  --fila, en una sola
 //   node pruebas/jugar.mjs --solo motos,padel   solo esos trozos: mandos, buggys, motos, padel, vuelve (salir de Chrome y volver) o puerto
+//   node pruebas/jugar.mjs --iphone        como --movil, pero con lo que se quita en los móviles de poca memoria (FLOJO)
 //   node pruebas/jugar.mjs --movil         lo mismo con pantalla, dedo y ajustes de móvil (no imita su potencia)
 //   node pruebas/jugar.mjs --lento         conexión lenta: retiene los últimos archivos uno a uno y entra a jugar sin ellos (unos minutos)
 //   node pruebas/jugar.mjs --lento pesca.js      solo ese archivo;  --lento --parte 1/2, la mitad (para lanzar dos a la vez)
@@ -14,7 +15,8 @@ import { RAIZ, cuantosFallos, di, espera, hay, navegador, sirve, sube } from './
 const servidor = await sirve({ puerto: hay('--ver') ? 8124 : 0 });
 if (hay('--ver')) { console.log(`The Beach, sin sala, en http://localhost:${servidor.puerto} (Ctrl+C para cerrar)`); await new Promise(() => {}); }
 const chrome = await navegador(), pag = await chrome.pagina(), { js, hasta, entra, unicos, errores } = pag, abre = () => pag.abre(servidor.puerto);
-if (hay('--movil')) await pag.movil();
+const MOVIL = hay('--movil') || hay('--iphone');
+if (MOVIL) await pag.movil(hay('--iphone'));
 
 // La partida entera se reparte en dos pestañas, cada una con su mitad: en fila eran siete minutos y medio. Las dos en el mismo Chrome, que con dos
 // abiertos se colgó un ordenador. Lo de dentro va sin sangría para que el cambio del otro encaje. Sin mitad, una sola pestaña lo hace todo.
@@ -71,6 +73,8 @@ async function empieza() {
     // el tutorial avanza solo al hacer lo que pide, y «Salir» lo quita
     ['tutorial de kite', `APRENDER.ve('kite');window.__tt=setInterval(()=>{IN.L.x=Math.sin(GAME.t*2)*.9},16)`, 6500, `(clearInterval(__tt),IN.L.x=0,APRENDER.on==='kite'&&APRENDER.i>=1&&!$('aprende').hidden)`],
     ['salir del tutorial', `document.querySelector('#aprende .no').click()`, 400, `!APRENDER.on&&$('aprende').hidden`],
+    ['andando, si tocas el agua en el mapa sales en pádel', `setMode('kite');beginShore();setTimeout(()=>travel(900,-420),600)`, 2600,
+      `R.state==='ride'&&GAME.mode==='sup'&&!isSurf(GEAR.sb)&&supBoard.visible&&PADDLE.visible&&!KITE.g.visible`],
     ['pádel surf', `setMode('sup');const p=nearestSpot(900,-420,seaOK,1500);sailAt(...p)`, 1500, `R.state!=='walk'&&Number.isFinite(R.x)`],
     // el surf: coger la ola, un giro abajo y otro arriba tumbándose, y que quede la estela
     ['surf: giros con el canto y estela', `setMode('sup');setSup('s_fina');sailAt(1500,40);window.__su={c:0,ln:0,e:0,t:0};const go=()=>{if(!R.sw&&!(R.wipe>0)){toWaves(true);IN.L.y=1}};
@@ -423,13 +427,15 @@ async function puerto() {
   await hasta('MUELLE.listo(1)', 45000);
   di(await js(`const q=MUELLE.TRU[1].sit;landAt(...MUELLE.mundo(q[0],q[1]-5));for(let i=0;i<200;i++){const p=MUELLE.mundo(q[0],q[1]+4);stepTo(Math.atan2(p[1]-R.z,p[0]-R.x),.05)}
     return Math.abs(MUELLE.local(R.x,R.z)[1]-q[1])>.9`), 'andando no se atraviesa un camión');
+  if (hay('--iphone')) di(await js(`let n=0;for(const k in CARAS)n+=CARAS[k].x.image.width>512;return FLOJO&&Object.keys(CARAS).length<9&&!n&&MEMO.info.apretado[1]*2<MEMO.info.apretado[0]`), 'en el iPhone, las caras son compartidas y las piezas van apretadas', await js('return JSON.stringify([MEMO.info,Object.keys(CARAS)])'));
   await js(`GRUAS.llega()`); di(await hasta(`ESTIB.FIG.some(f=>f.lleva)`, 30000), 'los estibadores llevan cajas');
   await js(`const q=ESTIB.PIL.find(q=>q.l.length);landAt(...MUELLE.mundo(q.u,q.v+1.2))`); await hasta(`$('bCaj').style.display==='block'`, 3000); await js(`$('bCaj').click()`);
   const caja = await js('return !!ESTIB.mia'); await js(`const q=ESTIB.PIL.find(q=>q.l.length<8);landAt(...MUELLE.mundo(q.u,q.v+1.4))`); await espera(500); await js(`$('bCaj').click()`);
   di(caja && await js('return !ESTIB.mia'), 'coges una caja y la colocas en un palé');
+  di(await js(`return !RNAMES.cuello&&!document.querySelector('[data-r=cuello]')&&ESTIB.FIG.some(f=>f.fuerte)`), 'el Cuello, en el muelle y no entre los personajes');
   await js(`const f=ESTIB.FIG[2];landAt(f.x+.9,f.z);R.h=Math.PI`); await espera(200); await js('TR.pega()');
-  di(await hasta('ESTIB.FIG[2].zs0', 3000), 'a un portuario se le puede pegar'); await js(`setRider('cuello')`); await espera(300);
-  di(await js(`return RIDER_NAME==='cuello'&&HUMAN.cue&&HUMAN.cue.visible`), 'el Cuello, de personaje'); await js(`setRider('kai')`);
+  di(await hasta('ESTIB.FIG[2].zs0', 3000), 'a un portuario se le puede pegar'); await js(`setRider('tono')`); await espera(300);
+  di(await js(`return RIDER_NAME==='tono'&&HUMAN===RIDERS.tono&&!RNAMES.cuello`), 'un portuario, de personaje'); await js(`setRider('kai')`);
   for (const [k, t, m, n] of [[0, 0, 0, 'la portacontenedores'], [1, 1, 3, 'la de bobinas'], [2, 2, 3, 'la de palés'], [3, 0, 4, 'la roja del patio'], [4, 1, 4, 'la del gancho']]) {   // t, lo que lleva; m, su camión
     await js(`CARRES.entra(${k});{const c=CARRES.L[${k}],e=CARGA.S.L.find(e=>e.t===${t}&&!CARGA.encima(e)&&e.v>300===${k > 2});Object.assign(c,{h:-Math.PI/2,u:e.u,v:e.v+c.q.d,y:e.y${t ? '' : '+CARGA.ALTO'},vel:0})}`);
     const v = await hasta('CARRES.E.cand', 3000); await js('CARRES.accion()');
@@ -508,7 +514,7 @@ const TROZOS = { mandos, buggys, motos, padel, vuelve, puerto };
 return empieza();
 }
 async function mitades() {
-  const otra = await chrome.pagina(); if (hay('--movil')) await otra.movil(); else await otra.cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+  const otra = await chrome.pagina(); if (MOVIL) await otra.movil(hay('--iphone')); else await otra.cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
   await Promise.all([pag, otra].map((p, i) => partida(p, i + 1).catch(e => di(false, `la mitad ${i + 1} se ha parado`, e.message.split('\n')[0]))));
 }
 

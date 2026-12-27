@@ -1,7 +1,7 @@
 'use strict';
 // =====================================================================================
 //  EL MAPA EN GRANDE: se abre al tocar el pequeño. Se arrastra, se acerca con dos dedos (o la rueda, o + y −) y, al
-//  pinchar un sitio, te lleva: a la arena o a la calle, andando y con tu material; al agua, navegando; y si vas en el
+//  pinchar un sitio, te lleva: a la arena o a la calle, andando y con tu material; al agua, en pádel si ibas a pie; y si vas en el
 //  jeep o en el quad, con él.
 // =====================================================================================
 const BIG = { on: false, z: 0, x: 0, m: 3, pts: new Map(), was: false };   // z, x: el centro; m: metros por punto
@@ -18,7 +18,7 @@ setInterval(() => { if (BIG.on && !BIG.pts.size) drawBig(); }, 400);   // las ol
 const BIGT = [];   // cada foto, con el mar recortado
 function bigTile(t, i) {
   if (BIGT[i]) return BIGT[i]; const im = t.image; if (!im || !im.width) return null;
-  const n = 1024, c = document.createElement('canvas'), k = document.createElement('canvas'), q = 512; c.width = c.height = n; k.width = k.height = q;
+  const n = FLOJO ? 512 : 1024, c = document.createElement('canvas'), k = document.createElement('canvas'), q = 512; c.width = c.height = n; k.width = k.height = q;
   const g = c.getContext('2d'), h = k.getContext('2d'), d = h.createImageData(q, q); g.drawImage(im, 0, 0, n, n);
   for (let v = 0; v < q; v++) for (let u = 0; u < q; u++) { const x = TERR.x0 + i * 1024 + (u + 0.5) * 2, z = TERR.z0 + (v + 0.5) * 2; d.data[(v * q + u) * 4 + 3] = marAt(x, z) === 1 || marAt(x, z) === 4 ? 255 : groundC(x, z) === G_.SEA && x < TERR.x1 && z < TERR.z1 ? clamp(-groundH(x, z) * 380, 0, 255) : 0; }
   h.putImageData(d, 0, 0); g.globalCompositeOperation = 'destination-out'; g.drawImage(k, 0, 0, n, n); return BIGT[i] = c;
@@ -118,7 +118,14 @@ function travel(x, z) {
   if (land) { x = clamp(x, TERR.x0 + 25, TERR.x1 - 25); z = clamp(z, TERR.z0 + 25, TERR.z1 - 25); }
   if (drv) { p = nearestSpot(x, z, carOK, 1500, 4); if (p) { CAR.x = p[0]; CAR.z = p[1]; CAR.v = CAR.st = 0; CAR.vh = CAR.h; WK.look = null; WK.cy = CAR.h; const C = CAR; settleCar(-1); CAR = C; } }
   else if (land) { p = nearestSpot(x, z, footOK); if (p) landAt(...p); }
-  else { p = nearestSpot(x, z, seaOK); if (p) sailAt(...p); }
+  else {
+    p = nearestSpot(x, z, seaOK);
+    if (p && R.state === 'walk') {   // si ibas andando, siempre en pádel
+      if (isSurf(GEAR.sb) || !SUPS[GEAR.sb]) setSup('menta');
+      setMode('sup');
+    }
+    if (p) sailAt(...p);
+  }
   if (!p) { bigEl.querySelector('.bmT span').textContent = 'Ahí no se puede ir: prueba un poco más al lado'; return; }
   bigEl.querySelector('.bmT span').textContent = 'Pincha en el mapa y te lleva'; BIG.was = false; closeMap();
   const far = land && !drv && WK.gear && Math.hypot(WK.gear.x - R.x, WK.gear.z - R.z); say(zoneName(p[0], p[1]) + (far > 40 ? '<small>tu material te espera en la arena, a ' + far.toFixed(0) + ' m</small>' : ''), 'info', 2);
