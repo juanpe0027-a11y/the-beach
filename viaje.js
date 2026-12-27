@@ -81,7 +81,19 @@ bigCv.addEventListener('pointercancel', e => { BIG.pts.delete(e.pointerId); BIG.
 bigCv.addEventListener('wheel', e => { e.preventDefault(); bigZoom(e.deltaY > 0 ? 1.2 : 1 / 1.2, e.clientX, e.clientY); }, { passive: false });
 bigEl.querySelector('.bmX').onclick = closeMap;
 { const [a, b] = bigEl.querySelectorAll('.bmZ button'); a.onclick = () => bigZoom(1 / 1.5, innerWidth / 2, innerHeight / 2); b.onclick = () => bigZoom(1.5, innerWidth / 2, innerHeight / 2); }
-bigEl.querySelector('.bmP').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = PLACES[b.dataset.i]; if (typeof p[3] === 'function') { if (GAME.running) { BIG.was = false; closeMap(); p[3](); } } else if (p[3] && GAME.running) { landAt(p[1], p[2]); WK.cy = R.h = Math.atan2(MAR.n[1], MAR.n[0]) + (p[3] - 1) * 0.5; BIG.was = false; closeMap(); say('EL NÁUTICO<small>acércate y súbete</small>', 'info', 2); } else travel(p[1], p[2]); };   // los del pantalán, directos
+// ir a un sitio de PLACES por su número: lo usan los botones de aquí y el IR del mapa nuevo (mejoras/mapa.js)
+function irSitio(i) {
+  const p = PLACES[i];
+  if (!p || !GAME.running) return;
+  if (!p[3]) return travel(p[1], p[2]);
+  BIG.was = false;
+  closeMap();
+  if (typeof p[3] === 'function') return p[3]();
+  landAt(p[1], p[2]);   // los del pantalán, directos
+  WK.cy = R.h = Math.atan2(MAR.n[1], MAR.n[0]) + (p[3] - 1) * 0.5;
+  say('EL NÁUTICO<small>acércate y súbete</small>', 'info', 2);
+}
+bigEl.querySelector('.bmP').onclick = e => { const b = e.target.closest('button'); if (b) irSitio(b.dataset.i); };
 
 // =====================================================================================
 //  VIAJAR

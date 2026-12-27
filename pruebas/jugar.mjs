@@ -190,7 +190,7 @@ async function empieza() {
       17000, `__es&&PL.on&&PL.s==='top'&&R.y>7`],
     ['y de un salto, otra vez al agua y a nadar', `PL.a=VDIR;R.h=VDIR;[R.x,R.z]=pw(LADS[2].u,LADS[2].e+2.6);NADO.salta(VDIR,(x,z)=>surfaceH(x,z,GAME.t),{hondo:2});setPl('dive')`, 7000, `!PL.on&&WK.ph==='nado'`],
     ['los camiones del muelle dan la vuelta en un solo sentido', `if(PL.on)pierQuit();setPh('free');landAt(...MUELLE.mundo(-60,-24));window.__tk=null;window.__tu=[]
-      window.__ti=setInterval(()=>{const q=MUELLE.TRU[1];if(__tk)__tu.push(__tk.cn[0]);else if(MUELLE.listo(1)&&q.T2[q.n].cn){__tk=q.T2[q.n];MUELLE.vete(1,1010);__tu.t=GAME.t}},200)`, 45000, `(clearInterval(__ti),__tu.length>5&&(L=>L.every((u,i)=>!i||u<=L[i-1]+.2)&&L[0]-L.at(-1)>15)(__tu.slice(0,__tu.findIndex(u=>u<-266)>>>0))&&MUELLE.TRU.every(q=>!q.sU||q.ent.en(q.sU)[1]<-80&&q.sal.en(q.sG)[1]<-80))`],
+      window.__ti=setInterval(()=>{const q=MUELLE.TRU[1];if(__tk)__tu.push(__tk.cn[0]);else if(MUELLE.listo(1)&&q.T2[q.n].cn){__tk=q.T2[q.n];MUELLE.vete(1,1010);__tu.t=GAME.t}},200)`, 52000, `(__tu.length>5&&(L=>L.every((u,i)=>!i||u<=L[i-1]+.2)&&L[0]-L.at(-1)>15)(__tu.slice(0,__tu.findIndex(u=>u<-266)>>>0))&&MUELLE.TRU.every(q=>!q.sU||q.ent.en(q.sU)[1]<-80&&q.sal.en(q.sG)[1]<-80)&&(clearInterval(__ti),true))`],
     ['en el faro del Pantalán hay un fusil de pesca para cada uno', `{const p=pw(PIER.h1+106.6,8.4);Object.assign(R,{x:p[0],z:p[1],y:7.4,state:'walk'});Object.assign(PL,{on:true,L:LADS[0],moto:false,libre:true,wet:false,way:[]});setPh('pier');setPl('top')}
       setTimeout(()=>{const b=document.getElementById('bArp');window.__ar=b.style.display==='block';b.click()},1200)`, 2000, `__ar&&VID.V.inv.includes(9)&&VID.V.mano===9&&VID.kind()===0&&(pierQuit(),setPh('free'),landAt(PLACES[0][1],PLACES[0][2]),true)`],
     ['por debajo del Pantalán, a lo largo, en moto de agua', `{const m=MOTOS[0];CAR=MOTO=m;m.onT=false;R.state='walk';m.v=0;[m.x,m.z]=pw(1118,0);m.h=m.vh=UDIR+Math.PI;m.seat=1;m.p0=[m.x,m.z];setPh('drive');VIC.wait=1e9;IN.kb.KeyW=true}`, 6000,
@@ -460,6 +460,15 @@ async function mandos() {
   di(await hasta(`document.getElementById('hud').dataset.mando==='ped'&&document.querySelector('#pFre b').textContent==='Marcha atrás'`, 3000), 'parado, el freno es la marcha atrás');
   await pulsa('#pGas', 1); di(await hasta('JEEP.v>3', 6000), 'pedal de acelerar'); await pulsa('#pGas', 0);
   await pulsa('#pFre', 1); di(await hasta('JEEP.v<-.5', 9000), 'pedal de frenar y marcha atrás'); await pulsa('#pFre', 0);
+  // el mapa grande: el IR de cada ficha funciona, y el de los barcos te deja ya subido
+  const elige = n => js(`openMap();[...document.querySelectorAll('#bigmap button')].length;MAPA.lista().find(o=>o.n===${JSON.stringify(n)}).ir()`);
+  for (const [n, va, sal] of [['Remolques', `WK.ph==='free'&&Math.hypot(R.x-REM.PX,R.z-REM.PZ)<25`, ''], ['Wakeboard', '__TW.on.v', '__TW.leave&&__TW.leave()'],
+    ['Barca de pesca', 'PES.on.v', 'PES.leave()'], ['Zodiac de rescate', `WK.ph==='drive'&&CAR===ZOD.c`, `setPh('free')`], ['Buceo', 'BUC.on.v', 'BUC.leave()'], ['Velero', 'KET.on.v', 'KET.leave()']]) {
+    await js(`landAt(PLACES[1][1],PLACES[1][2])`);
+    await elige(n);
+    di(await hasta(`!GAME.paused&&!BIG.on&&(${va})`, 9000), 'el mapa: IR a ' + n, await js(`return [WK.ph,BIG.on,GAME.paused,R.x|0,R.z|0].join()`));
+    await js(sal + ';0');
+  }
   await js(`setPh('free');landAt(...KET.DOCK);WK.cy=1.57;WK.look=null;WK.camT=0`);   // mirando a tierra
   di(await hasta('KET.S.moor&&Math.hypot(KET.S.x-KET.BERTH[0],KET.S.z-KET.BERTH[1])<1&&!KET.on.v', 4000), 'en el puerto, el velero está en su amarre');
   for (const [k, va] of [['velero', 'KET.on.v'], ['mar', `R.state==='ride'&&!KET.on.v`], ['playa', `R.toShore||R.state==='walk'`]]) {

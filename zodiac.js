@@ -135,9 +135,19 @@ const ZOD = (() => {
     const P = NET.peers[id], j = P && P.st && P.st.j, o = j && CARS[j[11]];
     return o && o.K.zod && j[10] > 0.5 ? o : null;
   };
-  return { c, K, build, home, pie, zona, tick, enCasa, rescatado, va, de };
+  function salta() {   // desde el mapa: subiendo ya a ella, esté donde esté
+    if (CAR === c && inCar()) return;
+    landAt(...pie);
+    WK.cy = R.h = Math.atan2(c.z - R.z, c.x - R.x);
+    if (c.who) { say('LA LLEVA OTRO JUGADOR', 'info', 2); return; }
+    if (!enCasa() && SH.solo(c.x, c.z, 60)) motoHome([c]);   // tirada por ahí y sin nadie cerca: vuelve a su sitio
+    if (!enCasa()) [R.x, R.z] = [c.x - Math.sin(c.h) * 1.6, c.z + Math.cos(c.h) * 1.6];
+    CAR = c;
+    beginCar();
+  }
+  return { c, K, build, home, pie, salta, zona, tick, enCasa, rescatado, va, de };
 })();
 window.__ZOD = ZOD;
 RCG.L.push({ c: ZOD.c, i: CARS.indexOf(ZOD.c), casa: ZOD.home, sol: 0 });   // si la dejas tirada, alguien la devuelve a su sitio (recoge.js)
-PLACES.push(['Zodiac de rescate', ...ZOD.pie, 1]);
+PLACES.push(['Zodiac de rescate', ...ZOD.pie, ZOD.salta]);
 bigEl.querySelector('.bmP').insertAdjacentHTML('beforeend', `<button data-i="${PLACES.length - 1}">Zodiac de rescate</button>`);

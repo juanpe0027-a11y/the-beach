@@ -306,10 +306,20 @@ const EQUIPO = (() => {
     }
     if (!B.on.v) si_no();
   }
+  // el IR del mapa y la pantalla Actividades: a bordo; si no se puede, al lado
+  const PLAZA = { velero: 'El velero', pesca: 'La barca de pesca', wake: 'Barca de wake' };
+  function aBordo(k) {
+    sube(BARCO[k](), () => {
+      const p = PLACES.find(q => q[0] === PLAZA[k]);
+      travel(p[1], p[2]);
+      aviso('Ahora mismo no se puede subir');
+    });
+  }
+  for (const k of ['pesca', 'wake']) PLACES.find(q => q[0] === PLAZA[k])[3] = () => aBordo(k);
   function ve(k, x, z) {
     dentro(() => {
       if (BARCO[k]) {
-        sube(BARCO[k](), () => sitioDe(k, x, z)?.ir());
+        aBordo(k);
         return;
       }
       const s = sitioDe(k, x, z);
