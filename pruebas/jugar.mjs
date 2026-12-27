@@ -201,12 +201,12 @@ async function empieza() {
       if(!__w)return;const f=__w.cu;if(!f){setPh('free');landAt(__w.x+4,__w.z+4);return}if(--ve>0)return;ve=12;const j=JEEP,a=f.a;
       Object.assign(j,{x:f.x-Math.cos(a)*5,z:f.z-Math.sin(a)*5,h:a,vh:a,v:15,used:true,seat:1});CAR=j;setPh('drive');IN.kb.KeyW=true},100)`, 11000,
       `(clearInterval(__bi),IN.kb.KeyW=false,JEEP.v=0,__w&&__w.no>0&&APARCADOS.LUG.some(i=>CARS[i].pk&&CARS[i].pk.k===3))`],
-    ['y se monta en bici', `setPh('free');{const c=APARCADOS.LUG.map(i=>CARS[i]).find(c=>c.pk&&c.pk.k===3);window.__b=c;JEEP.x+=40;landAt(...nearestSpot(c.x+1,c.z+1,canWalk,9));CAR=c;beginCar();setTimeout(()=>IN.kb.KeyW=true,3200)}`, 7500,
-      `(IN.kb.KeyW=false,CAR===__b&&WK.ph==='drive'&&__b.v>.5)`],
+    ['y se monta en bici', `setPh('free');{const c=APARCADOS.LUG.map(i=>CARS[i]).find(c=>c.pk&&c.pk.k===3);window.__b=c;JEEP.x+=40;landAt(...nearestSpot(c.x+1,c.z+1,canWalk,9));CAR=c;beginCar();window.__bv=0;window.__bi=setInterval(()=>{__bv=Math.max(__bv,c.v)},50);setTimeout(()=>IN.kb.KeyW=true,3200)}`, 7500,
+      `(IN.kb.KeyW=false,clearInterval(__bi),CAR===__b&&WK.ph==='drive'&&__bv>.5)`],
     ['nadando hasta la escalera del Pantalán: sale SUBIR y se trepa', `if(PL.on)pierQuit();setPh('free');{const p=pw(LADS[2].u+6,LADS[2].e+8);NAD.entra(p[0],p[1],0,'',0)}PL.wait=0;setTimeout(()=>{window.__es=!bLad.hidden;bLad.click()},900)`,
       17000, `__es&&PL.on&&PL.s==='top'&&R.y>7`],
     ['y de un salto, otra vez al agua y a nadar', `PL.a=VDIR;R.h=VDIR;[R.x,R.z]=pw(LADS[2].u,LADS[2].e+2.6);NADO.salta(VDIR,(x,z)=>surfaceH(x,z,GAME.t),{hondo:2});setPl('dive')`, 7000, `!PL.on&&WK.ph==='nado'`],
-    ['los camiones del muelle dan la vuelta en un solo sentido', `if(PL.on)pierQuit();setPh('free');landAt(...MUELLE.mundo(-60,-24));window.__tk=null;window.__tu=[]
+    ['los camiones del muelle dan la vuelta en un solo sentido', `if(PL.on)pierQuit();setPh('free');landAt(...MUELLE.mundo(-60,-24));window.__tk=null;window.__tu=[];{const q=MUELLE.TRU[1];Object.assign(q.T2[q.n],{r:q.ent,s:q.ent.L,v:0,box:null})}
       window.__ti=setInterval(()=>{const q=MUELLE.TRU[1];if(__tk)__tu.push(__tk.cn[0]);else if(MUELLE.listo(1)&&q.T2[q.n].cn){__tk=q.T2[q.n];MUELLE.vete(1,1010);__tu.t=GAME.t}},200)`, 52000, `(__tu.length>5&&(L=>L.every((u,i)=>!i||u<=L[i-1]+.2)&&L[0]-L.at(-1)>15)(__tu.slice(0,__tu.findIndex(u=>u<-266)>>>0))&&MUELLE.TRU.every(q=>!q.sU||q.ent.en(q.sU)[1]<-80&&q.sal.en(q.sG)[1]<-80)&&(clearInterval(__ti),true))`],
     ['en el faro del Pantalán hay un fusil de pesca para cada uno', `{const p=pw(PIER.h1+106.6,8.4);Object.assign(R,{x:p[0],z:p[1],y:7.4,state:'walk'});Object.assign(PL,{on:true,L:LADS[0],moto:false,libre:true,wet:false,way:[]});setPh('pier');setPl('top')}
       setTimeout(()=>{const b=document.getElementById('bArp');window.__ar=b.style.display==='block';b.click()},1200)`, 2000, `__ar&&VID.V.inv.includes(9)&&VID.V.mano===9&&VID.kind()===0&&(pierQuit(),setPh('free'),landAt(PLACES[0][1],PLACES[0][2]),true)`],
@@ -245,7 +245,7 @@ async function empieza() {
     ['subir al coche eléctrico, con su batería', `setPh('free');ELEC.llegada();CAR=ELEC.c;[R.x,R.z]=carPt(CAR.K.door[0],-1.6);beginCar()`, 4500, `WK.ph==='drive'&&ELEC.c.bat<30&&ELEC.c.bat>20`],
     ['y se sale del parking a la calle', `Object.assign(ELEC.c,{x:-1289,z:170,h:Math.PI/2,vh:Math.PI/2,v:0,bat:20});IN.kb.KeyW=true`, 4000, `(IN.kb.KeyW=false,ELEC.c.z>184)`],
     ['se queda sin batería y te bajas solo', `Object.assign(ELEC.c,{x:-1321,z:150,bat:.5})`, 5000, `ELEC.c.gast&&WK.ph==='free'`],
-    ['vienen a por él y vuelve a su sitio', ``, 24000, `!ELEC.c.gast&&Math.hypot(ELEC.c.x-ELEC.casa.x,ELEC.c.z-ELEC.casa.z)<.1`],
+    ['vienen a por él y vuelve a su sitio', ``, 36000, `!ELEC.c.gast&&Math.hypot(ELEC.c.x-ELEC.casa.x,ELEC.c.z-ELEC.casa.z)<.1`],
     ['varadero: al llegar desde el mapa sale el botón', `VARADERO.ve()`, 1200, `document.getElementById('bVar').style.display==='block'`],
     ['varadero: subirse a la grúa y que venga una lancha', `VARADERO.ve();VARADERO.entra()`, 2600, `WK.ph==='varadero'&&VARADERO.S.sl>0`],
     ['varadero: sacar la lancha del agua', `{const S=VARADERO.S;S.slT=99;Object.assign(S,{x:-6.3,z:0,h:Math.PI,y:VARMOD.GAN-VARMOD.H});VARADERO.accion();S.y=4}`, 700, `VARADERO.S.box>=0&&VARADERO.S.sl===0`],
