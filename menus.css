@@ -634,6 +634,23 @@ body.buz #mpEq {
 #hud.walk.corre.toma.sube:not(.drive) #bExit {
   bottom: calc(132px + env(safe-area-inset-bottom));
 }
+/* remando, en surf y en electrofoil no hay círculo derecho: el botón (gas, sprint) va también en el sitio de «Correr» */
+#hud.sup:not(.walk) #bJump#bJump {
+  right: calc(var(--pr) + 14px);
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  width: 104px;
+  height: 104px;
+  padding-top: 47px;
+  font-size: 16px;
+  background-size:
+    36px,
+    auto,
+    auto;
+}
+#hud.sup:not(.walk) #bArena#bArena {
+  right: calc(var(--pr) + 134px);
+  bottom: calc(45px + env(safe-area-inset-bottom));
+}
 #hud.pie #stR {
   visibility: hidden;
 }
@@ -1610,63 +1627,47 @@ body.buz #mpEq {
   color: var(--mink);
   font-size: 34px;
 }
+/* acelerar, en el círculo de «Correr»; frenar, a su izquierda */
+:is(#pGas, #pFre) {
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--osc);
+  text-align: center;
+}
 #pGas {
   right: calc(var(--pr) + 14px);
-  bottom: calc(34px + env(safe-area-inset-bottom));
-  width: 62px;
-  height: 121px;
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  width: 104px;
+  height: 104px;
+  font-size: 16px;
 }
 #pFre {
-  right: calc(var(--pr) + 98px);
-  bottom: calc(34px + env(safe-area-inset-bottom));
-  width: 82px;
-  height: 86px;
+  right: calc(var(--pr) + 132px);
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  width: 94px;
+  height: 94px;
 }
-:is(#pGas, #pFre) svg {
+:is(#pGas, #pFre) .ico {
   display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 0.52;
-  transform-origin: 50% 0;
-  transition:
-    transform 0.09s,
-    opacity 0.09s;
+  margin: 0 auto 7px;
+  font-size: 34px;
+}
+#pFre .ico {
+  font-size: 28px;
 }
 :is(#pGas, #pFre) b {
-  position: absolute;
-  inset: auto -14px -20px;
-  text-align: center;
-  white-space: nowrap;
-  text-shadow: 0 1px 4px #000;
-}
-:is(#pGas, #pFre)::before {
-  content: '';
-  position: absolute;
-  inset: 9px -2px 0;
-  border-radius: 15px;
-  opacity: 0;
-  box-shadow:
-    0 0 0 3px var(--luz),
-    0 0 14px 3px var(--luz);
-}
-#pGas {
-  --luz: var(--lima);
-}
-#pFre {
-  --luz: var(--coral);
-}
-#pFre.atras {
-  --luz: #fff;
+  display: block;
 }
 #pFre.atras b {
   color: var(--sun);
 }
-:is(#pGas, #pFre):is(.on, .pisa) svg {
-  opacity: 0.85;
-  transform: perspective(420px) rotateX(-17deg) scale(0.97);
+:is(#pGas, #pFre):is(.on, .pisa) {
+  transform: scale(0.94);
+  background: rgba(120, 165, 20, 0.85);
 }
-:is(#pGas, #pFre):is(.on, .pisa)::before {
-  opacity: 1;
+#pFre:is(.on, .pisa) {
+  background: rgba(214, 78, 60, 0.85);
 }
 :is(#mCab, #mVela) {
   place-items: center;
@@ -1681,8 +1682,8 @@ body.buz #mpEq {
   color: var(--mink);
 }
 #mCab {
-  right: calc(var(--pr) + 102px);
-  bottom: calc(132px + env(safe-area-inset-bottom));
+  right: calc(var(--pr) + 142px);
+  bottom: calc(130px + env(safe-area-inset-bottom));
   width: 74px;
   height: 74px;
   font-size: 13px;
@@ -1845,12 +1846,30 @@ body.buz #mpEq {
   display: none !important;
 }
 #hud.walk.drive.sube #bExit {
-  right: calc(var(--pr) + 105px);
-  bottom: calc(134px + env(safe-area-inset-bottom));
+  right: calc(var(--pr) + 145px);
+  bottom: calc(130px + env(safe-area-inset-bottom));
   width: 68px;
   height: 68px;
   padding-top: 34px;
   background-size: 25px, auto;
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  #pFre {
+    right: calc(var(--pr) + 19px);
+    bottom: calc(142px + env(safe-area-inset-bottom));
+  }
+  #hud.walk.drive.sube #bExit {
+    right: calc(var(--pr) + 125px);
+    bottom: calc(155px + env(safe-area-inset-bottom));
+  }
+  #mCab {
+    right: calc(var(--pr) + 29px);
+    bottom: calc(246px + env(safe-area-inset-bottom));
+  }
+  #hud.sup:not(.walk) #bArena#bArena {
+    right: calc(var(--pr) + 33px);
+    bottom: calc(142px + env(safe-area-inset-bottom));
+  }
 }
 /* SALIR guarda dentro «al puerto» y «al agua» */
 :is(#pesBar, .wbt):not(.sale, .uno) :is([data-a='port'], [data-a='off']),
@@ -3431,7 +3450,7 @@ body:has(#objs:not([hidden])) :is(#apGas, #bucGas) {
 .prof {
   position: fixed;
   z-index: 4;
-  right: max(18px, env(safe-area-inset-right));
+  right: calc(var(--pr) + 128px);   /* la esquina es de «Deprisa», como «Correr» */
   bottom: calc(22px + env(safe-area-inset-bottom));
   width: 140px;
   height: 140px;
@@ -3525,6 +3544,8 @@ body:not(.jugando) .prof {
     bottom: calc(150px + env(safe-area-inset-bottom));
   }
   .prof {
+    right: calc(var(--pr) + 4px);
+    bottom: calc(142px + env(safe-area-inset-bottom));
     width: 124px;
     height: 124px;
   }

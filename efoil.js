@@ -99,6 +99,16 @@ const EFOIL = (() => {
 
   // ---- navegar
   const S = { gas: 0, lean: 0, pit: 0, ola: 0, planea: 0, dicho: false };
+  // el tubo corre a lo largo de la playa: si vas recto a la arena te adelanta y dejas de verlo. Sin tocar nada, la ola te lleva a su lado,
+  // en la pared limpia; girando te alejas de él o dejas que te alcance
+  const JUNTO = 7;   // metros por delante de donde rompe
+  function conElTubo(dt, w, ix, H) {
+    const P = SPOT, e = waveAl(R.x, R.z) - w.pp, va = Math.atan2(P.dz + 0.9 * P.lz * P.sd, P.dx + 0.9 * P.lx * P.sd), k = R.surf;
+    if (Math.abs(ix) < 0.12) R.h += clamp(angDiff(R.h, va) * 1.6, -1.1, 1.1) * k * dt;
+    const lado = (H.x * P.lx + H.z * P.lz) * P.sd, quiere = JUNTO + 22 * (lado - 0.67);
+    const v = (SURF_VP + clamp((quiere - e) * 0.7, -4, 5) - lado * R.v) * k * P.sd * dt;
+    R.x += P.lx * v; R.z += P.lz * v;
+  }
   const gasDe = iy => Math.max(iy > 0.15 ? iy : 0, IN.btn.jump || IN.kb.Space || IN.kb.ShiftLeft || IN.kb.KeyT ? 1 : 0);
   function paso(dt, surf, H) {
     const led = !!(R.toShore || R.leave > 0);
@@ -113,7 +123,7 @@ const EFOIL = (() => {
     const cabe = !!wu && !led && !(R.noW > 0) && R.v > 1 && cara > ((R.surf || 0) > 0.5 ? -0.35 : -0.05) && wu.a > -0.7 && wu.a < 1.9;
     R.surf = lerp(R.surf || 0, cabe ? 1 : 0, clamp(dt * (cabe ? 1.6 : 2.5), 0, 1));
     const ola = R.surf > 0.02 && wu;
-    if (ola) waveRide({ dt, w: wu.w }, 0.8);
+    if (ola) { waveRide({ dt, w: wu.w }, 0.8); if (!led) conElTubo(dt, wu.w, ix, H); }
     if (R.surf > 0.5) {
       if (!R.surfOn) { R.surfOn = true; R.waveT = 0; say('¡EN LA OLA!<small>suelta el gas: te lleva ella</small>', 'clean', 1.8); }
       R.waveT += dt;

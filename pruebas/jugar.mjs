@@ -84,8 +84,8 @@ async function empieza() {
     ['con gas, despega y corre', `IN.btn.jump=true`, 7000, `R.foilOn&&R.foil>.95&&R.v>7&&R.v<13&&$('bJump').textContent.includes('GAS')&&EFOIL.mando.visible`],
     ['gira tumbándose', `window.__h=R.h;IN.L.x=1`, 1200, `angDiff(__h,R.h)>.4&&EFOIL.S.lean>.3`],
     ['al soltar, planea y se posa', `IN.btn.jump=false;IN.L.x=0;window.__p=0;setTimeout(()=>{__p=R.foil},900)`, 14000, `__p>.9&&R.foil<.05&&R.v<3.4`],
-    ['surfea la ola sin gas', `toWaves(true);window.__o={n:0,x:R.x,t:0,l:GAME.t};window.__oi=setInterval(()=>{const d=GAME.t-__o.l;__o.l=GAME.t;if(R.surf>.6&&R.foilOn&&EFOIL.S.gas<.05)__o.t+=d;
-      else if(!(R.surf>.1)&&__o.t<.5&&++__o.n%40===0)toWaves(true)},50)`, 12000, `(clearInterval(__oi),__o.t>4)`],
+    ['surfea la ola sin gas, junto al tubo', `toWaves(true);window.__o={n:0,x:R.x,t:0,l:GAME.t};window.__oi=setInterval(()=>{const d=GAME.t-__o.l;__o.l=GAME.t;if(R.surf>.6&&R.foilOn&&EFOIL.S.gas<.05){__o.t+=d;const u=waveUnder(R.x,R.z);if(u&&__o.t>3)__o.e=waveAl(R.x,R.z)-u.w.pp}
+      else if(!(R.surf>.1)&&__o.t<.5&&++__o.n%40===0)toWaves(true)},50)`, 12000, `(clearInterval(__oi),__o.t>4&&__o.e>-3&&__o.e<25)`],
     ['y se tira al agua a bucear', `sailAt(...nearestSpot(900,-420,seaOK,1500));R.v=0;setTimeout(()=>APN.entra(),1600)`, 3600, `WK.ph==='apnea'&&APN.tabla()&&supBoard.visible`],
     ['y vuelve a subirse a él', `APN.sal();setTimeout(()=>APN.vuelve(),700)`, 14000, `R.state==='ride'&&foilE()&&(setSup('menta'),true)`],
     ['pádel surf', `setSup('menta');setMode('sup');const p=nearestSpot(900,-420,seaOK,1500);sailAt(...p)`, 1500, `R.state!=='walk'&&Number.isFinite(R.x)`],
@@ -214,8 +214,8 @@ async function empieza() {
     ['mortal atrás: da la vuelta entera y entra de pies', `[R.x,R.z]=pw(1000,8.8);R.h=WK.cy=VDIR;window.__mt=[];setTimeout(()=>document.querySelector('#mortales [data-k=atras]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})),700);
       window.__mi=setInterval(()=>{if(NADO.C.on&&NADO.C.f===1)__mt.push(NADO.C.th)},16)`, 6500, `Math.min(...__mt)<-5.9&&WK.ph==='nado'&&!NAD.S.clava&&!PL.on`],
     ['mortal adelante: vuelta y media y de cabeza', `pierSobre(...pw(1000,8.8));R.h=WK.cy=VDIR;__mt.length=0;setTimeout(()=>MORTAL.pide('adelante'),900)`, 6800, `(clearInterval(__mi),Math.max(...__mt)>8.3&&WK.ph==='nado'&&!NAD.S.clava)`],
-    ['subiendo con tu electrofoil, al saltar nadas libre y él te espera', `setSup('e_negra');setMode('sup');sailAt(...pw(1031,40));pierBegin(LADS[2]);[R.x,R.z]=[PL.mx,PL.mz];R.h=PL.h1;dropAfloat();[R.x,R.z]=pw(1031,11.1);R.y=7.7;setPl('top');
-      R.h=WK.cy=UDIR;[R.x,R.z]=pw(1010,8.8);R.h=WK.cy=VDIR;setTimeout(()=>MORTAL.pide('atras'),900)`, 8000, `WK.ph==='nado'&&!PL.on&&PL.wet&&!!WK.gear&&GEAR.sb==='e_negra'`],
+    ['subiendo con tu electrofoil, andas de frente, y al saltar nadas libre y él te espera', `setSup('e_negra');setMode('sup');sailAt(...pw(1031,40));pierBegin(LADS[2]);[R.x,R.z]=[PL.mx,PL.mz];R.h=PL.h1;dropAfloat();[R.x,R.z]=pw(1031,11.1);R.y=7.7;setPl('top');R.yaw=0;setTimeout(()=>window.__yw=R.yaw,800);
+      R.h=WK.cy=UDIR;[R.x,R.z]=pw(1010,8.8);R.h=WK.cy=VDIR;setTimeout(()=>MORTAL.pide('atras'),900)`, 8000, `WK.ph==='nado'&&!PL.on&&PL.wet&&!!WK.gear&&GEAR.sb==='e_negra'&&Math.abs(__yw-Math.PI/2)<.01`],
     ['y vuelve a él cuando quiere', `APN.vuelve()`, 24000, `R.state==='ride'&&GEAR.sb==='e_negra'&&foilE()`],
     ['los camiones del muelle dan la vuelta en un solo sentido', `if(PL.on)pierQuit();setPh('free');landAt(...MUELLE.mundo(-60,-24));window.__tk=null;window.__tu=[];{const q=MUELLE.TRU[1];Object.assign(q.T2[q.n],{r:q.ent,s:q.ent.L,v:0,box:null})}
       window.__ti=setInterval(()=>{const q=MUELLE.TRU[1];if(__tk)__tu.push(__tk.cn[0]);else if(MUELLE.listo(1)&&q.T2[q.n].cn){__tk=q.T2[q.n];MUELLE.vete(1,1010);__tu.t=GAME.t}},200)`, 52000, `(__tu.length>5&&(L=>L.every((u,i)=>!i||u<=L[i-1]+.2)&&L[0]-L.at(-1)>15)(__tu.slice(0,__tu.findIndex(u=>u<-266)>>>0))&&MUELLE.TRU.every(q=>!q.sU||q.ent.en(q.sU)[1]<-80&&q.sal.en(q.sG)[1]<-80)&&(clearInterval(__ti),true))`],
@@ -512,6 +512,14 @@ async function mandos() {
   di(await hasta(`document.getElementById('bJump').classList.contains('take')`, 3000) && c0 === await caja('bRun') && await js(`return ['bRun','bJump'].every(i=>{
     const b=document.getElementById(i),r=b.getBoundingClientRect();return r.width>60&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})`),
     'correr se queda en su sitio y coger sale al lado', c0 + ' / ' + await caja('bRun'));
+  // y el gas, en ese mismo círculo, se lleve lo que se lleve (cr: el sitio de correr)
+  const cr = await caja('bRun'), otros = [];
+  for (const [n, id, haz] of [['electrofoil', 'bJump', `setSup('e_blanca');setMode('sup');sailAt(...nearestSpot(900,-420,seaOK,900))`], ['pádel', 'bJump', `setSup('menta');setMode('sup');sailAt(...nearestSpot(900,-420,seaOK,900))`],
+    ['jeep', 'pGas', `landAt(JEEP.x+2,JEEP.z);CAR=JEEP;JEEP.seat=1;setPh('drive')`], ['nadando', 'bJump', `setPh('free');NAD.entra(...nearestSpot(900,-420,seaOK,900),0,'',0)`], ['buceando', 'bJump', `APN.entra()`]]) {
+    await js(haz); await espera(1400); const c = await caja(id); if (c !== cr) otros.push(n + ' ' + c);
+  }
+  await js(`APN.sal();setPh('free');setMode('kite');beginShore()`); await espera(700);
+  di(!otros.length, 'el gas siempre en el sitio de correr', cr + (otros.length ? ' / ' + otros.join(' / ') : ''));
   // el mapa grande: el IR de cada ficha funciona, y el de los barcos te deja ya subido
   const elige = n => js(`openMap();[...document.querySelectorAll('#bigmap button')].length;MAPA.lista().find(o=>o.n===${JSON.stringify(n)}).ir()`);
   // todos: el mapa se cierra y apareces donde dice (o a bordo de lo que has elegido)

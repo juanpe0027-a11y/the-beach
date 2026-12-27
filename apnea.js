@@ -145,7 +145,7 @@ const APN = (() => {
     Object.assign(on, { v: true, tab, x, z, y: surfaceH(x, z, GAME.t) - FLOTA, h, p: tab ? -0.4 : 0.1, cy, cp: -0.3, vx: Math.sin(h) * v0, vy: 0, vz: Math.cos(h) * v0, k: v0, ah: 0, up: false, sub: false, t: 0, lejos: 0, fu: true, ab: false, zam: 1.5 });
     Object.assign(WK, { near: false, car: false, item: null, ns: null, ps: null, press: true, pe: true, look, sp: 0, cr: 0, mix: 1 }); setPh('apnea'); AG.sitio(SITIO);
     body.visible = false; document.body.classList.add('buz', 'apn'); ver.hidden = gas.hidden = false; baja.classList.add('ido'); btn.hidden = true; btn.style.display = 'none'; CAM.pos.copy(camera.position); sfxSplash(0.4);
-    if (!entra.ya) { entra.ya = true; say('A PULMÓN<small>aguantas un minuto · el círculo derecho hacia arriba para salir</small>', 'info', 2.4); } return true;
+    if (!entra.ya) { entra.ya = true; say('A PULMÓN<small>aguantas un minuto · el círculo de SUBIR te saca</small>', 'info', 2.4); } return true;
   }
   function limpia() {
     if (!on.v) return; on.v = on.up = on.dn = on.fu = on.ab = false; body.visible = true; document.body.classList.remove('buz', 'apn'); ver.hidden = gas.hidden = true; velo.style.opacity = 0; if (YO) YO.o.visible = false; devuelve();

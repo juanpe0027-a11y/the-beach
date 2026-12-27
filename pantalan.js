@@ -143,6 +143,7 @@ function swimTo(dt, sp) {   // nada hacia el siguiente punto; true al llegar al 
 function updatePier(dt) {
   WK.t += dt; PL.t += dt; const t = PL.t, L = PL.L, k = IN.kb, sy = surfaceH(R.x, R.z, GAME.t), cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0), manual = Math.abs(cx) + Math.abs(IN.R.y) > 0.05; let cyT = null, cpT = null;
   Object.assign(R, { turn: 0, yr: 0, kiteIn: 0, surge: 0, v: 0 }); R.foil = lerp(R.foil, 0, clamp(dt * 4, 0, 1)); R.power = lerp(R.power, 0.35, clamp(dt * 2, 0, 1)); RIDER.pos.set(R.x, 0, R.z); RIDER.vel.set(0, 0, 0); RIDER.edge = 0; RIDER.state = 'walk'; WK.cr = 0; WK.near = false; PL.edge = null;
+  if (PL.s !== 'moor') R.yaw += clamp(Math.PI / 2 - R.yaw, -dt * 4, dt * 4);   // en la tabla ibas de lado: otra vez de frente, o andarías así
   const act = !!(IN.btn.jump || k.Enter || k.Space), hit = act && !WK.press; WK.press = act;
   if (WK.ks && PL.wet) WK.ks.p.y = surfaceH(WK.ks.p.x, WK.ks.p.z, GAME.t) - 0.05;
   if (manual) WK.camT = 0; else WK.camT += dt;

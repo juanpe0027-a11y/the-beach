@@ -296,7 +296,7 @@ EL ELECTROFOIL: una tabla con un ala debajo del agua y una hélice eléctrica. E
 
 - Ofrece: `foilE` (8), `isFoilE` (6), `EFOIL` (5), `sinRemo` (3)
 - Lo usan: andar.js, base.js, estado.js, controles.js, fisica.js, postura.js, inicio.js, sala.js, juego.js, viaje.js, equipo.js, aprender.js
-- Depende de: estado.js, material.js, surf.js, escenario.js, tierra.js, postura.js, sonido.js, controles.js, base.js, viento.js, andar.js, humano.js
+- Depende de: estado.js, material.js, surf.js, escenario.js, tierra.js, postura.js, sonido.js, viento.js, olas.js, controles.js, base.js, andar.js, humano.js
 
 ## estela.js
 
@@ -310,8 +310,8 @@ LA ESTELA DEL SURF: el agua blanca que deja la tabla por donde pasa y el abanico
 
 LAS OLAS QUE ROMPEN Y EL SURF. Cada ola empieza a romper en un sitio y la rotura corre por un solo lado, en paralelo a la playa: delante, la pared limpia; donde rompe, el labio que cae y hace el tubo; detrás, la espuma. El cuerpo de la ola es el del agua…
 
-- Ofrece: `SURF_TB` (4), `SURF_VP` (4), `surfRide` (1), `surfStart` (1), `surfWord` (1), `updateTubes` (1), `wallY` (1)
-- Lo usan: base.js, estado.js, pico.js, inicio.js, juego.js, viaje.js, gente.js
+- Ofrece: `SURF_VP` (5), `SURF_TB` (4), `surfRide` (1), `surfStart` (1), `surfWord` (1), `updateTubes` (1), `wallY` (1)
+- Lo usan: efoil.js, base.js, estado.js, pico.js, inicio.js, juego.js, viaje.js, gente.js
 - Depende de: escenario.js, viento.js, estado.js, camara.js, humano.js, sonido.js, sala.js, surf.js, trucos.js, estela.js
 
 ## base.js
@@ -566,7 +566,7 @@ LAS COMETAS: los diseños de la tela (colores inventados, sin marcas), las tabla
 
 EL ESTADO DE LA PARTIDA: el jugador (R), la pausa y el reloj (GAME), las olas, la costa con sus obstáculos y los mensajes en pantalla.
 
-- Ofrece: `GAME` (99), `R` (96), `say` (55), `msg` (14), `solidAt` (12), `SPOT` (8), `WAVES` (6), `setMode` (6), `waveTo` (4), `zoneName` (4), `SPOTS` (3), `waveRide` (3), `waveSet` (3), `waveUnder` (3), `updateWaves` (2), `waveSide` (2), `rodeaPilar` (1), `waveAl` (1)
+- Ofrece: `GAME` (99), `R` (96), `say` (55), `msg` (14), `solidAt` (12), `SPOT` (8), `WAVES` (6), `setMode` (6), `waveTo` (4), `zoneName` (4), `SPOTS` (3), `waveRide` (3), `waveSet` (3), `waveUnder` (3), `updateWaves` (2), `waveAl` (2), `waveSide` (2), `rodeaPilar` (1)
 - Lo usan: escenario.js, complejo.js, rotondas.js, borde.js, nautico.js, actividades.js, mareo.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, efoil.js, olas.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, salvamento.js, pantalan.js, policia.js, control.js, trafico.js, malabares.js, plataformas.js, bar.js, nado.js, sentarse.js, vallas.js, barcos.js, papel.js, pelea.js, viento.js, cometas.js, pico.js, controles.js, saltos.js, trucos.js, rumbo.js, fisica.js, postura.js, mortales.js, camara.js, minimapa.js, sonido.js, telon.js, inicio.js, guardia.js, sala.js, juego.js, viaje.js, wake-postura.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol-sala.js, futbol-mando.js, tenis.js, perros.js, voley.js, minigolf.js, basquet.js, camiseta.js, buggys.js, crono.js, muelle.js, practicos.js, gruas.js, carretillas.js, carretillas-aparca.js, varadero.js, skate.js, paseantes.js, estibadores.js, venta.js, pareja.js, apnea.js, fusil.js, fusil-captura.js, ancla.js, tubos.js, electrico.js, puertas.js, equipo.js, zodiac.js, remolques.js, arrastre.js, motocross.js, rampa.js, aparcados.js, salida.js, destinos.js, aprender.js, mejoras/graficos.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, mejoras/memoria.js, mejoras/ligero.js, arranque.js
 - Depende de: viento.js, material.js, base.js, andar.js, escenario.js, surf.js, efoil.js, inicio.js, olas.js, muelle.js, tierra.js, minigolf-campo.js, pista-trazado.js, paseo.js
 

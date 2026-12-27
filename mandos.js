@@ -2,7 +2,7 @@
 // =====================================================================================
 //  LOS MANDOS de lo que se conduce: un pulgar dirige (volante) y el otro hace cosas (pedales, palanca del motor, soltar la vela).
 //  Antes eran dos círculos para todo. Ahora, para mirar, se desliza el dedo por la mitad derecha de la pantalla.
-//    ped   coches, quads y motos: volante, acelerador y freno (parado, el freno es la marcha atrás). En las de motocross, el volante es una palanca
+//    ped   coches, quads y motos: volante y dos botones, acelerar y frenar (parado, el freno es la marcha atrás). En las de motocross, el volante es una palanca
 //    pal   barcas y velero a motor: timón y una palanca que se queda donde la dejas
 //    vela  velero con las velas izadas: timón y soltar la vela, que es lo que lo frena
 //    cana  pescando: el círculo de apuntar y LANZAR, como siempre
@@ -12,17 +12,6 @@
 // =====================================================================================
 const MANDOS = (() => {
   const hud = $('hud');
-  // un pedal de metal con tacos de goma, colgado de su brazo
-  function pedal(q, w, h, tacos) {
-    const goma = ([x, y, a, b]) => `<rect x="${x}" y="${y}" width="${a}" height="${b}" rx="${Math.min(a, b) / 2}" fill="url(#mg${q})"/>`;
-    return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs>
-      <linearGradient id="mm${q}" x2="1" y2="1">
-        <stop stop-color="#f4f7f9"/><stop offset=".45" stop-color="#aeb9c1"/>
-        <stop offset="1" stop-color="#6d7a84"/></linearGradient>
-      <linearGradient id="mg${q}" x2="0" y2="1"><stop stop-color="#39424a"/><stop offset="1" stop-color="#14191e"/></linearGradient></defs>
-      <rect x="${w / 2 - 9}" width="18" height="34" rx="5" fill="#56626b"/>
-      <rect x="3" y="16" width="${w - 6}" height="${h - 20}" rx="15" fill="url(#mm${q})" stroke="#fff" stroke-width="2"/>${tacos.map(goma).join('')}</svg>`;
-  }
   const crea = (tipo, id, dentro) => {
     const e = document.createElement(tipo);
     e.id = id;
@@ -32,26 +21,9 @@ const MANDOS = (() => {
     return e;
   };
   const vol = crea('div', 'mVol', `<span></span><b>‹</b><b>›</b><i>${ICO.svg('steering-wheel')}</i>`),
-    gas = crea(
-      'button',
-      'pGas',
-      pedal(
-        'a',
-        88,
-        172,
-        [0, 1, 2, 3, 4, 5].map(n => [15, 32 + n * 20, 58, 12]),
-      ) + '<b>Acelerar</b>',
-    ),
-    fre = crea(
-      'button',
-      'pFre',
-      pedal(
-        'f',
-        116,
-        122,
-        [0, 1, 2, 3].map(n => [16 + n * 23, 31, 15, 68]),
-      ) + '<b>Frenar</b>',
-    ),
+    // el gas va en el mismo círculo que «Correr», y el freno a su izquierda, donde «Coger» (lo pidió Juanpe: siempre en el mismo sitio)
+    gas = crea('button', 'pGas', ICO.svg('rayo') + '<b>Acelerar</b>'),
+    fre = crea('button', 'pFre', ICO.svg('hand-stop') + '<b>Frenar</b>'),
     cab = crea('button', 'mCab', ICO.svg('salto') + 'Caballito'),
     vela = crea('button', 'mVela', ICO.svg('hand-stop') + 'Soltar vela'),
     pal = crea('button', 'mPal', '<span>Avante</span><span>Parado</span><span>Atrás</span><i></i>');
