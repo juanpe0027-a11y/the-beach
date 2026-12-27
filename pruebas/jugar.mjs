@@ -202,13 +202,23 @@ async function empieza() {
     ['el Pantalán cubre 8 metros a la mitad y 16 en la punta', ``, 100, `Math.abs(APN.base(...pw(1195,0))+16)<.6&&Math.abs(APN.base(...pw(600,0))+8)<.6`],
     ['bucear junto a los pilares del Pantalán', `{const q=APN.PILAR.find(q=>APN.base(q[0],q[1])<-7);NAD.entra(q[0]+6,q[1]+3,0)}setTimeout(()=>APN.entra(),4500)`, 6500,
       `WK.ph==='apnea'&&APN.bajo()&&AG.act().pil.length>0`],
+    ['el círculo derecho: hacia abajo baja y hacia arriba sube', `window.__ci=(t,y)=>{const e=document.getElementById('apVer'),b=e.getBoundingClientRect();
+      e.dispatchEvent(new PointerEvent(t,{pointerId:77,bubbles:true,clientX:b.left+b.width/2,clientY:b.top+b.height/2+y}))};__ci('pointerdown',55);window.__a=[APN.on.dn>.8&&!APN.on.up,APN.on.y];
+      setTimeout(()=>{__a.push(APN.on.y);__ci('pointermove',-55);__a.push(APN.on.up>.8&&!APN.on.dn);__ci('pointerup',0)},1500)`, 2200, `__a[0]&&__a[2]<__a[1]-.5&&__a[3]&&!APN.on.up&&!APN.on.dn`],
     ['bajar a pulmón: gasta aire', `APN.on.dn=true`, 3000, `APN.on.y<-2&&APN.on.air<59.9&&APN.on.sub`],
     ['el fusil de pesca no hace nada si no lo llevas en la mano', `VID.V.mano=0;VID.caja()`, 200, `!FUSIL.dispara()&&document.getElementById('fusM').hidden`],
     ['con el fusil: un disparo al aire falla y el arpón vuelve', `VID.V.inv.includes(9)||VID.V.inv.push(9);VID.V.mano=9;VID.caja();APN.on.dn=false;APN.on.air=60;APN.on.y=-5;FUSIL.S.n=0;
       setTimeout(()=>{APN.on.cp=.6;APN.on.air=60},400);setTimeout(()=>{const t=Date.now()/1000%86400;FUSIL.bancos((A,q)=>{q.no=t+2});window.__di=FUSIL.dispara()},1200)`, 5500, `__di&&FUSIL.S.f===0&&FUSIL.S.n===0&&!document.getElementById('fusM').hidden`],
+    ['las cuatro cámaras del fusil', `APN.on.air=60;APN.on.cp=0;window.__cs=[];{const b=document.getElementById('fusC');let i=0;const f=()=>{__cs.push(camera.position.clone());if(++i<5){b.click();setTimeout(f,1100)}};setTimeout(f,300)}`, 5400,
+      `__cs.length===5&&__cs.slice(1).every((p,i)=>p.distanceTo(__cs[i])>.8)&&__cs[4].distanceTo(__cs[0])<1.5`],
     ['apuntando bien se pesca', `{const f=()=>{let m=null,d=9e9;const o=APN.on;o.air=60;FUSIL.bancos((A,q,L)=>{if(q.y0>-1.2)return;const e=Math.hypot(L.X+q.x-o.x,q.y0-o.y,L.Z+q.z-o.z);if(e<d){d=e;m=[A,q,L]}});if(!m)return;const [A,q,L]=m,x=L.X+q.x,z=L.Z+q.z;
-      if(d>6){const k=Math.min(.5,(d-4)/d);o.x+=(x-o.x)*k;o.y+=(q.y0-o.y)*k;o.z+=(z-o.z)*k}const p=camera.position;o.cy=Math.atan2(x-p.x,z-p.z);o.cp=Math.atan2(q.y0-p.y,Math.hypot(x-p.x,z-p.z));if(FUSIL.S.ve)FUSIL.dispara()};window.__fi=setInterval(f,60)}`, 9000,
-      `(clearInterval(__fi),FUSIL.S.n>0&&FUSIL.S.kg>0)`],
+      if(d>6){const k=Math.min(.5,(d-4)/d);o.x+=(x-o.x)*k;o.y+=(q.y0-o.y)*k;o.z+=(z-o.z)*k}const p=camera.position;o.cy=Math.atan2(x-p.x,z-p.z);o.cp=Math.atan2(q.y0-p.y,Math.hypot(x-p.x,z-p.z));if(!FUSIL.S.f&&FUSIL.S.ve)FUSIL.dispara()};
+      window.__lu=0;window.__fi=setInterval(()=>{if(FUSIL.S.f===4)__lu++;if(FUSIL.S.f<4&&!FUSIL.S.pez)f()},60)}`, 15000,
+      `(FUSIL.S.f===5&&clearInterval(__fi),FUSIL.S.f===5&&__lu>20&&FUSIL.S.n>0&&FUSIL.S.kg>0)`],
+    ['quieto en el fondo, los peces van más despacio', `APN.on.air=60;APN.on.up=0;APN.on.y=AG.suelo(APN.on.x,APN.on.z)+.6;APN.on.vx=APN.on.vy=APN.on.vz=0`, 4000, `FUSIL.S.cal<.4&&APN.on.sub`],
+    ['arriba se enseña el pez a la cámara', `APN.on.air=60;APN.on.up=1;window.__en=0;window.__ei=setInterval(()=>{if(FUSIL.S.f===6&&camera.position.y>0&&FUSIL.S.pez&&FUSIL.S.pez.parent===scene)__en++},100)`, 14000,
+      `(__en>25&&!FUSIL.S.pez&&WK.ph==='nado'&&(clearInterval(__ei),true))`],
+    ['y se vuelve a bajar', `APN.on.air=60;APN.entra();setTimeout(()=>{APN.on.dn=1},600)`, 3500, `WK.ph==='apnea'&&APN.on.sub`],
     ['sin aire se sube solo y se sale a nadar', `VID.V.mano=0;VID.caja();APN.on.dn=false;APN.on.air=.5;0`, 8000, `WK.ph==='nado'&&body.visible&&KET.g.parent===scene`],
     ['desde el mapa, el velero te deja a bordo', `KET.salta()`, 1500, `WK.ph==='ketch'&&KET.on.v&&KET.on.seat>0`],
     ['el ancla cae y la cámara baja con ella', `KET.put(...nearestSpot(900,-420,seaOK,1500));KET.timon();KET.S.v=0;ANCLA.pulsa()`, 3800, `KET.S.anc.f===1&&ANCLA.bajo()&&ANCLA.hierro.position.y<-1`],

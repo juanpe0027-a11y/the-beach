@@ -6,15 +6,17 @@
 //  - DISPARAR: se pulsa, y si se arrastra sin soltar se apunta con el mismo dedo; al soltar sale el arpón. Con teclado, la Z.
 //  - El arpón es un arpón de verdad: tarda en llegar y va atado con un cabo. Si el pez se ha movido, se falla.
 //  - Los peces son los de fondo.js (los bancos con nombre, A.pz); el que se pesca desaparece del banco un rato.
-//  S.f: 0 cargado · 1 el arpón va · 2 el cabo lo trae · 3 recargando. En la sala basta con st.ob = 9 (lo que llevas en la mano)
+//  - Si se da, el pez lucha en el cabo, lo recoges, lo subes y lo enseñas: fusil-captura.js. Ahí están también las cámaras.
+//  - Quieto bajo el agua, los bancos van más despacio, y más aún si estás posado en el fondo.
+//  S.f: 0 cargado · 1 el arpón va · 2 el cabo lo trae · 3 recargando · 4 el pez lucha · 5 lo llevas en la mano · 6 lo enseñas. En la sala basta con st.ob = 9 (lo que llevas en la mano)
 // =====================================================================================
 const FUSIL = (() => {
   const K = 9, LARGO = 9.5, VEL = 32, MOR = 1.12;
-  const S = { f: 0, t: 0, p: V3(), d: V3(0, 0, 1), an: 0, pez: null, sus: 0, cap: {}, n: 0, kg: 0, ve: false, ap: null };
+  const S = { f: 0, t: 0, p: V3(), d: V3(0, 0, 1), an: 0, pez: null, sus: 0, cap: {}, n: 0, kg: 0, ve: false, ap: null, cam: 0, cal: 0 };
   // nombre, puntos y cuánto pesa uno de un metro
   const PEZ = { dora: ['DORADA', 120, 14], llam: ['LLAMPUGA', 180, 7], barr: ['ESPETÓN', 150, 4], atun: ['ATÚN', 400, 15],
     sarg: ['SARGO', 70, 17], salp: ['SALPA', 50, 13] };
-  const u = V3(), w = V3(), a = V3(), b = V3(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), Y = V3(0, 1, 0);
+  const c3 = V3(), u = V3(), w = V3(), a = V3(), b = V3(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), Y = V3(0, 1, 0);
 
   // ---- el fusil, con el mango en el origen y la punta hacia +Y; el arpón va aparte para poder salir disparado
   const cil = (r, h, n = 10, r1 = r) => new T.CylinderGeometry(r1, r, h, n), caja = (x, y, z) => new T.BoxGeometry(x, y, z);
@@ -116,7 +118,13 @@ const FUSIL = (() => {
   }
   const boca = v => v.copy(S.arma.position).addScaledVector(w.copy(Y).applyQuaternion(S.arma.quaternion), MOR);
   function apunta() {   // a dónde mira la cruz: el pez que haya debajo o, si no hay, el final del cabo
-    const c = camera.getWorldDirection(a), o = S.on, l = LARGO + camera.position.distanceTo(b.set(o.x, o.y, o.z)), r = toca(camera.position, c, l, 0.04);
+    const o = S.on;
+    if (S.cam === 3) {   // de lado, la cruz no está en el centro: se apunta desde el cuerpo
+      const e = Math.cos(o.cp), d = a.set(Math.sin(o.cy) * e, Math.sin(o.cp), Math.cos(o.cy) * e), p = c3.set(o.x, o.y + 0.25, o.z), q = toca(p, d, LARGO, 0.06);
+      S.ve = !!q;
+      return b.copy(p).addScaledVector(d, q ? q.e : LARGO);
+    }
+    const c = camera.getWorldDirection(a), l = LARGO + camera.position.distanceTo(b.set(o.x, o.y, o.z)), r = toca(camera.position, c, l, 0.04);
     S.ve = !!r && r.e > 1.5;
     return b.copy(camera.position).addScaledVector(c, S.ve ? r.e : l);
   }
@@ -138,22 +146,21 @@ const FUSIL = (() => {
     S.pez.scale.setScalar(q.s);
     S.pez.userData = { n, pts, kg };
     AG.sc.add(S.pez);
+    CAPTURA.engancha(S.on);
     AG.burb(S.p.x, S.p.y, S.p.z, 10, 0.8);
     sfxThump(90, 0.3, 0.16);
     if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
   }
   function recoge() {   // el arpón ya está de vuelta, con o sin pez
-    S.f = 3;
+    S.f = S.pez ? 5 : 3;
     S.t = 0;
     if (!S.pez) return;
     const { n, pts, kg } = S.pez.userData;
-    S.pez.removeFromParent();
-    S.pez = null;
     S.cap[n] = (S.cap[n] || 0) + 1;
     S.n++;
     S.kg += kg;
     R.score += pts;
-    say(`${n}<small>${kg.toFixed(1).replace('.', ',')} kg · +${pts}</small>`, 'clean', 1.8);
+    say(`${n}<small>${kg.toFixed(1).replace('.', ',')} kg · +${pts}</small>`, 'clean', 2.2);
   }
 
   // =====================================================================================
@@ -172,22 +179,24 @@ const FUSIL = (() => {
     J.eB.set(-0.27, 1.52, 0.14);
     J.gF = J.gB = 1;
     poseHuman(D.h, J);
+    if (mio) cabeza(D, S.cam === 1 && S.f !== 5);   // con tus ojos, la tuya no se ve
     if (!D.fus) { D.fus = new T.Mesh(gA, mat); D.o.add(D.fus); D.fus.frustumCulled = false; D.vara = new T.Mesh(entero, mat); D.o.add(D.vara); D.vara.frustumCulled = false; }
     D.o.updateMatrixWorld(true);
     (D.h.knuckR || D.h.b.RightHand).getWorldPosition(b);
     const c = Math.cos(p), pos = b.clone();
     w.set(Math.sin(h) * c, Math.sin(p), Math.cos(h) * c);
-    if (mio) w.copy(apunta()).sub(pos).normalize();
+    if (mio) w.copy(S.pez && S.f < 5 ? S.p : apunta()).sub(pos).normalize();   // con un pez en el cabo, hacia él
     // de pie sobre su eje: el mango siempre hacia abajo
     const z = u.set(0, 1, 0).addScaledVector(w, -w.y).normalize(), x = a.crossVectors(w, z).normalize();
     q1.setFromRotationMatrix(new T.Matrix4().makeBasis(x, w, z));
-    const suelto = mio && S.f > 0 && S.f < 3;
+    const suelto = mio && (S.f === 1 || S.f === 2 || S.f === 4);
     D.fus.visible = suelto;
     D.vara.visible = !suelto;
     for (const m of [D.fus, D.vara]) { m.quaternion.copy(D.o.getWorldQuaternion(q2).invert().multiply(q1)); m.position.copy(D.o.worldToLocal(u.copy(pos))); }
     if (mio) S.arma = { position: pos, quaternion: q1.clone() };
   }
-  const guarda = D => { if (D.fus) D.fus.visible = D.vara.visible = false; };
+  const cabeza = (D, no) => D.h.b.Head.scale.setScalar(no ? 0.001 : 1);
+  const guarda = D => { if (D.fus && (D === APN.YO() || D === BUC.YO())) cabeza(D, false); if (D.fus) D.fus.visible = D.vara.visible = false; };
   function vuela(dt) {
     S.t += dt;
     if (S.sus > 0) S.sus -= dt;
@@ -195,16 +204,17 @@ const FUSIL = (() => {
       const l = VEL * dt, r = toca(S.p, S.d, l, 0.1), t = r ? r.e : l, s = AG.suelo(S.p.x, S.p.z);
       S.p.addScaledVector(S.d, t);
       S.an += t;
-      if (r) pesca(r);
-      if (r || S.an > LARGO || S.p.y < s || S.p.y > -0.3) { S.f = 2; S.t = 0; S.sus = 0.7; }   // hasta que se clava no se espantan
+      if (r) { S.sus = 0.7; pesca(r); return; }
+      if (S.an > LARGO || S.p.y < s || S.p.y > -0.3) { S.f = 2; S.t = 0; S.sus = 0.7; }   // hasta que se clava no se espantan
     } else if (S.f === 2 && S.t > 0.25) {
-      const m = boca(u), l = m.distanceTo(S.p), v = (S.pez ? 5.5 : 10) * dt;
+      const m = boca(u), l = m.distanceTo(S.p), v = (S.pez ? 3.2 : 10) * dt;
       if (l <= v + 0.1) recoge(); else S.p.addScaledVector(m.sub(S.p).normalize(), v);
     } else if (S.f === 3 && S.t > 0.7) S.f = 0;
-    const fuera = S.f === 1 || S.f === 2;
+    else if (S.f === 4) CAPTURA.lucha(dt, S.on);
+    const fuera = S.f === 1 || S.f === 2 || S.f === 4;
     arpon.visible = cabo.visible = fuera;
     if (!fuera) return;
-    if (S.f === 2) S.d.lerp(w.copy(S.p).sub(boca(u)).normalize(), clamp(dt * 8, 0, 1)).normalize();
+    if (S.f !== 1) S.d.lerp(w.copy(S.p).sub(boca(u)).normalize(), clamp(dt * 8, 0, 1)).normalize();
     arpon.quaternion.setFromUnitVectors(Y, S.d);
     arpon.position.copy(S.p).addScaledVector(S.d, -0.66);
     const P = cabo.geometry.attributes.position;
@@ -212,10 +222,25 @@ const FUSIL = (() => {
     P.setXYZ(0, u.x, u.y, u.z);
     P.setXYZ(1, S.p.x - S.d.x * 1.2, S.p.y - S.d.y * 1.2, S.p.z - S.d.z * 1.2);
     P.needsUpdate = true;
-    if (S.pez) {   // atravesado en la punta, coleando
-      S.pez.position.copy(S.p).addScaledVector(S.d, -0.12);
-      S.pez.rotation.set(0, Math.atan2(S.d.x, S.d.z) + 1.35 + 0.35 * Math.sin(S.t * 22), 0.25 * Math.sin(S.t * 13));
-    }
+    if (S.pez) CAPTURA.clavado();
+  }
+  // ---- quieto, los peces se confían: a la mitad de su ritmo, y a una cuarta parte si estás posado en el fondo
+  function remansa(dt, o) {
+    const q = o && Math.hypot(o.vx, o.vy, o.vz) < 0.45 && S.f !== 4, v = !q ? 1 : o.y < AG.suelo(o.x, o.z) + 1.6 ? 0.25 : 0.5;
+    S.cal = lerp(S.cal || 1, v, amort(dt, v < S.cal ? 1.6 : 3));
+    AG.ritmo(S.cal > 0.995 ? 1 : S.cal);
+  }
+  function letrero(t) {   // en vez de la cruz, qué está pasando
+    mira.classList.add('txt');
+    mira.style.left = mira.style.top = '';
+    if (mira.lastChild.textContent !== t) mira.lastChild.textContent = t;
+  }
+  function cruz() {
+    mira.classList.remove('txt');
+    if (S.cam !== 3) { mira.style.left = mira.style.top = ''; return; }
+    const m = apunta(), p = u.copy(c3).lerp(m, S.ve ? 1 : 0.42).project(camera);   // sin pez, a media distancia: más lejos se sale de la pantalla
+    mira.style.left = clamp(50 + p.x * 50, 5, 95).toFixed(1) + '%';
+    mira.style.top = clamp(50 - p.y * 50, 8, 92).toFixed(1) + '%';
   }
   let n = 0;
   function tick(dt) {
@@ -224,17 +249,37 @@ const FUSIL = (() => {
       bot.style.display = c ? 'block' : 'none';
       alli.visible = !tengo() && Math.hypot(camera.position.x - sx, camera.position.z - sz) < 90;
     }
-    const o = va(), B = buzo(), D = B && B.YO();
+    const o = va(), B = VID.V.mano === K && GAME.running && (APN.on.v ? APN : WK.ph === 'buzo' && BUC.on.m === 2 ? BUC : null), D = B && B.YO();
+    remansa(dt, o);
     if (mira.hidden !== !o) {
-      mira.hidden = dis.hidden = !o;
+      mira.hidden = CAPTURA.bot.hidden = !o;
       if (!o) { dedo = null; dis.classList.remove('on'); }
+    }
+    const tira = o && S.f < 4;   // con un pez enganchado o en la mano no se dispara
+    if (dis.hidden !== !tira) dis.hidden = !tira;
+    if (S.pez && B && !o && S.f < 5) recoge();   // ha salido a la superficie, o se ha quedado sin aire, antes de cobrarlo
+    if (S.f > 4 && D && D.o.visible) {
+      arpon.visible = cabo.visible = false;
+      if (S.f === 6) {
+        guarda(D);
+        CAPTURA.posa(D);
+      } else {
+        sujeta(D, B.on.cy, B.on.cp, !!o);
+        CAPTURA.lleva(D, B.on.h);
+      }
+      if (S.f === 5) S.t += dt;
+      if (o) letrero(S.t < 2.3 ? '' : 'SÚBELO A LA SUPERFICIE');   // cuando ya se ha ido el nombre del pez
+      return;
     }
     if (o && D && D.o.visible) {
       sujeta(D, o.cy, o.cp, true);
       vuela(dt);
+      if (!S.on) return;
       mira.classList.toggle('pez', S.ve && !S.f);
+      if (S.f === 4 || S.pez) { letrero('¡LO TIENES! ESTÁ LUCHANDO'); return; }
+      cruz();
       dis.classList.toggle('no', S.f > 0);
-      if (n % 12 === 0) mira.lastChild.textContent = S.n ? `${S.n} ${S.n > 1 ? 'peces' : 'pez'} · ${S.kg.toFixed(1).replace('.', ',')} kg` : '';
+      if (n % 6 === 0) mira.lastChild.textContent = S.n ? `${S.n} ${S.n > 1 ? 'peces' : 'pez'} · ${S.kg.toFixed(1).replace('.', ',')} kg` : '';
       return;
     }
     if (APN.YO()) guarda(APN.YO());
@@ -245,6 +290,6 @@ const FUSIL = (() => {
       arpon.visible = cabo.visible = false;
     }
   }
-  return { S, K, PEZ, sitio: [sx, sz], tick, coge, va, dispara, sujeta, guarda, toca, bancos };
+  return { S, K, PEZ, sitio: [sx, sz], tick, coge, va, dispara, arrastra: () => !!dedo, sujeta, guarda, toca, bancos };
 })();
 window.__FUS = FUSIL;

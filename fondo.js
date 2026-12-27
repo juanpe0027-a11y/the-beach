@@ -270,6 +270,8 @@ const AG = (() => {
   //  CADA FOTOGRAMA
   // =====================================================================================
   const o1 = {}, o2 = {}, M4 = new T.Matrix4(), Qq = new T.Quaternion(), Eu = new T.Euler(0, 0, 0, 'YXZ'), Vp = V3(), Vs = V3();
+  let calma = 1;   // a qué ritmo nadan los bancos: 1 el suyo
+  const ritmo = v => { calma = v; };
   function tick(dt, t, BZ) {   // BZ: buzos cerca, [x, y, z] del mundo, para que los peces se aparten
     const S = act; if (!S) return; uT.value = t % 3600; const C = camera.position, cx = C.x - S.X, cz = C.z - S.Z, k = clamp(-C.y / 20, 0, 1); uF.value.set(...[0, 1, 2].map(i => lerp(F0[i], F1[i], k) / 255)); sc.fog.color.setRGB(uF.value.x, uF.value.y, uF.value.z, T.SRGBColorSpace);
     cielo.position.copy(C); sup.position.set(C.x, 0, C.z); sol.intensity = 2.5 - 0.7 * k; sol.position.set(C.x + 7, C.y + 20, C.z + 5); sol.target.position.copy(C); sol.target.updateMatrixWorld();
@@ -282,9 +284,10 @@ const AG = (() => {
         if (!A.fijo) { A.f(t + 0.12, o1); const dx = o1.x - o.x, dy = o1.y - o.y, dz = o1.z - o.z; h = Math.atan2(dx, dz); p = -Math.atan2(dy, Math.hypot(dx, dz)); A.f(t + 0.5, o2); o.rz = clamp(-angDiff(h, Math.atan2(o2.x - o1.x, o2.z - o1.z)) * 2.4, -0.7, 0.7); }
         A.m.position.set(o.x, o.y, o.z); A.m.rotation.set(p, h || 0, o.rz || 0, 'YXZ'); A.m.scale.set(o.sx || o.s, o.sy || o.s, o.sx || o.s); continue;
       }
-      const c = A.cen(t, o1), D = Math.hypot(c.x - cx, c.y - C.y, c.z - cz); if (!(A.m.visible = D < 46)) continue; A.cen(t + 0.4, o2); const vh = Math.atan2(o2.x - c.x, o2.z - c.z), g = clamp(dt * 5, 0, 1); let i = 0;
+      A.lag = Math.max(0, (A.lag || 0) + (1 - calma) * dt - (calma > 0.99 ? 0.1 * dt : 0));   // con calma, su reloj se atrasa: van más despacio
+      const te = t - A.lag, c = A.cen(te, o1), D = Math.hypot(c.x - cx, c.y - C.y, c.z - cz); if (!(A.m.visible = D < 46)) continue; A.cen(te + 0.4, o2); const vh = Math.atan2(o2.x - c.x, o2.z - c.z), g = clamp(dt * 5, 0, 1); let i = 0;
       for (const q of A.q) {
-        const a = q.a + t * A.v * q.w * 2.2 / (0.45 + q.r), w = Math.sin(t * 0.9 * q.w + q.f), x = c.x + Math.cos(a) * q.r * A.an[0] + 0.25 * w, z = c.z + Math.sin(a) * q.r * A.an[2] + 0.25 * Math.cos(t * 0.7 + q.f); let y = c.y + q.y * A.an[1] + 0.12 * w; if (i % 4 === fr || q.fl === undefined) q.fl = S.H(x, z) + 0.3; if (y < q.fl) y = q.fl; if (y > -0.7) y = -0.7;
+        const a = q.a + te * A.v * q.w * 2.2 / (0.45 + q.r), w = Math.sin(te * 0.9 * q.w + q.f), x = c.x + Math.cos(a) * q.r * A.an[0] + 0.25 * w, z = c.z + Math.sin(a) * q.r * A.an[2] + 0.25 * Math.cos(te * 0.7 + q.f); let y = c.y + q.y * A.an[1] + 0.12 * w; if (i % 4 === fr || q.fl === undefined) q.fl = S.H(x, z) + 0.3; if (y < q.fl) y = q.fl; if (y > -0.7) y = -0.7;
         q.ex *= 1 - dt * 0.8; q.ey *= 1 - dt * 0.8; q.ez *= 1 - dt * 0.8; if (D < 20) for (const b of BZ) { const dx = x + q.ex - b[0] + S.X, dy = y + q.ey - b[1], dz = z + q.ez - b[2] + S.Z, d2 = dx * dx + dy * dy + dz * dz; if (d2 < 3.2) { const f = (1.8 - Math.sqrt(d2)) * dt * 5 / Math.sqrt(d2 + 0.01); q.ex += dx * f; q.ey += dy * f * 0.6; q.ez += dz * f; } }
         const X = x + q.ex, Y = y + q.ey, Z = z + q.ez; if (q.x === q.x && dt > 0) { const dx = X - q.x, dy = Y - q.y0, dz = Z - q.z, l = Math.hypot(dx, dz); if (l > 1e-5) { q.h += angDiff(q.h, Math.atan2(dx, dz)) * g; q.p = lerp(q.p, clamp(-Math.atan2(dy, l) * 0.8, -0.6, 0.6), g); } } else q.h = vh;
         q.x = X; q.y0 = Y; q.z = Z; Eu.set(q.p, q.h, 0, 'YXZ'); M4.compose(Vp.set(X, Y, Z), Qq.setFromEuler(Eu), Vs.setScalar(q.no > t ? 0 : q.s)); A.m.setMatrixAt(i++, M4);   // q.no: pescado hasta esa hora (fusil.js)
@@ -306,6 +309,6 @@ const AG = (() => {
     const y = suelo(p.x, p.z) + r; if (p.y < y) p.y = y;
   }
   const cerca = f => { if (act) for (const A of act.ani) if (A.k && A.m.visible && A.d < BIC[A.k][3]) f(A.k, A); };
-  return { sc, crea, quita, vn, fb, sitio, tick, monta, burb, suelo, choca, foco, cerca, BIC, SITES, COLA, act: () => act, uF };
+  return { sc, crea, quita, vn, fb, sitio, tick, ritmo, monta, burb, suelo, choca, foco, cerca, BIC, SITES, COLA, act: () => act, uF };
 })();
 window.__AG = AG;

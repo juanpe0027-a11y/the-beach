@@ -3198,6 +3198,42 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   opacity: 0.4;
 }
 
+/* la cámara del fusil (fusil-captura.js) y el letrero que sale en lugar de la cruz */
+#fusM.txt i {
+  display: none;
+}
+#fusM.txt span:empty {
+  display: none;
+}
+#fusM.txt span {
+  top: -108px;
+  padding: 7px 12px;
+  border-radius: 14px;
+  background: rgba(13, 22, 32, 0.62);
+  font-size: 13px;
+}
+#fusC {
+  position: fixed;
+  z-index: 4;
+  right: calc(62px + env(safe-area-inset-right));
+  bottom: calc(169px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--osc);
+  font-size: 25px;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+#fusC[hidden] {
+  display: none;
+}
 /* el fusil de pesca (fusil.js): la mira y el botón de disparar */
 #fusM, #bFus {
   position: fixed;
@@ -3279,14 +3315,14 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 }
 
 /* snorkel y apnea (apnea.js): el aire, los botones de subir y bajar y el borde oscuro */
-#apGas, #apVer {
+#apGas {
   z-index: 4;
   position: fixed;
   display: flex;
   color: #fff;
 }
-body:not(.jugando) :is(#apGas, #apVer),
-:is(#apGas, #apVer, #bApn)[hidden] {
+body:not(.jugando) :is(#apGas, #apBaja),
+:is(#apGas, #apBaja, #bApn)[hidden] {
   display: none !important;
 }
 #apGas {
@@ -3300,6 +3336,10 @@ body:not(.jugando) :is(#apGas, #apVer),
   font: 900 20px/1 var(--mbody);
   pointer-events: none;
   font-variant-numeric: tabular-nums;
+}
+/* con los objetos abiertos, el aire baja para no taparlos */
+body:has(#objs:not([hidden])) :is(#apGas, #bucGas) {
+  top: calc(206px + env(safe-area-inset-top)) !important;
 }
 #apGas span {
   display: block;
@@ -3323,12 +3363,76 @@ body:not(.jugando) :is(#apGas, #apVer),
 #apGas.rojo {
   background: rgba(190, 24, 14, 0.82);
 }
-#apVer {
+/* el círculo de subir y bajar (palanca-agua.js), gemelo del de nadar, y el BAJAR de cuando nadas por arriba */
+.prof {
+  position: fixed;
+  z-index: 4;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* ocupa el sitio del de mirar: para mirar se arrastra por la pantalla */
+body.buz #stR {
+  visibility: hidden;
+}
+.prof[hidden],
+body:not(.jugando) .prof {
+  display: none;
+}
+.prof svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.prof circle {
+  fill: rgba(13, 22, 32, 0.26);
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 2;
+}
+.prof.on circle {
+  stroke: #8fdcff;
+}
+.prof path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.prof text {
+  fill: #fff;
+  font: 700 12px var(--mbody);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgba(3, 41, 52, 0.55);
+  stroke-width: 2px;
+}
+.prof i {
+  position: absolute;
+  left: calc(50% - 22px);
+  top: calc(50% - 22px);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  opacity: 0.5;
+}
+.prof.on i {
+  opacity: 1;
+}
+#apBaja {
+  position: fixed;
+  z-index: 4;
   right: calc(30px + env(safe-area-inset-right));
   bottom: calc(176px + env(safe-area-inset-bottom));
-  gap: 10px;
-}
-#apVer button {
   width: 66px;
   height: 66px;
   padding: 0;
@@ -3342,28 +3446,30 @@ body:not(.jugando) :is(#apGas, #apVer),
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-#apVer small {
+#apBaja small {
   display: block;
   margin-top: 2px;
   font: 700 9px/1 var(--mbody);
 }
-#apVer button.on {
-  background: rgba(120, 205, 240, 0.85);
+#apBaja.ido {
+  opacity: 0;
+  pointer-events: none;
 }
 @media (max-width: 520px) and (orientation: portrait) {
-  #apVer.nado {
+  #apBaja {
     right: calc(134px + env(safe-area-inset-right));
     bottom: calc(150px + env(safe-area-inset-bottom));
   }
+  .prof {
+    width: 124px;
+    height: 124px;
+  }
 }
 @media (orientation: landscape) {
-  #apVer.nado {
+  #apBaja {
     right: calc(156px + env(safe-area-inset-right));
     bottom: calc(30px + env(safe-area-inset-bottom));
   }
-}
-#apVer.nado button[data-v="1"] {
-  display: none;
 }
 #apGota {
   position: fixed;
@@ -3388,16 +3494,10 @@ body:not(.jugando) :is(#apGas, #apVer),
   pointer-events: none;
   background: radial-gradient(ellipse at center, rgba(2, 12, 20, 0.15) 20%, rgba(2, 10, 16, 0.96) 78%);
 }
-@media (max-width: 520px) and (orientation: portrait) {
-  #apVer {
-    right: calc(18px + env(safe-area-inset-right));
-    bottom: calc(206px + env(safe-area-inset-bottom));
-  }
-}
 @media (orientation: landscape) {
   body.apn #bExit {
     right: calc(30px + env(safe-area-inset-right)) !important;
-    bottom: calc(40px + env(safe-area-inset-bottom)) !important;
+    bottom: calc(180px + env(safe-area-inset-bottom)) !important;
   }
 }
 
