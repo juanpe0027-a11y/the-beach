@@ -70,7 +70,7 @@ function toWaves(quiet) {
   R.leave = 0; R.y = 0; R.vy = 0; R.air = null; R.state = 'ride'; R.v = 8; R.charge = 0; R.gybe = 0;
   if (GAME.mode === 'wing') { R.foilOn = true; R.foil = 1; }   // ya volando: así la coges a la primera
   { const to = q => Math.cos(phi + q * 100 * DEG - SPOT.rot - Math.PI / 2); if (to(-R.s) > to(R.s)) R.s = -R.s; }   // de los dos rumbos, el que va hacia la playa
-  R.h = phi + R.s * 100 * DEG; R.yr = 0; R.turn = 0; trick.rotation.set(0, 0, 0); if (GAME.mode === 'sup') { R.h = Math.PI / 2 + SPOT.rot; R.v = 3; }
+  R.h = phi + R.s * 100 * DEG; R.yr = 0; R.turn = 0; trick.rotation.set(0, 0, 0); if (GAME.mode === 'sup') { R.h = Math.PI / 2 + SPOT.rot; R.v = foilE() ? 5 : 3; }
   trail.pts.length = 0; CAM.off = CAM.lookOff = null; CAM.h = R.h; snapKite(); KITE.prev = null;
   if (quiet) return;
   if (w) say('¡A LAS OLAS!<small>círculo derecho: ◀ SURF ▶</small>', 'info', 2);
@@ -135,7 +135,7 @@ function setRider(n) {
   const h = RIDERS[n]; if (!h) return;
   if (HUMAN && HUMAN !== h) body.remove(HUMAN.root);
   HUMAN = h; body.add(h.root);
-  $('modeLbl').textContent = (WK.none ? 'EN LA PLAYA' : MODES[GAME.mode].name) + ' · ' + RNAMES[n].toUpperCase(); if (!WK.none && surfB()) $('modeLbl').textContent = 'SURF · ' + RNAMES[n].toUpperCase();
+  $('modeLbl').textContent = (WK.none ? 'EN LA PLAYA' : MODES[GAME.mode].name) + ' · ' + RNAMES[n].toUpperCase(); if (!WK.none && (surfB() || foilE())) $('modeLbl').textContent = (foilE() ? 'ELECTROFOIL · ' : 'SURF · ') + RNAMES[n].toUpperCase();
   gearSum();
 }
 document.querySelectorAll('#riders .opt').forEach(b => b.onclick = () => setRider(b.dataset.r));

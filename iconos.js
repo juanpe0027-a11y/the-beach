@@ -115,6 +115,7 @@ const ICO = (() => {
     speedboat: 'M2 17h14.4a3 3 0 0 0 2.5 -1.34l3.1 -4.66h-6.23a4 4 0 0 0 -1.49 .29l-3.56 1.42a4 4 0 0 1 -1.49 .29h-5.73l-1.5 4M6 13l1.5 -5M6 8h8l2 3',
     star: 'M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245',
     'steering-wheel': 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M12 14l0 7M10 12l-6.75 -2M14 12l6.75 -2',
+    efoil: 'M3 7.500C6 6 17 6 21 8C18 10 7 10 3 7.500ZM11 9.500l-1 8M4 18.500C8 17 14 17 18 18.500M7 14.500a1.500 1.500 0 1 0 0 3',
     sup: 'M8 2.500C4.500 7 4.500 17 8 21.500C11.500 17 11.500 7 8 2.500ZM6 9h4M17 2.500v12M15.500 2.500h3'
       + 'M17 14.500c-2 1.500 -2 5 0 7c2 -2 2 -5.500 0 -7Z',
     surf: 'M18.500 3C11 4 6 9 4.500 19.500C14 18 19 12 18.500 3ZM16.500 5.500L7 17M14 20c1.500 1.300 3 1.300 4.500 0s2 -1 2.500 -1',
@@ -152,7 +153,7 @@ const ICO = (() => {
     g.stroke(CAMINO[n] ||= new Path2D(D[n] || D['map-pin'])); g.restore();
   }
   // qué dibujo le toca a un botón según lo que pone
-  const PONE = [[/SENTARSE/, 'silla'], [/BEBER/, 'vaso'], [/LLAMAR/, 'hand-stop'], [/PONERSE|QUITARSE|EQUIPO/, 'scuba-mask'], [/KITE/, 'kite'], [/WING/, 'wing'], [/PÁDEL|^REMO$/, 'sup'], [/COGER TABLA|SURF/, 'surf'], [/MATERIAL/, 'hanger-2'], [/CORRER|DEPRISA|SPRINT/, 'run'],
+  const PONE = [[/SENTARSE/, 'silla'], [/BEBER/, 'vaso'], [/LLAMAR/, 'hand-stop'], [/PONERSE|QUITARSE|EQUIPO/, 'scuba-mask'], [/KITE/, 'kite'], [/WING/, 'wing'], [/ELECTROFOIL/, 'efoil'], [/PÁDEL|^REMO$/, 'sup'], [/COGER TABLA|SURF/, 'surf'], [/MATERIAL/, 'hanger-2'], [/CORRER|DEPRISA|SPRINT/, 'run'],
     [/VELERO|VELAS/, 'sailboat'], [/KAYAK/, 'kayak'], [/PANTALÁN/, 'ladder'], [/QUAD/, 'quad'], [/WAKE/, 'wake'], [/MOTOCROSS/, 'motorbike'], [/MOTO|CAMILLA/, 'jetski'], [/BARCA/, 'speedboat'],
     [/JEEP|BUGGY|4X4/, 'car-4wd'], [/COCHE|CUPÉ|BERLINA|PATRULLA|SUBIR/, 'steering-wheel'], [/FRENAR/, 'hand-stop'], [/ATRÁS/, 'arrow-back-up'], [/BAJAR|DEJAR|^SALIR$/, 'logout'],
     [/AGUA/, 'swimming'], [/CANCELAR/, 'x'], [/VUELTA/, 'rotate'], [/SALTO|PUMP|SALTAR/, 'salto'], [/TRUCO/, 'star'], [/CURAR|LEVANTAR/, 'first-aid-kit'],

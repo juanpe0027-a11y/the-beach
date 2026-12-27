@@ -5,8 +5,8 @@
 const MAPA = (() => {
   // [cómo empieza en PLACES, icono, nombre, dónde, qué se hace, grupo]
   const FICHAS = [
-    ['Material Puerto', 'kite', 'Kite, wing y pádel', 'Playa del Puerto', 'Coge el material en la arena y sal a navegar', 'Agua'],
-    ['Material Canet', 'kite', 'Kite, wing y pádel', 'Playa de Canet', 'Coge el material en la arena y sal a navegar', 'Agua'],
+    ['Material Puerto', 'kite', 'Kite, wing y electrofoil', 'Playa del Puerto', 'Coge el material en la arena y sal a navegar', 'Agua'],
+    ['Material Canet', 'kite', 'Kite, wing y electrofoil', 'Playa de Canet', 'Coge el material en la arena y sal a navegar', 'Agua'],
     ['Tablas de surf', 'surf', 'Surf', 'Playa sur del Puerto', 'Coge una tabla y entra a las olas', 'Agua'],
     ['Tablas Pantalán', 'surf', 'Surf', 'Pantalán', 'Coge una tabla y entra a las olas', 'Agua'],
     ['Olas Pantalán', 'ripple', 'Directo a las olas', 'Pantalán', 'Apareces ya en el agua', 'Agua'],

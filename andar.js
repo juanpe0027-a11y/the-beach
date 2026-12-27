@@ -92,11 +92,12 @@ function setWorld(o, p, q) { const pa = o.parent; pa.updateWorldMatrix(true, fal
 function moveGear(key, o, to, d) { WK[key] = { to, t: 0, d, p: o.getWorldPosition(V3()), q: o.getWorldQuaternion(new T.Quaternion()) }; }
 const basisQ = (X, Y, Z) => new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, Z));
 const Q_KHAND = basisQ(V3(0, 0, 1), V3(1, 0, 0), V3(0, 1, 0)), Q_FHAND = basisQ(V3(0, 0, 1), V3(-1, 0, 0), V3(0, -1, 0)), Q_WHAND = basisQ(V3(-1, 0, 0), V3(0, 0, 1), V3(0, 1, 0));
+const bocaAbajo = G => GAME.mode === 'sup' && isFoilE(G && G.id || GEAR.sb);   // el electrofoil se deja boca abajo, como la tabla del wing
 function boardTarget(to, P, Q) {
   const kite = GAME.mode !== 'wing', sup = GAME.mode === 'sup', G = WK.gear;   // la de pádel se lleva y se deja como la de kite
   if (to === 'rack') { rackTarget(P, Q); return; }
   if (to === 'hand') { body.localToWorld(P.set(sup ? 0.43 : kite ? 0.36 : 0.37, (sup ? 0.82 : kite ? 0.66 : 0.8) - WK.cr * 0.3, 0.05 + 0.05 * Math.sin(WK.gait))); body.getWorldQuaternion(Q).multiply(kite ? Q_KHAND : Q_FHAND); }
-  else if (to === 'ground') { const c = Math.cos(G.a), s = Math.sin(G.a); P.set(G.x, gearH(G.x, G.z) + (PL.wet ? 0.02 : sup ? GEAR.sb && isSurf(WK.gear.id || GEAR.sb) ? 0.035 : 0.12 : kite ? 0.05 : 0.13), G.z); Q.copy(kite || PL.wet ? basisQ(V3(c, 0, s), V3(0, 1, 0), V3(-s, 0, c)) : basisQ(V3(c, 0, s), V3(0, -1, 0), V3(s, 0, -c))); }
+  else if (to === 'ground') { const c = Math.cos(G.a), s = Math.sin(G.a); P.set(G.x, gearH(G.x, G.z) + (PL.wet ? 0.02 : sup ? bocaAbajo(G) ? 0.06 : GEAR.sb && isSurf(G.id || GEAR.sb) ? 0.035 : 0.12 : kite ? 0.05 : 0.13), G.z); Q.copy(kite && !bocaAbajo(G) || PL.wet ? basisQ(V3(c, 0, s), V3(0, 1, 0), V3(-s, 0, c)) : basisQ(V3(c, 0, s), V3(0, -1, 0), V3(s, 0, -c))); }
   else { inner.getWorldPosition(P); inner.getWorldQuaternion(Q); }
 }
 function wingTarget(to, P, Q) {

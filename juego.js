@@ -49,7 +49,7 @@ function hud() {
     const d = WK.gear ? Math.hypot(R.x - WK.gear.x, R.z - WK.gear.z) : 0; $('spd').innerHTML = WK.gear && !CAR.load ? `${d.toFixed(0)}<em>M HASTA TU MATERIAL</em>` : 'A PIE'; $('sail').textContent = WK.sp > 2.6 ? 'CORRIENDO' : WK.sp > 0.1 ? 'ANDANDO' : groundC(R.x, R.z) === G_.SAND ? 'EN LA ARENA' : 'A PIE'; $('sail').className = '';
     $('place').textContent = zoneName(R.x, R.z); $('score').textContent = R.score.toLocaleString('es-ES'); return;
   }
-  if (GAME.mode === 'sup') { $('sail').textContent = R.sw ? surfWord() : R.surf > 0.5 ? 'SURFEANDO' : R.padK > 0.3 ? 'REMANDO' : surfB() ? 'TABLA DE SURF' : 'PÁDEL SURF'; $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); $('powM').style.width = (R.power * 100).toFixed(0) + '%'; $('score').textContent = R.score.toLocaleString('es-ES'); return; }
+  if (GAME.mode === 'sup') { $('sail').textContent = foilE() ? EFOIL.letrero() : R.sw ? surfWord() : R.surf > 0.5 ? 'SURFEANDO' : R.padK > 0.3 ? 'REMANDO' : surfB() ? 'TABLA DE SURF' : 'PÁDEL SURF'; $('sail').className = ''; $('place').textContent = zoneName(R.x, R.z); $('powM').style.width = (R.power * 100).toFixed(0) + '%'; $('score').textContent = R.score.toLocaleString('es-ES'); return; }
   const sn = sailName(R.twa), el = $('sail'); el.textContent = R.state === 'fallen' ? 'EN EL AGUA' : MODES[GAME.mode].foil && R.state === 'ride' ? sn + (R.foilOn ? ' · VOLANDO' : '') : sn; el.className = R.twa < 30 ? 'nogo' : '';
   $('place').textContent = zoneName(R.x, R.z);
   $('powM').style.width = (R.power * 100).toFixed(0) + '%';
@@ -97,7 +97,7 @@ function fotograma() {
     const S = readSticks();
     if (window.__APA) APARCADOS.tick(dt);
     if (window.__SH) SH.tick(dt); VUELCO.sala();
-    updateRider(dt, S); pierWatch(dt); if (surfB()) WK.right = 0;   // la tabla de surf no lleva remo
+    updateRider(dt, S); pierWatch(dt); if (surfB() || foilE()) WK.right = 0;   // la tabla de surf y el electrofoil no llevan remo
     placeRider(t); if (window.__TW) __TW.tick(dt, t); SILMOT.tick(); if (window.__ZOD) ZOD.tick(); MAREO.tick(dt); if (window.__SEN) SENTAR.tick(); TERRAZA.tick(dt, t); ROTONDAS.tick(dt, t); MALABARES.tick(dt, t); if (window.__KET) { KET.tick(dt, t); PIR.tick(dt, t); } if (window.__FI) __FI.tick(dt, t); if (window.__PES) PES.tick(dt, t); if (window.__BUC) BUC.tick(dt, t); if (NAUT.near) NAUT.near();
     updateKite(dt);
     netSend(dt); updatePeers(dt, t); if (window.__KTR) KITERS.tick(dt, t); if (window.__GEN) __GEN.tick(dt, t); if (window.__FUT) FUT.tick(dt, t); if (window.__TEN) TENIS.tick(dt, t); if (window.__VOL) { VOLEY.tick(dt, t); PERROS.tick(dt, t); } if (window.__GOL) MINIGOLF.tick(dt, t); if (window.__COM) { COMPLEJO.tick(dt, t); NADO.tick(dt); } if (window.__BAS) BASQUET.tick(dt, t);

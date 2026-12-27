@@ -15,7 +15,7 @@ function setMode(m) {
   WING.g.visible = m === 'wing'; supBoard.visible = PADDLE.visible = m === 'sup'; if (WK.none) nude();
   R.foil = 0; R.foilOn = false;
   document.querySelectorAll('#modes .opt').forEach(b => b.classList.toggle('sel', b.dataset.m === m));
-  $('modeLbl').textContent = (surfB() ? 'SURF' : MODES[m].name) + ' · ' + RNAMES[RIDER_NAME].toUpperCase();
+  $('modeLbl').textContent = (surfB() ? 'SURF' : foilE() ? 'ELECTROFOIL' : MODES[m].name) + ' · ' + RNAMES[RIDER_NAME].toUpperCase();
   gearSum();
   $('bJump').textContent = MODES[m].knob;
   const lt = $('stL').querySelectorAll('text'), w = m === 'kite' ? 'COMETA' : 'ALA'; lt[1].textContent = w + ' ▶'; lt[3].textContent = '◀ ' + w;

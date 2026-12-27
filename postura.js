@@ -89,9 +89,11 @@ function placeRider(t) {
   else if (R.state === 'ride') {   // la tabla se inclina con el canto en los giros y con la tracción
     const ang = GAME.mode === 'sup' ? R.yr * 0.09 + 0.012 * Math.sin(t * 1.3) : -R.s * 0.12 * clamp(R.v / 10, 0, 1) * (GAME.mode === 'kite' ? 1 : 0.5) + R.yr * 0.22;   // se tumba con el giro
     if (GAME.mode === 'sup' && (R.sw || R.wipe > 0)) trick.rotation.set((R.tiltR || 0) + (R.sw ? (R.sw.ln || 0) * 0.92 : clamp((R.yr || 0) * 0.24, -0.62, 0.62)) + (R.wipe > 0 ? 3 * R.wipe : 0), R.spin || 0, (R.tiltP || 0) + (R.flip || 0), 'YXZ'); else trick.rotation.set(ang, 0, 0);
+    if (foilE()) EFOIL.inclina(trick);
   }
   body.rotation.y = R.yaw; bodyLie(body, surfB() ? surfLie(R.surf) : 0);
   computePose(t);
+  EFOIL.enMano();
   riderRoot.updateMatrixWorld(true);
   // al caerse con el wing, el ala cae al agua y se queda flotando plana a sotavento, con las puntas en el agua
   if (GAME.mode === 'wing') {

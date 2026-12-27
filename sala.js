@@ -155,7 +155,7 @@ function buildPeer(P) {
     kite = COMETAS.viste(KITE.g.clone(true), st.kd); kite.visible = true; scene.add(kite);
     const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(new Float32Array(8 * 3), 3));
     lines = new T.LineSegments(lg, new T.LineBasicMaterial({ color: 0xe9e9e2, transparent: true, opacity: 0.85 })); lines.frustumCulled = false; scene.add(lines);
-  } else if (!isSurf(st.sb) || st.m !== 'sup') { wing = st.m === 'sup' ? PADDLE.clone(true) : makeWingFor(st.w); wing.visible = true; bodyG.add(wing); }
+  } else if (!sinRemo(st.sb) || st.m !== 'sup') { wing = st.m === 'sup' ? PADDLE.clone(true) : makeWingFor(st.w); wing.visible = true; bodyG.add(wing); }
   const label = makeLabel(st.n || 'Rider'); scene.add(inn, label);   // al final: si algo falla antes, no se queda una figura suelta
   return { board, inn, bodyG, h, kite, lines, wing, label, key: [P.ch, !!RIDERS[P.ch], st.m, st.kb, st.fb, st.sb, st.w, st.n, st.kd].join('|') };
 }

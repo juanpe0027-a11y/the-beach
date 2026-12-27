@@ -1,7 +1,7 @@
 'use strict';
 // =====================================================================================
 //  EL MAPA EN GRANDE: se abre al tocar el pequeño. Se arrastra, se acerca con dos dedos (o la rueda, o + y −) y, al
-//  pinchar un sitio, te lleva: a la arena o a la calle, andando y con tu material; al agua, en pádel si ibas a pie; y si vas en el
+//  pinchar un sitio, te lleva: a la arena o a la calle, andando y con tu material; al agua, en electrofoil si ibas a pie; y si vas en el
 //  jeep o en el quad, con él.
 // =====================================================================================
 const BIG = { on: false, z: 0, x: 0, m: 3, pts: new Map(), was: false };   // z, x: el centro; m: metros por punto
@@ -120,8 +120,8 @@ function travel(x, z) {
   else if (land) { p = nearestSpot(x, z, footOK); if (p) landAt(...p); }
   else {
     p = nearestSpot(x, z, seaOK);
-    if (p && R.state === 'walk') {   // si ibas andando, siempre en pádel
-      if (isSurf(GEAR.sb) || !SUPS[GEAR.sb]) setSup('menta');
+    if (p && R.state === 'walk') {   // si ibas andando, siempre en electrofoil
+      if (!isFoilE(GEAR.sb)) setSup(EFOIL.IDS[0]);
       setMode('sup');
     }
     if (p) sailAt(...p);

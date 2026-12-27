@@ -73,9 +73,21 @@ async function empieza() {
     // el tutorial avanza solo al hacer lo que pide, y «Salir» lo quita
     ['tutorial de kite', `APRENDER.ve('kite');window.__tt=setInterval(()=>{IN.L.x=Math.sin(GAME.t*2)*.9},16)`, 6500, `(clearInterval(__tt),IN.L.x=0,APRENDER.on==='kite'&&APRENDER.i>=1&&!$('aprende').hidden)`],
     ['salir del tutorial', `document.querySelector('#aprende .no').click()`, 400, `!APRENDER.on&&$('aprende').hidden`],
-    ['andando, si tocas el agua en el mapa sales en pádel', `setMode('kite');beginShore();setTimeout(()=>travel(900,-420),600)`, 2600,
-      `R.state==='ride'&&GAME.mode==='sup'&&!isSurf(GEAR.sb)&&supBoard.visible&&PADDLE.visible&&!KITE.g.visible`],
-    ['pádel surf', `setMode('sup');const p=nearestSpot(900,-420,seaOK,1500);sailAt(...p)`, 1500, `R.state!=='walk'&&Number.isFinite(R.x)`],
+    // el electrofoil: cuatro por puesto, se coge, despega con gas, gira volando, se posa al soltarlo, surfea sin gas y se deja para bucear
+    ['electrofoil: cuatro en cada puesto de kite', `setMode('kite');beginShore();updateBase()`, 300,
+      `[BASE,BASE2].every(P=>{const L=BASE.items.filter(i=>i.post===P&&isFoilE(i.id));return L.length===4&&L.every(i=>i.g.visible&&!i.wo&&canWalk(i.x+1,i.z+1))})`],
+    ['cogerlo de la arena y al agua', `takeItem(BASE.items.find(i=>i.id==='e_azul'));setTimeout(()=>{$('bSalSi').dispatchEvent(new PointerEvent('pointerdown'));$('bSalSi').click()},900)`, 2600,
+      `R.state==='ride'&&foilE()&&GEAR.sb==='e_azul'&&!PADDLE.visible&&supBoard.visible`],
+    ['andando, si tocas el agua en el mapa sales en electrofoil', `setMode('kite');beginShore();setTimeout(()=>travel(900,-420),600)`, 2600,
+      `R.state==='ride'&&foilE()&&supBoard.visible&&!PADDLE.visible&&!KITE.g.visible&&R.foil<.05`],
+    ['con gas, despega y corre', `IN.btn.jump=true`, 7000, `R.foilOn&&R.foil>.95&&R.v>7&&R.v<13&&$('bJump').textContent.includes('GAS')&&EFOIL.mando.visible`],
+    ['gira tumbándose', `window.__h=R.h;IN.L.x=1`, 1200, `angDiff(__h,R.h)>.4&&EFOIL.S.lean>.3`],
+    ['al soltar, planea y se posa', `IN.btn.jump=false;IN.L.x=0;window.__p=0;setTimeout(()=>{__p=R.foil},900)`, 14000, `__p>.9&&R.foil<.05&&R.v<3.4`],
+    ['surfea la ola sin gas', `toWaves(true);window.__o={n:0,x:R.x,t:0,l:GAME.t};window.__oi=setInterval(()=>{const d=GAME.t-__o.l;__o.l=GAME.t;if(R.surf>.6&&R.foilOn&&EFOIL.S.gas<.05)__o.t+=d;
+      else if(!(R.surf>.1)&&__o.t<.5&&++__o.n%40===0)toWaves(true)},50)`, 12000, `(clearInterval(__oi),__o.t>4)`],
+    ['y se tira al agua a bucear', `sailAt(...nearestSpot(900,-420,seaOK,1500));R.v=0;setTimeout(()=>APN.entra(),1600)`, 3600, `WK.ph==='apnea'&&APN.tabla()&&supBoard.visible`],
+    ['y vuelve a subirse a él', `APN.sal();setTimeout(()=>APN.vuelve(),700)`, 14000, `R.state==='ride'&&foilE()&&(setSup('menta'),true)`],
+    ['pádel surf', `setSup('menta');setMode('sup');const p=nearestSpot(900,-420,seaOK,1500);sailAt(...p)`, 1500, `R.state!=='walk'&&Number.isFinite(R.x)`],
     // el surf: coger la ola, un giro abajo y otro arriba tumbándose, y que quede la estela
     ['surf: giros con el canto y estela', `setMode('sup');setSup('s_fina');sailAt(1500,40);window.__su={c:0,ln:0,e:0,t:0};const go=()=>{if(!R.sw&&!(R.wipe>0)){toWaves(true);IN.L.y=1}};
       setTimeout(go,300);window.__si=setInterval(()=>{const q=R.sw;if(!q){__su.t=0;if(Math.random()<.02)go();return}__su.t+=.05;__su.c++;const f=__su.t%2.4;IN.L.x=.5*q.D;IN.L.y=f<.8?-1:f<1.7?.8:-1;

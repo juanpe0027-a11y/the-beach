@@ -18,6 +18,7 @@ if (!SUPS[GEARS()]) try { localStorage.removeItem('kite-sup'); } catch (e) {}
 function GEARS() { try { return localStorage.getItem('kite-sup') || 'menta'; } catch (e) { return 'menta'; } }
 function makeSup(id) {
   if (isSurf(id)) return makeSurf(id);
+  if (isFoilE(id)) return EFOIL.haz(id);
   const [, base, c1, c2] = SUPS[id] || SUPS.menta, L = 1.6, W = 0.39, sh = new T.Shape();
   sh.moveTo(-L, -0.13); sh.bezierCurveTo(-L + 0.25, -W * 0.85, -0.7, -W, 0, -W); sh.bezierCurveTo(0.75, -W, L - 0.3, -W * 0.72, L, 0); sh.bezierCurveTo(L - 0.3, W * 0.72, 0.75, W, 0, W); sh.bezierCurveTo(-0.7, W, -L + 0.25, W * 0.85, -L, 0.13); sh.closePath();
   const g = new T.Group(), geo = new T.ExtrudeGeometry(sh, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.03, bevelSegments: 4, curveSegments: 20 }); geo.rotateX(-Math.PI / 2); geo.translate(0, -0.065, 0);
@@ -48,7 +49,7 @@ function initBase() {
     const x = P.x + dx, z = P.z + dz, g = new T.Group(); scene.add(g); const it = { post: P, m, id, id2, kd, x, z, a, g, wx: x + (m === 'wing' ? 2.4 : 0.75), wz: z + (m === 'wing' ? 0.3 : 0.1) }, G = WK.gear, md = GAME.mode;
     // con las mismas cuentas con las que se deja el material en la arena: así al cogerlo no se mueve nada
     WK.gear = it; GAME.mode = m; const b = m === 'kite' ? makeKiteBoard(id) : m === 'wing' ? makeFoilBoard(1.4, 0.6, 0.1, id) : makeSup(id); b.visible = true; g.add(b); boardTarget('ground', b.position, b.quaternion);
-    if (m !== 'kite' && !isSurf(id)) { const w = m === 'wing' ? makeWingFor(id2) : PADDLE.clone(true); w.visible = true; g.add(w); wingTarget('ground', w.position, w.quaternion); it.wo = w; }
+    if (m !== 'kite' && !sinRemo(id)) { const w = m === 'wing' ? makeWingFor(id2) : PADDLE.clone(true); w.visible = true; g.add(w); wingTarget('ground', w.position, w.quaternion); it.wo = w; }
     WK.gear = G; GAME.mode = md; it.bx = x + Math.cos(a) * 0.75; it.bz = z + Math.sin(a) * 0.75; BASE.items.push(it); it.mu = suelto(g, { x: x + 0.2, y: groundH(x, z), z }, { r: 0.8, ma: 9, tu: 99, al: 0, it });
   };
   if (P.surf) { P.ids.forEach((id, i) => add('sup', id, '', (i - 2) * 1.9, 0.25 * (i % 2), -1.5 - 0.06 * (i - 2))); flagSign('SURF', '#1d6fa8', P.x - 6, P.z + 1.5); continue; }
@@ -59,6 +60,8 @@ function initBase() {
   });
   add('wing', 'turquesa', 'roja', -4, 0, -1.4); add('wing', 'blanca', 'verde', 2.2, 0.2, -1.5);
   add('sup', 'menta', '', 9, 0, -1.5); add('sup', 'coral', '', 11.4, 0.2, -1.6); add('sup', 'sol', '', 13.8, 0, -1.45);
+  EFOIL.IDS.forEach((id, i) => add('sup', id, '', 17 + 2.4 * i, 0.2 * (i % 2), -1.5 - 0.06 * i));
+  flagSign('ELECTROFOIL', '#2b3a4a', P.x + 15.4, P.z + 1.5);
   flagSign('KITE', '#7ea81a', P.x - 17, P.z + 1.5); flagSign('WING FOIL', '#c22f2b', P.x - 6, P.z + 2); flagSign('PÁDEL SURF', '#1f8f86', P.x + 7, P.z + 1.5);
   P.kite = COMETAS.viste(KITE.g.clone(true), ''); KITE.forma(P.kite, 1); P.kite.visible = true; { const g = new T.Group(); g.add(P.kite); scene.add(g); P.km = suelto(g, { x: P.x, y: 0, z: P.z }, { r: 2, ma: 7, tu: 99, al: 0, it: { g: P.kite } }); }
   }
@@ -77,7 +80,7 @@ function layKite() { const x = R.x, z = R.z; BASE.w = WIND.lay; for (const P of 
 const itemOf = () => BASE.mine && BASE.mine.m === GAME.mode ? BASE.mine : BASE.items.find(i => i.m === GAME.mode && i.id === (i.m === 'kite' ? GEAR.kb : i.m === 'wing' ? GEAR.fb : GEAR.sb)) || BASE.items[0];
 function updateBase() {
   if (BASE.w !== WIND.lay) layKite();
-  const mine = WK.none ? null : itemOf(); for (const it of BASE.items) { it.g.visible = it !== mine; if (it.kt) it.kt.visible = it !== mine && Math.abs(camera.position.x - it.x) < 420; } if (surfB()) PADDLE.visible = false; for (const P of POSTS) if (P.kite) P.kite.visible = !mine || mine.m !== 'kite' || mine.post !== P || !!mine.kd;
+  const mine = WK.none ? null : itemOf(); for (const it of BASE.items) { it.g.visible = it !== mine; if (it.kt) it.kt.visible = it !== mine && Math.abs(camera.position.x - it.x) < 420; } if (sinRemo(GEAR.sb)) PADDLE.visible = false; for (const P of POSTS) if (P.kite) P.kite.visible = !mine || mine.m !== 'kite' || mine.post !== P || !!mine.kd;
 }
 function nearItem() { let b = null, bd = 2.6; if (Math.abs(R.x - postNear().x) < 40) for (const it of BASE.items) if (it.g.visible) { const d = Math.hypot(R.x - it.x, R.z - it.z); if (d < bd) { bd = d; b = it; } } return b && { it: b, d: bd }; }
 
@@ -106,6 +109,7 @@ function equip() { if (WK.none) { WK.none = false; boardGroup.visible = true; } 
 // =====================================================================================
 const supIn = () => { const k = IN.kb; return [clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), clamp(IN.L.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1)]; };
 function updateSup(dt, S, surf, H) {
+  if (foilE()) { EFOIL.paso(dt, surf, H); return; }
   const led = !!(R.toShore || R.leave > 0); let [ix, iy] = GAME.running ? supIn() : [0, 0.5]; const fast = IN.btn.jump || IN.kb.Space || IN.kb.ShiftLeft || IN.kb.KeyT;
   if (led) { R.leave = Math.max(0, (R.leave || 0) - dt); ix = clamp(angDiff(R.h, R.toShore ? R.toShore.a : WK.leaveH) * 2, -1, 1); iy = 1; }
   R.noW = Math.max(0, (R.noW || 0) - dt);
@@ -132,6 +136,7 @@ function updateSup(dt, S, surf, H) {
 const pdT = { b: V3(), d: V3(), x: V3(), z: V3(), m: new T.Matrix4() };
 function poseSup(t) {
   if (surfB()) { poseSurf(t); return; }
+  if (foilE()) { EFOIL.pose(t); return; }
   const surf = R.surf || 0, k = (R.padK || 0) * (1 - surf), p = R.pad || 0, s = R.padS || 1, c = Math.cos(p), pull = Math.max(0, Math.sin(p));
   // en la ola: más agachado cuanto más gira, y mete la pala por el lado de la pared (con REMO, a fondo)
   const q = R.sw, tn = surf * clamp(Math.abs(R.yr || 0), 0, 1.3), tk = q ? q.tk || 0 : 0, hinca = q && q.pala ? surf : 0;

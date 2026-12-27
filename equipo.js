@@ -100,7 +100,7 @@ const EQUIPO = (() => {
       if (c) return c.K.ski ? ['jetski', 'Moto de agua'] : c.K.cross ? ['motorbike', 'Motocross'] : c.K.quad ? ['quad', 'Quad'] : ['car-4wd', 'Conduciendo'];
       return s.fu ? ['ball-football', 'Fútbol'] : s.kj ? ['kayak', 'Kayak'] : s.sw ? ['swimming', 'Nadando'] : ['walk', 'A pie'];
     }
-    return s.m === 'kite' ? ['kite', 'Kite'] : s.m === 'wing' ? ['wing', 'Wing foil'] : isSurf(s.sb) ? ['surf', 'Surf'] : ['sup', 'Pádel surf'];
+    return s.m === 'kite' ? ['kite', 'Kite'] : s.m === 'wing' ? ['wing', 'Wing foil'] : isSurf(s.sb) ? ['surf', 'Surf'] : isFoilE(s.sb) ? ['efoil', 'Electrofoil'] : ['sup', 'Pádel surf'];
   }
 
   // ---- entrar, salir y avisar
@@ -261,6 +261,7 @@ const EQUIPO = (() => {
     wing: ['wing', 'Wing', /^Kite/],
     surf: ['surf', 'Surf', /^Surf/],
     sup: ['sup', 'Pádel surf', /^Kite/],
+    efoil: ['efoil', 'Electrofoil', /^Kite/],
     buceo: ['scuba-mask', 'Buceo', /^Buceo/],
     wake: ['wake', 'Wake', /^Wake/],
     velero: ['sailboat', 'Velero', /^Velero/],

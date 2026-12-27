@@ -187,7 +187,7 @@ function updateRider(dt, S) {
     fall('¡CONTRA ' + hit.toUpperCase() + '!');
   }
   // el cuerpo mira a sotavento: gira media vuelta al cambiar de amura (pasando por mirar hacia delante)
-  const yawT = GAME.mode === 'sup' ? surfB() && R.surf > 0.3 ? 0 : Math.PI / 2 : R.s > 0 ? 0 : Math.PI;
+  const yawT = GAME.mode === 'sup' ? surfB() && R.surf > 0.3 || foilE() ? 0 : Math.PI / 2 : R.s > 0 ? 0 : Math.PI;
   R.yaw += clamp(yawT - R.yaw, -dt * 6, dt * 6);
   // la estela y las salpicaduras leen esto
   RIDER.pos.set(R.x, 0, R.z); RIDER.vel.set(H.x * R.v, 0, H.z * R.v); RIDER.edge = R.foilOn ? 0 : R.turn * 0.4; RIDER.state = R.state === 'air' ? 'air' : R.state;

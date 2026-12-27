@@ -63,7 +63,7 @@ const APRENDER = (() => {
         p: () => /180|360|540|FLIP/.test(tubo().last || '') && !/DOBLE 180|SNAP|ENTRY/.test(tubo().last) ? 1 : 0 },
       { t: 'De espaldas', x: 'En la ola: mantén TRUCO y suéltalo antes de dos segundos', m: 'bJump', g: 'mantiene', r: 'Cuanto más aguantas, más puntos. Pasarse es caerse',
         p: () => /^DOBLE 180/.test(tubo().last || '') ? 1 : 0 }] },
-    sup: { n: 'Pádel surf', ico: 'sup', va: () => alMar('sup'), es: () => GAME.mode === 'sup' && !surfB() && R.state === 'ride', pasos: [
+    sup: { n: 'Pádel surf', ico: 'sup', va: () => alMar('sup'), es: () => GAME.mode === 'sup' && !surfB() && !foilE() && R.state === 'ride', pasos: [
       { t: 'Rema', x: 'Círculo hacia arriba', m: 'stL', g: 'arriba', r: 'Mantén el dedo arriba, sin soltar', p: (c, dt) => suma(c, dt, IN.L.y > 0.4 || IN.kb.KeyW, 2) },
       { t: 'Gira', x: 'Círculo a un lado y a otro', m: 'stL', g: 'lados', r: 'Primero a un lado y luego al otro',
         p: (c, dt) => { const x = IN.L.x + (IN.kb.KeyD ? 1 : 0) - (IN.kb.KeyA ? 1 : 0); if (x > 0.4) c.d = 1; if (x < -0.4) c.i = 1; return (c.d ? 0.5 : 0) + (c.i ? 0.5 : 0); } },
@@ -73,6 +73,12 @@ const APRENDER = (() => {
       { ...BAJASUBE },
       { t: 'Gira con el remo', x: 'En la ola: mantén REMO y señala hacia el otro lado', m: 'bJump', g: 'mantiene', r: 'Con el remo dentro, la tabla gira cerrada',
         p: (c, dt) => suma(c, dt, tubo().pala && Math.abs(tubo().om) > 0.8, 0.5) }] },
+    efoil: { n: 'Electrofoil', ico: 'efoil', va: () => alMar('efoil'), es: () => foilE() && R.state === 'ride', pasos: [
+      { t: 'Despega', x: 'Mantén GAS hasta salir del agua', m: 'bJump', g: 'mantiene', r: 'Tarda un par de segundos en coger velocidad', p: (c, dt) => suma(c, dt, R.foil > 0.9, 1) },
+      { t: 'Gira volando', x: 'Con GAS, círculo a un lado y a otro', m: 'dos', g: '', r: 'La tabla se tumba en la curva',
+        p: c => { if (R.foil > 0.6) { if (R.yr > 0.35) c.d = 1; if (R.yr < -0.35) c.i = 1; } return (c.d ? 0.5 : 0) + (c.i ? 0.5 : 0); } },
+      { t: 'Surfea sin gas', x: 'En la ola, suelta el gas: te lleva ella', m: 'stL', g: 'lados', r: 'Ve hacia la playa por delante de la ola', va: () => toWaves(false),
+        p: (c, dt) => suma(c, dt, R.surf > 0.6 && EFOIL.S.gas < 0.1, 2) }] },
     cross: { n: 'Motocross', ico: 'motorbike', va: () => enMoto(), es: () => WK.ph === 'drive' && !!CAR.K.cross, espera: 45, pasos: [
       { t: 'Arranca', x: 'Mantén pisado el acelerador y gira con la palanca', m: 'pGas', g: 'mantiene', r: 'Sigue la pista: las flechas amarillas marcan las curvas',
         p: (c, dt) => suma(c, dt, CAR.v > 6, 2) },
@@ -99,7 +105,8 @@ const APRENDER = (() => {
   const barra = () => IN.L.x + (IN.kb.KeyD ? 1 : 0) - (IN.kb.KeyA ? 1 : 0);
   const navega = m => GAME.mode === m && R.state !== 'walk';
   function alMar(m) {   // mar abierto y tranquilo, lejos de la gente
-    if (m === 'sup' && isSurf(GEAR.sb)) setSup('menta'); setMode(m);
+    if (m === 'efoil') { if (!isFoilE(GEAR.sb)) setSup(EFOIL.IDS[0]); m = 'sup'; } else if (m === 'sup' && sinRemo(GEAR.sb)) setSup('menta');
+    setMode(m);
     const q = nearestSpot(m === 'sup' ? 900 : 1400, m === 'sup' ? -420 : -1500, seaOK, 3000); if (q) sailAt(...q);
     if (m === 'wing') { R.v = 1; R.foilOn = false; R.foil = 0; }   // parado en el agua: despegar es el primer paso
   }
