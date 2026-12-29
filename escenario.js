@@ -10,7 +10,7 @@ T.ColorManagement.enabled = true;   // vendor.js lo apaga para el juego de surf;
 const $ = id => document.getElementById(id);
 // versión: si el móvil tiene guardado un index.html viejo (de otra versión que juego.js), se recarga sin caché
 // (como mucho dos veces seguidas, para no entrar en bucle si la web aún no se ha actualizado)
-const KITE_VER = '165';
+const KITE_VER = '166';
 (() => {
   const m = document.querySelector('meta[name="kite-ver"]');
   try {
@@ -152,6 +152,27 @@ function canvasTex(w, h, draw, opt = {}) {
   if (opt.repeat) { t.wrapS = t.wrapT = T.RepeatWrapping; }
   return t;
 }
+// grano de los suelos pintados: n motas blancas o negras, de lado l o entre l y l + v, con opacidad de 0 a «a», en un lienzo de W.
+// Los colores se preparan una vez: hacer el texto de cada mota era más de un segundo de espera en el móvil antes de poder jugar
+function motas(c, n, a, W = 512, l = 1, v = 3) {
+  const TONOS = 24;
+  for (let k = 0; k < TONOS * 2; k++) {
+    c.fillStyle = `rgba(${k % 2 ? '255,255,255' : '0,0,0'},${(((k >> 1) + 0.5) / TONOS * a).toFixed(4)})`;
+    for (let i = k; i < n; i += TONOS * 2) {
+      const s = l + Math.random() * v;
+      c.fillRect(Math.random() * W, Math.random() * W, s, s);
+    }
+  }
+}
+// ¿cae el punto dentro del contorno P = [[x, z]…]? Sin crear nada: al cargar se llama cientos de miles de veces
+function enContorno(P, x, z) {
+  let d = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const p = P[i], q = P[j], b = p[1], e = q[1];
+    if ((b > z) !== (e > z) && x < (q[0] - p[0]) * (z - b) / (e - b) + p[0]) d = !d;
+  }
+  return d;
+}
 // ruido periódico (se repite sin costuras) para las ondas finas del agua
 function makeNoiseTextures(N = 256) {
   const g = 32, grid = new Float32Array(g * g).map(() => rnd());
@@ -212,7 +233,7 @@ const MAR = { x0: -748, z0: -266, W: 600, D: 480, H: 2.26, P: 0.78, g: null, pon
   // [punta, arranque en el muelle, ancho]
   MAR.pont = [...TERR.p.map(P => [P[0], P[P.length - 1], 2.2]), [...MAR.dock, 2.4]];
   for (const x of [-642, -631, -610, -599, -588]) { const z = -218.5 - (x + 642) * 0.1385; MAR.pont.push([[x + 1.2, z + 9], [x, z - 0.6], 1.2]); }   // los dedos cortos del dique
-  const g = MAR.g = new Uint8Array(MAR.W * MAR.D), inP = (P, x, z) => { let r = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if ((b > z) !== (d > z) && x < (c - a) * (z - b) / (d - b) + a) r = !r; } return r; };
+  const g = MAR.g = new Uint8Array(MAR.W * MAR.D), inP = enContorno;
   const cq = cajaDe(q), cs = SILES.s.map(P => [P, cajaDe(P)]);
   for (let j = 0; j < MAR.D; j++) for (let i = 0; i < MAR.W; i++) {
     const x = MAR.x0 + (i + 0.5) / 2, z = MAR.z0 + (j + 0.5) / 2;

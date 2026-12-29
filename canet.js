@@ -126,13 +126,7 @@ const CANET = (() => {
     world.add(m);
   }
   const RP = { repeat: true };
-  const grano = (c, n, a, W = 512) => {
-    for (let i = 0; i < n; i++) {
-      c.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,255,255'},${(Math.random() * a).toFixed(3)})`;
-      const s = 1 + Math.random() * 3;
-      c.fillRect(Math.random() * W, Math.random() * W, s, s);
-    }
-  };
+  const grano = motas;
   const adoquin = ([r, g, b], junta) => canvasTex(512, 512, c => {   // piezas de 32 × 16 cm trabadas
     c.fillStyle = junta;
     c.fillRect(0, 0, 512, 512);

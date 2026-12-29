@@ -51,7 +51,7 @@ const anteEntrada = (x, z) => PORTONES.some(([a, b, c, d]) => {   // ahí no apa
 });
 function buildCalles() {
   const { D, i16, u32, cls } = URB, K = i => clamp(Math.floor((i + 2560) / 512), 0, 9);
-  const shade = (c, a, r) => { for (let i = 0; i < a; i++) { c.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,255,255'},${(Math.random() * r).toFixed(3)})`; const s = 1 + Math.random() * 3; c.fillRect(Math.random() * 1024, Math.random() * 1024, s, s); } }, RP = { repeat: true };
+  const shade = (c, n, a) => motas(c, n, a, 1024), RP = { repeat: true };
   // ---- suelos
   const tex = {
     asfalto: canvasTex(512, 512, c => { c.fillStyle = '#6a6b6c'; c.fillRect(0, 0, 512, 512); shade(c, 40000, 0.13); for (let i = 0; i < 7; i++) { c.fillStyle = `rgba(40,40,42,${0.04 + Math.random() * 0.07})`; c.fillRect(Math.random() * 400, Math.random() * 400, 40 + Math.random() * 160, 30 + Math.random() * 90); } c.strokeStyle = 'rgba(30,30,30,.35)'; for (let i = 0; i < 5; i++) { let x = Math.random() * 512, y = Math.random() * 512; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 9; k++) c.lineTo(x += Math.random() * 46 - 23, y += Math.random() * 40); c.stroke(); } }, RP),
@@ -219,7 +219,7 @@ function buildCalles() {
   };
   const CG = [car([[-1.95, 0.3], [2.0, 0.3], [2.02, 0.72], [1.2, 0.94], [-1.85, 0.98], [-1.98, 0.7]], 1.74, [-1.78, -1.3, 0.35, 1.15, 0.96, 1.45], [-1.25, 1.28], 0.31), car([[-2.2, 0.3], [2.2, 0.3], [2.2, 0.7], [1.2, 0.92], [-2.1, 0.96], [-2.2, 0.7]], 1.8, [-2.08, -1.75, 0.3, 1.15, 0.94, 1.47], [-1.35, 1.38], 0.33), car([[-2.1, 0.38], [2.12, 0.38], [2.15, 0.9], [1.25, 1.08], [-2.05, 1.1], [-2.12, 0.8]], 1.86, [-2.0, -1.7, 0.4, 1.15, 1.08, 1.68], [-1.3, 1.35], 0.38)];
   const PC = [0xf2f3f3, 0xf2f3f3, 0xeceeee, 0xb9bdc0, 0xa3a8ac, 0x6c7277, 0x33373b, 0x1a1c1f, 0x9c1f1f, 0x243f6b, 0x3e6f8c, 0x8a7a62], cl = [[], [], []], B4 = i16(D.car);
-  const RPT = Object.values(RUTAS).flatMap(r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push([r[i] / 10, r[i + 1] / 10]); return o; }), estorba = (x, z, a) => { const c = Math.cos(a), s = Math.sin(a); return RPT.some(([X, Z]) => { const dx = X - x, dz = Z - z; return Math.abs(dx) < 5 && Math.abs(dz) < 5 && Math.hypot(Math.max(0, Math.abs(c * dx + s * dz) - 2.1), Math.max(0, Math.abs(-s * dx + c * dz) - 0.88)) < 1.0; }); };   // los aparcados que pisan el carril del tráfico (rutas.js), fuera
+  const RPT = Object.values(RUTAS).flatMap(r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push([r[i] / 10, r[i + 1] / 10]); return o; }), estorba = (x, z, a) => { const c = Math.cos(a), s = Math.sin(a); return RPT.some(p => { const dx = p[0] - x; if (dx >= 5 || dx <= -5) return false; const dz = p[1] - z; return Math.abs(dx) < 5 && Math.abs(dz) < 5 && Math.hypot(Math.max(0, Math.abs(c * dx + s * dz) - 2.1), Math.max(0, Math.abs(-s * dx + c * dz) - 0.88)) < 1.0; }); };   // los aparcados que pisan el carril del tráfico (rutas.js), fuera
   // algunos de los sitios son para el cupé de derrapes, que se puede coger (trafico.js); se le deja hueco delante y detrás para salir
   const CUPES = [[-1341.7, 112.7, 1.451], [-1197.4, 97.2, -1.477], [-904.7, 169.3, 1.536], [-502.2, -53.3, 1.447], [707.9, 289.6, -1.366], [889.3, 329.6, -2.729], [1107.5, 322.9, 1.789],
     [1228.2, 485.9, 2.008], [1358.1, 359.3, 1.544]];

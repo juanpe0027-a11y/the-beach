@@ -199,7 +199,7 @@ function updateWalk(dt, S) {
     }
   }
   // giro del cuerpo y avance
-  R.h += clamp(angDiff(R.h, dir), -turn * dt, turn * dt); WK.sp = lerp(WK.sp, want, clamp(dt * 6, 0, 1)); if (WK.sp < 0.03) WK.sp = 0;
+  R.h += clamp(angDiff(R.h, dir), -turn * dt, turn * dt); WK.sp = lerp(WK.sp, want, clamp(dt * (want > 1 && WK.sp > 1 ? 4 : 6), 0, 1)); if (WK.sp < 0.03) WK.sp = 0;
   if (WK.sp > 0.05) {
     if (WK.ph === 'free' && (WK.enT = (WK.enT || 0) + dt) > 0.8) { if (WK.en && Math.hypot(R.x - WK.en[0], R.z - WK.en[1]) < 0.4) libera(); WK.en = [R.x, R.z]; WK.enT = 0; }   // empujas y no avanzas
     const a = stepTo(AUTO() ? dir : R.h, WK.sp * dt); if (WK.stuck > 0) WK.sp *= 0.6; else if (AUTO()) R.h += angDiff(R.h, a) * clamp(dt * 4, 0, 1);
@@ -211,7 +211,7 @@ function updateWalk(dt, S) {
   if (WK.ph === 'mount') R.yaw = GAME.mode === 'sup' ? Math.PI / 2 : lerp(R.s > 0 ? 0 : Math.PI, Math.PI / 2, WK.mix);
   RIDER.pos.set(R.x, 0, R.z); RIDER.vel.set(0, 0, 0); RIDER.edge = 0; RIDER.state = 'walk';
 }
-const gaitRate = sp => sp > 2.6 ? 8.6 + sp * 0.35 : 3.2 + sp * 2.1;   // radianes por segundo (un ciclo son dos pasos)
+const gaitRate = sp => sp > 2.6 ? 7.24 + sp * 0.546 : 3.2 + sp * 2.1;   // radianes por segundo (un ciclo son dos pasos)
 
 // ---- huellas en la arena, chapoteo en el agua y el sonido de cada paso
 const PRINTS = (() => {

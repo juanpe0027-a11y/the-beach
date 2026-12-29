@@ -180,7 +180,7 @@ function finCarga(puede, todos, por = '') {
   if (por) l.append(' (' + por + ')');
 }
 async function montaModelos() {
-  const [gj, gd] = await Promise.all([loadGLB('rider1.glb?v=1', 2.8e6), loadGLB('rider2.glb?v=1', 3.5e6), BAN_P, CHICAS.antes(RIDER_NAME)]);
+  const [gj, gd] = await Promise.all([loadGLB('rider1.glb?v=2', 1.54e6), loadGLB('rider2.glb?v=2', 1.44e6), BAN_P, CHICAS.antes(RIDER_NAME)]);
   const hj = gj && setupHuman(gj), hd = gd && setupHuman(gd);
   if (hj) { faceSkin(hj.sc, 'kai'); hj.sc.traverse(o => { if (o.isMesh && /^(dilatacion|ceja_|cartilago)/.test(o.name)) o.visible = false; }); }
   if (hj) hj.sc0 = T.SkeletonUtils.clone(hj.sc);   // una copia sin posturas, para vestir a los demás
