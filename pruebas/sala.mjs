@@ -360,7 +360,7 @@ const notas = () => Object.keys(datos.salas?.['kite-wing-tatanka']?.msgs || {}).
 async function guardia() {
   const e0 = A.errores.length + B.errores.length, [a, b, dev] = [await A.js('return NET.id'), await B.js('return NET.id'), await B.js('return REC.dev')], malo = '<img src=x onerror="window.__colado=1">', REC_ = 'salas/kite-wing-records/players/';
   pon([[REC_ + dev, { ch: 'x', st: { nm: malo, best: 9, total: malo, bt: malo, btp: malo, ses: malo } }], [REC_ + 'dotro', { ch: 'x', st: { nm: malo, best: 7, total: 8, bt: malo } }]]);
-  await espera(400); await B.js(`localStorage.removeItem('kite-rec');recLoad()`); await espera(700);
+  await espera(400); await B.js(`localStorage.removeItem('kite-rec');recLoad()`); await B.hasta('REC.data', 8000);
   di(await B.js(`return !window.__colado&&!document.querySelector('#recAll img,#recMine img')&&REC.data.best>=0&&typeof REC.data.total==='number'`), 'un récord manipulado no cuela código');
   await A.js(`setPh('free');{const p=PLACES[0];landAt(p[1],p[2])}`); await B.js(`setPh('free');{const p=PLACES[0];landAt(p[1]+60,p[2])}VID.V.v=100`); await A.juega(700);
   await A.js(`TR.manda('c','${b}',R.x,R.z,0,3);NET.sendT=0`); await espera(900); const lejos = await B.js('return VID.V.v');
