@@ -132,7 +132,15 @@ const PARTIDA = (() => {
     const n = corto(q('.paN')?.value.trim(), 18), nombre = q('.paYo');
     if (nombre) ponNombre(nombre.value);
     if (!$('nick').value.trim()) { nombre?.focus(); return; }
-    if (!NET.connected) { nota('Sin conexión: prueba en un momento'); return; }
+    if (crea.ya) return;
+    if (!NET.connected) {
+      crea.ya = true;
+      nota('Conectando…');
+      const bien = await netEspera(20000);
+      crea.ya = false;
+      if (el.hidden || !q('.paN')) return;   // ha cerrado mientras tanto
+      if (!bien) { nota('No hay conexión. Mira si tienes internet y vuelve a darle'); return; }
+    }
     const i = azar(6), st = { n: n || 'Partida de ' + myName().slice(0, 7), tam: TAMS.find(t => t >= cabe(nueva.nj)), nj: nueva.nj, j: nueva.j, ab: nueva.ab, f: 'espera', t0: 0, sem: 1, r: 0 };
     try { await nodo('g-' + i + '/players/sala').set({ ch: 'sala', st }); } catch (e) { nota('No se ha podido crear'); return; }
     va(i);
@@ -320,7 +328,7 @@ const PARTIDA = (() => {
   function crear() {
     return cab('Crear partida') + `<label>Nombre
       <input class="paN" maxlength="18" placeholder="Los del Puerto" autocomplete="off" enterkeyhint="done"></label>${campo()}
-      <div class="paF">${Object.keys(JUEGOS).map(k => uno('j', k, JUEGOS[k].nm)).join('')}<i></i>${uno('ab', 1, 'Abierta')}${uno('ab', 0, 'Privada')}</div>
+      <div class="paF">${Object.keys(JUEGOS).map(k => uno('j', k, JUEGOS[k].nm)).join('')}<i></i><span class="paG">${uno('ab', 1, 'Abierta')}${uno('ab', 0, 'Privada')}</span></div>
       <div class="paF paJ"><span>Jugadores</span>${[2, 3, 4, 5, 6, 7, 8].map(n => uno('nj', n, n)).join('')}<small>${contra(nueva.nj)}</small></div>
       <p><b>${JUEGOS[nueva.j].nm}</b> ${JUEGOS[nueva.j].corto}</p>
       <footer><small class="paNota">${nueva.ab ? 'Entra quien quiera, y si no viene nadie, contra un bot' : 'Solo con tu enlace, o contra un bot'}</small>

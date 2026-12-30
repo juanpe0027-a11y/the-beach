@@ -382,7 +382,7 @@ const EQUIPO = (() => {
       q.textContent = n;
       q.hidden = n < 2;
     }
-    const g = NET.connected ? (n > 1 ? n + ' conectados' : 'Solo tú de momento') : 'Sin conexión';
+    const g = NET.connected ? (n > 1 ? n + ' conectados' : 'Solo tú de momento') : NET.db ? 'Conectando…' : 'Sin conexión';
     if (pinta.g !== g) ICO.pon($('iGente'), 'users', (pinta.g = g));
     const t = mio && E.length ? (soloEq ? 'Mi equipo' : 'Toda la playa') : 'Toda la playa';
     if ($('vozBtn').textContent !== t) $('vozBtn').textContent = t;

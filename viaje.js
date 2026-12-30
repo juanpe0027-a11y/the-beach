@@ -134,6 +134,7 @@ function travel(x, z) {
   const far = land && !drv && WK.gear && Math.hypot(WK.gear.x - R.x, WK.gear.z - R.z); say(zoneName(p[0], p[1]) + (far > 40 ? '<small>tu material te espera en la arena, a ' + far.toFixed(0) + ' m</small>' : ''), 'info', 2);
 }
 function landAt(x, z) {
+  $('trick').style.opacity = 0;   // el saludo del principio no viaja contigo
   const none = !!(WK.none && R.state === 'walk'); walkOff(); trail.pts.length = 0;
   Object.assign(WK, { mix: 1, sp: 0, cr: 0, carry: 0, right: 0, kg: 1, side: 0, bar: none ? 'hand' : 'ground', gear: null, ks: BASE.ks || null, bd: { to: none ? 'feet' : 'ground', t: 0, d: 0 }, wg: { to: none ? 'ride' : 'ground', t: 0, d: 0 }, stuck: 0, none, item: null, near: false, car: false, arr: false, press: true, camT: 9, cp: 0.2, look: null });
   Object.assign(R, { state: 'walk', x, z, y: groundH(x, z), v: 0, air: null, vy: 0, toShore: false, leave: 0, gybe: 0, charge: 0, surf: 0, surfOn: false, foilOn: false, foil: 0, wave: 0, yaw: Math.PI / 2, h: -Math.PI / 2 });

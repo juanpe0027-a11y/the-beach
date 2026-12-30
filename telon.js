@@ -31,6 +31,7 @@ const TELON = (() => {
     info.motivo = motivo;
     d.classList.add('sube');   // se va fundiendo (menus.css)
     setTimeout(() => { if (!puesto) d.hidden = true; }, 450);
+    if (R.state === 'walk' && Math.hypot(R.x - BASE.x, R.z - BASE.z) > 80) return;   // ya se ha ido a otro sitio
     say('COGE TU MATERIAL<small>kite · wing foil · pádel surf · jeep · quad</small>', 'clean', 3);
   }
   const pendiente = () => ({ archivos: faltan, previa: PREVIA.quedan(), imagenes: F.map(Math.round) });
