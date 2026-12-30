@@ -24,6 +24,14 @@ const HORNOG = (() => {
     { of: 'fogon', p: [31.2, 18], h: 0, cara: 'pol2', top: BL, bot: OS, gorra: 0xcfc9ba, mandil: 1 },
     { of: 'carro', p: [22.6, 29], q: [48, 31], cara: 'pol1', top: CA, bot: OS, gorra: 0x34302b },
   ];
+  // los de fuera, junto a la puerta del muelle (muelle-tren.js): p, metros desde la puerta, a lo ancho y hacia delante
+  const FUERA = [
+    { of: 'manda', p: [4.4, 9], h: 0.4, cara: 'pol3', top: AZ, bot: AZ, gorra: 0x1c2436 },
+    { of: 'pala', p: [-5.6, 6.4], h: 2.3, cara: 'soc', top: CA, bot: OS, casco: 0xd8d3c4 },
+    { of: 'barre', p: [6.6, 5], h: 2.2, cara: 'kai', top: GR, bot: OS, gorra: 0x34302b },
+    { of: 'charla', p: [-9.4, 11.6], h: 0.2, cara: 'pol1', top: BL, bot: OS, gorra: 0x3a2c22 },
+    { of: 'charla', p: [-8.2, 11.9], h: 0.2 + PI, cara: 'leo', top: AZ, bot: OS, casco: 0xe8e4d8 },
+  ].slice(0, FLOJO ? 2 : IS_MOBILE ? 3 : 5), FIGF = [];
   const cuantos = FLOJO ? 6 : IS_MOBILE ? 10 : L.length, FIG = [], Va = V3(), Vb = V3();
   let H = null, i = 0, esp = 0;
 
@@ -93,6 +101,7 @@ const HORNOG = (() => {
     f.ap.quaternion.setFromUnitVectors(UP, Va.subVectors(J.aF, J.aB).normalize());
   };
   function pose(f, h, t) {
+    if (f.cede) return;   // le ha dejado el puesto a un jugador (horno-oficio.js)
     const s = Math.sin(t * 2.1 + f.n * 2), of = f.w.of;
     if (of === 'vara' || of === 'fogon') {   // la mete, espera y la saca
       const k = smooth(-0.3, 0.5, Math.sin(t * 0.8 + f.n));
@@ -149,25 +158,27 @@ const HORNOG = (() => {
   // =====================================================================================
   //  NACEN Y TRABAJAN
   // =====================================================================================
-  function nace(w, n) {
-    const f = psBuild({ k: 'bot', x: O[0] + w.p[0], z: O[2] + w.p[1], h: w.h || 0, top: w.top, bot: w.bot, face: w.cara, src: n % 2 ? 'leo' : 'kai', gorra: w.gorra, hair: w.casco ? [0.03, 0.02, 0.014] : undefined, sz: [0.98 + 0.03 * (n % 4), 0.97 + 0.02 * (n * 3 % 4)], pose });
+  function herramienta(of) {
+    if (!HERR[of]) return null;
+    const m = new T.Mesh(mergeParts(HERR[of]()), MAT(0xffffff, 0.7, 0.25, { vertexColors: true }));
+    m.castShadow = true;
+    if (of === 'vara' || of === 'fogon') {   // la punta, al rojo
+      const p = new T.Mesh(new T.SphereGeometry(0.035, 8, 6), new T.MeshBasicMaterial({ color: 0xff9a3a, toneMapped: false }));
+      p.scale.y = 5;
+      p.position.y = of === 'vara' ? 3.2 : 2.6;
+      m.add(p);
+    }
+    return m;
+  }
+  function nace(w, n, fuera) {   // fuera: los del muelle, [x, z] en el mapa y a dónde se cuelgan
+    const f = psBuild({ k: 'bot', x: fuera ? fuera[0] : O[0] + w.p[0], z: fuera ? fuera[1] : O[2] + w.p[1], h: w.h || 0, top: w.top, bot: w.bot, face: w.cara, src: n % 2 ? 'leo' : 'kai', gorra: w.gorra, hair: w.casco ? [0.03, 0.02, 0.014] : undefined, sz: [0.98 + 0.03 * (n % 4), 0.97 + 0.02 * (n * 3 % 4)], pose });
     if (!f) return;
     Object.assign(f, { w, n, a: w.h || 0, sp: 0, u0: 0, gi: 0, va: 1 });
     viste(f);
-    const G = HERR[w.of];
-    if (G) {
-      f.ap = new T.Mesh(mergeParts(G()), MAT(0xffffff, 0.7, 0.25, { vertexColors: true }));
-      f.ap.castShadow = true;
-      f.body.add(f.ap);
-      if (w.of === 'vara' || w.of === 'fogon') {   // la punta, al rojo
-        const p = new T.Mesh(new T.SphereGeometry(0.035, 8, 6), new T.MeshBasicMaterial({ color: 0xff9a3a, toneMapped: false }));
-        p.scale.y = 5;
-        p.position.y = w.of === 'vara' ? 3.2 : 2.6;
-        f.ap.add(p);
-      }
-    }
-    H.sc.add(f.inn);
-    FIG.push(f);
+    f.ap = herramienta(w.of);
+    if (f.ap) f.body.add(f.ap);
+    (fuera ? fuera[2] : H.sc).add(f.inn);
+    (fuera ? FIGF : FIG).push(f);
   }
   const ve = (f, x, z, v, dt) => {   // anda hacia un punto; true: ha llegado
     const dx = x - f.x, dz = z - f.z, d = Math.hypot(dx, dz);
@@ -178,6 +189,29 @@ const HORNOG = (() => {
     f.z += Math.sin(f.a) * f.sp * dt;
     return false;
   };
+  function tickF(dt, t, sitio) {   // los de fuera. sitio(p): del sistema de la puerta al mapa, [x, z, giro]
+    if (!FIGF.length) {
+      if (RIDERS.kai || RIDERS.leo) FUERA.forEach((w, n) => {
+        const [x, z, r] = sitio(w.p);
+        if (!w.puesto) w.h += r;
+        w.puesto = 1;
+        nace(w, n, [x, z, world]);
+      });
+      return;
+    }
+    for (const f of FIGF) {
+      const d = Math.hypot(camera.position.x - f.x, camera.position.z - f.z);
+      f.inn.visible = d < 120;
+      if (!f.inn.visible) continue;
+      f.sp = 0;
+      psTurn(f, f.w.h + (f.gi || 0), dt, 2.2);
+      if (f.w.of === 'pala') f.cr = clamp(f.cr, 0, 0.4);
+      f.salto = (f.salto || 0) + 1;
+      if (d > 38 && f.salto % 2) continue;
+      psPose(f, d > 38 ? dt * 2 : dt, t);
+      f.inn.position.y = groundH(f.x, f.z);
+    }
+  }
   function tick(H_, dt, t, colada) {
     H = H_;
     if (i < cuantos && (esp -= dt) < 0 && (RIDERS.kai || RIDERS.leo)) {
@@ -188,7 +222,11 @@ const HORNOG = (() => {
     for (const f of FIG) {
       const w = f.w;
       let y = 0;
-      if (w.of === 'carro') {
+      if (f.cede) {   // se aparta y mira cómo lo haces
+        if (ve(f, O[0] + f.cede[0], O[2] + f.cede[1], 1.1, dt)) psTurn(f, Math.atan2(R.z - f.z, R.x - f.x), dt, 2.4);
+        f.cr = 0;
+      } else if (w.p && !w.q && w.of !== 'anda' && Math.hypot(f.x - O[0] - w.p[0], f.z - O[2] - w.p[1]) > 0.31) ve(f, O[0] + w.p[0], O[2] + w.p[1], 1.1, dt);   // y vuelve
+      else if (w.of === 'carro') {
         const q = f.va > 0 ? w.q : w.p;
         // si estás en medio, espera a que te quites
         const bx = R.x - f.x, bz = R.z - f.z, tapa = Math.hypot(bx, bz) < 2.6 && bx * Math.cos(f.a) + bz * Math.sin(f.a) > 0;
@@ -216,5 +254,5 @@ const HORNOG = (() => {
       f.inn.position.y = O[1] + y;
     }
   }
-  return { tick, FIG, L };
+  return { tick, tickF, FIGF, FIG, L, pose, herramienta };
 })();

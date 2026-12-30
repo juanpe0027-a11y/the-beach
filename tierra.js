@@ -427,6 +427,12 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
     trunks.push({ x, y, z, sx: 0.1 + r * 0.05, sy: h, sz: 0.1 + r * 0.05 });
     if (r < 3) OBST.push([x, z, 0.3]);
   }
+  for (const [x, z, r] of PLANOM.ARBOLES) {   // los del muelle de tierra adentro (muelle-plano.js)
+    const h = r * 0.8 + 1.6, i = Math.round(x + z);
+    trees.push({ x, y: 2.2 + h, z, ry: i, sx: r * 1.1, sy: r * 0.85, sz: r * 1.1, c: greens[i % 5] });
+    trunks.push({ x, y: 2.2, z, sx: 0.1 + r * 0.05, sy: h, sz: 0.1 + r * 0.05 });
+    OBST.push([x, z, 0.3]);
+  }
   const trG = new T.CylinderGeometry(0.75, 1, 1, 6, 1, true); trG.translate(0, 0.5, 0);
   instChunks(canopy(IS_MOBILE ? 9 : 14, 1), leafM, trees, true); instChunks(trG, MAT(0x6b5641, 0.95), trunks); instChunks(canopy(IS_MOBILE ? 6 : 8, 0.8), leafM, bushes);
 
@@ -455,7 +461,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
   for (const [x, z] of [[1214.3, 529.2], [1213.9, 531.3], [1549, 341], [1555, 335.5], [1562, 333], [1551, 332]]) palms.push({ x, z, wash: false });   // la rotonda del control y el parking de la travesía
   CANET.siembra();
   for (const q of [...CANET.PALMAS, ...GOLFD.PALMAS]) palms.push({ ...q, wash: false });
-  palms.push(...CENTRO.PALMAS, ...CALLEMOTO.PALMAS);
+  palms.push(...CENTRO.PALMAS, ...CALLEMOTO.PALMAS, ...PLANOM.PALMAS);
   const pt = [], pc = [];
   for (const q of palms) { const k = Math.abs((q.x * 13.7) % 1), h = q.h || (q.wash ? 9 + 5 * k : 5 + 3 * k), g = q.baja ? 0.2 : q.fina ? 0.16 : q.wash ? 0.19 : q.h ? 0.26 : 0.32, y = groundH(q.x, q.z); pt.push({ x: q.x, y: y - 0.1, z: q.z, sx: g, sy: h, sz: g, rz: 0.05 * (k - 0.5) }); pc.push({ x: q.x, y: y + h - 0.1, z: q.z, ry: k * 6, s: q.s || (q.wash ? 0.62 : 1.05) }); OBST.push([q.x, q.z, 0.55]); }
   const barkT = canvasTex(64, 256, (c, w, h) => { c.fillStyle = '#8a745a'; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 9) { c.fillStyle = y % 2 ? '#6d5a44' : '#9c866a'; for (let x = -8; x < w; x += 16) { c.beginPath(); c.moveTo(x + (y % 18 ? 8 : 0), y); c.lineTo(x + 8 + (y % 18 ? 8 : 0), y + 8); c.lineTo(x + 16 + (y % 18 ? 8 : 0), y); c.fill(); } } }, { repeat: true }); barkT.repeat.set(2, 5);
@@ -666,13 +672,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
     const tk = MAT(0xf3f2ee, 0.5); for (const [x, z] of [[3890, 15], [3968, 10], [3905, 128], [3985, 108]]) { const t = new T.Mesh(new T.CylinderGeometry(38, 38, 38, 40), tk); t.position.set(x, 21, z); world.add(t); const d = new T.Mesh(new T.SphereGeometry(58, 40, 10, 0, TAU, 0, 0.715), tk); d.position.set(x, -3.8, z); world.add(d); }
   }
 
-  // ---- el Alto Horno nº 2, en su sitio, y las montañas
-  {
-    const rust = MAT(0x86523a, 0.85, 0.25), iron = MAT(0x39322e, 0.75, 0.4), ah = new T.Group(); ah.position.set(1848, 2, 991); world.add(ah);
-    const prof = [[5.2, 0], [6.0, 10], [6.4, 22], [5.4, 34], [4.2, 44], [3.2, 50]]; for (let i = 0; i < prof.length - 1; i++) { const [r0, y0] = prof[i], [r1, y1] = prof[i + 1], m = new T.Mesh(new T.CylinderGeometry(r1, r0, y1 - y0, 24), i % 2 ? iron : rust); m.position.y = (y0 + y1) / 2; ah.add(m); }
-    for (const [x, z] of [[-8, -8], [8, -8], [-8, 8], [8, 8]]) box(1.2, 62, 1.2, iron, x, 31, z, ah, false); for (let y = 12; y <= 60; y += 9) { box(17, 0.6, 1.6, iron, 0, y, -8, ah, false); box(17, 0.6, 1.6, iron, 0, y, 8, ah, false); box(1.6, 0.6, 17, iron, -8, y, 0, ah, false); box(1.6, 0.6, 17, iron, 8, y, 0, ah, false); }
-    const skip = box(3, 2, 85, iron, 0, 30, -40, ah, false); skip.rotation.x = 0.62;
-  }
+  // ---- las montañas (el Alto Horno nº 2 está en muelle-nuevo.js)
   for (const [z, amp, hh, col, f] of [[4500, 230, 170, 0x4d5a38, 1], [6900, 300, 400, 0x3f4c44, 0.6]]) {   // la Calderona y, detrás, la sierra de Espadán
     const g = new T.PlaneGeometry(19000, 2800, IS_MOBILE ? 130 : 260, IS_MOBILE ? 16 : 36); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i) * f, zz = p.getZ(i), k = (zz + 1400) / 2800, n = Math.sin(x * 0.0021 + z) * 0.5 + Math.sin(x * 0.0057 + 1.3) * 0.3 + Math.sin(x * 0.013 + zz * 0.006) * 0.2 + Math.sin(x * 0.031 + zz * 0.017) * 0.07; p.setY(i, Math.max(0, (hh + amp * n) * Math.sin(Math.PI * k) * smooth(0, 0.5, k))); }

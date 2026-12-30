@@ -31,7 +31,7 @@ const HORNOM = (() => {
   }
   const skipEn = s => [lerp(SK0[0], SK1[0], s), lerp(SK0[1], SK1[1], s)];
 
-  let MT = null;
+  let MT = null, SUCIO = null;
   const LADR = new Set([0x9c6e58, 0x6e5a4e, 0x9a7a62, 0xb79f82, 0x6f5a4e]);
   function mats() {
     if (MT) return MT;
@@ -87,6 +87,7 @@ const HORNOM = (() => {
       m.customProgramCacheKey = () => 'horno-' + clave;
       return m;
     };
+    SUCIO = (m, k, clave) => real(m, mugre, k, clave);
     return MT = { VC: real(MAT(0xffffff, 0.82, 0.12, { vertexColors: true }), mugre, 0.115, 'mugre'), VL: real(MAT(0xffffff, 0.92, 0, { vertexColors: true }), muro, 0.25, 'muro') };
   }
 
@@ -95,7 +96,8 @@ const HORNOM = (() => {
   //  Muro de ladrillo con pilares y cornisa, arco, portón de hierro de corredera a medio abrir y la vía que lo cruza. Al fondo del paso, lo que hay al otro lado
   // =====================================================================================
   const ANCHO = 5.6;   // de medio muro
-  function portada(texto, fondo) {
+  // paso: se pasa de verdad (muelle-tren.js): sin cuarto detrás ni dibujo, y con las dos hojas sueltas, para abrirlas (o.hojas)
+  function portada(texto, fondo, paso) {
     const { rb, bar } = COCHES, { VC, VL } = mats(), o = new T.Group(), M = [], P = [], LA = 0x9c6e58, PIE = 0xb5ad9d, HI = 0x4c5a52, NE = 0x33302d, CL = 0x8a8478;
     const c = (L, w, h, d, q, x, y, z, rz = 0, ry = 0) => L.push([new T.BoxGeometry(w, h, d), q, [x, y, z], [0, ry, rz]]);
     const A = 2.3, Y0 = 3.5, FL = 0.95, R0 = (A * A + FL * FL) / (2 * FL), CY = Y0 + FL - R0, arco = x => CY + Math.sqrt(R0 * R0 - x * x);   // el hueco y su arco rebajado
@@ -132,7 +134,10 @@ const HORNOM = (() => {
     c(P, 3.7, 0.16, 0.74, PIE, 0, 7.56, -0.28);
     // el portón: corre por una vía de arriba; una hoja está abierta y la otra, a medias
     c(P, 8.6, 0.14, 0.12, NE, 0, 4.62, 0.36);
-    for (const [x, w] of [[-3.5, 2.3], [1.62, 2.3]]) {
+    const HOJAS = [], P0 = P;
+    for (const [x, w] of paso ? [[-1.15, 2.3], [1.15, 2.3]] : [[-3.5, 2.3], [1.62, 2.3]]) {
+      const P = paso ? [] : P0;
+      if (paso) HOJAS.push(P);
       c(P, w, 4.3, 0.07, HI, x, 2.3, 0.4);
       for (const y of [0.24, 1.6, 3, 4.36]) c(P, w, 0.12, 0.06, 0x3c4942, x, y, 0.46);
       for (const q of [-w / 2 + 0.06, 0, w / 2 - 0.06]) c(P, 0.12, 4.3, 0.06, 0x3c4942, x + q, 2.3, 0.46);
@@ -141,7 +146,7 @@ const HORNOM = (() => {
       for (let i = 0; i < 9; i++) c(P, 0.1, 0.34, 0.012, i % 2 ? 0x1e1c1a : 0xd9ab28, x + (x < 0 ? 1.08 : -1.08), 0.5 + i * 0.34, 0.5);   // el canto, a franjas
       P.push(bar([x + (x < 0 ? 0.8 : -0.8), 1.25, 0.56], [x + (x < 0 ? 0.8 : -0.8), 1.7, 0.56], 0.03, 0xb9b19c, 6));
     }
-    // el paso: paredes, techo y suelo de adoquín, con la vía
+    if (!paso) {   // el paso: paredes, techo y suelo de adoquín, con la vía
     for (const s of [-1, 1]) c(M, 0.4, 4.7, 4.2, LA, s * (A + 0.2), 2.35, -2.6);
     c(P, 5.2, 0.3, 4.3, NE, 0, 4.75, -2.6);
     c(P, 4.6, 0.06, 6.6, 0x77706a, 0, 0.03, -1.6);
@@ -157,9 +162,10 @@ const HORNOM = (() => {
     c(M, 2 * ANCHO, 4.9, 0.4, LA, 0, 2.45, -6.5);
     c(M, 6.6, 0.8, 0.36, LA, 0, 5.2, -6.5);
     c(P, 2 * ANCHO + 0.1, 0.5, 6.5, PIE, 0, 0.1, -3.45);
+    }
     // lo que siempre hay al lado de un portón: el reloj de fichar, unos bidones y una bicicleta apoyada
-    c(P, 0.36, 0.5, 0.16, 0x5b4630, 2.75, 1.6, 0.36);
-    P.push([new T.CylinderGeometry(0.13, 0.13, 0.03, 18), 0xf0ead8, [2.75, 1.7, 0.45], [PI / 2, 0, 0]], bar([2.75, 1.7, 0.47], [2.75, 1.79, 0.47], 0.008, NE, 4), bar([2.75, 1.7, 0.47], [2.81, 1.68, 0.47], 0.008, NE, 4));
+    if (!paso) c(P, 0.36, 0.5, 0.16, 0x5b4630, 2.75, 1.6, 0.36);
+    if (!paso) P.push([new T.CylinderGeometry(0.13, 0.13, 0.03, 18), 0xf0ead8, [2.75, 1.7, 0.45], [PI / 2, 0, 0]], bar([2.75, 1.7, 0.47], [2.75, 1.79, 0.47], 0.008, NE, 4), bar([2.75, 1.7, 0.47], [2.81, 1.68, 0.47], 0.008, NE, 4));
     for (const [x, z, q] of [[5.05, 0.75, 0x7a3a2a], [4.4, 0.85, 0x4f5f58]]) P.push([new T.CylinderGeometry(0.29, 0.29, 0.88, 16), q, [x, 0.44, z]], [new T.TorusGeometry(0.29, 0.02, 6, 18), NE, [x, 0.6, z], [PI / 2, 0, 0]], [new T.TorusGeometry(0.29, 0.02, 6, 18), NE, [x, 0.87, z], [PI / 2, 0, 0]]);
     const b = (p, q, r = 0.016, k = 0x1f3a2c) => P.push(bar([p[0] - 5, p[1], 0.72 - p[1] * 0.16], [q[0] - 5, q[1], 0.72 - q[1] * 0.16], r, k, 6));
     for (const x of [-5.52, -4.48]) P.push([new T.TorusGeometry(0.33, 0.017, 6, 26), 0x1b1a19, [x, 0.34, 0.665], [-0.16, 0, 0]]);
@@ -175,7 +181,13 @@ const HORNOM = (() => {
       q.position.set(x, y, z);
       o.add(q);
     };
-    plano(4.55, 4.7, 256, 256, fondo, 0, 2.35, -4.66, true);
+    if (!paso) plano(4.55, 4.7, 256, 256, fondo, 0, 2.35, -4.66, true);
+    o.hojas = HOJAS.map(L => {
+      const q = new T.Mesh(mergeParts(L), VC);
+      q.castShadow = q.receiveShadow = true;
+      o.add(q);
+      return q;
+    });
     plano(5.6, 0.72, 896, 116, (k, w, h) => {   // el rótulo, de chapa esmaltada, con los tornillos y algún desconchón
       k.fillStyle = '#e6dcc2';
       k.fillRect(0, 0, w, h);
@@ -777,7 +789,7 @@ const HORNOM = (() => {
       }
       return mergeParts(L);
     };
-    const RM = rueda(0.56, 1.12, 0x26282b), RC = rueda(0.36, 1.12, 0x2f2a27);
+    const RC = rueda(0.36, 1.12, 0x2f2a27);
     function ejes(o, L, G, r) {
       return L.map(x => {
         const m = new T.Mesh(G, VC);
@@ -786,71 +798,32 @@ const HORNOM = (() => {
         return m;
       });
     }
-    function locomotora() {   // mira hacia +X
-      const o = new T.Group(), L = [], NG = 0x202428, LT = 0xb08a3a;
-      L.push([cil(0.68, 4.6, 22), NG, [0.7, 1.95, 0], [0, 0, PI / 2]], [cil(0.74, 1.1, 22), 0x17191b, [3.2, 1.95, 0], [0, 0, PI / 2]], [cil(0.62, 0.12, 20), 0x2c3034, [3.8, 1.95, 0], [0, 0, PI / 2]]);
-      for (const x of [-1, 0.2, 1.4, 2.6]) L.push([cil(0.7, 0.07, 22), LT, [x, 1.95, 0], [0, 0, PI / 2]]);
-      L.push([new T.CylinderGeometry(0.3, 0.2, 1, 14), 0x141516, [3.2, 3.1, 0]], [cil(0.34, 0.14, 14), LT, [3.2, 3.6, 0]], [cil(0.32, 0.55, 16), NG, [1.2, 2.8, 0]],
-        [new T.SphereGeometry(0.32, 14, 6, 0, TAU, 0, PI / 2), NG, [1.2, 3.07, 0]], [cil(0.24, 0.4, 14), LT, [-0.2, 2.75, 0]]);
-      L.push([cil(0.2, 0.26, 14), 0xd9d2bd, [3.7, 2.85, 0], [0, 0, PI / 2]], caja(0.1, 0.3, 0.1, NG, 3.6, 2.6, 0));   // el farol
-      L.push(caja(7, 0.26, 1.5, 0x17191b, 0.6, 1.15, 0), caja(0.24, 0.5, 2.1, ROJ, 4.2, 1.05, 0));
-      for (const z of [-1, 1]) L.push([cil(0.14, 0.3, 12), NG, [4.45, 1.05, z * 0.7], [0, 0, PI / 2]], caja(1.1, 0.5, 0.4, NG, 3.1, 0.75, z * 0.86), caja(5.4, 0.07, 0.4, 0x3a3d40, 0.8, 1.42, z * 0.9),
-        caja(0.07, 1.7, 1.15, NG, -1.65, 2.2, z * 0.5), caja(1.5, 1, 0.08, NG, -2.35, 1.75, z * 1), caja(0.1, 0.9, 0.08, NG, -3.05, 2.7, z), bar([-1.6, 2.3, z * 0.8], [3.6, 2.3, z * 0.76], 0.025, LT, 5));
-      L.push(caja(2, 0.1, 2.3, 0x17191b, -2.35, 3.2, 0), caja(1.5, 0.1, 2, OX, -2.35, 1.3, 0));
-      // el ténder, con su carbón
-      L.push(caja(3.3, 1.2, 1.9, NG, -5.3, 1.75, 0), caja(3.3, 0.2, 1.6, 0x17191b, -5.3, 1, 0), caja(0.2, 0.4, 2, ROJ, -7, 1, 0), [new T.SphereGeometry(1, 12, 5, 0, TAU, 0, PI / 2), 0x111112, [-5.2, 2.3, 0], [0, 0, 0], [1.4, 0.5, 0.8]]);
-      pon(L, o);
-      const G = ejes(o, [2, 0.85, -0.3, -1.45], RM, 0.56), Gc = ejes(o, [3.4, -4.5, -6.1], RC, 0.36), bi = [-1, 1].map(z => {
-        const m = new T.Mesh(mergeParts([caja(3.7, 0.12, 0.07, 0xa9a397, 0.28, 0, 0), bar([0.85, 0, 0.06], [3.1, 0.1, 0.06], 0.05, 0xa9a397, 6)]), VC);
-        o.add(m);
-        return { m, z };
-      });
-      o.rueda = d => {
-        const a = d / 0.56;
-        for (const m of G) m.rotation.z = -a;
-        for (const m of Gc) m.rotation.z = -d / 0.36;
-        for (const b of bi) {
-          const w = -a + (b.z > 0 ? PI / 2 : 0);
-          b.m.position.set(Math.cos(w) * 0.26, 0.75 + Math.sin(w) * 0.26, b.z * 0.68);
-        }
-      };
-      o.rueda(0);
-      o.humo = [3.2, 3.8];
-      return o;
-    }
-    const tolvaG = (() => {   // la tolva de mineral, con las bocas por abajo
-      const L = [], c = 0x4a3630, W = 1.05, S_ = [[-2.4, 3], [2.4, 3], [2.4, 2.3], [0.9, 1.05], [-0.9, 1.05], [-2.4, 2.3]], F = new T.Shape(S_.map(p => new T.Vector2(...p)));
-      for (const z of [-W, W]) L.push([new T.ExtrudeGeometry(F, { depth: 0.06, bevelEnabled: false }), c, [0, 0, z - 0.03]]);
-      for (const x of [-1, 1]) L.push(caja(0.07, 0.72, 2 * W, c, x * 2.4, 2.65, 0), caja(0.07, 1.98, 2 * W, 0x3b2b26, x * 1.65, 1.68, 0, 0, -x * 0.876), caja(0.14, 1.7, 0.14, NEG, x * 2.35, 1.9, 0.95), caja(0.14, 1.7, 0.14, NEG, x * 2.35, 1.9, -0.95),
-        caja(0.4, 0.24, 1.7, NEG, x * 2.55, 0.95, 0));
-      for (const x of [-0.8, 0.8]) for (const z of [-W - 0.05, W + 0.05]) L.push(caja(0.09, 1.5, 0.08, 0x3b2b26, x, 2.2, z));
-      L.push(caja(5, 0.2, 0.9, NEG, 0, 0.92, 0), bar([2.6, 0.95, 0], [3.2, 0.95, 0], 0.06, NEG, 6), bar([-2.6, 0.95, 0], [-3.2, 0.95, 0], 0.06, NEG, 6));
-      return mergeParts(L);
-    })();
-    const tren = H.tren = new T.Group(), loco = locomotora();
+    const tren = H.tren = new T.Group(), loco = TREN.locomotora();
     loco.position.x = 7.6;
     tren.add(loco);
     tren.rotation.y = PI / 2;
     tren.position.set(VIA_T, 0, 10);   // las tolvas, delante de los silos; pon(d): metros que le faltan para llegar (o que ya se ha pasado, en negativo)
     H.tolvas = [-6, 0, 6].map((x, i) => {
-      const o = new T.Group(), m = new T.Mesh(tolvaG, VC), k = new T.Mesh(monton, MAT(COLM[[1, 2, 0][i]], 1, 0));
-      m.castShadow = m.receiveShadow = true;
-      k.position.y = 2.6;
-      o.add(m, k);
-      o.ej = ejes(o, [-1.7, 1.7], RC, 0.36);
+      const o = TREN.tolva(), k = new T.Mesh(TREN.carga(), MAT(COLM[[1, 2, 0][i]], 1, 0, { vertexColors: true, flatShading: true }));
+      const base = new T.Mesh(monton, k.material);   // lo de debajo, macizo
+      k.castShadow = k.receiveShadow = true;
+      o.add(k, base);
       o.position.x = x - 6;
       tren.add(o);
       return { o, q: [1, 2, 0][i], llena(s) {
-        k.visible = s > 0.02;
-        k.scale.set(2.2, 0.2 + 0.75 * s, 0.98);
-        k.position.y = 1.5 + 1.25 * s;
+        k.visible = base.visible = s > 0.02;
+        const y = 1.5 + 1.3 * s, l = y > 2.3 ? 1 : lerp(0.45, 1, (y - 1.1) / 1.2);   // la tolva se estrecha hacia abajo
+        k.position.y = y;
+        k.scale.set(l, 0.5 + 0.5 * s, 1);
+        base.position.y = y - 0.08;
+        base.scale.set(2.2 * l, 0.1 + 0.4 * s, 0.98);
       } };
     });
     tren.position.z = 4;
     H.ponTren = d => {
       tren.position.z = 4 + d;
       loco.rueda(-d);
-      for (const t of H.tolvas) for (const e of t.o.ej) e.rotation.z = d / 0.36;
+      for (const t of H.tolvas) t.o.rueda(-d);
       tren.visible = Math.abs(d) < 106;
     };
     g.add(tren);
@@ -881,7 +854,7 @@ const HORNOM = (() => {
         if (c) b.material.color.set(c);
       } };
     };
-    const convoy = new T.Group(), lo2 = locomotora();
+    const convoy = new T.Group(), lo2 = TREN.locomotora();
     convoy.rotation.y = PI / 2;
     lo2.position.set(11.6, 0, 0);
     convoy.add(lo2);
@@ -1020,5 +993,5 @@ const HORNOM = (() => {
     H.pote.llena(0);
     return H;
   }
-  return { portada, pintaFabrica, ANCHO, O, CAJAS, CIRC, libre, crea, skipEn, TOLVA, SK0, SK1, radio };
+  return { sucio: (m, k, clave) => (mats(), SUCIO(m, k, clave)), portada, pintaFabrica, ANCHO, O, CAJAS, CIRC, libre, crea, skipEn, muro: () => mats().VL, hierro: () => mats().VC, TOLVA, SK0, SK1, radio };
 })();

@@ -1,6 +1,6 @@
 // PRUEBA RÁPIDA: abre el juego en un Chrome invisible, entra, viaja, se sube a todo y mira si hay errores. No instala nada (Node 22 o más y Chrome).
 //   node pruebas/jugar.mjs                 una partida que lo prueba todo, en dos pestañas a la vez (unos minutos);  --fila, en una sola
-//   node pruebas/jugar.mjs --solo motos,padel   solo esos trozos: mandos, buggys, motos, padel, pico, vuelve (salir de Chrome y volver) o puerto
+//   node pruebas/jugar.mjs --solo motos,padel   solo esos trozos: mandos, buggys, motos, padel, pico, muelle, vuelve (salir de Chrome y volver) o puerto
 //   node pruebas/jugar.mjs --iphone        como --movil, pero con lo que se quita en los móviles de poca memoria (FLOJO)
 //   node pruebas/jugar.mjs --movil         lo mismo con pantalla, dedo y ajustes de móvil (no imita su potencia)
 //   node pruebas/jugar.mjs --lento         conexión lenta: retiene los últimos archivos uno a uno y entra a jugar sin ellos (unos minutos)
@@ -162,6 +162,9 @@ async function empieza() {
     ['salir del minigolf', `IN.kb.Enter=true`, 900, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible&&!MINIGOLF.S.on&&canWalk(R.x,R.z))`],
     ['cruzar la puerta del Alto Horno', `HORNO.llega();HORNO.entra()`, 9000, `HORNO.dentro()&&WK.ph==='horno'&&HORNO.S.f===0&&riderRoot.parent===HORNO.H().sc`],
     ['Alto Horno: la colada entera', `{const S=HORNO.S,b=IN.btn;window.__hf=[];window.__hi=setInterval(()=>{const P=HORNO.PASOS[S.f];S.ci=null;S.t+=.35;if(!__hf.includes(S.f))__hf.push(S.f);if(S.f===0&&__hf.length>7){clearInterval(__hi);b.jump=false;return}if(P.p&&!S.e){R.x=2000+P.p[0];R.z=2400+P.p[1]}b.jump=!S.e&&(P.man?S.f!==3||S.temp<1030:!b.jump)},60)}`, 60000,`__hf.length===8&&HORNO.S.f===0&&HORNO.S.coladas===1`],
+    ['Alto Horno: ocupar el puesto de un obrero y hacer su faena', `{const b=IN.btn;let f;window.__of=0;HORNOF.S.hechas=0;window.__hi=setInterval(()=>{HORNO.S.ci=null;
+      f=f||HORNOG.FIG.find(q=>q.w.of==='pala');if(!f)return;if(!HORNOF.on&&!HORNOF.S.hechas){R.x=f.x+.9;R.z=f.z+.9;b.jump=!b.jump&&HORNO.S.hov&&!!HORNO.S.hov.of;}else{__of=__of||(HORNOF.on&&!!f.cede&&HORNOF.S.yo.ap.parent===body);b.jump=HORNOF.on}},80)}`, 17000,
+      `(clearInterval(__hi),IN.btn.jump=false,__of&&HORNOF.S.hechas===1&&!HORNOF.on&&!HORNOG.FIG.some(f=>f.cede))`],
     ['volver del Alto Horno', `IN.btn.jump=false;clearInterval(__hi);IN.btn.exit=true`, 2600, `(IN.btn.exit=false,WK.ph==='free'&&riderRoot.parent===scene&&Math.hypot(R.x-HORNO.D0.x,R.z-HORNO.D0.z)<30&&canWalk(R.x,R.z))`],
     ['saltar la valla del paseo', `setPh('free');landAt(...PASEO.at(100,-6.75));R.h=WK.cy=Math.atan2(-.3467,-.938);setTimeout(()=>{IN.btn.exit=true;setTimeout(()=>{IN.btn.exit=false},120)},900)`, 3200,
       `WK.ph==='free'&&PASEO.de(R.x,R.z)[1]<-7.6&&canWalk(R.x,R.z)`],
@@ -195,7 +198,7 @@ async function empieza() {
     ['por debajo del Pantalán en pádel, de lado a lado', `setPh('free');setMode('sup');sailAt(PIER.x+PIER.ax*1089-PIER.az*14,PIER.z+PIER.az*1089+PIER.ax*14);R.h=Math.atan2(-PIER.ax,PIER.az);R.v=3;IN.kb.KeyW=IN.kb.ShiftLeft=true`, 9500,
       `(IN.kb.KeyW=IN.kb.ShiftLeft=false,(R.z-PIER.z)*PIER.ax-(R.x-PIER.x)*PIER.az<-6)`],
     ['el remolque tirado: viene uno en quad, lo engancha y se lo lleva', `{const [a,b]=nearestSpot(-2300,30,(x,z)=>canWalk(x,z)&&groundC(x,z)===G_.SAND,200),x=REM.zod.tr2,p={x:a+16,z:b,h:2.6};landAt(a,b);REM.zod.onT=true;Object.assign(x,p,{tug:-1,va:null,n:x.n+1,tir:24});Object.assign(REM.zod,p,{n:(REM.zod.n||0)+1});window.__ar=0;const T=setInterval(()=>{if(x.tug>=0&&ARR.S.f===5){__ar=1;clearInterval(T)}},100)}`, 45000, `__ar===1`],
-    ['todo lo que se conduce tiene quien lo devuelva', ``, 300, `CARS.every(c=>c.apa||c.pol||c.ctl||c.papel||RCG.L.some(q=>q.c===c))`],
+    ['todo lo que se conduce tiene quien lo devuelva', ``, 300, `CARS.every(c=>c.apa||c.pol||c.ctl||c.papel||c.sola!==undefined||RCG.L.some(q=>q.c===c))`],
     ['el velero, al devolver el timón lejos, vuelve navegando y sin saltos', `KET.salta();KET.S.anc=null;KET.on.seat&&KET.timon();KET.put(900,-620);KET.S.v=4;KET.S.anc=null;KET.on.seat||KET.timon();window.__kv=0;let a=KET.S,p=[a.x,a.z],t=GAME.t;window.__ki=setInterval(()=>{const d=GAME.t-t;if(d>.05){__kv=Math.max(__kv,Math.hypot(a.x-p[0],a.z-p[1])/d);p=[a.x,a.z];t=GAME.t}},100)`, 6000, `(clearInterval(__ki),__kv>1&&__kv<9&&KET.on.seat>0&&!KET.S.moor)`],
     ['la pareja de la torre 1 habla con el socorrista', `setPh('free');landAt(-876,-81)`, 5000, `!!PAREJA.F.v&&!!PAREJA.F.m&&PAREJA.Q.i>=0`],
     ['coches aparcados: uno de cada cinco se coge', `if(PL.on)pierQuit();setPh('free');{const p=URB.libres.find(p=>p.k<3&&!p.us&&p.x<-1300&&p.x>-1450),q=nearestSpot(p.x-Math.sin(p.h)*2,p.z+Math.cos(p.h)*2,canWalk,9);window.__pl=p;landAt(...q)}
@@ -353,6 +356,7 @@ async function menus() {
   await pico();
   await vuelve();
   await puerto();
+  await muelle();
   if (errores.length > antes) di(false, 'menús y equipos sin errores', [...new Set(errores.slice(antes))].join(' · '));
 }
 
@@ -603,7 +607,26 @@ async function mandos() {
   }
 }
 
-const TROZOS = { mandos, minis, buggys, motos, padel, pico, vuelve, puerto };
+async function muelle() {   // el muelle de tierra adentro, el tren y la puerta del alto horno
+  for (const [n, haz, ms, mira] of [
+    ['muelle nuevo: se anda por él, y sus naves y la valla no se atraviesan', `setPh('free');landAt(1745,905)`, 1500,
+      `R.x>1700&&R.z>880&&[[1600,700],[1745,905],[1800,985],[1950,945],[2065,1040],[2110,960],[1690,740]].every(p=>canWalk(...p))&&![[1590,860],[1841,988],[1460,800],[1700,1020],[2140,1110]].some(p=>canWalk(...p))`],
+    ['el mapa grande te lleva allí', `landAt(1500,300);travel(1900,985)`, 1200, `Math.hypot(R.x-1900,R.z-985)<30`],
+    ['el tren llega, para ante la puerta y los portones se abren', `HORNO.llega();{const c=MUTREN.CICLO,t=Date.now()/1000%c;MUTREN.S.desfase=MUTREN.PARA/8+3-t}`, 4500,
+      `MUTREN.S.par>0&&MUTREN.tren().v[0].m.visible&&MUTREN.tren().v.length>3`],
+    ['y pasa por dentro de la nave', `MUTREN.S.desfase+=19`, 2600, `MUPUERTA.bocas[0].k>.9&&MUTREN.S.v>4&&MUTREN.S.s>MUTREN.SA`],
+    ['al cruzar el arco andando se está en 1965', `MUTREN.S.desfase+=60;{const p=MUPUERTA.puertas[0];landAt(p.x+Math.cos(p.h)*1.5,p.z+Math.sin(p.h)*1.5);WK.cy=R.h=p.h+Math.PI;setTimeout(()=>{IN.kb.KeyW=true},1200)}`, 12000,
+      `(IN.kb.KeyW=false,HORNO.dentro()&&WK.ph==='horno')`],
+    ['y al volver, fuera y mirando a la calle', `HORNO.deja()`, 2600, `WK.ph==='free'&&Math.hypot(R.x-HORNO.D0.x,R.z-HORNO.D0.z)<9&&canWalk(R.x,R.z)&&!HORNO.S.on`],
+    ['los camiones paran en el paso a nivel', `MUTREN.S.desfase=0`, 300, `(()=>{const c=MUTREN.cruces[3],S=MUTREN.S,g={...S};S.s=c.s+5;S.par=0;const a=MUTREN.corta(c.x,c.z);S.s=c.s-300;const b=MUTREN.corta(c.x,c.z);Object.assign(S,g);return a&&!b})()`],
+  ]) {
+    await js(haz);
+    await espera(ms);
+    const ok = await js(`return ${mira}`);
+    di(ok, n, ok ? '' : "no ha pasado lo esperado: " + await js(`return [WK.ph,R.x.toFixed(0),R.z.toFixed(0),window.__MTR&&JSON.stringify(MUTREN.S)].join(' ')`));
+  }
+}
+const TROZOS = { muelle, mandos, minis, buggys, motos, padel, pico, vuelve, puerto };
 return empieza();
 }
 async function mitades() {

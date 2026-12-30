@@ -115,6 +115,6 @@ const CARPAS = (() => {
     const a = x - p.x, b = z - p.z, C = Math.cos(r), S = Math.sin(r);
     return Math.abs(a * C - b * S) < W / 2 && Math.abs(a * S + b * C) < D / 2;
   });
-  return { L: T_, g, dentro };
+  return { L: T_, g, dentro, GEO, MON, VC };
 })();
 window.__CRP = CARPAS;

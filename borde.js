@@ -10,15 +10,15 @@ const BORDE = (() => {
   const Z = 633, X0 = -2552, X1 = 2551;
   // de la playa del norte, por detrás del pueblo y de los muelles, hasta la punta del sur
   // (detrás del circuito de minimotos se aparta: la calle de Córcega y sus casas quedan dentro)
-  const L = [[X0, -40], [X0, Z], [545, Z], [545, 650], [712, 650], [712, Z], [1641, Z], [1642, 923], [2152, 1099], [2170, 1060], [X1, 1060], [X1, -140]];
+  const L = [[X0, -40], [X0, Z], [545, Z], [545, 650], [712, 650], [712, Z], ...PLANOM.VALLA, [X1, 1060], [X1, -140]];
   // las puertas: [x, z, media anchura, rumbo de la valla]
-  const PUERTA = [[1558, Z, 7, 0], [1790, 974.1, 9, 0.3323], [2301, 1060, 9, 0]];
+  const { PUERTA, PASO: TREN_ } = PLANOM;   // y los dos huecos por los que pasa el tren
   const ZONA = [[X0, -5000], ...L.slice(1, -1), [X1, -5000]];
   const dentro = (x, z) => {
     if (x > X0 + 0.5 && x < X1 - 0.5 && z < Z - 0.5) return true;
     return CASAS.dentro(ZONA, x, z);
   };
-  const enPuerta = (x, z) => PUERTA.some(([a, b, m]) => Math.hypot(x - a, z - b) < m);
+  const enPuerta = (x, z) => [...PUERTA, ...TREN_].some(([a, b, m]) => Math.hypot(x - a, z - b) < m);
 
   // =====================================================================================
   //  LA MALLA, en tramos de 3 m pegados al suelo
