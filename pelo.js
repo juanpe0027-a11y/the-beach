@@ -26,7 +26,7 @@ function ponPelo(h, o) {
   // ---- la piel: fuera el cuadrado oscuro de las sienes, y la raíz del color del pelo
   m1.name = 'piel'; const cara = /tCara/.test(String(prev)); m1.onBeforeCompile = s => { prev.call(base, s); s.uniforms.uPelC = C; s.fragmentShader = 'uniform vec3 uPelC;\n' + PELO_GL + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
     { vec2 p = vMapUv * 1024.0; float a = abs(p.y - 527.0); if (p.x > 640.0 && p.x < 935.0 && p.y > 170.0 && p.y < 890.0) {
-      float l = dot(texture2D(map, vMapUv).rgb, vec3(0.3, 0.6, 0.1)), M = peM(p, l); vec2 q = vec2(806.0 + 8.0 * peN(p * 0.05), 527.0 + sign(p.y - 527.0) * (22.0 + a * 0.16)) / 1024.0; vec3 pi = diffuse * texture2D(map, q, 3.0).rgb;
+      float l = dot(texture2D(map, vMapUv).rgb, vec3(0.3, 0.6, 0.1)), M = peM(p, l); vec2 q = vec2(806.0 + 8.0 * peN(p * 0.05), 527.0 + clamp((p.y - 527.0) / 16.0, -1.0, 1.0) * (22.0 + a * 0.16)) / 1024.0; vec3 pi = diffuse * texture2D(map, q, 3.0).rgb;
       ${cara ? `{ vec2 f = vec2(1.0 - (q.y * 700.0 - 262.0) / 200.0, (q.x * 700.0 - 480.0) / 220.0); pi = mix(pi, diffuse * texture2D(tCara, vec2(f.x, 1.0 - f.y), 3.0).rgb, kCara); }` : ''}
       pi *= 0.96 + 0.08 * peN(p * 0.8); float osc = 1.0 - smoothstep(0.35, 0.8, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) / max(0.001, dot(pi, vec3(0.3, 0.6, 0.1)))), z = 1.0 - smoothstep(150.0, 172.0, a);
       float fr = z * max(smoothstep(0.0, 13.0, a - mix(40.0, 64.0, smoothstep(826.0, 846.0, p.x))) * (1.0 - smoothstep(842.0, 862.0, p.x)), 1.0 - smoothstep(786.0, 812.0, p.x)); diffuseColor.rgb = mix(diffuseColor.rgb, pi, fr);

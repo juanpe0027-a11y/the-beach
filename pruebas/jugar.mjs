@@ -680,7 +680,54 @@ async function muelle() {   // el muelle de tierra adentro, el tren y la puerta 
     di(ok, n, ok ? '' : "no ha pasado lo esperado: " + await js(`return [WK.ph,R.x.toFixed(0),R.z.toFixed(0),window.__MTR&&JSON.stringify(MUTREN.S)].join(' ')`));
   }
 }
-const TROZOS = { paramotor, muelle, mandos, minis, buggys, motos, padel, pico, vuelve, puerto };
+// el espigón del puerto, los muelles, la cucaña, la pesca desde tierra y el muro de la desembocadura
+async function espigon() {
+  const boton = async () => { await js('IN.btn.exit=true'); await espera(160); await js('IN.btn.exit=false'); await espera(120); };
+  // desde cualquier punto del agua pegado a un muelle o a las piedras hay por dónde salir
+  const sin = JSON.parse(await js(`const E=ESPIGON,g=[R.x,R.z,R.h],mal=[];let n=0;const pr=(x,z,w)=>{if(!NAD.agua(x,z)||groundH(x,z)>-.75)return;n++;Object.assign(R,{x,z,h:0});if(!BRINCO.orilla())mal.push(w+':'+(x|0)+','+(z|0))};
+    E.QUAI.forEach((q,i)=>{for(let u=1;u<q.L-1;u+=4)for(const v of [-1.2,-.6])pr(q.a[0]+q.c*u+q.s*v,q.a[1]+q.s*u-q.c*v,'muelle'+i)});
+    for(const [L,w] of [[E.EJE,'espigon'],[E.DIQUE,'dique']])for(let d=4;d<L.L-4;d+=12)for(const s of [1,-1]){for(let v=4;v<40;v+=.5){const [x,z]=L.en(d,s*v);if(NAD.agua(x,z)&&groundH(x,z)<-.75&&!BRINCO.busca.x){pr(x,z,w);break}}}
+    [R.x,R.z,R.h]=g;return JSON.stringify([n,mal])`));
+  di(sin[0] > 60 && sin[1].length < 3, 'del agua se sale por todos los muelles y por las piedras', sin[0] + ' sitios; sin salida: ' + sin[1].slice(0, 12).join(' '));
+  await js(`setPh('free');{const q=ESPIGON.QUAI[0],u=24,v=-1;NAD.entra(q.a[0]+q.c*u+q.s*v,q.a[1]+q.s*u-q.c*v,0,'',0)}`); await espera(2600); await boton();
+  di(await hasta(`WK.ph==='free'&&R.y>1.5&&canWalk(R.x,R.z)`, 4000), 'el botón sube del agua al muelle', await js(`return [WK.ph,R.y].join()`));
+  // de las piedras al camino, trepando
+  await js(`{const [x,z]=ESPIGON.EJE.en(ESPIGON.INI+150,21);NAD.entra(x,z,0,'',0);const [a,b]=ESPIGON.EJE.en(ESPIGON.INI+150,9);WK.cy=R.h=Math.atan2(b-z,a-x);window.__tr=setInterval(()=>{const [a,b]=ESPIGON.EJE.en(ESPIGON.INI+150,10);WK.cy=Math.atan2(b-R.z,a-R.x);IN.kb.KeyW=true;IN.btn.exit=!IN.btn.exit},420)}`);
+  di(await hasta(`WK.ph==='free'&&R.y>2&&ESPIGON.EJE.de(R.x,R.z)[1]<12`, 25000), 'del mar al camino, trepando por las piedras', await js(`return [WK.ph,R.y.toFixed(1),ESPIGON.EJE.de(R.x,R.z)[1].toFixed(1)].join()`));
+  await js(`clearInterval(__tr);IN.kb={};IN.btn.exit=false;setPh('free')`);
+  // el coche y la moto, por encima
+  for (const [n, c] of [['el coche', 'CARS.find(c=>!c.K.cross&&!c.K.mini&&!c.K.quad&&!c.K.pol&&c.K.l>1)'], ['la moto', 'MOTOX.L[1]']]) {
+    await js(`setPh('free');R.state='walk';{const c=${c},p=ESPIGON.EJE.en(ESPIGON.INI+20,0);window.__c0=[c.x,c.z,c.h];Object.assign(c,{x:p[0],z:p[1],h:p[2],vh:p[2],v:6,st:0,off:false,used:true,seat:1});CAR=c;settleCar(-1);setPh('drive');
+      window.__co=setInterval(()=>{const [d]=ESPIGON.EJE.de(c.x,c.z),q=ESPIGON.EJE.en(d+9,0);IN.L.x=clamp(angDiff(c.h,Math.atan2(q[1]-c.z,q[0]-c.x))*2.2,-1,1);IN.btn.gas=c.v<13},16)}`);
+    di(await hasta(`ESPIGON.EJE.de(CAR.x,CAR.z)[0]>ESPIGON.INI+190&&CAR.v>5`, 30000), n + ' va por encima del espigón', await js(`return [CAR.K.n,WK.ph,CAR.x|0,CAR.z|0,CAR.v.toFixed(1)].join()`));
+    await js(`clearInterval(__co);IN.btn.gas=false;IN.L.x=0;CAR.v=0;setPh('free');[CAR.x,CAR.z,CAR.h]=__c0;settleCar(-1)`);
+  }
+  // la cucaña: sin equilibrio se cae; equilibrándose se llega, y lanzándose se coge la bandera
+  await js(`landAt(...CUCANA.en(-.6))`); await espera(5500);
+  di(await js(`return CUCANA.letrero()==='SUBIR AL PALO'`), 'al pie del palo pone subir'); await boton();
+  di(await hasta(`WK.ph==='cucana'`, 2000), 'se sube al palo'); await js('IN.btn.jump=true');
+  di(await hasta(`WK.ph!=='cucana'`, 26000), 'sin guardar el equilibrio, al agua'); await js('IN.btn.jump=false');
+  let g = 0; const dd = [];
+  for (let i = 0; i < 4; i++) {
+    await js(`setPh('free');R.state='walk';landAt(...CUCANA.en(-.6))`); await espera(900); await boton();
+    await js(`window.__s0=R.score;window.__eq=setInterval(()=>{const S=CUCANA.S;if(WK.ph!=='cucana'||S.f!==1)return;IN.btn.jump=true;IN.L.x=clamp(-S.b*2.6-S.vb*.7,-1,1);if(S.d>CUCANA.L-3.4)IN.btn.exit=true},150)`);
+    await hasta(`WK.ph!=='cucana'`, 26000); if (await js('return R.score>=__s0+500')) g++; dd.push(await js('return CUCANA.S.d.toFixed(1)'));
+    await js('clearInterval(__eq);IN.btn.jump=IN.btn.exit=false;IN.L.x=0');
+  }
+  di(g > 0, 'con equilibrio y lanzándose, se coge la bandera', g + ' de 4: ' + dd.join(' '));
+  // pescar desde el camino
+  await js(`setPh('free');{const e=ESPIGON.EJE.en(ESPIGON.INI+100,11),f=ESPIGON.EJE.en(ESPIGON.INI+100,20);landAt(...e);R.h=WK.cy=Math.atan2(f[1]-e[1],f[0]-e[0])}`);
+  di(await hasta(`!document.getElementById('bPti').hidden`, 4000), 'en el camino sale el botón de pescar'); await js(`document.getElementById('bPti').click()`); await espera(400);
+  await js('PESTI.pulsa(true)'); await espera(500); await js('PESTI.pulsa(false)');
+  di(await hasta('PESTI.F.st===5', 14000), 'pica'); await espera(300); await js(`PESTI.pulsa(true);window.__re=setInterval(()=>{PESTI.F.btn=PESTI.F.ten<.6},60)`);
+  di(await hasta('PESTI.F.st===7||PESTI.F.st===1', 70000) && await js('return PESTI.F.st===7'), 'y se saca sin romper el sedal', await js('return JSON.stringify([PESTI.F.st,PESTI.F.k,PESTI.F.kg])'));
+  await js(`clearInterval(__re);PESTI.guarda()`); await espera(300); di(await js(`return WK.ph==='free'&&$('pesAcc').hidden`), 'se guarda la caña');
+  // el muro y el vado
+  await js(`landAt(...ACEQUIA.l.en(39,-8))`); await espera(1200); await boton(); di(await hasta(`WK.ph==='muro'`, 1500), 'te sientas en el muro'); await espera(900); await boton();
+  di(await hasta(`WK.ph==='free'`, 1500), 'y te levantas');
+  di(await js(`const l=ACEQUIA.l;let ok=true;for(let v=-9;v<9;v+=.5)ok=ok&&canWalk(...l.en(76,v));return ok`), 'la acequia se cruza por la playa');
+}
+const TROZOS = { espigon, paramotor, muelle, mandos, minis, buggys, motos, padel, pico, vuelve, puerto };
 return empieza();
 }
 async function mitades() {

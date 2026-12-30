@@ -14,15 +14,18 @@ function inland(x, z) {
   for (let k = 0; k < 16; k++) { const a = k / 16 * TAU, h = clamp(groundH(x + Math.cos(a) * 14, z + Math.sin(a) * 14), -2, 1.5); sx += Math.cos(a) * h; sz += Math.sin(a) * h; }
   return Math.abs(sx) + Math.abs(sz) < 1e-3 ? Math.PI / 2 : Math.atan2(sz, sx);
 }
-function canWalk(x, z) {
-  const c = groundC(x, z); if (c === G_.BUILD || c === G_.ROCK || c === G_.BASIN || groundH(x, z) < -0.8 || urbSolid(x, z) || MCIR.corta(x, z) || !BORDE.dentro(x, z)) return false;
+// trepa: true solo para el jugador, que puede ir por encima de las piedras (los demás dan la vuelta)
+function canWalk(x, z, trepa) {
+  const c = groundC(x, z); if (trepa && c === G_.SEA && ESPIGON.piedra(x, z) > -0.7) return true;
+  if (c === G_.BUILD || c === G_.ROCK && !trepa || c === G_.BASIN || (trepa ? PISA(x, z) : groundH(x, z)) < -0.8 || urbSolid(x, z) || MCIR.corta(x, z) || !BORDE.dentro(x, z)) return false;
   if (!inCar() && inCarBox(x, z, 0.25) || WK.ph === 'geton' && inCarBox(x, z, 0.1)) return false;
   for (const o of OBST) { const dx = o[0] - x, dz = o[1] - z; if (Math.abs(dx) < 5 && dx * dx + dz * dz < (o[2] + 0.28) ** 2) return false; }
   return !(WK.ph === 'free' && (enAuto(x, z, 0.15) || psSolid(x, z) || window.__TR && TR.solido(x, z) || TERRAZA.solido(x, z)));
 }
 // un paso en la dirección a: si hay algo delante, resbala por el lado
+const escalon = (x, z) => (groundC(x, z) === G_.ROCK || ESPIGON.pasa(x, z)) && PISA(x, z) - R.y > (groundC(x, z) === G_.ROCK && ESPIGON.piedra(x, z) > -5 ? 1 : 0.66);   // demasiado alto para subirlo andando: hay que trepar (salto-pie.js)
 function stepTo(a, d) {
-  for (const k of [0, 0.5, -0.5, 1.0, -1.0, 1.45, -1.45]) { const x = R.x + Math.cos(a + k) * d, z = R.z + Math.sin(a + k) * d; if (canWalk(x, z) || !canWalk(R.x, R.z)) { R.x = x; R.z = z; WK.stuck = 0; return a + k; } }
+  for (const k of [0, 0.5, -0.5, 1.0, -1.0, 1.45, -1.45]) { const x = R.x + Math.cos(a + k) * d, z = R.z + Math.sin(a + k) * d; if (canWalk(x, z, true) && !escalon(x, z) || !canWalk(R.x, R.z, true)) { R.x = x; R.z = z; WK.stuck = 0; return a + k; } }
   WK.stuck += 1; return a;
 }
 // ¿es un hueco cerrado entre vehículos? Se recorre lo que se puede andar desde ahí: si son menos de cuatro metros cuadrados, no hay salida
@@ -163,9 +166,9 @@ function updateWalk(dt, S) {
     const near = !item && !car && dg < 3.2; WK.near = near; const col = WK.col = !near && !item && window.__CTL && CTL.turno() || (near || car || item || WK.ps && VID.rol() !== 'poli' || WK.ns ? null : TR.blanco());   // alguien a mano: colleja
     WK.ky = near || item || car || WK.ps || WK.ns ? null : KAY.cerca();
     if (m > 0.12) { dir = WK.cy + Math.atan2(ix, iy) + MAREO.gira * 0.85; const run = k.ShiftLeft || k.ShiftRight || IN.btn.corre || IN.btn.jump && !near && !item && !((col || WK.obj) && !WK.press) || m > 0.97 && IN.L.on && WK.push > 1.2; want = run ? 4.3 : 0.5 + 1.25 * m; WK.push = m > 0.97 ? (WK.push || 0) + dt : 0; if (WK.camT > 1.2) WK.cy += angDiff(WK.cy, dir) * clamp(dt * 0.9, 0, 1) * (Math.abs(angDiff(WK.cy, dir)) < 2.2 ? smooth(0.22, 0.6, Math.abs(ix)) : 0); }
-    const deep = groundH(R.x, R.z); if (deep < -0.15) want *= 0.62;   // por el agua se anda más despacio
-    if (want > 0.3 && deep < -0.55 && !marAt(R.x, R.z)) { const x = R.x + Math.cos(dir) * 0.7, z = R.z + Math.sin(dir) * 0.7; if (groundH(x, z) < -0.78 && NAD.agua(x, z)) { NAD.entra(R.x, R.z, dir, 'A NADAR', 0); return; } }   // donde cubre, nada
-    const sube = !!(IN.btn.exit || k.Enter), se = sube && !WK.pe && WK.t > 0.25; WK.pe = sube; if (se) { if (WK.ps) { SH.empieza(WK.ps); return; } if (WK.ns) { beginSled(WK.ns); return; } if (WK.ky) { KAY.coge(WK.ky); return; } if (car) { beginCar(); WK.press = true; return; } if (window.__VAL && VALLAS.salta()) return; }   // el botón naranja: subir, o saltar la valla
+    const deep = PISA(R.x, R.z); if (deep < -0.15) want *= 0.62;   // por el agua se anda más despacio
+    if (want > 0.3 && deep < -0.55 && !marAt(R.x, R.z)) { const x = R.x + Math.cos(dir) * 0.7, z = R.z + Math.sin(dir) * 0.7; if (PISA(x, z) < -0.78 && NAD.agua(x, z)) { NAD.entra(R.x, R.z, dir, 'A NADAR', 0); return; } }   // donde cubre, nada
+    const sube = !!(IN.btn.exit || k.Enter), se = sube && !WK.pe && WK.t > 0.25; WK.pe = sube; if (se) { if (WK.ps) { SH.empieza(WK.ps); return; } if (WK.ns) { beginSled(WK.ns); return; } if (WK.ky) { KAY.coge(WK.ky); return; } if (car) { beginCar(); WK.press = true; return; } if (window.__VAL && VALLAS.salta()) return; if (window.__CUC && CUCANA.pulsa() || window.__MUR && MURO.pulsa()) return; if (window.__BRI && BRINCO.pulsa()) return; }   // el botón naranja: subir, o saltar la valla
     const act = IN.btn.jump || k.Enter; if (act && !WK.press) { if (near) { beginBack(); fija(null); WK.pe = true; } else if (item) takeItem(item); else if (col) VID.actua(col); else if (WK.obj) VID.coge(WK.obj); } WK.press = act; if (WK.sl > 0) want = 0; if (WK.gp > 0.5) want = Math.min(want, 0.6);
   } else if (WK.ph === 'go') {
     if (kite && t <= dt * 1.5 && window.__KTR) KITERS.llama(WK.ks.p);
@@ -206,7 +209,7 @@ function updateWalk(dt, S) {
     const a = stepTo(AUTO() ? dir : R.h, WK.sp * dt); if (WK.stuck > 0) WK.sp *= 0.6; else if (AUTO()) R.h += angDiff(R.h, a) * clamp(dt * 4, 0, 1);
     const g0 = WK.gait; WK.gait += gaitRate(WK.sp) * dt; if (Math.floor(g0 / Math.PI) !== Math.floor(WK.gait / Math.PI)) footfall(Math.floor(WK.gait / Math.PI) % 2 ? 1 : -1);
   }
-  const g = Math.max(groundH(R.x, R.z), -1), sy = surfaceH(R.x, R.z, GAME.t);
+  const g1 = Math.max(PISA(R.x, R.z), -1), g = groundC(R.x, R.z) === G_.ROCK && WK.mix === 1 ? R.y + clamp(g1 - R.y, -7 * dt, 4.5 * dt) : g1, sy = surfaceH(R.x, R.z, GAME.t);   // por las piedras, el pie sube y baja sin saltos
   R.y = WK.ph === 'glide' ? Math.max(sy, g + 0.03) : lerp(Math.max(sy, g + 0.03), g, WK.mix);
   R.yaw += clamp(Math.PI / 2 * (WK.ph === 'glide' ? 0 : 1) + (WK.ph === 'glide' ? R.yaw : 0) - R.yaw, -dt * 4, dt * 4);
   if (WK.ph === 'mount') R.yaw = GAME.mode === 'sup' ? Math.PI / 2 : lerp(R.s > 0 ? 0 : Math.PI, Math.PI / 2, WK.mix);

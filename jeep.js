@@ -144,7 +144,7 @@ settleJeep(-1);
 const CARPTS = [[1, 1], [1, 0], [1, -1], [0.5, 1], [0.5, -1], [0, 1], [0, -1], [-0.5, 1], [-0.5, -1], [-1, 1], [-1, 0], [-1, -1]];
 function carHit(x, z, h) {
   const c = Math.cos(h), s = Math.sin(h); let p = 0;
-  for (const [a1, b1] of CARPTS) { const a = a1 * CAR.K.l, b = b1 * CAR.K.w; const X = x + c * a - s * b, Z = z + s * a + c * b, k = groundC(X, Z); if (k === G_.BUILD || k === G_.ROCK || k === G_.BASIN || k === G_.LAG || CALLEJA.roza(X, Z) || groundH(X, Z) < -0.4 || X < TERR.x0 + 10 || X > TERR.x1 - 10 || !BORDE.dentro(X, Z)) p += 1; }
+  for (const [a1, b1] of CARPTS) { const a = a1 * CAR.K.l, b = b1 * CAR.K.w; const X = x + c * a - s * b, Z = z + s * a + c * b, k = groundC(X, Z); if (k === G_.BUILD || k === G_.ROCK || k === G_.BASIN || k === G_.LAG || CALLEJA.roza(X, Z) || groundH(X, Z) < -0.4 || X < TERR.x0 + 10 || X > TERR.x1 - 10 && !ESPIGON.pasa(X, Z) || !BORDE.dentro(X, Z)) p += 1; }
   for (const o of CAR.near) { if (o[3] === 1 || o[3] === 2 && Math.abs(CAR.v) > 3.4) continue; const dx = o[0] - x, dz = o[1] - z, a = Math.max(0, Math.abs(c * dx + s * dz) - CAR.K.l), b = Math.max(0, Math.abs(-s * dx + c * dz) - CAR.K.w), d = Math.hypot(a, b); if (d < o[2]) p += 0.05 + o[2] - d; }
   return p;
 }

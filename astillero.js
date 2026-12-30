@@ -1,7 +1,6 @@
 'use strict';
 // =====================================================================================
-//  LOS PESQUEROS Y EL ASTILLERO DEL PUERTO, detrás de la dársena pequeña:
-//    barcas de pesca amarradas, con sus redes, cajas y boyas en el muelle
+//  EL ASTILLERO DEL PUERTO, detrás de la dársena pequeña (la de las cucañas):
 //    megayates en seco sobre calzos, dos amarrados y el elevador, que sube y baja uno entre sus dos muelles
 //  Se guía por fotos públicas del astillero; los barcos, los nombres y los colores son inventados. a lo largo del muelle, u; v > 0 es agua
 // =====================================================================================
@@ -118,7 +117,7 @@ const ASTILLERO = (() => {
   // el canto del muelle, la grúa pórtico azul, la carpa, las orugas rojas y las casetas
   {
     const P = [], A = 0x2563b0;
-    for (let u = 0; u < 236; u += 26) P.push(caja(25.94, 5.2, 7, 0xa9a69c, u + 13, Y - 2.54, -5), caja(25.94, 0.3, 0.35, 0xd8b52a, u + 13, Y, -1.6), [new T.CylinderGeometry(0.24, 0.32, 0.5, 10), 0xe2b91c, [u + 13, Y + 0.3, -2.8]], [cil(0.4, 0.16, 10), 0xe2b91c, [u + 13, Y + 0.6, -2.8]]);
+    for (let u = 0; u < 236; u += 26) P.push(caja(25.94, 5.2, 7, 0xa9a69c, u + 13, Y - 2.54, -5), caja(25.94, 0.3, 0.35, 0xd8b52a, u + 13, Y, -1.6), [new T.CylinderGeometry(0.24, 0.32, 0.5, 10), 0xe2b91c, [u + 13, Y + 0.3, -2.8]], [cil(0.4, 0.16, 10), 0xe2b91c, [u + 13, Y + 0.6, -2.8]], ...ESPDIB.neumatico(u + 5, 1.05, -1.3), ...ESPDIB.neumatico(u + 13, 1.05, -1.3), ...ESPDIB.neumatico(u + 21, 1.05, -1.3), ...ESPDIB.neumatico(u + 21, 0.15, -1.3));
     for (const x of [53, 69]) for (const z of [-22, -10]) {
       P.push(caja(0.9, 9.5, 0.9, A, x, Y + 6, z), [cil(0.85, 0.7, 18), 0x17181a, [x, Y + 0.85, z], [0, 0, Math.PI / 2]]);
       choca(x, z, 1);
@@ -136,69 +135,17 @@ const ASTILLERO = (() => {
   }
 
   // =====================================================================================
-  //  LOS PESQUEROS
-  // =====================================================================================
-  const pes = new T.Group();
-  world.add(pes);
-  function barca(L, c, c2, grande) {
-    const G = new T.Group(), B = L * 0.3, al = L * 0.1 + 0.35, P = [], F = [[-0.5, 0x7c2b25, 0.8], [0.15, 0x7c2b25, 0.94], [0.16, c, 0.95], [al - 0.28, c, 1], [al - 0.27, c2, 1.01], [al, c2, 1.02]], y = al - 0.45;
-    const h = new T.Mesh(casco(L, B, al, c, 0, { F, abre: L * 0.05, pw: 1.7, arr: L * 0.06 }), MAT(0xffffff, 0.55, 0.05, { vertexColors: true, side: T.DoubleSide })), X = grande ? L * 0.12 : -L * 0.06, e = grande ? 1.25 : 1;
-    h.castShadow = true;
-    G.add(h);
-    P.push(caja(L * 0.8, 0.1, B * 0.86, 0x9b7b56, -L * 0.07, y, 0), caja(L * 0.24, 1.15 * e, B * 0.52, 0xf2f1ea, X, y + 0.58 * e, 0), caja(L * 0.24 + 0.05, 0.6 * e, B * 0.52 + 0.05, 0x17242c, X, y + 1.42 * e, 0), caja(L * 0.29, 0.12, B * 0.62, c, X, y + 1.8 * e, 0));
-    P.push(bar([X - L * 0.1, y + 1.8, 0], [X - L * 0.1, y + 1.8 + L * 0.28, 0], 0.06, 0xe8e6e0, 6), bar([X - L * 0.1, y + 1.6 + L * 0.2, 0], [-L * 0.4, y + 2.4, 0], 0.045, 0xe8e6e0, 5), [new T.SphereGeometry(0.16, 8, 6), 0xf0561c, [X, y + 2.1 * e, B * 0.2]]);
-    if (grande) {   // el arrastrero: el arco de popa, las puertas y el carrete de la red
-      for (const s of [-1, 1]) P.push(bar([-L * 0.43, y, s * B * 0.36], [-L * 0.43, y + 3.4, s * B * 0.3], 0.12, 0xe2a81a, 6), [rb(1.5, 1.1, 0.12, 0.04), 0x5a3a28, [-L * 0.42, y + 1.2, s * B * 0.46]]);
-      P.push(bar([-L * 0.43, y + 3.4, -B * 0.3], [-L * 0.43, y + 3.4, B * 0.3], 0.12, 0xe2a81a, 6), [cil(0.65, B * 0.5, 16), 0x2f7d55, [-L * 0.24, y + 0.9, 0], [Math.PI / 2, 0, 0]]);
-    } else P.push([new T.SphereGeometry(0.8, 10, 6), 0x3f8f5a, [-L * 0.32, y + 0.1, 0], [0, 0, 0], [1.2, 0.45, 1]], [cil(0.32, 0.5, 12), 0xb9bec2, [L * 0.18, y + 0.5, 0], [Math.PI / 2, 0, 0]]);
-    for (let i = 0; i < 4; i++) for (const s of [-1, 1]) P.push([new T.SphereGeometry(0.24, 8, 6), i % 2 ? 0x22262a : 0xf0f0ea, [-L * 0.32 + i * L * 0.17, al * 0.45, s * (B / 2 + 0.14)], [0, 0, 0], [1, 1.5, 1]]);
-    pon(P, G);
-    return G;
-  }
-  const COL = [[0x2563b0, 0xf2f1ea], [0xf2f1ea, 0xc4302a], [0x2f7d55, 0xf2f1ea], [0xf2f1ea, 0x2563b0], [0xb3302a, 0xf2f1ea], [0x1e8fb0, 0xf2c23a], [0xf2f1ea, 0x2f7d55], [0x24466e, 0xf2f1ea], [0xe8a52a, 0x24466e]], BO = [];
-  {
-    const P = [];
-    COL.forEach(([a, b], i) => {
-      const x = 1892 + i * 10.6 + (i > 5 ? 3 : 0), L = [13, 9, 16, 10, 12, 18, 9.5, 14, 11][i];
-      let z = 15;
-      while (z < 90 && groundH(x, z) > -1.4) z += 0.5;
-      const o = barca(L, a, b, L > 12.5);
-      o.position.set(x, 0, z + L / 2 + 1.2);
-      o.rotation.y = Math.PI / 2 + (i % 3 - 1) * 0.05;
-      o.f = i * 1.7;
-      pes.add(o);
-      BO.push(o);
-      BAR.push([x, z + L / 2 + 1.2, L / 2 + 1, L * 0.15 + 0.5, Math.PI / 2, 'una barca de pesca']);
-      // en tierra: noray, redes, cajas y boyas
-      let t = z;
-      while (t > 5 && groundH(x, t) < 1.6) t -= 0.5;
-      const y = groundH(x, t - 2.4), R1 = [0x3f8f5a, 0x2f6fae, 0xd9772a][i % 3];
-      P.push([new T.CylinderGeometry(0.16, 0.22, 0.6, 10), 0xe2b91c, [x, groundH(x, t) + 0.25, t]], bar([x, groundH(x, t) + 0.4, t], [x, L * 0.1 + 1, z + 1.6], 0.035, 0xd9d2bd, 5));
-      if (i % 2) P.push([new T.SphereGeometry(1.5, 12, 7), R1, [x + 3.6, y, t - 3], [0, i, 0], [1.3, 0.42, 1]], [new T.SphereGeometry(1, 12, 7), R1, [x + 5, y, t - 2.6], [0, 1, 0], [1.2, 0.4, 1]]);
-      else for (let k = 0; k < 8; k++) P.push(caja(0.6, 0.24, 0.4, k % 3 ? 0xe8edf0 : 0x2f6fae, x + 3.4 + (k % 2) * 0.66, y + 0.13 + Math.floor(k / 2) * 0.25, t - 2.6));
-      for (let k = 0; k < 3; k++) P.push([new T.SphereGeometry(0.22, 10, 8), k % 2 ? 0xf0561c : 0xf2c23a, [x + 6.4 + k * 0.4, y + 0.2, t - 3.6 - (k % 2) * 0.3]]);
-      OBST.push([x + 4, t - 2.8, 1.2]);
-    });
-    pon(P, pes);
-  }
-
-  // =====================================================================================
   //  CADA FOTOGRAMA. El elevador va con la hora de verdad: igual para toda la sala
   // =====================================================================================
   function tick(dt, t) {
     const d = Math.hypot(camera.position.x - 2150, camera.position.z - 30), F = IS_MOBILE ? 1000 : 2000;
     g.visible = d < F;
-    pes.visible = d < F * 0.7;
     if (d > F) return;
     const q = (Date.now() / 1000) % 200, k = q < 30 ? 0 : q < 90 ? smooth(30, 90, q) : q < 130 ? 1 : 1 - smooth(130, 190, q);
     ES.p = lerp(-5.8, 1.4, k);
     plat.position.y = ES.p;
     sube.position.y = Math.max(0.05 * Math.sin(t * 0.8), ES.p + 1.3 + sube.q);
     flota.forEach((o, i) => { o.position.y = 0.05 * Math.sin(t * 0.7 + i); });
-    if (pes.visible && d < 500) for (const o of BO) {
-      o.position.y = 0.06 * Math.sin(t * 1.1 + o.f);
-      o.rotation.z = 0.02 * Math.sin(t * 0.9 + o.f);
-    }
   }
-  return { g, pes, mundo, tick, ES };
+  return { g, mundo, tick, ES };
 })();

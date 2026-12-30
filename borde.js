@@ -18,6 +18,7 @@ const BORDE = (() => {
   const MACIZOS = [...PLANOM.NAVES.map(n => n.P), PLANOM.OFI, PLANOM.TALLER].map(P => [P, cajaDe(P)]);
   const dentro = (x, z) => {
     if (x > X0 + 0.5 && x < X1 - 0.5 && z < Z - 0.5) return true;
+    if (ESPIGON.pasa(x, z)) return true;   // por el espigón se sigue hasta la punta
     return CASAS.dentro(ZONA, x, z) && !MACIZOS.some(([P, c]) => enCaja(c, x, z) && CASAS.dentro(P, x, z));
   };
   const enPuerta = (x, z) => [...PUERTA, ...TREN_].some(([a, b, m]) => Math.hypot(x - a, z - b) < m);
@@ -44,7 +45,7 @@ const BORDE = (() => {
     const en = k => [lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n)];
     for (let k = 0; k <= n; k++) {
       const p = en(k), q = en(k + 1), y = groundH(...p), y2 = groundH(...q);
-      if (y < -0.9 || enPuerta(...p)) continue;   // en el agua no hay
+      if (y < -0.9 || enPuerta(...p) || p[0] > 2540 && p[1] < -80) continue;   // en el agua no hay
       if (k % 2 === 0) PIES.push({ x: p[0], y: y - 0.1, z: p[1], ry: -h });
       if (k === n || y2 < -0.9 || enPuerta(...q)) continue;
       const [M, B] = trozo(...p);

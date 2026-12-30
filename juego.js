@@ -111,7 +111,7 @@ function fotograma() {
     if (window.__PMO) PARA.tick(dt);
     if (window.__CET) CETA.tick(dt);
     if (window.__MTR) MUTREN.tick(dt, t);
-    if (window.__GRU) { MUELLE.tick(dt); BORDE.tick(dt); ASTILLERO.tick(dt, t); PRACTICOS.tick(dt); GRUAS.tick(dt, t); }
+    if (window.__GRU) { MUELLE.tick(dt); BORDE.tick(dt); ASTILLERO.tick(dt, t); ESPDIB.tick(dt); if (window.__CUC) CUCANA.tick(dt, t); if (window.__PUB) PUBLICO.tick(dt, t); if (window.__MUR) MURO.tick(t); if (window.__PTI) PESTI.tick(dt, t); PRACTICOS.tick(dt); GRUAS.tick(dt, t); }
     if (window.__CAR) CARRES.tick(dt, t);
     if (window.__VAR) VARADERO.tick(dt, t); if (window.__SKA) SKATE.tick(dt, t); if (window.__PAS) PASEANTES.tick(dt, t);
     if (window.__EST) ESTIB.tick(dt, t);

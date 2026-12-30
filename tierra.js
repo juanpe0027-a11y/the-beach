@@ -154,6 +154,7 @@ function landMat(map) {
   // lo de más lejos: huerta de Canet y Sagunto, Almardà y los muelles del sur, con la foto a menos detalle
   const fm = new T.MeshStandardMaterial({ map: LEJOS_T, roughness: 0.96, envMapIntensity: 0.55 });
   for (const P of TERR.f) {
+    if (P === TERR.f[1]) continue;   // el espigón largo lo dibuja espigon-dibujo.js
     const G = new Geo(), c = P.map(p => new T.Vector2(p[0], p[1])); if (T.ShapeUtils.area(c) < 0) c.reverse();
     for (const p of c) G.v(p.x, 2.2, p.y, 0, 1, 0, (p.x + 5120) / 10240, 1 - (p.y + 1024) / 5120);
     for (const f of T.ShapeUtils.triangulateShape(c, [])) G.i.push(f[0], f[2], f[1]);
@@ -603,7 +604,10 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
     const o = rnd(-1, 1), x = q.x - Math.sin(q.a) * o * w * 1.02, z = q.z + Math.cos(q.a) * o * w * 1.02, y = h * (1 - Math.abs(o) ** 1.6) - 0.95 + rnd(-0.35, 0.25), s = rnd(0.8, 1.75);
     if (PASEO.dentro(x, z) && PASEO.de(x, z)[1] > -9.5) continue;
     if (CLUB.dentro(x, z, 0.4)) continue;   // el espaldón del dique las para
-    rocks.push({ x, y, z, rx: rnd(0, 6), ry: rnd(0, 6), rz: rnd(0, 6), sx: s * rnd(0.8, 1.35), sy: s, sz: s * rnd(0.8, 1.3), c: tones[(rnd() * 4) | 0] });
+    const o_ = { x, y, z, rx: rnd(0, 6), ry: rnd(0, 6), rz: rnd(0, 6), sx: s * rnd(0.8, 1.35), sy: s, sz: s * rnd(0.8, 1.3), c: tones[(rnd() * 4) | 0] };
+    if (x > 1846 && z < -90) continue;   // las del puerto, en espigon.js
+    rocks.push(o_);
+    ESPIGON.apunta({ x, y, z, ry: 0, sx: s, sy: s * 0.85, sz: s });   // para andar por encima
   }
   for (const [x, z] of [[-143, -239], [-128, -276]]) for (let k = 0; k < 14; k++) void ({ x: x + rnd(-4, 4), y: rnd(-0.6, 0.35), z: z + rnd(-4, 4), rx: rnd(0, 6), ry: rnd(0, 6), s: rnd(0.9, 1.8), c: tones[3] });   // las rocas sueltas frente a la bocana
   for (const o of PASEO.rocas()) rocks.push({ ...o, c: tones[o.c] });

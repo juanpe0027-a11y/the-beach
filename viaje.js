@@ -107,12 +107,12 @@ function nearestSpot(x, z, ok, max = 700, step = 3) {
   for (let r = step; r < max; r += step * (r > 60 ? 2 : 1)) for (let i = 0, n = Math.max(8, Math.round(r * 0.8)); i < n; i++) { const a = i / n * TAU, u = x + Math.cos(a) * r, v = z + Math.sin(a) * r; if (ok(u, v)) return [u, v]; }
   return null;
 }
-const inTerr = (x, z, m = 14) => z >= TERR.z1 - m && x > 1474 && BORDE.dentro(x, z) || x > TERR.x0 + m && x < TERR.x1 - m && z > TERR.z0 + m && z < TERR.z1 - m;
+const inTerr = (x, z, m = 14) => ESPIGON.pasa(x, z) || z >= TERR.z1 - m && x > 1474 && BORDE.dentro(x, z) || x > TERR.x0 + m && x < TERR.x1 - m && z > TERR.z0 + m && z < TERR.z1 - m;
 const footOK = (x, z) => inTerr(x, z) && groundH(x, z) > 0.3 && groundC(x, z) !== G_.LAG && [[0, 0], [1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]].every(([a, b]) => canWalk(x + a, z + b));
 const seaOK = (x, z) => groundC(x, z) === G_.SEA && groundH(x, z) < -1.2 && [0, 1, 2, 3, 4, 5, 6, 7].every(k => [12, 25].every(r => !solidAt(x + Math.cos(k * TAU / 8) * r, z + Math.sin(k * TAU / 8) * r, GAME.mode)));
 const carOK = (x, z) => { if (!inTerr(x, z, 20) || groundH(x, z) < 0.3) return false; CAR.near = OBST.filter(o => Math.abs(o[0] - x) < 8 && Math.abs(o[1] - z) < 8); for (const it of BASE.items) if (it.g.visible) CAR.near.push([it.x, it.z, 0.8]); for (const o of CARS) if (o !== CAR) CAR.near.push([o.x, o.z, o.K.l + 0.5]); return carHit(x, z, CAR.h) === 0; };
 function travel(x, z) {
-  if (!GAME.running || PARTIDA.quieto()) return; x = clamp(x, -3350, 3350); z = clamp(z, -3350, 1105);
+  if (!GAME.running || PARTIDA.quieto()) return; x = clamp(x, -3350, ESPIGON.pasa(x, z) ? 4300 : 3350); z = clamp(z, -3350, 1105);
   if (WK.ph === 'drive' && CAR.K.ski) { const q = nearestSpot(x, z, seaOK, 1500); if (!q) return; Object.assign(MOTO, { x: q[0], z: q[1], v: 0, vy: 0, air: false, off: false }); MOTO.h = MOTO.vh = groundC(x, z) === G_.SEA && z < -900 ? MOTO.h : seaward(q[0], q[1]); settleMoto(-1); WK.look = null; WK.cy = MOTO.h; trail.pts.length = 0; BIG.was = false; closeMap(); say(zoneName(...q), 'info', 1.6); return; }
   // en la barca de wake o en el velero, si pinchas en el mar vas con ellos
   if (window.__PES && PES.on.v && !PES.on.seat && groundC(x, z) === G_.SEA && groundH(x, z) < -0.3) { const q = nearestSpot(x, z, seaOK, 1500); if (q) { PES.put(...q); BIG.was = false; closeMap(); say(zoneName(...q), 'info', 2); return; } }
@@ -120,7 +120,7 @@ function travel(x, z) {
   const arriba = Math.abs(pl(x, z)[1]) < 40 && nearestSpot(x, z, pisoPier, clamp(4 * BIG.m, 3, 12), 1);   // encima del Pantalán
   if (arriba) { BIG.was = false; closeMap(); pierSobre(...arriba); return; }
   const c = groundC(x, z), land = c !== G_.SEA || groundH(x, z) > -0.3, drv = WK.ph === 'drive' && land; let p;   // conduciendo, si tocas el agua, el coche se queda
-  if (land) { x = clamp(x, TERR.x0 + 25, TERR.x1 - 25); z = clamp(z, TERR.z0 + 25, x > 1474 ? 1105 : TERR.z1 - 25); }
+  if (land && !ESPIGON.pasa(x, z)) { x = clamp(x, TERR.x0 + 25, TERR.x1 - 25); z = clamp(z, TERR.z0 + 25, x > 1474 ? 1105 : TERR.z1 - 25); }
   if (drv) { p = nearestSpot(x, z, carOK, 1500, 4); if (p) { CAR.x = p[0]; CAR.z = p[1]; CAR.v = CAR.st = 0; CAR.vh = CAR.h; WK.look = null; WK.cy = CAR.h; const C = CAR; settleCar(-1); CAR = C; } }
   else if (land) { p = nearestSpot(x, z, footOK); if (p) landAt(...p); }
   else {

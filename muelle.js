@@ -339,7 +339,7 @@ const MUELLE = (() => {
     const P = [];
     for (let u = -340; u < 94; u += 14) {
       const x = u + 7;
-      P.push(caja(13.94, 5.2, 2.2, 0xa9a69c, x, Y - 2.55, 0), caja(13.94, 0.3, 0.35, 0xd8b52a, x, Y - 0.05, 1.05), [cil(0.42, 2.4, 10), 0x1c1e20, [x, 0.6, 1.35], [0, 0, Math.PI / 2]]);
+      P.push(caja(13.94, 5.2, 2.2, 0xa9a69c, x, Y - 2.55, 0), caja(13.94, 0.3, 0.35, 0xd8b52a, x, Y - 0.05, 1.05), ...ESPDIB.neumatico(x - 3.4, 1.05, 1.28), ...ESPDIB.neumatico(x + 3.4, 1.05, 1.28), ...ESPDIB.neumatico(x + 3.4, 0.15, 1.28));
       P.push([new T.CylinderGeometry(0.24, 0.32, 0.5, 12), 0xe2b91c, [u, Y + 0.25, -0.4]], [cil(0.4, 0.16, 12), 0xe2b91c, [u, Y + 0.55, -0.4]]);
       if (u % 28 === 0) choca(u, -0.4, 0.2);
     }
@@ -350,7 +350,7 @@ const MUELLE = (() => {
     for (const o of [fondo, sur]) {
       const q = [];
       for (let u = 0; u < o.L; u += 26) q.push(caja(25.9, 5.2, 5, 0xa9a69c, -u - 13, Y - 2.52, -1), caja(25.9, 0.3, 0.35, 0xd8b52a, -u - 13, Y - 0.02, 1.4), [new T.CylinderGeometry(0.24, 0.32, 0.5, 10), 0xe2b91c, [-u - 13, Y + 0.3, 0]], [cil(0.4, 0.16, 10), 0xe2b91c, [-u - 13, Y + 0.6, 0]],
-        [cil(0.42, 2.4, 8), 0x1c1e20, [-u - 6, 0.6, 1.8], [0, 0, Math.PI / 2]]);
+        ...ESPDIB.neumatico(-u - 5, 1.05, 1.68), ...ESPDIB.neumatico(-u - 12, 1.05, 1.68), ...ESPDIB.neumatico(-u - 19, 1.05, 1.68), ...ESPDIB.neumatico(-u - 19, 0.15, 1.68));
       pon(q, o).castShadow = false;
     }
   }

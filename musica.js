@@ -4,11 +4,13 @@
 //  Cada cosa que coges tiene su estilo: al cambiar, la que suena se apaga y entra la otra, por donde se quedó.
 //  en Pausa se quita y se pone; en el menú, siguiente canción y volumen
 // =====================================================================================
-const SONGS = { shimmy: 'Surf Shimmy', tremelo: 'Bummin on Tremelo', funin: 'Funin and Sunin', upbeat: 'Upbeat Forever', blueska: 'Blue Ska', beachfront: 'Beachfront Celebration', island: 'Island Meet and Greet', arroz: 'Arroz Con Pollo', exhilarate: 'Exhilarate', malt: 'Malt Shop Bop', twisted: 'Twisted', funkorama: 'Funkorama', disco: 'Disco con Tutti', cloud: 'Cloud Dancer', eighties: 'Eighties Action', pursuit: 'Hot Pursuit' };
+const SONGS = { shimmy: 'Surf Shimmy', tremelo: 'Bummin on Tremelo', funin: 'Funin and Sunin', upbeat: 'Upbeat Forever', blueska: 'Blue Ska', beachfront: 'Beachfront Celebration', island: 'Island Meet and Greet', arroz: 'Arroz Con Pollo', exhilarate: 'Exhilarate', malt: 'Malt Shop Bop', twisted: 'Twisted', funkorama: 'Funkorama', disco: 'Disco con Tutti', cloud: 'Cloud Dancer', eighties: 'Eighties Action', pursuit: 'Hot Pursuit',
+  happybee: 'Happy Bee', inspector: 'Surf Inspector', verano: 'Verano Sensual', merengue: 'Notanico Merengue', street: 'Street Party', raving: 'Raving Energy', vixen: 'Jet Fueled Vixen', hotrock: 'Hotrock' };
 const MOODS = {   // de aquí se sortea, sin repetir las últimas que han sonado
-  pie: ['island', 'arroz', 'beachfront', 'funin', 'blueska', 'malt', 'tremelo', 'disco'], kite: ['upbeat', 'exhilarate', 'cloud', 'eighties', 'beachfront', 'funkorama', 'shimmy'], wing: ['beachfront', 'disco', 'upbeat', 'cloud', 'island', 'exhilarate', 'blueska'],
-  sup: ['funin', 'blueska', 'island', 'arroz', 'tremelo', 'beachfront'], surf: ['shimmy', 'tremelo', 'twisted', 'malt', 'blueska', 'upbeat'], coche: ['twisted', 'malt', 'funkorama', 'shimmy', 'disco', 'upbeat', 'arroz'],
-  moto: ['cloud', 'eighties', 'exhilarate', 'upbeat', 'funkorama', 'shimmy'], poli: ['pursuit', 'eighties', 'exhilarate', 'funkorama', 'cloud'],
+  pie: ['island', 'arroz', 'beachfront', 'funin', 'blueska', 'malt', 'tremelo', 'disco', 'verano', 'merengue', 'street', 'happybee'], kite: ['upbeat', 'raving', 'happybee', 'hotrock', 'exhilarate', 'cloud', 'eighties', 'beachfront', 'funkorama', 'shimmy'], wing: ['beachfront', 'verano', 'happybee', 'street', 'disco', 'upbeat', 'cloud', 'island', 'exhilarate', 'blueska'],
+  sup: ['funin', 'verano', 'happybee', 'blueska', 'island', 'arroz', 'tremelo', 'beachfront'], surf: ['shimmy', 'happybee', 'inspector', 'hotrock', 'tremelo', 'twisted', 'malt', 'blueska', 'upbeat'], coche: ['twisted', 'hotrock', 'street', 'merengue', 'vixen', 'malt', 'funkorama', 'shimmy', 'disco', 'upbeat', 'arroz'],
+  moto: ['cloud', 'raving', 'vixen', 'hotrock', 'eighties', 'exhilarate', 'upbeat', 'funkorama', 'shimmy'], poli: ['pursuit', 'vixen', 'raving', 'inspector', 'eighties', 'exhilarate', 'funkorama', 'cloud'],
+  fiesta: ['merengue', 'verano', 'street', 'arroz', 'disco'],   // las cucañas
 };
 const MUS_CADA = 75;   // segundos que suena cada una antes de pasar a otra
 const MUS_CAR = new Set(['geton', 'push', 'flip', 'sit', 'steal', 'mount']);

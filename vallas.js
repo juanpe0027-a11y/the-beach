@@ -15,7 +15,7 @@ const VALLAS = (() => {
     L ||= OBST.filter(alto);
     const cerca = L.filter(o => Math.abs(o[0] - R.x) < 1.6 && Math.abs(o[1] - R.z) < 1.6);
     if (!cerca.length) return null;
-    const y0 = groundH(R.x, R.z);
+    const y0 = R.y;
     for (const k of [0, 0.35, -0.35, 0.7, -0.7]) {
       const c = Math.cos(R.h + k), s = Math.sin(R.h + k), at = d => [R.x + c * d, R.z + s * d];
       let f = null, df = 9;   // la valla que tiene delante en esa dirección
@@ -26,8 +26,8 @@ const VALLAS = (() => {
       if (!f) continue;
       for (let d = df + 0.65; d < df + 1.9; d += 0.15) {
         if (!pasa(...at(d))) break;
-        const y = groundH(...at(d));
-        if (canWalk(...at(d)) && y < y0 + 1.9 && y > y0 - 2.4) return { x: at(d)[0], z: at(d)[1], y, h: R.h + k, top: f.va, u: df / d };
+        const y = PISA(...at(d));
+        if (canWalk(...at(d), true) && y < y0 + 1.9 && y > y0 - 2.4) return { x: at(d)[0], z: at(d)[1], y, h: R.h + k, top: f.va, u: df / d };
       }
     }
     return null;
