@@ -559,7 +559,10 @@ async function puerto() {
   di(await hasta('GRUAS.S.n===1&&!GRUAS.G[1].box', 2000), 'y lo deja en el camión');
   await js('GRUAS.G[1].box=5;window.__c0=CARGA.S.L.length;__pg(MUELLE.TRU[1].cu+MUELLE.CX,-4,2.62);GRUAS.accion()');
   di(await js('return !MUELLE.listo(1)&&GRUAS.G[1].box===5&&CARGA.S.L.length===__c0'), 'sin camión no suelta el contenedor'); await js('GRUAS.G[1].box=0');
-  di(await js(`return [...document.querySelectorAll('#gruB button,#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`), 'los botones de la grúa se dejan tocar');
+  await hasta('!TELON.puesto()', 15000); await espera(500);   // suelta, llega aquí con el telón de carga puesto
+  const tapa = await js(`return [...document.querySelectorAll('#gruB button,#bExit')].flatMap(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+    return e&&b.contains(e)?[]:[b.textContent.trim()+' < '+(e?e.id||e.className||e.tagName:'nada')+' '+[r.x|0,r.y|0,r.width|0]]})`);
+  di(!tapa.length, 'los botones de la grúa se dejan tocar', tapa.join(' · '));
   await js('GRUAS.sal()'); await espera(400);
   // los camiones no se atraviesan, y la gente del muelle tampoco: trabaja, se le pega y se le ayuda con las cajas
   await hasta('MUELLE.listo(1)', 45000);
@@ -727,7 +730,24 @@ async function espigon() {
   di(await hasta(`WK.ph==='free'`, 1500), 'y te levantas');
   di(await js(`const l=ACEQUIA.l;let ok=true;for(let v=-9;v<9;v+=.5)ok=ok&&canWalk(...l.en(76,v));return ok`), 'la acequia se cruza por la playa');
 }
-const TROZOS = { espigon, paramotor, muelle, mandos, minis, buggys, motos, padel, pico, vuelve, puerto };
+// la nave de las bobinas: cogerla con la pinza, subirla al camión, moverla de hueco y que el operario siga solo
+async function nave() {
+  await js(`PUENTE.llega()`); await espera(5000);
+  di(await js(`return canWalk(R.x,R.z)&&getComputedStyle($('bPue')).display!=='none'`), 'el mapa deja dentro de la nave y sale el botón'); await js(`$('bPue').click()`);
+  di(await hasta(`WK.ph==='puente'`, 2000), 'se sube al puente');
+  await js(`window.__pil=setInterval(()=>{const S=PUENTE.S,o=S.tr>=0&&window.__hu||S.guia;if(!S.on||!o)return;const dx=o[0]-S.x,dz=o[1]-S.z,a=S.az,c=Math.cos(a),s=Math.sin(a),d=Math.hypot(dx,dz),k=S.y>4.4||d<.5?Math.min(1,d*.5):0;
+    IN.L.y=d<.5?0:(c*dx+s*dz)/d*k;IN.L.x=d<.5?0:(-s*dx+c*dz)/d*k;S.sube=d<.25?-1:d<.6?0:1;
+    if((S.cand>=0&&S.tr<0||S.tr>=0&&d<.4&&S.y<(window.__hu?__hu[2]+.15:PUENTE.P0+.2))&&!window.__pu){window.__pu=1;PUENTE.pulsa('coge',true);setTimeout(()=>window.__pu=0,700)}},50)`);
+  di(await hasta('PUENTE.S.tr>=0', 45000), 'la pinza coge una bobina', await js(`return [PUENTE.S.x,PUENTE.S.y,PUENTE.S.z].join()`));
+  di(await hasta('PUENTE.S.n===1', 90000) && await js(`return MUELLE.TRU[8].T2.some(t=>t.box>1000)`), 'y la sube al camión, que se va con ella');
+  await js(`window.__c0=PUENTE.cuantas()`); di(await hasta('PUENTE.S.tr>=0', 45000), 'coge otra');
+  await js(`{const i=PUENTE.HU.findIndex((h,i)=>PUENTE.vale(i));window.__hu=PUENTE.HU[i];window.__hi=i}`);
+  di(await hasta('PUENTE.S.L[__hi]>=0&&PUENTE.S.tr<0', 60000) && await js('return PUENTE.cuantas()===__c0'), 'y la deja en otro hueco', await js(`return [PUENTE.S.x,PUENTE.S.y,PUENTE.S.z,__hu].join()`));
+  await js(`clearInterval(__pil);window.__hu=null;IN.L.x=IN.L.y=0;PUENTE.S.sube=0;PUENTE.sal()`); await espera(400);
+  di(await js(`return WK.ph==='free'&&canWalk(R.x,R.z)&&$('gruB').hidden`), 'al bajar, a pie en la nave');
+  await js(`window.__c1=PUENTE.cuantas()`); di(await hasta('PUENTE.S.bot.f==="lleva"&&PUENTE.cuantas()<__c1', 60000), 'y el operario sigue solo');
+}
+const TROZOS = { nave, espigon, paramotor, muelle, mandos, minis, buggys, motos, padel, pico, vuelve, puerto };
 return empieza();
 }
 async function mitades() {

@@ -24,9 +24,16 @@ const CARGA = (() => {
   const alambre = mergeParts([[cil(0.95, 1.5, 26), 0xb4bbc0, [0, 0.97, 0], [Math.PI / 2, 0, 0]], [cil(0.4, 1.54, 16), 0x17191b, [0, 0.97, 0], [Math.PI / 2, 0, 0]],   // la de alambre, brillante y con sus flejes
     ...[-1, 1].flatMap(s => Array.from({ length: 30 }, (_, i) => [new T.BoxGeometry(0.52, i % 5 ? 0.03 : 0.07, 0.03), i % 5 ? 0x7d868c : 0x2c3033, [Math.cos(i * 0.2094) * 0.68, 0.97 + Math.sin(i * 0.2094) * 0.68, s * 0.76], [0, 0, i * 0.2094]])),
     ...[0, 1, 2, 3, 4, 5].map(i => [new T.BoxGeometry(0.03, 0.07, 1.54), 0x2c3033, [Math.cos(i * 1.047) * 0.95, 0.97 + Math.sin(i * 1.047) * 0.95, 0], [0, 0, i * 1.047]])]);
-  const bob = (c, calzos) => mergeParts([[cil(0.95, 1.6, 26), c, [0, 0.97, 0], [Math.PI / 2, 0, 0]], [cil(0.3, 1.64, 14), 0x17191b, [0, 0.97, 0], [Math.PI / 2, 0, 0]], ...[-0.4, 0.4].map(z => [cil(0.96, 0.05, 26), 0x2c2f33, [0, 0.97, z], [Math.PI / 2, 0, 0]]), ...(calzos ? [-0.5, 0.5].map(x => caja(0.2, 0.14, 1.3, 0xb98a58, x, 0.07, 0)) : [])]);
+  // de verdad hueca, con las vueltas de la chapa en las caras y sus flejes
+  const VU = IS_MOBILE ? 5 : 12, GA = IS_MOBILE ? 26 : 44, torno = P => new T.LatheGeometry(P.map(p => new T.Vector2(...p)), GA), osc = (c, k) => new T.Color(c).multiplyScalar(k).getHex();
+  const bob = (c, calzos) => mergeParts([[torno([[0.93, -0.8], [0.95, -0.78], [0.95, 0.78], [0.93, 0.8]]), c, [0, 0.97, 0], [Math.PI / 2, 0, 0]], [torno([[0.32, 0.8], [0.32, 0], [0.32, -0.8]]), osc(c, 0.3), [0, 0.97, 0], [Math.PI / 2, 0, 0]],
+    ...[-1, 1].flatMap(s => Array.from({ length: VU }, (_, i) => {
+      const a = lerp(0.32, 0.93, i / VU), b = lerp(0.32, 0.93, (i + 1) / VU), f = s * (0.8 + (i % 3) * 0.006), P = [[b, f], [(a + b) / 2, f + s * 0.008], [a, f]];
+      return [torno(s > 0 ? P : P.reverse()), osc(c, [0.62, 0.42, 0.74, 0.5][i % 4]), [0, 0.97, 0], [Math.PI / 2, 0, 0]];
+    })),
+    ...[-0.42, 0, 0.42].map(z => [torno([[0.95, z - 0.02], [0.957, z - 0.018], [0.957, z + 0.018], [0.95, z + 0.02]]), 0x1f2225, [0, 0.97, 0], [Math.PI / 2, 0, 0]]), ...(calzos ? [-0.5, 0.5].map(x => caja(0.2, 0.14, 1.3, 0xb98a58, x, 0.07, 0)) : [])]);
   const pal = c => mergeParts([...[-0.5, 0, 0.5].map(z => caja(1.2, 0.14, 0.12, 0xa87b4c, 0, 0.08, z)), caja(1.2, 0.04, 1.2, 0xb98a58, 0, 0.17, 0), ...[0, 1, 2, 3].map(i => [rb(0.56, 1.1, 0.56, 0.03), c, [i % 2 ? 0.29 : -0.29, 0.75, i > 1 ? 0.29 : -0.29]]), caja(1.18, 0.05, 1.18, 0xe8e6e0, 0, 0.8, 0)]);
-  const GEO = [new T.BoxGeometry(12.19, 2.56, 2.44).translate(0, ALTO / 2, 0), [bob(0x6b7076, 1), bob(0x9a5c36, 1), alambre, bob(0x33383d), bob(0x6b7076), bob(0x9a5c36)], [pal(0xc79a62), pal(0x2b3a63), pal(0xe8e6e0)]];
+  const GEO = [new T.BoxGeometry(12.19, 2.56, 2.44).translate(0, ALTO / 2, 0), [bob(0x9aa1a6, 1), bob(0xa8663c, 1), alambre, bob(0x565c62), bob(0x9aa1a6), bob(0xa8663c)], [pal(0xc79a62), pal(0x2b3a63), pal(0xe8e6e0)]];
   function malla(padre) {   // una cosa suelta, que cambia de forma según lo que lleve
     const c = new T.Mesh(GEO[0], new T.MeshStandardMaterial().copy(chapa)), k = new T.Mesh(GEO[1][0], VC), o = new T.Group();
     for (const m of [c, k]) m.castShadow = m.receiveShadow = true;
@@ -126,5 +133,6 @@ const CARGA = (() => {
     if (S.cambia) S.cambia();
   }
   pinta();
-  return { S, ALTO, ALT, MED, color, chapa, malla, quita, deja, repon, toca, choca, encima, apoyo, net, recibe };
+  const bobina = c => GEO[1][[4, 5, 2, 3][c]];   // las de la nave (nave.js), sin calzos
+  return { S, bobina, ALTO, ALT, MED, color, chapa, malla, quita, deja, repon, toca, choca, encima, apoyo, net, recibe };
 })();

@@ -173,7 +173,7 @@ const VOLEY = (() => {
     if (e[1] === 1) {
       const [, , i, ac, u, y, v, vu, vy, vv, toq, a, p0, p1, sc] = e, p = P[i], act = ACTO[ac];
       Object.assign(B, { u, y, v, vu, vy, vv });
-      Object.assign(M, { fase: 'juego', ult: i, toques: toq, lado: toq ? p.s : -p.s, a, pts: [p0, p1], saca: sc, red: -1 });
+      Object.assign(M, { fase: 'juego', ult: i, toques: toq, lado: toq ? p.s : -p.s, a, pts: [p0, p1], saca: P[sc] ? sc : 0, red: -1 });
       if (p.act !== act || p.at > DA[act] + 0.15) Object.assign(p, { act, at: DA[act] });
       if (!mio) for (let k = 0; k < 5; k++) vuela(0.018);   // lo que ha tardado en llegar
       M.des = pasara(altura());
@@ -182,7 +182,7 @@ const VOLEY = (() => {
       return;
     }
     const [, , gana, k, p0, p1, sc, fin] = e, mia = S.on && P[S.yo].s === (gana ? 1 : -1);
-    Object.assign(M, { fase: fin ? 'fin' : 'punto', pts: [p0, p1], saca: sc, a: -1, des: null });
+    Object.assign(M, { fase: fin ? 'fin' : 'punto', pts: [p0, p1], saca: P[sc] ? sc : 0, a: -1, des: null });
     for (const p of equipo(gana ? 1 : -1)) if (p.at > 0.5) Object.assign(p, { act: 'bien', at: 0 });
     suena('bien');
     if (!S.on) return;

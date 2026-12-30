@@ -7,7 +7,7 @@
 const CARPAS = (() => {
   const { fondo, sur, caja, Y } = MUELLE, { cil, bar } = COCHES, AL = 7, CU = 5, MOD = 8, VC = MAT(0xffffff, 0.7, 0.1, { vertexColors: true });
   const L = [
-    [sur, -303, -54, 168, 42, ['bobina', 'perfil', 'bobina', 'saca', 'tubo', 'bobina', 'palé', 'perfil']],
+    [sur, -343, -54, 88, 42, ['bobina', 'saca', 'tubo', 'perfil']],   // al lado, la nave de las bobinas (nave.js)
     [sur, -111, -200, 62, 32, ['palé', 'saca', 'tubo']],
     [fondo, -320, -81, 96, 48, ['saca', 'bobina', 'palé', 'tubo', 'perfil']],
     [fondo, -546, -52, 72, 40, ['perfil', 'bobina', 'saca', 'palé']],

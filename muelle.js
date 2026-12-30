@@ -444,8 +444,11 @@ const MUELLE = (() => {
   };
   // cada sitio: dónde queda el centro de la plataforma, por dónde entra y por dónde sale. p0: hasta dónde es carretera
   const SITIO = k => {
-    const via = VIA[k === 4 ? 2 : k === 5 ? 1 : 0], m = k === 4 || k === 5, va = corre(via, m ? -5 : LN), viene = corre([...via].reverse(), m ? 0 : -LN);
+    const via = VIA[k === 4 || k === 8 ? 2 : k === 5 ? 1 : 0], m = k === 4 || k === 5 || k === 8, va = corre(via, m ? -5 : LN), viene = corre([...via].reverse(), m ? 0 : -LN);
     if (k === 4) return [patio(-150, -10), [...va, patio(-8, -26), patio(-128, -26), patio(-128, -10)], [patio(-176, -10), patio(-176, -30), patio(-8, -30), ...viene]];
+    if (k === 8) {   // la nave de las bobinas: entra por una punta y sale por la otra
+      return [patio(-250, -40), [...va, patio(-8, -26), patio(-190, -26), patio(-207, -40)], [patio(-292, -40), patio(-292, -21), patio(-190, -21), patio(-168, -30), patio(-8, -30), ...viene]];
+    }
     if (k === 5) return [fon(-320, -48), [...va, fon(-255, -48)], [fon(-388, -48), fon(-396, -110), fon(-396, -190), fon(-386, -203), fon(-262, -203), ...viene.slice(3)]];
     const cu = [-48, 0, 48, -100, 0, 0, OESTE - 24, OESTE + 24][k], fila = -37 - k * 4, u = MED + (k - 6.5) * 5;   // cada uno espera en su fila; los del oeste, en la calle del medio
     const gira = k > 5 ? [[u, RE + LN], [u, -33]] : [[30, RE + LN], [FIN, -101.6], [FIN, fila], [116, fila], [99, -33]];
@@ -514,9 +517,9 @@ const MUELLE = (() => {
     }
     return m;
   };
-  const TRU = [0, 1, 2, 3, 4, 5, 6, 7].map(k => {
+  const TRU = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => {
     const [sit, va, viene, esp] = SITIO(k), a = va[va.length - 1], n = Math.hypot(sit[0] - a[0], sit[1] - a[1]), K = [0, 1].map(i => sit[i] + ((sit[i] - a[i]) / n) * 4.5);
-    const ent = ruta([...va, K]), sal = ruta([K, ...viene]), p0 = esp ? hasta(ent, esp) : ruta(va.slice(0, 4)).L - 25;
+    const ent = ruta([...va, K]), sal = ruta([K, ...viene]), p0 = esp ? hasta(ent, esp) : ruta(va.slice(0, 4)).L - (k === 8 ? 62 : 25);
     // p1: el siguiente, justo detrás de la esquina. sU y sG: dónde acaban de entrar y dónde empiezan a salir, para no correr por el muelle
     const p1 = ent.L - (esp ? 26 : 46), sU = esp && hasta(ent, k > 5 ? [MED, -95] : [FIN, -90]), sG = esp && hasta(sal, [SAL, -95]);
     const T2 = (esp ? [0, 1, 2, 3] : [0, 1, 2]).map(i => {   // la vuelta al muelle es larga: con tres, la grúa esperaría
@@ -527,7 +530,7 @@ const MUELLE = (() => {
       OBST.push(...ob);
       return { cab, pla, ob, cc: [0, 0], r: ent, s: [ent.L, p1, p0, p0 - 20][i], v: 0, box: null };
     });
-    return { gr: k < 3 || k > 5, cu: sit[0] - CX, sit, ent, sal, p0, p1, sU, sG, T2, n: 0 };
+    return { gr: k < 3 || k > 5 && k < 8, cu: sit[0] - CX, sit, ent, sal, p0, p1, sU, sG, T2, n: 0 };
   });
   const coloca = (o, a, b) => {   // de b (atrás) a a (delante)
     o.position.set(a[0], piso(a[0], a[1]), a[1]);
@@ -573,7 +576,7 @@ const MUELLE = (() => {
       const sale = t.r === q.sal, N = q.T2.length, puesto = [q.ent.L, q.p1, q.p0, q.p0 - 20][(i - q.n + N) % N], fin = sale ? q.sal.L - (q.sU ? LEJOS : 0) : puesto, d = fin - t.s, s0 = t.s;
       const tope = !q.sU ? clamp(9 + ((sale ? t.s : d) - 170) * 0.06, 9, 20) : sale ? clamp(9 + (t.s - q.sG) * 0.06, 9, 20)
         : Math.min(20, 16 + Math.max(0, 600 - s0) * 0.05, 9 + Math.max(0, q.sU - s0) * 0.06);   // por la carretera, más deprisa
-      const f = t.r.en(t.s + 6), tren = window.__MTR && MUTREN.corta(...mundo(...f)), tapa = tren || MUELLE.estorba(...f) || q.sU && t.v > 0.2 && otro(t);
+      const f = t.r.en(t.s + 6), tren = window.__MTR && MUTREN.corta(...mundo(...f)), tapa = tren || MUELLE.estorba(...f) || (q.sU || q === TRU[8]) && t.v > 0.2 && otro(t);
       if (t.pasa > 0) t.pasa -= dt;
       t.para = t.v > 0.2 && tapa && !(t.pasa > 0) ? (t.para || 0) + dt : 0;
       if (t.para > 8 && !tren) Object.assign(t, { para: 0, pasa: 7 });   // ya ha esperado bastante: si no, dos que se ceden el paso se quedarían así para siempre
@@ -633,6 +636,10 @@ const MUELLE = (() => {
   }
   // cómo se llama cada sitio
   function zona(x, z) {
+    if (window.__PUE) {
+      const [a, b] = NAVEMOD.local(x, z);
+      if (Math.abs(a) < NAVEMOD.LX && Math.abs(b) < NAVEMOD.LZ) return 'NAVE DE BOBINAS';
+    }
     if (z > 640 && x > 1474 && BORDE.dentro(x, z) && (x < 1690 || (z - 634) * 0.945 - (x - 1678.5) * 0.327 > 108)) return 'MUELLE DEL ALTO HORNO';
     if (x < 1690 || x > 2560 || z > 860 || z < -190) return null;
     const [u, v] = local(x, z);

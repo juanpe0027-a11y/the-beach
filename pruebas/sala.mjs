@@ -110,6 +110,7 @@ async function juegan() {
   }
   if (toca('minigolf') && await A.js('return !!window.__GOL') && await B.js('return !!window.__GOL')) await minigolf(); if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('minimotos') && await A.js('return !!window.__MIN')) await minimotos(); if (toca('motocross')) await motocross(); if (toca('paramotor') && await A.js('return !!window.__PMO')) await paramotor(); if (toca('grua') && await A.js('return !!window.__CAR')) await puerto(); if (toca('bar') && await A.js('return !!window.__SEN') && await B.js('return !!window.__SEN')) await bar(); if (toca('voley') && await A.js('return !!window.__VOL') && await B.js('return !!window.__VOL')) await voley(); if (toca('tenis') && await A.js('return !!(window.__TEN&&TENIS.net)') && await B.js('return !!(window.__TEN&&TENIS.net)')) await tenis(); if (toca('zodiac') && await A.js('return !!window.__ZOD') && await B.js('return !!window.__ZOD')) await zodiac(); if (toca('pasajero')) await pasajero(); await limpio(A, 'Ana'); await limpio(B, 'Beto'); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
   if (toca('aparcado') && await A.js('return !!window.__APA')) await aparcado();
+  if (toca('nave') && await A.js('return !!window.__PUE') && await B.js('return !!window.__PUE')) await nave();
   if (toca('varadero') && await A.js('return !!window.__VAR') && await B.js('return !!window.__VAR')) await varadero();
   di(!raras.size, 'los datos de la sala no han cambiado de forma', [...raras].join(' · '));
   await limpio(B, 'Beto');
@@ -220,6 +221,18 @@ async function buggys() {
   di(u1 && u2, 'quien llega con la cuenta empezada sale con él', JSON.stringify(await Promise.all([A, B].map(p => p.js('return [CRONO.S.f,CRONO.S.riv,CRONO.S.t]'))))); await B.js(`CRONO.para();setPh('free')`); await A.js('CRONO.para()'); await A.js('IN.kb.KeyW=false;CAR.v=0');
   di(A.errores.length + B.errores.length === e0, 'el circuito, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
   await B.js(`setPh('free');const p=PLACES[0];landAt(p[1]+3,p[2])`); await A.js(`setPh('free')`);
+}
+// la nave de las bobinas: Beto ve el puente que lleva Ana, la bobina que lleva colgada, el hueco que ha dejado y el camión que carga
+async function nave() {
+  for (const p of [A, B]) await p.js(`IN.kb.KeyW=IN.kb.KeyD=false;setPh('free');PUENTE.llega()`);
+  await A.juega(1500); await A.hasta('PUENTE.camion()', 40000); await A.js('PUENTE.entra()'); await B.hasta('PUENTE.S.quien', 8000);
+  await A.js(`{const S=PUENTE.S,i=PUENTE.HU.findIndex((h,i)=>S.L[i]===0&&PUENTE.suelta_(i)&&h[0]>5),h=PUENTE.HU[i];window.__i=i;Object.assign(S,{x:h[0],z:h[1],y:h[2],tr:-1,vx:0,vz:0,su:0,sv:0})}`);
+  await A.hasta('PUENTE.S.cand===__i', 3000); await A.js('PUENTE.accion();Object.assign(PUENTE.S,{x:1,z:6,y:4.5})'); const i = await A.js('return __i');
+  di(await B.hasta(`PUENTE.S.quien&&PUENTE.S.tr===0&&PUENTE.S.L[${i}]===-1&&Math.abs(PUENTE.S.x-1)<.6&&PUENTE.cuantas()===${await A.js('return PUENTE.cuantas()')}`, 9000), 'Beto ve el puente grúa de Ana con la bobina y el hueco');
+  await B.js('PUENTE.entra()'); di(await B.js(`return WK.ph!=='puente'`), 'Beto no puede subirse al puente que lleva Ana');
+  await A.hasta('PUENTE.camion()', 40000); await B.hasta('PUENTE.camion()', 40000); await A.js('Object.assign(PUENTE.S,{x:1,z:9,y:PUENTE.P0});PUENTE.accion()');
+  di(await B.hasta('MUELLE.TRU[8].T2.some(t=>t.box===1010&&t.r===MUELLE.TRU[8].sal)&&PUENTE.S.tr===-1', 9000), 'y el camión que carga se va también en lo de Beto'); await A.js('PUENTE.sal()');
+  di(await B.hasta('!PUENTE.S.quien', 8000), 'y queda libre cuando se baja');
 }
 // el puerto: Beto ve moverse la grúa y la carretilla de Ana, el contenedor que falta en el barco y lo que ella deja en el suelo
 async function puerto() {
