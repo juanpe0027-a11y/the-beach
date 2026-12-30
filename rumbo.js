@@ -165,14 +165,15 @@ const RUMBO = (() => {
     pon('c', D.K, 'class', q > 0.7 ? 'bien' : q > 0.2 ? 'medio' : 'mal');
   }
 
-  // rayas finas que corren por el agua con el viento
-  const N = 44; let W = null;
+  // hilos de espuma que corren por el agua con el viento: finos, ondulados y afilados en las puntas
+  const N = 44, SG = 8, VT = (SG + 1) * 2; let W = null;
   function rayas(dt, ve) {
     if (!W) {
       if (!ve) return;
-      const g = new T.BufferGeometry(), ix = []; for (let i = 0; i < N; i++) ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 1, i * 4 + 3, i * 4 + 2);
-      g.setAttribute('position', new T.BufferAttribute(new Float32Array(N * 12), 3));
-      g.setAttribute('color', new T.BufferAttribute(new Float32Array(N * 16), 4)); g.setIndex(ix);
+      const g = new T.BufferGeometry(), ix = []; 
+      for (let i = 0; i < N; i++) for (let k = 0; k < SG; k++) { const q = i * VT + k * 2; ix.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+      g.setAttribute('position', new T.BufferAttribute(new Float32Array(N * VT * 3), 3));
+      g.setAttribute('color', new T.BufferAttribute(new Float32Array(N * VT * 4), 4)); g.setIndex(ix);
       const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true,
         depthWrite: false, side: T.DoubleSide, fog: false }));
       m.frustumCulled = false; m.renderOrder = 3; scene.add(m); W = { m, L: Array.from({ length: N }, () => ({ t: 9, d: 1, x: 0, z: 0, l: 4 })) };
@@ -186,10 +187,11 @@ const RUMBO = (() => {
         o.x = R.x + Math.cos(a) * r + Math.cos(R.h) * R.v; o.z = R.z + Math.sin(a) * r + Math.sin(R.h) * R.v;
       }
       o.x += d.x * v * dt; o.z += d.z * v * dt;
-      const al = groundH(o.x, o.z) > -0.3 ? 0 : 0.85 * Math.sin(Math.PI * clamp(o.t / o.d, 0, 1));
-      for (let j = 0; j < 4; j++) {
-        const u = j < 2 ? 0 : o.l, w = j % 2 ? 0.12 : -0.12, x = o.x - d.x * u - d.z * w, z = o.z - d.z * u + d.x * w;
-        P.setXYZ(i * 4 + j, x, surfaceH(x, z, GAME.t) + 0.1, z); C.setXYZW(i * 4 + j, 1, 1, 1, j < 2 ? al : 0);
+      const al = groundH(o.x, o.z) > -0.3 ? 0 : 0.6 * Math.sin(Math.PI * clamp(o.t / o.d, 0, 1));
+      for (let j = 0; j < VT; j++) {
+        const s = (j >> 1) / SG, e = Math.sin(Math.PI * Math.pow(s, 0.7)), u = s * o.l, w = (j % 2 ? 0.055 : -0.055) * e + 0.22 * Math.sin(i * 2.1 + s * 4.6 + o.t * 1.4) * (0.3 + s);
+        const x = o.x - d.x * u - d.z * w, z = o.z - d.z * u + d.x * w;
+        P.setXYZ(i * VT + j, x, surfaceH(x, z, GAME.t) + 0.08, z); C.setXYZW(i * VT + j, 1, 1, 1, al * e);
       }
     });
     P.needsUpdate = C.needsUpdate = true;

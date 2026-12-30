@@ -169,7 +169,8 @@ function updateRider(dt, S) {
       if (S.R.circle && !A.loop) { A.loop = true; KITE.loop = 1; R.vy += 2.5; R.v += 3; A.lift += 0.25; say('KITELOOP', 'clean', 1); }
     }
     if (SALTO.on) SALTO.vuela(S.L.y, surf);
-    trick.rotation.set(-R.s * A.roll.a, A.spin.a, 0, 'YXZ');
+    const ra = RAL.giro(A);
+      trick.rotation.set(-R.s * (A.roll.a + (ra ? ra.r : 0) - 1.05 * (A.tum || 0) - (A.tx || 0)), A.spin.a + (ra ? ra.g : 0), A.tz || 0, 'YXZ');
     if (R.y <= surf && R.vy < 0) land(surf);
   }
   // choques con la costa y los obstáculos
@@ -199,7 +200,7 @@ function updateRider(dt, S) {
 }
 function startAir(vy, lift) {
   R.state = 'air'; R.vy = vy; R.foilOn = R.foil > 0.5;
-  R.air = { t: 0, lift, v0: R.v, maxY: 0, roll: { a: 0, v: 0 }, spin: { a: 0, v: 0 }, grab: 0, grabT: 0, loop: false };
+  R.air = { t: 0, lift, v0: R.v, maxY: 0, roll: { a: 0, v: 0 }, spin: { a: 0, v: 0 }, grab: 0, grabT: 0, loop: false, x0: R.x, z0: R.z };
   sfxThump(120, 0.3, 0.15);
 }
 function land(surf) {
@@ -211,7 +212,7 @@ function land(surf) {
   trick.rotation.set(0, 0, 0);
   R.y = surf; R.vy = 0; R.air = null;
   if (!ok) { fall('¡CAÍDA!<small>' + (tr && tr.por || 'acaba los giros antes de tocar el agua') + '</small>'); return; }
-  R.state = 'ride';
+  R.state = 'ride'; RAL.cae(A);
   const parts = tr ? tr.N : [], H = Math.max(A.maxY, 0);
   if (rollN && !tr) parts.push((Math.abs(rollN) > 1 ? ['', '', 'Doble ', 'Triple '][Math.min(Math.abs(rollN), 3)] : '') + (rollN > 0 ? 'Back Roll' : 'Front Roll'));
   if (spinN && !tr) parts.push(Math.abs(spinN) * (step === Math.PI ? 180 : 360) + '');
@@ -228,7 +229,9 @@ function land(surf) {
   SALTO.ultimo = { alto: H, pts, como, tiempo: A.t, N: parts, verde: !!A.verde };
   if (GAME.running) R.score += pts;
   if (GAME.running && pts > (REC.bestTrickPts || 0)) { REC.bestTrickPts = pts; REC.bestTrick = parts.length ? parts.join(' + ') : 'Salto'; }
-  say((parts.length ? parts.join(' + ') : (GAME.mode === 'kite' ? 'Salto' : 'Saltito')) + `<small>${H.toFixed(1)} M · +${pts}${fin}</small>`, como === 'feo' ? 'info' : 'clean', 1.8);
+  const largo = Math.hypot(R.x - A.x0, R.z - A.z0), nota = clamp(3.5 + pts / 420 + (como === 'perfecto' ? 1.5 : como === 'feo' ? -2 : 0), 1, 10);
+  const datos = GAME.mode === 'kite' && H > 1.5 ? `${H.toFixed(1)} M · ${A.t.toFixed(1)} S · ${largo.toFixed(0)} M DE LARGO<br>NOTA ${nota.toFixed(1).replace('.', ',')}` : H.toFixed(1) + ' M';
+  say((parts.length ? parts.join(' + ') : (GAME.mode === 'kite' ? 'Salto' : 'Saltito')) + `<small>${datos} · +${pts}${fin}</small>`, como === 'feo' ? 'info' : 'clean', 1.8);
   sfxSplash(0.3 + H * 0.08);
   if (GAME.mode !== 'kite' && R.foilOn) R.foil = 1;
 }

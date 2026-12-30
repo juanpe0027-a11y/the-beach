@@ -67,10 +67,26 @@ async function empieza() {
     ['directo al agua', `takeItem(BASE.items.find(i=>i.m==='kite'&&i.g.visible));setTimeout(()=>{$('bSalSi').dispatchEvent(new PointerEvent('pointerdown'));$('bSalSi').click()},700)`, 2600,
       `R.state==='ride'&&GAME.mode==='kite'&&!R.leave&&groundH(R.x,R.z)<-1&&R.v>1&&!$('hud').classList.contains('sal')`],
     // girar es cosa del jugador: mantener el círculo y soltarlo en lo verde es un mortal limpio; no soltarlo es caerse
-    ['kite: mortal soltando a tiempo', `setMode('kite');sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;SALTO.ultimo=null;IN.R.y=0;startAir(12,.6);window.__g=0;
-      window.__tr=setInterval(()=>{const A=R.air;if(!A||!A.tr||A.t<.1)return;if(!__g){IN.R.y=1;if(Math.abs(A.roll.a)>1&&TRUCO.verde(A.roll,TAU)){IN.R.y=0;__g=1}}IN.kb.KeyR=!!A.pide},8)`, 5000,
-      `(clearInterval(__tr),IN.R.y=0,IN.kb.KeyR=false,!!SALTO.ultimo&&SALTO.ultimo.N.join()==='Back Roll'&&SALTO.ultimo.como!=='feo')`],
-    ['kite: sin soltar el giro, te caes', `sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;window.__ca=0;startAir(7,.4);
+    // los seis vientos de Juanpe: por la orilla o entrando del mar (N a NE y SE a S), nunca de tierra ni de levante; y todos salen
+    ['los vientos, solo del norte y del sur', ``, 100, `(()=>{const v=new Set(),mal=[];for(let b=0;b<300;b++){const w=windOf(b).w;v.add(w[0]);if(!(w[2]>=0&&w[2]<=45||w[2]>=125&&w[2]<=180))mal.push(w[0])}
+      return v.size===6&&!mal.length&&WINDS.length===6})()`],
+    ['kite: un empujón, un mortal entero y solo uno', `setMode('kite');sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;SALTO.ultimo=null;IN.R.y=0;startAir(12,.6);window.__g=0;
+      window.__tr=setInterval(()=>{const A=R.air;if(!A||!A.tr||A.t<.1)return;IN.R.y=1;__g=Math.max(__g,A.roll.v);IN.kb.KeyR=!!A.pide},8)`, 5000,
+      `(clearInterval(__tr),IN.R.y=0,IN.kb.KeyR=false,!!SALTO.ultimo&&SALTO.ultimo.N.join()==='Back Roll'&&__g<7&&SALTO.ultimo.como!=='feo')`],
+    // la tabla fuera de los pies: por la espalda y calzada a tiempo; con ella en la mano, al agua; y el kiteloop desde arriba es megaloop
+    ['kite: la tabla por la espalda', `sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;SALTO.ultimo=null;startAir(12,.6);window.__q=[0,0];window.__tr=setInterval(()=>{const A=R.air;if(!A)return;
+      IN.kb.KeyT=A.t>.2&&A.t<1;if(A.tf){__q[0]=Math.max(__q[0],boardGroup.position.y);__q[1]=Math.max(__q[1],A.tf.u)}},8)`, 5000,
+      `(clearInterval(__tr),IN.kb.KeyT=false,__q[0]>.6&&__q[1]>=1&&boardGroup.position.length()===0&&SALTO.ultimo&&SALTO.ultimo.N.join()==='Por la espalda'&&R.state==='ride')`],
+    ['kite: con la tabla en la mano, al agua', `sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;SALTO.ultimo=null;window.__c=0;startAir(8,.5);IN.kb.KeyT=false;
+      setTimeout(()=>IN.kb.KeyT=true,200);window.__tr=setInterval(()=>{if(R.state==='fallen')__c=1},8)`, 4000, `(clearInterval(__tr),IN.kb.KeyT=false,__c===1&&!SALTO.ultimo)`],
+    ['kite: megaloop', `sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;SALTO.ultimo=null;startAir(13,.65);window.__q=0;window.__tr=setInterval(()=>{const A=R.air;if(!A){IN.L.x=0;return}
+      __q=Math.max(__q,A.tum||0);IN.L.x=A.maxY>5.5&&!A.megas&&!(A.lp&&A.lp.f>.95)?1:0},8)`, 6000,
+      `(clearInterval(__tr),IN.L.x=0,__q>.6&&!!SALTO.ultimo&&SALTO.ultimo.N.join().includes('Megaloop'))`],
+    ...[['Blind Judge', ''], ['313', 'ArrowRight'], ['Front Mobe', 'ArrowUp'], ['Back Mobe', 'ArrowDown'], ['Front to Blind', 'ArrowLeft']].map(([n, k]) => [`kite desenganchado: ${n}`,
+      `sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;SALTO.ultimo=null;window.__pa=window.__lib=0;startAir(12,.6);
+      window.__tr=setInterval(()=>{const y=R.air&&R.air.t>.15&&R.air.t<.45;IN.kb.KeyY=!!y;if('${k}')IN.kb['${k}']=!!y;if(R.air&&R.air.ra&&!R.air.des)__lib++;if(R.pasa)__pa=1},8)`, 5600,
+      `(clearInterval(__tr),IN.kb.KeyY=false,SALTO.ultimo&&SALTO.ultimo.N.join()==='${n}'&&SALTO.ultimo.como!=='caida'&&R.state==='ride'&&!R.pasa&&!!__pa===${/Blind/.test(n)}&&boardGroup.position.length()<.01)`]),
+    ['kite: con la vuelta a medias, te caes', `sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;window.__ca=0;startAir(7,.4);
       window.__tr=setInterval(()=>{if(R.air&&R.air.t>.1)IN.R.y=1;if(R.air&&R.vy<-3)R.air.roll.a=TAU*1.4;if(R.state==='fallen')__ca=2},8)`, 4500, `(clearInterval(__tr),IN.R.y=0,__ca===2)`],
     // el tutorial avanza solo al hacer lo que pide, y «Salir» lo quita
     ['tutorial de kite', `APRENDER.ve('kite');window.__tt=setInterval(()=>{IN.L.x=Math.sin(GAME.t*2)*.9},16)`, 6500, `(clearInterval(__tt),IN.L.x=0,APRENDER.on==='kite'&&APRENDER.i>=1&&!$('aprende').hidden)`],

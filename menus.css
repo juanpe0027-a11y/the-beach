@@ -496,6 +496,56 @@ body.buz #mpEq {
   color: var(--mink);
   background: #c6f432;
 }
+#hud #bTf {
+  position: absolute;
+  right: max(46px, env(safe-area-inset-right));
+  bottom: calc(272px + env(safe-area-inset-bottom));
+  width: 80px;
+  height: 80px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: var(--mink);
+  background: #ffb02e;
+  display: none;
+  pointer-events: auto;
+  touch-action: none;
+  font: 700 13px/1 var(--mbody);
+}
+#hud #bRa {
+  position: absolute;
+  right: calc(max(46px, env(safe-area-inset-right)) + 92px);
+  bottom: calc(226px + env(safe-area-inset-bottom));
+  width: 80px;
+  height: 80px;
+  padding: 4px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  background: #1f6fd6;
+  display: none;
+  pointer-events: auto;
+  touch-action: none;
+  font: 700 13px/1.05 var(--mbody);
+}
+#hud #bRa.v {
+  display: block;
+}
+#hud #bRa.on {
+  color: var(--mink);
+  background: #c6f432;
+  font-size: 11px;
+}
+#hud #bTf.v {
+  display: block;
+}
+#hud #bTf.on {
+  background: #c6f432;
+  font-size: 12px;
+}
+#hud #bTf.ya {
+  color: #fff;
+  background: #d8342c;
+}
 #bucle {
   --f: 0;
   position: absolute;
@@ -534,11 +584,27 @@ body.buz #mpEq {
     right: calc(var(--pr) + 152px);
     bottom: calc(26px + env(safe-area-inset-bottom));
   }
+  #hud #bTf {
+    right: calc(var(--pr) + 152px);
+    bottom: calc(116px + env(safe-area-inset-bottom));
+  }
+  #hud #bRa {
+    right: calc(var(--pr) + 244px);
+    bottom: calc(71px + env(safe-area-inset-bottom));
+  }
 }
 @media (max-width: 520px) and (orientation: portrait) {
   #hud #bAg {
     right: 30px;
     bottom: calc(205px + env(safe-area-inset-bottom));
+  }
+  #hud #bTf {
+    right: 30px;
+    bottom: calc(297px + env(safe-area-inset-bottom));
+  }
+  #hud #bRa {
+    right: 122px;
+    bottom: calc(251px + env(safe-area-inset-bottom));
   }
 }
 #cadena {

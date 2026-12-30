@@ -80,7 +80,10 @@ const conduce = c => `const p=nearestSpot(-1600,-5,canWalk,300);landAt(...p);VUE
 const COSAS = [
   ['andar', `const p=PLACES[0];landAt(p[1],p[2]);IN.kb.KeyW=true`, 1800, yoA, ella, `(${ANA}).st.s===3`, 4],
   ['kitesurf', `IN.kb.KeyW=false;${alMar('kite')}`, 2500, yoA, ella, `(${ANA}).vis.kite`, 9],
-  ['wing foil', alMar('wing'), 2500, yoA, ella, `(${ANA}).vis.wing`, 9],
+  ['quitarse la tabla en el aire', `IN.kb.KeyW=false;${alMar('kite')};setInterval(()=>{if(R.air&&window.__alto){R.y=16;R.vy=0;R.v=3;R.air.t=1}},8);window.__alto=1;startAir(9,.6);setTimeout(()=>IN.kb.KeyT=true,300)`, 1800, yoA, ella,
+    `(P=>P.st.tf&&P.st.tf[1]>.9&&P.vis.board.position.length()>.5)(${ANA})`, 9],
+  ['un raley con la barra suelta', `IN.kb.KeyT=false;R.air&&(R.air.tf=null);setTimeout(()=>{IN.kb.KeyY=true},400)`, 1300, yoA, ella, `(P=>P.st.ra&&P.vis.board.position.length()>.15)(${ANA})`, 9],
+  ['wing foil', 'window.__alto=0;IN.kb.KeyY=false;' + alMar('wing'), 2500, yoA, ella, `(${ANA}).vis.wing`, 9],
   ['electrofoil', `setSup('e_azul');${alMar('sup')}`, 2500, yoA, ella, `(${ANA}).st.sb==='e_azul'&&(${ANA}).vis.board.visible`, 9],
   ['pádel surf', `setSup('menta');${alMar('sup')}`, 2000, yoA, ella, `(${ANA}).st.m==='sup'`, 6],
   ['mortal desde el Pantalán', `pierSobre(...pw(1000,8.8));R.h=WK.cy=VDIR;setTimeout(()=>MORTAL.pide('atras'),300)`, 1500, yoA, ella, `(${ANA}).st.sw&&(${ANA}).st.sw[0]===3`, 9],

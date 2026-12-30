@@ -29,10 +29,16 @@ const APRENDER = (() => {
     p: c => salto(c, u => u.verde) };
   const CAER = { t: 'Cae perfecto', x: 'Salta y, al bajar, tira de la barra cuando se ilumine', m: 'stL', g: 'abajo', r: 'Tira de la barra hacia abajo justo antes del agua',
     p: c => salto(c, u => u.como === 'perfecto') };
-  const GIRO = { t: 'Da una vuelta', x: 'En el aire: mantén el círculo hacia arriba y suelta en lo verde', m: 'stR', g: 'arriba', r: 'Si te pasas de vuelta, suelta antes. Salta alto',
+  const GIRO = { t: 'Da una vuelta', x: 'En el aire: empuja el círculo hacia arriba y da la vuelta sola', m: 'stR', g: 'arriba', r: 'Salta alto y empuja nada más despegar',
     p: c => salto(c, lleva(/Roll|180|360|540|720/)) };
   const AGARRE = { t: 'Agarra la tabla', x: 'En el aire: mantén AGARRE y suéltalo antes de caer', m: 'bAg', g: 'mantiene', r: 'Aguanta el botón medio segundo como mínimo',
     p: c => salto(c, lleva(/Indy|Nose|Tail|Melon|Stale/)) };
+
+  const TABLA = { t: 'Pásate la tabla por la espalda', x: 'En el aire: mantén TABLA y suéltalo antes de caer', m: 'bTf', g: 'mantiene',
+    r: 'Salta alto y suelta en cuanto cambie de mano', p: c => salto(c, lleva(/espalda|Superman|aire|Board/)) };
+
+  const RALEY = { t: 'Haz un raley', x: 'En el aire: toca RALEY. Deslizando el dedo eliges otro', m: 'bRa', g: 'pulsa',
+    r: 'Salta alto y tócalo nada más despegar', p: c => salto(c, lleva(/Judge|313|Mobe|Blind/)) };
 
   const BAJASUBE = { t: 'Baja y sube', x: 'Círculo abajo para coger velocidad y arriba para volver a subir', m: 'stL', g: 'altos', r: 'Bajando se corre, subiendo se frena',
     p: c => { const q = tubo(); if (q.th < -0.35) c.b = 1; if (c.b && q.th > 0.3) c.s = 1; return (c.b ? 0.5 : 0) + (c.s ? 0.5 : 0); } };
@@ -46,7 +52,7 @@ const APRENDER = (() => {
       { t: 'Coge velocidad', x: 'Pon la cometa en la zona verde del dibujo', m: 'ventana', g: '', r: 'Mueve la barra hasta que el punto se ponga verde',
         p: (c, dt) => suma(c, dt, RUMBO.acuerdo() > 0.7 && R.v > 5, 2.5) },
       { t: 'Cambia de lado', x: 'Gira la tabla al otro lado y cruza la cometa con la barra', m: 'dos', g: '', r: 'Las dos cosas casi a la vez, y no pierdes velocidad', p: cambia },
-      VERDE, CAER, GIRO, AGARRE] },
+      VERDE, CAER, GIRO, AGARRE, TABLA, RALEY] },
     wing: { n: 'Wing', ico: 'wing', va: () => alMar('wing'), es: () => navega('wing'), pasos: [
       { t: 'Vuela', x: 'Pulsa PUMP varias veces hasta despegar del agua', m: 'bJump', g: 'pulsa', r: 'Mantén el ala en la zona verde del dibujo',
         p: (c, dt) => suma(c, dt, R.foilOn && c.t > 3, 1.5) },
