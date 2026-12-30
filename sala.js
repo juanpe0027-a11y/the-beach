@@ -98,6 +98,7 @@ function netSend(dt) {
     { const q = window.__VOL && VOLEY.net(); if (q) st.vo = q; }
     { const q = window.__SEN && SENTAR.net(); if (q) st.ba = q; }
     { const q = window.__GOL && MINIGOLF.net(); if (q) st.mg = q; }
+    if (window.__HOR && HORNO.dentro()) st.ho = 1;
     st.wk = [r2(WK.sp), r2(WK.gait % (2 * TAU)), r2(WK.cr), r2(WK.carry), r2(WK.right), r2(WK.mix), r2(WK.kg), r2(WK.pu || 0), r2(WK.sl || 0), r2(WK.gp || 0), WK.ph === 'arrest' && WK.t > 0.9 ? 1 : 0, WK.pz || 0]; st.vd = VID.vista(); if (VID.V.mano && (WK.ph === 'free' || FUSIL.S.on)) st.ob = VID.V.mano; { const q = TR.net(); if (q) st.tv = q; } st.b = w3(boardGroup); if (GAME.mode !== 'kite') st.g = w3(handObj());
   }
   if (GAME.mode === 'kite') { const k = KITE.pos, q = KITE.g.quaternion; st.k = [r2(k.x), r2(k.y), r2(k.z)]; st.kq = [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; st.kd = GEAR.kd || ''; }
@@ -221,6 +222,10 @@ function toCrew(quiet) {
   const l = crewList();
   if (!l.length) { if (!quiet) say('NO HAY NADIE MÁS<small>pasa el enlace y entrad a la vez</small>', 'info', 2); return; }
   NET.crewI = ((NET.crewI || 0) + 1) % l.length;
+  if (window.__HOR && (l[NET.crewI].st.ho || HORNO.S.on)) {   // está en el Alto Horno, o lo estás tú
+    if (l[NET.crewI].st.ho && !HORNO.S.on) HORNO.entra();
+    return;
+  }
   { const Q = l[NET.crewI].st; if (Q.s === 3) { if (WK.ph === 'free') { R.x = Q.x + 1.5; R.z = Q.z + 1.5; for (let k = 0; k < 20 && !canWalk(R.x, R.z); k++) { R.x = Q.x + Math.cos(k) * (1.5 + k * 0.4); R.z = Q.z + Math.sin(k) * (1.5 + k * 0.4); } WK.look = null; } else if (R.state !== 'walk') toBeach(Q.x); say('CON ' + esc(Q.n || 'RIDER').toUpperCase(), 'info', 1.6); return; } }
   walkOff(); const P = l[NET.crewI], F = WIND.F, phi = Math.atan2(F.z, F.x);
   R.x = P.st.x + WIND.D.x * -25 + WIND.E0.x * 12; R.z = P.st.z + WIND.D.z * -25 + WIND.E0.z * 12;
