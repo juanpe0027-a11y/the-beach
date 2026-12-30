@@ -443,6 +443,13 @@ async function rescate() {
   if (hay('--foto')) for (let i = 0; i < 5; i++) { await FOTO(A, 'avion' + i); await espera(2300); }
   di(await A.hasta('PARTIDA.salida<Date.now()+MIC.off&&!SOCO.cine', 30000) && await B.hasta('!SOCO.cine', 5000), 'cuenta atrás y a correr');
   const [ea, eb] = [await A.js('return PARTIDA.mio'), await B.js('return PARTIDA.mio')]; await FOTO(A, 'salida');
+  const LUZ = `(o=>o&&o.g.visible&&Math.hypot(o.g.position.x-SOCO.V[0].x,o.g.position.z-SOCO.V[0].z)<1)(RESLUZ.L[0])`;
+  if (await B.js('return !!window.__SOC&&typeof RESLUZ!=="undefined"')) di(await A.hasta(LUZ, 3000) && await B.hasta(LUZ, 3000), 'la luz está encima de la víctima');
+  if (hay('--foto')) for (const [n, d, y] of [['luz1', 9, 2.4], ['luz2', 45, 3], ['luz3', 250, 4]]) {
+    await A.js(`window.__freeCam=true;clearInterval(window.__lz);window.__lz=setInterval(()=>{const v=SOCO.V[0];camera.position.set(v.x+${d * 0.5},${y},v.z-${d * 0.87});camera.lookAt(v.x,1.2,v.z)},5)`);
+    await espera(1100); await FOTO(A, n);
+  }
+  await A.js('clearInterval(window.__lz);window.__freeCam=false');
   await A.js(`${VOLANTE(ea, 'SOCO.V[0].x+4', 'SOCO.V[0].z')}`);
   di(await A.hasta('SOCO.lleva(NET.id)===0', 6000) && await B.hasta('SOCO.V[0].s===1&&SOCO.V[0].e===1-PARTIDA.mio', 6000), 'Ana coge a la víctima y Beto lo ve'); await espera(4000); await FOTO(A, 'lleva');
   await A.juega(6000); await A.js('SOCO.V[0].g=0'); await B.js('SOCO.V[0].g=0');
