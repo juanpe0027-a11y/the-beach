@@ -24,7 +24,7 @@ function updateCamera(dt) {
     return;
   }
   const portrait = camera.aspect < 1, far = portrait ? 1.4 : 1;
-  const fov = portrait ? 72 : 58; if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  const fov = (portrait ? 72 : 58) + (R.sw && GAME.running ? R.sw.fv || 0 : 0); if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   const rp = tmp.a.set(R.x, R.state === 'air' ? R.y : riderRoot.position.y, R.z), D = WIND.D;
   if (!RUMBO.sujeta()) CAM.h += angDiff(CAM.h, R.h) * amort(dt, 2.4); if (!R.sw) { CAM.ry = CAM.ry === undefined || Math.abs(CAM.ry - rp.y) > 6 || GAME.t - CAM.rt > 0.2 ? rp.y : lerp(CAM.ry, rp.y, amort(dt, 9)); rp.y = CAM.ry; } else CAM.ry = rp.y; CAM.rt = GAME.t;
   const Hc = tmp.b.set(Math.cos(CAM.h), 0, Math.sin(CAM.h)), want = tmp.c, look = tmp.n;
@@ -52,7 +52,7 @@ function updateCamera(dt) {
   // así la cresta no tapa al rider y se ve la pared de la ola detrás
   const sk = R.surf || 0;
   if (R.sw && m < 3) {   // surf: por delante y desde la playa; en el tubo, baja y mirando hacia dentro
-    const q = R.sw, tk = q.tk, f = q.D * lerp(3.4, clamp(6.4 - 1.25 * (q.e || 0), 2.8, 32), tk), b = lerp(7.4, clamp(3 + 0.6 * (q.e || 0), 1.9, 5.4), tk) * (portrait ? 1.2 : 1) + (q.air ? Math.min(3, (R.hop || 0) * 0.7) : 0); want.set(rp.x + SPOT.lx * f + SPOT.dx * b, lerp(Math.max(1.9, rp.y * 0.7 + 1.3), rp.y + 1.0, tk), rp.z + SPOT.lz * f + SPOT.dz * b); { const g = q.D * lerp(1.6, 0.4, tk); look.set(rp.x - SPOT.dx * 0.6 - SPOT.lx * g, rp.y + 0.7, rp.z - SPOT.dz * 0.6 - SPOT.lz * g); }
+    const q = R.sw, tk = q.tk, f = q.D * lerp(3.0, clamp(6.4 - 1.25 * (q.e || 0), 2.8, 32), tk), b = lerp(5.6, clamp(3 + 0.6 * (q.e || 0), 1.9, 5.4), tk) * (portrait ? 1.2 : 1) + (q.air ? Math.min(3, (R.hop || 0) * 0.7) : 0); want.set(rp.x + SPOT.lx * f + SPOT.dx * b, lerp(Math.max(1.9, rp.y * 0.7 + 1.3), rp.y + 1.0, tk), rp.z + SPOT.lz * f + SPOT.dz * b); { const g = q.D * lerp(1.6, 0.4, tk); look.set(rp.x - SPOT.dx * 0.6 - SPOT.lx * g, rp.y + 0.7, rp.z - SPOT.dz * 0.6 - SPOT.lz * g); }
   } else if (sk > 0.01 && m < 3) {
     want.lerp(V3(rp.x + 11 * SPOT.dx, rp.y + 3.6, rp.z + 11 * SPOT.dz), sk); look.lerp(V3(rp.x - 3 * SPOT.dx, rp.y + 1.3, rp.z - 3 * SPOT.dz), sk);   // siempre desde la playa: izquierda y derecha no cambian
   }

@@ -91,6 +91,7 @@ function netSend(dt) {
   NET.sendT -= dt; if (NET.sendT > 0) return; NET.sendT = 0.12;
   const r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000;
   inner.getWorldPosition(nt.p); inner.getWorldQuaternion(nt.q);
+  if (!Number.isFinite(nt.p.x + nt.p.y + nt.p.z + nt.q.x + nt.q.w)) return;   // Firebase no admite un número roto, y su fallo pararía el fotograma: se espera al siguiente
   const now = performance.now(), el = (now - (NET.lt || 0)) / 1000;
   if (NET.lp && el > 0.03 && el < 1) nt.v.subVectors(nt.p, NET.lp).divideScalar(el); else nt.v.set(0, 0, 0);
   NET.lp = (NET.lp || V3()).copy(nt.p); NET.lt = now;

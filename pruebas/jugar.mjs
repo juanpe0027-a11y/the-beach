@@ -95,6 +95,14 @@ async function empieza() {
       setTimeout(go,300);window.__si=setInterval(()=>{const q=R.sw;if(!q){__su.t=0;if(Math.random()<.02)go();return}__su.t+=.05;__su.c++;const f=__su.t%2.4;IN.L.x=.5*q.D;IN.L.y=f<.8?-1:f<1.7?.8:-1;
       __su.ln=Math.max(__su.ln,Math.abs(q.ln||0));if(ESTELA.o.visible)__su.e++},50)`, 11000,
     `(clearInterval(__si),IN.L.x=IN.L.y=0,surfEnd(),__su.c>30&&__su.ln>.4&&__su.e>20&&Number.isFinite(R.x+R.y+R.z))`],
+    // la primera ola de la partida daba una altura sin definir y la sala lo rechazaba; y se empezaba dentro del tubo, sin poder hacer nada
+    ['surf: cogida dentro del tubo, sales a la pared limpia, saltas con el botón y todo son números', `setMode('sup');setSup('s_fina');delete R.pv;window.__sj={n:0,mal:0,e:-99,air:0,o:0};
+      toWaves(true);window.__si=setInterval(()=>{const q=R.sw,S=__sj;S.n++;inner.getWorldPosition(nt.p);if(!Number.isFinite(nt.p.x+nt.p.y+nt.p.z))S.mal++;
+        if(!q){if(!S.o&&!(R.wipe>0)&&S.n%25===0)toWaves(true);return}const w=WAVES.list.find(v=>v.at===q.at);if(!w)return;
+        if(!S.o){S.o=1;q.L=q.D*(w.pp-12);q.arr=3;return}if(!q.arr)S.e=Math.max(S.e,q.D*q.L-w.pp);if(q.air){S.air++;IN.btn.jump=false}else if(!q.arr)IN.btn.jump=!(q.hold>.5)},25)`,
+      9000, `(clearInterval(__si),IN.btn.jump=false,R.sw&&surfEnd(),__sj.mal===0&&__sj.e>9&&__sj.air>10)`],
+    ['surf: al acabar, el botón te pone en otra ola', `if(R.sw)surfEnd();R.wipe=0;R.otra=10;IN.btn.jump=false;R.otraL=false;setTimeout(()=>{IN.btn.jump=true},300);setTimeout(()=>{IN.btn.jump=false},700)`,
+      5000, `(window.__ot=!!R.sw,R.sw&&surfEnd(),R.otra=0,__ot)`],
     ['surf: el tubo por dentro', `updateWaves();window.__tu={m:0,cam:0};window.__si=setInterval(()=>{const q=R.sw;if(!q){if(!(R.wipe>0)&&Math.random()<.05)toWaves(true);IN.L.y=1;IN.L.x=0;return}
       IN.L.y=0;IN.L.x=q.tk>.5?0:-q.D;__tu.m=Math.max(__tu.m,q.tk);if(CAM.tubo)__tu.cam++},50)`, 14000, `(clearInterval(__si),IN.L.x=IN.L.y=0,R.sw&&surfEnd(),__tu.m>.9&&__tu.cam>10)`],
     ['nadar', `setMode('kite');const p=PLACES[0],q=nearestSpot(p[1],p[2]-150,seaOK,900);landAt(p[1],p[2]);NAD.entra(q[0],q[1],0)`, 1200, `WK.ph==='nado'`],

@@ -25,6 +25,9 @@ Las lee cada Claude después de `git pull`, antes de empezar. Sirven para correg
 - **29-12-2026, siempre.** El andar y el correr de todos salen de `mejoras/pasos.js`: capturas de personas reales, que se ponen encima de `poseWalk` y de
   `personas.js`. Si retocas esas fórmulas, andando no se nota: mira ahí. Agachado, con las manos ocupadas o parado sigue mandando lo de siempre.
 
+- **30-12-2026, siempre.** Surfear está ahora en `surfeo.js` (antes, al final de `olas.js`): turbo, salto con el botón, tubo del que se entra y se sale
+  cuando se quiere, combo y «Otra ola». `olas.js` solo dibuja las olas. Todo lo que se dibuje nada más coger la ola ha de tener ya valor en `surfStart`.
+
 ## Para el Claude de Leo
 
 Nada pendiente.

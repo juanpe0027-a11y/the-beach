@@ -57,12 +57,12 @@ const APRENDER = (() => {
     surf: { n: 'Surf', ico: 'surf', va: () => { ponSurf(); toWaves(false); }, es: () => surfB() && R.state === 'ride', pasos: [
       { t: 'Coge la ola', x: 'Rema hacia la playa, por delante de la ola', m: 'stL', g: 'arriba', r: 'Si se te escapa, Actividades → A las olas', p: () => R.sw ? 1 : 0 },
       BAJASUBE,
-      { t: 'Vuela', x: 'Baja del todo y sube rápido hasta salir por arriba', m: 'stL', g: 'altos', r: 'Aléjate antes de la espuma: pegado a ella te metes en el tubo',
+      { t: 'Vuela', x: 'Mantén SALTO y suéltalo', m: 'bJump', g: 'mantiene', r: 'Baja y sube antes: con el turbo lleno se salta más alto',
         p: c => { if (tubo().air) c.v = 1; return c.v ? 1 : 0; } },
       { t: 'Da una vuelta', x: 'En el aire: mantén el círculo a un lado y suelta en lo verde', m: 'stL', g: 'lados', r: 'Suelta un poco antes de ir derecho',
-        p: () => /180|360|540|FLIP/.test(tubo().last || '') && !/DOBLE 180|SNAP|ENTRY/.test(tubo().last) ? 1 : 0 },
-      { t: 'De espaldas', x: 'En la ola: mantén TRUCO y suéltalo antes de dos segundos', m: 'bJump', g: 'mantiene', r: 'Cuanto más aguantas, más puntos. Pasarse es caerse',
-        p: () => /^DOBLE 180/.test(tubo().last || '') ? 1 : 0 }] },
+        p: () => /180|360|540|FLIP/.test(tubo().last || '') && !/DERRAPANDO|SNAP|ENTRY/.test(tubo().last) ? 1 : 0 },
+      { t: 'Métete en el tubo', x: 'Círculo hacia la espuma hasta que la ola te tape', m: 'stL', g: 'lados', r: 'Dentro: arriba para salir, abajo para aguantar',
+        p: () => clamp((tubo().tt || 0) / 1.5, 0, 1) }] },
     sup: { n: 'Pádel surf', ico: 'sup', va: () => alMar('sup'), es: () => GAME.mode === 'sup' && !surfB() && !foilE() && R.state === 'ride', pasos: [
       { t: 'Rema', x: 'Círculo hacia arriba', m: 'stL', g: 'arriba', r: 'Mantén el dedo arriba, sin soltar', p: (c, dt) => suma(c, dt, IN.L.y > 0.4 || IN.kb.KeyW, 2) },
       { t: 'Gira', x: 'Círculo a un lado y a otro', m: 'stL', g: 'lados', r: 'Primero a un lado y luego al otro',

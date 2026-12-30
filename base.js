@@ -118,6 +118,10 @@ function updateSup(dt, S, surf, H) {
   if (led) { R.leave = Math.max(0, (R.leave || 0) - dt); ix = clamp(angDiff(R.h, R.toShore ? R.toShore.a : WK.leaveH) * 2, -1, 1); iy = 1; }
   R.noW = Math.max(0, (R.noW || 0) - dt);
   if (R.wipe > 0) { R.wipe = Math.max(0, R.wipe - dt); R.x += SPOT.dx * 1.6 * dt; R.z += SPOT.dz * 1.6 * dt; R.padK = 0; R.yr = 0; R.surf = 0; R.y = surf; if (!R.wipe) R.noW = 0.5; return; }
+  // recién acabada una ola, el botón te pone en la siguiente (hay que soltarlo antes)
+  if (R.otra > 0 && !R.sw) {
+    R.otra = Math.max(0, R.otra - dt); if (!fast) R.otraL = true; else if (R.otraL && !led && !(R.wipe > 0)) { R.otra = 0; R.otraL = false; toWaves(true); return; }
+  } else R.otraL = false;
   if (R.sw) { surfRide(dt, ix, iy, !!fast); if (R.sw || R.wipe > 0) return; }
   const go = Math.abs(iy) > 0.12 || Math.abs(ix) > 0.2, surfing = (R.surf || 0) > 0.5; R.power = clamp(Math.abs(iy) * (fast ? 1 : 0.7), 0.15, 1); R.charge = 0; R.foilOn = false; R.foil = 0;
   if (go && !surfing) { const p0 = R.pad || 0; R.pad = p0 + dt * (fast ? 6.6 : 4.6) * (iy < -0.12 ? -1 : 1); R.padK = lerp(R.padK || 0, 1, clamp(dt * 5, 0, 1)); if (Math.floor(p0 / TAU) !== Math.floor(R.pad / TAU)) { R.padS = Math.abs(ix) > 0.35 ? -Math.sign(ix) : Math.floor(R.pad / TAU) % 4 === 0 ? -(R.padS || 1) : R.padS || 1; sfxBurst(0.3, 1300, 350, 0.07); } }   // remada; para girar, rema por el lado contrario
