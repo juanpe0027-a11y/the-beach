@@ -111,7 +111,7 @@ function netSend(dt) {
     if (window.__PES) { const q = PES.net(); if (q) { st.pe = q; if (q[0]) st.hid = 1; } } if (window.__APN) { const q = APN.net(), a = ANCLA.net(); if (q) { st.ap = q; st.hid = 1; } if (a) st.an = a; } if (window.__BUC) { const q = BUC.net(); if (q) { st.bu = q; st.hid = 1; } }
     if (window.__KET) { const q = KET.net(); if (q) { st.vl = q; if (q[0] || q[7]) st.hid = 1; } }
     if (WK.ph === 'sled' && WK.sled) st.sl = WK.sled; { const q = pierNet(), C = NADO.C; if (q) { st.sw = q; if (q[0] === 3 && C.tr && C.f === 1) st.mt = [C.tr.n, r2(C.u)]; } else if (NAD.on()) st.sw = NAD.S.clava ? [3, r2(NAD.S.th)] : [1, 0]; } { const q = KAY.net(); if (q) st.kj = q; } { const q = polNet(); if (q) st.pc = q; } { const q = CTL.net(); if (q) st.ct = q; } { const q = VUELCO.net(); if (q) st.vq = q; } { const q = MOTOX.net(); if (q) st.mx = q; } { const q = window.__FUT && FUT.net(); if (q) Object.assign(st, q); }
-    { const q = window.__CRO && CRONO.net(); if (q) st.bg = q; } { const q = window.__MIN && MINI.net(); if (q) st.mr = q; }
+    { const q = window.__CRO && CRONO.net(); if (q) st.bg = q; } { const q = window.__MIN && MINI.net(); if (q) st.mr = q; } { const q = window.__DRF && DRIFT.net(); if (q) st.dr = q; }
     if (window.__GRU) GRUAS.net(st);
     if (window.__CAR) CARRES.net(st); if (window.__PUE) PUENTE.net(st);
     if (window.__VAR) VARADERO.net(st); { const q = window.__SKA && SKATE.net(); if (q) st.sk = q; } { const q = window.__PMO && PARA.net(); if (q) st.pm = q; } { const q = window.__REM && REM.net(); if (q) st.rm = q; }

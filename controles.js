@@ -115,7 +115,7 @@ $('stL').innerHTML = `<svg viewBox="-110 -62 220 124" aria-hidden="true"><rect c
   <svg class="wkS" viewBox="-70 -70 140 140" aria-hidden="true"><circle r="62" class="rim"/><path d="M-7,-46 L0,-53 L7,-46 M-7,46 L0,53 L7,46 M-46,-7 L-53,0 L-46,7 M46,-7 L53,0 L46,7"/><text id="wkTxt" y="-28">ANDAR</text><circle id="wkKnob" r="20"/></svg>`;
 $('stR').innerHTML = stickSVG(['CEÑIR −', '', 'CEÑIR +', ''], '');
 // botones: salto (o pump) y, en el aire, los trucos; se mantienen pulsados
-for (const el of document.querySelectorAll('#bJump, #bExit, #tricks button')) {
+for (const el of document.querySelectorAll('#bJump, #bExit, #bMano, #tricks button')) {
   const t = el.dataset.t, on = e => { e.preventDefault(); IN.btn[t] = true; if (t === 'loop') IN.btn.loopEv = true; el.classList.add('on'); };
   const off = () => { if (IN.btn[t] && t === 'jump') IN.btn.jumpRel = true; IN.btn[t] = false; el.classList.remove('on'); };
   if (t === 'jump') el.addEventListener('pointerdown', () => VID.toque());   // muchos toques seguidos: puñetazos

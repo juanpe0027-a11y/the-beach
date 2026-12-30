@@ -22,7 +22,7 @@ const RIVAL = (() => {
 
   // =====================================================================================
   //  UNA CARRERA. o: { k: su nombre, C: el trazado, L: las máquinas, K: la ficha, vueltas, vm: a cuánto llegan, ag: lo que agarran, ac: lo que
-  //  aceleran, fr: lo que frenan, largo y ancho: el sitio que ocupa cada uno, sale(i): [metros, lado] en la parrilla, freno(s): 1 o menos }
+  //  aceleran, fr: lo que frenan, largo y ancho: el sitio que ocupa cada uno, sale(i): [metros, lado] en la parrilla, pareja(h, s): de qué lado se te pone, freno(s): 1 o menos }
   // =====================================================================================
   function carrera(o) {
     const { C } = o, { M, LARGO, SX, SZ, SH, SK } = C, mod = i => ((i % M) + M) % M, LIM = new Float32Array(M);
@@ -37,12 +37,12 @@ const RIVAL = (() => {
     function ensaya(n, nb) {
       const az = semilla(n * 131 + nb * 7 + 5), borde = C.W - o.ancho * 0.6, meta = o.vueltas * LARGO;
       const B = Array.from({ length: nb }, (_, i) => {
-        const [s, d] = o.sale(i);
+        const [s, d] = o.sale(i, n);
         return { s, d, v: 0, li: d, ma: 0, f1: az() * 6, f2: 0.03 + az() * 0.03, sal: 0.1 + az() * 0.45, S: [s], D: [d], fin: 0, vf: 0 };
       });
       // uno muy bueno, uno flojo y los demás entre medias, repartidos al azar por la parrilla
       const ORD = B.map((_, i) => i).sort(() => az() - 0.5);
-      ORD.forEach((i, j) => { B[i].ma = nb > 1 ? lerp(0.95, 0.78, j / (nb - 1)) + (az() - 0.5) * 0.02 : 0.88; });
+      ORD.forEach((i, j) => { B[i].ma = nb > 1 ? lerp(0.95, 0.78, j / (nb - 1)) + (az() - 0.5) * 0.02 : o.nivel ? o.nivel(n) : 0.88; });
       for (let k = 1; k < 4000 && B.some(b => b.s < meta + 60); k++) {
         const t = k * PASO;
         for (const b of B) {
@@ -108,16 +108,18 @@ const RIVAL = (() => {
         if (p0) {   // si te tiene al lado o encima, se aparta
           const h = ((p0[0] - s + LARGO * 1.5) % LARGO + LARGO) % LARGO - LARGO / 2, l = d0 + b.e - p0[1], w = o.ancho * 1.25;
           if (Math.abs(h) < o.largo * 1.3 && Math.abs(l) < w) {
-            const lado = Math.abs(p0[1]) > C.W - w ? -Math.sign(p0[1]) : l > 0 ? 1 : -1;
+            const lado = o.pareja ? o.pareja(h, s) : Math.abs(p0[1]) > C.W - w ? -Math.sign(p0[1]) : l > 0 ? 1 : -1;   // pareja: de qué lado se le pone
             e = p0[1] + lado * w - d0;
           }
         }
         b.e = lerp(b.e, e, clamp(dt * (e ? 7 : 1.2), 0, 1));
-        const d = clamp(d0 + b.e, 0.4 - C.W, C.W - 0.4), [x, z, hr, k] = punto(s, d), h = hr + Math.atan2(vd, Math.max(3, v)),
+        const d = clamp(d0 + b.e, 0.4 - C.W, C.W - 0.4), [x, z, hr, k] = punto(s, d),
+          cz = o.cruza ? lerp(b.cz || 0, o.cruza(s, v), clamp(dt * 4.5, 0, 1)) : 0, h = hr + Math.atan2(vd, Math.max(3, v)) + cz,   // cz: lo cruzado que va
           D = Math.hypot(x - camera.position.x, z - camera.position.z);
         const ve = D < (FLOJO ? 90 : NM ? 150 : 280), g = c.m.g;
         g.visible = ve;
-        Object.assign(b, { x, z, h, v, s });
+        Object.assign(b, { x, z, h, v, s, cz });
+        if (o.humo && ve) o.humo(b, x, z, dt);
         if (f) f.inn.visible = ve && D < (FLOJO ? 60 : 130);
         if (!ve) {
           b.y = null;
@@ -146,7 +148,7 @@ const RIVAL = (() => {
         b.spin += v * dt / o.K.r;
         g.position.set(x, b.y, z);
         g.quaternion.copy(b.q);
-        const st = clamp(k * (o.K.bike ? 0.7 : 2.4), -0.4, 0.4);
+        const st = clamp(k * (o.K.bike ? 0.7 : 2.4) - cz * 0.95, cz ? -0.6 : -0.4, cz ? 0.6 : 0.4);
         dressJeep(c.m, st, b.spin, '');
         g.updateMatrixWorld(true);
         if (f && f.inn.visible) monta(o, f, b, st, gt + i * 1.7, D);
@@ -254,20 +256,25 @@ const RIVAL = (() => {
   const bug = carrera({ k: 'bug', C: TRAZO, L: BUGGYS.L, K: BUGGYS.L[0].K, vueltas: 3, vm: 16.5, ag: 9, ac: 7, fr: 7, largo: 3.6, ancho: 2, salta: true,
     sale: i => [[9, -2.2], [9, 2.2], [15, -2.2]][i],
       freno: s => (TRAZO.cierre(s) > 0.2 ? 0.62 : TRAZO.SALTOS.some(j => s > j.s - j.r - 12 && s < j.s) ? 0.86 : 1) });
-  const T_ = { mini: 0, bug: 0 };
+  const T_ = { mini: 0, bug: 0 }, TOPES = { mini: 7, bug: 3 }, MAS = [];   // MAS: carreras de otros archivos (drift.js)
   function fuente(k, clave, lugar, mia) {   // [número, cuántos, segundos] o null. En la sala: [fase, número, metros, décimas, …, …, cuántos]
     if (mia) return mia;
     if (Math.hypot(camera.position.x - lugar[0], camera.position.z - lugar[1]) > 420) return null;
-    const corre = k === 'mini' ? 2 : 3;
+    const corre = k === 'bug' ? 3 : 2;
     for (const id of Object.keys(NET.peers).sort()) {
       const P = NET.peers[id], q = P.st && P.st[clave], ed = (performance.now() - P.seen) / 1000;
       if (!q || !(q[6] > 0) || ed > 4.5 || q[0] < corre - 1) continue;
-      const n = clamp(q[6] | 0, 0, k === 'mini' ? 7 : 3), va = q[1] + '/' + n === R_[k].S.clave;
+      const n = clamp(q[6] | 0, 0, TOPES[k] || 5), va = q[1] + '/' + n === R_[k].S.clave;
       return [q[1], n, q[0] < corre ? 0 : q[0] === corre ? q[3] / 10 + ed : va ? T_[k] : q[3] / 10];
     }
     return null;
   }
   const R_ = { mini, bug };
+  function suma(k, c, clave, x, z, riv) {   // otra carrera con rivales: su clave en la sala, dónde está y quién dice cómo va la mía
+    R_[k] = c;
+    T_[k] = 0;
+    MAS.push({ k, clave, p: [x, z], riv });
+  }
   function lleva(k, F, dt, t) {
     const c = R_[k];
     if (!F || !F[1]) {
@@ -286,7 +293,8 @@ const RIVAL = (() => {
     if (caja.hidden === on) caja.hidden = !on;
     lleva('mini', fuente('mini', 'mr', MCIR.punto(0), MINI.riv()), dt, t);
     lleva('bug', fuente('bug', 'bg', TRAZO.punto(0), CRONO.riv()), dt, t);
+    for (const m of MAS) lleva(m.k, fuente(m.k, m.clave, m.p, m.riv()), dt, t);
   }
-  return { mini, bug, elige, cuantos, tick, FIG, ELE, caja, V };
+  return { mini, bug, carrera, suma, elige, cuantos, tick, FIG, ELE, caja, V };
 })();
 window.__RIV = RIVAL;

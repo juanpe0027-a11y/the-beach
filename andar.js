@@ -314,7 +314,7 @@ function camWalk(dt) {
   }
   const F = ficha(), port = camera.aspect < 1, dist = (kp ? 10 : auto ? 7 : F && actTexto(F.cam) || 4.6) * (port ? 1.35 : 1); WK.cd = lerp(WK.cd, dist, clamp(dt * 1.8, 0, 1));
   const tx = R.x, ty = F && F.ojos ? F.ojos() : R.y + (kp ? 2 : 1.42) - WK.cr * 0.4, tz = R.z, c = Math.cos(WK.cp), dx = -Math.cos(WK.cy) * c, dy = Math.sin(WK.cp), dz = -Math.sin(WK.cy) * c;
-  let L = WK.cd; for (let s = 0.6; s < L; s += 0.25) if (groundC(tx + dx * s, tz + dz * s) === G_.BUILD && !(F && F.sobre && F.sobre())) { L = Math.max(1, s - 0.6); break; }   // no se mete en los edificios
+  let L = WK.cd; for (let s = 0.6; s < L; s += 0.25) if (groundC(tx + dx * s, tz + dz * s) === G_.BUILD && !(F && F.sobre && F.sobre()) || window.__DRF && DRPISTA.corta(tx, tz, tx + dx * s, tz + dz * s)) { L = Math.max(1, s - 0.6); break; }   // no se mete en los edificios
   if (!(WK.cl > 0) || !WK.look) WK.cl = L; L = WK.cl = Math.min(WK.cd, lerp(WK.cl, L, amort(dt, L < WK.cl ? 11 : 2.2)));   // se acerca deprisa y se separa despacio, sin saltos
   const px = tx + dx * L, pz = tz + dz * L, py = Math.max(ty + dy * L, Math.max(groundH(px, pz), F && actTexto(F.camAgua) ? surfaceH(px, pz, GAME.t) + 0.35 : 0) + 0.45, PL.on ? pierCamMin(px, pz) : -9), kc = auto ? 3 : WK.t < 1.2 ? 4 : 14; WK.ck = kc < (WK.ck || 14) ? kc : lerp(WK.ck || kc, kc, amort(dt, 2.5)); const k = amort(dt, WK.ck);
   engancha(R.x, R.z, camera.position, WK.look);

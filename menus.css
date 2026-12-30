@@ -2310,7 +2310,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   margin-bottom: 64px;
 }
 /* la crono de los buggys (crono.js) */
-:is(#croM, #miM) {
+:is(#croM, #miM, #drM) {
   position: absolute;
   left: 50%;
   top: calc(10px + env(safe-area-inset-top));
@@ -2358,46 +2358,46 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
     top: calc(206px + env(safe-area-inset-top));
   }
 }
-:is(#croM, #miM)[hidden],
-:is(#croM, #miM) i[hidden] {
+:is(#croM, #miM, #drM)[hidden],
+:is(#croM, #miM, #drM) i[hidden] {
   display: none;
 }
-:is(#croM, #miM) > * {
+:is(#croM, #miM, #drM) > * {
   padding: 0 11px;
   font-style: normal;
   text-decoration: none;
 }
-:is(#croM, #miM) b {
+:is(#croM, #miM, #drM) b {
   background: #ffc266;
   color: #1c1405;
 }
-:is(#croM, #miM) u {
+:is(#croM, #miM, #drM) u {
   min-width: 62px;
   text-align: center;
   font-size: 19px;
   font-variant-numeric: tabular-nums;
 }
-:is(#croM, #miM) i {
+:is(#croM, #miM, #drM) i {
   background: rgba(255, 255, 255, 0.14);
 }
-:is(#croM, #miM) .va {
+:is(#croM, #miM, #drM) .va {
   background: #2f8f4a;
 }
-:is(#croM, #miM) .no {
+:is(#croM, #miM, #drM) .no {
   background: #b3362c;
 }
 @media (max-height: 430px) {
-  :is(#croM, #miM) {
+  :is(#croM, #miM, #drM) {
     left: 47%;
     font-size: 12px;
     line-height: 28px;
   }
-  :is(#croM, #miM) > * {
+  :is(#croM, #miM, #drM) > * {
     padding: 0 7px;
   }
 }
 @media (orientation: portrait) and (max-width: 620px) {
-  :is(#croM, #miM) {
+  :is(#croM, #miM, #drM) {
     top: calc(162px + env(safe-area-inset-top));
   }
 }
@@ -4040,5 +4040,109 @@ body.enpartida #bigmap :is(.mpL, .mpF) {
     flex-basis: 100%;
     order: -1;
     text-align: left;
+  }
+}
+
+/* los coches de drift (drift.js): el freno de mano, encima del acelerador, y el botón de competir */
+#bMano {
+  position: absolute;
+  right: calc(var(--pr) + 24px);
+  bottom: calc(137px + env(safe-area-inset-bottom));
+  width: 84px;
+  height: 84px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: rgba(192, 36, 29, 0.86);
+  color: #fff;
+  font: 800 14px/1.05 var(--mbody);
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#bMano {
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+#bMano svg {
+  width: 62px;
+  height: 62px;
+  overflow: visible;
+  pointer-events: none;
+}
+#bMano .pal {
+  transform-origin: 17px 49px;
+  transform: rotate(10deg);
+  transition: transform 0.12s steps(4);
+}
+#bMano.on .pal {
+  transform: rotate(-20deg);
+}
+#bMano .tri,
+#bMano .var {
+  fill: #c9ced3;
+}
+#bMano .bas {
+  fill: #14181e;
+}
+#bMano .emp {
+  fill: #14181e;
+  stroke: #fff;
+  stroke-width: 1.6;
+}
+#bMano .est {
+  fill: none;
+  stroke: #8b939b;
+  stroke-width: 1.5;
+}
+#bMano .bot {
+  fill: #ffc56b;
+}
+#bMano .eje {
+  fill: #14181e;
+  stroke: #fff;
+  stroke-width: 1.2;
+}
+#bMano.on {
+  background: #e2433a;
+  transform: scale(0.94);
+}
+#bDrC {
+  position: absolute;
+  left: 50%;
+  top: calc(132px + env(safe-area-inset-top));
+  transform: translateX(-50%);
+  height: 50px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffc56b;
+  color: #14181e;
+  font: 800 18px var(--mbody);
+  pointer-events: auto;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+#bMano[hidden],
+#bDrC[hidden],
+#hud:not(.drive) :is(#bMano, #bDrC) {
+  display: none;
+}
+@media (orientation: portrait) {
+  #bMano {
+    right: calc(var(--pr) + 24px);
+    bottom: calc(140px + env(safe-area-inset-bottom));
+  }
+  #hud:has(#bMano:not([hidden])) #pFre {
+    right: calc(var(--pr) + 19px);
+    bottom: calc(234px + env(safe-area-inset-bottom));
+  }
+  #hud.walk.drive.sube:has(#bMano:not([hidden])) #bExit {
+    right: calc(var(--pr) + 125px);
+    bottom: calc(247px + env(safe-area-inset-bottom));
+  }
+  #bDrC {
+    top: calc(216px + env(safe-area-inset-top));
   }
 }

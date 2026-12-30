@@ -39,7 +39,7 @@ const CUPE = (() => {
   const LET = { D: [[0, 0, 0, 1], [0, 1, 0.7, 0.8], [0.7, 0.8, 0.7, 0.2], [0.7, 0.2, 0, 0]], R: [[0, 0, 0, 1], [0, 1, 0.7, 0.95], [0.7, 0.95, 0.7, 0.55], [0.7, 0.55, 0, 0.5], [0.25, 0.5, 0.75, 0]], I: [[0.35, 0, 0.35, 1]], F: [[0, 0, 0, 1], [0, 1, 0.7, 1], [0, 0.52, 0.55, 0.52]], T: [[0.35, 0, 0.35, 1], [0, 1, 0.75, 1]], E: [[0, 0, 0, 1], [0, 1, 0.7, 1], [0, 0.52, 0.5, 0.52], [0, 0, 0.7, 0]], A: [[0, 0, 0.35, 1], [0.35, 1, 0.7, 0], [0.15, 0.4, 0.55, 0.4]], M: [[0, 0, 0.05, 1], [0.05, 1, 0.4, 0.45], [0.4, 0.45, 0.75, 1], [0.75, 1, 0.8, 0]], '!': [[0.2, 0.35, 0.35, 1], [0.15, 0, 0.17, 0.08]], ' ': [] };
   function trasera(P, N, S) {
     const zs = z => { let a = LL[PL.length - 28], b = TOT; for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (en(m)[1] > z) a = m; else b = m; } return a; }, pt = (z, y, o) => { const q = chapa(zs(Math.abs(z)), y, o); return [q.x, y, z < 0 ? -q.z : q.z]; };
-    const escribe = (L, txt, z, y, w, h, paso, r, col, o) => { for (const c of txt) { for (const [a, b, d, e] of LET[c]) L.push(bar(pt(z + a * w, y + b * h, o), pt(z + d * w, y + e * h, o), r, col, 5)); z += paso; } };
+    const escribe = (L, txt, z, y, w, h, paso, r, col, o) => { if (limpio) return; for (const c of txt) { for (const [a, b, d, e] of LET[c]) L.push(bar(pt(z + a * w, y + b * h, o), pt(z + d * w, y + e * h, o), r, col, 5)); z += paso; } };
     for (const s of [-1, 1]) {
       const co = y => zs(lerp(0.475, 0.525, clamp((y - 0.675) / 0.195, 0, 1))), li = (ya, yb, o) => malla(1, 12, (u, v) => { const y = lerp(ya, yb, v); return chapa(co(y) + (u - 0.5) * 0.008, y, o); }, s);
       N.push([li(0.865, 0.94, 0.003), 0x16070a], [li(0.632, 0.675, 0.003), 0x16070a]);   // la junta de la tapa, entre los dos pilotos
@@ -50,13 +50,25 @@ const CUPE = (() => {
     // la placa: negra, con un cuadro amarillo y letras blancas
     const px = pt(0, 0.727, 0)[0] - 0.016; N.push([rb(0.012, 0.108, 0.53, 0.004), 0x0d0e10, [px, 0.727, 0]]); S.push([rb(0.006, 0.088, 0.098, 0.003), 0xe6d614, [px - 0.007, 0.727, -0.2]]);
     const L = (a, b, r, c) => bar([px - 0.009, a[1], a[0]], [px - 0.009, b[1], b[0]], r, c, 5); for (const z of [-0.222, -0.18]) N.push(L([z - 0.009, 0.732], [z + 0.009, 0.75], 0.003, NEG), L([z - 0.009, 0.75], [z + 0.009, 0.732], 0.003, NEG)); N.push(L([-0.217, 0.704], [-0.185, 0.704], 0.003, NEG));
-    { let z = -0.125; for (const c of 'DRIFT') { for (const [a, b, d, e] of LET[c]) S.push(L([z + a * 0.062, 0.698 + b * 0.058], [z + d * 0.062, 0.698 + e * 0.058], 0.0085, 0xf4f4f2)); z += c === 'I' ? 0.058 : 0.074; } }
+    { let z = -0.125; for (const c of limpio ? '' : 'DRIFT') { for (const [a, b, d, e] of LET[c]) S.push(L([z + a * 0.062, 0.698 + b * 0.058], [z + d * 0.062, 0.698 + e * 0.058], 0.0085, 0xf4f4f2)); z += c === 'I' ? 0.058 : 0.074; } }
     escribe(S, 'DRIFT', -0.42, 0.878, 0.02, 0.026, 0.026, 0.0022, 0xd9a441, 0.004); escribe(S, 'TEAM !!', -0.44, 0.838, 0.02, 0.026, 0.026, 0.0022, 0xd9a441, 0.004);
     // la chapita redonda del centro
     { const q = pt(0, 0.865, 0.006); N.push([cil(0.03, 0.01, 20), 0x0d0e10, q, MX]); S.push([new T.SphereGeometry(0.016, 12, 9), 0xe8e8e4, [q[0] - 0.002, q[1] + 0.004, 0]], [rb(0.012, 0.016, 0.017, 0.004), 0xe8e8e4, [q[0] - 0.01, q[1] - 0.012, 0]]); for (const z of [-0.006, 0.006]) N.push([new T.SphereGeometry(0.0045, 6, 5), NEG, [q[0] - 0.016, q[1] + 0.003, z]]); }
     N.push([cil(0.042, 0.2, 16), 0x24272a, [-2.17, 0.215, -0.1], MX], [cil(0.034, 0.205, 14), 0x070808, [-2.172, 0.215, -0.1], MX]);
   }
   const HE = {};
+  let limpio = false, HL = null;   // sin el letrero del maletero ni la placa: para los del circuito (drift-modelo.js)
+  function sinLetras() {
+    if (HL) return HL;
+    const g = { ...HE };
+    for (const k in HE) delete HE[k];
+    limpio = true;
+    HL = { ...modelo() };
+    limpio = false;
+    for (const k in HE) delete HE[k];
+    Object.assign(HE, g);
+    return HL;
+  }
   function modelo() {
     if (HE.P) return HE; const P = [], N = [], S = [], G = [], s = PL.length;
     // ---- costados, morro y cola
@@ -127,7 +139,7 @@ const CUPE = (() => {
     const wheels = [[EJ[0], -1], [EJ[0], 1], [EJ[1], -1], [EJ[1], 1]].map(([x, s]) => { const p = new T.Group(), m = new T.Mesh(M.R, mB); p.position.set(x, RU, s * (HW - 0.115)); m.castShadow = true; p.add(m); g.add(p); return p; });
     scene.add(g); return { g, wheels, dress(st, spin) { wheels.forEach((w, i) => { w.rotation.y = i < 2 ? -st : 0; w.children[0].rotation.z = -spin; }); } };
   }
-  const K = { n: 'CUPÉ', art: 'EL', l: 2.24, w: 0.88, ax: 1.36, tk: 0.75, r: RU, seat: [-0.3, -0.06, -0.36], door: [-0.2, 1.36], vm: [17.5, 5, 10], eng: 'rally', ac: 7.2, pl: 1, rwd: true, dri: true };
+  const K = { n: 'CUPÉ', art: 'EL', l: 2.24, w: 0.88, ax: 1.36, tk: 0.75, r: RU, seat: [-0.3, -0.06, -0.36], door: [-0.2, 1.36], vm: [17.5, 5, 10], eng: 'rally', ac: 7.2, pl: 1, rwd: true, dri: true, dft: true };   // dft: lleva la física de verdad (drift-fisica.js)
   const CASA = { x: 446, z: 188, h: 3.28 };   // donde está aparcado
-  return { haz, K, modelo, CASA };
+  return { haz, K, modelo, sinLetras, CASA };
 })();

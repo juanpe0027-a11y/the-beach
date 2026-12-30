@@ -753,7 +753,35 @@ async function nave() {
   di(await js(`return WK.ph==='free'&&canWalk(R.x,R.z)&&$('gruB').hidden`), 'al bajar, a pie en la nave');
   await js(`window.__c1=PUENTE.cuantas()`); di(await hasta('PUENTE.S.bot.f==="lleva"&&PUENTE.cuantas()<__c1', 60000), 'y el operario sigue solo');
 }
-const TROZOS = { nave, espigon, paramotor, muelle, mandos, minis, buggys, motos, padel, pico, vuelve, puerto };
+// el circuito de drift: la puerta, la valla, el freno de mano, ir siempre cruzado, el humo y un duelo de dos mangas (drift.js)
+async function drift() {
+  await hasta('!TELON.puesto()', 20000);
+  await js(`setPh('free');landAt(1510.5,576.5);WK.cy=R.h=.17;IN.kb.KeyW=true`);
+  di(await hasta('DRPISTA.PU.k>.9', 9000) && await hasta('DRPISTA.dentro(R.x,R.z)', 20000), 'la puerta se abre y se entra andando');
+  await js(`landAt(1518,540);WK.cy=R.h=0;IN.kb.KeyW=true`); await espera(5000);
+  di(!await js('IN.kb.KeyW=false;return DRPISTA.dentro(R.x,R.z)'), 'por la valla no se pasa');
+  await js(`{const c=CAR=DRIFT.L[2],a=c.h-Math.PI/2;landAt(1535,585);R.x=c.x+Math.cos(a)*1.9;R.z=c.z+Math.sin(a)*1.9}`); await espera(500); await js('CAR=DRIFT.L[2];beginCar()');
+  di(await hasta(`WK.ph==='drive'&&CAR.K.dft`, 12000), 'subirse al cupé del circuito');
+  di(await hasta(`!$('bMano').hidden&&!$('bDrC').hidden`, 5000), 'salen FRENO DE MANO y COMPETIR');
+  const enc = await js(`const a=$('bMano').getBoundingClientRect(),b=$('pGas').getBoundingClientRect(),x=a.left+a.width/2,y=a.top+a.height/2;
+    return [document.elementFromPoint(x,y)?.id,b.width?a.bottom<=b.top+4&&Math.abs(x-b.left-b.width/2)<12:true]`);
+  di(enc[0] === 'bMano' && enc[1], 'el freno de mano, encima del acelerador y sin nada que lo tape', enc.join());
+  // un piloto con los mandos de verdad da la vuelta
+  await js(`window.__cz=[];window.__pi=setInterval(()=>{const C=DRIFT.C,q=C.donde(CAR.x,CAR.z);if(!q||DRIFT.S.f!==2){IN.R.gas=IN.btn.jump=false;IN.L.x=0;return}
+    const v=Math.abs(CAR.v),i=k=>((Math.floor((q[0]+k)/C.PASO))%C.M+C.M)%C.M,j=i(4+v*.55),dir=Math.atan2(C.SZ[j]-CAR.z,C.SX[j]-CAR.x);let vm=99;
+    for(let m=0;m<30;m+=2){const c=Math.abs(C.SK[i(m)]);if(c>.01)vm=Math.min(vm,Math.sqrt(7/c+12*Math.max(0,m-3)))}
+    IN.L.x=clamp(angDiff(CAR.vh,dir)*2.2,-1,1);IN.R.gas=v<vm;IN.btn.jump=v>vm*1.15;if(v>6)__cz.push(Math.abs(CAR.df.be)>.3?1:0)},16)`);
+  await js(`$('bDrC').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`);
+  di(await hasta('DRIFT.S.f===2&&DRIFT.RI.S.B.length===1', 9000), 'sale el duelo, uno contra uno');
+  di(await hasta('DRIFT.S.f===3', 70000), 'primera manga entera', await js('return [DRIFT.S.f,DRIFT.S.pr|0].join()'));
+  const cz = await js('return __cz.reduce((a,b)=>a+b,0)/__cz.length'); di(cz > 0.75, 'va cruzado casi siempre', (cz * 100 | 0) + ' %');
+  const p = await js('return [DRIFT.S.pts,DRIFT.S.el]'); di(p[0] > 800 && p[1] > 800, 'los dos suman puntos', p.join(' · '));
+  di(await js('return DRHUMO.o.visible'), 'hay humo');
+  di(await hasta('DRIFT.S.f===2&&DRIFT.S.m===1', 12000), 'y luego se cambian los puestos');
+  await espera(2000); await js(`clearInterval(__pi);IN.R.gas=IN.btn.jump=false;IN.L.x=0;CAR.v=0;setPh('free')`);
+  di(await hasta('DRIFT.S.f===0', 4000), 'si te bajas, se acaba');
+}
+const TROZOS = { drift, nave, espigon, paramotor, muelle, mandos, minis, buggys, motos, padel, pico, vuelve, puerto };
 return empieza();
 }
 async function mitades() {

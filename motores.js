@@ -79,7 +79,7 @@ function sfxJeep(dt = 1 / 60) {
   if (dr && !M.dr) { engBufs(engKind(CAR.K)); if (CAR.K.eng !== 'patin' && !CAR.K.elec && !CAR.K.muda) sfxStart(engKind(CAR.K)); } M.dr = dr;
   const po = CAR.K.para ? PARA.de(CAR).po : 0;
   if (dr && !CAR.K.muda && !(CAR.K.para && po < 0.02) && t > (M.on || 0) - 0.12) {   // muda: la bici no tiene motor
-    const c = groundC(CAR.x, CAR.z), hd = c === G_.TOWN || c === G_.QUAY || URB.cls(CAR.x, CAR.z) > 0; M.yo.fin = undefined; M.yo.go(engKind(CAR.K), CAR.K.para ? CAR.K.vm[0] * po : CAR.v + ((CAR.dz || 0) * 4.5 + (CAR.K.cross && MOTOX.volando(CAR) ? 5 : 0)) * (CAR.gas || 0), CAR.K.vm[CAR.K.ski ? 0 : hd ? 0 : 2] || 15, CAR.gas || 0, hd, !CAR.onT, dt, 1, 0); } else M.yo.off();
+    const c = groundC(CAR.x, CAR.z), hd = c === G_.TOWN || c === G_.QUAY || URB.cls(CAR.x, CAR.z) > 0; M.yo.fin = undefined; M.yo.go(engKind(CAR.K), CAR.K.para ? CAR.K.vm[0] * po : CAR.K.dft && CAR.df ? Math.abs(CAR.df.om) * 0.32 : CAR.v + ((CAR.dz || 0) * 4.5 + (CAR.K.cross && MOTOX.volando(CAR) ? 5 : 0)) * (CAR.gas || 0), CAR.K.vm[CAR.K.ski ? 0 : hd ? 0 : 2] || 15, CAR.gas || 0, hd, !CAR.onT, dt, 1, 0); } else M.yo.off();
   // el más cercano de los demás: la patrulla o un amigo
   let b = null, bd = 22; const add = (K, x, z, v, gas) => { const d = Math.hypot(x - camera.position.x, z - camera.position.z); if (d < bd) { bd = d; b = { K, x, z, v, gas, d }; } };
   for (const u of UNITS) for (const c of u.cars) if (!(dr && c === CAR) && !u.hid && polOcc(c)) add(c.K, c.x, c.z, c.v, u.v > 0.5 ? 0.45 : 0);

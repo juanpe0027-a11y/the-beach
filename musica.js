@@ -12,6 +12,7 @@ const MOODS = {   // de aquí se sortea, sin repetir las últimas que han sonado
   moto: ['cloud', 'raving', 'vixen', 'hotrock', 'eighties', 'exhilarate', 'upbeat', 'funkorama', 'shimmy'], poli: ['pursuit', 'vixen', 'raving', 'inspector', 'eighties', 'exhilarate', 'funkorama', 'cloud'],
   fiesta: ['merengue', 'verano', 'street', 'arroz', 'disco'],   // las cucañas
 };
+const MUS_NUEVAS = new Set(['happybee', 'inspector', 'verano', 'merengue', 'street', 'raving', 'vixen', 'hotrock']), MUS_VIEJAS = 480;   // las ocho últimas en llegar no salen hasta haber oído 8 minutos de las de siempre; luego, una sí y una no
 const MUS_CADA = 75;   // segundos que suena cada una antes de pasar a otra
 const MUS_CAR = new Set(['geton', 'push', 'flip', 'sit', 'steal', 'mount']);
 const musCoche = () => CAR.K.ski ? 'moto' : UNITS.some(u => u.cars.includes(CAR)) ? 'poli' : 'coche';
@@ -27,7 +28,7 @@ function mood() {
 }
 const MUS_IOS = (() => { const a = new Audio(); a.volume = 0.5; return a.volume !== 0.5; })();
 const MUS = {
-  on: true, vol: 0.4, m: 'pie', cur: MOODS.pie[Math.floor(Math.random() * MOODS.pie.length)], ult: [], pt: 0, pos: {}, f: 1, a: null, g: null, err: 0, cand: 'pie', ct: 0,
+  on: true, vol: 0.4, m: 'pie', cur: ['island', 'arroz', 'beachfront', 'funin', 'blueska', 'malt', 'tremelo', 'disco'][Math.floor(Math.random() * 8)], oido: 0, ult: [], pt: 0, pos: {}, f: 1, a: null, g: null, err: 0, cand: 'pie', ct: 0,
   url() { return `musica-${this.cur}.mp3?v=1`; },
   load() { const a = this.a, at = this.pos[this.cur] || 0; a.src = this.url(); if (at > 1) a.onloadedmetadata = () => { a.onloadedmetadata = null; if (at < a.duration - 8) a.currentTime = at; }; },
   play() {
@@ -40,7 +41,7 @@ const MUS = {
   },
   level() { const v = this.vol * 0.8 * this.f * (MIC.duck ?? 1) * (window.__ELE && ELEC.suena() ? 0 : 1); if (this.g) { this.a.volume = 1; this.g.gain.value = v; } else if (this.a) this.a.volume = v; },
   elige(c) {   // una al azar entre las que hace más que no suenan
-    const l = MOODS[c].filter(s => s !== this.cur), h = s => this.ult.lastIndexOf(s); l.sort((a, b) => h(a) - h(b)); const n = l.filter(s => h(s) < 0).length || Math.ceil(l.length / 2); return l[Math.floor(Math.random() * n)];
+    const ya = this.oido > MUS_VIEJAS && !MUS_NUEVAS.has(this.cur), l = MOODS[c].filter(s => s !== this.cur && (ya || !MUS_NUEVAS.has(s))), h = s => this.ult.lastIndexOf(s); l.sort((a, b) => h(a) - h(b)); const n = l.filter(s => h(s) < 0).length || Math.ceil(l.length / 2); return l[Math.floor(Math.random() * n)];
   },
   put(s) { this.ult = this.ult.filter(q => q !== s && q !== this.cur).concat(this.cur, s); this.pt = 0; if (this.a) this.pos[this.cur] = this.a.ended ? 0 : this.a.currentTime; this.cur = s; if (this.a) this.load(); this.play(); this.show(); },
   next() { const v = this.cur; if (this.a) this.a.pause(); this.put(this.elige(this.m)); this.pos[v] = 0; },
@@ -48,6 +49,7 @@ const MUS = {
   set(on) { this.on = on; try { localStorage.setItem('kite-music', on ? 'on' : 'off'); } catch (e) {} this.play(); this.show(); },
   show() { $('bMus').style.opacity = this.on ? 1 : 0.45; $('musBtn').classList.toggle('no', !this.on); $('musNow').textContent = this.on ? SONGS[this.cur] : 'Música quitada'; },
   tick() {   // cada décima: mira qué llevas y funde de una canción a otra
+    if (this.a && !this.a.paused) this.oido += 0.1;
     const c = mood(); if (c !== this.cand) { this.cand = c; this.ct = 0; } else this.ct += 0.1;
     if (c !== this.m && this.ct > 0.7) { if (this.f > 0.02 && this.a && !this.a.paused) this.f = Math.max(0, this.f - 0.14); else { this.m = c; this.put(this.elige(c)); } }
     else if (this.a && !this.a.paused && !MIC.sona && !MIC.rec && (this.pt += 0.1) > MUS_CADA) { if (this.f > 0.02) this.f = Math.max(0, this.f - 0.08); else this.put(this.elige(this.m)); }
