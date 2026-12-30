@@ -103,7 +103,7 @@ const GMAR = (() => {
   // ---- las líneas de todas las cometas y las estelas de todos: un dibujo cada cosa
   const LT = 9, lg = new T.BufferGeometry(), lp = new Float32Array(L.filter(k => k.m === 'kite').length * 4 * LT * 6), lc = new Float32Array(lp.length);
     lg.setAttribute('position', new T.BufferAttribute(lp, 3)); lg.setAttribute('color', new T.BufferAttribute(lc, 3));
-    const lines = new T.LineSegments(lg, new T.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.8 })); lines.frustumCulled = false;
+    const lines = new T.LineSegments(lg, new T.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.65 })); lines.frustumCulled = false;
     scene.add(lines);
   const EN = 14, EM = 12, eg = new T.BufferGeometry(), ep = new Float32Array(EM * EN * 6), ec = new Float32Array(EM * EN * 8).fill(1), ei = [];
   for (let m = 0; m < EM; m++) for (let i = 0; i < EN - 1; i++) { const a = (m * EN + i) * 2; ei.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
@@ -185,7 +185,7 @@ const GMAR = (() => {
       if (k.m === 'moto') moto(k, dt, t); else if (k.m === 'surf') surfista(k, dt, t); else vela(k, dt, t, T1); PEL.marPose(k, dt);
       k.nuevo = false; if (k.V.kite) nl = lineas(k, nl);
     }
-    lg.setDrawRange(0, nl); lg.attributes.position.needsUpdate = true; lines.visible = nl > 0;
+    lg.setDrawRange(0, nl); lg.attributes.position.needsUpdate = lg.attributes.color.needsUpdate = true; lines.visible = nl > 0;
     const E = L.filter(k => k.on && k.m !== 'surf' && !k.tie && k.dist < (IS_MOBILE ? 260 : 480)).sort((a, b) => a.dist - b.dist).slice(0, IS_MOBILE ? 6 : EM); E.forEach((k, m) => estela(m, k, t, T1)); eg.setDrawRange(0, E.length * (EN - 1) * 6); est.visible = E.length > 0; eg.attributes.position.needsUpdate = eg.attributes.color.needsUpdate = true;
     if (nf % 20 === 0) reparte();
   }

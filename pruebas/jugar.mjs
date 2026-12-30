@@ -70,6 +70,9 @@ async function empieza() {
     // los seis vientos de Juanpe: por la orilla o entrando del mar (N a NE y SE a S), nunca de tierra ni de levante; y todos salen
     ['los vientos, solo del norte y del sur', ``, 100, `(()=>{const v=new Set(),mal=[];for(let b=0;b<300;b++){const w=windOf(b).w;v.add(w[0]);if(!(w[2]>=0&&w[2]<=45||w[2]>=125&&w[2]<=180))mal.push(w[0])}
       return v.size===6&&!mal.length&&WINDS.length===6})()`],
+    // el color de cada cuerda tiene que llegar a la gráfica: si no, salen negras (pasó en la 183)
+    ['las cuerdas de todas las cometas, con su color', ``, 300, `(()=>{let n=0,mal=0;scene.traverse(o=>{const c=o.isLineSegments&&o.visible&&o.material.vertexColors&&o.geometry.attributes.color;
+      if(!c)return;n++;if(!c.version&&o.geometry.attributes.position.version)mal++});return n>=2&&!mal})()`],
     ['kite: un empujón, un mortal entero y solo uno', `setMode('kite');sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;SALTO.ultimo=null;IN.R.y=0;startAir(12,.6);window.__g=0;
       window.__tr=setInterval(()=>{const A=R.air;if(!A||!A.tr||A.t<.1)return;IN.R.y=1;__g=Math.max(__g,A.roll.v);IN.kb.KeyR=!!A.pide},8)`, 5000,
       `(clearInterval(__tr),IN.R.y=0,IN.kb.KeyR=false,!!SALTO.ultimo&&SALTO.ultimo.N.join()==='Back Roll'&&__g<7&&SALTO.ultimo.como!=='feo')`],
