@@ -378,6 +378,6 @@ const PARA = (() => {
     return `POTENCIA ${Math.round(B.po * 100)} %` + (B.m === 'suelo' ? '' : ` · A ${a} M DE ALTURA`); };
   return Object.assign(S, { K, de, vuela, posa, enAire, tick, net, quita, hud, toca, fuera });
 })();
-window.__PAR = PARA;
+window.__PMO = PARA;
 for (const c of PARA.L) RCG.L.push({ c, i: CARS.indexOf(c), casa: c.home, sol: 0 });   // si lo dejas por ahí, alguien lo devuelve (recoge.js)
 PLACES.push(['Paramotores', CAMPOV.X + 2.1, CAMPOV.Z + 4.6, -Math.PI / 2]);

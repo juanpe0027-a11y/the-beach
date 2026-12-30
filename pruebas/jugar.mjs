@@ -469,7 +469,7 @@ const VUELA = (x, z, h, y, v, po) => `{const c=PARA.L[2];Object.assign(c,{x:${x}
   Object.assign(PARA.de(c),{m:'aire',k:1,po:${po},vy:0,ro:0,ca:0,vu:null,aire:20});CAR=c;setPh('drive');WK.press=true;IN.L.x=IN.L.y=0}`;
 async function paramotor() {
   await js(`setPh('free');landAt(...PLACES.find(p=>p[0]==='Paramotores').slice(1))`);
-  di(await hasta(`/PARAMOTOR/.test($('bExit').textContent)`, 4000), 'al lado del paramotor pone subir'); await js(`IN.btn.exit=true`); await espera(250); await js(`IN.btn.exit=false`);
+  di(await hasta(`/PARAMOTOR/.test($('bExit').textContent)`, 4000), 'al lado del paramotor pone subir'); await juega(900); await js(`IN.btn.exit=true`); await juega(200); await js(`IN.btn.exit=false`);
   di(await hasta(`WK.ph==='drive'&&CAR.K.para`, 8000), 'te subes al carro'); await js(`IN.btn.gas=true`);
   di(await hasta(`CAR.pm.m==='aire'&&CAR.y>9`, 16000), 'con más potencia sube la vela y despega', await js('return JSON.stringify(CAR.pm)')); await js(`IN.btn.gas=false;IN.L.y=1`);
   const y0 = await js('return CAR.y'); await juega(3000); const y1 = await js('return CAR.y'); await js(`IN.L.y=-1;IN.btn.jump=true`); await juega(3500);
