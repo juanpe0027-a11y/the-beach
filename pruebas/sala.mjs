@@ -160,7 +160,7 @@ async function minimotos() {
   const sale = i => `setPh('free');R.state='walk';{const c=MINI.L[${i}],p=MCIR.punto(7);Object.assign(c,{x:p[0],z:p[1],h:p[2],vh:p[2],v:0,used:true,seat:1,off:false,hb:0,n:(c.n||0)+1});
     CAR=c;settleCar(-1);setPh('drive')}MINI.S.fresco=true`;
   const llega = v => `MINI.S.v=[${v},${v}];MINI.S.pr=3*MCIR.LARGO-4;{const c=CAR,p=MCIR.punto(MCIR.LARGO-4);Object.assign(c,{x:p[0],z:p[1],h:p[2],vh:p[2],v:8})}IN.btn.gas=true`;
-  await B.js(`setPh('free');landAt(...MCIR.PQ.en(3.4,8.3))`);
+  await B.js(`setPh('free');landAt(${await A.js('return MCIR.PQ.en(3.4,8.3).join()')})`);
   await A.hasta(`Object.values(NET.peers).some(P=>P.st&&P.st.p&&Math.hypot(P.st.x-MCIR.punto(0)[0],P.st.z-MCIR.punto(0)[1])<60)`, 6000); await A.js(sale(0));
   if (!hay2) { await A.juega(4000); await B.juega(500); di(A.errores.length + B.errores.length === e0, 'Beto, con la versión vieja, no se rompe con las minimotos', B.unicos().join(' · ')); await A.js(`MINI.para();setPh('free')`); return; }
   di(await A.hasta('MINI.S.f===1&&MINI.S.q>9', 4000), 'Ana espera en la parrilla a quien está por allí', JSON.stringify(await A.js('return [MINI.S.f,MINI.S.q]')));
@@ -375,6 +375,7 @@ async function limpio(p, n) {
   if (!await p.js(CON_GUARDIA)) return;
   const I = await p.js('return {...GUARDIA.info,faltan:' + JSON.stringify(Object.keys(vista)) + '.filter(k=>!GUARDIA.FORMA[k])}');
   di(!Object.keys(I.quitado).length && !I.vetos && !I.errores, `a ${n} no le ha quitado nada bueno la guardia (${I.limpias} fichas)`, JSON.stringify(I));
+  if (vieja && p === B) return;   // la versión publicada no puede conocer las claves nuevas: basta con que no le den errores
   if (I.faltan.length) di(false, 'todas las claves están en FORMA (guardia.js)', 'faltan: ' + I.faltan.join(' '));
 }
 const notas = () => Object.keys(datos.salas?.['kite-wing-tatanka']?.msgs || {}).length;
