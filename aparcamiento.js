@@ -12,7 +12,7 @@ const APARCA = (() => {
   const uv = (x, z) => { x -= O[0]; z -= O[1]; return [U[0] * x + U[1] * z, V[0] * x + V[1] * z]; };
   // el contorno de la isleta, con la banda donde se aparcaba alrededor
   const POL = [[389.2, 182.7], [387.9, 186.5], [386.5, 192.2], [385, 198], [384.3, 201.5], [384.6, 205.8], [387.5, 206.6], [394.3, 204.5], [399.1, 202.2], [405, 200.2], [411, 199.8], [418, 200.2], [424, 201.8], [430.3, 201.3], [430.8, 198], [429.5, 195.3], [422.5, 192.6], [406.7, 187.6]];
-  const enPol = (POL, x, z) => { let d = false; for (let i = 0, j = POL.length - 1; i < POL.length; j = i++) { const [a, b] = POL[i], [c, e] = POL[j]; if ((b > z) !== (e > z) && x < (c - a) * (z - b) / (e - b) + a) d = !d; } return d; };
+  const enPol = enContorno;
   const X0 = 380, X1 = 434, Z0 = 178, Z1 = 210; for (let x = X0 + 0.5; x < X1; x++) for (let z = Z0 + 0.5; z < Z1; z++) if (enPol(POL, x, z) || x > 423 && URB.cls(x, z) === 2 && z > 190 && z < 203) URB.inCell(x, z, 1);   // y la punta de la isleta, que dejaba una palmera en medio de la calle
   // las filas: [u, v del centro, giro respecto a la avenida]; a = hacia dónde mira el morro
   const FILA = { mar: Array.from({ length: 13 }, (_, i) => [8.2 - i * 2.75, 2.7]), sur: [], este: [] }, GI = { mar: 1.16, sur: 1.72, este: 0.5 };

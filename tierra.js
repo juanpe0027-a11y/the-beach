@@ -41,14 +41,31 @@ function enCampo(x, z, m = 0) {
   return Math.abs(dx * c + dz * s) < SOLAR.l + m && Math.abs(dz * c - dx * s) < SOLAR.w + m;
 }
 function mergeParts(parts) {
-  const G = new Geo(), m = new T.Matrix4(), nm = new T.Matrix3(), v = V3(), q = new T.Quaternion(), col = new T.Color();
+  // se sabe de antemano cuánto ocupa: se escribe directamente en su sitio, sin listas que crecen (era de lo que más tardaba al cargar)
+  const m = new T.Matrix4(), nm = new T.Matrix3(), v = V3(), q = new T.Quaternion(), col = new T.Color();
+  let nv = 0, ni = 0, base = 0, k = 0;
+  for (const [g] of parts) { const n = g.attributes.position.count; nv += n; ni += g.index ? g.index.count : n; }
+  const p = new Float32Array(nv * 3), n = new Float32Array(nv * 3), u = new Float32Array(nv * 2), c3 = new Float32Array(nv * 3);
+  const ix = new (nv > 65535 ? Uint32Array : Uint16Array)(ni);
   for (const [g, c, pos = [0, 0, 0], rot = [0, 0, 0], sc = [1, 1, 1]] of parts) {
     m.compose(V3(...pos), q.setFromEuler(new T.Euler(...rot)), V3(...sc)); nm.getNormalMatrix(m); col.set(c);
-    const P = g.attributes.position, N = g.attributes.normal, U0 = g.attributes.uv, base = G.p.length / 3;
-    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); const x = v.x, y = v.y, z = v.z; v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); G.v(x, y, z, v.x, v.y, v.z, U0 ? U0.getX(i) : 0, U0 ? U0.getY(i) : 0, col.r, col.g, col.b); }
-    if (g.index) for (let i = 0; i < g.index.count; i++) G.i.push(base + g.index.getX(i)); else for (let i = 0; i < P.count; i++) G.i.push(base + i);
+    const P = g.attributes.position, N = g.attributes.normal, U0 = g.attributes.uv, I = g.index;
+    for (let i = 0; i < P.count; i++) {
+      const a = (base + i) * 3, b = (base + i) * 2;
+      v.fromBufferAttribute(P, i).applyMatrix4(m);
+      p[a] = v.x; p[a + 1] = v.y; p[a + 2] = v.z;   // a mano: toArray, con tantos puntos, tarda más de un segundo
+      v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize();
+      n[a] = v.x; n[a + 1] = v.y; n[a + 2] = v.z;
+      if (U0) { u[b] = U0.getX(i); u[b + 1] = U0.getY(i); }
+      c3[a] = col.r; c3[a + 1] = col.g; c3[a + 2] = col.b;
+    }
+    if (I) for (let i = 0; i < I.count; i++) ix[k++] = base + I.getX(i); else for (let i = 0; i < P.count; i++) ix[k++] = base + i;
+    base += P.count;
   }
-  return G.build();
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 3));
+  g.setAttribute('uv', new T.BufferAttribute(u, 2)); g.setAttribute('color', new T.BufferAttribute(c3, 3)); g.setIndex(new T.BufferAttribute(ix, 1));
+  return g;
 }
 const Obj = new T.Object3D();
 // malla repetida: list = [{x, y, z, ry, rx, rz, s | sx, sy, sz, c}]

@@ -154,7 +154,7 @@ const loader = new T.GLTFLoader();
 const LOADP = {};
 function loadProgress() {
   let a = 0, b = 0; for (const k in LOADP) { a += Math.min(LOADP[k][0], LOADP[k][1]); b += LOADP[k][1]; }
-  window.AVANCE.glb = a / Math.max(b, 6.5e6);   // los dos grandes aún pueden no haber empezado: sin esto, con el pequeño ya decía 100 %
+  window.AVANCE.glb = a / Math.max(b, 3.2e6);   // los dos grandes aún pueden no haber empezado: sin esto, con el pequeño ya decía 100 %
   window.AVANCE.pinta();
 }
 // en los móviles justos, los dibujos de los personajes y las barcas, a la mitad
@@ -270,8 +270,11 @@ function poseHuman(h, j) {
   relQuat(b.Hips, hq.r); hv.m.makeBasis(hv.X, hv.Y, hv.Z); hq.a.setFromRotationMatrix(hv.m); setBoneRelQuat(b.Hips, hq.a.multiply(hq.r));
   aimBone(b.Spine, b.Neck, sh);
   aimBone(b.Neck, b.Head, j.hd);
+  const an = j.an && j.an.k > 0 ? j.an : null;   // el tronco y los brazos de los movimientos grabados (mejoras/pasos.js)
+  if (an) an.torso(h, j);
   aimBone(b.LeftArm, b.LeftForeArm, j['e' + L]); aimBone(b.LeftForeArm, b.LeftHand, j['a' + L]);
   aimBone(b.RightArm, b.RightForeArm, j['e' + R]); aimBone(b.RightForeArm, b.RightHand, j['a' + R]);
+  if (an) { an.brazos(h, j, L, R); an.k = 0; }
   aimBone(b.LeftUpLeg, b.LeftLeg, j['k' + L]); aimBone(b.LeftLeg, b.LeftFoot, j['f' + L]);
   aimBone(b.RightUpLeg, b.RightLeg, j['k' + R]); aimBone(b.RightLeg, b.RightFoot, j['f' + R]);
   aimBone(b.LeftFoot, b.LeftToeBase, j['toe' + L]); aimBone(b.RightFoot, b.RightToeBase, j['toe' + R]);

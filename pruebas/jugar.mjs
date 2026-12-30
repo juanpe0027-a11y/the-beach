@@ -126,7 +126,8 @@ async function empieza() {
     ['salir de entre los coches', `setPh('free');R.state='walk';Object.assign(QUAD,{x:408.45,z:238.32,h:5.84,vh:5.84,v:0});VUELCO.quita(QUAD);R.x=408.1;R.z=236.19;R.y=groundH(R.x,R.z);
       IN.kb.KeyW=true`, 3500, `(IN.kb.KeyW=false,canWalk(R.x,R.z)&&!encerrado(R.x,R.z)&&Math.hypot(R.x-408.1,R.z-236.19)>1)`],
     ['girar el móvil sin aviso: el dibujo llena la pantalla', `renderer.setSize(200,500)`, 900, `canvas.clientWidth===innerWidth&&canvas.clientHeight===innerHeight&&Math.abs(camera.aspect-innerWidth/innerHeight)<.01`],
-    ['elegir futbolista', `setPh('free');FUT.llega();document.querySelector('.fCam .ca').click();IN.kb.KeyW=true`, 4500, `(IN.kb.KeyW=false,WK.ph==='futbol'&&FIGFUT.D.length===22&&FUT.yo().dor===15&&!GAME.paused)`],
+    // a quién llevas se mira nada más elegir: luego el juego te pasa a la que coja el balón o a la más cercana
+    ['elegir futbolista', `setPh('free');FUT.llega();document.querySelector('.fCam .ca').click();window.__dor=FUT.yo().dor;IN.kb.KeyW=true`, 4500, `(IN.kb.KeyW=false,WK.ph==='futbol'&&FIGFUT.D.length===22&&__dor===15&&!GAME.paused)`],
     // lo que hay debajo del dedo en cada botón es el botón
     ['los botones del fútbol se dejan tocar', ``, 300, `[...document.querySelectorAll('#futB button,#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`],
     ['cambiar de futbolista sin haber tocado el balón', `FUT.sal();FUT.entra(4);FUT.S.tuvo=-9;__PAR.M.fase='juego';__PAR.coge(__PAR.J[20]);FUT.pulsa('cambia',true)`, 200,

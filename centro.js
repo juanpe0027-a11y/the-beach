@@ -118,12 +118,7 @@ const CENTRO = (() => {
     const m = MAT(0xffffff, 0.92, 0, { map: canvasTex(512, 512, dibuja, { repeat: true }), envMapIntensity: 0.4, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
     APARCA.suelo(P, m, 4, sube, uv);
   };
-  const grano = (c, a, n = 9000) => {
-    for (let i = 0; i < n; i++) {
-      c.fillStyle = `rgba(${i % 2 ? '255,255,255' : '0,0,0'},${(Math.random() * a).toFixed(3)})`;
-      c.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
-    }
-  };
+  const grano = (c, a, n = 9000) => motas(c, n, a, 512, 2, 0);
   const liso = (col, a, n) => c => {
     c.fillStyle = col;
     c.fillRect(0, 0, 512, 512);
