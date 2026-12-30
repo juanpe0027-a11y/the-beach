@@ -440,6 +440,13 @@ async function minis() {
   await js(`${enMini(0, 890, 9)};MINI.S.pr=3*MCIR.LARGO-15;MINI.S.v=[60,60]`);
   di(await hasta('MINI.S.f===3&&MINI.S.v.length===3', 8000), 'a las tres vueltas, la meta');
   await js(`clearInterval(__pil);IN.btn.gas=IN.btn.jump=false;IN.L.x=0;MINI.para()`);
+  // no gira sola: en recta y a gas, y frenando antes de una curva, mantiene el rumbo; y a gas todo el rato, girando a lo bruto, no toca las vallas
+  await js(`${enMini(0, 58, 9)};CAR.mg=0;window.__h0=CAR.h;IN.btn.gas=true`); await juega(1500); const rec = await js('return Math.abs(angDiff(CAR.h,__h0))');
+  await js(`IN.btn.gas=false;${enMini(0, 560, 14)};CAR.mg=0;window.__h0=CAR.h;IN.btn.jump=true`); await juega(900);
+  di(rec < 0.02 && await js('return Math.abs(angDiff(CAR.h,__h0))<.02'), 'sin tocar la palanca, la minimoto no gira sola', String(rec));
+  await js(`IN.btn.jump=false;${enMini(0, 340, 8)};IN.btn.gas=true;window.__dm=0;window.__tor=setInterval(()=>{const q=MCIR.donde(CAR.x,CAR.z);__dm=Math.max(__dm,q?Math.abs(q[1]):9);if(!q)return;
+    const p=MCIR.punto(q[0]+3+CAR.v*.5),a=angDiff(CAR.h,Math.atan2(p[1]-CAR.z,p[0]-CAR.x));IN.L.x=Math.abs(a)<.12?0:Math.sign(a)*.9},300)`); await juega(9000);
+  di(await js('clearInterval(__tor);IN.L.x=0;IN.btn.gas=false;return __dm<3.4&&CAR.v>6'), 'a gas y girando a lo bruto, no se va a las vallas', await js('return __dm.toFixed(2)'));
   // por ninguna calle cortada se entra ni se sale en coche
   const pasa = await js(`const o=[];for(const [i,[a,b,c,d]] of MCIR.CORTES.entries()){const L=Math.hypot(c-a,d-b);for(let q=0;q<=L;q+=.4){
     const x=a+(c-a)*q/L,z=b+(d-b)*q/L;if(URB.cls(x,z)===1&&!CALLEJA.roza(x,z)){o.push(i);break}}}return o`);

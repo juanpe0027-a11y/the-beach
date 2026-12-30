@@ -138,7 +138,10 @@ function cuelga(P, c) {
   const co = Math.cos(l), si = Math.sin(Math.abs(l)), [H, F, K, To, H2, K2] = s > 0 ? [J.hF, J.fF, J.kF, J.toeF, J.hB, J.kB] : [J.hB, J.fB, J.kB, J.toeB, J.hF, J.kF];
   for (const h of [H, H2]) h.x += s * 0.14 * k;
   K2.x += s * 0.05 * k;
-  To.x += s * 0.07 * k;
+  F.x -= s * 0.05 * k;   // el pie de dentro, recogido: tumbada, la estribera casi toca
+  F.y += 0.07 * k;
+  To.x += s * 0.02 * k;
+  To.y += 0.07 * k;
   for (const [v, x, y] of [[J.ch, 0.2, -0.05], [J.sF, 0.2, -0.05], [J.sB, 0.2, -0.05], [J.hd, 0.33, -0.08], [J.eF, 0.1, -0.03], [J.eB, 0.1, -0.03]]) {
     v.x += s * x * k;
     v.y += y * k;
@@ -153,7 +156,7 @@ function cuelga(P, c) {
     p.set(s * Math.cos(e), Math.sin(e), 0.45);
     p.addScaledVector(u, -p.dot(u)).normalize();
     v.copy(H).addScaledVector(u, d / 2).addScaledVector(p, r);
-    if (v.y * co - v.x * s * si > 0.045) break;
+    if (v.y * co - v.x * s * si > 0.115) break;   // lo que abulta la rodilla con su deslizadera
   }
   K.lerp(v, k);
 }

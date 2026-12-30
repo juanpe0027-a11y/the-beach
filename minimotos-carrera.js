@@ -18,7 +18,7 @@ const MINI = (() => {
   };
 
   // ---- las motos, en fila en el parque, de cara a la salida
-  const K = { ...COCHES.K2.mini, mini: true, casco: true, vm: [17.5, 2, 7], ac: 5.6, agarra: 10.5 };
+  const K = { ...COCHES.K2.mini, mini: true, casco: true, vm: [17.5, 2, 7], ac: 5.6, agarra: 13 };
   const COL = [0xd8261c, 0x1f55d6, 0xf2c21a, 0x2a8f5a, 0xe0e2e4, 0x23262a, 0xe4571b, 0x7a3fb0];
   const DIB = [0xf6f5f0, 0xf2c21a, 0x17191b, 0xf6f5f0, 0xd8261c, 0xe4571b, 0x17191b, 0xf6f5f0], NUM = [27, 7, 10, 46, 21, 13, 5, 33];   // sus dibujos y sus dorsales
   const L = COL.map((col, i) => {
@@ -205,6 +205,43 @@ const MINI = (() => {
     vista = n;
   }
 
+  // ---- llevarla (jeep.js). Sin tocar la palanca va recta: no gira sola. Si giras hacia donde va la curva, te la redondea; el motor se corta
+  // antes de las curvas cerradas para que se pueda ir siempre a gas; y pegada a la valla se pone paralela a ella en vez de clavarse
+  const TUMBA = 0.72;
+  const pista = c => {   // [metros, metros al centro, lo que me desvío del sentido de la calle, 1 a favor o -1 en contra]
+    const q = MCIR.donde(c.x, c.z);
+    if (!q || Math.abs(q[1]) > W + 0.4) return null;
+    const a = angDiff(punto(q[0])[2], c.h), va = Math.abs(a) < Math.PI / 2 ? 1 : -1;
+    return [q[0], q[1], va > 0 ? a : angDiff(Math.PI, a), va];
+  };
+  const curva = (s, va) => va * MCIR.SK[((Math.round(s / MCIR.PASO) % MCIR.M) + MCIR.M) % MCIR.M];
+  const gmax = c => Math.min(Math.max(0, c.v) / 2.3, 2.3, K.agarra / Math.max(1, Math.abs(c.v)));   // radianes por segundo con la palanca a tope
+  function guia(c, ix) {
+    ix = Math.sign(ix) * clamp((Math.abs(ix) - 0.07) / 0.93, 0, 1);
+    const p = c.v > 1 && !c.off && pista(c), g = p && gmax(c);
+    if (!g) return ix;
+    const [s, d0, a, va] = p, d = d0 * va, pide = clamp((c.v * curva(s + va * (1 + c.v * 0.22), va) - a * 2.2 - d * 0.12) / g, -1, 1);
+    let r = ix && ix * pide > 0 ? lerp(ix, pide, 0.6) : ix;
+    const lado = Math.sign(d), cerca = smooth(W - 1.3, W - 0.3, Math.abs(d));   // solo si va contra la valla
+    if (cerca && a * lado > 0.02 && r * lado > -0.9) r = lerp(r, -lado * Math.min(1, Math.abs(a) * 3), cerca);
+    return clamp(r, -1, 1);
+  }
+  function giro(c, ix, dt) {
+    if (c.v < 0) return c.v * Math.tan(c.st) / 1.5;
+    c.mg = lerp(c.mg || 0, ix, clamp(dt * (Math.abs(ix) < Math.abs(c.mg || 0) ? 11 : 7), 0, 1));
+    return c.mg * gmax(c);
+  }
+  function tope(c) {
+    const p = pista(c), vm = K.vm[0];
+    if (!p || Math.abs(p[2]) > 1.1) return vm;
+    let v = vm;
+    for (let m = 0; m < 26; m += 2) {
+      const k = Math.abs(curva(p[0] + p[3] * m, 1));
+      if (k > 0.02) v = Math.min(v, Math.sqrt((K.agarra * 0.72) / k + 2 * 5 * m));
+    }
+    return Math.max(5.5, v);
+  }
+
   // ---- lo que se tumba cada una, y la vuelta al parque de las que se quedan tiradas
   const mia = c => CAR === c && (inCar() || WK.ph === 'pass' || WK.ph === 'steal');
   function motos(dt) {
@@ -213,7 +250,7 @@ const MINI = (() => {
       const va = c.who || mia(c) && WK.ph === 'drive', g = dt > 0 ? angDiff(c.hv, c.h) / dt : 0;
       c.hv = c.h;
       c.gi = lerp(c.gi || 0, va ? clamp(g, -4, 4) : 0, clamp(dt * 9, 0, 1));
-      c.lean = lerp(c.lean, va ? clamp(Math.atan((Math.abs(c.v) * c.gi) / 9.8) * 1.12, -0.93, 0.93) : -0.13, clamp(dt * 8, 0, 1));
+      c.lean = lerp(c.lean, va ? clamp(Math.atan((Math.abs(c.v) * c.gi) / 9.8) * 1.05, -TUMBA, TUMBA) : -0.13, clamp(dt * 8, 0, 1));
       const d = Math.hypot(c.x - camera.position.x, c.z - camera.position.z);
       c.m.g.visible = d < (NM ? 150 : 260) || mia(c);
       if (mia(c) || c.who) {
@@ -242,7 +279,7 @@ const MINI = (() => {
     }
   }
   const net = () => (S.f ? [S.f, S.n, Math.round(S.pr), Math.round((S.f === 1 ? Math.max(0, S.q) : S.f === 3 ? S.tot : S.t) * 10), S.h, Math.round(MEJOR.vuelta * 10)] : null);
-  return { S, K, L, tick, net, para, mejor: () => MEJOR };
+  return { S, K, L, tick, net, para, guia, giro, tope, pista, mejor: () => MEJOR };
 })();
 window.__MIN = MINI;
 PLACES.push(['Carrera de minimotos', ...MCIR.PQ.en(3.4, 8.3), MCIR.PQ.h + Math.PI / 2]);
