@@ -37,7 +37,7 @@ const AG = (() => {
         #endif
         ${op.va ? `{ float k = pow(max(position.y, 0.0), 1.5) * ${op.va.toFixed(3)}; transformed.x += k * (sin(uT * 0.9 + oI.x * 0.35 + fI * 0.25) + 0.35 * sin(uT * 2.1 + fI)); transformed.z += k * 0.6 * sin(uT * 0.7 + oI.z * 0.3 + fI * 0.3); }` : ''}
         ${op.pez ? `{ float k = ${op.pez[0].toFixed(3)} * smoothstep(0.42, -0.5, position.z); float iS = ${op.uno ? '0.0' : 'float(gl_InstanceID)'}; transformed.x += k * sin(position.z * ${op.pez[1].toFixed(2)} + uT * ${op.pez[2].toFixed(2)} * (0.85 + 0.3 * fract(iS * 0.37)) + iS * 1.7); }` : ''}
-        ${op.cab ? `{ float k = smoothstep(0.9, -1.25, position.z); transformed.y += k * k * 0.34 * sin(uT * 5.2 + position.z * 1.5); }` : ''}
+        ${op.cab ? `{ float k = smoothstep(0.9, -1.25, position.z); transformed.y += k * k * ${op.cab === 1 ? '0.34 * sin(uT * 5.2' : '0.12 * sin(uT * 1.0'} + position.z * 1.5); }` : ''}
         ${op.ala === 1 ? `{ float a = abs(position.x), w = sin(uT * 1.45 - a * 1.1 + ${(op.f || 0).toFixed(1)}); transformed.y += 0.42 * pow(a, 1.6) * w + 0.05 * sin(uT * 1.45); transformed.x *= 1.0 - 0.08 * a * w * w; }` : ''}
         ${op.ala === 2 ? `{ float a = max(abs(position.x) - 0.3, 0.0); transformed.y += 0.75 * a * sin(uT * 1.5 + (position.z < 0.0 ? 1.6 : 0.0)); transformed.z -= 0.35 * a * cos(uT * 1.5); }` : ''}`)
         .replace('#include <project_vertex>', `#include <project_vertex>
@@ -170,7 +170,7 @@ const AG = (() => {
   //  LOS ANIMALES. Van con la hora; x, z desde el centro del sitio
   // =====================================================================================
   const BIC = {   // los que se apuntan al verlos de cerca: dibujo, nombre, puntos y a qué distancia
-    delfin: ['', 'DELFINES', 300, 13], manta: ['', 'MANTA', 300, 11], caballito: ['', 'CABALLITO DE MAR', 250, 3.2], tortuga: ['', 'TORTUGA', 250, 9], pulpo: ['', 'PULPO', 200, 4.5], morena: ['', 'MORENA', 200, 4.5], mero: ['', 'MERO', 150, 7], medusa: ['', 'MEDUSA', 100, 5] };
+    delfin: ['', 'DELFINES', 300, 13], rorcual: ['', 'RORCUAL COMÚN', 500, 26], manta: ['', 'MANTA', 300, 11], caballito: ['', 'CABALLITO DE MAR', 250, 3.2], tortuga: ['', 'TORTUGA', 250, 9], pulpo: ['', 'PULPO', 200, 4.5], morena: ['', 'MORENA', 200, 4.5], mero: ['', 'MERO', 150, 7], medusa: ['', 'MEDUSA', 100, 5] };
   const GEO = {}, geo = (k, f) => GEO[k] ||= f(), MATS = {}, mat_ = (k, f) => MATS[k] ||= f();
   const sA = new T.Color(), sB = new T.Color(), mez = (a, b, u) => sA.set(a).lerp(sB.set(b), clamp(u, 0, 1)).getHex();
   function fauna(S, r) {
@@ -206,6 +206,15 @@ const AG = (() => {
       L.push(al([[0, 0.2, 0.2], [0, 0.33, 0.0], [0, 0.42, -0.14], [0, 0.32, -0.1], [0, 0.2, -0.14]], [0, 1, 4, 1, 3, 4, 1, 2, 3])); for (const e of [1, -1]) L.push(al([[e * 0.13, -0.06, 0.55], [e * 0.3, -0.16, 0.38], [e * 0.42, -0.22, 0.2], [e * 0.28, -0.17, 0.26], [e * 0.13, -0.09, 0.36]], [0, 1, 4, 1, 3, 4, 1, 2, 3]), al([[0, 0, -1.0], [e * 0.18, 0, -1.16], [e * 0.34, 0, -1.36], [e * 0.14, 0, -1.3], [0, 0, -1.24]], [0, 1, 4, 1, 3, 4, 1, 2, 3]), [tinta(bola(0.018, 6, 5), 0x0a0b0c), e * 0.118, 0.03, 0.79]); return junta(L);
     });
     const md = mat_('delf', () => PHO({ cab: 1 }, { side: T.DoubleSide, shininess: 60 })); for (let i = 0; i < 4; i++) uno(gd, md, 'delfin', (t, o) => { const a = 0.155 * t + S.i - i * 0.085, e = i * 1.3; o.x = (22 + 3 * Math.sin(a * 0.31)) * Math.cos(a) + 1.2 * Math.sin(e * 2); o.z = (17 + 5 * Math.sin(a * 0.23)) * Math.sin(a) + 1.4 * Math.cos(e * 3); o.y = -7.2 + 3.6 * Math.sin(a * 2.3) + 0.8 * Math.sin(e + t * 0.4); o.s = i === 3 ? 0.72 : 1.05; return o; });
+    // el rorcual común, que da la vuelta por lo hondo, alrededor del sitio (cetaceos-modelo.js)
+    uno(CETAMOD.rorcual(), mat_('rorc', () => PHO({ cab: 2 }, { side: T.DoubleSide, shininess: 45 })), 'rorcual', (t, o) => {
+      const a = 0.052 * t + S.i * 2 + 1.4;
+      o.x = (33 + 4 * Math.sin(a * 0.7)) * Math.cos(a);
+      o.z = 31 * Math.sin(a);
+      o.y = Math.max(-9 + 2.6 * Math.sin(a * 1.6), H(o.x, o.z) + 3.4);
+      o.s = 7.4;
+      return o;
+    });
     // mantas
     const gm = geo('manta', () => {
       const nx = 26, nz = 14, p = [], c = [], I = [], C = new T.Color(), pt = (s, w, e) => { const a = Math.abs(s), le = 0.52 - 0.5 * Math.pow(a, 1.35), te = -0.52 + 0.38 * Math.pow(a, 0.75), th = 0.13 * Math.pow(1 - a, 1.3) * Math.sin(Math.PI * Math.pow(w, 0.7)); return [s * 1.35, e * th * (e < 0 ? 0.7 : 1), lerp(le, te, w)]; };

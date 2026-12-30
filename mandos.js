@@ -137,11 +137,13 @@ const MANDOS = (() => {
       else delete hud.dataset.mando;
     }
     if (!m) return;
-    const cross = m === 'ped' && !!CAR.K.cross, nom = cross ? 'Peso' : LLEVA[m] || '';
+    const cross = m === 'ped' && !!CAR.K.cross, para = m === 'ped' && !!CAR.K.para, nom = cross ? 'Peso' : para ? 'Volar' : LLEVA[m] || '';
     if (vol.firstChild.textContent !== nom) vol.firstChild.textContent = nom;
     if (cross) {   // la palanca de las motos de motocross: en todas direcciones
       const [x, y] = MOTOX.palo();
       vol.lastChild.style.transform = `translate(${(x * 40).toFixed(1)}px, ${(-y * 40).toFixed(1)}px)`;
+    } else if (para) {   // el paramotor: a los lados gira, arriba sube y abajo baja
+      vol.lastChild.style.transform = `translate(${(IN.L.x * 40).toFixed(1)}px, ${(-IN.L.y * 40).toFixed(1)}px)`;
     } else if (LLEVA[m]) {
       const k = IN.kb,
         x = WK.ph === 'boat' ? M.x : IN.L.x,
@@ -151,8 +153,10 @@ const MANDOS = (() => {
     }
     if (m === 'pal') pal.lastChild.style.transform = `translateY(${(-L.v * (pal.clientHeight / 2 - 30)).toFixed(1)}px)`;
     if (m === 'ped') {
-      const atras = PED.stop && !PED.gas,
-        t = atras ? 'Marcha atrás' : 'Frenar';
+      const atras = PED.stop && !PED.gas && !para,
+        t = para ? 'Menos potencia' : atras ? 'Marcha atrás' : 'Frenar',
+        a = para ? 'Más potencia' : 'Acelerar';
+      if (gas.lastChild.textContent !== a) gas.lastChild.textContent = a;
       if (fre.lastChild.textContent !== t) {
         fre.lastChild.textContent = t;
         fre.classList.toggle('atras', atras);
@@ -201,7 +205,7 @@ const MANDOS = (() => {
     // el dedo sobre el volante: solo cuenta de lado. En las motos, además, hacia delante con el freno pisado es el invertido
     gira(dx, dy) {
       const f = v => (Math.sign(v) * Math.max(0, Math.min(1, Math.abs(v)) - 0.07)) / 0.93;
-      if (WK.ph === 'drive' && CAR.K.cross) {   // las de motocross: el peso, en todas direcciones
+      if (WK.ph === 'drive' && (CAR.K.cross || CAR.K.para)) {   // las de motocross y el paramotor: en todas direcciones
         const l = Math.max(1, Math.hypot(dx, dy) / 58);
         IN.L.x = f(dx / 58 / l);
         IN.L.y = f(-dy / 58 / l);

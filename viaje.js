@@ -47,7 +47,7 @@ function drawBig() {
   if (VID.rol() === 'poli') for (const c of UNITS.filter(u => u.m === 'ser' && u.c).map(u => u.c)) dot(c.x, c.z, 6, '#7fb2ff', m < 1.6 ? 'Tu ' + c.K.n.toLowerCase() : '', true);
   for (const S of CTL.SITIOS) dot(S.x, S.z, 7, '#2563ff', m < 2.4 ? 'Control de policía' : '', true);
   dot(JEEP.x, JEEP.z, 7, '#e2582a', m < 1.2 ? 'Jeep' : '', true); for (const C of CARS) if (C.K === QUAD.K || C === QCA) dot(C.x, C.z, 6, '#d01c20', m < 1.2 ? 'Quad' : '', true);
-  PARTIDA.dibuja(g, bigXY);
+  PARTIDA.dibuja(g, bigXY); CETA.dibuja(g, bigXY, m);
   for (const id in NET.peers) { const P = NET.peers[id]; if (!PARTIDA.rival(id) && P.st && P.st.p && performance.now() - P.seen < 6000) { const eq = window.__EQ && __EQ.color(id); dot(P.st.x, P.st.z, eq ? 10 : 7, eq || '#ff9a3c', P.st.n || 'Rider'); } }
   for (const L of LADS) dot(...pw(L.u, L.e + 3), 5, '#f2c21a', m < 1.6 ? 'Escalera' : '');
   if (window.__GEN) __GEN.draw(g, bigXY, W, H, 4);

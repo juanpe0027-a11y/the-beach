@@ -1656,6 +1656,20 @@ body.buz #mpEq {
 #pFre .ico {
   font-size: 28px;
 }
+/* en el paramotor, un aro alrededor del círculo que se llena con la potencia que llevas */
+#hud.para #pGas::after {
+  content: '';
+  position: absolute;
+  inset: -13px;
+  border-radius: 50%;
+  background: conic-gradient(var(--sun) var(--po, 0%), rgba(255, 255, 255, 0.25) 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+  pointer-events: none;
+}
+#hud.para :is(#pGas, #pFre) {
+  font-size: 14px;
+}
 :is(#pGas, #pFre) b {
   display: block;
 }
@@ -1735,22 +1749,22 @@ body.buz #mpEq {
   background: var(--lima);
 }
 /* motocross.js: el volante es una palanca en todas direcciones, y al lado, una moto pequeña que gira como la tuya */
-#hud.mx #mVol {
+:is(#hud.mx, #hud.para) #mVol {
   width: 146px;
   height: 146px;
   border-radius: 50%;
 }
-#hud.mx #mVol b {
+:is(#hud.mx, #hud.para) #mVol b {
   top: calc(50% - 15px);
   left: 8px;
   opacity: 0.7;
 }
-#hud.mx #mVol b + b {
+:is(#hud.mx, #hud.para) #mVol b + b {
   left: auto;
   right: 8px;
 }
-#hud.mx #mVol::before,
-#hud.mx #mVol::after {
+:is(#hud.mx, #hud.para) #mVol::before,
+:is(#hud.mx, #hud.para) #mVol::after {
   position: absolute;
   left: 0;
   right: 0;
@@ -1760,18 +1774,24 @@ body.buz #mpEq {
   content: 'delante';
   top: 7px;
 }
-#hud.mx #mVol::after {
+:is(#hud.mx, #hud.para) #mVol::after {
   content: 'atrás';
   top: auto;
   bottom: 7px;
 }
-#hud.mx #mVol i {
+:is(#hud.mx, #hud.para) #mVol i {
   left: calc(50% - 27px);
   top: calc(50% - 27px);
   width: 54px;
   height: 54px;
   font-size: 0;
   background: rgba(255, 255, 255, 0.6);
+}
+#hud.para #mVol::before {
+  content: 'subir';
+}
+#hud.para #mVol::after {
+  content: 'bajar';
 }
 #mxG {
   position: absolute;

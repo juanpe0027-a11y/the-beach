@@ -113,7 +113,7 @@ function netSend(dt) {
     { const q = window.__CRO && CRONO.net(); if (q) st.bg = q; } { const q = window.__MIN && MINI.net(); if (q) st.mr = q; }
     if (window.__GRU) GRUAS.net(st);
     if (window.__CAR) CARRES.net(st);
-    if (window.__VAR) VARADERO.net(st); { const q = window.__SKA && SKATE.net(); if (q) st.sk = q; } { const q = window.__REM && REM.net(); if (q) st.rm = q; }
+    if (window.__VAR) VARADERO.net(st); { const q = window.__SKA && SKATE.net(); if (q) st.sk = q; } { const q = window.__PAR && PARA.net(); if (q) st.pm = q; } { const q = window.__REM && REM.net(); if (q) st.rm = q; }
     if (window.__EST) ESTIB.net(st);
     if (VIC.on) st.vi = vicData();
     { const q = window.__TEN && TENIS.net(); if (q) st.te = q; }
@@ -131,7 +131,7 @@ function netSend(dt) {
 // ---- a la sala solo va lo que ha cambiado desde lo último que se mandó. Los demás siguen teniendo la ficha entera (la junta Firebase), así que para ellos no cambia nada.
 // Cerca de alguien, al ritmo de siempre; lejos de todos, menos veces: entre mensaje y mensaje cada uno sigue por donde iba. Una acción sale siempre al momento
 const NTX = (() => {
-  const MOV = new Set('x y z vx vy vz q yw sf tk pd pk pw v c wk b g k kq wl wq j tw bu vl pe kj pc ct fu fj fq bg gr hr cr sk rm ap'.split(' ')), TOL = { x: 0.015, y: 0.015, z: 0.015, vx: 0.04, vy: 0.04, vz: 0.04, v: 0.1, pw: 0.03, yw: 0.012, pd: 0.03, wl: 0.012, q: 0.004, kq: 0.004, wq: 0.004 }, OCULTO = ['k', 'kq', 'b', 'g', 'wl', 'wq'];
+  const MOV = new Set('x y z vx vy vz q yw sf tk pd pk pw v c wk b g k kq wl wq j tw bu vl pe kj pc ct fu fj fq bg gr hr cr sk rm ap pm'.split(' ')), TOL = { x: 0.015, y: 0.015, z: 0.015, vx: 0.04, vy: 0.04, vz: 0.04, v: 0.1, pw: 0.03, yw: 0.012, pd: 0.03, wl: 0.012, q: 0.004, kq: 0.004, wq: 0.004 }, OCULTO = ['k', 'kq', 'b', 'g', 'wl', 'wq'];
   const S = { L: null, ch: '', full: true, solo: false, tm: -1e9, tf: -1e9, ts: -1e9, tc: -1e9, cs: null };
   // 0 igual · 1 se ha movido · 2 ha pasado algo
   function dif(a, b, t) {

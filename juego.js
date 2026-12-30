@@ -108,6 +108,8 @@ function fotograma() {
     if (window.__ANC) { ANCLA.tick(dt, t); APN.tick(dt, t); FUSIL.tick(dt); TUBOS.tick(dt, t); }
     CRONO.tick(dt); MINI.tick(dt); RESLUZ.tick(GAME.t);
     if (window.__HOR) HORNO.tick(dt, t);
+    if (window.__PAR) PARA.tick(dt);
+    if (window.__CET) CETA.tick(dt);
     if (window.__MTR) MUTREN.tick(dt, t);
     if (window.__GRU) { MUELLE.tick(dt); BORDE.tick(dt); ASTILLERO.tick(dt, t); PRACTICOS.tick(dt); GRUAS.tick(dt, t); }
     if (window.__CAR) CARRES.tick(dt, t);

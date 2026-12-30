@@ -29,6 +29,7 @@ const MAPA = (() => {
     ['Motos de motocross', 'motorbike', 'Motocross', 'Circuito de buggys', 'Saltos con mortales, whips y trucos', 'Tierra'],
     ['Remolques de Canet', 'trailer', 'Remolques', 'Parking de Canet', 'Zodiac y moto de agua: engánchalas y al mar', 'Motor'],
     ['Varadero', 'crane', 'Grúa del varadero', 'Náutico', 'Llévala tú: saca lanchas del agua y bájalas', 'Tierra'],
+    ['Paramotores', 'parachute', 'Paramotores', 'Explanada, detrás del minigolf', 'Sube al carro, da potencia y vuela por todo el mapa', 'Tierra'],
     ['Minigolf', 'golf', 'Minigolf', 'Junto a la playa', 'Nueve hoyos, solo o por turnos', 'Tierra'],
     ['Grúas del puerto', 'crane', 'Grúas del puerto', 'Muelle de carga', 'Descarga el barco y carga los camiones', 'Tierra'],
     ['Puerto pesquero', 'fish', 'Puerto pesquero', 'Dársena pequeña', '', 'Sitios'],
