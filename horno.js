@@ -1,6 +1,6 @@
 'use strict';
 // =====================================================================================
-//  EL ALTO HORNO, por dentro del año 1965. En el muelle de las carpas hay una puerta; al cruzarla se está en la fábrica, y el jugador hace la
+//  EL ALTO HORNO, por dentro del año 1965. En el muelle de tierra adentro está la puerta por la que entra el tren (muelle-tren.js); al cruzarla se está en la fábrica, y el jugador hace la
 //  colada entera, paso a paso: llega el tren, descarga, sube la carga, mete el aire caliente, saca la escoria, saca el hierro, tapa el agujero y
 //  se llevan las cucharas. Lo que se ve está en horno-modelo.js (una escena aparte); aquí, los pasos, los botones, la cámara y los sonidos.
 //
@@ -30,15 +30,7 @@ const HORNO = (() => {
   // =====================================================================================
   //  LA PUERTA DEL MUELLE
   // =====================================================================================
-  const D0 = (() => {
-    const [x, z] = MUELLE.mundo(...MUELLE.patio(-190, -26)), [x1, z1] = MUELLE.mundo(...MUELLE.patio(-190, -40)), h = Math.atan2(z1 - z, x1 - x);
-    const y = groundH(x, z), o = HORNOM.portada('ALTO HORNO · ' + AÑO, HORNOM.pintaFabrica);
-    o.position.set(x, y, z);
-    o.rotation.y = PI / 2 - h;
-    world.add(o);
-    for (let v = 0; v < 4; v++) for (let u = -5; u <= 5; u++) OBST.push([x + Math.sin(h) * u - Math.cos(h) * (0.3 + v * 1.7), z - Math.cos(h) * u - Math.sin(h) * (0.3 + v * 1.7), 0.9]);
-    return { x: x + Math.cos(h) * 2.2, z: z + Math.sin(h) * 2.2, h };
-  })();
+  const D0 = MUTREN.puertas[0];   // en el muelle de tierra adentro, mirando hacia fuera; por la otra punta de la nave también se entra
 
   // =====================================================================================
   //  LA PANTALLA: el paso, el medidor, el telón con el año y los dos botones
@@ -204,6 +196,7 @@ const HORNO = (() => {
   }
   function limpia() {   // lo que hay que devolver a su sitio, se salga como se salga
     calla(1.2);
+    HORNOF.suelta();
     scene.add(riderRoot);
     for (const id in NET.peers) sitio(NET.peers[id]);
     hud.classList.remove('horno', 'hoAct', 'hoCine');
@@ -213,9 +206,9 @@ const HORNO = (() => {
     NET.sendT = 0;
   }
   function alaPuerta() {
-    const q = nearestSpot(D0.x, D0.z, canWalk, 30) || [D0.x, D0.z];
-    Object.assign(R, { x: q[0], z: q[1], y: groundH(...q), v: 0, h: D0.h });
-    Object.assign(WK, { sp: 0, press: true, pe: true, look: null, cy: D0.h, cp: 0.2, camT: 9 });
+    const D = S.por || D0, q = nearestSpot(D.x, D.z, canWalk, 30) || [D.x, D.z];
+    Object.assign(R, { x: q[0], z: q[1], y: groundH(...q), v: 0, h: D.h });
+    Object.assign(WK, { sp: 0, press: true, pe: true, look: null, cy: D.h, cp: 0.2, camT: 9 });
   }
   function deja(ya) {
     if (!S.on) return;
@@ -568,7 +561,9 @@ const HORNO = (() => {
   function tick(dt, t) {
     if (!S.on) {
       if (++nb % 12 === 0) {
-        const c = GAME.running && R.state === 'walk' && WK.ph === 'free' && Math.hypot(R.x - D0.x, R.z - D0.z) < 3.4 && !PARTIDA.quieto();
+        const p = MUTREN.dentro(R.x, R.z), c = GAME.running && R.state === 'walk' && WK.ph === 'free' && !!p && !PARTIDA.quieto();
+        if (p) S.por = p;
+        if (c && p.pasa(R.x, R.z)) return entra();   // al cruzar el arco
         if (c !== (ent.style.display === 'block')) ent.style.display = c ? 'block' : 'none';
       }
       return;
@@ -597,20 +592,21 @@ const HORNO = (() => {
       H.aro.position.set(P.p[0], 0.05, P.p[1]);
       H.aro.scale.setScalar(1 + 0.08 * Math.sin(t * 4));
     }
-    S.hov = libre && d < 2.1 ? P : Math.hypot(PALANCA[0] - x, PALANCA[1] - z) < 2 ? { b: 'TOCAR LA SIRENA', sir: 1 } : null;
+    S.hov = libre && d < 2.1 ? P : Math.hypot(PALANCA[0] - x, PALANCA[1] - z) < 2 ? { b: 'TOCAR LA SIRENA', sir: 1 } : HORNOF.cerca();
+    if (HORNOF.on) S.hov = HORNOF.boton();
     hud.classList.toggle('hoAct', !!S.hov);
     if (S.ci) return;
     PQ.fl.style.transform = libre ? `rotate(${(Math.atan2(P.p[1] - z, P.p[0] - x) - WK.cy) * 180 / PI}deg)` : '';
     PQ.fl.style.visibility = libre && d > 2.1 ? 'visible' : 'hidden';
-    const ti = `${S.f ? S.f + ' de 7 · ' : ''}${P.n}`, tx = S.f === 2 ? `${P.x} (${S.cargas} de 3)` : P.x, tt = d > 2.1 ? `${tx} · ${Math.round(d)} m` : tx;
+    const of = HORNOF.on, ti = of ? HORNOF.titulo() : `${S.f ? S.f + ' de 7 · ' : ''}${P.n}`, tx = of ? HORNOF.cuenta() : S.f === 2 ? `${P.x} (${S.cargas} de 3)` : P.x, tt = d > 2.1 && !of ? `${tx} · ${Math.round(d)} m` : tx;
     if (PQ.b.textContent !== ti) PQ.b.textContent = ti;
     if (PQ.x.textContent !== tt) PQ.x.textContent = tt;
-    const me = P.man && !S.e && (d < 2.1 || S.man > 0 || S.f === 3 && S.temp > 210);
+    const me = of || P.man && !S.e && (d < 2.1 || S.man > 0 || S.f === 3 && S.temp > 210);
     PQ.u.hidden = !me;
     if (me) {
-      const k = S.f === 3 ? (S.temp - 200) / 1100 : S.man;
+      const k = of ? HORNOF.k() : S.f === 3 ? (S.temp - 200) / 1100 : S.man;
       PQ.em.style.width = (k * 100).toFixed(1) + '%';
-      Object.assign(PQ.s.style, S.f === 3 ? { left: '72%', width: '11%' } : { left: 0, width: 0 });
+      Object.assign(PQ.s.style, S.f === 3 && !of ? { left: '72%', width: '11%' } : { left: 0, width: 0 });
     }
   }
 
@@ -643,10 +639,20 @@ const HORNO = (() => {
     WK.cy += cx * 2.4 * dt;
     WK.cp = clamp(WK.cp - IN.R.y * 1.4 * dt, -0.5, 1.1);
     WK.camT = Math.abs(cx) + Math.abs(IN.R.y) > 0.05 ? 0 : WK.camT + dt;
+    if (HORNOF.paso(dt, ac, m)) {
+      S.press = ac;
+      S.ap = false;
+      Object.assign(R, { y: O[1], v: 0, turn: 0, yr: 0, yaw: PI / 2 });
+      return;
+    }
     // el botón: el del paso si estás en su sitio; si no, correr
     const q = S.hov;
     if (q && ac && !S.press) {
       if (q.sir) sirena();
+      else if (q.of) {
+        HORNOF.coge(q.of);
+        return;
+      }
       else if (!q.man) pulsado();
       S.dentro = q;
     }
@@ -685,8 +691,9 @@ const HORNO = (() => {
   }
   function ponlo(t) {
     if (HUMAN) {
-      Object.assign(W_, { sp: WK.sp, gait: WK.gait, cr: S.ap ? 0.12 : 0.03 });
+      Object.assign(W_, { sp: WK.sp, gait: WK.gait, cr: HORNOF.on ? HORNOF.cr : S.ap ? 0.12 : 0.03 });
       poseWalk(W_, HUMAN, 'kite', t);
+      HORNOF.pose(t);
     }
     riderRoot.position.set(R.x, R.y, R.z);
     riderRoot.rotation.set(0, -R.h, 0);
@@ -729,10 +736,10 @@ const HORNO = (() => {
   }
   const llega = () => {   // desde el mapa: delante de la puerta
     if (S.on) limpia();
-    landAt(...(nearestSpot(D0.x + Math.cos(D0.h) * 2.6, D0.z + Math.sin(D0.h) * 2.6, canWalk, 30) || [D0.x, D0.z]));
+    landAt(...(nearestSpot(D0.x + Math.cos(D0.h) * 9, D0.z + Math.sin(D0.h) * 9, canWalk, 30) || [D0.x, D0.z]));
     WK.cy = R.h = D0.h + PI;
   };
-  return { S, D0, entra, deja, tick, paso, ponlo, camara, marcador, llega, sirena, SIR, dentro: () => S.on && !!H && riderRoot.parent === H.sc, pinta: () => renderer.render(H.sc, camera), PASOS, H: () => H };
+  return { S, D0, entra, deja, tick, paso, ponlo, camara, marcador, llega, sirena, pito, SIR, dentro: () => S.on && !!H && riderRoot.parent === H.sc, pinta: () => renderer.render(H.sc, camera), PASOS, H: () => H };
 })();
 window.__HOR = HORNO;
 PLACES.push(['Alto Horno 1965', HORNO.D0.x, HORNO.D0.z, HORNO.llega]);

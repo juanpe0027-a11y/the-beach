@@ -436,7 +436,7 @@ const MUELLE = (() => {
   };
   // las tres carreteras por las que llegan de lejos y se van hasta perderse de vista: la del muelle de carga, la del fondo y la del sur
   const corre = (l, d) => l.map(([x, z]) => local(x + d, z));
-  const VIA = [[[1492, 1273], [1545, 950], [1558, 640]], [[1656, 1656], [1735, 1200], [1795, 965]], [[2010, 1777], [2235, 1250], [2325, 1000]]];
+  const VIA = PLANOM.VIAS;
   const RE = -105.5, FIN = 252, MED = 99.5, SAL = -272, LN = 1.9;   // la recta de detrás (v), dónde gira al final, la calle del medio y la de salir (u), y medio carril
   const fon = (u, v) => {
     const p = fondo.localToWorld(V3(u, 0, v));
@@ -446,7 +446,7 @@ const MUELLE = (() => {
   const SITIO = k => {
     const via = VIA[k === 4 ? 2 : k === 5 ? 1 : 0], m = k === 4 || k === 5, va = corre(via, m ? -5 : LN), viene = corre([...via].reverse(), m ? 0 : -LN);
     if (k === 4) return [patio(-150, -10), [...va, patio(-8, -26), patio(-128, -26), patio(-128, -10)], [patio(-176, -10), patio(-176, -30), patio(-8, -30), ...viene]];
-    if (k === 5) return [fon(-320, -48), [...va, fon(-255, -48)], [fon(-388, -48), fon(-388, -128), ...viene]];
+    if (k === 5) return [fon(-320, -48), [...va, fon(-255, -48)], [fon(-388, -48), fon(-396, -110), fon(-396, -190), fon(-386, -203), fon(-262, -203), ...viene.slice(3)]];
     const cu = [-48, 0, 48, -100, 0, 0, OESTE - 24, OESTE + 24][k], fila = -37 - k * 4, u = MED + (k - 6.5) * 5;   // cada uno espera en su fila; los del oeste, en la calle del medio
     const gira = k > 5 ? [[u, RE + LN], [u, -33]] : [[30, RE + LN], [FIN, -101.6], [FIN, fila], [116, fila], [99, -33]];
     return [[cu + CX, -4], [...va, [-403, -95.7], [-372, RE + LN], ...gira, [cu + 29, -33], [cu + 29, -4]],
@@ -516,7 +516,7 @@ const MUELLE = (() => {
   };
   const TRU = [0, 1, 2, 3, 4, 5, 6, 7].map(k => {
     const [sit, va, viene, esp] = SITIO(k), a = va[va.length - 1], n = Math.hypot(sit[0] - a[0], sit[1] - a[1]), K = [0, 1].map(i => sit[i] + ((sit[i] - a[i]) / n) * 4.5);
-    const ent = ruta([...va, K]), sal = ruta([K, ...viene]), p0 = esp ? hasta(ent, esp) : ruta(va.slice(0, 3)).L - 25;
+    const ent = ruta([...va, K]), sal = ruta([K, ...viene]), p0 = esp ? hasta(ent, esp) : ruta(va.slice(0, 4)).L - 25;
     // p1: el siguiente, justo detrás de la esquina. sU y sG: dónde acaban de entrar y dónde empiezan a salir, para no correr por el muelle
     const p1 = ent.L - (esp ? 26 : 46), sU = esp && hasta(ent, k > 5 ? [MED, -95] : [FIN, -90]), sG = esp && hasta(sal, [SAL, -95]);
     const T2 = (esp ? [0, 1, 2, 3] : [0, 1, 2]).map(i => {   // la vuelta al muelle es larga: con tres, la grúa esperaría
@@ -573,10 +573,10 @@ const MUELLE = (() => {
       const sale = t.r === q.sal, N = q.T2.length, puesto = [q.ent.L, q.p1, q.p0, q.p0 - 20][(i - q.n + N) % N], fin = sale ? q.sal.L - (q.sU ? LEJOS : 0) : puesto, d = fin - t.s, s0 = t.s;
       const tope = !q.sU ? clamp(9 + ((sale ? t.s : d) - 170) * 0.06, 9, 20) : sale ? clamp(9 + (t.s - q.sG) * 0.06, 9, 20)
         : Math.min(20, 16 + Math.max(0, 600 - s0) * 0.05, 9 + Math.max(0, q.sU - s0) * 0.06);   // por la carretera, más deprisa
-      const f = t.r.en(t.s + 6), tapa = MUELLE.estorba(...f) || q.sU && t.v > 0.2 && otro(t);
+      const f = t.r.en(t.s + 6), tren = window.__MTR && MUTREN.corta(...mundo(...f)), tapa = tren || MUELLE.estorba(...f) || q.sU && t.v > 0.2 && otro(t);
       if (t.pasa > 0) t.pasa -= dt;
       t.para = t.v > 0.2 && tapa && !(t.pasa > 0) ? (t.para || 0) + dt : 0;
-      if (t.para > 8) Object.assign(t, { para: 0, pasa: 7 });   // ya ha esperado bastante: si no, dos que se ceden el paso se quedarían así para siempre
+      if (t.para > 8 && !tren) Object.assign(t, { para: 0, pasa: 7 });   // ya ha esperado bastante: si no, dos que se ceden el paso se quedarían así para siempre
       if (t.esp > 0) t.esp -= dt;
       else if (t.para > 0) t.v = 0.21;
       else {
@@ -633,6 +633,7 @@ const MUELLE = (() => {
   }
   // cómo se llama cada sitio
   function zona(x, z) {
+    if (z > 640 && x > 1474 && BORDE.dentro(x, z) && (x < 1690 || (z - 634) * 0.945 - (x - 1678.5) * 0.327 > 108)) return 'MUELLE DEL ALTO HORNO';
     if (x < 1690 || x > 2560 || z > 860 || z < -190) return null;
     const [u, v] = local(x, z);
     if (Math.abs(v) < 42 && u > -345 && u < 95) return 'MUELLE DE CARGA';

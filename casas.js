@@ -42,5 +42,10 @@ const CASAS = (() => {
     for (let i = 0; i < n; i++) P.push([N[k++] / 10, N[k++] / 10]);
     tapa(P);
   }
-  return { B, TV, TI, dentro, tapa };
+  const O = { B, TV, TI, dentro, tapa };
+  O.mas = L => {   // más casas, sin tejado de teja: [contorno, plantas, color] (muelle-plano.js)
+    O.B = junta(Int16Array, O.B, Int16Array.from(L.flatMap(([P, pl, sd]) => [P.length, pl | sd << 8, ...P.flat().map(v => Math.round(v * 10))])));
+    for (const [P] of L) tapa(P);
+  };
+  return O;
 })();

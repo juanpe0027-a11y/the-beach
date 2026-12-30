@@ -3,12 +3,13 @@
 //  EL MINIMAPA de la esquina. El mapa grande está en viaje.js.
 // =====================================================================================
 const mapCv = $('map'), mapCtx = mapCv.getContext('2d');
-const MAP = { m: 6.4, x0: -3400, z1: 640, W: 640, H: 1060 };   // metros por punto; el dibujo va de x -3400 a 3384 y de z 640 (tierra) a -3456 (mar)
+const MAP = { m: 6.4, x0: -3400, z1: 1120, W: 715, H: 1060 };   // metros por punto; el dibujo va de x -3400 a 3384 y de z 1120 (tierra) a -3456 (mar)
 const mapBg = (() => {
   const c = document.createElement('canvas'); c.width = MAP.W; c.height = MAP.H; const g = c.getContext('2d'), im = g.createImageData(c.width, c.height), d = im.data;
   const col = [[14, 74, 99], [226, 205, 160], [120, 110, 98], [178, 173, 164], [150, 140, 126], [116, 138, 88], [196, 120, 92], [40, 92, 96], [30, 104, 130]];
   for (let v = 0; v < c.height; v++) for (let u = 0; u < c.width; u++) {
     const x = MAP.x0 + (v + 0.5) * MAP.m, z = MAP.z1 - (u + 0.5) * MAP.m, h = groundH(x, z), q = groundC(x, z), k = (v * c.width + u) * 4; let p = col[q];
+    if (z > 640 && h > 0) p = [150, 146, 128];   // lo de fuera de la valla y el muelle de tierra adentro
     if (q === G_.SEA && h > -2.9) p = [34, 124, 140];
     d[k] = p[0]; d[k + 1] = p[1]; d[k + 2] = p[2]; d[k + 3] = 255;
   }

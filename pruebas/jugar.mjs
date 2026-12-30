@@ -1,6 +1,7 @@
 // PRUEBA RÁPIDA: abre el juego en un Chrome invisible, entra, viaja, se sube a todo y mira si hay errores. No instala nada (Node 22 o más y Chrome).
 //   node pruebas/jugar.mjs                 una partida que lo prueba todo, en dos pestañas a la vez (unos minutos);  --fila, en una sola
-//   node pruebas/jugar.mjs --solo motos,padel   solo esos trozos: mandos, buggys, motos, padel, pico, vuelve (salir de Chrome y volver) o puerto
+//   node pruebas/jugar.mjs --solo motos,padel   solo esos trozos: mandos, buggys, motos, padel, pico, muelle, vuelve (salir de Chrome y volver) o puerto
+//   node pruebas/jugar.mjs --pasos horno,surf      solo los pasos de la partida que lleven esas palabras en el nombre
 //   node pruebas/jugar.mjs --iphone        como --movil, pero con lo que se quita en los móviles de poca memoria (FLOJO)
 //   node pruebas/jugar.mjs --movil         lo mismo con pantalla, dedo y ajustes de móvil (no imita su potencia)
 //   node pruebas/jugar.mjs --lento         conexión lenta: retiene los últimos archivos uno a uno y entra a jugar sin ellos (unos minutos)
@@ -169,7 +170,10 @@ async function empieza() {
     ['los botones del minigolf se dejan tocar', ``, 300, `[...document.querySelectorAll('#golB button,#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`],
     ['salir del minigolf', `IN.kb.Enter=true`, 900, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible&&!MINIGOLF.S.on&&canWalk(R.x,R.z))`],
     ['cruzar la puerta del Alto Horno', `HORNO.llega();HORNO.entra()`, 9000, `HORNO.dentro()&&WK.ph==='horno'&&HORNO.S.f===0&&riderRoot.parent===HORNO.H().sc`],
-    ['Alto Horno: la colada entera', `{const S=HORNO.S,b=IN.btn;window.__hf=[];window.__hi=setInterval(()=>{const P=HORNO.PASOS[S.f];S.ci=null;S.t+=.35;if(!__hf.includes(S.f))__hf.push(S.f);if(S.f===0&&__hf.length>7){clearInterval(__hi);b.jump=false;return}if(P.p&&!S.e){R.x=2000+P.p[0];R.z=2400+P.p[1]}b.jump=!S.e&&(P.man?S.f!==3||S.temp<1030:!b.jump)},60)}`, 60000,`__hf.length===8&&HORNO.S.f===0&&HORNO.S.coladas===1`],
+    ['Alto Horno: la colada entera', `{const S=HORNO.S,b=IN.btn;window.__hf=[];const yo=setInterval(()=>{const P=HORNO.PASOS[S.f];S.ci=null;S.t+=.35;if(!__hf.includes(S.f))__hf.push(S.f);if(S.f===0&&__hf.length>7){clearInterval(yo);b.jump=false;return}if(P.p&&!S.e){R.x=2000+P.p[0];R.z=2400+P.p[1]}b.jump=!S.e&&(P.man?S.f!==3||S.temp<1030:!b.jump)},60)}`, 60000,`__hf.length===8&&HORNO.S.f===0&&HORNO.S.coladas===1`],
+    ['Alto Horno: ocupar el puesto de un obrero y hacer su faena', `{const b=IN.btn;let f;window.__of=0;HORNOF.S.hechas=0;window.__hi=setInterval(()=>{HORNO.S.ci=null;
+      f=f||HORNOG.FIG.find(q=>q.w.of==='pala');if(!f)return;if(!HORNOF.on&&!HORNOF.S.hechas){R.x=f.x+.9;R.z=f.z+.9;b.jump=!b.jump&&HORNO.S.hov&&!!HORNO.S.hov.of;}else{__of=__of||(HORNOF.on&&!!f.cede&&HORNOF.S.yo.ap.parent===body);b.jump=HORNOF.on}},80)}`, 17000,
+      `(clearInterval(__hi),IN.btn.jump=false,__of&&HORNOF.S.hechas===1&&!HORNOF.on&&!HORNOG.FIG.some(f=>f.cede))`],
     ['volver del Alto Horno', `IN.btn.jump=false;clearInterval(__hi);IN.btn.exit=true`, 2600, `(IN.btn.exit=false,WK.ph==='free'&&riderRoot.parent===scene&&Math.hypot(R.x-HORNO.D0.x,R.z-HORNO.D0.z)<30&&canWalk(R.x,R.z))`],
     ['saltar la valla del paseo', `setPh('free');landAt(...PASEO.at(100,-6.75));R.h=WK.cy=Math.atan2(-.3467,-.938);setTimeout(()=>{IN.btn.exit=true;setTimeout(()=>{IN.btn.exit=false},120)},900)`, 3200,
       `WK.ph==='free'&&PASEO.de(R.x,R.z)[1]<-7.6&&canWalk(R.x,R.z)`],
@@ -319,14 +323,16 @@ async function empieza() {
   ];
   // cada mitad empieza desde cero, así que la primera de la segunda no puede contar con lo que haya hecho otra antes
   const corte = P.findIndex(p => p[0] === 'la playa de perros');
-  for (const [n, haz, ms, bien] of mitad === 1 ? P.slice(0, corte) : mitad === 2 ? P.slice(corte) : P) {
+  const pasos = hay('--pasos') && process.argv[process.argv.indexOf('--pasos') + 1].toLowerCase().split(',');   // solo los pasos que lleven esas palabras
+  for (const [n, haz, ms, bien] of pasos ? P.filter(p => pasos.some(q => p[0].toLowerCase().includes(q))) : mitad === 1 ? P.slice(0, corte) : mitad === 2 ? P.slice(corte) : P) {
     const antes = errores.length; let ok = false, nota = '';
     try { await js(haz); await juega(ms); ok = await js(`return !!(${bien})`);
       if (!ok) ok = await hasta(`(${bien})`, 6000);   // con dos pestañas a la vez, montar los modelos tarda más
-      if (!ok) nota = 'no ha pasado lo esperado: ' + await js(`return [R.state,WK.ph,R.v&&R.v.toFixed(1)].join(' ')`); } catch (e) { nota = e.message.split('\n')[0]; }
+      if (!ok) nota = 'no ha pasado lo esperado: ' + await js(`return [R.state,WK.ph,R.v&&R.v.toFixed(1),'en',R.x.toFixed(1),R.z.toFixed(1),'horno',HORNO.S.on,HORNO.S.f,HORNOF.S.t.toFixed(1),HORNOF.S.hechas,'fps',(1/(FLU.info.dt||1)).toFixed(0)].join(' ')`); } catch (e) { nota = e.message.split('\n')[0]; }
     if (errores.length > antes) { ok = false; nota += ' ' + [...new Set(errores.slice(antes))].join(' · '); }
     di(ok, n, nota);
   }
+  if (pasos) return;
   di(await js('return MAQ.est.n===1&&FLU.info.bloques>0&&!!NIT.info'), 'gráficos y fluidez encendidos' + (mitad ? ` (mitad ${mitad})` : ''));
   if (mitad === 1) return;
   await menus();
@@ -361,6 +367,7 @@ async function menus() {
   await pico();
   await vuelve();
   await puerto();
+  await muelle();
   if (errores.length > antes) di(false, 'menús y equipos sin errores', [...new Set(errores.slice(antes))].join(' · '));
 }
 
@@ -618,7 +625,26 @@ async function mandos() {
   }
 }
 
-const TROZOS = { mandos, minis, buggys, motos, padel, pico, vuelve, puerto };
+async function muelle() {   // el muelle de tierra adentro, el tren y la puerta del alto horno
+  for (const [n, haz, ms, mira] of [
+    ['muelle nuevo: se anda por él, y sus naves y la valla no se atraviesan', `setPh('free');landAt(1745,905)`, 1500,
+      `R.x>1700&&R.z>880&&[[1600,700],[1745,905],[1800,985],[1950,945],[2065,1040],[2110,960],[1690,740]].every(p=>canWalk(...p))&&![[1590,860],[1841,988],[1460,800],[1700,1020],[2140,1110]].some(p=>canWalk(...p))`],
+    ['el mapa grande te lleva allí', `landAt(1500,300);travel(1900,985)`, 1200, `Math.hypot(R.x-1900,R.z-985)<30`],
+    ['el tren llega, para ante la puerta y los portones se abren', `HORNO.llega();{const c=MUTREN.CICLO,t=Date.now()/1000%c;MUTREN.S.desfase=MUTREN.PARA/8+3-t}`, 4500,
+      `MUTREN.S.par>0&&MUTREN.tren().v[0].m.visible&&MUTREN.tren().v.length>3`],
+    ['y pasa por dentro de la nave', `MUTREN.S.desfase+=19`, 2600, `MUPUERTA.bocas[0].k>.9&&MUTREN.S.v>4&&MUTREN.S.s>MUTREN.SA`],
+    ['al cruzar el arco andando se está en 1965', `MUTREN.S.desfase+=60;{const p=MUPUERTA.puertas[0];landAt(p.x+Math.cos(p.h)*1.5,p.z+Math.sin(p.h)*1.5);WK.cy=R.h=p.h+Math.PI;setTimeout(()=>{IN.kb.KeyW=true},1200)}`, 12000,
+      `(IN.kb.KeyW=false,HORNO.dentro()&&WK.ph==='horno')`],
+    ['y al volver, fuera y mirando a la calle', `HORNO.deja()`, 2600, `WK.ph==='free'&&Math.hypot(R.x-HORNO.D0.x,R.z-HORNO.D0.z)<9&&canWalk(R.x,R.z)&&!HORNO.S.on`],
+    ['los camiones paran en el paso a nivel', `MUTREN.S.desfase=0`, 300, `(()=>{const c=MUTREN.cruces[3],S=MUTREN.S,g={...S};S.s=c.s+5;S.par=0;const a=MUTREN.corta(c.x,c.z);S.s=c.s-300;const b=MUTREN.corta(c.x,c.z);Object.assign(S,g);return a&&!b})()`],
+  ]) {
+    await js(haz);
+    await espera(ms);
+    const ok = await js(`return ${mira}`);
+    di(ok, n, ok ? '' : "no ha pasado lo esperado: " + await js(`return [WK.ph,R.x.toFixed(0),R.z.toFixed(0),window.__MTR&&JSON.stringify(MUTREN.S)].join(' ')`));
+  }
+}
+const TROZOS = { muelle, mandos, minis, buggys, motos, padel, pico, vuelve, puerto };
 return empieza();
 }
 async function mitades() {
@@ -668,6 +694,6 @@ async function colgado() {
   await carga('si falla al montarlos, avisa y deja reintentar', 'banista.glb', 1, `T.SkeletonUtils.clone=()=>{throw new Error('de prueba')}`, `document.querySelector('#loadLine button')||${go}`);
 }
 
-try { await (hay('--colgado') ? colgado() : hay('--lento') ? lento() : hay('--solo') || hay('--fila') ? partida(pag) : mitades()); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
+try { await (hay('--colgado') ? colgado() : hay('--lento') ? lento() : hay('--solo') || hay('--fila') || hay('--pasos') ? partida(pag) : mitades()); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
 console.log(`\n${cuantosFallos() ? 'HAY FALLOS: no lo publiques así' : 'TODO BIEN'}`);
 await chrome.cierra(); servidor.cierra(); process.exit(cuantosFallos() ? 1 : 0);
