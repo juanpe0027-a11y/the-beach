@@ -1859,9 +1859,6 @@ body.buz #mpEq {
   gap: 8px;
 }
 /* BAJAR, solo casi parado; en las motos deja sitio al caballito, que solo sirve en marcha */
-#hud.drive.rapido #bExit {
-  display: none;
-}
 #hud.drive:not(.rapido) #mCab {
   display: none !important;
 }
@@ -4144,5 +4141,59 @@ body.enpartida #bigmap :is(.mpL, .mpF) {
   }
   #bDrC {
     top: calc(216px + env(safe-area-inset-top));
+  }
+}
+
+/* BAJAR, siempre arriba a la izquierda y siempre a la vista (bajar.js mide --baja): coches, motos, barcos y todo lo demás */
+#hud#hud.walk.sube.baja:not(.fut, .gru, .horno) #bExit {
+  left: var(--pl) !important;
+  right: auto !important;
+  top: var(--baja, 140px) !important;
+  bottom: auto !important;
+  width: 66px;
+  height: 66px;
+  padding: 34px 2px 0;
+  font-size: 13px;
+  background-size: 24px, auto;
+}
+:is(#ketBar, #pesBar, .wbt) {
+  left: 0 !important;
+  right: 0;
+  margin-inline: auto;
+  width: max-content;
+  transform: none !important;
+}
+#wkHud#wkHud .wbt {
+  left: 0 !important;
+}
+#wkHud:not(.pilot) .wbt {
+  right: 13%;
+}
+:is(#ketBar [data-a='off'], :is(#pesBar, .wbt) .salir, :is(#pesBar, .wbt).uno [data-a='off']) {
+  position: fixed;
+  left: var(--pl);
+  top: var(--baja, 140px);
+}
+@media (max-height: 430px) {
+  #hud#hud.walk.sube.baja:not(.fut, .gru, .horno) #bExit {
+    width: 58px;
+    height: 58px;
+    padding-top: 30px;
+    font-size: 12px;
+    background-size: 21px, auto;
+  }
+}
+/* con el móvil de pie, la tarjeta de aprender y los rivales dejan libre el botón */
+@media (orientation: portrait) {
+  body:has(#hud.sube.baja) #aprende {
+    top: calc(var(--baja, 140px) + 82px);
+  }
+  #hud#hud.sube.baja #riB {
+    left: calc(var(--pl) + 80px);
+    top: calc(var(--baja, 140px) + 12px);
+    transform: none;
+  }
+  #hud#hud.sube.baja #bDrC {
+    top: calc(var(--baja, 140px) + 84px);
   }
 }

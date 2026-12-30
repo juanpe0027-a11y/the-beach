@@ -781,7 +781,26 @@ async function drift() {
   await espera(2000); await js(`clearInterval(__pi);IN.R.gas=IN.btn.jump=false;IN.L.x=0;CAR.v=0;setPh('free')`);
   di(await hasta('DRIFT.S.f===0', 4000), 'si te bajas, se acaba');
 }
-const TROZOS = { drift, nave, espigon, paramotor, muelle, mandos, minis, buggys, motos, padel, pico, vuelve, puerto };
+// la escuela de la playa de perros y el botón de bajar, siempre arriba a la izquierda (escuela.js y bajar.js)
+async function escuela() {
+  await hasta('!TELON.puesto()', 20000);
+  await js(`landAt(...PERROS.sitio(-14,PERROS.hasta(-14,0)-15))`);
+  di(await hasta('ESCUELA.S.hecho', 30000), 'llegan las monitoras y los niños');
+  di(await js(`return ESCUELA.S.F.filter(f=>f.p.moni).length===3&&['surf','kayak','sup'].every(q=>ESCUELA.S.F.some(f=>!f.p.moni&&f.p.que===q))`),
+    'surf, kayak y paddle surf, cada uno con su monitora');
+  await js(`window.__es=ESCUELA.S.F.map(f=>[f.x,f.z]);window.__al=[9,0];window.__pi=setInterval(()=>{const y=ESCUELA.S.F.find(f=>f.p.que==='surf').h.b.Head.getWorldPosition(V3()).y;
+    __al=[Math.min(__al[0],y),Math.max(__al[1],y)]},100)`); await espera(18000);
+  di(await js('clearInterval(__pi);return __al[1]-__al[0]>.7'), 'la del surf se tumba y se pone de pie', await js('return __al.map(v=>v.toFixed(2)).join()'));
+  di(await js(`return ESCUELA.S.F.every((f,i)=>Number.isFinite(f.x+f.z+f.a)&&(f.p.que!=='sup'||Math.hypot(f.x-__es[i][0],f.z-__es[i][1])>2))`), 'los del paddle surf avanzan');
+  const sitio = () => js(`const b=$('bExit'),r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return [r.x|0,r.y|0,e===b]`);
+  for (const [n, k] of [['la moto de motocross', 'MOTOX.L[0]'], ['el cupé de drift', 'DRIFT.L[2]']]) {
+    await js(`const c=CAR=${k},a=c.h-Math.PI/2;landAt(c.x,c.z);R.x=c.x+Math.cos(a)*1.9;R.z=c.z+Math.sin(a)*1.9`); await espera(700); await js(`CAR=${k};beginCar()`);
+    await hasta(`WK.ph==='drive'`, 12000); await espera(700);
+    const [x, y, e] = await sitio(); di(x < 60 && y < 200 && e, 'bajar, arriba a la izquierda: ' + n, [x, y, e].join());
+    await js(`CAR.v=0;setPh('free')`); await espera(300);
+  }
+}
+const TROZOS = { escuela, drift, nave, espigon, paramotor, muelle, mandos, minis, buggys, motos, padel, pico, vuelve, puerto };
 return empieza();
 }
 async function mitades() {
