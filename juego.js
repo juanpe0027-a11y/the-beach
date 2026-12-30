@@ -125,7 +125,7 @@ function fotograma() {
     updateCamera(dt); pierCam(dt);
     MAREO.camara();
   }
-  const rp = riderRoot.position;
+  const rp = window.__SOC && SOCO.cine ? camera.position : riderRoot.position;   // durante la avioneta, el agua fina va con la cámara
   waterNear.position.set(Math.round(rp.x / 2) * 2, 0, Math.round(rp.z / 2) * 2);
   waterFar.position.set(Math.round(rp.x / 100) * 100, 0, Math.round(rp.z / 100) * 100);
   U.uNear.value.set(waterNear.position.x, waterNear.position.z);

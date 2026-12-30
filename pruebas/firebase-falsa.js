@@ -22,6 +22,7 @@
   const ref = (r, q) => ({
     key: partes(r).pop(), child: c => ref(r + '/' + c), orderByChild: c => ref(r, [c, -Infinity]), startAt: v => ref(r, [q[0], v]), endAt: v => ref(r, [q[0], -Infinity, v]), limitToFirst: m => ref(r, [...q, m]),
     push: () => ref(r + '/-' + Date.now().toString(36) + (n++).toString(36) + yo),
+    transaction: async f => { const v = f(copia(lee(r))); if (v === undefined) return { committed: false }; vale(v, r); await manda([[r, v]]); return { committed: true }; },
     set: async v => { vale(v, r); await manda([[r, v]]); }, remove: () => manda([[r, null]]), update: async u => { vale(u, r); await manda(Object.entries(u).map(([k, v]) => [r + '/' + k, v])); },
     on(e, f) { const l = { r, e, f, q }; L.push(l); setTimeout(() => cambia(l, true)); return f; }, off() { for (let i = L.length; i--;) if (L[i].r === r) L.splice(i, 1); },
     once(e, f) { return new Promise(ok => { const i = setInterval(() => { if (!lista) return; clearInterval(i); const s = foto(partes(r).pop(), lee(r)); if (q && q[3]) s.forEach = g => Object.entries(lee(r) || {}).filter(([, v]) => v[q[0]] <= q[2]).slice(0, q[3]).forEach(([k, v]) => g({ ...foto(k, v), ref: ref(r + '/' + k) }));

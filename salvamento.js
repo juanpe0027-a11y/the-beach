@@ -236,11 +236,11 @@ function updateSalvamento(dt, t) {
     if (S.on) S.dura += dt; else if (S.n && GAME.running) S.wait -= dt;   // la cuenta corre aunque estés en otro sitio
     S.junto = d < 260 ? S.junto + dt : 0;
     if (S.on) { if (d > 750 || S.dura > 540 && !(CAR === M && inCar())) { svReset(S); } else { svMoto(S, dt, t); svVictima(S, dt, t); const G = S.f; if (G.sube && !G.poli && S.vp < 5) G.poli = apPide(S) ? 1 : 0; if (G.fp && G.fa && G.fc && G.fb && (G.fd || !S.id)) { S.on = false; S.vp = 0; S.wait = svLuego(S); S.f = {}; } } }
-    else if (GAME.running && F && !S.G.todo.length && d < 260) {
+    else if (GAME.running && F && !S.G.todo.length && d < 260 && !(window.__SOC && SOCO.on)) {
       const libre = M.onT && !M.who && !M.used && !(CAR === M && inCar()) && Math.hypot(M.x - M.home.x, M.z - M.home.z) < 1 && Math.hypot(R.x - M.x, R.z - M.z) > 5; 
       const ay = F[S.quien.ayu], sin = !libre && (M.who || M.used || CAR === M && inCar() && WK.ph !== 'geton'); if (ay && !ay.cola && CAR === M && inCar() && WK.ph !== 'geton' && !M.who && Math.hypot(ay.x - M.x, ay.z - M.z) < 70) { S.voy = 0; svToma(S, ay, [T_ayuda(S), T_orilla(S), T_ir(S, () => [ay.antes.x, ay.antes.z], 1.7), T_mira(() => ay.antes.a)]); }
       if (libre && !VIC.on || sin && !(ay && ay.cola) && !(VIC.on && Math.abs(VIC.x - M.home.x) < 90)) { if (!S.n) S.wait -= dt; if (S.wait < 0 && S.junto > 6) svEmpieza(S, sin); }
-    } else if (!S.on && d > 330 && M.used && Math.hypot(R.x - M.x, R.z - M.z) > 330 && !(CAR === M && WK.ph !== 'free') && !VIC.on && !M.who && SH.solo(M.x, M.z, 60)) motoHome([M]);   // la que dejaste tirada vuelve al remolque cuando te vas lejos
+    } else if (!S.on && !(window.__SOC && SOCO.on) && d > 330 && M.used && Math.hypot(R.x - M.x, R.z - M.z) > 330 && !(CAR === M && WK.ph !== 'free') && !VIC.on && !M.who && SH.solo(M.x, M.z, 60)) motoHome([M]);   // la que dejaste tirada vuelve al remolque cuando te vas lejos
     ambShow(A, dt, t); svCamillaPon(S);
   }
 }

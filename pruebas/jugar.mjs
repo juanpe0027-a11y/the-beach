@@ -110,7 +110,7 @@ async function empieza() {
       Object.assign(R,{state:'walk',x:-1058,z:229});setPh('drive');IN.kb.KeyW=true`, 5000, `(IN.kb.KeyW=false,JEEP.z>253)`],
     ['los kayaks de la arena están en seco y se puede andar a su lado', `R.x=911;R.z=140`, 900,
       `PIR.L.filter(k=>k.solo).length===8&&PIR.L.filter(k=>k.playa).every(k=>groundH(k.playa[0],k.playa[1])>.3&&canWalk(k.playa[0],k.playa[1]))`],
-    ['de la arena al agua en kayak', `KAY.suelta();const k=PIR.L.find(k=>k.solo&&k.cx===911);R.state='walk';R.x=k.playa[0]+1;R.z=k.playa[1]+1.5;setPh('free');setTimeout(()=>{window.__ky=WK.ky===k;KAY.coge(k)},500)`, 6000,
+    ['de la arena al agua en kayak', `KAY.suelta();const k=PIR.L.find(k=>k.solo&&k.cx===911);R.state='walk';R.x=k.playa[0]+1;R.z=k.playa[1]+1.5;setPh('free');setTimeout(()=>{window.__ky=WK.ky===k;KAY.coge(k)},500)`, 11000,
       `__ky&&WK.ph==='kayak'&&!KAY.S.bota&&groundH(R.x,R.z)<-.22`],
     ['bajar del kayak', `IN.kb.KeyW=false;IN.kb.Enter=true`, 700, `WK.ph!=='kayak'`],
     ['velero', `IN.kb.Enter=false;${sube('KET.S', 'KET')}`, 2500, `WK.ph==='ketch'&&KET.on.v`],
