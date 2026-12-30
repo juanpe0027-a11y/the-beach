@@ -125,9 +125,11 @@ const RIVAL = (() => {
           b.y = null;
           return;
         }
+        if (o.capa) o.capa(s);   // por arriba o por debajo del puente (drift-pista.js)
         const co = Math.cos(h), si = Math.sin(h), en = (a, q) => groundH(x + co * a - si * q, z + si * a + co * q), w = [en(ax, -tk), en(ax, tk),
           en(-ax, -tk), en(-ax, tk)];
         const y = (w[0] + w[1] + w[2] + w[3]) / 4 - 0.012;
+        if (o.capa) DRPISTA.como(null);
         let p = (w[0] + w[1] - w[2] - w[3]) / (4 * ax), r = (w[1] + w[3] - w[0] - w[2]) / (4 * tk), aire = false;
         if (b.y === null || dt <= 0) [b.y, b.vy] = [y, 0];
         else if (o.salta) {   // coge vuelo en los saltos y cae
@@ -137,7 +139,7 @@ const RIVAL = (() => {
           if (!aire) b.vy = clamp((y - b.y) / dt, -9, 6);
           b.y = aire ? q : y;
           if (aire) [p, r] = [clamp(b.vy / Math.max(5, v), -0.35, 0.35), 0];
-        } else b.y = lerp(b.y, y, clamp(dt * 14, 0, 1));
+        } else b.y = lerp(b.y, y, clamp(dt * (o.firme || 14), 0, 1));
         b.lean = lerp(b.lean, clamp(Math.atan(v * v * k / 9.8) * (o.K.bike ? 1.05 : -0.08), -0.72, 0.72), clamp(dt * 7, 0, 1));
         r -= Math.tan(b.lean);
         X.set(co, p, si).normalize();

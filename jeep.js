@@ -129,12 +129,14 @@ function settleCar(dt) {
   if (CAR.K.para && PARA.posa(CAR)) return;   // el paramotor, en el aire o flotando (paramotor.js)
   if (CAR.K.ski) { settleMoto(dt, CAR); return; } if (CAR.tra && CAR !== CARU && !CAR.m.g.visible) return;
   if (dt > 0 && CAR !== CARU && aparcadoYa(CAR)) return;
+  const DP = !!window.__DRF && Math.abs(CAR.x - 1557) < 60 && Math.abs(CAR.z - 495) < 105; if (DP) DRPISTA.como(CAR);   // en el puente del circuito hay dos suelos
   const { ax, tk } = CAR.K, w = [[ax, -tk], [ax, tk], [-ax, -tk], [-ax, tk]].map(([a, b]) => { const [x, z] = carPt(a, b); return groundH(x, z); });
+  if (DP) DRPISTA.como(null);
   if (CAR.wh && !(CAR === CARU && WK.ph === 'drive')) CAR.wh = CAR.wm = 0;
   if (CAR.vu) VUELCO.antes(CAR); CAR.ox = CAR.oz = 0;   // los quads pueden ir a dos ruedas o volcados (vuelco.js)
   const wh = CAR.wh || 0, p = (w[0] + w[1] - w[2] - w[3]) / 2 / (2 * ax) + CAR.pit + Math.tan(wh), r = (w[1] + w[3] - w[0] - w[2]) / 2 / (2 * tk) + (CAR.K.bike ? -Math.tan(CAR.lean || 0) : CAR.K.dft && CAR.df ? clamp(CAR.df.ay * 0.006, -0.055, 0.055) : clamp(CAR.v * CAR.st * 0.012, -0.05, 0.05)), c = Math.cos(CAR.h), s = Math.sin(CAR.h);
   const X = V3(c, p, s).normalize(), Z = V3(-s, r, c).normalize(), Y = V3().crossVectors(Z, X).normalize(); Z.crossVectors(X, Y);
-  const q = basisQ(X, Y, Z), y = (w[0] + w[1] + w[2] + w[3]) / 4 - 0.015 + (wh ? ax * Math.sin(Math.abs(wh)) + CAR.K.r * (1 - Math.cos(wh)) : 0), k = dt < 0 ? 1 : clamp(dt * 11, 0, 1); CAR.y = lerp(CAR.y, y, k); CAR.q.slerp(q, k);
+  const q = basisQ(X, Y, Z), y = (w[0] + w[1] + w[2] + w[3]) / 4 - 0.015 + (wh ? ax * Math.sin(Math.abs(wh)) + CAR.K.r * (1 - Math.cos(wh)) : 0), k = dt < 0 ? 1 : clamp(dt * (DP ? 40 : 11), 0, 1); CAR.y = lerp(CAR.y, y, k); CAR.q.slerp(q, k);
   if (CAR.vu) VUELCO.despues(CAR, dt, r);
   CAR.m.g.position.set(CAR.x + CAR.ox, CAR.y, CAR.z + CAR.oz); CAR.m.g.quaternion.copy(CAR.q); dressJeep(CAR.m, CAR.st, CAR.spin, CAR.load ? GAME.mode : ''); CAR.m.g.updateMatrixWorld(true);
 }
@@ -282,7 +284,7 @@ function updateJeep(dt) {
     if (CAR.K.cross) say('EN MARCHA<small>mantén IMPULSO y suéltalo en el borde de la rampa · en el aire, la palanca mueve tu peso</small>', 'clean', 3.8);
     else if (CAR.K.para) say('A LOS MANDOS<small>mantén MÁS POTENCIA para rodar: la vela sube sola y despegas hacia el mar</small>', 'clean', 4);
     else if (CAR.K.bug) say('AL VOLANTE<small>a gas y con el volante girado, derrapa · llévalo al otro lado y enlazas la curva siguiente · suelta y se endereza</small>', 'clean', 3.8);
-    else if (CAR.K.dft) say(`AL VOLANTE<small>${DRPISTA.dentro(CAR.x, CAR.z) ? 'gas y guía: va siempre cruzado' : 'FRENO DE MANO girando y luego gas: se cruza'}</small>`, 'clean', 2.6);
+    else if (CAR.K.dft) say(`AL VOLANTE<small>${DRPISTA.dentro(CAR.x, CAR.z) ? 'va recto; gira con gas y se cruza hacia donde mandes' : 'girando con el FRENO DE MANO, se cruza'}</small>`, 'clean', 2.6);
     else say((CAR.K.bike ? 'EN MARCHA' : 'AL VOLANTE') + '<small>derecha: pulsa para acelerar y ' + (CAR.K.bike ? 'arrastra el dedo hacia abajo, caballito' : 'arrastra para mirar') + ' · izquierda: gira</small>', 'clean', 3.2); }
   } else if (WK.ph === 'drive') {
     const P = pedals(CAR, dt), ix = CAR.K.mini ? MINI.guia(CAR, P.ix, dt) : CALLEJA.ayuda(CAR, P.ix, dt); let iy = P.iy, bk = P.brake;
@@ -318,7 +320,7 @@ function updateJeep(dt) {
     CAR.slip = Math.abs(CAR.v) > 1.5 ? angDiff(CAR.vh, nh) : 0; if (CAR.v < 0) CAR.slip = 0;
     if (CAR.K.rwd) { if (CAR.slip && Math.abs(CAR.slip) > 0.2 && CAR.v > 4) { CAR.dm = (CAR.dm || 0) + CAR.v * dt; CAR.dq = 0; } else if (CAR.dm) { CAR.dq = (CAR.dq || 0) + dt; if (CAR.dq > 0.7) { if (CAR.dm > 12) { const n = Math.round(CAR.dm); if (GAME.running) R.score += n; say('¡DERRAPE DE ' + n + ' METROS!<small>+' + n + '</small>', 'clean', 1.8); } CAR.dm = 0; } } }
     CAR.pit = lerp(CAR.pit, clamp((CAR.v - v0) / dt * 0.004, -0.045, 0.03), clamp(dt * 5, 0, 1));
-    TR.choca(dt); CAR.near = OBST.filter(o => Math.abs(o[0] - CAR.x) < 7 && Math.abs(o[1] - CAR.z) < 7); for (const o of CARS) if (o !== CAR && !(o.K.para && PARA.enAire(o)) && !TR.empuja(o)) CAR.near.push([o.x, o.z, o.K.w + 0.5]);
+    TR.choca(dt); CAR.near = OBST.filter(o => Math.abs(o[0] - CAR.x) < 7 && Math.abs(o[1] - CAR.z) < 7); for (const o of CARS) if (o !== CAR && !(o.K.dft && Math.abs(o.y - CAR.y) > 2.5) && !(o.K.para && PARA.enAire(o)) && !TR.empuja(o)) CAR.near.push([o.x, o.z, o.K.w + 0.5]);
     rebota(dt); const nx = CAR.x + Math.cos(CAR.vh) * CAR.v * dt, nz = CAR.z + Math.sin(CAR.vh) * CAR.v * dt, now = carHit(CAR.x, CAR.z, CAR.h);
     if (atasco(dt, CAR.off ? 0 : Math.sign(iy)));
     else if (carHit(nx, nz, nh) === 0) { CAR.x = nx; CAR.z = nz; CAR.h = nh; }

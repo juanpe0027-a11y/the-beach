@@ -4,8 +4,8 @@
 //  de que las ruedas de atrás patinan (por el gas, que solo tira de ellas, o por el FRENO DE MANO, que las bloquea) y se quedan sin agarre de lado.
 //    · al acelerar el peso se va atrás y al frenar, delante: levantar el gas o tocar el freno al entrar también suelta la cola
 //    · las ruedas de delante se van solas hacia donde corre el coche (contravolante), como cuando sueltas el volante; tu dedo se suma a eso
-//    · dentro del circuito (m.dr) van con la puesta a punto de competición: SIEMPRE cruzados. Hay un piloto que aguanta el ángulo hacia el lado de
-//      la curva (m.lado) y tu dedo decide la trazada; al cambiar de curva el coche pasa de un lado al otro con su peso, no de golpe
+//    · con la ayuda (m.dr) va RECTO si no guías y se cruza solo si tú giras: cuanto más dedo, más ángulo, siempre hacia donde mandas. Al soltar se
+//      endereza él, y al cambiar de curva pasa de un lado al otro con su peso, no de golpe. En la calle (m.calle) se cruza poco, salvo con el freno de mano
 //    · con mucho ángulo el motor se corta un poco: es la única ayuda, para que un pulgar en el gas no acabe siempre en trompo
 //  No dibuja nada ni conoce el circuito: jeep.js le pasa los mandos y él deja en el coche su velocidad (v, vh), su rumbo (h) y su giro (dw).
 //  Metros, segundos, kilos y newtons. Positivo, a la derecha.
@@ -17,7 +17,7 @@ const DRFIS = (() => {
   const BASE = { m: 1240, I: 1900, a: 1.24, b: 1.36, hc: 0.46, mf: 1.2, mr: 1.26, R: 0.32, J: 5.2, T: 3600, P: 260000, giro: 0.62, cx: 0.55, cas: 1.06, am: 1300, lib: 4.4 };
   const curva = s => Math.sin(1.42 * Math.atan(8 * s));   // cuánto agarra una rueda según lo que resbala: sube, toca techo y cae un poco
 
-  function paso(C, dt, m) {   // m: { ix, gas, freno, mano, atras, mu, dr, lado }
+  function paso(C, dt, m) {   // m: { ix, gas, freno, mano, atras, mu, dr, calle, cu (cuesta) }
     const K = { ...BASE, ...C.K.fi }, D = C.df || (C.df = { om: 0, ax: 0, ay: 0, hu: 0 }), N = 8, q = dt / N, L = K.a + K.b;
     let v = C.v || 0, x = Math.cos(C.vh) * v, z = Math.sin(C.vh) * v, w = C.dw || 0, h = C.h, om = D.om, st = C.st || 0, ax = D.ax, ay = D.ay, hu = 0;
     for (let i = 0; i < N; i++) {
@@ -40,12 +40,12 @@ const DRFIS = (() => {
       om = Math.abs(om) <= fre / K.J * q ? 0 : om - Math.sign(om) * fre / K.J * q;
       // todo junto
       const X = cd * fbx - sd * Ff + Rx - K.cx * u * Math.abs(u) - 14 * (m.mu < 0.8 ? 6 : 1) * u, Y = sd * fbx + cd * Ff + Ry - 0.8 * l * Math.abs(l), M = K.a * (sd * fbx + cd * Ff) - K.b * Ry - K.am * w;
-      let ex = (c * X - s * Y) / K.m, ez = (s * X + c * Y) / K.m, gw = M / K.I;
+      let cue = -G * (m.cu || 0), ex = (c * X - s * Y) / K.m + c * cue, ez = (s * X + c * Y) / K.m + s * cue, gw = M / K.I;
       const k = u > 0 ? (m.dr || 0) * sua(2.5, 6, V) : 0;
-      if (k > 0) {   // siempre cruzado: dr, el ángulo que se busca; lat, lo que tira hacia donde guías. Los dos tardan, que el coche pesa
+      if (k > 0) {   // an: el ángulo que se busca, según lo que giras; lat: lo que tira hacia ese lado. Los dos tardan, que el coche pesa
         const A = Math.min((m.mano ? 9.6 : 8.6) * m.mu, V * V / 6), g = Math.atan2(-l, u), tx = x / V, tz = z / V, li = 1240 / K.m;
         D.lat = (D.lat || 0) + (m.ix * A - (D.lat || 0)) * lim(q * 5.5 * li, 0, 1);
-        const an = m.lado * (0.68 + 0.2 * lim(m.ix * m.lado, -0.6, 1) + (m.mano ? 0.32 : 0)) * (m.gas || m.mano ? 1 : 0.72) * sua(3, 9, V);
+        const an = Math.sign(m.ix) * sua(0.1, 0.75, Math.abs(m.ix)) * ((m.calle ? 0.16 : 0.74) + (m.mano ? 0.32 : 0)) * (m.gas || m.mano ? 1 : 0.6) * sua(3, 9, V);
         D.an = (D.an || 0) + (an - (D.an || 0)) * lim(q * 4.6 * li, 0, 1);
         const at = ex * tx + ez * tz + 1.6 * k * m.gas * (1 - sua(15, 23, V)), ap = (-ex * tz + ez * tx) * (1 - 0.9 * k) + D.lat * 0.9 * k;
         ex = at * tx - ap * tz;

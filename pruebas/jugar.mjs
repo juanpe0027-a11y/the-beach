@@ -753,7 +753,7 @@ async function nave() {
   di(await js(`return WK.ph==='free'&&canWalk(R.x,R.z)&&$('gruB').hidden`), 'al bajar, a pie en la nave');
   await js(`window.__c1=PUENTE.cuantas()`); di(await hasta('PUENTE.S.bot.f==="lleva"&&PUENTE.cuantas()<__c1', 60000), 'y el operario sigue solo');
 }
-// el circuito de drift: la puerta, la valla, el freno de mano, ir siempre cruzado, el humo y un duelo de dos mangas (drift.js)
+// el circuito de drift: la puerta, la valla, el freno de mano, recto si no guías y cruzado si giras, el puente, el humo y un duelo de dos mangas (drift.js)
 async function drift() {
   await hasta('!TELON.puesto()', 20000);
   await js(`setPh('free');landAt(1510.5,576.5);WK.cy=R.h=.17;IN.kb.KeyW=true`);
@@ -766,15 +766,25 @@ async function drift() {
   const enc = await js(`const a=$('bMano').getBoundingClientRect(),b=$('pGas').getBoundingClientRect(),x=a.left+a.width/2,y=a.top+a.height/2;
     return [document.elementFromPoint(x,y)?.id,b.width?a.bottom<=b.top+4&&Math.abs(x-b.left-b.width/2)<12:true]`);
   di(enc[0] === 'bMano' && enc[1], 'el freno de mano, encima del acelerador y sin nada que lo tape', enc.join());
+  // sin tocar la dirección va recto, aunque venga cruzado de una curva
+  await js(`{const q=DRPISTA.enEje(-58,0);Object.assign(CAR,{x:q[0],z:q[1],h:Math.atan2(DRPISTA.TG[40].z,DRPISTA.TG[40].x),v:8});CAR.vh=CAR.h;CAR.dw=0;window.__h0=CAR.h;IN.L.x=0;IN.R.gas=true}`);
+  await espera(1500);
+  const rec = await js(`return [Math.abs(CAR.df.be),Math.abs(angDiff(CAR.vh,__h0))]`); di(rec[0] < 0.03 && rec[1] < 0.03, 'con el gas a fondo y sin girar va recto', rec.map(v => v.toFixed(3)).join());
+  await js(`IN.L.x=.9`); await espera(450);
+  const g1 = await js('return CAR.df.be'); await js('IN.L.x=0'); await espera(1000);
+  const g2 = await js('return CAR.df.be'); await js('IN.R.gas=false;CAR.v=0');
+  di(g1 > 0.25 && Math.abs(g2) < 0.06, 'al girar se cruza y al soltar se endereza', [g1, g2].map(v => v.toFixed(2)).join());
   // un piloto con los mandos de verdad da la vuelta
-  await js(`window.__cz=[];window.__pi=setInterval(()=>{const C=DRIFT.C,q=C.donde(CAR.x,CAR.z);if(!q||DRIFT.S.f!==2){IN.R.gas=IN.btn.jump=false;IN.L.x=0;return}
+  await js(`window.__hy=[99,-9];window.__cz=[];window.__pi=setInterval(()=>{const C=DRIFT.C,q=C.donde(CAR.x,CAR.z);if(!q||DRIFT.S.f!==2){IN.R.gas=IN.btn.jump=false;IN.L.x=0;return}
     const v=Math.abs(CAR.v),i=k=>((Math.floor((q[0]+k)/C.PASO))%C.M+C.M)%C.M,j=i(4+v*.55),dir=Math.atan2(C.SZ[j]-CAR.z,C.SX[j]-CAR.x);let vm=99;
     for(let m=0;m<30;m+=2){const c=Math.abs(C.SK[i(m)]);if(c>.01)vm=Math.min(vm,Math.sqrt(7/c+12*Math.max(0,m-3)))}
-    IN.L.x=clamp(angDiff(CAR.vh,dir)*2.2,-1,1);IN.R.gas=v<vm;IN.btn.jump=v>vm*1.15;if(v>6)__cz.push(Math.abs(CAR.df.be)>.3?1:0)},16)`);
+    IN.L.x=clamp(angDiff(CAR.vh,dir)*2.2,-1,1);IN.R.gas=v<vm;IN.btn.jump=v>vm*1.15;const k=C.SK[i(0)],be=CAR.df.be;__hy=[Math.min(__hy[0],CAR.y),Math.max(__hy[1],CAR.y)];
+    if(v>7&&Math.abs(k)>.06&&Math.abs(C.SK[i(-6)])>.06)__cz.push(be*k>0&&Math.abs(be)>.3?1:0)},16)`);
   await js(`$('bDrC').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`);
   di(await hasta('DRIFT.S.f===2&&DRIFT.RI.S.B.length===1', 9000), 'sale el duelo, uno contra uno');
   di(await hasta('DRIFT.S.f===3', 70000), 'primera manga entera', await js('return [DRIFT.S.f,DRIFT.S.pr|0].join()'));
-  const cz = await js('return __cz.reduce((a,b)=>a+b,0)/__cz.length'); di(cz > 0.75, 'va cruzado casi siempre', (cz * 100 | 0) + ' %');
+  const cz = await js('return __cz.reduce((a,b)=>a+b,0)/__cz.length'); di(cz > 0.7, 'en las curvas va cruzado hacia donde giras', (cz * 100 | 0) + ' %');
+  const hy = await js('return [__hy[0]-DRPISTA.Y,__hy[1]-DRPISTA.Y]'); di(hy[0] < 0.4 && hy[1] > 3.8, 'pasa por encima y por debajo del puente', hy.map(v => v.toFixed(1)).join(' · '));
   const p = await js('return [DRIFT.S.pts,DRIFT.S.el]'); di(p[0] > 800 && p[1] > 800, 'los dos suman puntos', p.join(' · '));
   di(await js('return DRHUMO.o.visible'), 'hay humo');
   di(await hasta('DRIFT.S.f===2&&DRIFT.S.m===1', 12000), 'y luego se cambian los puestos');

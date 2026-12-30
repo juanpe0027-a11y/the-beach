@@ -44,7 +44,7 @@ EL CIRCUITO DE MINIMOTOS, por las calles cortadas del Puerto (la plaza de los fi
 
 ESCENARIO: cielo, luz, agua y piezas básicas. La tierra (playas, edificios, puertos) está en tierra.js, hecha con el mapa real (mapa.js). Todo en metros, a escala 1:1: la costa corre a lo largo de X, el mar está en -Z y la tierra en +Z. +X = sur (Pantalán), -X…
 
-- Ofrece: `clamp` (164), `T` (157), `lerp` (134), `V3` (126), `TAU` (123), `MAT` (110), `groundH` (102), `camera` (100), `IS_MOBILE` (94), `smooth` (86), `scene` (85), `canvasTex` (82), `$` (61), `G_` (48), `UP` (44), `groundC` (41), `surfaceH` (32), `FLOJO` (24), `TERR` (19), `marAt` (18), `renderer` (18), `shoreZ` (16), `U` (14), `rnd` (12), `MAR` (11) y 27 más
+- Ofrece: `clamp` (164), `T` (157), `lerp` (134), `V3` (126), `TAU` (124), `MAT` (110), `groundH` (102), `camera` (100), `IS_MOBILE` (94), `smooth` (86), `scene` (85), `canvasTex` (82), `$` (61), `G_` (48), `UP` (44), `groundC` (41), `surfaceH` (32), `FLOJO` (24), `TERR` (19), `marAt` (18), `renderer` (18), `shoreZ` (16), `U` (14), `rnd` (12), `MAR` (11) y 27 más
 - Lo usan: faro.js, calles.js, casas.js, club.js, paseo.js, aparcamiento.js, canet.js, minigolf-campo.js, minigolf-dibujo.js, finca.js, complejo.js, rotondas.js, centro.js, esquina.js, minimotos-calles.js, plazas.js, avenida.js, espigon.js, acequia.js, tierra.js, espigon-dibujo.js, borde.js, nautico.js, club-dibujo.js, humano.js, pelo.js, actividades.js, mareo.js, andar.js, vuelco.js, jeep.js, calleja.js, moto.js, surf.js, efoil.js, estela.js, olas.js, surfeo.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, formas.js, cupe.js, control.js, trafico.js, malabares.js, plataformas.js, acuaticas.js, bar.js, nado.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, publico.js, acequia-dibujo.js, barcos.js, papel.js, pelea.js, chicas.js, viento.js, material.js, cometas.js, estado.js, pico.js, controles.js, saltos.js, trucos.js, rumbo.js, fisica.js, postura.js, mortales.js, camara.js, minimapa.js, sonido.js, inicio.js, sala.js, notas.js, juego.js, mapa-lejos.js, viaje.js, wake-agua.js, wake-tabla.js, wake-postura.js, wake-efectos.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, pesca-tierra.js, fondo.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol-campo.js, futbol.js, futbol-figuras.js, futbol-sala.js, futbol-mando.js, tenis.js, perros.js, manada.js, escuela.js, voley.js, minigolf.js, basquet.js, pista.js, camiseta.js, buggys-modelo.js, buggys.js, crono.js, camion-modelo.js, muelle.js, astillero.js, practicos.js, carpas.js, gruas-modelo.js, carga.js, gruas.js, carretillas-modelo.js, carretillas.js, carretillas-aparca.js, nave-modelo.js, nave.js, varadero-modelo.js, varadero.js, skate-fisica.js, skate.js, paseantes.js, estibadores.js, venta.js, pareja.js, apnea.js, fusil.js, fusil-captura.js, ancla.js, tubos.js, electrico-modelo.js, electrico.js, puertas.js, equipo.js, anfora.js, avioneta.js, bots.js, rescate-partida.js, rescate-luz.js, partida.js, tren-modelo.js, horno-modelo.js, muelle-nuevo.js, horno-gente.js, horno-oficio.js, muelle-puerta.js, muelle-tren.js, horno.js, zodiac.js, remolques.js, arrastre.js, motocross-modelo.js, motocross.js, rampa.js, aparcados.js, minimotos-modelo.js, minimotos-carrera.js, alturas.js, paramotor-modelo.js, paramotor.js, cetaceos-modelo.js, cetaceos.js, rivales.js, salida.js, destinos.js, aprender.js, drift-humo.js, drift-modelo.js, drift-pista.js, drift.js, bajar.js, mejoras/graficos.js, mejoras/coches.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/agua.js, mejoras/personas.js, mejoras/pasos.js, mejoras/plantas.js, mejoras/rejas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, mejoras/memoria.js, mejoras/lejanos.js, mejoras/ligero.js, arranque.js
 - Depende de: estado.js, mapa.js, siles.js, pista-trazado.js
 
@@ -328,7 +328,7 @@ EL JEEP DE LA PLAYA: aparcado junto al espigón. Te acercas andando, subes, cond
 
 - Ofrece: `CAR` (51), `CARS` (41), `inCar` (29), `mkCar` (18), `poseSeat` (13), `JEEP` (12), `settleCar` (11), `carPt` (10), `QUAD` (7), `carLocal` (6), `dressJeep` (5), `carHit` (4), `inCarBox` (4), `makeQuad` (4), `PED` (3), `showGear` (3), `CARU` (2), `LOAD` (2), `beginCar` (2), `carLook` (2), `pedals` (2), `placeDriver` (2), `toJeep` (2), `aparcadoYa` (1), `bota` (1) y 8 más
 - Lo usan: andar.js, vuelco.js, calleja.js, moto.js, base.js, rescate.js, motores.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, control.js, trafico.js, plataformas.js, acuaticas.js, barcos.js, papel.js, pelea.js, controles.js, minimapa.js, inicio.js, sala.js, juego.js, viaje.js, kayak.js, velero.js, gente.js, compartir.js, recoge.js, musica.js, mandos.js, buggys.js, crono.js, gruas.js, carretillas.js, carretillas-aparca.js, nave.js, varadero-modelo.js, varadero.js, skate-fisica.js, paseantes.js, apnea.js, tubos.js, electrico.js, puertas.js, equipo.js, bots.js, rescate-partida.js, zodiac.js, remolques.js, arrastre.js, motocross.js, rampa.js, aparcados.js, minimotos-carrera.js, paramotor.js, cetaceos.js, rivales.js, salida.js, aprender.js, drift-pista.js, drift.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/mapa.js, mejoras/memoria.js
-- Depende de: escenario.js, tierra.js, andar.js, paramotor.js, compartir.js, buggys.js, motocross.js, moto.js, vuelco.js, estado.js, calleja.js, espigon.js, borde.js, material.js, base.js, sonido.js, acuaticas.js, zodiac.js, remolques.js, control.js, papel.js, policia.js, trafico.js, pelea.js, barcos.js, partida.js, controles.js, mareo.js, viento.js, drift-pista.js, minimotos-carrera.js, calles.js, pista-trazado.js, drift.js, humano.js, coches.js, postura.js, actividades.js, pantalan.js, musica.js, rescate.js
+- Depende de: escenario.js, tierra.js, andar.js, paramotor.js, compartir.js, buggys.js, motocross.js, moto.js, drift-pista.js, vuelco.js, estado.js, calleja.js, espigon.js, borde.js, material.js, base.js, sonido.js, acuaticas.js, zodiac.js, remolques.js, control.js, papel.js, policia.js, trafico.js, pelea.js, barcos.js, partida.js, controles.js, mareo.js, viento.js, minimotos-carrera.js, calles.js, pista-trazado.js, drift.js, humano.js, coches.js, postura.js, actividades.js, pantalan.js, musica.js, rescate.js
 
 ## calleja.js
 
@@ -1640,7 +1640,7 @@ LOS RIVALES: corredores que lleva el juego en la carrera de minimotos (minimotos
 
 - Ofrece: `RIVAL` (4)
 - Lo usan: juego.js, crono.js, minimotos-carrera.js, drift.js
-- Depende de: escenario.js, viento.js, jeep.js, andar.js, pista.js, material.js, puesto.js, motocross-modelo.js, minimotos-modelo.js, humano.js, postura.js, minimotos-trazado.js, minimotos-carrera.js, pista-trazado.js, buggys.js, sala.js, estado.js, crono.js
+- Depende de: escenario.js, viento.js, jeep.js, andar.js, drift-pista.js, pista.js, material.js, puesto.js, motocross-modelo.js, minimotos-modelo.js, humano.js, postura.js, minimotos-trazado.js, minimotos-carrera.js, pista-trazado.js, buggys.js, sala.js, estado.js, crono.js
 
 ## salida.js
 
@@ -1680,7 +1680,7 @@ EL HUMO DE LAS RUEDAS de los coches de drift: bocanadas blandas que salen a ras 
 
 - Ofrece: `DRHUMO` (1)
 - Lo usan: drift.js
-- Depende de: escenario.js, viento.js, drift-pista.js
+- Depende de: escenario.js, viento.js
 
 ## drift-modelo.js
 
@@ -1695,8 +1695,8 @@ CÓMO SON LOS COCHES DE DRIFT: el coupé cuadrado de los ochenta (el 325), el co
 EL CIRCUITO DE DERRAPES, escondido en el solar entre la calle estrecha y la carretera del Puerto: una valla ciega de chapa lo rodea entero y desde fuera no se ve nada. No lleva carteles ni sale en el mapa. Se entra por la calle estrecha: la puerta corredera se…
 
 - Ofrece: `DRPISTA` (4)
-- Lo usan: andar.js, jeep.js, drift-humo.js, drift.js
-- Depende de: escenario.js, tierra.js, estado.js, andar.js, sonido.js, jeep.js
+- Lo usan: andar.js, jeep.js, rivales.js, drift.js
+- Depende de: escenario.js, estado.js, tierra.js, jeep.js, andar.js, sonido.js
 
 ## drift.js
 
