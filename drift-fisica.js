@@ -45,8 +45,8 @@ const DRFIS = (() => {
       if (k > 0) {   // an: el ángulo que se busca, según lo que giras; lat: lo que tira hacia ese lado. Los dos tardan, que el coche pesa
         const A = Math.min((m.mano ? 9.6 : 8.6) * m.mu, V * V / 6), g = Math.atan2(-l, u), tx = x / V, tz = z / V, li = 1240 / K.m;
         D.lat = (D.lat || 0) + (m.ix * A - (D.lat || 0)) * lim(q * 5.5 * li, 0, 1);
-        const an = Math.sign(m.ix) * sua(0.1, 0.75, Math.abs(m.ix)) * ((m.calle ? 0.16 : 0.74) + (m.mano ? 0.32 : 0)) * (m.gas || m.mano ? 1 : 0.6) * sua(3, 9, V);
-        D.an = (D.an || 0) + (an - (D.an || 0)) * lim(q * 4.6 * li, 0, 1);
+        const an = Math.sign(m.ix) * sua(0.1, m.mano ? 0.5 : 0.75, Math.abs(m.ix)) * ((m.calle ? 0.16 : 0.74) + (m.mano ? 0.52 : 0)) * (m.gas || m.mano ? 1 : 0.6) * sua(3, 9, V);
+        D.an = (D.an || 0) + (an - (D.an || 0)) * lim(q * (m.mano ? 7 : 4.6) * li, 0, 1);   // el freno de mano saca el culo antes y más
         const at = ex * tx + ez * tz + 1.6 * k * m.gas * (1 - sua(15, 23, V)), ap = (-ex * tz + ez * tx) * (1 - 0.9 * k) + D.lat * 0.9 * k;
         ex = at * tx - ap * tz;
         ez = at * tz + ap * tx;

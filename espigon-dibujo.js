@@ -75,8 +75,8 @@ const ESPDIB = (() => {
   // =====================================================================================
   //  LA ESCOLLERA
   // =====================================================================================
-  function canto(semilla) {   // una piedra de cantera: una bola recortada por planos, así tiene caras y aristas
-    const q = new T.IcosahedronGeometry(1, 2), p = q.attributes.position, v = V3(), PL_ = [];
+  function canto(semilla, fino = 2) {   // una piedra de cantera: una bola recortada por planos, así tiene caras y aristas
+    const q = new T.IcosahedronGeometry(1, fino), p = q.attributes.position, v = V3(), PL_ = [];
     for (let i = 0; i < 11; i++) {
       const a = az(i, semilla) * TAU, b = az(i, semilla + 1) * 2 - 1, r = Math.sqrt(1 - b * b);
       PL_.push([V3(r * Math.cos(a), b, r * Math.sin(a)), 0.6 + 0.24 * az(i, semilla + 2)]);
@@ -106,7 +106,8 @@ const ESPDIB = (() => {
   const mC = mR.clone();
   mC.onBeforeCompile = mR.onBeforeCompile;
   mC.vertexColors = true;
-  function escollera(ROCAS, tonos, lejos) {   // las dibuja a trozos, para no pintar las que no se ven
+  // las dibuja a trozos, para no pintar las que no se ven. fondo: hasta dónde se siguen viendo, más sencillas, las que pasan de «lejos»
+  function escollera(ROCAS, tonos, lejos, fondo = 0) {
     const LADO = 110, G_R = [canto(3), canto(7), canto(12), canto(17)], G_C = cubo(), col = new T.Color(), cu = new Map();
     ROCAS.forEach((o, i) => {
       const k = Math.floor(o.x / LADO) + '|' + Math.floor(o.z / LADO) + '|' + (o.tipo ? 'c' : i % 4);
@@ -130,6 +131,13 @@ const ESPDIB = (() => {
       m.receiveShadow = true;
       g.add(m);
       TROZOS.push([m, x, z, lejos]);
+      if (!fondo) continue;
+      const b = new T.InstancedMesh(canto(3, IS_MOBILE ? 0 : 1), mR, L.length);
+      b.instanceMatrix = m.instanceMatrix;
+      b.instanceColor = m.instanceColor;
+      b.receiveShadow = true;
+      g.add(b);
+      TROZOS.push([b, x, z, fondo, lejos]);
     }
   }
   escollera(ROCAS, [0x9c9080, 0x877d6e, 0xab9f8c, 0x776f64, 0xb5a78f, 0x8e8272], FLOJO ? 260 : IS_MOBILE ? 420 : 950);
@@ -433,7 +441,10 @@ const ESPDIB = (() => {
   let n = 0;
   function tick(dt) {
     const c = camera.position;
-    if (n++ % 12 === 0) for (const [m, x, z, r] of TROZOS) if (r) m.visible = Math.hypot(c.x - x, c.z - z) < r;
+    if (n++ % 12 === 0) for (const [m, x, z, r, r0] of TROZOS) if (r) {
+      const d = Math.hypot(c.x - x, c.z - z);
+      m.visible = d < r && !(d < r0);
+    }
     if (c.x < 1800 || GAME.paused || Math.random() > dt * 2.2) return;
     const q = ROCAS[Math.floor(Math.random() * ROCAS.length)], d = Math.hypot(q.x - c.x, q.z - c.z);
     if (q.y > -0.4 || d > 90 || c.x < 2040 && c.z > 0) return;

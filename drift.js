@@ -42,7 +42,7 @@ const DRIFT = (() => {
   // =====================================================================================
   //  CONDUCIR (lo llama updateJeep). P: lo que devuelve pedals(); duro: si aquí es calle
   // =====================================================================================
-  const U = { be: 0, atras: false, q: 0, hum: 0, va: 0, cad: 0, mul: 1, dt: 0, fin: 0, tot: 0, golpe: 0 };
+  const U = { be: 0, atras: false, q: 0, hum: 0, va: 0, cad: 0, mul: 1, dt: 0, fin: 0, tot: 0, golpe: 0, to: -9 };
   function conduce(C, dt, P, duro, arena, via) {
     const b = IN.btn, k = IN.kb, abajo = !!(b.jump || k.KeyS || k.ArrowDown), v = Math.abs(C.v), gas = C.off ? 0 : PED.gas, asf = PISO(C.x, C.z);
     // el mismo pedal frena y, ya parado, da marcha atrás hasta que lo sueltas
@@ -158,9 +158,22 @@ const DRIFT = (() => {
     return clamp(a / n * 15, -1, 1);
   });
   const cruza = (s, v) => VA[mod(Math.floor(s / CIR.PASO))] * (0.78 + 0.06 * Math.sin(s * 0.09)) * smooth(2.5, 8, v);
+  // el rival se toca contigo (drift-choque.js): suena, salta el polvo y a cada uno lo mueve lo suyo. Un roce no quita puntos, que en drift se tocan
+  function golpea(b, x, z, h, va, v, d, dt) {
+    const yo = llevo() && S.f !== 1 && Math.abs(CAR.y - (b.y ?? CAR.y)) < 2 ? CAR : null;
+    return CHOQUE.golpea(b, x, z, h, va, v, d, W + 0.2, yo, dt, (j, p) => {
+      Object.assign(U, { va: Math.abs(CAR.v), golpe: 0.25 });
+      if (j < 0.5 || GAME.t - U.to < 0.12) return;
+      U.to = GAME.t;
+      const f = clamp(j / 6, 0.12, 1);
+      sfxThump(70 + 50 * Math.random(), 0.18 + 0.2 * f, 0.5 * f);
+      sfxBurst(0.09 + 0.1 * f, 2600, 700, 0.35 * f);
+      for (let i = 0; i < 10 * f; i++) emit(p[0], CAR.y + 0.45, p[1], (Math.random() - 0.5) * 3, 0.6 + Math.random() * 1.6, (Math.random() - 0.5) * 3, 0);
+    });
+  }
   // quién abre y quién persigue: el número de la carrera lleva la ronda y la manga
   const manga = n => n & 1, ronda = n => (n >> 1) & 3, DEL = [-3.4, -1.9], DET = [-10.2, 1.9];
-  const RI = RIVAL.carrera({ k: 'drift', C: CIR, L, K: K0, vueltas: 1, vm: 22, pareja: (h, s) => (h > 0 ? 1 : -1) * (LADO[mod(m2(s))] || 1), ag: 6.6, ac: 5.4, fr: 6, largo: 4.6, ancho: 1.95, cruza, firme: 40,
+  const RI = RIVAL.carrera({ k: 'drift', C: CIR, L, K: K0, vueltas: 1, vm: 22, pareja: (h, s) => (h > 0 ? 1 : -1) * (LADO[mod(m2(s))] || 1), ag: 6.6, ac: 5.4, fr: 6, largo: 4.6, ancho: 1.95, cruza, firme: 40, golpea,
     capa: s => DRPISTA.como(DRPISTA.HT[mod(Math.floor(s / CIR.PASO))] > 2 ? 1 : 0),
     sale: (i, n) => (manga(n) ? DEL : DET), nivel: n => 0.86 + 0.05 * ronda(n),
     humo: (b, x, z, dt) => {

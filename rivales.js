@@ -5,7 +5,7 @@
 //  Toda la carrera de los rivales se calcula entera en la parrilla (ensaya): sale solo del número de carrera y de cuántos son, así que en la sala
 //  todos ven a los mismos en el mismo sitio, y basta con mandar cuántos (último dato de st.mr y de st.bg). Los elige quien abre la carrera.
 //  Van con las máquinas que están libres en el parque: aquí solo se mueve su dibujo, y al acabar vuelven a estar donde estaban.
-//  A ti te esquivan: ni chocan ni atropellan a nadie.
+//  A ti te esquivan: ni chocan ni atropellan a nadie. Los del drift sí se tocan contigo (golpea, en drift-choque.js).
 // =====================================================================================
 const RIVAL = (() => {
   const NM = IS_MOBILE, PASO = 0.1, GUARDA = 'beach-rivales';
@@ -112,9 +112,11 @@ const RIVAL = (() => {
             e = p0[1] + lado * w - d0;
           }
         }
-        b.e = lerp(b.e, e, clamp(dt * (e ? 7 : 1.2), 0, 1));
-        const d = clamp(d0 + b.e, 0.4 - C.W, C.W - 0.4), [x, z, hr, k] = punto(s, d),
-          cz = o.cruza ? lerp(b.cz || 0, o.cruza(s, v), clamp(dt * 4.5, 0, 1)) : 0, h = hr + Math.atan2(vd, Math.max(3, v)) + cz,   // cz: lo cruzado que va
+        if (o.golpea) b.e += clamp((e - b.e) * 1.5, -1.3, 1.3) * dt;   // se abre guiando, sin saltos
+        else b.e = lerp(b.e, e, clamp(dt * (e ? 7 : 1.2), 0, 1));
+        const d = clamp(d0 + b.e, 0.4 - C.W, C.W - 0.4), [x0, z0, hr, k] = punto(s, d),
+          cz = o.cruza ? lerp(b.cz || 0, o.cruza(s, v), clamp(dt * 4.5, 0, 1)) : 0, h0 = hr + Math.atan2(vd, Math.max(3, v)) + cz,   // cz: lo cruzado que va
+          [x, z, h] = o.golpea ? o.golpea(b, x0, z0, h0, hr, v, d, dt) : [x0, z0, h0],
           D = Math.hypot(x - camera.position.x, z - camera.position.z);
         const ve = D < (FLOJO ? 90 : NM ? 150 : 280), g = c.m.g;
         g.visible = ve;

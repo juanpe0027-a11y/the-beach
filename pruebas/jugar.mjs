@@ -724,9 +724,9 @@ async function espigon() {
   await js(`setPh('free');R.state='walk';landAt(...CUCANA.en(-.6))`); await espera(900); await boton(); await hasta('CUCANA.S.f===4', 4000);
   await js(`window.__s0=R.score;Object.assign(CUCANA.S,{f:1,d:CUCANA.L-3.6,v:3,b:.98,vb:3})`); await hasta('CUCANA.S.f===3', 3000); await espera(150); await js('IN.btn.exit=true');
   di(await hasta('R.score>=__s0+500', 3000), 'si se cae y salta, llega a la bandera'); await js('IN.btn.exit=false');
-  // pescar desde el camino
-  await js(`setPh('free');{const e=ESPIGON.EJE.en(ESPIGON.INI+100,11),f=ESPIGON.EJE.en(ESPIGON.INI+100,20);landAt(...e);R.h=WK.cy=Math.atan2(f[1]-e[1],f[0]-e[0])}`);
-  di(await hasta(`!document.getElementById('bPti').hidden`, 4000), 'en el camino sale el botón de pescar'); await js(`document.getElementById('bPti').click()`); await espera(400);
+  // pescar con la caña que te deja un pescador
+  await js(`setPh('free');{const e=ESPIGON.EJE.en(ESPIGON.INI+85.4,10.6),f=ESPIGON.EJE.en(ESPIGON.INI+85,20);landAt(...e);R.h=WK.cy=Math.atan2(f[1]-e[1],f[0]-e[0])}`);
+  di(await hasta(`PESTI.letrero()==='COGER LA CAÑA'`, 9000), 'el pescador te deja la caña'); await boton(); di(await hasta(`WK.ph==='pescatierra'`, 2000), 'y te pones en su sitio'); await espera(400);
   await js('PESTI.pulsa(true)'); await espera(500); await js('PESTI.pulsa(false)');
   di(await hasta('PESTI.F.st===5', 14000), 'pica'); await espera(300); await js(`PESTI.pulsa(true);window.__re=setInterval(()=>{PESTI.F.btn=PESTI.F.ten<.6},60)`);
   di(await hasta('PESTI.F.st===7||PESTI.F.st===1', 70000) && await js('return PESTI.F.st===7'), 'y se saca sin romper el sedal', await js('return JSON.stringify([PESTI.F.st,PESTI.F.k,PESTI.F.kg])'));
@@ -773,6 +773,9 @@ async function drift() {
   await js(`IN.L.x=.9`); await espera(450);
   const g1 = await js('return CAR.df.be'); await js('IN.L.x=0'); await espera(1000);
   const g2 = await js('return CAR.df.be'); await js('IN.R.gas=false;CAR.v=0');
+  await js(`IN.R.gas=true;IN.L.x=.9;{const q=DRPISTA.enEje(-58,0);Object.assign(CAR,{x:q[0],z:q[1],h:__h0,vh:__h0,v:9,dw:0})}`); await espera(450); const sin = await js('return CAR.df.be');
+  await js(`{const q=DRPISTA.enEje(-58,0);Object.assign(CAR,{x:q[0],z:q[1],h:__h0,vh:__h0,v:9,dw:0});CAR.df=null;IN.btn.mano=true}`); await espera(450); const con = await js('return CAR.df.be');
+  await js('IN.btn.mano=IN.R.gas=false;IN.L.x=0;CAR.v=0'); di(con > sin + 0.12, 'con el freno de mano se va más de atrás', [sin, con].map(v => v.toFixed(2)).join());
   di(g1 > 0.25 && Math.abs(g2) < 0.06, 'al girar se cruza y al soltar se endereza', [g1, g2].map(v => v.toFixed(2)).join());
   // un piloto con los mandos de verdad da la vuelta
   await js(`window.__hy=[99,-9];window.__cz=[];window.__pi=setInterval(()=>{const C=DRIFT.C,q=C.donde(CAR.x,CAR.z);if(!q||DRIFT.S.f!==2){IN.R.gas=IN.btn.jump=false;IN.L.x=0;return}
@@ -788,7 +791,17 @@ async function drift() {
   const p = await js('return [DRIFT.S.pts,DRIFT.S.el]'); di(p[0] > 800 && p[1] > 800, 'los dos suman puntos', p.join(' · '));
   di(await js('return DRHUMO.o.visible'), 'hay humo');
   di(await hasta('DRIFT.S.f===2&&DRIFT.S.m===1', 12000), 'y luego se cambian los puestos');
-  await espera(2000); await js(`clearInterval(__pi);IN.R.gas=IN.btn.jump=false;IN.L.x=0;CAR.v=0;setPh('free')`);
+  // le das de lado: se tocan, lo mueves un poco, no pega saltos y vuelve a su trazada
+  await espera(4500);
+  await js(`clearInterval(__pi);IN.R.gas=IN.btn.jump=false;IN.L.x=0;{const b=DRIFT.RI.S.B[0],l=-Math.sign(b.d||1),h=b.h;window.__gn=CHOQUE.S.n;
+    Object.assign(CAR,{x:b.x-Math.sin(h)*2.6*l,z:b.z+Math.cos(h)*2.6*l,h,v:Math.hypot(b.v,5),vh:h-l*Math.atan2(5,b.v),dw:0,y:b.y});
+    window.__ch={mx:0,salto:0,dentro:0,ve:true,p:null};window.__ci=setInterval(()=>{const b=DRIFT.RI.S.B[0],q=__ch;if(!b||!b.g)return;const t=GAME.t;
+      q.mx=Math.max(q.mx,Math.hypot(b.g.ox,b.g.oz));q.fin=Math.hypot(b.g.ox,b.g.oz);q.ve=q.ve&&b.c.m.g.visible;const k=CHOQUE.toca(CAR.x,CAR.z,CAR.h,b.x,b.z,b.h);
+      if(k)q.dentro=Math.max(q.dentro,k.p);if(q.p&&t>q.t)q.salto=Math.max(q.salto,Math.hypot(b.x-q.p[0],b.z-q.p[1])/(t-q.t));if(!q.p||t>q.t){q.p=[b.x,b.z];q.t=t}},16)}`);
+  await espera(700); await espera(5000);
+  const ch = await js('clearInterval(__ci);return {...__ch,n:CHOQUE.S.n-__gn,p:0}');
+  di(ch.n > 0 && ch.mx > 0.15 && ch.mx < 4.2 && ch.ve, 'se chocan, y el rival se mueve un poco', JSON.stringify(ch)); di(ch.salto < 32 && ch.dentro < 0.6, 'sin saltos ni meterse uno dentro del otro'); di(ch.fin < 0.35, 'y vuelve a su trazada');
+  await js(`IN.R.gas=IN.btn.jump=false;IN.R.gas=IN.btn.jump=false;IN.L.x=0;CAR.v=0;setPh('free')`);
   di(await hasta('DRIFT.S.f===0', 4000), 'si te bajas, se acaba');
 }
 // la escuela de la playa de perros y el botón de bajar, siempre arriba a la izquierda (escuela.js y bajar.js)

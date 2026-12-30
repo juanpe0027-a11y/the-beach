@@ -6,12 +6,13 @@
 const MURO = (() => {
   const { l, MU, M0, M1, V0, V1, top } = ACEQUIA, { az } = ESPIGON, g = ESPDIB.g, L = [], S = { d: 0, lado: 1 };
   ESPDIB.escollera(ACEQUIA.ROCAS, [0xb8a68c, 0xa8957a, 0xc6b497, 0x9a8a74, 0xd0c0a4, 0xaf9f88], 260);
+  ESPDIB.escollera(ESCOLL.ROCAS, [0x9c9080, 0x877d6e, 0xab9f8c, 0x776f64, 0xb5a78f, 0x8e8272], FLOJO ? 150 : IS_MOBILE ? 230 : 520, IS_MOBILE ? 1100 : 2400);   // los espigones de escolleras.js
   // el agua
   const nt = U.tNrm.value.clone();
   nt.wrapS = nt.wrapT = T.RepeatWrapping;
   nt.needsUpdate = true;
   const G = new Geo(), agua = new T.MeshStandardMaterial({ color: 0x1d3a40, roughness: 0.07, metalness: 0.1, normalMap: nt, normalScale: new T.Vector2(0.35, 0.35), envMapIntensity: 1.3, transparent: true, opacity: 0.93 });
-  ESPDIB.cinta(G, l, 0.1, 97, -2.9, 2.9, 0.24, 0.24, 5);
+  for (const [a, b, y] of [[0.1, 86, 0.24], [86, 91, 0.18], [91, 96, 0.12], [96, 101, 0.07]]) ESPDIB.cinta(G, l, a, b, -2.9, 2.9, y, y, 5);   // hasta la mar, bajando
   const ma = new T.Mesh(G.build(), agua);
   ma.receiveShadow = true;
   g.add(ma);
