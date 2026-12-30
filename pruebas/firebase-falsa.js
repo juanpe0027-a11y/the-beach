@@ -35,6 +35,7 @@
     for (const [r, v] of d.ops) { const P = partes(r), u = P.pop(); let o = datos; for (const k of P) o = o[k] && typeof o[k] === 'object' ? o[k] : (o[k] = {}); if (v == null) delete o[u]; else o[u] = v; } avisa();
   };
   E.onerror = () => { unida = false; avisa(); };
-  const db = { ref: r => ref(r) }, database = () => db; database.ServerValue = { TIMESTAMP: { '.sv': 'timestamp' } };
+  const corta = v => { unida = v; avisa(); };
+  const db = { ref: r => ref(r), goOffline: () => corta(false), goOnline: () => setTimeout(() => corta(true), 300) }, database = () => db; database.ServerValue = { TIMESTAMP: { '.sv': 'timestamp' } };
   window.firebase = { deMentira: true, initializeApp() { }, database };
 })();

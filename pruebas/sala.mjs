@@ -501,7 +501,9 @@ async function partida() {
     await p.js(`$('nick').value='${n}';$('nick').dispatchEvent(new Event('input'))`);
   }
   await A.js(`$('iPart').children[0].click();document.querySelector('.paN').value='Los <b>del</b>|Puerto'`);
-  await pulsa(A, 'j', 'anfora'); await pulsa(A, 'nj', 2); await foto(A, 'crear'); await pulsa(A, 'crea');
+  await pulsa(A, 'j', 'anfora'); await pulsa(A, 'nj', 2); await foto(A, 'crear');
+  await A.js('NET.db.goOffline();return 1'); di(!await A.js('return NET.connected'), 'a Ana se le corta la conexión');   // como al volver de otra aplicación
+  await pulsa(A, 'crea');
   const dentro = await A.hasta(`location.search.includes('partida=')&&window.__game&&typeof PARTIDA!=='undefined'&&PARTIDA.C&&PARTIDA.jefe()`, 60000);
   di(dentro && await A.js('return PARTIDA.C.tam===1&&PARTIDA.C.nj===2&&!/[<>|]/.test(PARTIDA.C.n)'), 'Ana crea una partida de 1 contra 1');
   // de cinco, tres contra dos, y el sexto se queda fuera; con ocho, cuatro contra cuatro

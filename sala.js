@@ -17,10 +17,11 @@ function loadScript(src) { return new Promise((res, rej) => { const e = document
 (async function netStart() {
   const mp = $el('mpMenu');
   try {
-    if (!window.firebase) { await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js'); await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js'); }
-    firebase.initializeApp(FIREBASE_CONFIG); NET.db = firebase.database();
+    if (!window.firebase) await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+    if (!firebase.database) await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js');
+    if (!(firebase.apps && firebase.apps.length)) firebase.initializeApp(FIREBASE_CONFIG); NET.db = firebase.database();
     NET.base = NET.db.ref(SALA_P ? 'salas/kite-wing-p-' + SALA_P : 'salas/kite-wing-tatanka'); NET.me = NET.base.child('players/' + NET.id);
-    NET.db.ref('.info/connected').on('value', v => { NET.connected = !!v.val(); if (NET.connected) { NET.me.onDisconnect().remove(); NET.sendT = 0; NTX.S.full = true; } netMenu(); });
+    NET.db.ref('.info/connected').on('value', v => { NET.connected = !!v.val(); if (NET.connected) { NET.hubo = true; NET.me.onDisconnect().remove(); NET.sendT = 0; NTX.S.full = true; } netMenu(); });
     const pl = NET.base.child('players');
     // la hora buena es la de la sala: si el reloj del móvil iba adelantado, se perdían las notas de voz
     NET.db.ref('.info/serverTimeOffset').on('value', v => { MIC.off = +v.val() || 0; }); let oye = false; NET.db.ref('.info/connected').on('value', v => { if (!v.val() || oye) return; oye = true; setTimeout(() => NET.base.child('msgs').orderByChild('at').startAt(Date.now() + MIC.off - 8000).on('child_added', q => onVoice(q.val(), q.key)), 400); setTimeout(voceaVieja, 25000); });
@@ -28,8 +29,28 @@ function loadScript(src) { return new Promise((res, rej) => { const e = document
     pl.on('child_added', v => peerData(v.key, v.val())); pl.on('child_changed', v => peerData(v.key, v.val())); pl.on('child_removed', v => { GUARDIA.sale(v.key); peerGone(v.key); });
     addEventListener('pagehide', () => { NTX.S.full = true; try { NET.me.remove(); } catch (e) {} });
     mp.textContent = 'Conectando a la sala…';
-  } catch (e) { mp.textContent = 'Sin conexión: juegas solo'; }
+  } catch (e) {   // no ha llegado Firebase: con mala cobertura, se vuelve a pedir
+    mp.textContent = 'Sin conexión: juegas solo';
+    if (!NET.db && (NET.veces = (NET.veces || 0) + 1) < 6) setTimeout(netStart, 5000);
+  }
 })();
+// Con el navegador en segundo plano el móvil corta la conexión, y Firebase puede tardar mucho en volver a intentarlo. Al volver se le mete prisa
+function netDespierta() {   // hubo: solo si ya la había tenido; la primera vez se la deja a su ritmo
+  if (NET.connected || !NET.db || !NET.db.goOnline || !NET.hubo || Date.now() - (NET.prisa || 0) < 9000) return;
+  NET.prisa = Date.now();
+  NET.db.goOffline();
+  NET.db.goOnline();
+}
+const netVuelve = () => { if (!document.hidden) setTimeout(netDespierta, 700); };
+document.addEventListener('visibilitychange', netVuelve);
+for (const e of ['online', 'pageshow', 'focus']) addEventListener(e, netVuelve);
+async function netEspera(ms) {   // true en cuanto haya conexión
+  for (const fin = Date.now() + ms; !NET.connected && Date.now() < fin;) {
+    netDespierta();
+    await new Promise(r => setTimeout(r, 200));
+  }
+  return NET.connected;
+}
 function peerData(id, v) {
   if (id === NET.id || !(v = GUARDIA.pasa(id, v))) return;   // todo lo de fuera pasa por la guardia (guardia.js)
   const isNew = !NET.peers[id];
@@ -61,6 +82,7 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 function netMenu() {
   const ps = Object.values(NET.peers).filter(P => P.st);
   if (NET.connected) $el('mpMenu').textContent = ps.length ? `${ps.length + 1} conectados` : 'Solo tú de momento';
+  else if (NET.db) $el('mpMenu').textContent = 'Conectando a la sala…';
 }
 const nt = { p: V3(), q: new T.Quaternion(), v: V3() };
 function netSend(dt) {

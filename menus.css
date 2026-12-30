@@ -3822,6 +3822,10 @@ body.cine::before {
 body.cine::after {
   bottom: 0;
 }
+.paG {   /* juntos: si no caben, bajan los dos */
+  display: flex;
+  gap: 8px;
+}
 .paF i {
   flex: 1;
 }
