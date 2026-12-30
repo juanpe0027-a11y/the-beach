@@ -122,19 +122,47 @@ const COCHES = (() => {
   }
   // hy, hz: cadera · fy, fz, fw: pies · ay, az, aw: manos · le: cuánto se echa adelante · kx: rodillas abiertas
   const K2 = {
-    moto: { n: 'MOTO', art: 'LA', l: 1.05, w: 0.24, ax: 0.73, tk: 0.3, r: 0.31, seat: [-0.3, 0, 0], door: [-0.2, 0.72], vm: [26, 5, 11], eng: 'motoc', ac: 8.5, bike: true, quad: { hy: 0.93, hz: 0, fy: 0.42, fz: 0.18, fw: 0.2, ay: 1.05, az: 0.72, aw: 0.32, le: 0.2, kx: 0.1 } },
+    moto: { n: 'MOTO', art: 'LA', l: 1.05, w: 0.24, ax: 0.73, tk: 0.3, r: 0.31, seat: [-0.3, 0, 0], door: [-0.2, 0.72], vm: [26, 5, 11], eng: 'motoc', ac: 8.5, bike: true, quad: { hy: 0.93, hz: 0, fy: 0.42, fz: 0.18, fw: 0.2, ay: 1.05, az: 0.72, aw: 0.32, le: 0.2, kx: 0.1, cu: 0.6 } },
     vesp: { n: 'CICLOMOTOR', art: 'EL', l: 0.9, w: 0.22, ax: 0.58, tk: 0.3, r: 0.29, seat: [-0.28, 0, 0], door: [-0.2, 0.7], vm: [14, 4, 6.5], eng: 'ciclo', ac: 3.2, bike: true, quad: { hy: 0.87, hz: 0, fy: 0.36, fz: 0.22, fw: 0.19, ay: 1.07, az: 0.61, aw: 0.28, le: 0.06, kx: 0.05 } },
-    mini: { n: 'MINIMOTO', art: 'LA', l: 0.55, w: 0.2, ax: 0.36, tk: 0.25, r: 0.14, seat: [-0.24, 0, 0], door: [-0.1, 0.65], vm: [15, 2, 7], eng: 'mini', ac: 5, bike: true, quad: { hy: 0.55, hz: 0, fy: 0.27, fz: 0.12, fw: 0.22, ay: 0.5, az: 0.44, aw: 0.19, le: 0.25, kx: 0.2 } },
+    mini: { n: 'MINIMOTO', art: 'LA', l: 0.55, w: 0.2, ax: 0.36, tk: 0.25, r: 0.14, seat: [-0.24, 0, 0], door: [-0.1, 0.65], vm: [15, 2, 7], eng: 'mini', ac: 5, bike: true, quad: { hy: 0.55, hz: 0, fy: 0.27, fz: 0.12, fw: 0.22, ay: 0.5, az: 0.44, aw: 0.19, le: 0.25, kx: 0.2, cu: 1 } },
     patin: { n: 'PATINETE', art: 'EL', l: 0.6, w: 0.22, ax: 0.46, tk: 0.25, r: 0.11, seat: [-0.05, 0, 0], door: [0, 0.6], vm: [8.5, 1, 2.6], eng: 'patin', ac: 3, bike: true, pie: true, quad: { hy: 1.05, hz: -0.02, fy: 0.25, fz: 0.02, fw: 0.05, ay: 1.07, az: 0.31, aw: 0.2, le: 0.02, kx: 0.02, pie: 1 } },
   };
   return { haz, dos, K2, KC, PAT, TOD, dec, bar, rb, cil, poli, mB, mS, MZ, MX };
 })();
 // a horcajadas, o de pie en el patinete (la llama poseSeat cuando K.quad trae las medidas)
-function poseRide(P, st, t) {
+// tumbando de verdad: el cuerpo se descuelga hacia dentro de la curva y la rodilla de ese lado se abre hasta rozar el asfalto
+const CUELGA = { v: V3(), u: V3(), p: V3() };
+function cuelga(P, c) {
+  const l = -Math.asin(clamp(CUELGA.v.set(0, 0, 1).applyQuaternion(c.q).y, -1, 1)), k = P.cu * smooth(0.26, 0.62, Math.abs(l)), s = l > 0 ? -1 : 1;
+  if (k < 0.02) return;
+  const co = Math.cos(l), si = Math.sin(Math.abs(l)), [H, F, K, To, H2, K2] = s > 0 ? [J.hF, J.fF, J.kF, J.toeF, J.hB, J.kB] : [J.hB, J.fB, J.kB, J.toeB, J.hF, J.kF];
+  for (const h of [H, H2]) h.x += s * 0.14 * k;
+  K2.x += s * 0.05 * k;
+  To.x += s * 0.07 * k;
+  for (const [v, x, y] of [[J.ch, 0.2, -0.05], [J.sF, 0.2, -0.05], [J.sB, 0.2, -0.05], [J.hd, 0.33, -0.08], [J.eF, 0.1, -0.03], [J.eB, 0.1, -0.03]]) {
+    v.x += s * x * k;
+    v.y += y * k;
+  }
+  J.fw.x += s * 0.3 * k;
+  J.fw.normalize();
+  const { u, p, v } = CUELGA, a = 0.43;
+  u.subVectors(F, H);
+  const d = Math.min(u.length(), 2 * a - 0.01), r = Math.sqrt(a * a - (d * d) / 4);
+  u.normalize();
+  for (let e = -0.5; e < 1.2; e += 0.12) {   // sube la rodilla hasta que no se meta en el suelo
+    p.set(s * Math.cos(e), Math.sin(e), 0.45);
+    p.addScaledVector(u, -p.dot(u)).normalize();
+    v.copy(H).addScaledVector(u, d / 2).addScaledVector(p, r);
+    if (v.y * co - v.x * s * si > 0.045) break;
+  }
+  K.lerp(v, k);
+}
+function poseRide(P, st, t, c_ = CAR) {
   const v = Math.min(1, Math.abs(CAR.v) / 6), b = 0.008 * Math.sin(t * 19) * v; let i = 0;
   for (const [H, F, K, To, s] of [[J.hF, J.fF, J.kF, J.toeF, 1], [J.hB, J.fB, J.kB, J.toeB, -1]]) {
     H.set(s * 0.095, P.hy + b, P.hz); F.set(s * P.fw, P.fy, P.fz + (P.pie ? s * 0.17 : 0)); if (!P.pie && v < 0.1 && s > 0) F.set(0.24, 0.09 - 0.0, P.fz * 0.5);   // parado, un pie en el suelo
     kneeIK(H, F, 0.43, 0.43, K); K.x += s * P.kx; To.set(F.x + s * 0.03, F.y - 0.04, F.z + 0.17); }
   const L = Math.sin(st) * 0.12; J.ch.set(-L, P.hy + 0.45 - P.le * 0.2 + b, P.hz + P.le); J.fw.set(-L, 0, 1).normalize(); J.sF.set(J.ch.x + 0.185, J.ch.y + 0.04, J.ch.z); J.sB.set(J.ch.x - 0.185, J.ch.y + 0.04, J.ch.z); J.hd.set(J.ch.x * 1.2, J.ch.y + 0.27, J.ch.z + 0.05 + P.le * 0.3);
   const c = Math.cos(st), n = Math.sin(st); for (const [A, E, S, s] of [[J.aF, J.eF, J.sF, 1], [J.aB, J.eB, J.sB, -1]]) { const x = s * P.aw; A.set(c * x, P.ay, P.az + n * x); E.lerpVectors(S, A, 0.5); E.x += s * 0.1; E.y -= 0.07; } J.gF = J.gB = 1;
+  if (P.cu) cuelga(P, c_);
 }

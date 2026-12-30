@@ -422,6 +422,34 @@ async function motos() {
   await salta(true, 0.95); await hasta(`WK.ph==='free'`, 3000);
   await espera(1800); await js(`CAR=MOTOX.L[0];landAt(...nearestSpot(CAR.x+1.6,CAR.z+1,canWalk,9));beginCar()`); di(await hasta(`WK.ph==='drive'&&!CAR.mx.tum`, 15000), 'la levanta y vuelve a subirse'); await js(`CAR.v=0;setPh('free')`);
 }
+// las minimotos: la parrilla, el semáforo, un trozo de carrera conduciendo solo, la rodilla, la meta, las calles cortadas y el caballito con el dedo
+const enMini = (i, s, v = 0) => `setPh('free');R.state='walk';{const c=MINI.L[${i}],p=MCIR.punto(${s});
+  Object.assign(c,{x:p[0],z:p[1],h:p[2],vh:p[2],v:${v},used:true,seat:1,off:false,hb:0,sal:null,ap:null,rx:0,rzz:0});CAR=c;settleCar(-1);setPh('drive')}`;
+const PILOTO = `window.__pil=setInterval(()=>{const c=CAR,q=c.K.mini&&WK.ph==='drive'&&MCIR.donde(c.x,c.z);if(!q)return;const p=MCIR.punto(q[0]+3+c.v*.55);let k=0;
+  for(let i=0;i<30;i+=3)k=Math.max(k,Math.abs(MCIR.SK[Math.round((q[0]+i)/.5)%MCIR.M]));const vm=Math.min(17,Math.sqrt(9/Math.max(k,.01)));
+  IN.L.x=clamp(angDiff(c.h,Math.atan2(p[1]-c.z,p[0]-c.x))*2.2,-1,1);IN.btn.gas=c.v<vm;IN.btn.jump=c.v>vm+1.2;__ro=Math.max(__ro,Math.abs(c.lean))},16);window.__ro=0`;
+async function minis() {
+  await js(`landAt(...PLACES.find(p=>/minimotos/.test(p[0])).slice(1))`);
+  di(await hasta(`WK.ph==='free'&&MINI.L.some(c=>Math.hypot(c.x-R.x,c.z-R.z)<4)`, 3000), 'el sitio del mapa deja al lado de las minimotos');
+  await js(`setPh('free');MINI.S.fresco=true;${enMini(0, 6)};MINI.S.fresco=true`);
+  di(await hasta('MINI.S.f===1', 2500), 'al salir a la calle, a la parrilla');
+  di(await hasta('MINI.S.f===2', 12000), 'y con el semáforo empieza la carrera');
+  await js(PILOTO);
+  di(await hasta('MINI.S.pr>330', 60000), 'se da casi media vuelta corriendo', await js(`return [MINI.S.pr|0,CAR.v.toFixed(1),WK.ph].join()`));
+  di(await js('return __ro>.6&&__ro<1'), 'tumba hasta la rodilla', await js('return __ro'));
+  await js(`${enMini(0, 890, 9)};MINI.S.pr=3*MCIR.LARGO-15;MINI.S.v=[60,60]`);
+  di(await hasta('MINI.S.f===3&&MINI.S.v.length===3', 8000), 'a las tres vueltas, la meta');
+  await js(`clearInterval(__pil);IN.btn.gas=IN.btn.jump=false;IN.L.x=0;MINI.para()`);
+  // por ninguna calle cortada se entra ni se sale en coche
+  const pasa = await js(`const o=[];for(const [i,[a,b,c,d]] of MCIR.CORTES.entries()){const L=Math.hypot(c-a,d-b);for(let q=0;q<=L;q+=.4){
+    const x=a+(c-a)*q/L,z=b+(d-b)*q/L;if(URB.cls(x,z)===1&&!CALLEJA.roza(x,z)){o.push(i);break}}}return o`);
+  di(!pasa.length, 'las calles están cortadas de lado a lado', JSON.stringify(pasa));
+  di(await js(`return URB.near.length>0&&!APARCA.AUTOS.some(o=>o.k!=='furgo'&&MCIR.libre(o.x,o.z)&&URB.autos.get(URB.kAuto(o.x,o.z))?.length>50)`), 'sin coches aparcados en el circuito');
+  await js(`${enMini(1, 440, 9)};{const g=document.getElementById('pGas'),e=(t,y)=>g.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:77,clientX:300,clientY:y}));
+    window.__dedo=e;e('pointerdown',200);e('pointermove',245)}`);
+  const cab = await hasta('CAR.wh>.5', 2500); await js(`__dedo('pointermove',205)`); const baja = await hasta('CAR.wh<.15', 2500); await js(`__dedo('pointerup',205)`);
+  di(cab && baja, 'acelerando y bajando el dedo, caballito; al subirlo, baja', JSON.stringify([cab, baja])); await js(`IN.btn.gas=false;CAR.v=0;setPh('free')`);
+}
 // los buggys del circuito: subirse, saltar, el barro, la crono de tres vueltas, y el control, que los denuncia por el tubo de escape
 const enPista = (i, s, v = 0) => `setPh('free');R.state='walk';{const c=BUGGYS.L[${i}],p=TRAZO.punto(${s});
   Object.assign(c,{x:p[0],z:p[1],h:p[2],vh:p[2],v:${v},used:true,seat:1,off:false,hb:0});c.bu=null;CAR=c;BUGGYS.posa(c,-1);setPh('drive')}`;
@@ -575,7 +603,7 @@ async function mandos() {
   }
 }
 
-const TROZOS = { mandos, buggys, motos, padel, pico, vuelve, puerto };
+const TROZOS = { mandos, minis, buggys, motos, padel, pico, vuelve, puerto };
 return empieza();
 }
 async function mitades() {

@@ -24,7 +24,7 @@ const MANDOS = (() => {
     // el gas va en el mismo círculo que «Correr», y el freno a su izquierda, donde «Coger» (lo pidió Juanpe: siempre en el mismo sitio)
     gas = crea('button', 'pGas', ICO.svg('rayo') + '<b>Acelerar</b>'),
     fre = crea('button', 'pFre', ICO.svg('hand-stop') + '<b>Frenar</b>'),
-    cab = crea('button', 'mCab', ICO.svg('salto') + 'Caballito'),
+    cab = crea('button', 'mCab', ICO.svg('salto') + 'Impulso'),   // solo en las de motocross: el caballito se hace con el dedo del gas
     vela = crea('button', 'mVela', ICO.svg('hand-stop') + 'Soltar vela'),
     pal = crea('button', 'mPal', '<span>Avante</span><span>Parado</span><span>Atrás</span><i></i>');
   pal.setAttribute('aria-label', 'Palanca del motor');
@@ -52,6 +52,28 @@ const MANDOS = (() => {
     b.addEventListener('contextmenu', e => e.preventDefault());
     suelta.push(off);
   }
+
+  // ---- el caballito: sin soltar el gas, el dedo hacia abajo; al subirlo, baja la rueda. El dedo se queda con el botón aunque se salga de él
+  const G = { id: null, y: 0 };
+  gas.addEventListener('pointerdown', e => {
+    G.id = e.pointerId;
+    G.y = e.clientY;
+    try {
+      gas.setPointerCapture(e.pointerId);
+    } catch (_) { /* un toque de mentira, el de las pruebas */ }
+  });
+  gas.addEventListener('pointermove', e => {
+    if (e.pointerId !== G.id) return;
+    const d = e.clientY - G.y;
+    if (d < 0) G.y = e.clientY;   // si lo sube, la cuenta empieza desde ahí
+    IN.btn.baja = gas.classList.contains('on') && d > (IN.btn.baja ? 14 : 26);
+  });
+  const sube = () => {
+    G.id = null;
+    IN.btn.baja = false;
+  };
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) gas.addEventListener(n, sube);
+  suelta.push(sube);
 
   // ---- la palanca: lo que marca es el gas que lleva la barca, así que si choca y se para, baja sola
   const L = { v: 0, dedo: null, suya: false };
@@ -136,7 +158,8 @@ const MANDOS = (() => {
         fre.classList.toggle('atras', atras);
       }
       gas.classList.toggle('pisa', PED.gas > 0);
-      cab.hidden = !(CAR.K.bike && !CAR.K.pie);
+      cab.hidden = !CAR.K.cross;
+      gas.classList.toggle('baja', !!IN.btn.baja && !!CAR.K.bike);
       hud.classList.toggle('rapido', Math.abs(CAR.v) > 2.5); // BAJAR solo sale casi parado: así no se toca sin querer
     }
   }

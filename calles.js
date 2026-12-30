@@ -16,7 +16,9 @@ const URB = (() => {
   return { near: [], D, i16, u32, cls, inCell, roof, pc: D.pc, pp: D.pp, acc: D.acc.filter(l => len(l) < 215 && (l[0][0] < -700 || l[0][0] > 380)) };
 })();
 for (let i = 0; i < URBE_DATA.pista.length; i++) { const q = URBE_DATA.pista[i]; for (const f of [-0.2, 0, 0.25, 0.5, 0.75, 1, 1.2]) for (const d of [-2, 0, 2]) { const k = Math.floor((q[1] + (q[3] - q[1]) * f + d - TERR.z0) / 2) * TERR.CX + Math.floor((q[0] + (q[2] - q[0]) * f + d - TERR.x0) / 2); if (TERR.C[k] === G_.LAG) TERR.C[k] = G_.SCRUB; } }   // la pista pasa por la orilla de la laguna: firme
-const PAVE = [0, 0.04, 0.12, 0, 0, 0.05, 0.04, 0.03], gH0 = groundH; groundH = (x, z) => gH0(x, z) + (z > -120 ? PAVE[URB.cls(x, z)] : 0);
+const PAVE = [0, 0.04, 0.12, 0, 0, 0.05, 0.04, 0.03], gH0 = groundH;
+MCIR.nivela(gH0);   // el circuito de minimotos pone su asfalto por encima
+groundH = (x, z) => MCIR.alto(x, z, gH0(x, z) + (z > -120 ? PAVE[URB.cls(x, z)] : 0));
 // los coches aparcados con su forma entera: la cuadrícula solo marca lo que pisa la calzada, y por la acera te metías dentro
 URB.autos = new Map(); URB.kAuto = (x, z) => Math.floor(x / 8) * 10000 + Math.floor(z / 8);
 const enAuto = (x, z, m = 0) => {
@@ -41,6 +43,12 @@ for (const [a, b, c, d] of PORTONES) {
 for (let x = -140.5; x < 70; x++) for (let z = 95.5; z < 225; z++) {
   const c = URB.cls(x, z);
   if (c && c !== 7 && TRAZO.en(x, z, 3)) URB.inCell(x, z, 0);
+}
+// ni nada por el de minimotos: es calzada de lado a lado, sin aceras, sin coches y sin la esquina de ninguna finca
+for (let i = 0; i < MCIR.M; i++) for (let d = -3.6; d <= 3.6; d += 0.6) {
+  const [x, z] = MCIR.punto(i * MCIR.PASO, d), k = Math.floor((z - TERR.z0) / 2) * TERR.CX + Math.floor((x - TERR.x0) / 2);
+  if (Math.abs(d) < 3.2) URB.inCell(x, z, 1);
+  if (TERR.C[k] === G_.BUILD) TERR.C[k] = G_.TOWN;
 }
 // el redondel suelto que quedaba en mitad de la calzada del Puerto, con una palmera encima: es calle
 const enRedondel = (x, z) => Math.hypot(x - 622, z - 245) < 5;
@@ -116,14 +124,14 @@ function buildCalles() {
   // ---- bordillos
   const B0 = i16(D.bor);
   for (let i = 0; i < B0.length; i += 4) {
-    const [a, b, c, d] = [B0[i] / 10, B0[i + 1] / 10, B0[i + 2] / 10, B0[i + 3] / 10]; if (APARCA.dentro((a + c) / 2, (b + d) / 2) || CANET.dentro((a + c) / 2, (b + d) / 2) || enRedondel(a, b) && enRedondel(c, d)) continue; const L = Math.hypot(c - a, d - b), nx = (d - b) / L, nz = -(c - a) / L, G = part('muro', a), y0 = gH0(a, b), y1 = gH0(c, d), w = 0.16;
+    const [a, b, c, d] = [B0[i] / 10, B0[i + 1] / 10, B0[i + 2] / 10, B0[i + 3] / 10]; if (APARCA.dentro((a + c) / 2, (b + d) / 2) || CANET.dentro((a + c) / 2, (b + d) / 2) || enRedondel(a, b) && enRedondel(c, d) || MCIR.en((a + c) / 2, (b + d) / 2, 0.5)) continue; const L = Math.hypot(c - a, d - b), nx = (d - b) / L, nz = -(c - a) / L, G = part('muro', a), y0 = gH0(a, b), y1 = gH0(c, d), w = 0.16;
     let s = G.p.length / 3; for (const [x, y, z] of [[c, y1 - 0.02, d], [a, y0 - 0.02, b], [a, y0 + 0.135, b], [c, y1 + 0.135, d]]) G.v(x + nx * 0.02, y, z + nz * 0.02, nx, 0, nz, 0, 0, 0.62, 0.61, 0.58); G.quad(s, s + 1, s + 2, s + 3);
     s = G.p.length / 3; for (const [x, y, z, o] of [[c, y1, d, -0.02], [a, y0, b, -0.02], [a, y0, b, w], [c, y1, d, w]]) G.v(x - nx * o, y + 0.135, z - nz * o, 0, 1, 0, 0, 0, 0.72, 0.71, 0.68); G.quad(s, s + 1, s + 2, s + 3);
   }
   // ---- marcas viales
   const B1 = i16(D.mar);
   const raya = (x, z, a, l, w) => { const c = Math.cos(a), s = Math.sin(a), G = part('marca', x), k = G.p.length / 3; for (const [u, v] of [[-l, -w], [-l, w], [l, w], [l, -w]]) { const X = x + c * u - s * v, Z = z + s * u + c * v; G.v(X, gH0(X, Z) + 0.068, Z, 0, 1, 0, 0, 0); } G.quad(k, k + 1, k + 2, k + 3); };
-  for (let i = 0; i < B1.length; i += 5) if (!APARCA.dentro(B1[i] / 10, B1[i + 1] / 10) && !CANET.dentro(B1[i] / 10, B1[i + 1] / 10)) raya(B1[i] / 10, B1[i + 1] / 10, B1[i + 2] / 1000, B1[i + 3] / 200, B1[i + 4] / 200);
+  for (let i = 0; i < B1.length; i += 5) if (!APARCA.dentro(B1[i] / 10, B1[i + 1] / 10) && !CANET.dentro(B1[i] / 10, B1[i + 1] / 10) && !MCIR.libre(B1[i] / 10, B1[i + 1] / 10, 1)) raya(B1[i] / 10, B1[i + 1] / 10, B1[i + 2] / 1000, B1[i + 3] / 200, B1[i + 4] / 200);
   APARCA.pon(MAT(0xffffff, 0.95, 0, { map: tex.asfalto, envMapIntensity: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), raya);   // el de la avenida del Puerto
   // ---- tapias: zócalo de obra y encima seto o verja; entre vecinos, muro; en la calle, la puerta
   const COL = [[0.93, 0.92, 0.88], [0.86, 0.77, 0.62], [0.95, 0.94, 0.92], [0.72, 0.47, 0.36], [0.88, 0.83, 0.74]], DOOR = [[0.16, 0.17, 0.18], [0.9, 0.9, 0.88], [0.13, 0.27, 0.2], [0.42, 0.28, 0.18], [0.3, 0.32, 0.34]];
@@ -240,7 +248,7 @@ function buildCalles() {
   };
   for (const o of [...APARCA.AUTOS, ...CANET.AUTOS]) {
     if (CANET.salida(o.x, o.z) || o.k in cl && falta()) continue;
-    if (enMedio(o.x, o.z)) continue;
+    if (enMedio(o.x, o.z) || o.k !== 'furgo' && CALLEMOTO.aparca(o.x, o.z)) continue;
     const sitio = aparcado(o.x, o.z, o.h, o.l, o.w);
     if (!(o.k in cl)) continue;
     cl[o.k].push({ x: o.x, y: gH0(o.x, o.z) + 0.05, z: o.z, ry: -o.h, c: PC[o.c] });
@@ -248,7 +256,7 @@ function buildCalles() {
   }
   for (let i = 0; i < B4.length; i += 5) {
     const x = B4[i] / 10, z = B4[i + 1] / 10, a = B4[i + 2] / 1000; if (estorba(x, z, a) || anteEntrada(x, z) || deCupe(x, z) || APARCA.dentro(x, z) || CANET.dentro(x, z) || CANET.salida(x, z)) continue; { const [q, d] = BARF.inv(x, z); if (d > 0 && d < 11.5 && q > 0.5 && q < 18.5) continue; }
-    if (falta() || enMedio(x, z)) continue;
+    if (falta() || enMedio(x, z) || CALLEMOTO.aparca(x, z)) continue;   // en las calles de la carrera no aparca nadie
     cl[B4[i + 3]].push({ x, y: gH0(x, z) + 0.04, z, ry: -a, c: PC[B4[i + 4]] });
     libre({ x, z }, B4[i + 3], a, B4[i + 4], aparcado(x, z, a));
   }

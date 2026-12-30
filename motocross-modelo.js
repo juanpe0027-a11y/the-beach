@@ -178,12 +178,12 @@ const MXMOD = (() => {
   }
   // el casco: calota, mentonera, visera y las gafas. Se cuelga del hueso de la cabeza, con el cuerpo un momento en su postura de reposo
   let CAS = null;
-  function casco(h, si) {
+  function casco(h, si, otro) {   // otro: la forma de uno distinto, como el integral de las minimotos
     if (!h || !h.b || !h.b.Head) return;
     const H = h.b.Head;
     for (const o of H.children) if (o.name === 'casco_mx' && o !== h.mxC) { H.remove(o); break; }   // venía copiado de otro que lo llevaba puesto
     if (!si) { if (h.mxC && h.mxC.parent) H.remove(h.mxC); return; }
-    if (h.mxC) { if (!h.mxC.parent) H.add(h.mxC); return; }
+    if (h.mxC) { if (!h.mxC.parent) H.add(h.mxC); if (CAS) h.mxC.geometry = otro || CAS; return; }
     const c = 0xf2f1ec, r = 0xe4571b;
     CAS ||= mergeParts([
       [new T.SphereGeometry(1, 28, 18, 0, TAU, 0, 2.2), c, [0, 0.1, -0.005], [0, 0, 0], [0.128, 0.14, 0.15]],
@@ -194,7 +194,7 @@ const MXMOD = (() => {
       ...LADOS.flatMap(s => [bar([s * 0.118, 0.045, 0.05], [s * 0.07, 0.03, 0.16], 0.03, c, 8),
         [rb(0.012, 0.05, 0.16, 0.005), r, [s * 0.122, 0.14, -0.01], [0, 0, s * 0.2]]]),
     ]);
-    const o = h.mxC = new T.Mesh(CAS, BRILLO), Q = {}, A = new T.Matrix4(), B = new T.Matrix4(), p = V3();
+    const o = h.mxC = new T.Mesh(otro || CAS, BRILLO), Q = {}, A = new T.Matrix4(), B = new T.Matrix4(), p = V3();
     o.name = 'casco_mx';
     o.castShadow = true;
     for (const k in h.b) { Q[k] = h.b[k].quaternion.clone(); h.b[k].quaternion.copy(h.rest[k]); }

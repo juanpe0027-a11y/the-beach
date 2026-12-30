@@ -29,7 +29,7 @@ const PLAZAS = (() => {
   const TINTA = [[[444, 446, 451, 452], 'ocre', ARE, [CRE, ARE], 1], [[434, 435, 436, 437, 438, 439, 432], 'crema', ARE, [CRE, BLA], 1], [[411, 412, 413, 414, 415], 'gris', [0.83, 0.81, 0.77], [CRE, CRE], 0],
     [[242, 243], 'ladrillo', LAD, [CRE, VER], 2], [[374, 376, 377], 'ocre', LAD, [CRE, LAD], 2], [[375, 371, 372], 'ocre', LAD, [VER, CRE], 2], [[308, 309, 321, 322, 316], 'blanco', TEJ, [VER, VER], 5],
     [[307, 315, 320, 325, 328], 'ladrillo', BLA, [VER, VER], 3], [[284, 285], 'gris', AZU, [BLA, AZU], 1], [[277, 278, 280, 281], 'ocre', GRI, [CRE, BLA], 2], [[266, 268, 269, 270, 263, 267], 'salmon', LAD, [CRE, VER], 3], [[37, 38, 39], 'kios']];
-  const tinta = FIN => { for (const [ids, kind, rail, aw, ad] of TINTA) for (const i of ids) FIN[i] = rail ? { kind, rail, aw, ad } : { kind }; };
+  const tinta = FIN => { Object.assign(FIN, CALLEMOTO.LOC); for (const [ids, kind, rail, aw, ad] of TINTA) for (const i of ids) FIN[i] = rail ? { kind, rail, aw, ad } : { kind }; };
 
   // ---- lo que los datos daban por un edificio en la plaza de las velas es su suelo de colores
   const FALSO = 36, U36 = [[896.1, 269.4], [903, 272], [892.5, 301.3], [921.6, 307.4], [927.8, 277], [935.1, 278.4], [927.1, 316.2], [882.3, 306.3]];
@@ -219,8 +219,8 @@ const PLAZAS = (() => {
       }
     }
   }
-  function terraza(Z, e, a, b, tipo, y) {
-    const o1 = Math.min(borde(e, a, b), 8), o0 = Math.max(1.9, o1 - (tipo === 'sombrillas' || tipo === 'madera' ? 4.3 : 3.4)), l = b - a, u = (a + b) / 2, d = o1 - o0, o = (o0 + o1) / 2;
+  function terraza(Z, e, a, b, tipo, y, tope) {   // tope: hasta dónde llega donde la calle está cortada
+    const o1 = tope || Math.min(borde(e, a, b), 8), o0 = Math.max(1.9, o1 - (tipo === 'sombrillas' || tipo === 'madera' ? 4.3 : 3.4)), l = b - a, u = (a + b) / 2, d = o1 - o0, o = (o0 + o1) / 2;
     if (d < 1.6) return;
     const col = { negra: [0x33363a, 0x1c1d20], blanca: [0xe9e5dc, 0xb9bec1], sombrillas: [0xb98a5a, 0x5b6a4c], madera: [0x3a2d25, 0x17181a], paneles: [0xf0efea, 0xf4f4f0] }[tipo], n = Math.round(l / 2.45), filas = d > 3.6 ? 2 : 1;
     if (tipo === 'negra' || tipo === 'blanca') {
@@ -416,14 +416,16 @@ const PLAZAS = (() => {
   }
 
   function pon() {
-    for (const [e, a, b, txt, col, tipo] of BARES) {
+    const MOTO = CALLEMOTO.BARES.map(([[a, b], ...r]) => [marco(a, b), ...r]);
+    for (const [e, a, b, txt, col, tipo, tope] of [...BARES, ...MOTO]) {
       const [x, z] = sitio(e, (a + b) / 2, 2), Z = zona(x, z), y = Math.max(y0(...sitio(e, a, 1.5)), y0(...sitio(e, b, 1.5))) + 0.06;
       local(Z, e, a, b, txt, col, y);
-      terraza(Z, e, a, b, tipo, y);
+      terraza(Z, e, a, b, tipo, y, tope);
     }
     ROTONDAS.pon(zona);
     CENTRO.pon(zona);
     ESQUINA.pon(zona);
+    CALLEMOTO.pon(zona);
     velas();
     rojo();
     quioscos();

@@ -23,6 +23,7 @@ const MOTOX = (() => {
   const volando = c => !!(c.mx && c.mx.air > 0.1);
   const mia = c => CAR === c && WK.ph === 'drive';
   const tecla = (a, b) => (IN.kb[a] ? 1 : 0) - (IN.kb[b] ? 1 : 0);
+  const tira = () => !!IN.btn.baja;   // el gas arrastrado hacia abajo, como en las demás motos
   const boton = () => !!(IN.btn.caba || IN.kb.ShiftLeft || IN.kb.KeyZ || IN.kb.KeyN);   // en el teclado: Mayús, Z y N, un truco cada una
 
   // cabeceo p (pendiente) y rumbo → cómo está puesta, y encima el mortal (a), el whip (w) y lo tumbada que va (ro)
@@ -54,7 +55,7 @@ const MOTOX = (() => {
   // La W con la que se venía dando gas no cuenta en el aire hasta que se suelta: si no, todos los saltos acabarían de morro
   function palo(aire = mia(CAR) && volando(CAR)) {
     const k = IN.kb, up = k.KeyW || k.ArrowUp, dn = k.KeyS || k.ArrowDown, x = IN.L.x + tecla('KeyD', 'KeyA') + tecla('ArrowRight', 'ArrowLeft');
-    return [clamp(x, -1, 1), clamp(IN.L.y + (aire ? (up && !S.gasW ? 1 : 0) - (dn ? 1 : 0) : up && dn ? -1 : k.Space && up || k.KeyW && k.ArrowUp ? 1 : 0), -1, 1)];
+    return [clamp(x, -1, 1), clamp((!aire && tira() ? -1 : IN.L.y) + (aire ? (up && !S.gasW ? 1 : 0) - (dn ? 1 : 0) : up && dn ? -1 : k.Space && up || k.KeyW && k.ArrowUp ? 1 : 0), -1, 1)];
   }
   function palanca(aire) {
     const [x, y] = palo(aire), m = aire ? 0.12 : 0.3;
@@ -471,7 +472,7 @@ const MOTOX = (() => {
     if (otra.hidden === pide) otra.hidden = !pide;
     if (!yo && !era) return;
     const lb = yo && !aire ? labio(c) : null, enc = !!F && F.carga > 0, q = !yo ? '' : aire ? 'aire' : enc && lb !== null && lb < 0.3 ? 'ya' : enc ? 'enc' : 'suelo';
-    const tx = !yo ? 'Caballito' : aire ? B.tg > 0.1 ? CUERPO[B.tk][0] : 'Truco' : q === 'ya' ? '¡Suelta!' : enc ? 'Aguanta' : 'Impulso';
+    const tx = !yo ? 'Impulso' : aire ? B.tg > 0.1 ? CUERPO[B.tk][0] : 'Truco' : q === 'ya' ? '¡Suelta!' : enc ? 'Aguanta' : 'Impulso';
     if (era !== q) {
       era = q;
       $('hud').classList.toggle('mx', yo);
@@ -530,16 +531,16 @@ const MOTOX = (() => {
       c.m.g.visible = ve;
       if (ve) echa(c, dt);
     }
-    const va = !!CAR.K.cross && inCar() && CAR.seat > 0.5;
+    const sube = inCar() && CAR.seat > 0.5, va = !!CAR.K.cross && sube;
     if (HUMAN) {
-      MXMOD.casco(HUMAN, va);
+      MXMOD.casco(HUMAN, va || !!CAR.K.casco && sube, CAR.K.casco && MINIMOD.casco());   // también en las minimotos
       viste(HUMAN, va, CAR, dt);
     }
     for (const id in NET.peers) {
       const P = NET.peers[id], h = P.vis && P.vis.h, j = P.st && P.st.j;
       if (!h) continue;
       const c = j && j[10] > 0.5 && CARS[j[11]], si = !!(c && c.K.cross);
-      MXMOD.casco(h, si);
+      MXMOD.casco(h, si || !!(c && c.K.casco), c && c.K.casco && MINIMOD.casco());
       viste(h, si, c, dt, si ? +j[8] || 0 : 0);
     }
     pantalla();

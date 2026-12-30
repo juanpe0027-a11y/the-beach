@@ -113,6 +113,7 @@ function zoneName(x, z) {
   if (enCampo(x, z, 5)) return 'CAMPO DE FÚTBOL';
   if (GOLF.dentro(x, z, 2)) return 'MINIGOLF';
   if (TRAZO.libre(x, z, 6)) return 'CIRCUITO DE BUGGYS';
+  if (MCIR.libre(x, z, 4)) return 'CIRCUITO DE MINIMOTOS';
   if (window.__MUE) { const n = MUELLE.zona(x, z); if (n) return n; }
   if (x < -1840) return 'PLAYA DE ALMARDÀ';
   if (x < -790) return on ? 'PASEO MARÍTIMO · CANET' : 'PLAYA DE CANET';
