@@ -181,10 +181,13 @@ async function minimotos() {
   await B.js(sale(1)); const j = await B.hasta('MINI.S.f===1', 4000);
   const [g1, g2] = await Promise.all([A, B].map(p => p.hasta('MINI.S.f===2', 14000))), n = await Promise.all([A, B].map(p => p.js('return [MINI.S.n,MINI.S.h,MINI.S.t]')));
   di(j && g1 && g2 && n[0][0] === n[1][0] && n[0][1] !== n[1][1], 'salen los dos a la vez, cada uno de su hueco', JSON.stringify(n));
+  const conR = await B.js('return !!window.__RIV');   // la versión vieja no los tiene
+  await espera(2500); const rv = conR && await Promise.all([A, B].map(p => p.js('return [MINI.S.nb,...RIVAL.mini.S.B.map(b=>Math.round(b.s))]')));
+  if (conR) di(rv[0].length === 6 && rv[0][0] === 5 && rv[0].length === rv[1].length && rv[0].every((v, i) => Math.abs(v - rv[1][i]) < 9), 'los rivales, los mismos y en el mismo sitio para los dos', JSON.stringify(rv));
   await A.js(llega(30)); const f1 = await A.hasta('MINI.S.f===3', 6000); await A.js('IN.btn.gas=false'); await espera(1500);
   await B.js(llega(30)); const f2 = await B.hasta('MINI.S.f===3', 6000); await B.js('IN.btn.gas=false'); await espera(1200);
   const p = await Promise.all([A, B].map(q => q.js('return [MINI.S.pos,MINI.S.de]')));
-  di(f1 && f2 && p[0].join() === '1,2' && p[1].join() === '2,2', 'Ana gana y Beto queda segundo', JSON.stringify(p));
+  di(f1 && f2 && p[0].join() === '1,7' && p[1].join() === (conR ? '2,7' : '2,2'), 'Ana gana y Beto queda segundo', JSON.stringify(p));
   for (const q of [A, B]) await q.js(`CAR.v=0;MINI.para();setPh('free')`);
   di(A.errores.length + B.errores.length === e0, 'las minimotos, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
 }
