@@ -2798,6 +2798,17 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #gruM u {
   min-width: 150px;
 }
+@media (max-height: 500px) and (orientation: landscape) { /* que no tape el botón de la gente */
+  #gruM {
+    left: calc(50% - 22px);
+  }
+  #gruM i {
+    min-width: 62px;
+  }
+  #gruM u {
+    min-width: 118px;
+  }
+}
 #gruB .sube,
 #gruB .baja {
   right: calc(var(--pr) + 12px);

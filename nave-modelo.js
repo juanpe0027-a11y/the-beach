@@ -349,14 +349,15 @@ const NAVEMOD = (() => {
     ca.position.z = z;
     pin.position.set(su, y, sv);
     const T0 = CARRIL + 2.2;
-    pin.rotation.set(Math.atan2(sv, T0 - y - 5), 0, -Math.atan2(su, T0 - y - 5));
+    const ax = Math.atan2(su, T0 - y), az = Math.atan2(sv, T0 - y), hu = su - Math.sin(ax) * (ALTOG - 0.35), hv = sv - Math.sin(az) * (ALTOG - 0.35);
+    pin.rotation.set(-az, 0, ax);   // en línea con el cable: lo de arriba, hacia el carro
     for (const { a, b, s } of arr) {
       const w = giro + 0.42 * ab;
       a.rotation.x = -s * w;
       b.rotation.x = s * w;
     }
     for (const { o, x: X, z: Z } of cab4) {
-      a0.set(X + su, y + ALTOG - 0.35, Z + sv);
+      a0.set(X + hu, y + ALTOG - 0.35, Z + hv);
       a1.set(X, T0, Z);
       o.position.copy(a0);
       a1.sub(a0);

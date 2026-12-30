@@ -99,28 +99,27 @@ const PUENTE = (() => {
     sfxBurst(0.14, 1500, 420, 0.12 * f);
   }
   function mueve(qx, qz, s, dt) {
-    const f = clamp(dt * 1.9, 0, 1), k = S.tr >= 0 ? 0.8 : 1, x0 = S.x, z0 = S.z, vx0 = S.vx, vz0 = S.vz;
+    const f = clamp(dt * 12, 0, 1), k = S.tr >= 0 ? 0.8 : 1, x0 = S.x, z0 = S.z;   // sin inercia: anda y para al momento (lo pidió así)
+    let choque = 0;
     S.vx += (qx * 4.4 * k - S.vx) * f;
     S.vz += (qz * 3.2 * k - S.vz) * f;
     const libre = (x, z) => piso(x, z) <= S.y + 0.1, x1 = clamp(S.x + S.vx * dt, -HX, HX), z1 = clamp(S.z + S.vz * dt, -HZ, HZ), dentro = !libre(x0, z0);
     if (dentro || libre(x1, S.z)) S.x = x1;
-    else S.vx *= -0.15;
+    else [choque, S.vx] = [Math.abs(S.vx), 0];
     if (dentro || libre(S.x, z1)) S.z = z1;
-    else S.vz *= -0.15;
-    if (S.on && Math.abs(S.vx - vx0) + Math.abs(S.vz - vz0) > 1.4 && GAME.t - (S.toc || 0) > 0.6) {
+    else [choque, S.vz] = [Math.max(choque, Math.abs(S.vz)), 0];
+    if (S.on && choque > 1.2 && GAME.t - (S.toc || 0) > 0.6) {
       S.toc = GAME.t;
       golpe(0.6);
     }
     const p = piso(S.x, S.z), h = S.y - p, vy = s * (S.tr >= 0 ? 1.7 : 2.3);
-    S.vy += ((s < 0 ? Math.max(vy, -0.35 - Math.max(0, h) * 1.7) : vy) - S.vy) * clamp(dt * 4, 0, 1);
+    S.vy += ((s < 0 ? Math.max(vy, -0.35 - Math.max(0, h) * 1.7) : vy) - S.vy) * clamp(dt * 12, 0, 1);
     S.y = S.y < p - 0.02 ? Math.min(p, S.y + 5 * dt) : clamp(S.y + S.vy * dt, p, Math.max(p, YMAX));
     if (S.y <= p + 0.001 && S.vy < 0) S.vy = 0;
-    // el balanceo: el carro tira y el peso vuelve a su sitio
-    const La = 10.5 - S.y, w = 9.8 / La, r = h < 0.06 ? 6 : 0.7;
-    S.wx = (S.wx || 0) + (-w * S.su - r * (S.wx || 0)) * dt - (S.vx - vx0) * 0.3;
-    S.wz = (S.wz || 0) + (-w * S.sv - r * (S.wz || 0)) * dt - (S.vz - vz0) * 0.3;
-    S.su = clamp(S.su + S.wx * dt, -0.7, 0.7);
-    S.sv = clamp(S.sv + S.wz * dt, -0.7, 0.7);
+    // el balanceo: se queda un poco atrás mientras anda y, al parar, vuelve a plomo sin mecerse
+    const m = clamp(dt * 9, 0, 1), q = h < 0.06 ? 0 : 0.09;
+    S.su += (-S.vx * q - S.su) * m;
+    S.sv += (-S.vz * q - S.sv) * m;
     // la bobina que tiene justo debajo
     S.cand = S.tr >= 0 ? -1 : HU.findIndex(([X, Z, y], i) => S.L[i] >= 0 && Math.abs(X - S.x) < 0.42 && Math.abs(Z - S.z) < 0.4 && suelta_(i));
     if (S.cand >= 0 && Math.abs(S.y - HU[S.cand][2]) > 0.12) S.cand = -1;
