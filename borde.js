@@ -14,9 +14,11 @@ const BORDE = (() => {
   // las puertas: [x, z, media anchura, rumbo de la valla]
   const { PUERTA, PASO: TREN_ } = PLANOM;   // y los dos huecos por los que pasa el tren
   const ZONA = [[X0, -5000], ...L.slice(1, -1), [X1, -5000]];
+  // las naves del muelle de tierra adentro: están cerradas, y sin esto se podía aparecer dentro desde el mapa
+  const MACIZOS = [...PLANOM.NAVES.map(n => n.P), PLANOM.OFI, PLANOM.TALLER].map(P => [P, cajaDe(P)]);
   const dentro = (x, z) => {
     if (x > X0 + 0.5 && x < X1 - 0.5 && z < Z - 0.5) return true;
-    return CASAS.dentro(ZONA, x, z);
+    return CASAS.dentro(ZONA, x, z) && !MACIZOS.some(([P, c]) => enCaja(c, x, z) && CASAS.dentro(P, x, z));
   };
   const enPuerta = (x, z) => [...PUERTA, ...TREN_].some(([a, b, m]) => Math.hypot(x - a, z - b) < m);
 

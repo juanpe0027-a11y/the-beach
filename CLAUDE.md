@@ -23,6 +23,8 @@ node pruebas/jugar.mjs       juega solo a casi todo y mira si hay errores (unos 
 
 - Si sale **FALLO**, arréglalo antes de subir. Si ya estaba antes de tu cambio, dilo.
 - Si sale **AVISO**, puedes publicar, pero mira si se puede evitar.
+- **Prueba solo lo que has cambiado**, no el juego entero cada vez: `--solo muelle,minis` (trozos) o `--pasos horno,surf` (pasos de la partida), en ordenador y con
+  `--movil`. La partida entera, una vez y solo si tocas algo común: la carga, el bucle, los mandos, el mapa.
 - Si has tocado la lista de carga o algo que se ejecuta al cargar: `node pruebas/jugar.mjs --lento`.
 - Si has tocado mandos o pantalla: `node pruebas/jugar.mjs --movil`. Si has añadido dibujos o personajes: `node pruebas/jugar.mjs --iphone`; el iPhone cierra la
   página si se llena la memoria, así que un mismo dibujo se carga una vez y se comparte (como `CARAS`, en `inicio.js`).

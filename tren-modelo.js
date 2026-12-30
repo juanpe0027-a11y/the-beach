@@ -7,7 +7,7 @@
 // =====================================================================================
 const TREN = (() => {
   const { rb, bar, cil } = COCHES, { tubo, piel } = FORMAS, NM = IS_MOBILE, Q = (a, b) => (NM ? b : a), PI = Math.PI, LADOS = [-1, 1], VIA = 0.19, AN = 0.56;
-  const NEG = 0x24282b, HUMO = 0x17191a, ROJO = 0x7d1f1a, LATON = 0xc09a48, ACERO = 0xaeb1b2, OXI = 0x5d4034, GRIS = 0x44494d;
+  const NEG = 0x2f3132, HUMO = 0x211f1e, ROJO = 0x5c211b, LATON = 0x8a7040, ACERO = 0x94938e, OXI = 0x5d4034, GRIS = 0x44494d;
   const R1 = 0.56, R2 = 0.36, MOT = [2, 0.85, -0.3, -1.45], CIG = 0.26, BIELA = 1.62, YE = VIA + R1;
   const Z = [PI / 2, 0, 0], X = [0, 0, PI / 2];
   const v2 = L => L.map(p => new T.Vector2(...p));
@@ -16,8 +16,8 @@ const TREN = (() => {
   const eje = (L, c, y, z = 0, n) => [torno(L.map(([r, x]) => [r, -x]), n), c, [0, y, z], X];
   let MT = null, G = null;
   const mats = () => MT ||= {   // con la mugre del horno por encima; el acero de las bielas, limpio y engrasado
-    P: HORNOM.sucio(MAT(0xffffff, 0.46, 0.5, { vertexColors: true, side: T.DoubleSide }), 0.21, 'tren'),
-    M: MAT(0xffffff, 0.27, 0.85, { vertexColors: true }),
+    P: HORNOM.sucio(MAT(0xffffff, 0.66, 0.3, { vertexColors: true, side: T.DoubleSide, envMapIntensity: 1.35 }), 0.3, 'tren'),
+    M: HORNOM.sucio(MAT(0xffffff, 0.44, 0.75, { vertexColors: true }), 0.5, 'tren-m'),
     C: MAT(0x1b1b1d, 0.62, 0.15, { flatShading: true }),
     L: new T.MeshPhysicalMaterial({ color: 0xfff1c8, roughness: 0.12, clearcoat: 1, emissive: 0xffd58a, emissiveIntensity: 0.25 }),
   };
@@ -294,7 +294,7 @@ const TREN = (() => {
   let W = null;
   function tolva() {
     if (!W) {
-      const P = [], c = 0x5a3a30, c2 = 0x47302a, w = 1.05;
+      const P = [], c = 0x7a4c3c, c2 = 0x633f33, w = 1.05;
       for (const z of LADOS) {
         const F = new T.Shape(v2([[-2.42, 3.02], [2.42, 3.02], [2.42, 2.3], [0.95, 1.12], [-0.95, 1.12], [-2.42, 2.3]]));
         P.push([new T.ExtrudeGeometry(F, { depth: 0.03, bevelEnabled: false }), c, [0, 0, z * w - 0.015]]);

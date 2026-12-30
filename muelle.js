@@ -633,6 +633,7 @@ const MUELLE = (() => {
   }
   // cómo se llama cada sitio
   function zona(x, z) {
+    if (z > 640 && x > 1474 && BORDE.dentro(x, z) && (x < 1690 || (z - 634) * 0.945 - (x - 1678.5) * 0.327 > 108)) return 'MUELLE DEL ALTO HORNO';
     if (x < 1690 || x > 2560 || z > 860 || z < -190) return null;
     const [u, v] = local(x, z);
     if (Math.abs(v) < 42 && u > -345 && u < 95) return 'MUELLE DE CARGA';

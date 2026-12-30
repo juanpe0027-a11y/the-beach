@@ -1,6 +1,7 @@
 // PRUEBA RÁPIDA: abre el juego en un Chrome invisible, entra, viaja, se sube a todo y mira si hay errores. No instala nada (Node 22 o más y Chrome).
 //   node pruebas/jugar.mjs                 una partida que lo prueba todo, en dos pestañas a la vez (unos minutos);  --fila, en una sola
 //   node pruebas/jugar.mjs --solo motos,padel   solo esos trozos: mandos, buggys, motos, padel, pico, muelle, vuelve (salir de Chrome y volver) o puerto
+//   node pruebas/jugar.mjs --pasos horno,surf      solo los pasos de la partida que lleven esas palabras en el nombre
 //   node pruebas/jugar.mjs --iphone        como --movil, pero con lo que se quita en los móviles de poca memoria (FLOJO)
 //   node pruebas/jugar.mjs --movil         lo mismo con pantalla, dedo y ajustes de móvil (no imita su potencia)
 //   node pruebas/jugar.mjs --lento         conexión lenta: retiene los últimos archivos uno a uno y entra a jugar sin ellos (unos minutos)
@@ -314,7 +315,8 @@ async function empieza() {
   ];
   // cada mitad empieza desde cero, así que la primera de la segunda no puede contar con lo que haya hecho otra antes
   const corte = P.findIndex(p => p[0] === 'la playa de perros');
-  for (const [n, haz, ms, bien] of mitad === 1 ? P.slice(0, corte) : mitad === 2 ? P.slice(corte) : P) {
+  const pasos = hay('--pasos') && process.argv[process.argv.indexOf('--pasos') + 1].toLowerCase().split(',');   // solo los pasos que lleven esas palabras
+  for (const [n, haz, ms, bien] of pasos ? P.filter(p => pasos.some(q => p[0].toLowerCase().includes(q))) : mitad === 1 ? P.slice(0, corte) : mitad === 2 ? P.slice(corte) : P) {
     const antes = errores.length; let ok = false, nota = '';
     try { await js(haz); await juega(ms); ok = await js(`return !!(${bien})`);
       if (!ok) ok = await hasta(`(${bien})`, 6000);   // con dos pestañas a la vez, montar los modelos tarda más
@@ -322,6 +324,7 @@ async function empieza() {
     if (errores.length > antes) { ok = false; nota += ' ' + [...new Set(errores.slice(antes))].join(' · '); }
     di(ok, n, nota);
   }
+  if (pasos) return;
   di(await js('return MAQ.est.n===1&&FLU.info.bloques>0&&!!NIT.info'), 'gráficos y fluidez encendidos' + (mitad ? ` (mitad ${mitad})` : ''));
   if (mitad === 1) return;
   await menus();
@@ -676,6 +679,6 @@ async function colgado() {
   await carga('si falla al montarlos, avisa y deja reintentar', 'banista.glb', 1, `T.SkeletonUtils.clone=()=>{throw new Error('de prueba')}`, `document.querySelector('#loadLine button')||${go}`);
 }
 
-try { await (hay('--colgado') ? colgado() : hay('--lento') ? lento() : hay('--solo') || hay('--fila') ? partida(pag) : mitades()); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
+try { await (hay('--colgado') ? colgado() : hay('--lento') ? lento() : hay('--solo') || hay('--fila') || hay('--pasos') ? partida(pag) : mitades()); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
 console.log(`\n${cuantosFallos() ? 'HAY FALLOS: no lo publiques así' : 'TODO BIEN'}`);
 await chrome.cierra(); servidor.cierra(); process.exit(cuantosFallos() ? 1 : 0);

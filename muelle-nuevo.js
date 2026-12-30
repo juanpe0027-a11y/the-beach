@@ -27,7 +27,16 @@ const MUNUEVO = (() => {
       const [a, b, c] = f.map(i => L[i]), v = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
       G.i.push(f[0], ...(v > 0 ? [f[2], f[1]] : [f[1], f[2]]));
     }
-    const m = landMat(foto);
+    // de cerca, la foto se queda borrosa: grano de asfalto y manchas por encima, que se van perdiendo con la distancia
+    const m = MAT(0xa9a7a2, 0.94, 0, { map: foto, envMapIntensity: 0.45 });
+    m.onBeforeCompile = s => {
+      s.uniforms.tNoise = U.tNoise;
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vG;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvG = position;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vG; uniform sampler2D tNoise;').replace('#include <color_fragment>', `#include <color_fragment>
+        { float k = 1.0 - smoothstep(12.0, 90.0, length(vG - cameraPosition)), a = texture2D(tNoise, vG.xz * 5.3).r, b = texture2D(tNoise, vG.zx * 1.7).r, c = texture2D(tNoise, vG.xz * 0.11).r;
+          diffuseColor.rgb *= 1.0 + k * ((a - 0.5) * 0.55 + (b - 0.5) * 0.22 + (c - 0.5) * 0.3); }`);
+    };
+    m.customProgramCacheKey = () => 'muelle-suelo';
     Object.assign(m, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 });
     const o = new T.Mesh(G.build(), m);
     o.receiveShadow = true;
