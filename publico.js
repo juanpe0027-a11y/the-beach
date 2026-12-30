@@ -180,7 +180,7 @@ const PUBLICO = (() => {
     for (let i = 0; i < 2600 && L.length < na + tope[1]; i++) {
       const [q, a, b] = Z[Math.floor(az(i, 111) * 3.6)], u = lerp(a, b, az(i, 112) ** (q === QUAI[1] ? 1.5 : 1)), sit = az(i, 113) < 0.3 && b !== 18, v = sit ? 0.2 : (b === 18 ? 4.6 : 0.9) + 4.4 * az(i, 114);
       const x = q.a[0] + q.c * u + q.s * v, z = q.a[1] + q.s * u - q.c * v, [d, w] = cu(x, z), S = ESPIGON.suelo(x, z);
-      if (!S || S[1] !== G_.QUAY || !lib(x, z, sit ? 0.8 : 1.15) || d < 2.5 && d > -10 && Math.abs(w) < 1.7 || Math.hypot(x - CUCANA.B[0], z - CUCANA.B[1]) < 3.6) continue;
+      if (!S || S[1] !== G_.QUAY || !lib(x, z, sit ? 0.8 : 1.15) || d < 2.5 && d > -10 && w < 1.7 && w > -3.3 || Math.hypot(x - CUCANA.B[0], z - CUCANA.B[1]) < 3.6) continue;
       if (OBST.some(o => Math.abs(o[0] - x) < 5 && Math.hypot(o[0] - x, o[1] - z) < o[2] + 0.45)) continue;
       const chica = az(i, 115) < 0.48, k = az(i, 116);
       L.push({ x, z, y: Y + 0.03, h: sit ? Math.atan2(q.c, -q.s) : mira(x, z, (az(i, 117) - 0.5) * 0.3), n: sit ? chica ? 'siF' : 'siM' : chica ? k < 0.4 ? 'upF' : 'stF' : k < 0.33 ? 'upM' : k < 0.7 ? 'clM' : 'stM' });

@@ -3,8 +3,8 @@
 //  LA CUCAÑA DE LA DÁRSENA: un palo largo y engrasado que sale del muelle por encima del agua, con una bandera en la punta.
 //    Siempre hay gente jugando, por turnos: corren por el palo, resbalan, caen al agua, salen por la escala y vuelven a la cola. Su turno sale de
 //    la hora, así que todos los jugadores ven a los mismos haciendo lo mismo.
-//    Tú: en el arranque del palo, el botón naranja. CORRER para avanzar, el círculo izquierdo para no perder el equilibrio y, cerca de la punta,
-//    LÁNZATE: de cabeza a por la bandera. Si la coges, ganas.
+//    Tú: el botón naranja junto al palo te coloca enfrente. CORRER para coger carrerilla y subirte, el círculo izquierdo para no perder el
+//    equilibrio y SALTAR para tirarte de cabeza a por la bandera, también cuando ya te estás cayendo. Si la coges, ganas.
 //  El palo va por donde lo marcó el dueño del juego sobre la foto aérea. Metros a lo largo del palo: d, desde el muelle (0) hasta la punta (L).
 // =====================================================================================
 const CUCANA = (() => {
@@ -185,7 +185,7 @@ const CUCANA = (() => {
   //  LOS QUE JUEGAN SIEMPRE. Un turno cada TU segundos; u son los segundos desde que empezó el de cada uno
   // =====================================================================================
   const TU = 8.5, N = IS_MOBILE ? 5 : 7, BOT = [], salta = new Set(), CHI = [{ tr: 'banador', c: 0x1c8f96, pe: 'long01', pc: [0.12, 0.06, 0.03], tz: [0.92, 0.8, 0.72] }];
-  const cola = i => en(-1.5 - i * 1.02, 0.28 * Math.sin(i * 2.3)), ahora = () => Date.now() / 1000 % 86400;
+  const cola = i => en(-0.9 - i * 1.02, -2.3 + 0.22 * Math.sin(i * 2.3)), ahora = () => Date.now() / 1000 % 86400;
   function plan(n) {   // cómo le va en el turno n
     const r = az(n % 997, 81), gana = r < 0.2, lanza = r < 0.58, dF = lanza ? L - 3.3 - az(n % 997, 82) * 0.9 : 4.5 + 6 * az(n % 997, 83), vel = 2.7 + 0.8 * az(n % 997, 84);
     return { gana, lanza, dF, lado: az(n % 997, 85) < 0.5 ? -1 : 1, tC: 1.5, tR: 1.5 + dF / vel, vel };
@@ -376,18 +376,24 @@ const CUCANA = (() => {
       @media (max-width: 520px) and (orientation: portrait) { #cucMed { bottom: calc(230px + env(safe-area-inset-bottom)); width: 60vw; } }`;
     document.head.appendChild(s);
   }
-  const cerca = () => Math.hypot(R.x - B[0] + C * 0.4, R.z - B[1] + S_ * 0.4) < 3.4 && R.y > 1.5;
-  const letrero = () => cerca() ? 'SUBIR AL PALO' : '';
+  const INI = -7, G = 9.8;   // dónde te colocas, enfrente del palo
+  const cerca = () => [-0.4, -4].some(d => Math.hypot(R.x - en(d)[0], R.z - en(d)[1]) < 3.4) && R.y > 1.5;
+  const letrero = () => cerca() ? 'JUGAR A LA CUCAÑA' : '';
   function pulsa() {
     if (!cerca()) return false;
-    Object.assign(S, { f: 0, d: 0.1, v: 0, b: 0, vb: 0, t: 0, th: 0, lat: 0, gana: false, sal: (Math.random() < 0.5 ? -1 : 1), gait: 0, x0: R.x, z0: R.z, y0: R.y, pe: true });
+    Object.assign(S, { f: 0, d: INI, v: 0, b: 0, vb: 0, t: 0, th: 0, lat: 0, sl: 0, fuera: false, T: 0.5 + Math.hypot(R.x - en(INI)[0], R.z - en(INI)[1]) / 5, gana: false, sal: (Math.random() < 0.5 ? -1 : 1), gait: 0, x0: R.x, z0: R.z, y0: R.y, pe: true });
     Object.assign(WK, { sp: 0, cr: 0, near: false, car: false, item: null, press: true, pe: true, mix: 1, cy: A + 0.32, cp: 0.24 });
     if (quien === 'yo') quien = null;
     setPh('cucana');
-    med.hidden = false;
-    if (!S.dicho) say('LA CUCAÑA<small>CORRER, avanzas · círculo izquierdo, el equilibrio · cerca de la punta, ¡LÁNZATE!</small>', 'info', 4.5);
+    if (ahora() % TU < 0.6) salta.add(Math.floor(ahora() / TU));   // el que iba a salir te deja pasar
+    if (!S.dicho) say('LA CUCAÑA<small>CORRER hasta el palo · círculo izquierdo, el equilibrio · si te caes, SALTAR a por la bandera</small>', 'info', 3.4);
     S.dicho = true;
     return true;
+  }
+  function salta_() {   // de cabeza a por la bandera; si está a tiro, el salto lleva justo hasta ella
+    const le = PUNTA_ - 1 - S.d, y = S.f === 3 ? S.y : alto(S.d);
+    Object.assign(S, { f: 2, t: 0, d0: S.d, y, vy: 1.9 + SUBE * 5 + (S.f === 3 ? 0.5 : 0), vx: le > 0.4 && le < 4.2 ? clamp(le / 0.6, 2.2, 6.6) : S.v * 0.9 + 1.2, cho: false, lat: S.lat * 0.6 });
+    sfxBurst(0.2, 900, 260, 0.1);
   }
   function alAgua(dir) {
     med.hidden = true;
@@ -421,16 +427,34 @@ const CUCANA = (() => {
     RIDER.vel.set(0, 0, 0);
     RIDER.edge = 0;
     RIDER.state = 'walk';
-    if (S.f === 0) {   // se sube, y espera a que el palo esté libre
-      const q = ease(S.t / 0.7), [x, z] = en(S.d);
+    if (hit && (S.f === 0 || S.f === 4)) {
+      setPh('free');
+      return;
+    }
+    if (S.f === 0) {   // va a colocarse enfrente del palo
+      const q = ease(clamp(S.t / S.T, 0, 1)), [x, z] = en(INI), a = S.t < S.T - 0.35 ? Math.atan2(z - S.z0, x - S.x0) : A;
       R.x = lerp(S.x0, x, q);
       R.z = lerp(S.z0, z, q);
-      R.y = lerp(S.y0, alto(S.d), smooth(0.2, 1, q));
-      R.h += angDiff(R.h, A) * clamp(dt * 8, 0, 1);
-      if (S.t > 0.7 && (libre || S.t > 9)) {
-        S.f = 1;
-        S.t = 0;
-        say('¡CORRE!', 'clean', 1);
+      R.y = lerp(S.y0, Y, q);
+      R.h += angDiff(R.h, a) * clamp(dt * 9, 0, 1);
+      S.gait += gaitRate(4) * dt * (S.t < S.T ? 1 : 0);
+      if (S.t > S.T + 0.15) Object.assign(S, { f: 4, t: 0 });
+      return;
+    }
+    if (S.f === 4) {   // la carrerilla por el muelle, y de un brinco al palo
+      const pasa = libre || S.t > 9;
+      S.v = lerp(S.v, gas * 4.8, clamp(dt * (gas ? 3 : 5), 0, 1));
+      S.d += S.v * dt;
+      if (!pasa && S.d > -2.2) [S.d, S.v] = [Math.min(S.d, -2.1), 0];   // aún hay otro en el palo
+      S.gait += gaitRate(S.v) * dt * 1.1;
+      const q = clamp((S.d + 1.5) / 1.6, 0, 1);
+      [R.x, R.z] = en(S.d);
+      R.y = lerp(Y, alto(0.1), smooth(0, 0.8, q)) + 0.28 * Math.sin(Math.PI * q);
+      R.h += angDiff(R.h, A) * clamp(dt * 9, 0, 1);
+      if (S.d >= 0.1) {
+        Object.assign(S, { f: 1, t: 0 });
+        med.hidden = false;
+        sfxThump(95, 0.25, 0.14);
       }
       return;
     }
@@ -454,18 +478,20 @@ const CUCANA = (() => {
       R.h = A;
       med.querySelector('i').style.left = (50 + clamp(S.b, -1, 1) * 48).toFixed(1) + '%';
       if (hit && S.d > 1.6) {
-        Object.assign(S, { f: 2, t: 0, d0: S.d, y: alto(S.d), vy: 1.9 + SUBE * 5, vx: S.v * 0.9 + 1.2, cho: false });
-        sfxBurst(0.2, 900, 260, 0.1);
+        salta_();
         return;
       }
       if (Math.abs(S.b) > 1 || S.d > L - 1.1) {
         if (Math.abs(S.b) <= 1) S.b = S.sal;
-        Object.assign(S, { f: 3, t: 0, y: alto(S.d), vy: 0.8, vx: S.v * 0.6, lat: 0 });
+        Object.assign(S, { f: 3, t: 0, y: alto(S.d), vy: 0.9, vx: S.v * 0.6, lat: 0 });
+        med.hidden = true;
+        say('¡SALTA!', 'fall', 0.8);
         sfxBurst(0.25, 1500, 300, 0.12);
       }
       return;
     }
-    S.vy -= 9.8 * dt;
+    if (S.f === 3 && hit && S.t < 0.75) salta_();   // aún puede tirarse a por ella
+    S.vy -= G * dt * (S.f === 3 && S.t < 0.6 ? 0.4 : 1);   // al perder pie hay un momento para reaccionar
     S.y += S.vy * dt;
     S.d += S.vx * dt;
     if (S.f === 2) {   // de cabeza a por la bandera
@@ -484,7 +510,7 @@ const CUCANA = (() => {
       }
       if (S.fuera || S.gana) S.lat += S.sal * 1.1 * dt;
     } else {   // se cae
-      S.lat += Math.sign(S.b) * 2 * dt;
+      S.lat += Math.sign(S.b) * (S.t < 0.6 ? 0.7 : 2) * dt;
       S.th = 0.5 * S.t;
     }
     [R.x, R.z] = en(S.d, S.lat);
@@ -500,15 +526,18 @@ const CUCANA = (() => {
   function pon(t) {
     const dt = clamp(t - wkLast, 0, 0.05);
     wkLast = t;
-    const f = S.f, ro = f === 1 ? S.b * 0.45 : f === 3 ? Math.sign(S.b) * (0.45 + 1.7 * S.t) : S.fuera ? S.sal * Math.min(1.4, (S.t - 0.5) * 2) : 0;
-    coloca(riderRoot, R.x, R.y + (f === 0 ? 0.02 : 0), R.z, R.h, f > 1 ? S.th : 0, ro);
+    const f = S.f, ro = f === 1 ? S.b * 0.45 : f === 3 ? Math.sign(S.b) * (0.45 + (S.t < 0.6 ? 0.8 * S.t : 1.7 * S.t - 0.54)) : S.fuera ? S.sal * Math.min(1.4, (S.t - 0.5) * 2) : 0;
+    coloca(riderRoot, R.x, R.y, R.z, R.h, f === 2 || f === 3 ? S.th : 0, ro);
     inner.position.y = -0.9;
     trick.rotation.set(0, 0, 0);
     body.rotation.y = Math.PI / 2;
     bodyLie(body, 0);
     riderRoot.updateMatrixWorld(true);
     if (HUMAN) {
-      if (f < 2) corre(HUMAN, f ? S.v : 0, S.gait, f ? S.b : 0.15 * Math.sin(t * 2), t);
+      if (f === 0 || f === 4) {
+        Object.assign(W, { sp: f ? S.v : S.t < S.T ? 4 : 0, gait: S.gait, cr: 0 });
+        poseWalk(W, HUMAN, 'kite', t);
+      } else if (f < 2) corre(HUMAN, S.v, S.gait, S.b, t);
       else if (f === 2 && !S.fuera) tira(HUMAN, t);
       else cae(HUMAN, t, S.t);
     }
@@ -549,10 +578,10 @@ const CUCANA = (() => {
     if (quien === 'yo' && WK.ph !== 'nado' && WK.ph !== 'cucana') quien = null;
     ondea(t, quien === 'yo' ? HUMAN && { h: HUMAN, inn: riderRoot } : quien);
   }
-  return { S, L, A, B, en, alto, canto, ESC, cola, letrero, pulsa, paso, pon, tick, BOT, plan, g, cerca, coloca, quien: () => quien, N, TU };
+  return { espera: () => S.f === 4 && !libre && S.t < 9, INI, S, L, A, B, en, alto, canto, ESC, cola, letrero, pulsa, paso, pon, tick, BOT, plan, g, cerca, coloca, quien: () => quien, N, TU };
 })();
 window.__CUC = CUCANA;
 ACT.cucana = {   // su ficha (actividades.js)
-  paso: CUCANA.paso, pon: CUCANA.pon, cam: 5.6, ojos: () => R.y + 1.25, mando: 'EQUILIBRIO', bajar: () => CUCANA.S.f === 1 ? '¡LÁNZATE!' : '', accion: 'CORRER', musica: 'fiesta', sinMaterial: true,
-  marcador() { $('spd').innerHTML = CUCANA.S.f === 0 && CUCANA.S.t > 0.9 ? 'ESPERA TU TURNO' : 'LA CUCAÑA'; puntos(); },
+  paso: CUCANA.paso, pon: CUCANA.pon, cam: 5.6, ojos: () => R.y + 1.25, mando: () => CUCANA.S.f % 4 ? 'EQUILIBRIO' : 'MOVER', bajar: () => CUCANA.S.f % 4 ? CUCANA.S.f === 2 ? '' : 'SALTAR' : 'SALIR', accion: 'CORRER', musica: 'fiesta', sinMaterial: true,
+  marcador() { $('spd').innerHTML = CUCANA.espera() ? 'ESPERA TU TURNO' : 'LA CUCAÑA'; puntos(); },
 };

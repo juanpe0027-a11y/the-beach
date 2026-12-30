@@ -707,17 +707,23 @@ async function espigon() {
   }
   // la cucaña: sin equilibrio se cae; equilibrándose se llega, y lanzándose se coge la bandera
   await js(`landAt(...CUCANA.en(-.6))`); await espera(5500);
-  di(await js(`return CUCANA.letrero()==='SUBIR AL PALO'`), 'al pie del palo pone subir'); await boton();
-  di(await hasta(`WK.ph==='cucana'`, 2000), 'se sube al palo'); await js('IN.btn.jump=true');
+  di(await js(`return CUCANA.letrero()==='JUGAR A LA CUCAÑA'`), 'junto al palo pone jugar'); await boton();
+  di(await hasta(`WK.ph==='cucana'`, 2000), 'entra a jugar');
+  di(await hasta(`CUCANA.S.f===4&&Math.abs(CUCANA.S.d-CUCANA.INI)<.1`, 4000), 'se coloca enfrente del palo'); await js('IN.btn.jump=true');
+  di(await hasta(`CUCANA.S.f===1`, 12000), 'corriendo se sube al palo');
   di(await hasta(`WK.ph!=='cucana'`, 26000), 'sin guardar el equilibrio, al agua'); await js('IN.btn.jump=false');
   let g = 0; const dd = [];
   for (let i = 0; i < 4; i++) {
     await js(`setPh('free');R.state='walk';landAt(...CUCANA.en(-.6))`); await espera(900); await boton();
-    await js(`window.__s0=R.score;window.__eq=setInterval(()=>{const S=CUCANA.S;if(WK.ph!=='cucana'||S.f!==1)return;IN.btn.jump=true;IN.L.x=clamp(-S.b*2.6-S.vb*.7,-1,1);if(S.d>CUCANA.L-3.4)IN.btn.exit=true},150)`);
+    await js(`window.__s0=R.score;window.__eq=setInterval(()=>{const S=CUCANA.S;if(WK.ph!=='cucana')return;IN.btn.jump=true;if(S.f!==1)return;IN.L.x=clamp(-S.b*2.6-S.vb*.7,-1,1);if(S.d>CUCANA.L-3.4)IN.btn.exit=true},150)`);
     await hasta(`WK.ph!=='cucana'`, 26000); if (await js('return R.score>=__s0+500')) g++; dd.push(await js('return CUCANA.S.d.toFixed(1)'));
     await js('clearInterval(__eq);IN.btn.jump=IN.btn.exit=false;IN.L.x=0');
   }
   di(g > 0, 'con equilibrio y lanzándose, se coge la bandera', g + ' de 4: ' + dd.join(' '));
+  // perder pie cerca de la punta y saltar entonces
+  await js(`setPh('free');R.state='walk';landAt(...CUCANA.en(-.6))`); await espera(900); await boton(); await hasta('CUCANA.S.f===4', 4000);
+  await js(`window.__s0=R.score;Object.assign(CUCANA.S,{f:1,d:CUCANA.L-3.6,v:3,b:.98,vb:3})`); await hasta('CUCANA.S.f===3', 3000); await espera(150); await js('IN.btn.exit=true');
+  di(await hasta('R.score>=__s0+500', 3000), 'si se cae y salta, llega a la bandera'); await js('IN.btn.exit=false');
   // pescar desde el camino
   await js(`setPh('free');{const e=ESPIGON.EJE.en(ESPIGON.INI+100,11),f=ESPIGON.EJE.en(ESPIGON.INI+100,20);landAt(...e);R.h=WK.cy=Math.atan2(f[1]-e[1],f[0]-e[0])}`);
   di(await hasta(`!document.getElementById('bPti').hidden`, 4000), 'en el camino sale el botón de pescar'); await js(`document.getElementById('bPti').click()`); await espera(400);
