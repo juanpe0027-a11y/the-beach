@@ -152,7 +152,7 @@ function updateKite(dt) {
   KITE.tilt = lerp(KITE.tilt || 0, tilt, clamp(dt * 3, 0, 1));   // la barra entra poco a poco: sin tirones
   // giro del morro: progresivo con la barra; en el kiteloop da la vuelta entera
   KITE.psi += KITE.tilt * (1.8 + 0.5 * R.power) * dt;
-  const pot = R.state === 'air' && GAME.running && (RAL.potencia() || TRUCO.potencia());   // en los trucos con tirón la cometa baja delante y tira de frente
+  const pot = R.state === 'air' && GAME.running && (R.air && R.air.lp ? TRUCO.potencia() : RAL.potencia() || TRUCO.potencia());   // en los trucos con tirón la cometa baja delante y tira de frente
   if (KITE.loop > 0) { KITE.loop = Math.max(0, KITE.loop - dt / 1.3); KITE.psi += sd * TAU / 1.3 * dt; }
   // velocidad: corre en el centro de la ventana y se para en el borde
   const HP = Math.PI / 2, e0 = Math.hypot(KITE.kx, KITE.el / HP);

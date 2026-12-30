@@ -2,38 +2,30 @@
 // =====================================================================================
 //  QUITARSE LA TABLA en el aire con el kite: pasarla por la espalda, lanzarla, enseñarla o volar tumbado con ella en la mano
 // =====================================================================================
-//  Se mantiene TABLA (T en el teclado) y sale de los pies; al soltar se vuelve a calzar. Deslizando el dedo al empezar se elige cuál:
-//  sin deslizar, por la espalda (de una mano a la otra; si se aguanta, vuelve) · arriba, Superman · a un lado, al aire · abajo, en la mano.
+//  Lo elige circulo.js (el círculo a un lado y la barra): por la espalda (de una mano a la otra; si se aguanta, vuelve), Superman, al aire o en
+//  la mano. Mientras se aguanta está fuera; al soltar se vuelve a calzar. Con un toque se hace una vez entera.
 //  Hay que tenerla puesta antes de tocar el agua: con ella en la mano es caída. Con un agarre no se puede, y al revés.
 //  El estado va en R.air.tf = { k: cuál, f: cuánto está fuera (0 a 1), u: por dónde va, n: veces, t: aguantado }. Lo usan trucos.js
 //  (vuela y cuenta), postura.js (cuerpo, tabla y pies) y sala.js (st.tf: así lo ven también los demás).
 const TABF = (() => {
-  const SACA = 0.4, CALZA = 0.42, AIRE = 1.75;
+  const SACA = 0.4, CALZA = 0.42;
   // [nombre, segundos de cada vez, puntos, lo que pone el botón]
   const CUAL = [
     ['Por la espalda', 0.9, 520, 'ESPALDA'], ['Superman', 0.4, 460, 'SUPERMAN'],
     ['Tabla al aire', 0.9, 560, 'AL AIRE'], ['Board-off', 0.35, 300, 'EN LA MANO'],
   ];
-  const AG = { on: false, dx: 0, dy: 0 }, M = new T.Matrix4(), q0 = new T.Quaternion(), q1 = new T.Quaternion();
+  const M = new T.Matrix4(), q0 = new T.Quaternion(), q1 = new T.Quaternion();
   const X = V3(), Y = V3(), Z = V3(), P = V3(), v = V3(), w = V3();
-  let puesta = true, btn = null, visto = '';
+  let puesta = true;
   const suave = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
-  const pulsa = () => AG.on || !!IN.kb.KeyT;
-  function cual() {
-    const x = AG.on ? AG.dx / 20 : 0, y = AG.on ? -AG.dy / 20 : (IN.kb.ArrowUp ? 1 : 0) - (IN.kb.ArrowDown ? 1 : 0), l = AG.on ? x : (IN.kb.ArrowRight ? 1 : 0) - (IN.kb.ArrowLeft ? 1 : 0);
-    if (Math.hypot(l, y) < 1) return 0;
-    return Math.abs(l) > Math.abs(y) ? 2 : y > 0 ? 1 : 3;
-  }
   const veces = k => k === 0 || k === 2;   // los que se repiten si se aguanta
 
   // ---- en el aire, en cada fotograma
-  function vuela(A, dt) {
-    const quiere = pulsa() && !A.ag; let s = A.tf;
-    if (!pulsa()) A.tfLibre = true;
-    if (!s) { if (!quiere || !A.tfLibre || A.t < 0.12 || A.giro || A.lp || A.ra) return; if (A.falta < AIRE) { A.tfLibre = false;
-      say('FALTA ALTURA', 'info', 0.7);
-      return; } s = A.tf = { k: cual(), f: 0, u: 0, n: 0, t: 0, e: 0 }; A.tfLibre = false; sfxBurst(0.12, 1400, 500, 0.12); }
-    s.e += dt; if (quiere && s.e < 0.15) s.k = cual();
+  function saca(A, k) { A.tf = { k, f: 0, u: 0, n: 0, t: 0, e: 0 }; sfxBurst(0.12, 1400, 500, 0.12); }
+  function vuela(A, dt, dedo) {   // dedo: sigue aguantando
+    const s = A.tf; if (!s) return; s.e += dt;
+    const quiere = dedo || !s.sale && (s.f < 1 || !veces(s.k) && s.t < 0.4 || veces(s.k) && s.u < 0.36); if (!quiere) s.sale = true;
+      // un toque: una vez entera
     const paso = dt / CUAL[s.k][1];
     if (quiere) {
       s.f = Math.min(1, s.f + dt / SACA); if (s.f < 1) return;
@@ -158,22 +150,5 @@ const TABF = (() => {
   const net = () => { const s = R.state === 'air' && R.air && R.air.tf; return s ? [s.k, Math.round(s.f * 100) / 100, Math.round(s.u * 100) / 100] : null; };
   const lee = a => a ? { k: CUAL[a[0]] ? a[0] : 0, f: clamp(a[1], 0, 1), u: clamp(a[2], 0, 50) } : null;
 
-  // ---- el botón
-  function monta() {
-    btn = document.createElement('button'); btn.id = 'bTf'; btn.textContent = 'TABLA'; $('hud').appendChild(btn); let p = null;
-    btn.addEventListener('pointerdown', e => {
-      e.preventDefault(); try { btn.setPointerCapture(e.pointerId); } catch (r) { /* un dedo de mentira, en las pruebas */ }
-      p = { id: e.pointerId, x: e.clientX, y: e.clientY }; Object.assign(AG, { on: true, dx: 0, dy: 0 });
-    });
-    btn.addEventListener('pointermove', e => { if (p && e.pointerId === p.id) { AG.dx = e.clientX - p.x; AG.dy = e.clientY - p.y; } });
-    for (const n of ['pointerup', 'pointercancel']) btn.addEventListener(n, e => { if (p && e.pointerId === p.id) { p = null; AG.on = false; } });
-  }
-  function tick() {
-    if (!btn) monta();
-    const A = R.air, on = GAME.running && GAME.mode === 'kite' && R.state === 'air' && A && A.tr, s = on && A.tf;
-    const ya = s && A.falta < queda(s) + 0.4, est = !on ? '' : 'v' + (s ? ' on' : '') + (ya ? ' ya' : '') + '|' + (ya ? 'SUELTA' : s ? CUAL[s.k][3] : 'TABLA');
-    if (!on) AG.on = false; if (est === visto) return; visto = est;
-    const [c, tx] = est.split('|'); btn.className = c; if (tx) btn.textContent = tx;
-  }
-  return { CUAL, vuela, cuenta, cuerpo, aire, agarre, tabla, codo, pies, net, lee, tick, AG };
+  return { CUAL, saca, queda, vuela, cuenta, cuerpo, aire, agarre, tabla, codo, pies, net, lee };
 })();

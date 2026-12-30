@@ -4,10 +4,10 @@
 // =====================================================================================
 //  Antes cada truco era un botón y el juego cerraba la vuelta solo. Ahora la vuelta es de quien juega, y es igual en todos los deportes:
 //  - Girar con el kite y el wing: un empujón al círculo es UNA vuelta entera, lenta y redonda, que se cierra sola. De una en una: para otra se
-//    suelta y se vuelve a empujar, y si no da tiempo a acabarla antes del agua, no empieza (vuelta). Un giro y la tabla fuera, nunca a la vez.
+//    suelta y se vuelve a empujar, y si no da tiempo a acabarla antes del agua, no empieza (vuelta). En el kite, el truco lo elige circulo.js.
 //  - Girar en el surf y el wake: mantener el círculo encoge el cuerpo y gira rápido; al soltar se abre, frena y se planta si iba casi derecho. Soltar pronto es
 //    seguro pero lento (hay que tener altura); soltar tarde es pasarse. Arriba y abajo, mortal; a los lados, giro; en diagonal, los dos.
-//  - Agarre: un botón que se mantiene; deslizando el dedo se elige cuál. Agarrado se gira algo más deprisa, y hay que soltar antes de caer.
+//  - Agarre (en el wing; en el kite va en el círculo): un botón que se mantiene; deslizando el dedo se elige cuál. Agarrado se gira algo más deprisa, y hay que soltar antes de caer.
 //  - Kiteloop: la barra a un lado hasta que la cometa da la vuelta y vuelve arriba; se suelta en lo verde. Antes, se queda sin fuerza.
 //    Si se empieza alto es un megaloop: tira más y deja el cuerpo tumbado.
 //  - La tabla fuera de los pies está en tabla-fuera.js, y los trucos con la barra suelta del arnés (raley), en desenganchado.js.
@@ -69,13 +69,14 @@ const TRUCO = (() => {
   // la vuelta entera: arranca y frena poco a poco, como la de verdad
   const redonda = p => { const k = 1 / (1 - SUBE);
     return p < SUBE ? k * p * p / (2 * SUBE) : p > 1 - SUBE ? 1 - k * (1 - p) * (1 - p) / (2 * SUBE) : k * (p - SUBE / 2); };
+  const rueda = (A, s, o = A.roll) => A.giro = { o, s, a: o.a, p: 0, D: Math.min(GIRO, A.falta * 0.88) };
   function vuelta(A, g, dt) {
     let q = A.giro;
     if (!q) {
-      if (!A.gesto || A.usado === A.gesto || A.tf || A.lp || A.ra || A.t < 0.1) return;
-      A.usado = A.gesto; const o = g.r ? A.roll : A.spin;
+      if (!g || !A.gesto || A.usado === A.gesto || A.t < 0.1) return;
+      A.usado = A.gesto;
       if (A.falta < MINIMO) { say('FALTA ALTURA', 'info', 0.7); return; }
-      q = A.giro = { o, s: g.r || g.s, a: o.a, p: 0, D: Math.min(GIRO, A.falta * 0.88) };
+      q = rueda(A, g.r || g.s, g.r ? A.roll : A.spin);
     }
     q.p = Math.min(1, q.p + dt / q.D); const a = q.a + q.s * TAU * redonda(q.p);
       q.o.v = q.p < 1 ? q.s * Math.max(0.1, Math.abs(a - q.o.a) / Math.max(dt, 1e-3)) : 0; q.o.a = a;
@@ -83,27 +84,34 @@ const TRUCO = (() => {
   }
 
   // ---- kite y wing en el aire
-  function vuela(A, dt, barraX, surf) {
-    const kite = GAME.mode === 'kite', G = !!(IN.kb.KeyG || IN.kb.KeyT || IN.kb.KeyY); A.falta = SALTO.falta(surf);
+  function vuela(A, dt, barraX, surf, barraY) {
+    const kite = GAME.mode === 'kite', G = !!IN.kb.KeyG; A.falta = SALTO.falta(surf);
     if (!A.tr) Object.assign(A, { tr: true, roll: eje(), spin: eje(), libre: false, gesto: null, grabs: [], ag: null, lp: null, vueltas: 0, loops: 0, bLibre: false, vt: 0 });
-    const x = IN.R.x + tecla('KeyE', 'KeyQ') + (G ? 0 : tecla('ArrowRight', 'ArrowLeft'));
-    const y = IN.R.y + tecla('KeyW', 'KeyS') + (G ? 0 : tecla('ArrowUp', 'ArrowDown')), g = gesto(A, x, y);
-    const cg = A.grab > 0.7; vuelta(A, Math.abs(y) >= Math.abs(x) ? { r: g.r || Math.sign(y), s: 0 } : { r: 0, s: g.s || -Math.sign(x) }, dt);
+    const bx = clamp(barraX + (IN.kb.KeyL ? 1 : 0), -1, 1), cg = A.grab > 0.7;
+    if (kite) { CIRC.vuela(A, dt, bx, barraY || 0); vuelta(A, null, dt); } else {
+      const x = IN.R.x + tecla('KeyE', 'KeyQ') + (G ? 0 : tecla('ArrowRight', 'ArrowLeft'));
+      const y = IN.R.y + tecla('KeyW', 'KeyS') + (G ? 0 : tecla('ArrowUp', 'ArrowDown')), g = gesto(A, x, y);
+      vuelta(A, Math.abs(y) >= Math.abs(x) ? { r: g.r || Math.sign(y), s: 0 } : { r: 0, s: g.s || -Math.sign(x) }, dt);
+    }
     // el agarre: cuenta lo que se aguanta
-    const quiere = agarra() && !A.tf && !A.ra; if (quiere && !A.ag) A.ag = { k: cual(), t: 0 }; else if (quiere && A.ag.t < 0.15) A.ag.k = cual();
+    const cg0 = kite ? CIRC.agarra(A) : agarra() && cual(), quiere = !!cg0;
+    if (quiere && !A.ag) A.ag = { k: cg0, t: 0 }; else if (quiere && A.ag.t < 0.15) A.ag.k = cg0;
     A.grab = lerp(A.grab, quiere ? 1 : 0, clamp(dt * 6, 0, 1));
     if (A.ag) { if (quiere) { if (cg) A.ag.t += dt; } else { guarda(A); A.ag = null; } }
     if (A.ag) A.agK = A.ag.k;
-    { const e = ESTILO[A.agK] || [0, 0], k = A.grab, q = clamp(dt * 6, 0, 1), v = !kite || A.giro || A.lp || A.ra || A.falta < 0.6 ? 0 : 1, l = v * (1 - k) * (1 - (A.tf ? A.tf.f : 0));
+    { const e = ESTILO[A.agK] || [0, 0], k = A.grab, q = clamp(dt * 6, 0, 1), v = !kite || A.giro || A.lp && !A.lp.auto || A.ra || A.falta < 0.6 ? 0 : 1, l = v * (1 - k) * (1 - (A.tf ? A.tf.f : 0));
       A.tx = lerp(A.tx || 0, e[0] * k * v + SUELTO[0] * l, q); A.tz = lerp(A.tz || 0, e[1] * k * v + SUELTO[1] * l, q); }
-    if (kite) { TABF.vuela(A, dt); RAL.vuela(A, dt); if (A.t < 0.3) A.y0 = Math.min(A.y0 ?? 1e9, R.y); }
-    if (kite) bucle(A, dt, clamp(barraX + (IN.kb.KeyL ? 1 : 0), -1, 1));
-    A.tum = lerp(A.tum || 0, A.lp && A.lp.mega ? smooth(0.3, 0.5, A.lp.f) * (1 - smooth(0.8, 1, A.lp.f)) : 0, clamp(dt * 7, 0, 1));
+    if (kite) { TABF.vuela(A, dt, CIRC.sujeta(A, 'tf')); RAL.vuela(A, dt); if (A.t < 0.3) A.y0 = Math.min(A.y0 ?? 1e9, R.y); }
+    if (kite) bucle(A, dt, bx);
+    A.tum = lerp(A.tum || 0, A.lp && A.lp.mega && !A.lp.auto ? smooth(0.3, 0.5, A.lp.f) * (1 - smooth(0.8, 1, A.lp.f)) : 0, clamp(dt * 7, 0, 1));
       // el tirón lo deja tumbado
     A.falta = SALTO.falta(surf); A.vt = Math.max(A.vt, A.falta);
   }
   const guarda = A => { if (A.ag && A.ag.t > 0.3) A.grabs.push({ k: A.ag.k, t: A.ag.t }); };
 
+  // un truco del círculo con la barra girada: la cometa da una vuelta sola a la vez. mudo: el nombre del truco ya lo dice (S-Loop, KGB)
+  function enlaza(A, s, mudo) { A.lp ||= { f: 0, s, n: 0, tiron: false, mega: R.y - A.y0 > MEGA }; Object.assign(A.lp, { auto: true, mudo });
+    A.bLibre = false; }
   // el kiteloop: lp.f es la parte de la vuelta que lleva la cometa
   function bucle(A, dt, x) {
     const l = A.lp;
@@ -113,9 +121,14 @@ const TRUCO = (() => {
         f: 0, s: Math.sign(x), n: 0, tiron: false, mega: R.y - A.y0 > MEGA };
       return;
     }
-    l.f += dt / VUELTA;
+    if (l.auto && A.ra) { const p = A.ra.p, q = p / 0.35; l.f = Math.max(l.f, p < 0.35 ? 0.5 * q * q * (3 - 2 * q) : 0.5 + 0.5 * (p - 0.35) / 0.55);
+      } else l.f += dt / VUELTA;
     if (l.f > 0.4 && !l.tiron) {   // abajo del todo la cometa pega el tirón
       l.tiron = true; R.vy += 2.5; R.v += l.mega ? 5 : 3; A.lift += 0.25; sfxBurst(0.3, 700, 200, 0.2); say(l.n ? '¡OTRA VUELTA!' : '¡TIRÓN!', 'info', 0.7);
+    }
+    if (l.auto) {   // se cierra sola
+      if (l.f >= 1) { A.lp = null; A.bLibre = false; A.loops++; if (!l.mudo) { A.vueltas++; if (l.mega) A.megas = (A.megas || 0) + 1; } }
+      return;
     }
     if (Math.abs(x) > 0.5 && Math.sign(x) === l.s) { if (l.f > V1) { l.n++; A.vueltas++; l.f -= 1; l.tiron = false; } return; }
     A.lp = null; A.bLibre = false;   // para otra, primero al centro
@@ -126,14 +139,14 @@ const TRUCO = (() => {
   }
   // para updateKite: el camino de la cometa en el loop, un círculo que baja delante de ti hasta casi el agua y vuelve arriba
   function potencia() {
-    const l = S.on && R.air && R.air.lp; if (!l) return null; const a = TAU * l.f, r = l.mega ? 0.58 : 0.48;
+    const l = S.on && R.air && R.air.lp; if (!l) return S.on && R.air && R.air.tr ? CIRC.cometa() : null; const a = TAU * l.f, r = l.mega ? 0.58 : 0.48;
     return { x: l.s * 0.5 * Math.sin(a), el: 0.74 + r * Math.cos(a), k: 9, psi: Math.atan2(l.s * 0.5 * Math.cos(a), -r / 1.57 * Math.sin(a)) };
   }
 
   // para la cámara: de 0 a 1, cuánto acercarse
   let zoom = 0;
   function cerca(dt) {
-    const A = R.state === 'air' && S.on ? R.air : null, si = A && A.tr && !A.lp && (A.roll.v || A.spin.v || A.grab > 0.2 || A.tf || A.ra);
+    const A = R.state === 'air' && S.on ? R.air : null, si = A && A.tr && (!A.lp || A.lp.auto) && (A.roll.v || A.spin.v || A.grab > 0.2 || A.tf || A.ra);
     zoom = lerp(zoom, si ? 1 : 0, 1 - Math.exp(-dt * (si ? 5 : 3))); return zoom;
   }
 
@@ -153,7 +166,7 @@ const TRUCO = (() => {
     if (A.vueltas) { N.push(VECES[Math.min(A.vueltas, 4)] + (A.megas ? 'Megaloop' : 'Kiteloop'));
       pts += A.vueltas * 400 + (A.megas || 0) * 300 + (A.vueltas - 1) * 300; }
     for (const g of A.grabs) { N.push(AGARRES[g.k][0] + (g.t > 1 ? ' largo' : '')); pts += 150 + Math.min(g.t, 2) * 130 + AGARRES[g.k][4]; }
-    const f = TABF.cuenta(A, N); pts += f.pts; if (f.mal > peor) peor = f.mal; if (f.mal > 1) por = 'aún tenías la tabla en la mano: suelta TABLA antes';
+    const f = TABF.cuenta(A, N); pts += f.pts; if (f.mal > peor) peor = f.mal; if (f.mal > 1) por = 'aún tenías la tabla en la mano: suelta el círculo antes';
     const u = RAL.cuenta(A, N); pts += u.pts; if (u.mal > peor) peor = u.mal; if (u.mal > 1) por = 'el raley aún no había acabado: empiézalo antes';
     pts += (A.roll.limpias + A.spin.limpias + A.loops) * 80; pts *= 1 + 0.2 * Math.max(0, N.length - 1);
     pegado = !!(A.libre && A.gesto);   // el dedo sigue en el círculo desde el truco: que no cambie el rumbo al caer
@@ -186,7 +199,7 @@ const TRUCO = (() => {
   }
   const brilla = () => { if (!D) return; sfxThump(420, 0.12, 0.1); for (const c of [$('stR'), $('stL')]) { c.classList.remove('clav'); void c.offsetWidth; c.classList.add('clav'); } };
   function tick() {
-    TABF.tick(); RAL.tick();
+    CIRC.tick();
     if (!D) {
       D = { R: medidor($('stR')), L: medidor($('stL')), n: {} };
       const b = document.createElement('button'); b.id = 'bAg'; b.textContent = 'AGARRE'; $('hud').appendChild(b); D.b = b;
@@ -207,7 +220,7 @@ const TRUCO = (() => {
       const o = A.roll.v ? A.roll : A.spin.v ? A.spin : A.roll.a && !A.spin.a ? A.roll : A.spin;
       pinta(D.R, o, TAU, A.falta / (A.vt || 1), true);
       const w = A.ag ? AGARRES[A.ag.k][0].toUpperCase() : 'AGARRE'; if (D.b.textContent !== w) { D.b.textContent = w; D.b.classList.toggle('largo', w.length > 7); }
-      const l = A.lp, on = !!l; if (D.e.hidden === on) D.e.hidden = !on;
+      const l = A.lp, on = !!l && !l.auto; if (D.e.hidden === on) D.e.hidden = !on;
       if (on) {
         const f = l.f / V1, ya = l.f >= V0; D.e.style.setProperty('--f', clamp(f, 0, 1).toFixed(3)); D.e.classList.toggle('ya', ya);
         const h = ya ? 'SUELTA LA BARRA' : 'AGUANTA LA BARRA'; if (D.e.lastChild.textContent !== h) D.e.lastChild.textContent = h;
@@ -215,5 +228,5 @@ const TRUCO = (() => {
     }
     if (ola) { const o = q.flip_.v ? q.flip_ : q.spin_; pinta(D.L, o, o === q.flip_ ? TAU : Math.PI, q.queda); }
   }
-  return Object.assign(S, { eje, gira, verde, gesto, torcido, vuela, cuenta, potencia, cerca, suelto, tick, brilla, agarra, AG, VEL, viaje, medidor, pinta });
+  return Object.assign(S, { rueda, enlaza, eje, gira, verde, gesto, torcido, vuela, cuenta, potencia, cerca, suelto, tick, brilla, agarra, AG, VEL, viaje, medidor, pinta });
 })();

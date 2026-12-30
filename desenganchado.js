@@ -3,44 +3,37 @@
 //  LOS TRUCOS DESENGANCHADO: el raley y sus cinco variantes, como en el vídeo que mandó Juanpe
 // =====================================================================================
 //  Se suelta el lazo del arnés y la cometa te estira entero: el cuerpo en horizontal, los brazos hacia la barra y la tabla arriba, detrás de
-//  la espalda. Un toque a RALEY (Y en el teclado) y el truco se hace solo, de una vez y sin prisa; deslizando el dedo se elige cuál:
-//  sin deslizar, Blind Judge (cae de espaldas) · a un lado, 313 (vuelta entera pasándose la barra) · al otro, Front to Blind ·
-//  arriba, Front Mobe (mortal adelante y vuelta con pase de barra) · abajo, Back Mobe (lo mismo, hacia atrás).
+//  la espalda. El truco se hace solo, de una vez y sin prisa. Cuál, lo elige circulo.js con el círculo y la barra:
+//  Raley (tumbarse y volver) · Blind Judge (cae de espaldas) · Handle Pass 313 (vuelta entera pasándose la barra) · Front to Blind ·
+//  Front Mobe (mortal adelante y pase de barra) · Back Mobe (hacia atrás) · S-Loop y KGB, con la cometa dando la vuelta a la vez.
 //  Los que caen de espaldas acaban en el agua: media vuelta más, con la barra por detrás, y a navegar (R.pasa).
 //  El estado va en R.air.ra = { k: cuál, p: por dónde va (0 a 1) }. Lo usan trucos.js, fisica.js (el giro), postura.js y sala.js (st.ra).
 const RAL = (() => {
   // [nombre, puntos, mortal (−1 adelante, 1 atrás), cuánto gira de pie, cuándo empieza a girar, lo que pone el botón]
   const CUAL = [
-    ['Blind Judge', 700, 0, Math.PI, 0.54, 'BLIND JUDGE'], ['313', 900, 0, TAU, 0.46, '313'], ['Front Mobe', 1150, -1, TAU, 0.52, 'FRONT MOBE'],
+    ['Blind Judge', 700, 0, Math.PI, 0.54, 'BLIND JUDGE'], ['Handle Pass 313', 900, 0, TAU, 0.46, '313'], ['Front Mobe', 1150, -1, TAU, 0.52, 'FRONT MOBE'],
     ['Back Mobe', 1150, 1, TAU, 0.52, 'BACK MOBE'], ['Front to Blind', 950, -1, Math.PI, 0.6, 'FRONT TO BLIND'],
+    ['Raley', 450, 0, 0, 0.5, 'RALEY'], ['S-Loop', 1100, -1, 0, 0.5, 'S-LOOP'], ['KGB', 1450, 1, TAU, 0.52, 'KGB'],
   ];
   const LARGO = 2.05, MINIMO = 1.85, TUMBA = 1.42, PASE = 0.85;   // segundos del truco, aire que hace falta, cuánto se tumba y la media vuelta en el agua
-  const HP2 = Math.PI / 2, AG = { on: false, dx: 0, dy: 0 }, M = new T.Matrix4(), q0 = new T.Quaternion(), EX = V3(1, 0, 0), v = V3(), w = V3(), F = V3();
-  let btn = null, visto = '', movida = false;
+  const HP2 = Math.PI / 2, M = new T.Matrix4(), q0 = new T.Quaternion(), EX = V3(1, 0, 0), v = V3(), w = V3(), F = V3();
+  let movida = false;
   const S5 = x => { x = clamp(x, 0, 1); return x * x * x * (x * (6 * x - 15) + 10); };   // arranca y frena sin golpes
-  const tramo = (p, a, b) => S5((p - a) / (b - a)), pulsa = () => AG.on || !!IN.kb.KeyY;
+  const tramo = (p, a, b) => S5((p - a) / (b - a));
   // cómo va el cuerpo: tumba (0 de pie, 1 en horizontal), mortal y giro de pie, en radianes
   function donde(s, o = {}) {
     const c = CUAL[s.k], m = c[2]; if (s.w) { o.e = o.r = 0; o.g = Math.PI * (1 + S5(s.p)); return o; }
-    o.e = m ? tramo(s.p, 0, 0.2) * (1 - tramo(s.p, 0.3, 0.55)) : tramo(s.p, 0, 0.27) * (1 - tramo(s.p, 0.46, c[3] === TAU ? 0.74 : 0.88));
+    o.e = m ? tramo(s.p, 0, 0.2) * (1 - tramo(s.p, 0.3, 0.55)) : tramo(s.p, 0, 0.27) * (1 - tramo(s.p, 0.46, c[3] === Math.PI ? 0.88 : 0.74));
     o.r = m * TAU * tramo(s.p, 0.16, 0.74); o.g = c[3] * tramo(s.p, c[4], 0.95); return o;
-  }
-  function cual() {
-    const x = AG.on ? AG.dx / 20 : (IN.kb.ArrowRight ? 1 : 0) - (IN.kb.ArrowLeft ? 1 : 0), y = AG.on ? -AG.dy / 20 : (IN.kb.ArrowUp ? 1 : 0) - (IN.kb.ArrowDown ? 1 : 0);
-    if (Math.hypot(x, y) < 1) return 0; return Math.abs(y) > Math.abs(x) ? y > 0 ? 2 : 3 : x > 0 ? 1 : 4;
   }
   const D = {};
   // en el aire, en cada fotograma. Con un truco de estos no se hace otro a la vez
+  const minimo = k => k === 5 ? 1.45 : MINIMO;
+  function empieza(A, k) { A.ra = { k, p: 0, D: Math.min(k === 5 ? 1.65 : LARGO, A.falta * 0.92) }; sfxBurst(0.16, 900, 300, 0.12); }
   function vuela(A, dt) {
-    let s = A.ra; if (!pulsa()) A.raLibre = true;
-    if (!s) {
-      if (!pulsa() || !A.raLibre || A.t < 0.1 || A.giro || A.lp || A.tf || A.ag) return; A.raLibre = false;
-      if (A.falta < MINIMO) { say('FALTA ALTURA', 'info', 0.7); return; }
-      s = A.ra = { k: cual(), p: 0, e: 0, D: Math.min(LARGO, A.falta * 0.92) }; sfxBurst(0.16, 900, 300, 0.12);
-    }
-    s.e += dt; if (s.e < 0.16 && pulsa()) s.k = cual();   // al principio aún se puede cambiar deslizando
+    const s = A.ra; if (!s) return;
     if (s.p < 1) { s.p = Math.min(1, s.p + dt / s.D); if (s.p === 1) { s.ya = true; TRUCO.brilla(); (A.ras ||= []).push(s.k);
-      if (CUAL[s.k][3] === TAU) A.ra = null; } }
+      if (CUAL[s.k][3] !== Math.PI) A.ra = null; } }
     if (!s.tiro && s.p > 0.1) { s.tiro = true; R.v += 2; sfxBurst(0.3, 700, 200, 0.2); }   // el tirón
     A.des = !!A.ra; A.tx = TUMBA * donde(s, D).e; A.tz = 0;
   }
@@ -93,20 +86,5 @@ const RAL = (() => {
   const net = () => { const s = R.state === 'air' ? R.air && R.air.ra : R.pasa; return s ? [s.k, Math.round(s.p * 100) / 100, s.w ? 1 : 0] : null; };
   const lee = a => a ? { k: CUAL[a[0]] ? a[0] : 0, p: clamp(a[1], 0, 1), w: a[2] ? 1 : 0 } : null;
 
-  function monta() {
-    btn = document.createElement('button'); btn.id = 'bRa'; btn.textContent = 'RALEY'; $('hud').appendChild(btn); let p = null;
-    btn.addEventListener('pointerdown', e => {
-      e.preventDefault(); try { btn.setPointerCapture(e.pointerId); } catch (r) { /* un dedo de mentira, en las pruebas */ }
-      p = { id: e.pointerId, x: e.clientX, y: e.clientY }; Object.assign(AG, { on: true, dx: 0, dy: 0 });
-    });
-    btn.addEventListener('pointermove', e => { if (p && e.pointerId === p.id) { AG.dx = e.clientX - p.x; AG.dy = e.clientY - p.y; } });
-    for (const n of ['pointerup', 'pointercancel']) btn.addEventListener(n, e => { if (p && e.pointerId === p.id) { p = null; AG.on = false; } });
-  }
-  function tick() {
-    if (!btn) monta(); const A = R.air, on = GAME.running && GAME.mode === 'kite' && R.state === 'air' && A && A.tr;
-    const est = !on ? '' : 'v' + (A.ra ? ' on' : '') + '|' + (A.ra ? CUAL[A.ra.k][5] : 'RALEY'); if (!on) AG.on = false; if (est === visto) return;
-      visto = est;
-    const [c, tx] = est.split('|'); btn.className = c; if (tx) btn.textContent = tx;
-  }
-  return { CUAL, vuela, giro, potencia, cuenta, cae, cuerpo, tabla, cruza, agua, net, lee, tick, AG };
+  return { CUAL, minimo, empieza, vuela, giro, potencia, cuenta, cae, cuerpo, tabla, cruza, agua, net, lee };
 })();

@@ -159,7 +159,7 @@ function updateRider(dt, S) {
       if (Math.abs(input) <= 0.45) { const tg = (o.v > 0 ? Math.ceil(o.a / step - 1e-3) : Math.floor(o.a / step + 1e-3)) * step; if ((o.v > 0 && nx >= tg) || (o.v < 0 && nx <= tg)) { o.a = tg; o.v = 0; return; } }
       o.a = nx;
     };
-    if (TRUCO.on && GAME.running) TRUCO.vuela(A, dt, S.L.x, surf);
+    if (TRUCO.on && GAME.running) TRUCO.vuela(A, dt, S.L.x, surf, S.L.y);
     else {
       turnTo(A.roll, S.R.y, TAU, 5.2);
       turnTo(A.spin, -S.R.x, GAME.mode === 'kite' ? Math.PI : TAU, 6.5);
@@ -224,7 +224,8 @@ function land(surf) {
   if (SALTO.on) {
     const q = SALTO.puntos(pts, parts.join(' + '), como, H); pts = q.pts;
     if (como === 'perfecto') { R.v = Math.max(R.v, A.v0); R.surge = 1; } else if (como === 'feo') R.v *= 0.55;
-    fin = (q.mult > 1 ? ' · x' + q.mult : '') + (q.rep < 1 ? ' · REPETIDO' : '') + (como === 'perfecto' ? '<br>ATERRIZAJE PERFECTO' : como === 'feo' ? '<br>ATERRIZAJE FEO' : '');
+    const cae = GAME.mode === 'kite' && tr && como !== 'feo' ? CIRC.toca(A) : '';   // con la barra tirada o empujada
+    fin = (cae ? ' · ' + cae : '') + (q.mult > 1 ? ' · x' + q.mult : '') + (q.rep < 1 ? ' · REPETIDO' : '') + (como === 'perfecto' ? '<br>ATERRIZAJE PERFECTO' : como === 'feo' ? '<br>ATERRIZAJE FEO' : '');
   }
   SALTO.ultimo = { alto: H, pts, como, tiempo: A.t, N: parts, verde: !!A.verde };
   if (GAME.running) R.score += pts;

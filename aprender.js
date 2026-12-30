@@ -34,11 +34,15 @@ const APRENDER = (() => {
   const AGARRE = { t: 'Agarra la tabla', x: 'En el aire: mantén AGARRE y suéltalo antes de caer', m: 'bAg', g: 'mantiene', r: 'Aguanta el botón medio segundo como mínimo',
     p: c => salto(c, lleva(/Indy|Nose|Tail|Melon|Stale/)) };
 
-  const TABLA = { t: 'Pásate la tabla por la espalda', x: 'En el aire: mantén TABLA y suéltalo antes de caer', m: 'bTf', g: 'mantiene',
-    r: 'Salta alto y suelta en cuanto cambie de mano', p: c => salto(c, lleva(/espalda|Superman|aire|Board/)) };
-
-  const RALEY = { t: 'Haz un raley', x: 'En el aire: toca RALEY. Deslizando el dedo eliges otro', m: 'bRa', g: 'pulsa',
-    r: 'Salta alto y tócalo nada más despegar', p: c => salto(c, lleva(/Judge|313|Mobe|Blind/)) };
+  // los trucos del kite: todos en el círculo, y la barra elige la versión (circulo.js)
+  const RALEY = { t: 'Haz un raley', x: 'En el aire: empuja el círculo hacia delante', m: 'stR', g: 'arriba',
+    r: 'Salta alto y empuja nada más despegar', p: c => salto(c, lleva(/Raley|Judge|S-Loop/)) };
+  const PASE = { t: 'Handle pass', x: 'En el aire: empuja el círculo hacia atrás', m: 'stR', g: 'abajo',
+    r: 'Necesita más altura: suelta SALTO en lo verde', p: c => salto(c, lleva(/313|Front Mobe|KGB/)) };
+  const TABLA = { t: 'Pásate la tabla', x: 'En el aire: el círculo a un lado', m: 'stR', g: 'lados',
+    r: 'Con un toque basta: se la pasa y se la calza', p: c => salto(c, lleva(/espalda|Superman|aire|Board/)) };
+  const LOOP = { t: 'Con kiteloop', x: 'En el aire: gira la barra a un lado y empuja el círculo', m: 'dos', g: '',
+    r: 'Los nombres del círculo cambian al mover la barra: tirada es en potencia', p: c => salto(c, lleva(/loop|KGB/i)) };
 
   const BAJASUBE = { t: 'Baja y sube', x: 'Círculo abajo para coger velocidad y arriba para volver a subir', m: 'stL', g: 'altos', r: 'Bajando se corre, subiendo se frena',
     p: c => { const q = tubo(); if (q.th < -0.35) c.b = 1; if (c.b && q.th > 0.3) c.s = 1; return (c.b ? 0.5 : 0) + (c.s ? 0.5 : 0); } };
@@ -52,7 +56,7 @@ const APRENDER = (() => {
       { t: 'Coge velocidad', x: 'Pon la cometa en la zona verde del dibujo', m: 'ventana', g: '', r: 'Mueve la barra hasta que el punto se ponga verde',
         p: (c, dt) => suma(c, dt, RUMBO.acuerdo() > 0.7 && R.v > 5, 2.5) },
       { t: 'Cambia de lado', x: 'Gira la tabla al otro lado y cruza la cometa con la barra', m: 'dos', g: '', r: 'Las dos cosas casi a la vez, y no pierdes velocidad', p: cambia },
-      VERDE, CAER, GIRO, AGARRE, TABLA, RALEY] },
+      VERDE, CAER, RALEY, PASE, TABLA, LOOP] },
     wing: { n: 'Wing', ico: 'wing', va: () => alMar('wing'), es: () => navega('wing'), pasos: [
       { t: 'Vuela', x: 'Pulsa PUMP varias veces hasta despegar del agua', m: 'bJump', g: 'pulsa', r: 'Mantén el ala en la zona verde del dibujo',
         p: (c, dt) => suma(c, dt, R.foilOn && c.t > 3, 1.5) },
