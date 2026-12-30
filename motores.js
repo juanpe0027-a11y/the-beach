@@ -16,6 +16,8 @@ const ENG_K = {
   motoc: { fire: [0, 0.5], jit: 0.07, pipe: [[118, 1, 36], [236, 0.8, 50], [440, 0.45, 84], [900, 0.24, 150], [1700, 0.08, 280]], mec: 0.12, idle: 1250, max: 9200, gears: [8, 13, 18, 23, 28], vol: 0.5, wet: 0, tick: 6 },
   ciclo: { fire: [0, 0.5], jit: 0.16, pipe: [[190, 1, 60], [390, 0.8, 84], [820, 0.5, 140], [1650, 0.2, 260]], mec: 0.1, idle: 1700, max: 6400, gears: null, vol: 0.36, wet: 0, tick: 4 },
   mini: { fire: [0, 0.5], jit: 0.13, pipe: [[230, 1, 60], [470, 0.85, 90], [980, 0.5, 150], [1900, 0.24, 280]], mec: 0.1, idle: 2300, max: 10500, gears: null, vol: 0.36, wet: 0, tick: 4 },
+  para: { fire: [0, 0.5], jit: 0.12, pipe: [[150, 1, 48], [310, 0.8, 74], [640, 0.42, 130], [1300, 0.16, 240]], mec: 0.1, idle: 1900, max: 6600, gears: null,
+    vol: 0.34, wet: 0, tick: 4 },   // el del paramotor: dos tiempos, con las vueltas que manda la potencia
   patin: { fire: [0, 0.25, 0.5, 0.75], jit: 0.01, pipe: [[640, 0.5, 60], [1280, 0.3, 90]], mec: 0.01, idle: 900, max: 5200, gears: null, vol: 0.07, wet: 0, tick: 2 },
   elec: { fire: [0, 0.25, 0.5, 0.75], jit: 0.01, pipe: [[430, 0.5, 60], [860, 0.35, 85]], mec: 0.01, idle: 700, max: 5400, gears: null, vol: 0.075, wet: 0, tick: 2 },   // un zumbido
   moto: { fire: [0, 1 / 3, 2 / 3], jit: 0.07, pipe: [[96, 1, 40], [205, 0.7, 60], [420, 0.4, 100], [840, 0.18, 190]], mec: 0.08, idle: 1500, max: 7800, gears: null, vol: 0.5, wet: 1, tick: 6 },
@@ -75,8 +77,9 @@ function sfxJeep(dt = 1 / 60) {
   if (!SFX.ctx) return; const M = MOTORES, t = SFX.ctx.currentTime, dr = WK.ph === 'drive'; if (!M.yo) { M.yo = new Motor(); M.otro = new Motor();
     const h = SFX.ctx.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = 260; const o = M.otro.p || M.otro.g; o.disconnect(); o.connect(h); h.connect(SFX.master); }   // el motor de otro, sin graves: de lejos sonaba a zumbido
   if (dr && !M.dr) { engBufs(engKind(CAR.K)); if (CAR.K.eng !== 'patin' && !CAR.K.elec && !CAR.K.muda) sfxStart(engKind(CAR.K)); } M.dr = dr;
-  if (dr && !CAR.K.muda && t > (M.on || 0) - 0.12) {   // muda: la bici no tiene motor
-    const c = groundC(CAR.x, CAR.z), hd = c === G_.TOWN || c === G_.QUAY || URB.cls(CAR.x, CAR.z) > 0; M.yo.fin = undefined; M.yo.go(engKind(CAR.K), CAR.v + ((CAR.dz || 0) * 4.5 + (CAR.K.cross && MOTOX.volando(CAR) ? 5 : 0)) * (CAR.gas || 0), CAR.K.vm[CAR.K.ski ? 0 : hd ? 0 : 2] || 15, CAR.gas || 0, hd, !CAR.onT, dt, 1, 0); } else M.yo.off();
+  const po = CAR.K.para ? PARA.de(CAR).po : 0;
+  if (dr && !CAR.K.muda && !(CAR.K.para && po < 0.02) && t > (M.on || 0) - 0.12) {   // muda: la bici no tiene motor
+    const c = groundC(CAR.x, CAR.z), hd = c === G_.TOWN || c === G_.QUAY || URB.cls(CAR.x, CAR.z) > 0; M.yo.fin = undefined; M.yo.go(engKind(CAR.K), CAR.K.para ? CAR.K.vm[0] * po : CAR.v + ((CAR.dz || 0) * 4.5 + (CAR.K.cross && MOTOX.volando(CAR) ? 5 : 0)) * (CAR.gas || 0), CAR.K.vm[CAR.K.ski ? 0 : hd ? 0 : 2] || 15, CAR.gas || 0, hd, !CAR.onT, dt, 1, 0); } else M.yo.off();
   // el más cercano de los demás: la patrulla o un amigo
   let b = null, bd = 22; const add = (K, x, z, v, gas) => { const d = Math.hypot(x - camera.position.x, z - camera.position.z); if (d < bd) { bd = d; b = { K, x, z, v, gas, d }; } };
   for (const u of UNITS) for (const c of u.cars) if (!(dr && c === CAR) && !u.hid && polOcc(c)) add(c.K, c.x, c.z, c.v, u.v > 0.5 ? 0.45 : 0);

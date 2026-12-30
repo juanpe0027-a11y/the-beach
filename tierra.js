@@ -415,6 +415,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
     if (Q[i] < -1680 && groundC(Q[i] / 4, Q[i + 1] / 4) === G_.BUILD) continue;   // en Canet, ninguno sale de un tejado
     if (enCampo(Q[i] / 4, Q[i + 1] / 4, 5 + (Q[i + 2] & 255) / 20)) continue;
     if (CLUB.campo(Q[i] / 4, Q[i + 1] / 4)) continue;   // ni en el césped del Náutico
+    if (CAMPOV.libre(Q[i] / 4, Q[i + 1] / 4)) continue;   // ni en la explanada de los paramotores
     if (MCIR.libre(Q[i] / 4, Q[i + 1] / 4, (Q[i + 2] & 255) / 40)) continue;   // ni en las calles de las minimotos
     if (TRAZO.libre(Q[i] / 4, Q[i + 1] / 4, 5 + (Q[i + 2] & 255) / 16)) continue;   // ni en el circuito de buggys
     const x = Q[i] / 4, z = Q[i + 1] / 4, r = (Q[i + 2] & 255) / 20, bush = Q[i + 2] >> 8, y = groundH(x, z), k = (i * 7 % 13) / 13;

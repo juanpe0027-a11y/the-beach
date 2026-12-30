@@ -99,7 +99,7 @@ const CTL = (() => {
   // =====================================================================================
   //  LO QUE PASA
   // =====================================================================================
-  const alVolante = () => WK.ph === 'drive' && !CAR.K.ski, montado = () => (WK.ph === 'drive' || WK.ph === 'sit' || WK.ph === 'off') && !CAR.K.ski, vel = () => montado() ? Math.abs(CAR.v) : WK.sp || 0, dJ = q => Math.hypot(R.x - q.x, R.z - q.z), pie = p => p.s === 'run' || p.s === 'hold';
+  const alVolante = () => WK.ph === 'drive' && !CAR.K.ski && !CAR.K.para, montado = () => (WK.ph === 'drive' || WK.ph === 'sit' || WK.ph === 'off') && !CAR.K.ski && !CAR.K.para, vel = () => montado() ? Math.abs(CAR.v) : WK.sp || 0, dJ = q => Math.hypot(R.x - q.x, R.z - q.z), pie = p => p.s === 'run' || p.s === 'hold';
   const cerca = (S, no) => S.cops.filter(p => p !== no && p.s === 'run').sort((a, b) => dJ(a) - dJ(b))[0] || S.cops[0], letra = p => 'ab'[p.i % 2];
   const di = (p, txt, voz, sec = 3) => { apSay(p, txt, sec); if (voz) VOZ.di(/^pol/.test(voz) ? voz.replace('pol', 'pol-' + letra(p)) : 'ctl-' + letra(p) + '-' + voz, p.s === 'seat' ? p.car : p); };
   const fase = (S, f) => { S.f = f; S.t = 0; S.sop = 0; }, LEJOS = 420, MAXCAZA = 60, cam = q => Math.hypot(camera.position.x - q.x, camera.position.z - q.z);

@@ -472,6 +472,30 @@ async function minis() {
   const cab = await hasta('CAR.wh>.5', 2500); await js(`__dedo('pointermove',205)`); const baja = await hasta('CAR.wh<.15', 2500); await js(`__dedo('pointerup',205)`);
   di(cab && baja, 'acelerando y bajando el dedo, caballito; al subirlo, baja', JSON.stringify([cab, baja])); await js(`IN.btn.gas=false;CAR.v=0;setPh('free')`);
 }
+// los paramotores: despegar de la explanada, subir y bajar, la vuelta en el borde, el golpe contra un edificio, aterrizar y que lo devuelvan; y los delfines con la moto
+const VUELA = (x, z, h, y, v, po) => `{const c=PARA.L[2];Object.assign(c,{x:${x},z:${z},h:${h},vh:${h},y:${y},v:${v},used:true,seat:1,off:false,n:(c.n||0)+1});
+  Object.assign(PARA.de(c),{m:'aire',k:1,po:${po},vy:0,ro:0,ca:0,vu:null,aire:20});CAR=c;setPh('drive');WK.press=true;IN.L.x=IN.L.y=0}`;
+async function paramotor() {
+  await js(`setPh('free');landAt(...PLACES.find(p=>p[0]==='Paramotores').slice(1))`);
+  di(await hasta(`/PARAMOTOR/.test($('bExit').textContent)`, 4000), 'al lado del paramotor pone subir'); await juega(900); await js(`IN.btn.exit=true`); await juega(200); await js(`IN.btn.exit=false`);
+  di(await hasta(`WK.ph==='drive'&&CAR.K.para`, 8000), 'te subes al carro'); await js(`IN.btn.gas=true`);
+  di(await hasta(`CAR.pm.m==='aire'&&CAR.y>9`, 16000), 'con más potencia sube la vela y despega', await js('return JSON.stringify(CAR.pm)')); await js(`IN.btn.gas=false;IN.L.y=1`);
+  const y0 = await js('return CAR.y'); await juega(3000); const y1 = await js('return CAR.y'); await js(`IN.L.y=-1;IN.btn.jump=true`); await juega(3500);
+  const y2 = await js('return CAR.y'); di(y1 > y0 + 6 && y2 < y1 - 4, 'palanca arriba sube y abajo baja', [y0, y1, y2].map(v => v.toFixed(0)).join());
+  await js(`IN.btn.jump=false;${VUELA(2250, -300, 0, 80, 20, 0.6)};window.__mx=0;window.__b=setInterval(()=>{__mx=Math.max(__mx,PARA.L[2].x)},50)`);
+  di(await hasta('Math.cos(CAR.h)<-.5', 30000) && await js('return clearInterval(__b),__mx<2470'), 'en el borde del mapa da la vuelta solo', await js('return [__mx|0,CAR.h.toFixed(1)].join()'));
+  const ed = await js(`const B=CASAS.B;let q=0;while(q<B.length){const n=B[q++],pl=B[q++]&255;let x=0,z=0;for(let i=0;i<n;i++){x+=B[q++]/10/n;z+=B[q++]/10/n}
+    if(pl>=6&&Math.abs(x)>250&&z<440&&!CANET.suyo(x,z)&&groundC(x,z)===G_.BUILD&&ALTURAS.de(x,z)>18)return [x,z]}`);
+  await js(`VID.V.v=100;${VUELA(ed[0], ed[1] - 75, 'Math.PI/2', 45, 18, 0.55)}`); await juega(6500);
+  di(await js(`return PARA.L[2].pm.m==='aire'&&VID.V.v===100&&PARA.L[2].z>${ed[1]}`), 'por encima de los edificios se pasa');
+  await js(VUELA(ed[0], ed[1] - 75, 'Math.PI/2', 15, 18, 0.5)); di(await hasta(`WK.ph==='free'&&VID.V.v<=82`, 15000), 'si chocas con un edificio, te caes y te quita vida', await js('return [WK.ph,VID.V.v].join()'));
+  await js(`VID.V.v=100;VID.V.cae=0;${VUELA(-122, 350, 'Math.PI/2', 14, 12, 0)}`);
+  di(await hasta(`CAR.pm.m==='suelo'`, 12000) && await js(`return WK.ph==='drive'&&VID.V.v===100`), 'quitando potencia, aterriza sin hacerse daño');
+  await js(`CAR.v=0;setPh('free');const q=RCG.L.find(q=>q.c===PARA.L[2]);window.__q=q;landAt(q.c.x+60,q.c.z);q.sol=44`);
+  di(await hasta(`RCG.enCasa(__q)&&!__q.v`, 60000), 'si lo dejas por ahí, alguien lo lleva a su sitio', await js(`return [__q.c.x|0,__q.c.z|0].join()`));
+  await js(`CETA.fuerza=1;{const c=CARS.find(c=>c.K.ski&&!c.agua);CAR=MOTO=c;Object.assign(c,{x:300,z:-420,h:0,vh:0,v:8,used:true,seat:1,off:false,onT:false,fold:0,n:(c.n||0)+1})}setPh('drive');IN.btn.gas=true`);
+  di(await hasta('!!CETA.V', 8000), 'los delfines vienen a jugar con la moto de agua'); await juega(4000); await js(`IN.btn.gas=false;CETA.fuerza=0;CAR.v=0;setPh('free')`);
+}
 // los buggys del circuito: subirse, saltar, el barro, la crono de tres vueltas, y el control, que los denuncia por el tubo de escape
 const enPista = (i, s, v = 0) => `setPh('free');R.state='walk';{const c=BUGGYS.L[${i}],p=TRAZO.punto(${s});
   Object.assign(c,{x:p[0],z:p[1],h:p[2],vh:p[2],v:${v},used:true,seat:1,off:false,hb:0});c.bu=null;CAR=c;BUGGYS.posa(c,-1);setPh('drive')}`;
@@ -644,7 +668,7 @@ async function muelle() {   // el muelle de tierra adentro, el tren y la puerta 
     di(ok, n, ok ? '' : "no ha pasado lo esperado: " + await js(`return [WK.ph,R.x.toFixed(0),R.z.toFixed(0),window.__MTR&&JSON.stringify(MUTREN.S)].join(' ')`));
   }
 }
-const TROZOS = { muelle, mandos, minis, buggys, motos, padel, pico, vuelve, puerto };
+const TROZOS = { paramotor, muelle, mandos, minis, buggys, motos, padel, pico, vuelve, puerto };
 return empieza();
 }
 async function mitades() {

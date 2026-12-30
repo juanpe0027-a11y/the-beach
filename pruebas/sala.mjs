@@ -108,7 +108,7 @@ async function juegan() {
     } catch (e) { nota = e.message.split('\n')[0]; }
     const err = [...A.unicos(a0).map(e => 'Ana: ' + e), ...B.unicos(b0).map(e => 'Beto: ' + e)]; if (err.length) { ok = false; nota += ' ' + err.join(' · '); } di(ok, 'Beto ve a Ana: ' + n, nota);
   }
-  if (toca('minigolf') && await A.js('return !!window.__GOL') && await B.js('return !!window.__GOL')) await minigolf(); if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('minimotos') && await A.js('return !!window.__MIN')) await minimotos(); if (toca('motocross')) await motocross(); if (toca('grua') && await A.js('return !!window.__CAR')) await puerto(); if (toca('bar') && await A.js('return !!window.__SEN') && await B.js('return !!window.__SEN')) await bar(); if (toca('voley') && await A.js('return !!window.__VOL') && await B.js('return !!window.__VOL')) await voley(); if (toca('tenis') && await A.js('return !!(window.__TEN&&TENIS.net)') && await B.js('return !!(window.__TEN&&TENIS.net)')) await tenis(); if (toca('zodiac') && await A.js('return !!window.__ZOD') && await B.js('return !!window.__ZOD')) await zodiac(); if (toca('pasajero')) await pasajero(); await limpio(A, 'Ana'); await limpio(B, 'Beto'); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
+  if (toca('minigolf') && await A.js('return !!window.__GOL') && await B.js('return !!window.__GOL')) await minigolf(); if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('minimotos') && await A.js('return !!window.__MIN')) await minimotos(); if (toca('motocross')) await motocross(); if (toca('paramotor') && await A.js('return !!window.__PMO')) await paramotor(); if (toca('grua') && await A.js('return !!window.__CAR')) await puerto(); if (toca('bar') && await A.js('return !!window.__SEN') && await B.js('return !!window.__SEN')) await bar(); if (toca('voley') && await A.js('return !!window.__VOL') && await B.js('return !!window.__VOL')) await voley(); if (toca('tenis') && await A.js('return !!(window.__TEN&&TENIS.net)') && await B.js('return !!(window.__TEN&&TENIS.net)')) await tenis(); if (toca('zodiac') && await A.js('return !!window.__ZOD') && await B.js('return !!window.__ZOD')) await zodiac(); if (toca('pasajero')) await pasajero(); await limpio(A, 'Ana'); await limpio(B, 'Beto'); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
   if (toca('aparcado') && await A.js('return !!window.__APA')) await aparcado();
   if (toca('varadero') && await A.js('return !!window.__VAR') && await B.js('return !!window.__VAR')) await varadero();
   di(!raras.size, 'los datos de la sala no han cambiado de forma', [...raras].join(' · '));
@@ -153,6 +153,19 @@ async function motocross() {
   if (vale) di(await B.js(`return __vm.va&&__vm.truco&&__vm.alto&&__vm.casco&&!__vm.sube`), 'Beto ve a Ana saltar en la moto de motocross', JSON.stringify(await B.js('return __vm')));
   await B.js('clearInterval(window.__iv)'); await A.js(`setPh('free')`); await A.juega(400);
   di(A.errores.length + B.errores.length === e0, 'la moto de motocross, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
+}
+// el paramotor: Beto ve a Ana volar, con la vela arriba, y no se le puede subir detrás
+async function paramotor() {
+  const e0 = A.errores.length + B.errores.length, vale = await B.js('return !!window.__PMO');
+  await B.js(`setPh('free');landAt(-100,360)`);
+  if (vale) await B.js(`window.__vm={y:0};clearInterval(window.__iv);window.__iv=setInterval(()=>{const c=PARA.L[1];if(!c.who||c.who!==${ANA}?.id)return;__vm.y=Math.max(__vm.y,c.m.g.position.y);
+    if(PARA.enAire(c)&&PARA.de(c).k>.8)__vm.vela=1;if(SH.cerca())__vm.sube=1},50)`);
+  await A.js(`IN.kb.KeyW=false;setPh('free');R.state='walk';{const c=PARA.L[1];Object.assign(c,{x:-110,z:390,h:-Math.PI/2,vh:-Math.PI/2,y:30,v:14,used:true,seat:1,off:false,n:(c.n||0)+1});
+    Object.assign(PARA.de(c),{m:'aire',k:1,po:.55,vy:0,vu:null,aire:9});CAR=c;setPh('drive')}`);
+  await A.juega(4000); await B.juega(500);
+  if (vale) di(await B.js('return __vm.y>20&&__vm.vela&&!__vm.sube'), 'Beto ve a Ana volar en el paramotor', JSON.stringify(await B.js('return __vm')));
+  await B.js('clearInterval(window.__iv)'); await A.js(`{const c=CAR;PARA.quita(c);c.v=0;c.x=c.home.x;c.z=c.home.z}setPh('free')`); await A.juega(400);
+  di(A.errores.length + B.errores.length === e0, 'el paramotor, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
 }
 // las minimotos: los dos a la vez, cada uno en su hueco, con la misma salida; gana quien tarda menos y los dos saben en qué puesto han quedado
 async function minimotos() {
