@@ -1268,7 +1268,7 @@ EL ÁNFORA: dónde está escondida en cada partida (partida.js), cómo se ve en 
 
 ## partida.js
 
-LAS PARTIDAS: crear una con su nombre (1 contra 1, 2 contra 2 o 4 contra 4), entrar en las que hay abiertas o con un enlace, y jugar. El juego de ahora es EL ÁNFORA (anfora.js): está escondida en el fondo del mar y gana el equipo del primero que la coge. Cada…
+LAS PARTIDAS: crear una con su nombre y cuántos entran (de 2 a 8: los equipos se hacen solos, por orden de llegada), entrar en las que hay abiertas o con un enlace, y jugar. El juego de ahora es EL ÁNFORA (anfora.js): está escondida en el fondo del mar y gana…
 
 - Ofrece: `PARTIDA` (15)
 - Lo usan: andar.js, jeep.js, policia.js, control.js, minimapa.js, inicio.js, sala.js, juego.js, viaje.js, velero.js, equipo.js, anfora.js, destinos.js, aprender.js, mejoras/mapa.js

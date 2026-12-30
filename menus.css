@@ -3781,6 +3781,18 @@ body.conpartida #iEquipo {
   flex-wrap: wrap;
   gap: 8px;
 }
+.paJ span {
+  font-weight: 700;
+}
+.paJ .bo {
+  min-width: 46px;
+  padding-inline: 0;
+  justify-content: center;
+}
+#partida h2 small {
+  margin-left: 10px;
+  font: 700 14px var(--mbody);
+}
 .paL {
   display: grid;
   gap: 7px;

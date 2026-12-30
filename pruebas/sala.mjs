@@ -400,9 +400,20 @@ async function partida() {
     await p.js(`$('nick').value='${n}';$('nick').dispatchEvent(new Event('input'))`);
   }
   await A.js(`$('iPart').children[0].click();document.querySelector('.paN').value='Los <b>del</b>|Puerto'`);
-  await pulsa(A, 'tam', 1); await foto(A, 'crear'); await pulsa(A, 'crea');
+  await pulsa(A, 'nj', 2); await foto(A, 'crear'); await pulsa(A, 'crea');
   const dentro = await A.hasta(`location.search.includes('partida=')&&window.__game&&typeof PARTIDA!=='undefined'&&PARTIDA.C&&PARTIDA.jefe()`, 60000);
-  di(dentro && await A.js('return PARTIDA.C.tam===1&&!/[<>|]/.test(PARTIDA.C.n)'), 'Ana crea una partida de 1 contra 1');
+  di(dentro && await A.js('return PARTIDA.C.tam===1&&PARTIDA.C.nj===2&&!/[<>|]/.test(PARTIDA.C.n)'), 'Ana crea una partida de 1 contra 1');
+  // de cinco, tres contra dos, y el sexto se queda fuera; con ocho, cuatro contra cuatro
+  const llena = (nj, m) => `const g='salas/kite-wing-g-'+PARTIDA.id+'/players/';NET.db.ref(g+'sala').set({ch:'sala',st:{n:'Los del Puerto',tam:${nj > 4 ? 4 : 1},nj:${nj},ab:1,f:'espera',t0:0,sem:1,r:0}});
+    for(let i=0;i<8;i++){const r=NET.db.ref(g+'kfalso'+i);${m}<=i?r.remove():r.set({ch:'leo',st:{n:'Falso'+i,e:-1,l:0,t:Date.now()+1e6+i}})}`;
+  const van = (a, b, c) => `(q=>q.L[0].length===${a}&&q.L[1].length===${b}&&q.fuera.length===${c})(PARTIDA.reparto())`;
+  await A.js(llena(5, 5));
+  const cinco = await A.hasta(van(3, 2, 1), 5000);
+  await foto(A, 'cinco');
+  await A.js(llena(8, 8));
+  di(cinco && await A.hasta(van(4, 4, 1), 5000), 'los equipos se hacen solos: de cinco, 3 contra 2; de ocho, 4 contra 4');
+  await A.js(llena(2, 0));
+  await A.hasta('PARTIDA.reparto().L[0].length===1&&PARTIDA.C.nj===2', 5000);
   await B.js(`$('iPart').children[1].click()`);
   const ve = await B.hasta(`document.querySelector('[data-p="entra"]')`, 9000); await foto(B, 'lista');
   di(ve, 'Beto la ve en la lista'); await pulsa(B, 'entra');

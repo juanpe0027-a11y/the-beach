@@ -1,17 +1,19 @@
 'use strict';
 // =====================================================================================
-//  LAS PARTIDAS: crear una con su nombre (1 contra 1, 2 contra 2 o 4 contra 4), entrar en las que hay abiertas o con un enlace, y jugar.
+//  LAS PARTIDAS: crear una con su nombre y cuántos entran (de 2 a 8: los equipos se hacen solos, por orden de llegada), entrar en las que hay abiertas o con un enlace, y jugar.
 //  El juego de ahora es EL ÁNFORA (anfora.js): está escondida en el fondo del mar y gana el equipo del primero que la coge.
 //
 //  Cada partida es otra playa: se entra recargando con ?partida=xxxxxx y sala.js se conecta a su propia sala. Así los que juegan libres no ven nada
 //  de ella (ni con una versión vieja), y todo empieza en su sitio. Lo de la partida va aparte, y con la forma que dejan las reglas de Firebase:
-//    salas/kite-wing-g-<id>/players/sala   la ficha: n nombre · tam por equipo · ab abierta · f fase · t0 salida · sem dónde está el ánfora · r ronda
+//    salas/kite-wing-g-<id>/players/sala   la ficha: n nombre · nj cuántos entran (tam, por equipo: lo que entienden las versiones de antes) · ab abierta · f fase · t0 salida · sem dónde está el ánfora · r ronda
 //    salas/kite-wing-g-<id>/players/k…     cada jugador: n · e equipo (−1, el que toque) · l listo · t cuándo entró. El primero que entró es quien empieza
 //    salas/kite-wing-g-<id>/msgs           quién la ha cogido, con la hora del servidor: gana la más temprana
 //    salas/kite-wing-partidas/players/<id> la lista de las abiertas que aún no han empezado
 // =====================================================================================
 const PARTIDA = (() => {
-  const EQ = [['ROJOS', '#ff5a4d'], ['AZULES', '#4aa8ff']], TAMS = [1, 2, 4], ABANDONO = 60000;
+  const EQ = [['ROJOS', '#ff5a4d'], ['AZULES', '#4aa8ff']], TAMS = [1, 2, 4], MAX = 8, ABANDONO = 60000;
+  const cabe = n => Math.ceil(n / 2), contra = n => `${cabe(n)} contra ${n >> 1}`, cuantos = s => Number.isInteger(s.nj) && s.nj > 1 && s.nj <= MAX ? s.nj
+    : (TAMS.includes(s.tam) ? s.tam : 1) * 2;
   const id = SALA_P, ahora = () => Date.now() + MIC.off,
     azar = n => Array.from({ length: n }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.random() * 32 | 0]).join('');
   const nodo = r => NET.db.ref('salas/kite-wing-' + r), num = (v, d = 0) => Number.isFinite(v) ? v : d,
@@ -27,8 +29,9 @@ const PARTIDA = (() => {
   // =====================================================================================
   const gente = () => Object.values(G).sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
   function reparto() {
-    const L = [[], []], fuera = [], tam = C ? C.tam : 4;
+    const L = [[], []], fuera = [], todos = C ? C.nj : MAX, tam = cabe(todos);
     for (const p of gente()) {
+      if (L[0].length + L[1].length >= todos) { fuera.push(p); continue; }
       let e = p.e === 0 || p.e === 1 ? p.e : L[0].length <= L[1].length ? 0 : 1;
       if (L[e].length >= tam) e = 1 - e;
       if (L[e].length >= tam) fuera.push(p); else L[e].push(p);
@@ -56,7 +59,7 @@ const PARTIDA = (() => {
       const d = v.val(), s = d && d.st;
       if (!s || typeof s !== 'object') return;
       if (v.key === 'sala') {
-        C = { n: corto(s.n, 18) || 'Partida', tam: TAMS.includes(s.tam) ? s.tam : 1, ab: s.ab ? 1 : 0,
+        C = { n: corto(s.n, 18) || 'Partida', tam: TAMS.includes(s.tam) ? s.tam : 1, nj: cuantos(s), ab: s.ab ? 1 : 0,
           f: ['espera', 'juega', 'fin'].includes(s.f) ? s.f : 'espera',
           t0: num(s.t0), sem: num(s.sem, 1), r: num(s.r) };
       } else if (/^k[a-z0-9]{1,15}$/.test(v.key) && Object.keys(G).length < 24) {
@@ -93,11 +96,11 @@ const PARTIDA = (() => {
     if (!C || !NET.connected) return;
     const n = nodo('partidas/players/' + id), ve = C.ab && C.f === 'espera' && jefe();
     if (!ve) { if (anuncia.ya) { anuncia.ya = ''; n.remove().catch(() => {}); } return; }
-    const q = Math.min(gente().length, C.tam * 2), k = [C.n, C.tam, q].join('|');
+    const q = Math.min(gente().length, C.nj), k = [C.n, C.nj, q].join('|');
     if (anuncia.ya === k && Date.now() - anuncia.t < 20000) return;
     if (!anuncia.ya) n.onDisconnect().remove();
     anuncia.ya = k; anuncia.t = Date.now();
-    n.set({ ch: 'partida', st: { n: C.n, tam: C.tam, q, t: ahora() } }).catch(() => {});
+    n.set({ ch: 'partida', st: { n: C.n, tam: C.tam, nj: C.nj, q, t: ahora() } }).catch(() => {});
   }
 
   // =====================================================================================
@@ -109,7 +112,7 @@ const PARTIDA = (() => {
     if (nombre) ponNombre(nombre.value);
     if (!$('nick').value.trim()) { nombre?.focus(); return; }
     if (!NET.connected) { nota('Sin conexión: prueba en un momento'); return; }
-    const i = azar(6), st = { n: n || 'Partida de ' + myName().slice(0, 7), tam: nueva.tam, ab: nueva.ab, f: 'espera', t0: 0, sem: 1, r: 0 };
+    const i = azar(6), st = { n: n || 'Partida de ' + myName().slice(0, 7), tam: TAMS.find(t => t >= cabe(nueva.nj)), nj: nueva.nj, ab: nueva.ab, f: 'espera', t0: 0, sem: 1, r: 0 };
     try { await nodo('g-' + i + '/players/sala').set({ ch: 'sala', st }); } catch (e) { nota('No se ha podido crear'); return; }
     va(i);
   }
@@ -200,7 +203,7 @@ const PARTIDA = (() => {
     const si = w.e === mio, [t, c] = EQ[w.e];
     fin.innerHTML = `<b style="color:${c}">¡GANAN LOS ${t}!</b><span></span>
       <div><button class="bo" data-p="sal">Salir</button><button class="bo si" data-p="otra">Otra partida</button></div>`;
-    fin.querySelector('span').textContent = w.n ? w.n + (C && C.tam > 1 ? ' ha cogido el ánfora' : ' tiene el ánfora') : 'El otro equipo se ha ido';
+    fin.querySelector('span').textContent = w.n ? w.n + (C && C.nj > 2 ? ' ha cogido el ánfora' : ' tiene el ánfora') : 'El otro equipo se ha ido';
     fin.hidden = false;
     sfxThump(si ? 720 : 240, 0.5, 0.3);
   }
@@ -257,7 +260,7 @@ const PARTIDA = (() => {
   // =====================================================================================
   //  LAS PANTALLAS
   // =====================================================================================
-  const nueva = { tam: 2, ab: 1 },
+  const nueva = { nj: 4, ab: 1 },
     div = (i, c, donde) => { const e = document.createElement('div'); e.id = i; if (c) e.className = c; e.hidden = true; donde.append(e); return e; };
   const el = div('partida', 'capa', document.body), fin = div('paFin', '', document.body),
     cuenta = div('paCuenta', '', document.body), chip = div('paChip', '', $('hud'));
@@ -269,14 +272,14 @@ const PARTIDA = (() => {
   function crear() {
     return cab('Crear partida') + `<label>Nombre
       <input class="paN" maxlength="18" placeholder="Los del Puerto" autocomplete="off" enterkeyhint="done"></label>${campo()}
-      <div class="paF">${TAMS.map(n => uno('tam', n, `${n} contra ${n}`)).join('')}</div>
+      <div class="paF paJ"><span>Jugadores</span>${[2, 3, 4, 5, 6, 7, 8].map(n => uno('nj', n, n)).join('')}<small>${contra(nueva.nj)}</small></div>
       <div class="paF">${uno('ab', 1, 'Abierta')}${uno('ab', 0, 'Privada')}<small>${nueva.ab ? 'Sale en «Partidas» y entra quien quiera' : 'Solo entra quien tenga tu enlace'}</small></div>
       <p><b>El ánfora</b> Está en el fondo del mar. Gana el equipo del primero que la coge.</p>
       <footer><small class="paNota"></small><button class="bo si" data-p="crea">Crear</button></footer>`;
   }
   function abiertas() {
-    const L = Object.entries(lista).filter(([, s]) => ahora() - s.t < 60000 && s.q < s.tam * 2).sort((a, b) => b[1].t - a[1].t);
-    return cab('Partidas') + `<div class="paL">${L.map(([i, s]) => `<div><b>${esc(s.n)}</b><span>${s.tam} contra ${s.tam} · ${s.q} de ${s.tam * 2}</span>
+    const L = Object.entries(lista).filter(([, s]) => ahora() - s.t < 60000 && s.q < s.nj).sort((a, b) => b[1].t - a[1].t);
+    return cab('Partidas') + `<div class="paL">${L.map(([i, s]) => `<div><b>${esc(s.n)}</b><span>${contra(s.nj)} · ${s.q} de ${s.nj}</span>
       <button class="bo si" data-p="entra" data-v="${i}">Entrar</button></div>`).join('') || '<p>Ahora mismo no hay ninguna abierta.</p>'}</div>
       <footer><small class="paNota"></small><button class="bo" data-p="nueva">Crear partida</button></footer>`;
   }
@@ -289,11 +292,11 @@ const PARTIDA = (() => {
     const { L, fuera } = reparto(), dentro = !fuera.some(p => p.id === NET.id);
     if (C.f === 'juega' && !juega) return solo('Esta partida ya ha empezado. Espera a que acabe o crea otra.');
     if (!dentro) return solo('La partida está llena.');
-    const f = falta(), carga = $('go').disabled;
-    const col = e => `<div class="paE" style="--c:${EQ[e][1]}"><h3>${EQ[e][0]}<small>${L[e].length} de ${C.tam}</small></h3>${L[e].map(p =>
-      `<div>${cara(p)}<b>${esc(p.n)}</b>${p.l ? ICO.svg('check') : '<small>…</small>'}</div>`).join('')}${L[e].length < C.tam && !L[e].some(p => p.id === NET.id)
+    const f = falta(), van = L[0].length + L[1].length, tope = cabe(C.nj), carga = $('go').disabled;
+    const col = e => `<div class="paE" style="--c:${EQ[e][1]}"><h3>${EQ[e][0]}<small>${L[e].length}</small></h3>${L[e].map(p =>
+      `<div>${cara(p)}<b>${esc(p.n)}</b>${p.l ? ICO.svg('check') : '<small>…</small>'}</div>`).join('')}${L[e].length < tope && !L[e].some(p => p.id === NET.id)
       ? `<button class="bo" data-p="eq" data-v="${e}">Ir a este equipo</button>` : ''}</div>`;
-    return cab(esc(C.n)) + campo() + `<div class="paC">${col(0)}${col(1)}</div>
+    return cab(esc(C.n) + `<small>${van} de ${C.nj} jugadores</small>`) + campo() + `<div class="paC">${col(0)}${col(1)}</div>
       <footer><button class="bo" data-p="sal">Salir</button><button class="bo" data-p="enlace">${ICO.svg('brand-whatsapp')}Invitar</button>
       <small class="paNota">${jefe() ? esc(f) : f ? esc(f) : 'Empieza ' + esc(gente()[0].n)}</small>
       <button class="bo ${yo && yo.l ? 'ya' : 'si'}" data-p="listo" ${carga ? 'disabled' : ''}>${carga ? 'Cargando…' : yo && yo.l ? 'Listo' : 'Estoy listo'}</button>
@@ -316,7 +319,7 @@ const PARTIDA = (() => {
     lista = {}; oyeLista = nodo('partidas/players');
     const f = v => {
       const s = v.val() && v.val().st;
-      if (/^[a-z0-9]{6}$/.test(v.key) && s && TAMS.includes(s.tam) && Object.keys(lista).length < 60) lista[v.key] = { n: corto(s.n, 18), tam: s.tam,
+      if (/^[a-z0-9]{6}$/.test(v.key) && s && TAMS.includes(s.tam) && Object.keys(lista).length < 60) lista[v.key] = { n: corto(s.n, 18), nj: cuantos(s),
           q: num(s.q), t: num(s.t) };
       pinta();
     };
@@ -325,7 +328,7 @@ const PARTIDA = (() => {
   function abre(v) { vista = v; pinta.h = ''; if (el.hidden) MENUS.abre('partida'); oye(v === 'abiertas'); pinta(); }
   const HACE = {
     x: () => MENUS.cierra(), nueva: () => abre('crear'), crea, sal, enlace, listo, empieza, otra,
-    tam: v => { nueva.tam = +v; pinta(); }, ab: v => { nueva.ab = +v; pinta(); }, eq: v => pon({ e: +v, l: 0 }),
+    nj: v => { nueva.nj = +v; pinta(); }, ab: v => { nueva.ab = +v; pinta(); }, eq: v => pon({ e: +v, l: 0 }),
     entra: v => { va(v); },
   };
   for (const e of [el, fin]) e.addEventListener('click', v => { const b = v.target.closest('button[data-p]'); if (b && !b.disabled) HACE[b.dataset.p](b.dataset.v); });
