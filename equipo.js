@@ -288,6 +288,7 @@ const EQUIPO = (() => {
     golf: ['golf', 'Minigolf', /^Minigolf/],
     piscina: ['swimming', 'Piscina', /^Piscina/],
     buggy: ['car-4wd', 'Buggys', /^Buggys/],
+    mini: ['motorbike', 'Minimotos', /^Carrera de minimotos/],
     cross: ['motorbike', 'Motocross', /^Motocross/],
     grua: ['crane', 'Grúas', /^Grúas/],
   };

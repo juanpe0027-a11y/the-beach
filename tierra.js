@@ -172,17 +172,58 @@ function landMat(map) {
   const FAC = {   // color de la pared y tipo de ventanas o balcones (cada textura son 4 plantas y 3 vanos)
     crema: ['#ece0c4', 'recessed'], ocre: ['#dcbf92', 'glass'], salmon: ['#d8a283', 'shutters'], blanco: ['#f1efe9', 'recessed'],
     ladrillo: ['#b9694a', 'recessed'], torre: ['#f4f3ef', 'bands'], gris: ['#d3cec4', 'shutters'], rosa: ['#efdfc6', 'rosa'], villa: ['#f0e9da', 'villa'], nave: ['#d9dcdc', 'nave'],
+    // las de las calles de las minimotos (minimotos-calles.js): con las persianas blancas de verdad
+    caravista: ['#c4875f', 'persiana'], tostado: ['#a96f52', 'persiana'], atico: ['#5d6965', 'persiana'], arena: ['#e2d3b6', 'persiana'], hormigon: ['#d2cabd', 'persiana'],
+    gresite: ['#dcd7cb', 'persiana'], pilastra: ['#e9dcc0', 'persiana'], granate: ['#e3bfa2', 'persiana'],
     ladC: ['#dccba4', 'recessed'], ladO: ['#7a4a38', 'shutters'], kios: ['#8f3d33', 'villa'], finca: ['#d8c7ab', 'finca'],   // los de la avenida (avenida.js)
   };
+  function persianas(c, kind, glass) {   // ventanas altas con la persiana a medio bajar, el marco claro y el forjado marcado
+    const roja = kind === 'granate', verde = kind === 'pilastra', PER = roja ? '#7c2220' : verde ? '#6b4f3c' : '#efeee8';
+    for (let fl = 0; fl < 4; fl++) {
+      const y = fl * 128;
+      c.fillStyle = verde || roja ? 'rgba(255,255,255,.75)' : 'rgba(60,40,28,.22)';   // el canto del forjado
+      c.fillRect(0, y + 122, 512, 6);
+      for (let k = 0; k < 3; k++) {
+        const x = k * 170.67, gr = (k + fl * 2) % 3 === 0, azul = kind === 'hormigon' && k === 1, a = azul ? 112 : gr ? 96 : 66, b = gr ? 98 : 70;
+        const x2 = x + 85 - a / 2, y2 = y + 18, dn = (b - 6) * [0.92, 0.45, 0.7, 1, 0.3, 0.8, 0.55][(k * 5 + fl * 3) % 7];
+        if (verde) {   // las pilastras verdes de arriba abajo
+          c.fillStyle = '#4f7f68';
+          c.fillRect(x - 9, y, 18, 128);
+          c.fillRect(x + 161, y, 18, 128);
+        }
+        c.fillStyle = 'rgba(0,0,0,.2)';
+        c.fillRect(x2 - 4, y2 - 3, a + 9, b + 9);
+        c.fillStyle = '#f3f1ea';
+        c.fillRect(x2 - 2, y2 - 2, a + 4, b + 4);
+        glass(x2 + 3, y2 + 3, a - 6, b - 6);
+        c.fillStyle = '#f3f1ea';
+        c.fillRect(x2 + a / 2 - 2, y2, 4, b);
+        c.fillStyle = azul ? '#4f6f92' : PER;
+        c.fillRect(x2 + 3, y2 + 3, a - 6, dn);
+        c.fillStyle = 'rgba(0,0,0,.13)';
+        for (let r = y2 + 7; r < y2 + 3 + dn; r += 4) c.fillRect(x2 + 3, r, a - 6, 1);
+        c.fillStyle = kind === 'atico' ? '#8b9894' : '#d9d2c4';   // el alféizar
+        c.fillRect(x2 - 6, y2 + b + 2, a + 12, 5);
+        if ((k * 3 + fl) % 5 !== 2) continue;
+        c.fillStyle = '#dfe0dc';   // el aire acondicionado
+        c.fillRect(x + 142, y + 84, 26, 20);
+        c.fillStyle = 'rgba(40,44,48,.55)';
+        c.beginPath();
+        c.arc(x + 152, y + 94, 7, 0, 7);
+        c.fill();
+      }
+    }
+  }
   function facade(kind) {
     const [wall, type] = FAC[kind], W = 512, cv = document.createElement('canvas'); cv.width = cv.height = IS_MOBILE ? 512 : 1024;
     const c = cv.getContext('2d', { willReadFrequently: true }), w = W, h = W; c.scale(cv.width / W, cv.width / W);
     const glass = (x, y, a, b) => { const g = c.createLinearGradient(x, y, x + a * 0.4, y + b); g.addColorStop(0, '#41576a'); g.addColorStop(0.45, '#22303b'); g.addColorStop(1, '#2f414e'); c.fillStyle = g; c.fillRect(x, y, a, b); };
     c.fillStyle = wall; c.fillRect(0, 0, w, h);
     for (let i = 0; i < 1500; i++) { c.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,255,255'},${(Math.random() * 0.045).toFixed(3)})`; const a = 1 + Math.random() * 5; c.fillRect(Math.random() * w, Math.random() * h, a, a * 2); }
-    if (kind.startsWith('lad')) { c.fillStyle = 'rgba(255,235,215,.16)'; for (let y = 0; y < h; y += 4) c.fillRect(0, y, w, 0.8); }
+    if (kind.startsWith('lad') || kind === 'caravista' || kind === 'tostado') { c.fillStyle = 'rgba(255,235,215,.16)'; for (let y = 0; y < h; y += 4) c.fillRect(0, y, w, 0.8); }
     if (type === 'nave') { for (let x = 0; x < w; x += 8) { c.fillStyle = 'rgba(0,0,0,.10)'; c.fillRect(x, 0, 2, h); c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(x + 3, 0, 2, h); } }
     else if (type === 'finca') FINCA.pinta(c, glass);
+    else if (type === 'persiana') persianas(c, kind, glass);
     else for (let fl = 0; fl < 4; fl++) {
       const y = fl * 128;
       if (type !== 'villa') { c.fillStyle = 'rgba(0,0,0,.13)'; c.fillRect(0, y + 125, w, 3); c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(0, y + 121, w, 4); }   // canto del forjado
@@ -233,8 +274,43 @@ function landMat(map) {
       c.fillStyle = '#1d2226'; c.fillRect(x + 40, 10, 225, 34); c.fillStyle = '#f2efe8'; c.font = 'bold 26px Arial'; c.textAlign = 'center'; c.fillText(signs[k * 2 % 6], x + 152, 36);
     }
   }, { repeat: true });
+  const persTex = canvasTex(1024, 256, c => {   // los bajos de un barrio: persianas metálicas, un portal y un vado
+    c.fillStyle = '#b9ab97';
+    c.fillRect(0, 0, 1024, 256);
+    for (let i = 0; i < 2600; i++) {
+      c.fillStyle = `rgba(${i % 2 ? '0,0,0' : '255,255,255'},.05)`;
+      c.fillRect(Math.random() * 1024, Math.random() * 256, 2 + Math.random() * 9, 2 + Math.random() * 9);
+    }
+    c.fillStyle = '#8c7d6b';
+    c.fillRect(0, 214, 1024, 42);
+    for (const [x, w, col] of [[24, 280, '#4b5250'], [560, 150, '#a9adad'], [742, 256, '#5f7a68']]) {
+      c.fillStyle = 'rgba(0,0,0,.35)';
+      c.fillRect(x - 5, 43, w + 10, 213);
+      c.fillStyle = col;
+      c.fillRect(x, 48, w, 208);
+      for (let r = 48; r < 256; r += 8) {
+        c.fillStyle = 'rgba(0,0,0,.2)';
+        c.fillRect(x, r, w, 2);
+        c.fillStyle = 'rgba(255,255,255,.16)';
+        c.fillRect(x, r + 3, w, 2);
+      }
+    }
+    c.fillStyle = '#17191c';   // el portal, con su cristal y sus barras doradas
+    c.fillRect(356, 40, 142, 216);
+    const g = c.createLinearGradient(356, 40, 498, 256);
+    g.addColorStop(0, '#5a6f7c');
+    g.addColorStop(0.5, '#26323a');
+    g.addColorStop(1, '#43545e');
+    c.fillStyle = g;
+    c.fillRect(366, 50, 122, 206);
+    c.fillStyle = '#c9a24a';
+    for (const x of [366, 425, 484]) c.fillRect(x, 50, 4, 206);
+    c.fillRect(366, 96, 122, 4);
+    c.fillStyle = '#e9e6dc';
+    c.fillRect(516, 120, 20, 30);
+  }, { repeat: true });
   const tejaT = canvasTex(128, 128, (c, w, h) => { for (let x = 0; x < 6; x++) { const g = c.createLinearGradient(x * w / 6, 0, (x + 1) * w / 6, 0); g.addColorStop(0, '#6d6d6d'); g.addColorStop(0.45, '#ffffff'); g.addColorStop(1, '#7a7a7a'); c.fillStyle = g; c.fillRect(x * w / 6, 0, w / 6 + 1, h); } c.fillStyle = 'rgba(0,0,0,.28)'; for (let y = 0; y < h; y += 32) c.fillRect(0, y, w, 4); }, { repeat: true });
-  const mats = { bajoF: MAT(0xffffff, 0.8, 0, { map: FINCA.bajos(), vertexColors: true }), teja: MAT(0xffffff, 0.9, 0, { map: tejaT, vertexColors: true }), bajo: MAT(0xffffff, 0.7, 0, { map: shopTex, vertexColors: true }), liso: MAT(0xffffff, 0.9, 0, { vertexColors: true }), vidrio: MAT(0xffffff, 0.12, 0.1, { vertexColors: true, side: T.DoubleSide }) };
+  const mats = { bajoP: MAT(0xffffff, 0.75, 0, { map: persTex, vertexColors: true }), bajoF: MAT(0xffffff, 0.8, 0, { map: FINCA.bajos(), vertexColors: true }), teja: MAT(0xffffff, 0.9, 0, { map: tejaT, vertexColors: true }), bajo: MAT(0xffffff, 0.7, 0, { map: shopTex, vertexColors: true }), liso: MAT(0xffffff, 0.9, 0, { vertexColors: true }), vidrio: MAT(0xffffff, 0.12, 0.1, { vertexColors: true, side: T.DoubleSide }) };
   const groups = new Map(), grp = (k, t) => { const id = k + '|' + t; let g = groups.get(id); if (!g) groups.set(id, g = new Geo()); return g; };
   const tileOf = x => clamp(Math.floor((x - TERR.x0) / TILE), 0, 4), hex = c => { const k = new T.Color(c); return [k.r, k.g, k.b]; };
   const kinds = ['crema', 'ocre', 'salmon', 'blanco', 'gris', 'ladrillo', 'ladrillo'], B = CASAS.B, WHITE = [0.9, 0.89, 0.86];
@@ -247,15 +323,16 @@ function landMat(map) {
     let ax = 0, zc = 0; for (const [x, z] of P) { ax += x / n; zc += z / n; }
     if (CANET.suyo(ax, zc) || CENTRO.suyo(ax, zc)) continue;   // los de la plaza de Canet, en canet.js
     const nave = sd === 39 && ax > 1500, t = tileOf(ax), y0 = Math.max(0.4, groundH(ax, zc)) - 0.5, seaD = zc - Math.min(shoreZ(ax), 300);
-    const AV = AVENIDA.FIN[bi], sh = AV && AV.sh, kind = AV && !(FLOJO && /lad[CO]|kios/.test(AV.kind)) ? AV.kind : ESQ ? 'rosa' : nave ? 'nave' : fl >= 11 ? 'torre' : fl <= 2 ? 'villa' : kinds[sd % (ax < -400 ? 7 : 6)], tej = URB.roof.get(bi), hb = fl >= 4 && !nave && !(AV && AV.sinBajos) && (ax > 300 || zc < 135) ? 4.2 : 0, hf = nave ? 9 : fl * 3.05, top = y0 + 0.5 + hb + (hb ? (fl - 1) * 3.05 : hf);
-    const k0 = 0.74 + (sd % 9) * 0.02, warm = 1 - ((sd >> 2) % 5) * 0.012, G = grp(kind, t), Gb = hb ? grp(kind === 'finca' ? 'bajoF' : 'bajo', t) : null, GL = grp('liso', t), floors = hb ? fl - 1 : fl;
+    const AV = AVENIDA.FIN[bi], sh = AV && AV.sh, kind = AV && !(FLOJO && /lad[CO]|kios|atico|arena|hormigon|granate|pilastra|gresite/.test(AV.kind)) ? AV.kind : ESQ ? 'rosa' : nave ? 'nave' : fl >= 11 ? 'torre' : fl <= 2 ? 'villa' : kinds[sd % (ax < -400 ? 7 : 6)], tej = URB.roof.get(bi), hb = fl >= 4 && !nave && !(AV && AV.sinBajos) && (ax > 300 || zc < 135) ? 4.2 : 0, hf = nave ? 9 : fl * 3.05, top = y0 + 0.5 + hb + (hb ? (fl - 1) * 3.05 : hf);
+    const k0 = 0.74 + (sd % 9) * 0.02, warm = 1 - ((sd >> 2) % 5) * 0.012, G = grp(kind, t), Gb = hb ? grp(kind === 'finca' ? 'bajoF' : AV && AV.pers ? 'bajoP' : 'bajo', t) : null, GL = grp('liso', t), floors = hb ? fl - 1 : fl;
     const wc = hex(FAC[kind][0]), clear = kind === 'ocre' || kind === 'torre';
     for (let i = 0; i < n; i++) {
       const [ax_, az] = P[i], [bx, bz] = P[(i + 1) % n], dx = bx - ax_, dz = bz - az, L = Math.hypot(dx, dz); if (L < 0.15) continue;
       const nx = dz / L, nz = -dx / L, bays = L < 2.4 ? 0 : Math.max(1, Math.round(L / 3.9)), u1 = bays ? bays / 3 : 0.012;
       if (AV && AV.ciega === i) { AV.muro = [ax_, az, bx, bz, nx, nz]; face(GL, [ax_, az], [bx, bz], y0, top + 1, nx, nz, [0.84, 0.82, 0.78]); continue; }
       const wall = (g, ya, yb, v, ca, cb, uu = u1) => { const s = g.p.length / 3; g.v(bx, ya, bz, nx, 0, nz, 0, 0, ca, ca * warm, ca * warm); g.v(ax_, ya, az, nx, 0, nz, uu, 0, ca, ca * warm, ca * warm); g.v(ax_, yb, az, nx, 0, nz, uu, v, cb, cb * warm, cb * warm); g.v(bx, yb, bz, nx, 0, nz, 0, v, cb, cb * warm, cb * warm); g.quad(s, s + 1, s + 2, s + 3); };
-      if (hb) { const s0 = Gb.c.length; wall(Gb, y0, y0 + 0.5 + hb, 1, k0 * 0.72, k0, L < 2.4 ? 0.01 : Math.max(1, Math.round(L / 4)) / 3); if (sh) for (let q = s0; q < Gb.c.length; q++) Gb.c[q] *= sh[(q - s0) % 3]; wall(G, y0 + 0.5 + hb, top, floors / 4, k0 * 0.93, k0 * 1.04); }
+      if (hb) { const s0 = Gb.c.length; wall(Gb, y0, y0 + 0.5 + hb, 1, k0 * 0.72, k0, L < 2.4 ? 0.01 : Math.max(1, Math.round(L / 4)) / 3); if (sh) for (let q = s0; q < Gb.c.length; q++) Gb.c[q] *= sh[(q - s0) % 3]; const at = AV && AV.ati && !FLOJO && floors > 3 ? 2 : 0;   // las dos plantas de arriba pueden ir de otro color
+        wall(G, y0 + 0.5 + hb, top - at * 3.05, (floors - at) / 4, k0 * 0.93, k0 * 1.04); if (at) wall(grp(AV.ati, t), top - at * 3.05, top, at / 4, k0, k0 * 1.04); }
       else wall(G, y0, top, nave ? 1 : fl / 4, k0 * 0.75, k0);
       if (fl >= 3 && !nave && !tej) { const c = wc.map(v => v * k0 * 1.03); face(GL, [ax_, az], [bx, bz], top, top + 1, nx, nz, c); face(GL, [bx, bz], [ax_, az], top, top + 1, -nx, -nz, c); }   // pretil de la azotea
       if (kind === 'finca') {   // sus balcones y sus toldos, en finca.js: aquí solo se apunta qué paredes dan a la calle
@@ -264,7 +341,7 @@ function landMat(map) {
         continue;
       }
       // balcones de verdad en las fachadas que miran al mar, en las primeras líneas
-      if (fl >= 3 && !nave && !ESQ && L > (IS_MOBILE ? 8 : 5) && seaD < (IS_MOBILE ? 200 : 330) && (nz < -0.5 || street((ax_ + bx) / 2, (az + bz) / 2, nx, nz))) {
+      if (fl >= 3 && !nave && !ESQ && L > (IS_MOBILE ? 8 : 5) && (seaD < (IS_MOBILE ? 200 : 330) || AV && AV.bal && !FLOJO) && (nz < -0.5 || street((ax_ + bx) / 2, (az + bz) / 2, nx, nz))) {
         const m = 0.7, e = 1.25, tx = dx / L, tz = dz / L, a = [ax_ + tx * m, az + tz * m], b = [bx - tx * m, bz - tz * m], solid = AV && AV.rail || RAIL[(sd + (ax > 300 ? 1 : 0)) % 6], RG = clear && !solid ? grp('vidrio', t) : GL, rc = solid || (clear ? [0.45, 0.6, 0.62] : wc.map(v => Math.min(1, v * 1.02))), aw0 = AWN[sd % 5];
         const A = [a[0] + nx * e, a[1] + nz * e], C = [b[0] + nx * e, b[1] + nz * e];
         for (let f = hb ? 0 : 1; f < floors; f++) {
@@ -338,10 +415,17 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
     if (Q[i] < -1680 && groundC(Q[i] / 4, Q[i + 1] / 4) === G_.BUILD) continue;   // en Canet, ninguno sale de un tejado
     if (enCampo(Q[i] / 4, Q[i + 1] / 4, 5 + (Q[i + 2] & 255) / 20)) continue;
     if (CLUB.campo(Q[i] / 4, Q[i + 1] / 4)) continue;   // ni en el césped del Náutico
+    if (MCIR.libre(Q[i] / 4, Q[i + 1] / 4, (Q[i + 2] & 255) / 40)) continue;   // ni en las calles de las minimotos
     if (TRAZO.libre(Q[i] / 4, Q[i + 1] / 4, 5 + (Q[i + 2] & 255) / 16)) continue;   // ni en el circuito de buggys
     const x = Q[i] / 4, z = Q[i + 1] / 4, r = (Q[i + 2] & 255) / 20, bush = Q[i + 2] >> 8, y = groundH(x, z), k = (i * 7 % 13) / 13;
     if (bush) bushes.push({ x, y: y + r * 0.35, z, ry: k * 6, sx: r * 1.25, sy: r * (0.7 + 0.3 * k), sz: r * 1.25, c: greens[(i / 3) % 5] });
     else { const h = r * 1.5 + 1.6 + k * 1.5; trees.push({ x, y: y + h, z, ry: k * 6, sx: r * 1.15, sy: r * (0.85 + 0.35 * k), sz: r * 1.15, c: greens[(i / 3) % 5] }); trunks.push({ x, y, z, sx: 0.12 + r * 0.05, sy: h, sz: 0.12 + r * 0.05 }); if (z < 420) OBST.push([x, z, 0.3]); }
+  }
+  for (const [i, { x, z, r }] of CALLEMOTO.ARBOLES.entries()) {   // los de la plaza de las minimotos
+    const y = groundH(x, z), h = r * 0.8 + 2.2;
+    trees.push({ x, y: y + h, z, ry: i, sx: r * 1.1, sy: r * 0.85, sz: r * 1.1, c: greens[i % 5] });
+    trunks.push({ x, y, z, sx: 0.1 + r * 0.05, sy: h, sz: 0.1 + r * 0.05 });
+    if (r < 3) OBST.push([x, z, 0.3]);
   }
   const trG = new T.CylinderGeometry(0.75, 1, 1, 6, 1, true); trG.translate(0, 0.5, 0);
   instChunks(canopy(IS_MOBILE ? 9 : 14, 1), leafM, trees, true); instChunks(trG, MAT(0x6b5641, 0.95), trunks); instChunks(canopy(IS_MOBILE ? 6 : 8, 0.8), leafM, bushes);
@@ -371,7 +455,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
   for (const [x, z] of [[1214.3, 529.2], [1213.9, 531.3], [1549, 341], [1555, 335.5], [1562, 333], [1551, 332]]) palms.push({ x, z, wash: false });   // la rotonda del control y el parking de la travesía
   CANET.siembra();
   for (const q of [...CANET.PALMAS, ...GOLFD.PALMAS]) palms.push({ ...q, wash: false });
-  palms.push(...CENTRO.PALMAS);
+  palms.push(...CENTRO.PALMAS, ...CALLEMOTO.PALMAS);
   const pt = [], pc = [];
   for (const q of palms) { const k = Math.abs((q.x * 13.7) % 1), h = q.h || (q.wash ? 9 + 5 * k : 5 + 3 * k), g = q.baja ? 0.2 : q.fina ? 0.16 : q.wash ? 0.19 : q.h ? 0.26 : 0.32, y = groundH(q.x, q.z); pt.push({ x: q.x, y: y - 0.1, z: q.z, sx: g, sy: h, sz: g, rz: 0.05 * (k - 0.5) }); pc.push({ x: q.x, y: y + h - 0.1, z: q.z, ry: k * 6, s: q.s || (q.wash ? 0.62 : 1.05) }); OBST.push([q.x, q.z, 0.55]); }
   const barkT = canvasTex(64, 256, (c, w, h) => { c.fillStyle = '#8a745a'; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 9) { c.fillStyle = y % 2 ? '#6d5a44' : '#9c866a'; for (let x = -8; x < w; x += 16) { c.beginPath(); c.moveTo(x + (y % 18 ? 8 : 0), y); c.lineTo(x + 8 + (y % 18 ? 8 : 0), y + 8); c.lineTo(x + 16 + (y % 18 ? 8 : 0), y); c.fill(); } } }, { repeat: true }); barkT.repeat.set(2, 5);

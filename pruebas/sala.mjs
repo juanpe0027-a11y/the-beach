@@ -108,7 +108,7 @@ async function juegan() {
     } catch (e) { nota = e.message.split('\n')[0]; }
     const err = [...A.unicos(a0).map(e => 'Ana: ' + e), ...B.unicos(b0).map(e => 'Beto: ' + e)]; if (err.length) { ok = false; nota += ' ' + err.join(' · '); } di(ok, 'Beto ve a Ana: ' + n, nota);
   }
-  if (toca('minigolf') && await A.js('return !!window.__GOL') && await B.js('return !!window.__GOL')) await minigolf(); if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('motocross')) await motocross(); if (toca('grua') && await A.js('return !!window.__CAR')) await puerto(); if (toca('bar') && await A.js('return !!window.__SEN') && await B.js('return !!window.__SEN')) await bar(); if (toca('voley') && await A.js('return !!window.__VOL') && await B.js('return !!window.__VOL')) await voley(); if (toca('tenis') && await A.js('return !!(window.__TEN&&TENIS.net)') && await B.js('return !!(window.__TEN&&TENIS.net)')) await tenis(); if (toca('zodiac') && await A.js('return !!window.__ZOD') && await B.js('return !!window.__ZOD')) await zodiac(); if (toca('pasajero')) await pasajero(); await limpio(A, 'Ana'); await limpio(B, 'Beto'); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
+  if (toca('minigolf') && await A.js('return !!window.__GOL') && await B.js('return !!window.__GOL')) await minigolf(); if (toca('fútbol') && await A.js('return !!window.__FUT') && await B.js('return !!window.__FUT')) await futbol(); if (toca('buggy') && await A.js('return !!window.__BUG')) await buggys(); if (toca('minimotos') && await A.js('return !!window.__MIN')) await minimotos(); if (toca('motocross')) await motocross(); if (toca('grua') && await A.js('return !!window.__CAR')) await puerto(); if (toca('bar') && await A.js('return !!window.__SEN') && await B.js('return !!window.__SEN')) await bar(); if (toca('voley') && await A.js('return !!window.__VOL') && await B.js('return !!window.__VOL')) await voley(); if (toca('tenis') && await A.js('return !!(window.__TEN&&TENIS.net)') && await B.js('return !!(window.__TEN&&TENIS.net)')) await tenis(); if (toca('zodiac') && await A.js('return !!window.__ZOD') && await B.js('return !!window.__ZOD')) await zodiac(); if (toca('pasajero')) await pasajero(); await limpio(A, 'Ana'); await limpio(B, 'Beto'); if (toca('tarde')) await tarde(); if (toca('se va')) await seVa();
   if (toca('aparcado') && await A.js('return !!window.__APA')) await aparcado();
   if (toca('varadero') && await A.js('return !!window.__VAR') && await B.js('return !!window.__VAR')) await varadero();
   di(!raras.size, 'los datos de la sala no han cambiado de forma', [...raras].join(' · '));
@@ -153,6 +153,27 @@ async function motocross() {
   if (vale) di(await B.js(`return __vm.va&&__vm.truco&&__vm.alto&&__vm.casco&&!__vm.sube`), 'Beto ve a Ana saltar en la moto de motocross', JSON.stringify(await B.js('return __vm')));
   await B.js('clearInterval(window.__iv)'); await A.js(`setPh('free')`); await A.juega(400);
   di(A.errores.length + B.errores.length === e0, 'la moto de motocross, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
+}
+// las minimotos: los dos a la vez, cada uno en su hueco, con la misma salida; gana quien tarda menos y los dos saben en qué puesto han quedado
+async function minimotos() {
+  const e0 = A.errores.length + B.errores.length, hay2 = await B.js('return !!window.__MIN');
+  const sale = i => `setPh('free');R.state='walk';{const c=MINI.L[${i}],p=MCIR.punto(7);Object.assign(c,{x:p[0],z:p[1],h:p[2],vh:p[2],v:0,used:true,seat:1,off:false,hb:0,n:(c.n||0)+1});
+    CAR=c;settleCar(-1);setPh('drive')}MINI.S.fresco=true`;
+  const llega = v => `MINI.S.v=[${v},${v}];MINI.S.pr=3*MCIR.LARGO-4;{const c=CAR,p=MCIR.punto(MCIR.LARGO-4);Object.assign(c,{x:p[0],z:p[1],h:p[2],vh:p[2],v:8})}IN.btn.gas=true`;
+  await B.js(`setPh('free');landAt(${await A.js('return MCIR.PQ.en(3.4,8.3).join()')})`);
+  await A.hasta(`Object.values(NET.peers).some(P=>P.st&&P.st.p&&Math.hypot(P.st.x-MCIR.punto(0)[0],P.st.z-MCIR.punto(0)[1])<60)`, 6000); await A.js(sale(0));
+  if (!hay2) { await A.juega(4000); await B.juega(500); di(A.errores.length + B.errores.length === e0, 'Beto, con la versión vieja, no se rompe con las minimotos', B.unicos().join(' · ')); await A.js(`MINI.para();setPh('free')`); return; }
+  di(await A.hasta('MINI.S.f===1&&MINI.S.q>9', 4000), 'Ana espera en la parrilla a quien está por allí', JSON.stringify(await A.js('return [MINI.S.f,MINI.S.q]')));
+  di(await B.hasta(`/CARRERA DE MINIMOTOS/.test($('trick').textContent)`, 5000), 'a Beto, que está a pie, le avisa');
+  await B.js(sale(1)); const j = await B.hasta('MINI.S.f===1', 4000);
+  const [g1, g2] = await Promise.all([A, B].map(p => p.hasta('MINI.S.f===2', 14000))), n = await Promise.all([A, B].map(p => p.js('return [MINI.S.n,MINI.S.h,MINI.S.t]')));
+  di(j && g1 && g2 && n[0][0] === n[1][0] && n[0][1] !== n[1][1], 'salen los dos a la vez, cada uno de su hueco', JSON.stringify(n));
+  await A.js(llega(30)); const f1 = await A.hasta('MINI.S.f===3', 6000); await A.js('IN.btn.gas=false'); await espera(1500);
+  await B.js(llega(30)); const f2 = await B.hasta('MINI.S.f===3', 6000); await B.js('IN.btn.gas=false'); await espera(1200);
+  const p = await Promise.all([A, B].map(q => q.js('return [MINI.S.pos,MINI.S.de]')));
+  di(f1 && f2 && p[0].join() === '1,2' && p[1].join() === '2,2', 'Ana gana y Beto queda segundo', JSON.stringify(p));
+  for (const q of [A, B]) await q.js(`CAR.v=0;MINI.para();setPh('free')`);
+  di(A.errores.length + B.errores.length === e0, 'las minimotos, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
 }
 // el circuito: Beto ve el buggy de Ana, se paran los dos en la salida y es uno contra otro; luego se sube con ella
 async function buggys() {
@@ -354,6 +375,7 @@ async function limpio(p, n) {
   if (!await p.js(CON_GUARDIA)) return;
   const I = await p.js('return {...GUARDIA.info,faltan:' + JSON.stringify(Object.keys(vista)) + '.filter(k=>!GUARDIA.FORMA[k])}');
   di(!Object.keys(I.quitado).length && !I.vetos && !I.errores, `a ${n} no le ha quitado nada bueno la guardia (${I.limpias} fichas)`, JSON.stringify(I));
+  if (vieja && p === B) return;   // la versión publicada no puede conocer las claves nuevas: basta con que no le den errores
   if (I.faltan.length) di(false, 'todas las claves están en FORMA (guardia.js)', 'faltan: ' + I.faltan.join(' '));
 }
 const notas = () => Object.keys(datos.salas?.['kite-wing-tatanka']?.msgs || {}).length;
@@ -422,6 +444,13 @@ async function rescate() {
   if (hay('--foto')) for (let i = 0; i < 5; i++) { await FOTO(A, 'avion' + i); await espera(2300); }
   di(await A.hasta('PARTIDA.salida<Date.now()+MIC.off&&!SOCO.cine', 30000) && await B.hasta('!SOCO.cine', 5000), 'cuenta atrás y a correr');
   const [ea, eb] = [await A.js('return PARTIDA.mio'), await B.js('return PARTIDA.mio')]; await FOTO(A, 'salida');
+  const LUZ = `(o=>o&&o.g.visible&&Math.hypot(o.g.position.x-SOCO.V[0].x,o.g.position.z-SOCO.V[0].z)<1)(RESLUZ.L[0])`;
+  if (await B.js('return !!window.__SOC&&typeof RESLUZ!=="undefined"')) di(await A.hasta(LUZ, 3000) && await B.hasta(LUZ, 3000), 'la luz está encima de la víctima');
+  if (hay('--foto')) for (const [n, d, y] of [['luz1', 9, 2.4], ['luz2', 45, 3], ['luz3', 250, 4]]) {
+    await A.js(`window.__freeCam=true;clearInterval(window.__lz);window.__lz=setInterval(()=>{const v=SOCO.V[0];camera.position.set(v.x+${d * 0.5},${y},v.z-${d * 0.87});camera.lookAt(v.x,1.2,v.z)},5)`);
+    await espera(1100); await FOTO(A, n);
+  }
+  await A.js('clearInterval(window.__lz);window.__freeCam=false');
   await A.js(`${VOLANTE(ea, 'SOCO.V[0].x+4', 'SOCO.V[0].z')}`);
   di(await A.hasta('SOCO.lleva(NET.id)===0', 6000) && await B.hasta('SOCO.V[0].s===1&&SOCO.V[0].e===1-PARTIDA.mio', 6000), 'Ana coge a la víctima y Beto lo ve'); await espera(4000); await FOTO(A, 'lleva');
   await A.juega(6000); await A.js('SOCO.V[0].g=0'); await B.js('SOCO.V[0].g=0');

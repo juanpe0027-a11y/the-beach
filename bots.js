@@ -135,7 +135,7 @@ const BOTS = (() => {
     } else if (SOCO.lleva(NET.id) >= 0) {   // la llevas tú: a por ti, adelantándose un poco
       const n = SOCO.marcas[D.mio], q = Math.min(2.5, Math.hypot(MOTO.x - M.x, MOTO.z - M.z) / 24);
       if (Math.hypot(MOTO.x - n[0], MOTO.z - n[1]) < 130) navega(SOCO.P, 12, dt, true);   // ya casi has llegado: lo deja
-      else navega([MOTO.x + Math.cos(MOTO.vh) * MOTO.v * q, MOTO.z + Math.sin(MOTO.vh) * MOTO.v * q], 22.5, dt, false);
+      else navega([MOTO.x + Math.cos(MOTO.vh) * MOTO.v * q, MOTO.z + Math.sin(MOTO.vh) * MOTO.v * q], 25, dt, false);   // sin víctima se corre más
     } else {
       const k = V.findIndex(q => q.s === 0);
       if (k >= 0 && navega([V[k].x, V[k].z], 21.5, dt, true) < 5 && M.v < 5 && aton <= 0) SOCO.coge(k, 'bot', e);

@@ -8,7 +8,7 @@
 const CALLEJA = (() => {
   const LEJOS = [3, 6, 9, 12], LADO = 4.6, PASO = 0.35;
   let n = 0, giro = 0, de = null;
-  const roza = (x, z) => { const c = URB.cls(x, z); return c === 3 || c === 6 && enAuto(x, z, -0.05); };
+  const roza = (x, z) => { const c = URB.cls(x, z); return c === 3 || c === 6 && enAuto(x, z, -0.05) || MCIR.valla(x, z); };
   const tapa = (x, z) => roza(x, z) || groundC(x, z) === G_.BUILD || enAuto(x, z, 0.1);
 
   function hueco(x, z, sx, sz, w) {   // a cuántos metros hacia la derecha queda el centro del paso, o null si es ancho

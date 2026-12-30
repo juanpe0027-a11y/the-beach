@@ -9,7 +9,8 @@
 const BORDE = (() => {
   const Z = 633, X0 = -2552, X1 = 2551;
   // de la playa del norte, por detrás del pueblo y de los muelles, hasta la punta del sur
-  const L = [[X0, -40], [X0, Z], [1641, Z], [1642, 923], [2152, 1099], [2170, 1060], [X1, 1060], [X1, -140]];
+  // (detrás del circuito de minimotos se aparta: la calle de Córcega y sus casas quedan dentro)
+  const L = [[X0, -40], [X0, Z], [545, Z], [545, 650], [712, 650], [712, Z], [1641, Z], [1642, 923], [2152, 1099], [2170, 1060], [X1, 1060], [X1, -140]];
   // las puertas: [x, z, media anchura, rumbo de la valla]
   const PUERTA = [[1558, Z, 7, 0], [1790, 974.1, 9, 0.3323], [2301, 1060, 9, 0]];
   const ZONA = [[X0, -5000], ...L.slice(1, -1), [X1, -5000]];

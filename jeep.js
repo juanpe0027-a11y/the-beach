@@ -182,10 +182,10 @@ function carLook(dt) {
   LOOK.x = lerp(LOOK.x, clamp(f(IN.R.x, IN.R.gas ? 0.35 : 0.12) + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0), -1, 1), q); LOOK.y = lerp(LOOK.y, tira ? 0 : f(IN.R.y, IN.R.gas ? 0.5 : 0.2), q);
   return [Math.abs(LOOK.x) < 0.02 ? 0 : LOOK.x, Math.abs(LOOK.y) < 0.02 ? 0 : LOOK.y];
 }
-// caballito en las motos: el gas pisado y, sin soltarlo, el dedo hacia abajo (en el teclado, gas y abajo a la vez, o Mayús)
+// caballito en las motos, la bici y el patinete: el gas pisado y, sin soltarlo, el dedo hacia abajo (mandos.js) (en el teclado, gas y abajo a la vez, o Mayús)
 function caba(C) {
-  const k = IN.kb; if (!C.K.bike || C.K.pie) return false;
-  return !!(IN.R.gas && Math.min(IN.R.y, IN.L.y + 0.1) < (C.up ? -0.3 : -0.5) || (k.KeyW || k.ArrowUp) && (k.KeyS || k.ArrowDown) || k.ShiftLeft || IN.btn.caba);
+  const k = IN.kb; if (!C.K.bike) return false;
+  return !!(IN.R.gas && Math.min(IN.R.y, IN.L.y + 0.1) < (C.up ? -0.3 : -0.5) || (k.KeyW || k.ArrowUp) && (k.KeyS || k.ArrowDown) || k.ShiftLeft || IN.btn.baja);
 }
 // y el invertido: frenando y con el círculo hacia delante (en el teclado, espacio y arriba), se levanta de atrás
 const inver = (C, bk) => !!(bk && C.K.bike && !C.K.pie && (Math.max(IN.L.y, IN.R.y) > (C.inv ? 0.3 : 0.5) || IN.kb.KeyW || IN.kb.ArrowUp));
@@ -279,7 +279,7 @@ function updateJeep(dt) {
     CAR.seat = ease(t / 1.0); if (t > 1.05) { CAR.seat = 1; setPh('drive'); CAR.used = true; WK.camT = 9; CAR.off = false; CAR.hb = 0; CAR.wh = CAR.wm = CAR.dm = 0; CAR.ap = CAR.sal = null; CAR.rx = CAR.rzz = CAR.rw = CAR.dz = CAR.dw = 0; WK.press = true; sfxThump(70, 0.35, 0.3);
     if (CAR.K.cross) say('EN MARCHA<small>mantén IMPULSO y suéltalo en el borde de la rampa · en el aire, la palanca mueve tu peso</small>', 'clean', 3.8);
     else if (CAR.K.bug) say('AL VOLANTE<small>a gas y con el volante girado, derrapa · llévalo al otro lado y enlazas la curva siguiente · suelta y se endereza</small>', 'clean', 3.8);
-    else say((CAR.K.bike ? 'EN MARCHA' : 'AL VOLANTE') + '<small>derecha: pulsa para acelerar y ' + (CAR.K.bike && !CAR.K.pie ? 'hacia abajo, caballito · frenando y hacia delante, invertido' : 'arrastra para mirar') + ' · izquierda: gira</small>', 'clean', 3.2); }
+    else say((CAR.K.bike ? 'EN MARCHA' : 'AL VOLANTE') + '<small>derecha: pulsa para acelerar y ' + (CAR.K.bike ? 'arrastra el dedo hacia abajo, caballito' : 'arrastra para mirar') + ' · izquierda: gira</small>', 'clean', 3.2); }
   } else if (WK.ph === 'drive') {
     const P = pedals(CAR, dt), ix = CALLEJA.ayuda(CAR, P.ix, dt); let iy = P.iy, bk = P.brake;
     const [cx, cy] = carLook(dt); WK.cy += cx * 1.25 * dt; WK.cp = clamp(WK.cp - cy * 0.6 * dt, -0.02, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
@@ -299,12 +299,12 @@ function updateJeep(dt) {
     if (CAR.pw && !der) CAR.v -= (CAR.K.dri ? 3 : 4.5) * Math.abs(CAR.slip || 0) * dt;
     if (Math.abs(CAR.v) > vm) CAR.v -= Math.sign(CAR.v) * 6 * dt;
     // caballito: se levanta de delante y se aguanta sobre la rueda de atrás; al subir el dedo, soltar el gas o frenar, baja
-    if (CAR.K.bike && !CAR.K.pie && !CAR.K.cross) {   // las de motocross se levantan con el peso (motocross.js)
+    if (CAR.K.bike && !CAR.K.cross) {   // las de motocross se levantan con el peso (motocross.js)
       const up = CAR.up = caba(CAR) && CAR.v > 2.2 && !bk && !CAR.off && !vuela, inv = CAR.inv = inver(CAR, bk) && !CAR.off && !vuela && CAR.v > (CAR.inv ? 1.2 : 4), w0 = CAR.wh || 0; CAR.wh = lerp(w0, inv ? (-0.62 - 0.05 * Math.sin(t * 2.6) - 0.025 * Math.sin(t * 5.7)) * smooth(0.8, 3, CAR.v) : up ? 0.74 + 0.07 * Math.sin(t * 2.3) + 0.03 * Math.sin(t * 5.1) + (iy > 0 ? 0.06 : -0.05) : 0, clamp(dt * (inv ? 4.5 : up ? 3.4 : 5), 0, 1)); if (Math.abs(CAR.wh) < 0.004) CAR.wh = 0; const aw = Math.abs(CAR.wh), sw = Math.sign(CAR.wh);
       if (aw > 0.3 && (!CAR.wm || sw === CAR.wd)) { CAR.wm = (CAR.wm || 0) + CAR.v * dt; CAR.wd = sw; } else if (CAR.wm) { if (aw < 0.08 || sw !== CAR.wd) { sfxThump(95, 0.22, 0.1); if (CAR.wm > (CAR.wd < 0 ? 5 : 8)) { const n = Math.round(CAR.wm); if (GAME.running) R.score += n; say((CAR.wd < 0 ? '¡INVERTIDO DE ' : '¡CABALLITO DE ') + n + ' METROS!<small>+' + n + '</small>', 'clean', 1.8); } CAR.wm = 0; } }
     }
     const stT = ix * 0.6 / (1 + Math.abs(CAR.v) * 0.09) * (1 - 0.5 * clamp(Math.abs(CAR.wh || 0) / 0.7, 0, 1)); CAR.st = lerp(CAR.st, stT, clamp(dt * 5, 0, 1)); if (der) CAR.st = st1;
-    const yr = (vuela ? 0.12 : 1) * CAR.v * Math.tan(CAR.st) / (CAR.K.bike ? Math.max(1.5, CAR.K.ax * 2.2) : CAR.K.quad ? 1.7 : 2.5), ym = (CAR.K.bug || CAR.K.cross ? BUGGYS.agarre(CAR) : 0) / Math.max(1, Math.abs(CAR.v)) || VUELCO.agarre(CAR, Math.abs(CAR.v), hard, CAR.st * (1 + Math.abs(CAR.v) * 0.09) / 0.6, iy) / Math.max(1, Math.abs(CAR.v));
+    const yr = (vuela ? 0.12 : 1) * CAR.v * Math.tan(CAR.st) / (CAR.K.bike ? Math.max(1.5, CAR.K.ax * 2.2) : CAR.K.quad ? 1.7 : 2.5), ym = (CAR.K.bug || CAR.K.cross ? BUGGYS.agarre(CAR) : CAR.K.agarra || 0) / Math.max(1, Math.abs(CAR.v)) || VUELCO.agarre(CAR, Math.abs(CAR.v), hard, CAR.st * (1 + Math.abs(CAR.v) * 0.09) / 0.6, iy) / Math.max(1, Math.abs(CAR.v));
     // freno de mano: se bloquean las ruedas de atrás y el culo se cruza hacia fuera hasta un ángulo que manda el volante; al soltar, agarra y se endereza solo
     const dri = CAR.K.dri && (hard || c !== G_.SAND), pw = !der && !(vuela && CAR.K.cross) && !!CAR.K.rwd && !bk && !CAR.off && iy > (dri ? 0.25 : 0.5) && CAR.v > (dri ? CAR.pw ? 2.4 : 3.6 : CAR.pw ? 3.2 : 5) && Math.abs(ix) > (CAR.pw ? dri ? 0.07 : 0.12 : dri ? 0.3 : 0.5); CAR.pw = pw;   // tracción trasera: a gas y con el volante girado, el culo se va solo y se aguanta cruzado
     const dr = bk && CAR.v > 1.5 && !CAR.inv || pw; if (dr && !CAR.dr) CAR.ds = Math.abs(ix) > 0.12 ? Math.sign(ix) : Math.sign(CAR.st) || (Math.random() < 0.5 ? -1 : 1); CAR.dr = dr; if (Math.abs(ix) > 0.12) CAR.ds = Math.sign(ix);
@@ -363,7 +363,7 @@ function poseSeat(st, t, quad, c = CAR) {   // c: en qué va (el de otro jugador
     quad.pose(st, t, c);
     return;
   }
-  if (quad && quad.hy) { poseRide(quad, st, t); return; }   // las motos y el patinete (coches.js)
+  if (quad && quad.hy) { poseRide(quad, st, t, c); return; }   // las motos y el patinete (coches.js)
   if (quad) {   // a horcajadas, inclinado hacia el manillar
     const b = 0.012 * Math.sin(t * 19) * Math.min(1, Math.abs(CAR.v) / 6), L = Math.sin(st) * 0.16;
     for (const [H, F, K, To, s] of [[J.hF, J.fF, J.kF, J.toeF, 1], [J.hB, J.fB, J.kB, J.toeB, -1]]) { H.set(s * 0.095, 0.97 + b, -0.12); F.set(s * 0.33, 0.47, 0.02); kneeIK(H, F, 0.43, 0.43, K); K.x += s * 0.1; To.set(s * 0.36, 0.42, 0.19); }
@@ -392,7 +392,7 @@ function rackTarget(P, Q) { const kite = GAME.mode !== 'wing'; P.set(GAME.mode =
 // la ficha de conducir (actividades.js): coches, quads y motos. Subirse, sentarse y bajarse siguen en updateJeep
 ACT.drive = {
   paso: updateJeep, pon: placeDriver,
-  cam: () => (CAR.K.ski ? 6.6 : CAR.K.quad ? 5.4 : 7.4) + (window.__REM && REM.lleva(CAR) ? 4.5 : 0) + Math.abs(CAR.v) * 0.12 + (CAR.K.cross && MOTOX.volando(CAR) ? 1.6 : 0),   // saltando, más lejos
+  cam: () => (CAR.K.ski ? 6.6 : CAR.K.mini ? 4.4 : CAR.K.quad ? 5.4 : 7.4) + (window.__REM && REM.lleva(CAR) ? 4.5 : 0) + Math.abs(CAR.v) * 0.12 + (CAR.K.cross && MOTOX.volando(CAR) ? 1.6 : 0),   // saltando, más lejos
   ojos: () => R.y + 1.85 - WK.cr * 0.4,
   camAgua: () => CAR.K.ski, mando: 'GIRAR', bajar: 'BAJAR', musica: () => PL.on && PL.moto ? 'moto' : musCoche(),
   marcador() {

@@ -1,0 +1,249 @@
+'use strict';
+// =====================================================================================
+//  LA CARRERA DE MINIMOTOS: ocho minimotos junto al furgón. Te subes, sales a la calle cortada y te coloca en la parrilla. Si hay más gente por
+//  allí, la salida espera un poco para que se apunten; luego el semáforo y tres vueltas, todos a la vez. El recorrido está en minimotos-trazado.js.
+//  En la sala: st.mr = [fase, número de carrera, metros recorridos, décimas, hueco de la parrilla, mejor vuelta]. En la parrilla (fase 1) las
+//  décimas son las que faltan para salir; corriendo (2) y en la meta (3), el tiempo. El reloj de la salida lo lleva el de menor nombre interno.
+// =====================================================================================
+const MINI = (() => {
+  const { W, LARGO, PQ, punto } = MCIR, VUELTAS = 3, GUARDA = 'beach-minimotos', SITIO = punto(0), NM = IS_MOBILE;
+  const S = { f: 0, n: 0, t: 0, q: 0, h: 0, pr: 0, v: [], tv: 0, tot: 0, fresco: false, quieto: 0, luz: -1, mal: 0, dicho: 0, x: 0, z: 0, r: 0, pos: 1, de: 1 };
+  let MEJOR = { tot: 0, vuelta: 0 };
+  try {
+    MEJOR = { ...MEJOR, ...JSON.parse(localStorage.getItem(GUARDA) || '{}') };
+  } catch (e) { /* sin memoria del navegador, el récord dura lo que la partida */ }
+  const mt = s => {
+    const d = Math.round(s * 10);
+    return `${Math.floor(d / 600)}:${String(Math.floor(d / 10) % 60).padStart(2, '0')}.${d % 10}`;
+  };
+
+  // ---- las motos, en fila en el parque, de cara a la salida
+  const K = { ...COCHES.K2.mini, mini: true, casco: true, vm: [17.5, 2, 7], ac: 5.6, agarra: 10.5 };
+  const COL = [0xd8261c, 0x1f55d6, 0xf2c21a, 0x2a8f5a, 0xe0e2e4, 0x23262a, 0xe4571b, 0x7a3fb0];
+  const DIB = [0xf6f5f0, 0xf2c21a, 0x17191b, 0xf6f5f0, 0xd8261c, 0xe4571b, 0x17191b, 0xf6f5f0], NUM = [27, 7, 10, 46, 21, 13, 5, 33];   // sus dibujos y sus dorsales
+  const L = COL.map((col, i) => {
+    const [x, z] = PQ.en(0.9 + i * 1.12, 5.9), home = { x, z, h: PQ.h + Math.PI * 0.72 }, c = mkCar({ ...home }, K);
+    Object.assign(c, { home, m: MINIMOD.haz(col, DIB[i], NUM[i]), lean: -0.13, y: groundH(x, z), sola: 0, hv: home.h });
+    CARS.push(c);
+    const C = CAR;
+    CAR = c;
+    settleCar(-1);
+    CAR = C;
+    return c;
+  });
+  const furgon = (() => {   // el furgón que las trae, con las puertas de atrás hacia las motos. Lo que choca, en aparcamiento.js
+    const m = COCHES.haz('quince', 0xf1f0ea), [x, z] = PQ.en(4.6, 11.6);
+    m.g.position.set(x, groundH(x, z), z);
+    m.g.rotation.set(0, -PQ.h, 0);
+    m.g.scale.setScalar(1.24);
+    if (m.drv) m.drv.visible = false;
+    m.g.updateMatrixWorld(true);
+    return m.g;
+  })();
+
+  // ---- los demás
+  const viva = P => P && P.st && P.st.p && performance.now() - P.seen < 4500;
+  const suya = id => (viva(NET.peers[id]) && NET.peers[id].st.mr) || null;
+  const todos = () => Object.keys(NET.peers).sort();
+  const cercaD = (x, z, d) => Math.hypot(x - SITIO[0], z - SITIO[1]) < d;
+  const falta = id => suya(id)[3] / 10 - (performance.now() - NET.peers[id].seen) / 1000;
+  const llevo = () => WK.ph === 'drive' && !!CAR.K.mini && !CAR.off && R.state === 'walk' && GAME.running;
+  const cambia = f => Object.assign(S, { f, t: 0 });
+  // cuántos hay por allí que aún no están en la parrilla
+  const porAhi = () => todos().filter(id => viva(NET.peers[id]) && !suya(id) && cercaD(NET.peers[id].st.x, NET.peers[id].st.z, 130)).length;
+
+  function para(txt) {
+    if (S.f === 1) CALLEMOTO.semaforo(0);
+    cambia(0);
+    S.quieto = 0;
+    S.fresco = false;
+    if (txt) say('FUERA DE LA CARRERA<small>' + txt + '</small>', 'info', 2.2);
+  }
+  function coloca(h) {
+    const s = LARGO - 2.6 - h * 2.2, [x, z, r] = punto(s + 0.3, h % 2 ? 1.2 : -1.2);
+    Object.assign(S, { h, x, z, r });
+  }
+  function apunta() {   // a la parrilla: la de los que ya esperan, o una nueva
+    const E = todos().filter(id => (suya(id) || [])[0] === 1 && falta(id) > 0.4), gente = porAhi();
+    const n = E.length ? suya(E[0])[1] : Math.max(S.n, ...todos().map(id => (suya(id) || [0, 0])[1])) + 1;
+    Object.assign(S, { n, q: E.length ? falta(E[0]) : gente ? 25 : 6, luz: -1, v: [], tv: 0, pr: 0, tot: 0, mal: 0 });
+    let h = 0;
+    while (E.some(id => suya(id)[4] === h)) h++;
+    coloca(h % 8);
+    cambia(1);
+    say(`A LA PARRILLA<small>${E.length ? 'sois ' + (E.length + 1) : gente ? 'esperando a los demás' : 'tres vueltas'}</small>`, 'info', 2);
+  }
+  function resultado() {
+    const E = todos().filter(id => (suya(id) || [])[1] === S.n && suya(id)[0] > 1), antes = E.filter(id => suya(id)[0] === 3 && suya(id)[3] < Math.round(S.tot * 10));
+    const p = antes.length + 1, falta1 = E.some(id => suya(id)[0] === 2 && suya(id)[3] < S.tot * 10);
+    return { p, de: E.length + 1, falta1 };
+  }
+  function acaba() {
+    S.tot = S.t;
+    const v = Math.min(...S.v), rec = !MEJOR.tot || S.tot < MEJOR.tot, r = resultado();
+    MEJOR = { tot: rec ? S.tot : MEJOR.tot, vuelta: MEJOR.vuelta ? Math.min(MEJOR.vuelta, v) : v };
+    try {
+      localStorage.setItem(GUARDA, JSON.stringify(MEJOR));
+    } catch (e) { /* da igual */ }
+    cambia(3);
+    Object.assign(S, { pos: r.p, de: r.de });
+    R.score += r.de > 1 ? Math.max(100, 600 - r.p * 100) : 300;
+    sfxBurst(0.5, 700, 1800, 0.2);
+    const fin = r.de > 1 ? r.p === 1 ? '¡HAS GANADO!' : `${r.p}º DE ${r.de}` : mt(S.tot);
+    say(`${fin}<small>${r.de > 1 ? mt(S.tot) + ' · ' : ''}${rec ? '¡récord tuyo!' : 'tu récord: ' + mt(MEJOR.tot)} · mejor vuelta ${mt(v)}</small>`, 'clean', 5);
+  }
+
+  const paso = [
+    function nada(dt) {
+      if (!llevo()) {
+        S.fresco = true;   // la próxima vez que me suba, directo a la parrilla
+        return;
+      }
+      const q = MCIR.donde(CAR.x, CAR.z), en = q && Math.abs(q[1]) < W + 0.1 && (q[0] < 15 || q[0] > LARGO - 24);
+      S.quieto = en && Math.abs(CAR.v) < 0.6 ? S.quieto + dt : 0;
+      if (en && S.fresco || S.quieto > 1.2) apunta();
+      else if (S.fresco && MCIR.enPQ(CAR.x, CAR.z)) msg('SAL A LA CALLE PARA LA CARRERA', 0.5);
+    },
+    function parrilla(dt) {   // quieto en tu hueco, dando gas si quieres
+      if (!llevo()) {
+        para('te has bajado');
+        return;
+      }
+      S.q -= dt;
+      const E = todos().filter(id => (suya(id) || [])[0] === 1);
+      const jefe = E.find(id => id < NET.id && suya(id)[1] >= S.n || suya(id)[1] > S.n);
+      if (jefe && falta(jefe) > 0.2) {
+        S.n = suya(jefe)[1];
+        if (Math.abs(falta(jefe) - S.q) > 0.35) S.q = falta(jefe);
+      } else if (!jefe && S.q > 5 && E.length && !porAhi()) S.q = 5;   // ya están todos
+      if (E.some(id => suya(id)[1] === S.n && suya(id)[4] === S.h && id < NET.id)) coloca((S.h + 1) % 8);
+      Object.assign(CAR, { x: S.x, z: S.z, h: S.r, vh: S.r, v: 0 });
+      const n = Math.floor(3.6 - S.q);
+      if (S.q > 3.7) msg(E.length ? `SOIS ${E.length + 1} · SALIDA EN ${Math.ceil(S.q)}` : `SALIDA EN ${Math.ceil(S.q)}`, 0.5);
+      else if (n !== S.luz && n >= 0 && n < 3) {
+        S.luz = n;
+        CALLEMOTO.semaforo(n + 1);
+        sfxBurst(0.16, 620, 600, 0.2);
+        say(String(3 - n), 'info', 0.8);
+      }
+      if (S.q > 0) return;
+      cambia(2);
+      Object.assign(S, { pr: -(2.3 + S.h * 2.2), v: [], tv: 0, verde: 2.5, de: E.length + 1 });
+      CALLEMOTO.semaforo(0, true);
+      sfxBurst(0.3, 900, 1500, 0.2);
+      say('¡YA!', 'clean', 0.9);
+    },
+    function corre(dt) {
+      if (!llevo()) {
+        para('te has bajado de la moto');
+        return;
+      }
+      const q = MCIR.donde(CAR.x, CAR.z);
+      if (q) {
+        const a = ((S.pr % LARGO) + LARGO) % LARGO, d = ((q[0] - a + LARGO * 1.5) % LARGO) - LARGO / 2;
+        if (Math.abs(d) < 32) S.pr += d;
+        S.mal = CAR.v > 1.5 && Math.abs(angDiff(CAR.vh, punto(q[0])[2])) > 2 ? S.mal + dt : 0;
+        if (S.mal > 0.8) msg('VAS AL REVÉS: DA LA VUELTA', 0.5);
+      }
+      const E = todos().filter(id => (suya(id) || [])[1] === S.n && suya(id)[0] > 1);
+      S.pos = 1 + E.filter(id => suya(id)[0] === 3 || suya(id)[2] > S.pr).length;
+      S.de = E.length + 1;
+      if (S.pr < (S.v.length + 1) * LARGO) return;
+      const v = S.t - S.tv;
+      S.v.push(v);
+      S.tv = S.t;
+      if (S.v.length >= VUELTAS) {
+        acaba();
+        return;
+      }
+      const u = S.v.length === VUELTAS - 1;
+      say(`${u ? '¡ÚLTIMA VUELTA!' : 'VUELTA ' + S.v.length}<small>${mt(v)}${S.de > 1 ? ' · vas ' + S.pos + 'º' : ''}</small>`, 'clean', 2);
+      sfxBurst(0.2, 1200, 1500, 0.16);
+    },
+    function meta(dt) {
+      const r = resultado();
+      Object.assign(S, { pos: r.p, de: Math.max(S.de, r.de) });
+      const q = llevo() && MCIR.donde(CAR.x, CAR.z);
+      if (S.t > 40 || !llevo() && S.t > 8 || q && S.t > 5 && Math.abs(CAR.v) < 0.6 && (q[0] < 15 || q[0] > LARGO - 24)) para();
+    },
+  ];
+
+  // ---- el marcador de arriba, y las luces para quien mira
+  const caja = document.createElement('div');
+  caja.id = 'miM';
+  caja.hidden = true;
+  caja.innerHTML = '<b></b><u></u><i></i>';
+  $('hud').append(caja);
+  function pinta() {
+    const on = S.f === 2 || S.f === 3 && S.t < 9;
+    if (caja.hidden === on) {
+      caja.hidden = !on;
+      $('hud').classList.toggle('cro', on);
+    }
+    if (!on) return;
+    const [a, b, c] = caja.children;
+    a.textContent = S.f === 3 ? 'Meta' : `Vuelta ${Math.min(VUELTAS, S.v.length + 1)}/${VUELTAS}`;
+    b.textContent = mt(S.f === 3 ? S.tot : S.t);
+    c.textContent = S.de > 1 ? `${S.pos}º de ${S.de}` : MEJOR.tot ? 'Récord ' + mt(MEJOR.tot) : '';
+    c.className = S.de > 1 && S.pos === 1 ? 'va' : '';
+    c.hidden = !c.textContent;
+  }
+  let vista = -1, avisada = 0;
+  function mira() {   // no corro, pero estoy por allí: veo el semáforo y me avisa una vez de que se puede apuntar
+    if (S.f || !GAME.running || !cercaD(R.x, R.z, 170)) return;
+    const id = todos().find(q => (suya(q) || [])[0] === 1), q = id ? falta(id) : 9;
+    if (id && suya(id)[1] !== avisada && q > 5 && WK.ph === 'free') {
+      avisada = suya(id)[1];
+      say(`CARRERA DE MINIMOTOS<small>sale en ${Math.round(q)} segundos: coge una moto junto al furgón</small>`, 'info', 3.5);
+    }
+    const n = id && q < 3.7 ? clamp(Math.floor(3.6 - q) + 1, 0, 3) : 0;
+    if (n === vista) return;
+    if (!n && vista === 3) {
+      CALLEMOTO.semaforo(0, true);
+      S.verde = 2.5;
+    } else CALLEMOTO.semaforo(n);
+    vista = n;
+  }
+
+  // ---- lo que se tumba cada una, y la vuelta al parque de las que se quedan tiradas
+  const mia = c => CAR === c && (inCar() || WK.ph === 'pass' || WK.ph === 'steal');
+  function motos(dt) {
+    furgon.visible = Math.hypot(furgon.position.x - camera.position.x, furgon.position.z - camera.position.z) < (NM ? 150 : 280);
+    for (const c of L) {
+      const va = c.who || mia(c) && WK.ph === 'drive', g = dt > 0 ? angDiff(c.hv, c.h) / dt : 0;
+      c.hv = c.h;
+      c.gi = lerp(c.gi || 0, va ? clamp(g, -4, 4) : 0, clamp(dt * 9, 0, 1));
+      c.lean = lerp(c.lean, va ? clamp(Math.atan((Math.abs(c.v) * c.gi) / 9.8) * 1.12, -0.93, 0.93) : -0.13, clamp(dt * 8, 0, 1));
+      const d = Math.hypot(c.x - camera.position.x, c.z - camera.position.z);
+      c.m.g.visible = d < (NM ? 150 : 260) || mia(c);
+      if (mia(c) || c.who) {
+        c.sola = 0;
+        continue;
+      }
+      if (Math.hypot(c.x - c.home.x, c.z - c.home.z) < 0.3) continue;
+      c.sola += dt;
+      if (c.sola < 45 || Math.hypot(R.x - c.x, R.z - c.z) < 25 || !SH.solo(c.x, c.z, 25)) continue;
+      Object.assign(c, { ...c.home, vh: c.home.h, v: 0, st: 0, used: false, tgt: null, n: (c.n || 0) + 1, sola: 0 });
+      const C = CAR;
+      CAR = c;
+      settleCar(-1);
+      CAR = C;
+    }
+  }
+  let k = 0;
+  function tick(dt) {
+    S.t += dt;
+    motos(dt);
+    paso[S.f](dt);
+    if (S.verde > 0 && (S.verde -= dt) <= 0) CALLEMOTO.semaforo(0);
+    if (k++ % 4 === 0 || S.f === 3) {
+      pinta();
+      mira();
+    }
+  }
+  const net = () => (S.f ? [S.f, S.n, Math.round(S.pr), Math.round((S.f === 1 ? Math.max(0, S.q) : S.f === 3 ? S.tot : S.t) * 10), S.h, Math.round(MEJOR.vuelta * 10)] : null);
+  return { S, K, L, tick, net, para, mejor: () => MEJOR };
+})();
+window.__MIN = MINI;
+PLACES.push(['Carrera de minimotos', ...MCIR.PQ.en(3.4, 8.3), MCIR.PQ.h + Math.PI / 2]);
+bigEl.querySelector('.bmP').insertAdjacentHTML('beforeend', `<button data-i="${PLACES.length - 1}">Carrera de minimotos</button>`);

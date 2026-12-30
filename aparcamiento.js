@@ -72,6 +72,7 @@ const APARCA = (() => {
       else if (!IS_MOBILE || i % 3) mete([1, 0, 0, 0, 2, 0, 1, 0, 0, 2, 1][i], [6, 0, 0, 0, 0, 7, 2, 8, 0, 3, 0][i], x, z, HL + (i % 3 ? 0 : Math.PI) + (RND() - 0.5) * 0.08);
     }
   }
+  AUTOS.push({ k: 'furgo', c: 0, x: MCIR.PQ.en(4.6, 11.6)[0], z: MCIR.PQ.en(4.6, 11.6)[1], h: MCIR.PQ.h, l: 2.35, w: 0.95, n: 1 });   // el de la carrera de minimotos
   for (const o of AUTOS) if (o.k === 'camper') o.v = 0; AUTOS.find(o => o.k === 'camper').v = 1;   // solo una lleva la rosa de los vientos
 
   // =====================================================================================

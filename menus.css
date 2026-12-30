@@ -2288,7 +2288,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   margin-bottom: 64px;
 }
 /* la crono de los buggys (crono.js) */
-#croM {
+:is(#croM, #miM) {
   position: absolute;
   left: 50%;
   top: calc(10px + env(safe-area-inset-top));
@@ -2336,46 +2336,46 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
     top: calc(206px + env(safe-area-inset-top));
   }
 }
-#croM[hidden],
-#croM i[hidden] {
+:is(#croM, #miM)[hidden],
+:is(#croM, #miM) i[hidden] {
   display: none;
 }
-#croM > * {
+:is(#croM, #miM) > * {
   padding: 0 11px;
   font-style: normal;
   text-decoration: none;
 }
-#croM b {
+:is(#croM, #miM) b {
   background: #ffc266;
   color: #1c1405;
 }
-#croM u {
+:is(#croM, #miM) u {
   min-width: 62px;
   text-align: center;
   font-size: 19px;
   font-variant-numeric: tabular-nums;
 }
-#croM i {
+:is(#croM, #miM) i {
   background: rgba(255, 255, 255, 0.14);
 }
-#croM .va {
+:is(#croM, #miM) .va {
   background: #2f8f4a;
 }
-#croM .no {
+:is(#croM, #miM) .no {
   background: #b3362c;
 }
 @media (max-height: 430px) {
-  #croM {
+  :is(#croM, #miM) {
     left: 47%;
     font-size: 12px;
     line-height: 28px;
   }
-  #croM > * {
+  :is(#croM, #miM) > * {
     padding: 0 7px;
   }
 }
 @media (orientation: portrait) and (max-width: 620px) {
-  #croM {
+  :is(#croM, #miM) {
     top: calc(162px + env(safe-area-inset-top));
   }
 }
