@@ -21,7 +21,7 @@ const PERROS = (() => {
     while (b < 60 && groundH(C.x - mz * a + mx * b, C.z + mx * a + mz * b) > h) b += 0.25;
     return b;
   };
-  const sitio = (a, b) => [C.x - mz * a + mx * b, C.z + mx * a + mz * b], fondo = (a, h) => sitio(a, hasta(a, h)), RMAR = Math.atan2(mz, mx);
+  const sitio = (a, b) => [C.x - mz * a + mx * b, C.z + mx * a + mz * b], fondo = (a, h) => sitio(a, hasta(a, h)), lado = (x, z) => (z - C.z) * mx - (x - C.x) * mz, RMAR = Math.atan2(mz, mx);
 
   // =====================================================================================
   //  LOS PERROS
@@ -198,6 +198,7 @@ const PERROS = (() => {
     d.a += clamp(angDiff(d.a, Math.atan2(z - d.z, x - d.x)), -4 * dt, 4 * dt);
   };
   const va = (v, x, dt, k = 6) => v + (x - v) * amort(dt, k);
+  const QUIETO = { gira: 0, alto: 0, pie: 0, voltea: 0, rueda: 0 };
   function posa(d, dt, t) {
     const s = d.r.s, g = groundH(d.x, d.z), ag = surfaceH(d.x, d.z, t), hondo = ag - g, n0 = d.nada;
     d.nada = va(d.nada, hondo > 0.4 * s ? 1 : 0, dt, 5);
@@ -228,10 +229,18 @@ const PERROS = (() => {
     const bota = ga * 0.05 * Math.sin(f + 0.8) + paso * (1 - ga) * 0.012 * Math.sin(2 * f), y0 = lerp(g, ag - (d.h + 0.115) * s + 0.02 * Math.sin(f), n);
     d.o.position.set(d.x, y0, d.z);
     d.o.rotation.set(0, Math.PI / 2 - d.a, 0);
-    d.cu.position.set(0, d.h + bota - 0.075 * q - 0.29 * u * d.h / H0, -0.04 * q);
-    d.cu.rotation.set(-0.13 * n - 0.5 * q + ga * 0.1 * Math.sin(f + 2.2), 0, sac + 0.02 * Math.sin(f) * paso);
+    const T_ = d.tq || QUIETO, L = d.r.len || 1;   // T_: la pirueta que esté haciendo (manada.js)
+    d.o.rotation.y += T_.gira;
+    d.cu.position.set(0, d.h + bota - 0.075 * q - 0.29 * u * d.h / H0 + T_.alto + 0.24 * L * Math.sin(T_.pie), -0.04 * q - 0.2 * L * (1 - Math.cos(T_.pie)));
+    d.cu.rotation.set(-0.13 * n - 0.5 * q + ga * 0.1 * Math.sin(f + 2.2) - T_.pie - T_.voltea, 0, sac + 0.02 * Math.sin(f) * paso + T_.rueda);
+    if (T_.pie > 0.01) for (const p of d.pa) {   // de pie: las de atrás, derechas; las de delante, recogidas
+      const k = T_.pie / 1.2;
+      p.a.rotation.x = p.q === 'd' ? lerp(p.a.rotation.x, 0.75 + 0.2 * Math.sin(t * 9 + p.f), k) : p.a.rotation.x + T_.pie;
+      if (p.q === 'd') p.b.rotation.x = lerp(p.b.rotation.x, -1.5, k);
+    }
     const jad = Math.sin(t * 17 + d.t) * 0.02 * (1 - n);
-    d.cz.rotation.set(0.12 + 0.4 * q - 0.1 * n - 0.1 * u + 0.28 * ga + jad - (d.ladra > 0 ? 0.35 : 0), (d.sp < 0.4 ? 0.35 * Math.sin(t * 0.5 + d.t) * (1 - d.fijo) : 0), -sac * 0.7);
+    if (d.come > 0) d.come -= dt;
+    d.cz.rotation.set((d.come > 0 ? 0.14 * Math.sin(t * 24) : 0) + 0.6 * T_.pie + 0.12 + 0.4 * q - 0.1 * n - 0.1 * u + 0.28 * ga + jad - (d.ladra > 0 ? 0.35 : 0), (d.sp < 0.4 ? 0.35 * Math.sin(t * 0.5 + d.t) * (1 - d.fijo) : 0), -sac * 0.7);
     const men = d.sp > 3 || n > 0.5 ? 0.25 : d.feliz;
     d.co.rotation.set(-0.35 - 0.6 * n - 0.75 * u - 0.15 * ga + 0.2 * q + 0.2 * men, Math.sin(t * 13 + d.t) * 0.75 * men, 0);
     d.le.visible = !d.boca && (d.sp > 1 || d.moj > 0.2);
@@ -523,7 +532,7 @@ const PERROS = (() => {
       f.label.scale.set(3.6 * s, 0.45 * s, 1);
     }
   }
-  return { gente, di, mira, ladra, POCOS, perro, anda, posa, tick, S, C, sitio, hasta, RMAR };
+  return { lado, pose, gente, di, mira, ladra, POCOS, perro, anda, posa, tick, S, C, sitio, hasta, RMAR };
 })();
 PLACES.push(['Playa de perros', ...PERROS.sitio(-3, PERROS.hasta(-3, 0) - 12)]);
 bigEl.querySelector('.bmP').insertAdjacentHTML('beforeend', `<button data-i="${PLACES.length - 1}">Playa de perros</button>`);

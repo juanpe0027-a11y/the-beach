@@ -143,7 +143,7 @@ settleJeep(-1);
 const CARPTS = [[1, 1], [1, 0], [1, -1], [0.5, 1], [0.5, -1], [0, 1], [0, -1], [-0.5, 1], [-0.5, -1], [-1, 1], [-1, 0], [-1, -1]];
 function carHit(x, z, h) {
   const c = Math.cos(h), s = Math.sin(h); let p = 0;
-  for (const [a1, b1] of CARPTS) { const a = a1 * CAR.K.l, b = b1 * CAR.K.w; const X = x + c * a - s * b, Z = z + s * a + c * b, k = groundC(X, Z); if (k === G_.BUILD || k === G_.ROCK || k === G_.BASIN || k === G_.LAG || urbSolid(X, Z) || groundH(X, Z) < -0.4 || X < TERR.x0 + 10 || X > TERR.x1 - 10 || !BORDE.dentro(X, Z)) p += 1; }
+  for (const [a1, b1] of CARPTS) { const a = a1 * CAR.K.l, b = b1 * CAR.K.w; const X = x + c * a - s * b, Z = z + s * a + c * b, k = groundC(X, Z); if (k === G_.BUILD || k === G_.ROCK || k === G_.BASIN || k === G_.LAG || CALLEJA.roza(X, Z) || groundH(X, Z) < -0.4 || X < TERR.x0 + 10 || X > TERR.x1 - 10 || !BORDE.dentro(X, Z)) p += 1; }
   for (const o of CAR.near) { if (o[3] === 1 || o[3] === 2 && Math.abs(CAR.v) > 3.4) continue; const dx = o[0] - x, dz = o[1] - z, a = Math.max(0, Math.abs(c * dx + s * dz) - CAR.K.l), b = Math.max(0, Math.abs(-s * dx + c * dz) - CAR.K.w), d = Math.hypot(a, b); if (d < o[2]) p += 0.05 + o[2] - d; }
   return p;
 }
@@ -281,7 +281,7 @@ function updateJeep(dt) {
     else if (CAR.K.bug) say('AL VOLANTE<small>a gas y con el volante girado, derrapa · llévalo al otro lado y enlazas la curva siguiente · suelta y se endereza</small>', 'clean', 3.8);
     else say((CAR.K.bike ? 'EN MARCHA' : 'AL VOLANTE') + '<small>derecha: pulsa para acelerar y ' + (CAR.K.bike && !CAR.K.pie ? 'hacia abajo, caballito · frenando y hacia delante, invertido' : 'arrastra para mirar') + ' · izquierda: gira</small>', 'clean', 3.2); }
   } else if (WK.ph === 'drive') {
-    const P = pedals(CAR, dt), ix = P.ix; let iy = P.iy, bk = P.brake;
+    const P = pedals(CAR, dt), ix = CALLEJA.ayuda(CAR, P.ix, dt); let iy = P.iy, bk = P.brake;
     const [cx, cy] = carLook(dt); WK.cy += cx * 1.25 * dt; WK.cp = clamp(WK.cp - cy * 0.6 * dt, -0.02, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
     const lado = CAR.K.cross && MOTOX.volando(CAR) ? 0.45 : 0;   // saltando en moto, la cámara se abre a un lado: se ve mejor cómo va girando
     if (WK.camT > 1.2) { WK.cy += angDiff(WK.cy, CAR.h + lado - (CAR.dz ? CAR.slip * 0.6 * CAR.dz : 0)) * clamp(dt * Math.min(1, WK.camT - 1.2) * (0.8 + Math.min(2.2, Math.abs(CAR.v) * 0.4)), 0, 1); WK.cp = lerp(WK.cp, 0.2, clamp(dt * 0.8, 0, 1)); }

@@ -26,7 +26,7 @@ const VCOL = [[0xe8352c, 0xffffff], [0x1f7ae0, 0xffc21a], [0xf07f1c, 0x1c2f6b], 
 let vcLast = -1; const vicQuien = () => { let c; do c = Math.random() * VCOL.length | 0; while (c === vcLast || VLOOK[c].id === RIDER_NAME); return vcLast = c; };   // al azar, sin repetir el último
 const rd2 = v => Math.round(v * 100) / 100;
 const vicData = () => VIC.on ? [rd2(VIC.x), rd2(VIC.z), VIC.s, rd2(VIC.t), VIC.side, rd2(VIC.h), VIC.cap, rd2(VIC.x0), rd2(VIC.z0), VIC.id] : null;
-const vicOf = id => id === NET.id ? vicData() : (NET.peers[id] && NET.peers[id].st && NET.peers[id].st.vi) || null;
+const vicOf = id => window.__SOC && SOCO.de(id) || id === NET.id ? vicData() : (NET.peers[id] && NET.peers[id].st && NET.peers[id].st.vi) || null;
 const motoOf = id => id === NET.id ? MOTO.m : (window.__ZOD && ZOD.de(id) || sledHost(id) || {}).m;
 const conSoc = () => typeof SVS !== 'undefined' && SVS.some(S => S.M === MOTO && S.G.figs && S.G.figs[S.quien.ayu] && S.G.figs[S.quien.ayu].ay), helperOf = id => id === NET.id && conSoc() || (WK.ph === 'sled' && WK.sled === id) || Object.values(NET.peers).some(q => q.st && q.st.sl === id && performance.now() - q.seen < 6000);
 const vicBusy = q => !!q && (q[2] === 1 || q[2] === 2);
@@ -66,7 +66,7 @@ function banBuild(cap) {   // el cuerpo de cada uno: para los rescates y para el
   ponPelo(h, { c: L.hair, ...L.pe }); return h;
 }
 function vicBuild(cap) {
-  const h = banBuild(cap), L = VLOOK[cap] || VLOOK[0]; if (!h) return null;
+  const h = window.__SOC && cap === AVIONETA.PILOTO ? AVIONETA.piloto() : banBuild(cap), L = VLOOK[cap] || VLOOK[0]; if (!h) return null;
   const inn = new T.Group(), body = new T.Group(); inn.add(body); body.add(h.root); body.rotation.y = Math.PI / 2; if (L.sz) body.scale.set(L.sz[0], L.sz[1], L.sz[0]); scene.add(inn); const label = makeLabel('¡SOCORRO!'); scene.add(label); return { h, inn, label, cap, gait: 0, y: 0 };
 }
 function vicDrop(k) { const V = VV[k]; if (V) { scene.remove(V.inn, V.label); delete VV[k]; } }
@@ -130,7 +130,7 @@ function sledSeat(m) { const s = sledPose(m), k = ease(m.hk || 0); if (k > 0) { 
 
 // ---- dibujarlo: el mío y los de los demás
 function vicShow(key, q, m, dt, t) {
-  const far = Math.hypot(q[0] - R.x, q[1] - R.z) > 700; if (far) { vicDrop(key); return; }
+  const far = Math.min(Math.hypot(q[0] - R.x, q[1] - R.z), Math.hypot(q[0] - camera.position.x, q[1] - camera.position.z)) > 700; if (far) { vicDrop(key); return; }
   if (VV[key] && VV[key].cap !== q[6]) vicDrop(key); const V = VV[key] ||= vicBuild(q[6]); if (!V) { delete VV[key]; return; }
   const st = q[2], k = V.s === undefined ? 1 : clamp(dt * 8, 0, 1); if (V.s !== st) { V.s = st; V.lt = q[3]; } V.lt = Math.abs(V.lt + dt - q[3]) > 0.6 ? q[3] : V.lt + dt; const T0 = V.lt, I = V.inn;
   V.label.visible = st === 0 || st === 4; if (st === 0) {
@@ -161,6 +161,7 @@ function vicShow(key, q, m, dt, t) {
   I.updateMatrixWorld(true); poseHuman(V.h, J);
 }
 function updateRescue(dt, t) {
+  if (window.__SOC && SOCO.on) return;   // en la partida del rescate lo lleva rescate-partida.js
   vicStep(dt); const seen = {};
   { const q = vicData(); if (q) { seen.me = 1; vicShow('me', q, MOTO.m, dt, t); } }
   for (const id in NET.peers) { const P = NET.peers[id], q = vicDe(P); if (!q) { P.vs = 0; continue; } if (vicMismo(q)) { P.vs = 0; continue; } seen[id] = 1; const m = motoOf(id); vicShow(id, q, m, dt, t); if (m) m.hk = clamp((m.hk || 0) + (vicBusy(q) ? dt : -dt) / 0.5, 0, 1);

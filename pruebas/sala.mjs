@@ -390,6 +390,107 @@ async function seVa() {
   await A.cdp('Page.navigate', { url: 'about:blank' }); di(await B.hasta(`!(${ANA})&&!JEEP.who`, 9000), 'Ana se va y desaparece'); if (voz) di(habia > 0 && !notas(), 'y su nota de voz se borra con ella', `${habia} antes, ${notas()} después`);
   di(await B.js('return GAME.running') && !B.errores.length, 'Beto sigue jugando sin errores', B.unicos().join(' · ')); }
 
+// EL RESCATE (rescate-partida.js): Ana y Beto. La avioneta, lo justo que es, coger a la víctima, chocar y que se caiga, y ganar
+const PUL = (p, k, v = '') => p.js(`const b=document.querySelector('[data-p="${k}"]${v !== '' ? `[data-v="${v}"]` : ''}');if(!b||b.disabled)throw new Error('no se puede pulsar ${k}');b.click()`);
+const FOTO = async (p, n) => { if (hay('--foto')) writeFileSync(`partida-${n}.jpg`, Buffer.from((await p.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 85 })).data, 'base64')); };
+async function denuevo(P) {
+  for (const [p, n] of P) {
+    await p.abre(nuevo.puerto);
+    if (!await p.cargado(90000) || !await p.hasta('NET.connected', 15000)) throw new Error(n + ' no carga');
+    await p.js(`$('nick').value='${n}';$('nick').dispatchEvent(new Event('input'))`);
+  }
+}
+const EN_SALA = `location.search.includes('partida=')&&window.__game&&typeof PARTIDA!=='undefined'&&PARTIDA.C&&!$('go').disabled&&document.querySelector('[data-p="vale"]')`;
+async function crea(j, n) {
+  await A.js(`$('iPart').children[0].click()`);
+  await PUL(A, 'j', j); await PUL(A, 'nj', n); await FOTO(A, 'crear-' + j); await PUL(A, 'crea');
+  if (!await A.hasta(EN_SALA, 90000)) throw new Error('no se crea la partida');
+  await FOTO(A, 'reglas-' + j); await PUL(A, 'vale'); await espera(300); await FOTO(A, 'sala-' + j);
+}
+const VOLANTE = (e, x, z, v = 0) => `{const M=MOTOS[${e}];M.n=(M.n||0)+1;Object.assign(M,{x:${x},z:${z},v:${v},vy:0,onT:false,used:true,seat:1,off:false,fold:0});CAR=MOTO=M;setPh('drive');}`;
+async function rescate() {
+  await denuevo([[A, 'Ana'], [B, 'Beto']]);
+  await crea('rescate', 2);
+  await B.js(`location.search='?partida='+${JSON.stringify(await A.js('return PARTIDA.id'))}`);
+  if (!await B.hasta(EN_SALA, 90000)) throw new Error('Beto no entra');
+  await PUL(B, 'vale');
+  for (const p of [A, B]) { await p.hasta(`document.querySelector('[data-p="listo"]:not([disabled])')`, 9000); await PUL(p, 'listo'); }
+  await A.hasta(`document.querySelector('[data-p="empieza"]:not([disabled])')`, 9000); await PUL(A, 'empieza');
+  di(await A.hasta('SOCO.on&&SOCO.cine', 20000) && await B.hasta('SOCO.on&&SOCO.cine', 9000), 'los dos ven la avioneta');
+  const m = await A.js('return SOCO.medidas()'), igual = m[0].map((v, i) => Math.abs(v - m[1][i]));
+  di(igual.every(v => v < 3), 'las dos playas, a la misma distancia (ida, vuelta y carrera)', JSON.stringify(m.map(q => q.map(Math.round))));
+  if (hay('--foto')) for (let i = 0; i < 5; i++) { await FOTO(A, 'avion' + i); await espera(2300); }
+  di(await A.hasta('PARTIDA.salida<Date.now()+MIC.off&&!SOCO.cine', 30000) && await B.hasta('!SOCO.cine', 5000), 'cuenta atrás y a correr');
+  const [ea, eb] = [await A.js('return PARTIDA.mio'), await B.js('return PARTIDA.mio')]; await FOTO(A, 'salida');
+  await A.js(`${VOLANTE(ea, 'SOCO.V[0].x+4', 'SOCO.V[0].z')}`);
+  di(await A.hasta('SOCO.lleva(NET.id)===0', 6000) && await B.hasta('SOCO.V[0].s===1&&SOCO.V[0].e===1-PARTIDA.mio', 6000), 'Ana coge a la víctima y Beto lo ve'); await espera(4000); await FOTO(A, 'lleva');
+  await A.juega(6000); await A.js('SOCO.V[0].g=0'); await B.js('SOCO.V[0].g=0');
+  await B.js(`{const c=CARS[${2 + ea}];${VOLANTE(eb, 'c.x-9', 'c.z', 13)}MOTO.h=MOTO.vh=0;window.__k=setInterval(()=>{const c=CARS[${2 + ea}];MOTO.h=MOTO.vh=Math.atan2(c.z-MOTO.z,c.x-MOTO.x);if(SOCO.V[0].s)MOTO.v=12;else{MOTO.v=0;clearInterval(__k)}},40)}`);
+  di(await A.hasta('SOCO.V[0].s===0', 9000) && await B.hasta('SOCO.V[0].s===0', 5000), 'Beto le choca y la víctima cae al agua'); await FOTO(B, 'choque'); await B.js('clearInterval(__k)');
+  await A.js('MOTO.x-=60;MOTO.v=0'); await B.js('MOTO.x=SOCO.V[0].x+4;MOTO.z=SOCO.V[0].z;MOTO.v=0');
+  di(await B.hasta('SOCO.lleva(NET.id)===0', 9000), 'la coge Beto'); await espera(4000);
+  await B.js(`const m=SOCO.marcas[${eb}];let z=shoreZ(m[0])-3;Object.assign(MOTO,{x:m[0],z,h:Math.PI/2,vh:Math.PI/2,v:4});IN.kb.KeyW=true`); await espera(500); await FOTO(B, 'llega');
+  di(await B.hasta('PARTIDA.gana', 9000) && await A.hasta('PARTIDA.gana', 5000) && await A.js('return PARTIDA.gana.e===1-PARTIDA.mio&&!SOCO.on'), 'llega a su marca y ganan los suyos', JSON.stringify(await A.js('return PARTIDA.gana')));
+  await espera(400); await FOTO(A, 'fin-rescate'); await B.js('IN.kb.KeyW=false');
+  await PUL(A, 'otra'); await PUL(B, 'otra'); await espera(600); for (const p of [A, B]) await PUL(p, 'listo');
+  await A.hasta(`document.querySelector('[data-p="empieza"]:not([disabled])')`, 9000); await PUL(A, 'empieza');
+  di(await A.hasta('SOCO.on&&SOCO.V[0].s===0&&PARTIDA.C.r===2', 9000) && await B.hasta('SOCO.on&&SOCO.V[0].s===0', 9000), 'otra partida, con la víctima otra vez en el agua');
+  di(await A.hasta('MOTOS.every(M=>M.onT&&Math.hypot(M.x-M.home.x,M.z-M.home.z)<1)', 12000), 'y las motos, en sus remolques');
+  di(!A.errores.length && !B.errores.length, 'el rescate, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
+}
+// LOS PAPELES del rescate: Ana conduce y Beto lleva la camilla y luego va detrás. Los rivales son de mentira: escritos en la sala
+async function papeles() {
+  await denuevo([[A, 'Ana'], [B, 'Beto']]);
+  await crea('rescate', 6);
+  const id = await A.js('return PARTIDA.id'), g = `salas/kite-wing-g-${id}/`, sala = `salas/kite-wing-p-${id}/players/`;
+  await B.js(`location.search='?partida=${id}'`);
+  if (!await B.hasta(EN_SALA, 90000)) throw new Error('Beto no entra');
+  await PUL(B, 'vale');
+  for (const p of [A, B]) { await p.hasta(`document.querySelector('[data-p="listo"]:not([disabled])')`, 9000); await p.js(`document.querySelector('[data-p="eq"][data-v="0"]')?.click()`); await espera(300); await PUL(p, 'listo'); }
+  await A.js(`for(let i=0;i<4;i++)NET.db.ref('${g}players/kfalso'+i).set({ch:'leo',st:{n:'Falso'+i,e:i<3?1:0,l:1,t:Date.now()+1e6+i}})`);
+  await A.hasta('PARTIDA.reparto().L[1].length===3', 5000);
+  await FOTO(A, 'sala-seis');
+  await A.hasta(`document.querySelector('[data-p="empieza"]:not([disabled])')`, 9000); await PUL(A, 'empieza');
+  const va = 'SOCO.on&&!SOCO.cine&&PARTIDA.salida<Date.now()+MIC.off';
+  di(await A.hasta(va, 50000) && await B.hasta(va, 9000) && await A.js('return SOCO.V.length===2'), 'tres contra tres: hay dos personas en el agua');
+  await B.js('landAt(SVS[1].T.x,SVS[1].T.z)');
+  di(await A.hasta(`PARTIDA.G['${await B.js('return NET.id')}'].cm===1`, 9000), 'Beto coge la camilla'); await B.juega(500); await FOTO(B, 'camilla');
+  await B.js('landAt(...SOCO.marcas[0])');
+  di(await A.hasta(`PARTIDA.G['${await B.js('return NET.id')}'].cm===2`, 9000), 'y la deja en la marca'); await FOTO(B, 'marca');
+  await A.js(VOLANTE(0, '-150', '-420')); await espera(1500);
+  const ana = await A.js('return NET.id');
+  await B.js('landAt(-150,-418)').catch(() => {}); await B.hasta(`sledHost('${ana}')`, 9000); await B.js(`beginSled('${ana}')`);
+  const st = JSON.stringify(datos.salas['kite-wing-p-' + id].players[ana].st);
+  await A.js(`const st=${st};st.n='Falso0';delete st.sl;window.__r=setInterval(()=>{const j=st.j;j[0]=MOTO.x+4.4;j[2]=MOTO.z;j[8]=MOTO.v;j[10]=1;j[11]=3;j[13]=99;j[14]=1;j[15]=0;st.x=j[0];st.z=j[2];NET.db.ref('${sala}kfalso0').set({ch:'leo',st})},150)`);
+  await A.hasta("CARS[3].who==='kfalso0'", 9000); await B.hasta("CARS[3].who==='kfalso0'", 9000);
+  await A.js(`NET.db.ref('${g}players/v0').set({ch:'v',st:{r:PARTIDA.C.r,s:1,x:MOTO.x,z:MOTO.z,id:'kfalso0',e:1,t:Date.now()+MIC.off-5000,g:0}})`);
+  di(await B.hasta("SOCO.boton()==='ROBAR'", 9000), 'detrás y en paralelo: sale ROBAR', await B.js("return WK.ph+' '+WK.sled+' '+JSON.stringify(SOCO.V[0])")); await FOTO(B, 'robar');
+  await B.js('window.__p=setInterval(()=>{IN.btn.jump=true},10)');
+  di(await A.hasta('SOCO.lleva(NET.id)===0', 9000), 'manteniéndolo pulsado, la víctima pasa a su moto'); await B.js('clearInterval(__p);IN.btn.jump=false'); await espera(300);
+  di(await B.hasta("SOCO.boton()==='EMPUJAR'", 9000), 'con la víctima, sale EMPUJAR'); await FOTO(B, 'empujar');
+  await B.js('IN.btn.jump=true'); await espera(400); await B.js('IN.btn.jump=false');
+  di(Object.values(datos.salas['kite-wing-g-' + id].msgs || {}).some(m => /\|p\|kfalso0$/.test(m.tx)), 'y el empujón llega al rival'); await A.js('clearInterval(__r)');
+  await A.js(`window.__h=MOTO.h;NET.db.ref('${g}msgs/1px').set({at:Date.now()+MIC.off,tx:PARTIDA.C.r+'|p|'+NET.id})`);
+  di(await B.hasta("WK.ph!=='sled'", 6000) && await A.js('return Math.abs(MOTO.h-__h)>0.3'), 'si empujan a Ana, se le va la moto y Beto se cae al agua');
+  await A.js('const m=SOCO.marcas[0];Object.assign(MOTO,{x:m[0],z:shoreZ(m[0])-3,h:Math.PI/2,vh:Math.PI/2,v:4});IN.kb.KeyW=true');
+  di(await A.hasta('SOCO.V[0].s===2', 9000) && await B.hasta('SOCO.V[0].s===2&&!PARTIDA.gana', 5000), 'con la camilla en la marca, uno a salvo y falta otro'); await A.js('IN.kb.KeyW=false'); await espera(1200); await FOTO(A, 'uno');
+  di(!A.errores.length && !B.errores.length, 'los papeles, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
+}
+// CONTRA UN BOT (bots.js): Ana, sola, en los dos juegos. No hace nada y el bot tiene que ganar por sí mismo
+async function bots() {
+  await denuevo([[A, 'Ana']]);
+  await crea('rescate', 2); await PUL(A, 'conBot');
+  di(await A.hasta('SOCO.on&&BOTS.F', 20000), 'sola en la sala: juega contra un bot', await A.js('return SOCO.on&&BOTS.F?1:0') ? '' : JSON.stringify(await A.js('return [PARTIDA.C,PARTIDA.G,PARTIDA.juega,SOCO.on,!!BOTS.F,GAME.running,$("go").disabled]')) + A.unicos().join(' · ')); await A.hasta('!SOCO.cine&&PARTIDA.salida<Date.now()+MIC.off', 40000);
+  const t0 = Date.now(), tarda = () => Math.round((Date.now() - t0) / 1000) + ' s';
+  for (const [c, n] of [["BOTS.fase==='empuja'", 'corre hasta su moto'], ["BOTS.fase==='moto'&&BOTS.M.v>8", 'sale al mar'], ["SOCO.lleva('bot')===0", 'coge a la víctima']]) di(await A.hasta(c, 110000), 'el bot ' + n, tarda());
+  if (hay('--foto')) { await A.js('window.__freeCam=true;window.__b=setInterval(()=>{if(!BOTS.M)return;const M=BOTS.M;camera.position.set(M.x+7,3.4,M.z-6);camera.lookAt(M.x,1,M.z)},16)'); await espera(4500); await FOTO(A, 'bot-lleva'); await A.js('clearInterval(__b);window.__freeCam=false'); }
+  di(await A.hasta('PARTIDA.gana', 130000), 'y si no haces nada, gana', tarda() + ' ' + JSON.stringify(await A.js('return PARTIDA.gana')));
+  await denuevo([[A, 'Ana']]); await crea('anfora', 2); await PUL(A, 'conBot');
+  di(await A.hasta("PARTIDA.juega&&BOTS.fase==='nada'", 60000), 'en el ánfora, el bot se mete en el agua'); await A.js('BOTS.F.x=ANFORA.P.x+30;BOTS.F.z=ANFORA.P.z');
+  await A.js('window.__f=setInterval(()=>{if(BOTS.F&&BOTS.fase==="bajo"){BOTS.F.x=ANFORA.P.x+5;BOTS.F.z=ANFORA.P.z}},50)'); di(await A.hasta('PARTIDA.gana&&!BOTS.F', 220000), 'y bajando donde está, la coge'); await A.js('clearInterval(__f)');
+  di(!A.errores.length, 'contra el bot, sin errores', A.unicos().join(' · '));
+}
+
 // UNA PARTIDA (partida.js): Ana la crea, Beto la ve en la lista y entra, la empiezan, no se puede saltar por el mapa y Beto coge el ánfora
 async function partida() {
   const pulsa = (p, k, v = '') => p.js(`const b=document.querySelector('[data-p="${k}"]${v !== '' ? `[data-v="${v}"]` : ''}');if(!b||b.disabled)throw new Error('no se puede pulsar ${k}');b.click()`);
@@ -400,15 +501,26 @@ async function partida() {
     await p.js(`$('nick').value='${n}';$('nick').dispatchEvent(new Event('input'))`);
   }
   await A.js(`$('iPart').children[0].click();document.querySelector('.paN').value='Los <b>del</b>|Puerto'`);
-  await pulsa(A, 'tam', 1); await foto(A, 'crear'); await pulsa(A, 'crea');
+  await pulsa(A, 'j', 'anfora'); await pulsa(A, 'nj', 2); await foto(A, 'crear'); await pulsa(A, 'crea');
   const dentro = await A.hasta(`location.search.includes('partida=')&&window.__game&&typeof PARTIDA!=='undefined'&&PARTIDA.C&&PARTIDA.jefe()`, 60000);
-  di(dentro && await A.js('return PARTIDA.C.tam===1&&!/[<>|]/.test(PARTIDA.C.n)'), 'Ana crea una partida de 1 contra 1');
+  di(dentro && await A.js('return PARTIDA.C.tam===1&&PARTIDA.C.nj===2&&!/[<>|]/.test(PARTIDA.C.n)'), 'Ana crea una partida de 1 contra 1');
+  // de cinco, tres contra dos, y el sexto se queda fuera; con ocho, cuatro contra cuatro
+  const llena = (nj, m) => `const g='salas/kite-wing-g-'+PARTIDA.id+'/players/';NET.db.ref(g+'sala').set({ch:'sala',st:{n:'Los del Puerto',tam:${nj > 4 ? 4 : 1},nj:${nj},ab:1,f:'espera',t0:0,sem:1,r:0}});
+    for(let i=0;i<8;i++){const r=NET.db.ref(g+'kfalso'+i);${m}<=i?r.remove():r.set({ch:'leo',st:{n:'Falso'+i,e:-1,l:0,t:Date.now()+1e6+i}})}`;
+  const van = (a, b, c) => `(q=>q.L[0].length===${a}&&q.L[1].length===${b}&&q.fuera.length===${c})(PARTIDA.reparto())`;
+  await A.js(llena(5, 5));
+  const cinco = await A.hasta(van(3, 2, 1), 5000);
+  await foto(A, 'cinco');
+  await A.js(llena(8, 8));
+  di(cinco && await A.hasta(van(4, 4, 1), 5000), 'los equipos se hacen solos: de cinco, 3 contra 2; de ocho, 4 contra 4');
+  await A.js(llena(2, 0));
+  await A.hasta('PARTIDA.reparto().L[0].length===1&&PARTIDA.C.nj===2', 5000);
   await B.js(`$('iPart').children[1].click()`);
   const ve = await B.hasta(`document.querySelector('[data-p="entra"]')`, 9000); await foto(B, 'lista');
   di(ve, 'Beto la ve en la lista'); await pulsa(B, 'entra');
   const los2 = await B.hasta(`location.search.includes('partida=')&&window.__game&&typeof PARTIDA!=='undefined'&&PARTIDA.reparto().L.every(l=>l.length===1)`, 60000);
   di(los2 && await A.hasta('PARTIDA.reparto().L.every(l=>l.length===1)', 5000), 'cada uno en un equipo');
-  for (const p of [A, B]) { await p.cargado(90000); await p.hasta(`document.querySelector('[data-p="listo"]:not([disabled])')`, 9000); await p.js(`$('nick').value='${p === A ? 'Ana' : 'Beto'}'`); await pulsa(p, 'listo'); }
+  for (const p of [A, B]) { await p.cargado(90000); await p.hasta(`document.querySelector('[data-p="vale"]')`, 9000); await foto(p, 'reglas'); await pulsa(p, 'vale'); await p.hasta(`document.querySelector('[data-p="listo"]:not([disabled])')`, 9000); await p.js(`$('nick').value='${p === A ? 'Ana' : 'Beto'}'`); await pulsa(p, 'listo'); }
   await A.hasta(`document.querySelector('[data-p="empieza"]:not([disabled])')`, 9000); await foto(A, 'sala'); await pulsa(A, 'empieza');
   const sale = await A.hasta('PARTIDA.juega&&GAME.running', 15000) && await B.hasta('PARTIDA.juega&&GAME.running', 15000); await espera(4500); await foto(B, 'cuenta');
   const P_ = await Promise.all([A, B].map(p => p.js('return [ANFORA.P.x,ANFORA.P.z,Math.hypot(R.x-BASE.x,R.z-BASE.z),PARTIDA.mio]')));
@@ -439,7 +551,7 @@ async function partida() {
   di(!A.errores.length && !B.errores.length, 'la partida, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
 }
 
-try { await juegan(); if (toca('partida') && !vieja) await partida(); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
+try { await juegan(); if (toca('partida') && !vieja) await partida(); if (toca('rescate') && !vieja) await rescate(); if (toca('papeles') && !vieja) await papeles(); if (toca('bots') && !vieja) await bots(); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
 console.log(`\n${cuantosFallos() ? 'HAY FALLOS: no lo publiques así' : 'TODO BIEN'}`);
 await chrome.cierra(); nuevo.cierra(); if (otro !== nuevo) otro.cierra(); if (vieja) try { rmSync(vieja, { recursive: true, force: true }); } catch { /* Windows aún lo tiene cogido */ }
 process.exit(cuantosFallos() ? 1 : 0);
