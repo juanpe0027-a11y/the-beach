@@ -29,6 +29,7 @@ function drawBig() {
   g.setTransform(D, 0, 0, D, 0, 0); g.fillStyle = '#0e4a63'; g.fillRect(0, 0, W, H);
   { const [u, v] = bigXY(MAP.x0, MAP.z1); g.drawImage(mapBg, u, v, MAP.W * MAP.m / m, MAP.H * MAP.m / m); }
   // la foto aérea de verdad, solo sobre tierra y orilla
+  MAPALEJOS.dibuja(g, bigXY, m);
   TILES.forEach((t, i) => { const im = bigTile(t, i); if (!im) return; const s = 1024 / im.width / m, [u, v] = bigXY(TERR.x0 + i * 1024, TERR.z0); g.save(); g.transform(0, s, -s, 0, u, v); g.drawImage(im, 0, 0); g.restore(); });
   if (window.__MNU) MUNUEVO.mapa(g, bigXY, m);
   marDibuja(g, bigXY, m);

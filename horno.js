@@ -1,16 +1,19 @@
 'use strict';
 // =====================================================================================
 //  EL ALTO HORNO, por dentro del año 1965. En el muelle de tierra adentro está la puerta por la que entra el tren (muelle-tren.js); al cruzarla se está en la fábrica, y el jugador hace la
-//  colada entera, paso a paso: llega el tren, descarga, sube la carga, mete el aire caliente, saca la escoria, saca el hierro, tapa el agujero y
+//  colada con ellos, paso a paso: llega el tren, descarga, sube la carga, mete el aire caliente, saca la escoria, saca el hierro, tapa el agujero y
 //  se llevan las cucharas. Lo que se ve está en horno-modelo.js (una escena aparte); aquí, los pasos, los botones, la cámara y los sonidos.
 //
 //  S.f es el paso y S.e su momento: 0 falta que alguien lo haga, 1 está pasando. Cada jugador lleva su propia colada: por la sala solo va que
 //  está aquí (st.ho = 1), y así los que están dentro se ven andar entre ellos y los de la playa no los ven.
+//  Los obreros la van haciendo solos, sin parar (horno-turno.js); S.mio dice que este paso lo está haciendo el jugador: solo entonces hay
+//  cámaras, avisos y puntos.
 //  La sirena se hace con osciladores y solo se oye aquí dentro.
 // =====================================================================================
 const HORNO = (() => {
   const O = HORNOM.O, PI = Math.PI, AÑO = 1965, PUERTA = [0, 45.6];
-  const S = { on: false, f: 0, e: 0, t: 0, n: 0, cargas: 0, temp: 200, temple: 0, man: 0, barro: 0, cuch: 0, av: 0, coladas: 0, abierto: false, ci: null, tren: 140, hum: 0, pas: 0,
+  const S = { on: false, f: 0, e: 0, t: 0, n: 0, cargas: 0, temp: 200, temple: 0, man: 0, barro: 0, cuch: 0, av: 0, coladas: 0, abierto: false,
+    ci: null, tren: 140, hum: 0, pas: 0,
     hierro: 0.55, esc: 0.3, sil: [0.12, 0.12, 0.12], sk: 0, lado: 0, sube: false, sale: 0, hov: null, press: true, pe: true };
   let H = null, ultimoPaso = 0;
   const aqui = () => [R.x - O[0], R.z - O[2]];
@@ -25,6 +28,7 @@ const HORNO = (() => {
     { n: 'Tapa la piquera', x: 'Mantén para disparar barro con el cañón', p: [-5, 7.6], b: 'TAPAR', man: 1 },
     { n: 'Que se lleven el hierro', x: 'Da la salida al tren de cucharas: va a la acería', p: [14.4, 16.6], b: 'DAR LA SALIDA' },
   ];
+  const TERMINAL = 100, ENTERA = 500;   // lo que se gana por cada paso que haces tú, y por hacer los siete
   const PALANCA = [31.4, 9.4];
 
   // =====================================================================================
@@ -60,7 +64,8 @@ const HORNO = (() => {
 #hud.hoCine :is(#hoP, #hoVe, #stL, #stR, #bJump, #bExit) { opacity: 0; pointer-events: none; }
 @media (orientation: portrait) { #hoP { max-width: 88vw; width: max-content; top: calc(104px + env(safe-area-inset-top)); } }`;
   document.head.append(css);
-  const ent = document.createElement('button'), pan = document.createElement('div'), ver = document.createElement('button'), tel = document.createElement('div');
+  const ent = document.createElement('button'), pan = document.createElement('div'), ver = document.createElement('button'),
+    tel = document.createElement('div');
   ent.id = 'hoEnt';
   ent.type = ver.type = 'button';
   ent.textContent = 'CRUZAR LA PUERTA';
@@ -71,7 +76,8 @@ const HORNO = (() => {
   tel.id = 'hoT';
   hud.append(ent, pan, ver);
   document.body.append(tel);
-  const PQ = { fl: pan.querySelector('i'), b: pan.querySelector('b'), x: pan.querySelector('span'), u: pan.querySelector('u'), em: pan.querySelector('em'), s: pan.querySelector('s') };
+  const PQ = { fl: pan.querySelector('i'), b: pan.querySelector('b'), x: pan.querySelector('span'), u: pan.querySelector('u'),
+    em: pan.querySelector('em'), s: pan.querySelector('s') };
   ent.addEventListener('click', () => entra());
   ver.addEventListener('click', () => {
     S.abierto = !S.abierto;
@@ -102,7 +108,8 @@ const HORNO = (() => {
   }
   // Las cuentas salen de escuchar la de verdad, que aún suena: sube en 2,5 s a 577 Hz, aguanta 10 s y tarda más de 25 en pararse.
   // Arriba es una nota limpia (el doble va 20 decibelios por debajo); al caer se ensucia
-  const SIR = { t: [0, 0.5, 1, 1.5, 2, 2.5, 12.8, 13.3, 13.8, 14.3, 14.8, 15.8, 16.8, 17.8, 18.8, 20.3, 21.8, 23.3, 24.8, 26.8, 28.8, 31.8, 34.8, 38], f: [120, 340, 451, 530, 565, 577, 580, 551, 510, 489, 466, 422, 387, 359, 332, 302, 278, 253, 234, 211, 193, 167, 149, 126] };
+  const SIR = { t: [0, 0.5, 1, 1.5, 2, 2.5, 12.8, 13.3, 13.8, 14.3, 14.8, 15.8, 16.8, 17.8, 18.8, 20.3, 21.8, 23.3, 24.8, 26.8, 28.8, 31.8, 34.8, 38],
+    f: [120, 340, 451, 530, 565, 577, 580, 551, 510, 489, 466, 422, 387, 359, 332, 302, 278, 253, 234, 211, 193, 167, 149, 126] };
   const enS = t => {
     let i = 1;
     while (i < SIR.t.length - 1 && SIR.t[i] < t) i++;
@@ -111,7 +118,8 @@ const HORNO = (() => {
   function sirena(vol = 0.26) {
     if (!SFX.ctx || !SFX.on || !S.on) return;
     calla();
-    const ctx = SFX.ctx, t = ctx.currentTime + 0.05, D = 38, n = 380, F = new Float32Array(n), A = new Float32Array(n), B = new Float32Array(n), g = ctx.createGain(), eco = ctx.createDelay(1), ge = ctx.createGain(), o = [];
+    const ctx = SFX.ctx, t = ctx.currentTime + 0.05, D = 38, n = 380, F = new Float32Array(n), A = new Float32Array(n), B = new Float32Array(n),
+      g = ctx.createGain(), eco = ctx.createDelay(1), ge = ctx.createGain(), o = [];
     for (let i = 0; i < n; i++) {
       const u = i / (n - 1) * D, cae = clamp((u - 12.8) / 25, 0, 1);
       F[i] = enS(u);
@@ -173,7 +181,8 @@ const HORNO = (() => {
     Object.assign(S, { on: true, hov: null });
     ent.style.display = 'none';
     qualVuelve();
-    Object.assign(WK, { near: false, car: false, item: null, ps: null, ns: null, press: true, pe: true, sp: 0, cr: 0, mix: 1, t: 0, look: null, cy: -PI / 2, cp: 0.03, camT: 9 });
+    Object.assign(WK, { near: false, car: false, item: null, ps: null, ns: null, press: true, pe: true, sp: 0, cr: 0, mix: 1, t: 0, look: null,
+      cy: -PI / 2, cp: 0.03, camT: 9 });
     setPh('horno');
     setTimeout(() => {   // con el telón ya echado: la primera vez se construye la fábrica
       if (!S.on) return;
@@ -228,14 +237,25 @@ const HORNO = (() => {
   // =====================================================================================
   //  LA COLADA, paso a paso
   // =====================================================================================
+  const cineMia = (seg, donde) => S.mio && cine(seg, donde);
   function cine(seg, donde) {   // unos segundos de cámara fija para ver lo que pasa; con cualquier botón se quita
     S.ci = { t: 0, seg, donde };
     hud.classList.add('hoCine');
   }
-  const pasa = (f, e = 0) => { Object.assign(S, { f, e, t: 0, man: 0, sale: 0 }); };
+  const pasa = (f, e = 0) => {
+    if (S.mio) {
+      S.hice++;
+      R.score += TERMINAL;
+    }
+    Object.assign(S, { f, e, t: 0, man: 0, sale: 0, mio: false });
+  };
   function empieza() {
-    Object.assign(S, { cargas: 0, temp: 200, temple: 0, barro: 0, cuch: 0, av: 0, tren: 140, hierro: 0.55, esc: 0.3, sk: 0, lado: 0, sube: false, cal: 0.25, pas: 0, ac: false, pu: 0, fr: [0, 0], fe: [0, 0], q: -1, vis: false });
+    HORNOT.libera();
+    S.mio = false;
+    Object.assign(S, { cargas: 0, temp: 200, temple: 0, barro: 0, cuch: 0, av: 0, tren: 140, hierro: 0.55, esc: 0.3, sk: 0, lado: 0, sube: false,
+      cal: 0.25, pas: 0, ac: false, pu: 0, fr: [0, 0], fe: [0, 0], q: -1, vis: false });
     pasa(0);
+    S.hice = 0;
     H.cuch.forEach(c => c.llena(0));
     H.pote.llena(0);
     H.tolvas.forEach(t => t.llena(1));
@@ -244,20 +264,22 @@ const HORNO = (() => {
     H.perfora.rotation.y = 0;
     H.canon.rotation.y = PI;
   }
-  const dice = (t, x, s = 3.4) => say(`${t}<small>${x}</small>`, 'clean', s);
+  const dice = (t, x, s = 3.4) => S.mio && say(`${t}<small>${x}</small>`, 'clean', s);
   const humo = (x, y, z, n, s, c, a = 0.4, v = 2.4) => {
-    for (let i = 0; i < n; i++) H.humo.echa(x + rnd(-s, s) * 0.4, y + rnd(0, s) * 0.3, z + rnd(-s, s) * 0.4, rnd(-0.5, 0.5) * s + 0.5, rnd(0.5, 1.4) * s, rnd(-0.5, 0.5) * s, v * rnd(0.7, 1.3), s, s * 0.9, 0, c, c * 0.96, c * 0.92, a);
+    for (let i = 0; i < n; i++) H.humo.echa(x + rnd(-s, s) * 0.4, y + rnd(0, s) * 0.3, z + rnd(-s, s) * 0.4, rnd(-0.5, 0.5) * s + 0.5, rnd(0.5,
+      1.4) * s, rnd(-0.5, 0.5) * s, v * rnd(0.7, 1.3), s, s * 0.9, 0, c, c * 0.96, c * 0.92, a);
   };
   const chispas = (x, y, z, n, f, vx = 0, vz = 0) => {
-    for (let i = 0; i < n; i++) H.chispa.echa(x, y, z, vx + rnd(-f, f), rnd(0.2, 1.5) * f, vz + rnd(-f, f), rnd(0.4, 1.3), rnd(0.03, 0.075), 0, 9, 1, rnd(0.45, 0.85), 0.2, 1);
+    for (let i = 0; i < n; i++) H.chispa.echa(x, y, z, vx + rnd(-f, f), rnd(0.2, 1.5) * f, vz + rnd(-f, f), rnd(0.4, 1.3), rnd(0.03, 0.075), 0, 9, 1,
+      rnd(0.45, 0.85), 0.2, 1);
   };
-  const pulsado = () => {   // el botón del paso, cuando estás en su sitio
+  const pulsado = () => {   // el botón del paso, lo apriete el jugador en su sitio o el obrero al que le toca
     const P = PASOS[S.f];
     if (S.f === 2) {
       if (S.sube) return;
       S.sube = true;
       sfxThump(90, 0.4, 0.3);
-      if (!S.cargas) cine(8.4, () => {
+      if (!S.cargas) cineMia(8.4, () => {
         const [x, y] = HORNOM.skipEn(S.sk);
         return [[x + 13 - S.sk * 9, y + 5, 19 + 4 * S.sk], [x, y, 0]];
       });
@@ -267,13 +289,13 @@ const HORNO = (() => {
     S.t = 0;
     if (S.f === 1) {
       sfxThump(120, 0.4, 0.25);
-      cine(5, () => [[-37, 6.5, 17], [-48, 1.4, 9]]);
+      cineMia(5, () => [[-37, 6.5, 17], [-48, 1.4, 9]]);
     } else if (S.f === 4) {
       sfxBurst(0.7, 900, 200, 0.3);
-      cine(6.5, () => [[-9, 4.6, 13], [-9, 0.6, 5]]);
+      cineMia(6.5, () => [[-9, 4.6, 13], [-9, 0.6, 5]]);
     } else if (S.f === 7) {
       pito();
-      cine(6, () => [[9.5, 5, 20], [18, 0, 6 - S.av * 0.4]]);
+      cineMia(6, () => [[9.5, 5, 20], [18, 0, 6 - S.av * 0.4]]);
     }
     return P;
   };
@@ -284,7 +306,6 @@ const HORNO = (() => {
       if (S.t > 7 && !S.vis) {
         S.vis = true;
         pito();
-        cine(8, () => [[-44.6, 1.9, 31], [-50, 1.9, S.tren - 2]]);
       }
       if (u >= 1) {
         sfxBurst(1.4, 6000, 1500, 0.16 * (0.3 + cerca(-50, 0, 90)));
@@ -298,7 +319,8 @@ const HORNO = (() => {
       S.sil = S.sil.map(() => lerp(0.12, 1, k));
       if (S.t < 4.2) for (const s of H.silos) {
         const c = [0.55, 0.16, 0.8][s.q];
-        for (let i = 0; i < 2; i++) H.humo.echa(-48.4, 1.6, s.z + rnd(-1.6, 1.6), rnd(1.4, 2.6), rnd(-0.4, 0.6), rnd(-0.3, 0.3), 0.7, 0.32, 0.3, 5, c, c * (s.q ? 1 : 0.55), c * (s.q ? 0.95 : 0.4), 0.95);
+        for (let i = 0; i < 2; i++) H.humo.echa(-48.4, 1.6, s.z + rnd(-1.6, 1.6), rnd(1.4, 2.6), rnd(-0.4, 0.6), rnd(-0.3, 0.3), 0.7, 0.32, 0.3, 5, c,
+          c * (s.q ? 1 : 0.55), c * (s.q ? 0.95 : 0.4), 0.95);
         if (Math.random() < 0.3) humo(-47, 1, s.z, 1, 1.1, 0.5 + 0.2 * c, 0.3);
       }
       if (S.t < 4 && (S.pas -= dt) < 0) {
@@ -366,13 +388,13 @@ const HORNO = (() => {
           S.t = 0;
           S.pas = 0;
           dice(`AIRE A ${Math.round(S.temp / 10) * 10} °C`.replace(/(\d)(\d{3}) /, '$1.$2 '), 'entra por 12 toberas y el coque arde a 2.000 °C');
-          if (!S.abierto) {
+          if (!S.abierto && S.mio) {
             S.auto = true;
             ver.click();
           }
-          cine(6.6, () => [[11 - S.t * 0.5, 7 + S.t * 0.6, 25], [0, 9, 0]]);
-        } else if (S.temp > 1115) msg('DEMASIADO CALIENTE: DEJA QUE BAJE', 2);
-        else if (S.temp > 500) msg('AÚN ESTÁ FRÍO: MANTÉN EL BOTÓN', 2);
+          cineMia(6.6, () => [[11 - S.t * 0.5, 7 + S.t * 0.6, 25], [0, 9, 0]]);
+        } else if (S.mio && S.temp > 1115) msg('DEMASIADO CALIENTE: DEJA QUE BAJE', 2);
+        else if (S.mio && S.temp > 500) msg('AÚN ESTÁ FRÍO: MANTÉN EL BOTÓN', 2);
       } else S.temp = Math.max(200, S.temp - dt * 90);
     },
     dt => {   // 4: la escoria
@@ -409,7 +431,7 @@ const HORNO = (() => {
           sfxThump(60, 0.6, 0.6);
           chispas(0, 1.2, 5.4, 120, 5, 0, 4);
           dice('¡COLADA!', 'hierro líquido a 1.400 °C');
-          cine(9, () => [[-9 + S.t * 0.5, 4.4, 20], [4, 0.6, 10]]);
+          cineMia(9, () => [[-9 + S.t * 0.5, 4.4, 20], [4, 0.6, 10]]);
         }
         return;
       }
@@ -428,7 +450,7 @@ const HORNO = (() => {
       }
       if (i !== S.q) {
         S.q = i;
-        if (i) msg(`CUCHARA ${i} LLENA: 35 TONELADAS`, 2);
+        if (i && S.mio) msg(`CUCHARA ${i} LLENA: 35 TONELADAS`, 2);
       }
       if (S.t > 24.4) {
         S.q = -1;
@@ -465,15 +487,16 @@ const HORNO = (() => {
       if (S.t > 9 && !S.ac) {   // y acaba en la acería
         S.ac = true;
         dice('EN LA ACERÍA', 'el hierro se vuelve a fundir y se hace acero', 3.6);
-        cine(5, () => [[24.5, 3.4, 20 - 0.4 * S.t], [33, 2.2, 16.6]]);
+        cineMia(5, () => [[24.5, 3.4, 20 - 0.4 * S.t], [33, 2.2, 16.6]]);
       }
       S.pu = clamp((S.t - 9.2) / 1.6, 0, 1);
       if (S.t > 9.6) for (const p of H.puertas) if (Math.random() < 0.35) chispas(32.8, 1.2, p.z + rnd(-1.2, 1.2), 1, 1.8, -1.6, 0);
       if (S.t > 14.6) {
         S.coladas++;
-        R.score += 500;
-        sirena();
-        dice('¡COLADA TERMINADA!', 'con este hierro se hacían carriles, chapas, vigas y puentes · +500', 5);
+        const todo = S.hice + (S.mio ? 1 : 0) > 6;
+        if (todo) R.score += ENTERA;
+        sirena(S.hice || S.mio ? 0.26 : 0.1);
+        dice('¡COLADA TERMINADA!', 'con este hierro se hacían carriles, chapas, vigas y puentes' + (todo ? ` · +${ENTERA}` : ''), 5);
         const n = S.coladas;
         empieza();
         S.coladas = n;
@@ -576,7 +599,12 @@ const HORNO = (() => {
     if (!H || riderRoot.parent !== H.sc) return;
     for (const id in NET.peers) sitio(NET.peers[id]);
     S.t += dt;
-    PASO[S.f](dt, S.ap);
+    if (S.ap) S.mio = true;
+    const suyo = HORNOT.tick(dt, S, PASOS[S.f], ...aqui(), () => {
+      S.mio = false;
+      pulsado();
+    });
+    PASO[S.f](dt, S.mio ? S.ap : suyo);
     mueve(dt, t);
     H.mira(...aqui());
     guia(dt, t);
@@ -598,7 +626,9 @@ const HORNO = (() => {
     if (S.ci) return;
     PQ.fl.style.transform = libre ? `rotate(${(Math.atan2(P.p[1] - z, P.p[0] - x) - WK.cy) * 180 / PI}deg)` : '';
     PQ.fl.style.visibility = libre && d > 2.1 ? 'visible' : 'hidden';
-    const of = HORNOF.on, ti = of ? HORNOF.titulo() : `${S.f ? S.f + ' de 7 · ' : ''}${P.n}`, tx = of ? HORNOF.cuenta() : S.f === 2 ? `${P.x} (${S.cargas} de 3)` : P.x, tt = d > 2.1 && !of ? `${tx} · ${Math.round(d)} m` : tx;
+    const of = HORNOF.on, ti = of ? HORNOF.titulo() : `${S.f ? S.f + ' de 7 · ' : ''}${P.n}`,
+      tx = of ? HORNOF.cuenta() : S.f === 2 ? `${P.x} (${S.cargas} de 3)` : P.x;
+    const tt = d > 2.1 && !of ? `Lo hacen los obreros; si quieres, ve y hazlo tú · ${Math.round(d)} m` : P.p && !libre && !S.mio && !of ? `Lo están haciendo los obreros${S.f === 2 ? ` (${S.cargas + 1} de 3)` : ''}` : tx;
     if (PQ.b.textContent !== ti) PQ.b.textContent = ti;
     if (PQ.x.textContent !== tt) PQ.x.textContent = tt;
     const me = of || P.man && !S.e && (d < 2.1 || S.man > 0 || S.f === 3 && S.temp > 210);
@@ -634,7 +664,8 @@ const HORNO = (() => {
       WK.sp = 0;
       return;
     }
-    const ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1), iy = clamp(IN.L.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1);
+    const ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1),
+      iy = clamp(IN.L.y + (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), -1, 1);
     const m = Math.min(1, Math.hypot(ix, iy)), cx = IN.R.x + (k.KeyE ? 1 : 0) - (k.KeyQ ? 1 : 0);
     WK.cy += cx * 2.4 * dt;
     WK.cp = clamp(WK.cp - IN.R.y * 1.4 * dt, -0.5, 1.1);
@@ -648,12 +679,15 @@ const HORNO = (() => {
     // el botón: el del paso si estás en su sitio; si no, correr
     const q = S.hov;
     if (q && ac && !S.press) {
-      if (q.sir) sirena();
+      if (q.sir) sirena();   // (los botones de los oficios los lleva horno-oficio.js)
       else if (q.of) {
         HORNOF.coge(q.of);
         return;
       }
-      else if (!q.man) pulsado();
+      else if (!q.man) {
+        S.mio = true;
+        pulsado();
+      }
       S.dentro = q;
     }
     S.ap = !!(q && q.man && ac);
@@ -739,12 +773,14 @@ const HORNO = (() => {
     landAt(...(nearestSpot(D0.x + Math.cos(D0.h) * 9, D0.z + Math.sin(D0.h) * 9, canWalk, 30) || [D0.x, D0.z]));
     WK.cy = R.h = D0.h + PI;
   };
-  return { S, D0, entra, deja, tick, paso, ponlo, camara, marcador, llega, sirena, pito, SIR, dentro: () => S.on && !!H && riderRoot.parent === H.sc, pinta: () => renderer.render(H.sc, camera), PASOS, H: () => H };
+  return { S, D0, entra, deja, tick, paso, ponlo, camara, marcador, llega, sirena, pito, SIR, dentro: () => S.on && !!H && riderRoot.parent === H.sc,
+    pinta: () => renderer.render(H.sc, camera), PASOS, H: () => H };
 })();
 window.__HOR = HORNO;
 PLACES.push(['Alto Horno 1965', HORNO.D0.x, HORNO.D0.z, HORNO.llega]);
 bigEl.querySelector('.bmP').insertAdjacentHTML('beforeend', `<button data-i="${PLACES.length - 1}">Alto Horno 1965</button>`);
 ACT.horno = {   // su ficha (actividades.js)
-  paso: HORNO.paso, pon: HORNO.ponlo, camara: HORNO.camara, marcador: HORNO.marcador, mando: 'ANDAR', bajar: 'VOLVER A HOY', accion: () => HORNO.S.hov ? HORNO.S.hov.b : 'CORRER', musica: 'pie',
+  paso: HORNO.paso, pon: HORNO.ponlo, camara: HORNO.camara, marcador: HORNO.marcador, mando: 'ANDAR', bajar: 'SALIR',
+    accion: () => HORNO.S.hov ? HORNO.S.hov.b : 'CORRER', musica: 'pie',
   sinMaterial: true,
 };

@@ -440,13 +440,18 @@ async function minis() {
   di(await hasta(`WK.ph==='free'&&MINI.L.some(c=>Math.hypot(c.x-R.x,c.z-R.z)<4)`, 3000), 'el sitio del mapa deja al lado de las minimotos');
   await js(`setPh('free');MINI.S.fresco=true;${enMini(0, 6)};MINI.S.fresco=true`);
   di(await hasta('MINI.S.f===1', 2500), 'al salir a la calle, a la parrilla');
-  di(await hasta('MINI.S.f===2', 12000), 'y con el semáforo empieza la carrera');
+  await js(`for(let i=0;i<8;i++)document.querySelector('#riB button').dispatchEvent(new PointerEvent('pointerdown'));document.querySelectorAll('#riB button')[1].dispatchEvent(new PointerEvent('pointerdown'))`);
+  di(await hasta(`MINI.S.nb===1&&MINI.S.h===1&&/^1 rival$/.test(document.querySelector('#riB span').textContent)`, 1500), 'se eligen los rivales con los botones');
+  await js(`for(let i=0;i<3;i++)document.querySelectorAll('#riB button')[1].dispatchEvent(new PointerEvent('pointerdown'))`);
+  di(await hasta('MINI.S.f===2', 14000), 'y con el semáforo empieza la carrera');
+  await juega(4000); di(await js(`return RIVAL.mini.S.B.length===4&&RIVAL.mini.S.B.every(b=>b.c&&b.v>4&&Math.hypot(b.c.m.g.position.x-b.x,b.c.m.g.position.z-b.z)<.1)&&MINI.S.de===5&&MINI.S.pos===5`), 'los cuatro rivales salen corriendo y cuentan en el puesto');
   await js(PILOTO);
   di(await hasta('MINI.S.pr>330', 60000), 'se da casi media vuelta corriendo', await js(`return [MINI.S.pr|0,CAR.v.toFixed(1),WK.ph].join()`));
   di(await js('return __ro>.6&&__ro<1'), 'tumba hasta la rodilla', await js('return __ro'));
   await js(`${enMini(0, 890, 9)};MINI.S.pr=3*MCIR.LARGO-15;MINI.S.v=[60,60]`);
   di(await hasta('MINI.S.f===3&&MINI.S.v.length===3', 8000), 'a las tres vueltas, la meta');
   await js(`clearInterval(__pil);IN.btn.gas=IN.btn.jump=false;IN.L.x=0;MINI.para()`);
+  await juega(400); di(await js(`return !RIVAL.mini.S.on&&MINI.L.slice(1).every(c=>Math.hypot(c.m.g.position.x-c.x,c.m.g.position.z-c.z)<.2)`), 'al acabar, sus motos vuelven al parque');
   // no gira sola: en recta y a gas, y frenando antes de una curva, mantiene el rumbo; y a gas todo el rato, girando a lo bruto, no toca las vallas
   await js(`${enMini(0, 58, 9)};CAR.mg=0;window.__h0=CAR.h;IN.btn.gas=true`); await juega(1500); const rec = await js('return Math.abs(angDiff(CAR.h,__h0))');
   await js(`IN.btn.gas=false;${enMini(0, 560, 14)};CAR.mg=0;window.__h0=CAR.h;IN.btn.jump=true`); await juega(900);
@@ -485,6 +490,7 @@ async function paramotor() {
   di(await hasta(`CAR.pm.m==='suelo'`, 12000) && await js(`return WK.ph==='drive'&&VID.V.v===100`), 'quitando potencia, aterriza sin hacerse daño');
   await js(`CAR.v=0;setPh('free');const q=RCG.L.find(q=>q.c===PARA.L[2]);window.__q=q;landAt(q.c.x+60,q.c.z);q.sol=44`);
   di(await hasta(`RCG.enCasa(__q)&&!__q.v`, 60000), 'si lo dejas por ahí, alguien lo lleva a su sitio', await js(`return [__q.c.x|0,__q.c.z|0].join()`));
+  di(await js(`const t=Date.now()/1000;return [0,1].every(k=>[0,100,200,300].every(s=>{const p=CETA.RM(t+s,k),q=CETA.RW(t+s,k),d=shoreZ(p[0])-p[1],e=shoreZ(q[0])-q[1];return d>25&&d<90&&e>60&&e<150&&groundC(...p)===G_.SEA&&groundC(...q)===G_.SEA}))`), 'los delfines y el rorcual pasan cerca de la orilla');
   await js(`CETA.fuerza=1;{const c=CARS.find(c=>c.K.ski&&!c.agua);CAR=MOTO=c;Object.assign(c,{x:300,z:-420,h:0,vh:0,v:8,used:true,seat:1,off:false,onT:false,fold:0,n:(c.n||0)+1})}setPh('drive');IN.btn.gas=true`);
   di(await hasta('!!CETA.V', 8000), 'los delfines vienen a jugar con la moto de agua'); await juega(4000); await js(`IN.btn.gas=false;CETA.fuerza=0;CAR.v=0;setPh('free')`);
 }
@@ -504,6 +510,7 @@ async function buggys() {
   di(await hasta('BUGGYS.L[0].bu.lodo>.05', 6000), 'el buggy se llena de barro');
   await js(`IN.kb.KeyW=false;${enPista(1, -4)};CRONO.S.sale=false`);
   di(await hasta(`CRONO.S.f==='corre'`, 9000), 'parado en la salida empieza la crono');
+  await juega(3000); di(await js(`return RIVAL.bug.S.B.length===3&&RIVAL.bug.S.B.every(b=>b.v>3)&&/de 4/.test(document.getElementById('croM').textContent)`), 'los tres buggys rivales corren');
   await js(`${enPista(1, -14, 8)};CRONO.S.pr=3*TRAZO.LARGO-15;IN.kb.KeyW=true`);
   di(await hasta(`CRONO.S.f==='fin'&&CRONO.S.v.length===3`, 6000), 'a las tres vueltas acaba');
   await js(`IN.kb.KeyW=false;${enPista(0, -4)};CRONO.para();CRONO.S.sale=false`); await hasta(`CRONO.S.f==='corre'`, 9000);
@@ -651,6 +658,11 @@ async function muelle() {   // el muelle de tierra adentro, el tren y la puerta 
     ['y pasa por dentro de la nave', `MUTREN.S.desfase+=19`, 2600, `MUPUERTA.bocas[0].k>.9&&MUTREN.S.v>4&&MUTREN.S.s>MUTREN.SA`],
     ['al cruzar el arco andando se está en 1965', `MUTREN.S.desfase+=60;{const p=MUPUERTA.puertas[0];landAt(p.x+Math.cos(p.h)*1.5,p.z+Math.sin(p.h)*1.5);WK.cy=R.h=p.h+Math.PI;setTimeout(()=>{IN.kb.KeyW=true},1200)}`, 12000,
       `(IN.kb.KeyW=false,HORNO.dentro()&&WK.ph==='horno')`],
+    ['los obreros hacen los pasos ellos solos', `window.__pa=[];window.__ac=setInterval(()=>{const S=HORNO.S;if(!__pa.includes(S.f))__pa.push(S.f);S.t+=.3},60);R.x=HORNOM.O[0]+4;R.z=HORNOM.O[2]+34`, 32000,
+      `(clearInterval(__ac),__pa.includes(1)&&__pa.includes(2)&&HORNO.S.cargas+(HORNO.S.f>2?3:0)>0&&!HORNO.S.ci&&!HORNO.S.hice)`],
+    ['y te puedes meter: el paso que haces tú cuenta', `{const S=HORNO.S;window.__p0=R.score;window.__me=setInterval(()=>{const P=HORNO.PASOS[S.f];S.ci=null;if(R.score>__p0){IN.btn.jump=false;return}if(P.p){R.x=HORNOM.O[0]+P.p[0];R.z=HORNOM.O[2]+P.p[1]}IN.btn.jump=!S.e&&!S.sube&&(P.man?S.f!==3||S.temp<1030:!IN.btn.jump)},70)}`, 30000,
+      `(clearInterval(__me),IN.btn.jump=false,R.score>=__p0+100)`],
+    ['«Salir», arriba a la izquierda', `0`, 600, `(()=>{const b=$('bExit').getBoundingClientRect();return /salir/i.test($('bExit').textContent)&&b.left<innerWidth*.2&&b.top<innerHeight*.45&&b.width>40})()`],
     ['y al volver, fuera y mirando a la calle', `HORNO.deja()`, 2600, `WK.ph==='free'&&Math.hypot(R.x-HORNO.D0.x,R.z-HORNO.D0.z)<9&&canWalk(R.x,R.z)&&!HORNO.S.on`],
     ['los camiones paran en el paso a nivel', `MUTREN.S.desfase=0`, 300, `(()=>{const c=MUTREN.cruces[3],S=MUTREN.S,g={...S};S.s=c.s+5;S.par=0;const a=MUTREN.corta(c.x,c.z);S.s=c.s-300;const b=MUTREN.corta(c.x,c.z);Object.assign(S,g);return a&&!b})()`],
   ]) {

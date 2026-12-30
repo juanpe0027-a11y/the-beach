@@ -14,9 +14,9 @@ const HORNOG = (() => {
     { of: 'manda', p: [-41.2, 13.6], h: PI, cara: 'nico', top: AZ, bot: AZ, gorra: 0x1c2436 },
     { of: 'valvula', p: [24.9, -7.2], h: PI, cara: 'leo', top: GR, bot: OS, gorra: 0x34302b },
     { of: 'carro', p: [-12, 19.2], q: [10, 20.4], cara: 'pol3', top: AZ, bot: AZ, gorra: 0x2a2f3c },
-    { of: 'pala', p: [-39.8, 17.6], h: PI + 0.2, cara: 'soc', top: CA, bot: OS, casco: 0xd8d3c4 },
-    { of: 'anda', p: [-6, 12.2], y: 12.1, r: 7.1, cara: 'pol1', top: AZ, bot: AZ, casco: 0xd8d3c4 },
     { of: 'maza', p: [14.2, 20.2], h: 0.3, cara: 'pol4', top: BL, bot: OS, gorra: 0x3a2c22 },
+    { of: 'anda', p: [-6, 12.2], y: 12.1, r: 7.1, cara: 'pol1', top: AZ, bot: AZ, casco: 0xd8d3c4 },
+    { of: 'pala', p: [-39.8, 17.6], h: PI + 0.2, cara: 'soc', top: CA, bot: OS, casco: 0xd8d3c4 },
     { of: 'charla', p: [-18.6, 30.6], h: 0.5, cara: 'nico', top: GR, bot: GR, gorra: 0x24211e },
     { of: 'charla', p: [-17.3, 31.4], h: 0.5 - PI, cara: 'pol3', top: AZ, bot: OS, casco: 0xe8e4d8 },
     { of: 'barre', p: [7.4, 16.8], h: -1.9, cara: 'leo', top: AZ, bot: AZ, gorra: 0x2a2f3c },
@@ -102,7 +102,7 @@ const HORNOG = (() => {
   };
   function pose(f, h, t) {
     if (f.cede) return;   // le ha dejado el puesto a un jugador (horno-oficio.js)
-    const s = Math.sin(t * 2.1 + f.n * 2), of = f.w.of;
+    const s = Math.sin(t * 2.1 + f.n * 2), of = f.hace || f.w.of;
     if (of === 'vara' || of === 'fogon') {   // la mete, espera y la saca
       const k = smooth(-0.3, 0.5, Math.sin(t * 0.8 + f.n));
       manos(0.1, 0.92 + 0.04 * k, 0.3 + 0.16 * k, -0.16, 1.06, -0.02 + 0.18 * k);
@@ -224,6 +224,9 @@ const HORNOG = (() => {
       let y = 0;
       if (f.cede) {   // se aparta y mira cómo lo haces
         if (ve(f, O[0] + f.cede[0], O[2] + f.cede[1], 1.1, dt)) psTurn(f, Math.atan2(R.z - f.z, R.x - f.x), dt, 2.4);
+        f.cr = 0;
+      } else if (f.turno) {   // le toca un paso de la colada (horno-turno.js)
+        if (ve(f, O[0] + f.turno[0], O[2] + f.turno[1], 1.5, dt)) psTurn(f, f.hace ? f.turno[2] : Math.atan2(R.z - f.z, R.x - f.x), dt, 2.6);
         f.cr = 0;
       } else if (w.p && !w.q && w.of !== 'anda' && Math.hypot(f.x - O[0] - w.p[0], f.z - O[2] - w.p[1]) > 0.31) ve(f, O[0] + w.p[0], O[2] + w.p[1], 1.1, dt);   // y vuelve
       else if (w.of === 'carro') {

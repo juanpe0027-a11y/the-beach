@@ -17,7 +17,7 @@ const MUNUEVO = (() => {
   // =====================================================================================
   //  EL SUELO: la foto aérea sobre el llano, hasta el borde del agua
   // =====================================================================================
-  const foto = texLoader.load(`suelo_${NM ? 'm_' : ''}muelle.jpg?v=1`);
+  const foto = texLoader.load(`suelo_${NM ? 'm_' : ''}muelle.jpg?v=2`);
   foto.colorSpace = T.SRGBColorSpace;
   foto.anisotropy = 8;
   {
@@ -28,7 +28,7 @@ const MUNUEVO = (() => {
       G.i.push(f[0], ...(v > 0 ? [f[2], f[1]] : [f[1], f[2]]));
     }
     // de cerca, la foto se queda borrosa: grano de asfalto y manchas por encima, que se van perdiendo con la distancia
-    const m = MAT(0xa9a7a2, 0.94, 0, { map: foto, envMapIntensity: 0.45 });
+    const m = MAT(0xffffff, 0.96, 0, { map: foto, envMapIntensity: 0.55 });   // igual que el resto del suelo (tierra.js), que no se note el corte
     m.onBeforeCompile = s => {
       s.uniforms.tNoise = U.tNoise;
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vG;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvG = position;');

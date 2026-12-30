@@ -5,11 +5,13 @@
 //  El reloj y las vueltas los ven también quien va de pasajero y los que están por el circuito.
 //  Si te alejas del recorrido conduciendo, o te bajas, deja de contar. Atajando no se suman metros: hay que volver por donde ibas.
 //  Mientras no vuelvas, una señal enorme marca el sitio y arriba una flecha dice hacia dónde queda y a cuántos metros (guia).
-//  En la sala: st.bg = [fase, número de crono, metros recorridos, tiempo en décimas, con quién, mejor vuelta]. Las fases, en FASE.
+//  Y contra los que lleva el juego (rivales.js), los que se elijan arriba antes de salir.
+//  En la sala: st.bg = [fase, número de crono, metros recorridos, tiempo en décimas, con quién, mejor vuelta, cuántos rivales]. Las fases, en FASE.
 // =====================================================================================
 const CRONO = (() => {
   const { W, LARGO } = TRAZO, FASE = { no: 0, linea: 1, cuenta: 2, corre: 3, fin: 4 }, VUELTAS = 3, LEJOS = 20, GUARDA = 'beach-crono';
-  const S = { f: 'no', n: 0, t: 0, tq: 0, pr: 0, vt: 0, vuelta: 0, tv: 0, v: [], tot: 0, riv: null, sale: false, de: null, luzD: -1, fuera: 0, mal: 0, x: 0, z: 0, h: 0, verde: 0 };
+  const S = { f: 'no', n: 0, t: 0, tq: 0, pr: 0, vt: 0, vuelta: 0, tv: 0, v: [], tot: 0, riv: null, sale: false, de: null, luzD: -1, fuera: 0, mal: 0,
+    x: 0, z: 0, h: 0, verde: 0, nb: 0 };
   let MEJOR = { tot: 0, vuelta: 0 };
   try {
     MEJOR = { ...MEJOR, ...JSON.parse(localStorage.getItem(GUARDA) || '{}') };
@@ -62,10 +64,14 @@ const CRONO = (() => {
     if (!q || Math.abs(q[1]) > W + 3 || q[0] < LARGO - 18 && q[0] > 4) return null;
     return Math.abs(angDiff(CAR.h, TRAZO.punto(q[0])[2])) < 0.9 ? 'bien' : 'reves';
   }
-  function cuenta(n, riv) {
+  // los rivales del juego que caben: hay cuatro buggys
+  const caben = () => (S.riv ? 2 : 3);
+  function cuenta(n, riv, suyos) {   // suyos: los rivales que ya había elegido el otro
+    S.riv = riv;
+    S.nb = suyos === undefined ? RIVAL.cuantos('bug', caben()) : clamp(suyos | 0, 0, caben());
     Object.assign(S, { n, riv, x: CAR.x, z: CAR.z, h: CAR.h });
     cambia('cuenta');
-    say(riv ? `CONTRA ${esc(nom(riv)).toUpperCase()}<small>tres vueltas</small>` : 'CRONO A 3 VUELTAS<small>contra el reloj</small>', 'info', 1.4);
+    say(riv ? `CONTRA ${esc(nom(riv)).toUpperCase()}<small>tres vueltas</small>` : S.nb ? `CARRERA A 3 VUELTAS<small>contra ${S.nb} ${S.nb > 1 ? 'rivales' : 'rival'}</small>` : 'CRONO A 3 VUELTAS<small>contra el reloj</small>', 'info', 1.4);
   }
   function sal() {
     const q = TRAZO.donde(CAR.x, CAR.z);
@@ -84,17 +90,19 @@ const CRONO = (() => {
     } catch (e) { /* da igual */ }
     cambia('fin');
     S.dicho = !S.riv;
-    if (GAME.running) R.score += 300;
+    const p = 1 + RIVAL.bug.antes(S.tot);   // el puesto entre los que lleva el juego
+    if (GAME.running) R.score += S.nb ? 700 - p * 100 : 300;
     sfxBurst(0.5, 700, 1800, 0.2);
     if (r && r[0] >= FASE.corre) resultado();
-    else say(`${mt(S.tot)}<small>${rec ? '¡récord tuyo!' : 'tu récord: ' + mt(MEJOR.tot)} · mejor vuelta ${mt(v)}</small>`, 'clean', 5);
+    else say(`${S.nb ? p === 1 ? '¡HAS GANADO!' : `${p}º DE ${S.nb + 1}` : mt(S.tot)}<small>${S.nb ? mt(S.tot) + ' · ' : ''}${rec ? '¡récord tuyo!' : 'tu récord: ' + mt(MEJOR.tot)} · mejor vuelta ${mt(v)}</small>`, 'clean', 5);
   }
   function resultado() {   // uno contra otro: gana el de menos tiempo, no el primero que llega a la pantalla
     const r = suya(S.riv), n = esc(nom(S.riv)).toUpperCase();
     if (S.dicho) return;
     if (r && r[0] === FASE.fin && r[1] === S.n) {
       const d = r[3] / 10 - S.tot;
-      say(d >= 0 ? `¡HAS GANADO A ${n}!<small>${mt(S.tot)} · por ${mt(d)}</small>` : `GANA ${n}<small>${mt(r[3] / 10)} · tú, ${mt(S.tot)}</small>`, d >= 0 ? 'clean' : 'fall', 6);
+      say(d >= 0 ? `¡HAS GANADO A ${n}!<small>${mt(S.tot)} · por ${mt(d)}</small>` : `GANA ${n}<small>${mt(r[3] / 10)} · tú, ${mt(S.tot)}</small>`,
+        d >= 0 ? 'clean' : 'fall', 6);
     } else if (!r || r[0] !== FASE.corre || r[1] !== S.n) say(`${mt(S.tot)}<small>${n} se ha ido: ganas tú</small>`, 'clean', 5);
     else if (S.t < 0.1) {
       say(`${mt(S.tot)}<small>¡primero en llegar!</small>`, 'clean', 4);
@@ -108,6 +116,7 @@ const CRONO = (() => {
     no() {
       if (!llevo()) return;
       const q = sitio();
+      if (q || Math.hypot(CAR.x - PX[0], CAR.z - PX[1]) < 60) RIVAL.elige('bug', 3);
       if (!q || S.t > 4) S.sale = false;   // recién parada, un respiro antes de otra
       if (!q) return;
       if (S.sale || Math.abs(CAR.v) > 0.6) return;
@@ -123,17 +132,18 @@ const CRONO = (() => {
         S.sale = false;
         return;
       }
+      if (RIVAL.elige('bug', 3)) S.t = -1.2;   // eligiendo: que no salga aún
       // si el otro ya ha empezado la cuenta conmigo, me uno a ella
       const m = Object.keys(NET.peers).find(id => (suya(id) || [])[0] === FASE.cuenta && suya(id)[4] === NET.id);
       if (m) {
-        cuenta(suya(m)[1], m);
+        cuenta(suya(m)[1], m, suya(m)[6]);
         return;
       }
       // y si acaba de empezarla solo, también: los dos con el mismo semáforo
       const w = Object.keys(NET.peers).sort().find(id => (suya(id) || [])[0] === FASE.cuenta && suya(id)[3] < 26);
       if (w) {
         const s = suya(w)[3] / 10;
-        cuenta(suya(w)[1], w);
+        cuenta(suya(w)[1], w, suya(w)[6]);
         S.t = s;
         return;
       }
@@ -141,10 +151,11 @@ const CRONO = (() => {
       if (o && S.t > 0.8) {
         if (NET.id < o || S.t > 4) cuenta(Math.max(S.n, suya(o)[1] || 0) + 1, o);   // la pone en marcha uno de los dos
       } else if (v && S.t < 12) msg(`ESPERANDO A ${nom(v.id).toUpperCase()}… ${Math.ceil(12 - S.t)}`, 0.5);
-      else if (!o && S.t > 1.3) cuenta(S.n + 1, null);
+      else if (!o && S.t > 2.6) cuenta(S.n + 1, null);
     },
     cuenta() {   // quieto en la línea, dando gas si quieres
       S.riv ||= Object.keys(NET.peers).find(id => (suya(id) || [])[4] === NET.id && suya(id)[1] === S.n) || null;   // se me ha unido otro
+      S.nb = Math.min(S.nb, caben());
       if (!llevo()) {
         para('te has bajado');
         return;
@@ -229,13 +240,15 @@ const CRONO = (() => {
     }
     const flecha = new T.Shape([[0, 1.1], [1.5, -0.4], [1.5, -1.3], [0, 0.2], [-1.5, -1.3], [-1.5, -0.4]].map(p => new T.Vector2(...p))), fl = [];
     for (let i = 0; i < 3; i++) {   // en el suelo, hacia dónde se sigue
-      const m = new T.Mesh(new T.ShapeGeometry(flecha), new T.MeshBasicMaterial({ color: 0xffd23a, transparent: true, side: T.DoubleSide, depthTest: false }));
+      const m = new T.Mesh(new T.ShapeGeometry(flecha), new T.MeshBasicMaterial({ color: 0xffd23a, transparent: true, side: T.DoubleSide,
+        depthTest: false }));
       m.rotation.set(-Math.PI / 2, 0, 0);
       m.renderOrder = 3;
       o.add(m);
       fl.push(m);
     }
-    const haz = new T.Mesh(new T.CylinderGeometry(1.1, 1.1, 46, 20, 1, true), new T.MeshBasicMaterial({ color: 0xff8a2b, transparent: true, opacity: 0.34, depthWrite: false,
+    const haz = new T.Mesh(new T.CylinderGeometry(1.1, 1.1, 46, 20, 1, true), new T.MeshBasicMaterial({ color: 0xff8a2b, transparent: true,
+      opacity: 0.34, depthWrite: false,
       side: T.DoubleSide, fog: false }));
     haz.position.y = 23 + 4.2;
     o.add(haz, new T.Mesh(mergeParts(M_), MAT(0xffffff, 0.5, 0, { vertexColors: true })));
@@ -267,7 +280,8 @@ const CRONO = (() => {
         });
       }
       fl.forEach((m, i) => { m.material.opacity = 0.35 + 0.65 * Math.max(0, Math.sin(GAME.t * 6 - i)); });
-      const d = Math.hypot(x - CAR.x, z - CAR.z), v = camera.getWorldDirection(mira), a = angDiff(Math.atan2(v.z, v.x), Math.atan2(z - camera.position.z, x - camera.position.x));
+      const d = Math.hypot(x - CAR.x, z - CAR.z), v = camera.getWorldDirection(mira), a = angDiff(Math.atan2(v.z, v.x),
+        Math.atan2(z - camera.position.z, x - camera.position.x));
       el.firstChild.style.transform = `rotate(${a.toFixed(2)}rad)`;
       const t = `Vuelve a la señal · ${Math.round(d)} m`;
       if (el.lastChild.textContent !== t) el.lastChild.textContent = t;
@@ -331,11 +345,13 @@ const CRONO = (() => {
     eT.textContent = mt(S.f === 'fin' ? S.tot : S.t);
     const r = S.riv && suya(S.riv);
     let t = MEJOR.tot ? 'Récord ' + mt(MEJOR.tot) : '';
+    const p = 1 + (S.f === 'fin' ? RIVAL.bug.antes(S.tot) : RIVAL.bug.delante(S.pr));
+    if (S.nb) t = `${p}º de ${S.nb + 1}`;
     if (r && r[1] === S.n && r[0] === FASE.corre) {
       const d = Math.round(S.pr - r[2]);
       t = `${nom(S.riv)} ${d >= 0 ? 'a ' + d + ' m' : 'te saca ' + -d + ' m'}`;
       eR.className = d >= 0 ? 'va' : 'no';
-    } else eR.className = '';
+    } else eR.className = S.nb && p === 1 ? 'va' : '';
     eR.textContent = t;
     eR.hidden = !t;
   }
@@ -347,8 +363,10 @@ const CRONO = (() => {
     if (S.verde > 0 && (S.verde -= dt) <= 0) PISTA.semaforo(0);
     if (c++ % 4 === 0 || S.f === 'fin') pinta();
   }
-  const net = () => (S.f === 'no' ? null : [FASE[S.f], S.n, Math.round(S.pr), Math.round((S.f === 'fin' ? S.tot : S.t) * 10), S.riv || '', Math.round(MEJOR.vuelta * 10)]);
-  return { S, tick, net, para, sitio, mejor: () => MEJOR };
+  const net = () => (S.f === 'no' ? null : [FASE[S.f], S.n, Math.round(S.pr), Math.round((S.f === 'fin' ? S.tot : S.t) * 10), S.riv || '',
+    Math.round(MEJOR.vuelta * 10), S.nb]);
+  const riv = () => ({ cuenta: [S.n, S.nb, 0], corre: [S.n, S.nb, S.t], fin: [S.n, S.nb, S.tot + S.t] })[S.f] || null;   // para mover a los rivales
+  return { riv, S, tick, net, para, sitio, mejor: () => MEJOR };
 })();
 window.__CRO = CRONO;
 // el sitio en el mapa y en Actividades: al lado de los buggys

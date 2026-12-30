@@ -2511,7 +2511,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   font-size: 12px;
 }
 /* salir, lejos de los demás: arriba a la izquierda, bajo el nombre */
-#hud.walk.sube:is(.fut, .gru) #bExit {
+#hud.walk.sube:is(.fut, .gru, .horno) #bExit {
   right: auto;
   left: var(--pl);
   bottom: auto;
@@ -2521,6 +2521,10 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   padding-top: 32px;
   font-size: 12px;
   background-size: 22px, auto;
+}
+/* en el alto horno, debajo de la vida */
+#hud.walk.sube.horno #bExit {
+  top: calc(96px + env(safe-area-inset-top));
 }
 #hud:is(.fut, .gru) #mpEq {
   left: calc(var(--pl) + 74px);
@@ -2715,7 +2719,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
     top: calc(162px + env(safe-area-inset-top));
     font-size: 13px;
   }
-  #hud.walk.sube:is(.fut, .gru) #bExit {
+  #hud.walk.sube:is(.fut, .gru, .horno) #bExit {
     top: calc(212px + env(safe-area-inset-top));
   }
 }
@@ -2750,7 +2754,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
     width: 22px;
     height: 22px;
   }
-  #hud.walk.sube:is(.fut, .gru) #bExit {
+  #hud.walk.sube:is(.fut, .gru, .horno) #bExit {
     top: calc(68px + env(safe-area-inset-top));
     width: 54px;
     height: 54px;

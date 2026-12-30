@@ -1,13 +1,14 @@
 'use strict';
 // =====================================================================================
 //  DELFINES Y RORCUAL COMÚN en la superficie: los que se ven navegando, en moto de agua, con la cometa o desde el aire.
-//  · Una manada de delfines va y viene por lo hondo de la bahía, saltando. Más afuera pasa un rorcual: sale a respirar cuatro veces, con su soplo,
-//    arquea el lomo y se va al fondo un rato.
+//  · Delante de cada playa, la de Canet y la del Puerto, va y viene una manada de delfines saltando, a unos 50 metros de la orilla: se ven desde la
+//    arena. Un poco más afuera pasa un rorcual: sale a respirar cuatro veces, con su soplo, arquea el lomo y se va al fondo un rato.
+//    De las dos manadas y los dos rorcuales solo se dibujan los que caen más cerca.
 //  · Muy de vez en cuando (visita), tres delfines se arriman a una moto de agua o a un barco que va en marcha y saltan a su lado un minuto.
 //  Todo sale de la hora, así que en la sala todos ven los mismos y en el mismo sitio, sin mandar nada. Los de bucear están en fondo.js.
 // =====================================================================================
 const CETA = (() => {
-  const NM = IS_MOBILE, uT = { value: 0 }, S = { V: null, dicho: -999, rorc: null, manada: null }, MIRA = NM ? 620 : 1000;
+  const NM = IS_MOBILE, uT = { value: 0 }, S = { k: 0, V: null, dicho: -999, rorc: null, manada: null }, MIRA = NM ? 620 : 1000;
   // la piel mojada, y el coleteo: el cuerpo sube y baja cada vez más hacia la cola
   function piel(vel, amp) {
     const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.26, metalness: 0.05, side: T.DoubleSide });
@@ -25,7 +26,7 @@ const CETA = (() => {
   let D = null, J = null, W = null;
   function haz() {
     const g = CETAMOD.delfin();
-    D = [1.02, 1.1, 0.96, 1.08, 0.72, 1].map(e => malla(g, mD, e));
+    D = [1.55, 1.7, 1.45, 1.62, 1.05, 1.5].map(e => malla(g, mD, e));
     J = [1.05, 1, 0.94].map(e => malla(g, mD, e));
     W = malla(CETAMOD.rorcual(), mR, 8);
   }
@@ -45,15 +46,33 @@ const CETA = (() => {
     return [y, 0.32 * Math.cos(w * Math.PI * 2 - 0.6) * smooth(0, 0.2, w) * smooth(1, 0.8, w), false];
   }
   function agua(o, aire, x, z, h, v) {   // al salir y al entrar, salpica
-    if (o.aire !== undefined && o.aire !== aire && lejos(x, z) < 170) { salpica(x, z, h, v, NM ? 7 : 14); if (lejos(x, z) < 45) sfxBurst(0.22, 1500,
+    if (o.aire !== undefined && o.aire !== aire && lejos(x, z) < 300) { salpica(x, z, h, v, NM ? 9 : 16, 1.3); if (lejos(x, z) < 45) sfxBurst(0.22, 1500,
       500, 0.07); }
     o.aire = aire;
   }
 
-  // ---- la manada: de una punta a otra de la bahía y vuelta
-  const RM = t => [-150 + 1650 * Math.sin(t * 0.0031), -640 + 130 * Math.sin(t * 0.0067 + 1)];
-  const RW = t => [-50 + 1800 * Math.sin(t * 0.0014 + 2), -1080 + 120 * Math.sin(t * 0.0036)];
-  const rumbo = (f, t) => { const a = f(t), b = f(t + 0.5); return [a[0], a[1], Math.atan2(b[1] - a[1], b[0] - a[0]), Math.hypot(b[0] - a[0],
+  // ---- por dónde van: siguiendo la orilla de cada playa, de una punta a otra y vuelta. PLAYA: [el centro, hasta dónde llegan a cada lado]
+  const PLAYA = [[-1270, 290], [930, 290]], ORI = [];
+  function orilla(k, x) {   // la línea del agua, alisada, y por dentro de lo hondo. Se calcula una vez
+    const [c, a] = PLAYA[k], x0 = c - a - 60, n = Math.ceil((2 * a + 120) / 20) + 1;
+    if (!ORI[k]) {
+      const f = Array.from({ length: n + 10 }, (_, i) => {
+        const q = x0 + (i - 5) * 20;
+        let z = shoreZ(q);
+        while (z > -500 && groundH(q, z) > -1.7) z -= 4;
+        return z;
+      });
+      ORI[k] = Array.from({ length: n }, (_, i) => f.slice(i, i + 11).reduce((s, z) => s + z, 0) / 11);
+    }
+    const u = clamp((x - x0) / 20, 0, n - 1.001), i = u | 0;
+    return lerp(ORI[k][i], ORI[k][i + 1], u - i);
+  }
+  const RM = (t, k = 0) => { const x = PLAYA[k][0] + PLAYA[k][1] * Math.sin(t * 0.0155 + k * 2); return [x, orilla(k,
+    x) - 10 - 6 * Math.sin(t * 0.041 + k)]; };
+  const RW = (t, k = 0) => { const x = PLAYA[k][0] + PLAYA[k][1] * Math.sin(t * 0.0062 + 2 + k); return [x, orilla(k,
+    x) - 52 - 8 * Math.sin(t * 0.013 + k)]; };
+  const cual = () => (Math.abs(camera.position.x - PLAYA[0][0]) < Math.abs(camera.position.x - PLAYA[1][0]) ? 0 : 1);
+  const rumbo = (f, t) => { const k = S.k, a = f(t, k), b = f(t + 0.5, k); return [a[0], a[1], Math.atan2(b[1] - a[1], b[0] - a[0]), Math.hypot(b[0] - a[0],
     b[1] - a[1]) * 2]; };
   const SITIO = [[0, 0], [-2.6, 3.4], [-3.4, -3.1], [-6.4, 0.8], [-6.9, 2], [-9.5, -3.6]];
   function manada(t) {
@@ -64,7 +83,7 @@ const CETA = (() => {
       if (!ve) return;
       const [a, b] = SITIO[i], w = 1.2 * Math.sin(t * 0.21 + i * 2), X = x + Math.cos(h) * (a + w) - Math.sin(h) * (b + w),
         Z = z + Math.sin(h) * (a + w) + Math.cos(h) * (b + w);
-      const [y, p, aire] = porpoise(i === 4 ? t - 0.35 : t + i * 2.37, i === 4 ? 4.8 + 3 * 0.6 : 4.8 + i * 0.6, 5, i % 3 === 0 ? 1.75 : 1.15);
+      const [y, p, aire] = porpoise(i === 4 ? t - 0.35 : t + i * 2.37, i === 4 ? 3.9 + 3 * 0.5 : 3.9 + i * 0.5, 5, i % 3 === 0 ? 2.9 : 2);
       pon(o, X, y + surfaceH(X, Z, GAME.t), Z, h, p, 0.15 * Math.sin(t * 0.7 + i)); agua(o, aire, X, Z, h, 5);
     });
   }
@@ -92,8 +111,8 @@ const CETA = (() => {
       v, 2, 0.8);
   }
 
-  // ---- la visita: cada barco tiene su rato, cada ocho minutos; solo si va en marcha y por lo hondo
-  const PER = 480, DUR = 58, azar = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h / 9973; };
+  // ---- la visita: cada barco tiene su rato, cada cinco minutos; solo si va en marcha y por lo hondo
+  const PER = 300, DUR = 58, azar = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h / 9973; };
   const mios = c => CAR === c && WK.ph === 'drive';
   function barcos() {
     const L = [];
@@ -106,7 +125,7 @@ const CETA = (() => {
   }
   const barco = s => ({ x: s.x, z: s.z, h: s.h, v: Math.abs(s.v || 0) });
   const toca = (id, t) => { const k = Math.floor(t / PER), u = t - k * PER - 30 - azar(id + k) * (PER - DUR - 40); return u > 0 && u < DUR ? u : 0; };
-  const hondo = b => groundH(b.x, b.z) < -2.4 && b.z < shoreZ(clamp(b.x, -2500, 1650)) - 90 && groundC(b.x, b.z) === G_.SEA;
+  const hondo = b => groundH(b.x, b.z) < -2.4 && b.z < shoreZ(clamp(b.x, -2500, 1650)) - 55 && groundC(b.x, b.z) === G_.SEA;
   function visita(t, dt) {
     let V = null, d0 = 260;
     for (const b of barcos()) { if (b.v < 3.2 || !hondo(b) || !(toca(b.id, t) || S.fuerza)) continue; const d = lejos(b.x, b.z) - (b.yo ? 200 : 0);
@@ -136,10 +155,12 @@ const CETA = (() => {
     if (!D) haz();
     const t = Date.now() / 1000 % 1e6;
     uT.value = t % 3600;
+    S.k = cual();
     manada(t); ballena(t); visita(t, dt);
   }
   function dibuja(g, xy, m) {   // en el mapa grande
-    for (const [P, n, c] of [[S.manada, 'Delfines', '#7fd4ff'], [S.rorc, 'Rorcual común', '#5f7f95']]) {
+    const t = Date.now() / 1000 % 1e6;
+    for (const [P, n, c] of [0, 1].flatMap(k => [[RM(t, k), 'Delfines', '#7fd4ff'], [RW(t, k), 'Rorcual común', '#5f7f95']])) {
       if (!P) continue;
       const [u, v] = xy(P[0], P[1]);
       g.fillStyle = c; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(u, v, 6, 0, TAU); g.fill(); g.stroke();

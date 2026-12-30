@@ -2,12 +2,14 @@
 // =====================================================================================
 //  LA CARRERA DE MINIMOTOS: ocho minimotos junto al furgón. Te subes, sales a la calle cortada y te coloca en la parrilla. Si hay más gente por
 //  allí, la salida espera un poco para que se apunten; luego el semáforo y tres vueltas, todos a la vez. El recorrido está en minimotos-trazado.js.
-//  En la sala: st.mr = [fase, número de carrera, metros recorridos, décimas, hueco de la parrilla, mejor vuelta]. En la parrilla (fase 1) las
+//  Se puede correr también contra los que lleva el juego (rivales.js): salen delante, y los elige quien abre la carrera.
+//  En la sala: st.mr = [fase, número de carrera, metros recorridos, décimas, hueco de la parrilla, mejor vuelta, cuántos rivales]. En la parrilla (fase 1) las
 //  décimas son las que faltan para salir; corriendo (2) y en la meta (3), el tiempo. El reloj de la salida lo lleva el de menor nombre interno.
 // =====================================================================================
 const MINI = (() => {
   const { W, LARGO, PQ, punto } = MCIR, VUELTAS = 3, GUARDA = 'beach-minimotos', SITIO = punto(0), NM = IS_MOBILE;
-  const S = { f: 0, n: 0, t: 0, q: 0, h: 0, pr: 0, v: [], tv: 0, tot: 0, fresco: false, quieto: 0, luz: -1, mal: 0, dicho: 0, x: 0, z: 0, r: 0, pos: 1, de: 1 };
+  const S = { f: 0, n: 0, t: 0, q: 0, h: 0, pr: 0, v: [], tv: 0, tot: 0, fresco: false, quieto: 0, luz: -1, mal: 0, dicho: 0, x: 0, z: 0, r: 0,
+    pos: 1, de: 1, nb: 0 };
   let MEJOR = { tot: 0, vuelta: 0 };
   try {
     MEJOR = { ...MEJOR, ...JSON.parse(localStorage.getItem(GUARDA) || '{}') };
@@ -20,7 +22,8 @@ const MINI = (() => {
   // ---- las motos, en fila en el parque, de cara a la salida
   const K = { ...COCHES.K2.mini, mini: true, casco: true, vm: [17.5, 2, 7], ac: 5.6, agarra: 13 };
   const COL = [0xd8261c, 0x1f55d6, 0xf2c21a, 0x2a8f5a, 0xe0e2e4, 0x23262a, 0xe4571b, 0x7a3fb0];
-  const DIB = [0xf6f5f0, 0xf2c21a, 0x17191b, 0xf6f5f0, 0xd8261c, 0xe4571b, 0x17191b, 0xf6f5f0], NUM = [27, 7, 10, 46, 21, 13, 5, 33];   // sus dibujos y sus dorsales
+  const DIB = [0xf6f5f0, 0xf2c21a, 0x17191b, 0xf6f5f0, 0xd8261c, 0xe4571b, 0x17191b, 0xf6f5f0], NUM = [27, 7, 10, 46, 21, 13, 5, 33];
+    // sus dibujos y sus dorsales
   const L = COL.map((col, i) => {
     const [x, z] = PQ.en(0.9 + i * 1.12, 5.9), home = { x, z, h: PQ.h + Math.PI * 0.72 }, c = mkCar({ ...home }, K);
     Object.assign(c, { home, m: MINIMOD.haz(col, DIB[i], NUM[i]), lean: -0.13, y: groundH(x, z), sola: 0, hv: home.h });
@@ -63,20 +66,23 @@ const MINI = (() => {
     const s = LARGO - 2.6 - h * 2.2, [x, z, r] = punto(s + 0.3, h % 2 ? 1.2 : -1.2);
     Object.assign(S, { h, x, z, r });
   }
+  const suyos = id => clamp(suya(id)[6] | 0, 0, 7);   // los rivales que ha elegido
+  // mi hueco: primero los rivales y detrás los jugadores, por orden
+  const hueco = E => Math.min(7, S.nb + E.filter(id => suya(id)[1] === S.n && id < NET.id).length);
   function apunta() {   // a la parrilla: la de los que ya esperan, o una nueva
     const E = todos().filter(id => (suya(id) || [])[0] === 1 && falta(id) > 0.4), gente = porAhi();
     const n = E.length ? suya(E[0])[1] : Math.max(S.n, ...todos().map(id => (suya(id) || [0, 0])[1])) + 1;
-    Object.assign(S, { n, q: E.length ? falta(E[0]) : gente ? 25 : 6, luz: -1, v: [], tv: 0, pr: 0, tot: 0, mal: 0 });
-    let h = 0;
-    while (E.some(id => suya(id)[4] === h)) h++;
-    coloca(h % 8);
+    Object.assign(S, { n, q: E.length ? falta(E[0]) : gente ? 25 : 9, nb: E.length ? suyos(E[0]) : RIVAL.cuantos('mini', 7), luz: -1, v: [], tv: 0,
+      pr: 0, tot: 0, mal: 0 });
+    coloca(hueco(E));
     cambia(1);
     say(`A LA PARRILLA<small>${E.length ? 'sois ' + (E.length + 1) : gente ? 'esperando a los demás' : 'tres vueltas'}</small>`, 'info', 2);
   }
   function resultado() {
-    const E = todos().filter(id => (suya(id) || [])[1] === S.n && suya(id)[0] > 1), antes = E.filter(id => suya(id)[0] === 3 && suya(id)[3] < Math.round(S.tot * 10));
+    const E = todos().filter(id => (suya(id) || [])[1] === S.n && suya(id)[0] > 1),
+      antes = E.filter(id => suya(id)[0] === 3 && suya(id)[3] < Math.round(S.tot * 10));
     const p = antes.length + 1, falta1 = E.some(id => suya(id)[0] === 2 && suya(id)[3] < S.tot * 10);
-    return { p, de: E.length + 1, falta1 };
+    return { p: p + RIVAL.mini.antes(S.tot), de: E.length + 1 + S.nb, falta1 };
   }
   function acaba() {
     S.tot = S.t;
@@ -90,7 +96,8 @@ const MINI = (() => {
     R.score += r.de > 1 ? Math.max(100, 600 - r.p * 100) : 300;
     sfxBurst(0.5, 700, 1800, 0.2);
     const fin = r.de > 1 ? r.p === 1 ? '¡HAS GANADO!' : `${r.p}º DE ${r.de}` : mt(S.tot);
-    say(`${fin}<small>${r.de > 1 ? mt(S.tot) + ' · ' : ''}${rec ? '¡récord tuyo!' : 'tu récord: ' + mt(MEJOR.tot)} · mejor vuelta ${mt(v)}</small>`, 'clean', 5);
+    say(`${fin}<small>${r.de > 1 ? mt(S.tot) + ' · ' : ''}${rec ? '¡récord tuyo!' : 'tu récord: ' + mt(MEJOR.tot)} · mejor vuelta ${mt(v)}</small>`,
+      'clean', 5);
   }
 
   const paso = [
@@ -99,6 +106,7 @@ const MINI = (() => {
         S.fresco = true;   // la próxima vez que me suba, directo a la parrilla
         return;
       }
+      RIVAL.elige('mini', 7);
       const q = MCIR.donde(CAR.x, CAR.z), en = q && Math.abs(q[1]) < W + 0.1 && (q[0] < 15 || q[0] > LARGO - 24);
       S.quieto = en && Math.abs(CAR.v) < 0.6 ? S.quieto + dt : 0;
       if (en && S.fresco || S.quieto > 1.2) apunta();
@@ -116,7 +124,10 @@ const MINI = (() => {
         S.n = suya(jefe)[1];
         if (Math.abs(falta(jefe) - S.q) > 0.35) S.q = falta(jefe);
       } else if (!jefe && S.q > 5 && E.length && !porAhi()) S.q = 5;   // ya están todos
-      if (E.some(id => suya(id)[1] === S.n && suya(id)[4] === S.h && id < NET.id)) coloca((S.h + 1) % 8);
+      const caben = 7 - E.length, dueño = jefe || E.find(id => id < NET.id);
+      if (RIVAL.elige('mini', caben, dueño ? suyos(dueño) : null)) S.q = Math.max(S.q, 5);
+      S.nb = dueño ? suyos(dueño) : RIVAL.cuantos('mini', caben);
+      if (hueco(E) !== S.h) coloca(hueco(E));
       Object.assign(CAR, { x: S.x, z: S.z, h: S.r, vh: S.r, v: 0 });
       const n = Math.floor(3.6 - S.q);
       if (S.q > 3.7) msg(E.length ? `SOIS ${E.length + 1} · SALIDA EN ${Math.ceil(S.q)}` : `SALIDA EN ${Math.ceil(S.q)}`, 0.5);
@@ -128,7 +139,7 @@ const MINI = (() => {
       }
       if (S.q > 0) return;
       cambia(2);
-      Object.assign(S, { pr: -(2.3 + S.h * 2.2), v: [], tv: 0, verde: 2.5, de: E.length + 1 });
+      Object.assign(S, { pr: -(2.3 + S.h * 2.2), v: [], tv: 0, verde: 2.5, de: E.length + 1 + S.nb });
       CALLEMOTO.semaforo(0, true);
       sfxBurst(0.3, 900, 1500, 0.2);
       say('¡YA!', 'clean', 0.9);
@@ -146,8 +157,8 @@ const MINI = (() => {
         if (S.mal > 0.8) msg('VAS AL REVÉS: DA LA VUELTA', 0.5);
       }
       const E = todos().filter(id => (suya(id) || [])[1] === S.n && suya(id)[0] > 1);
-      S.pos = 1 + E.filter(id => suya(id)[0] === 3 || suya(id)[2] > S.pr).length;
-      S.de = E.length + 1;
+      S.pos = 1 + E.filter(id => suya(id)[0] === 3 || suya(id)[2] > S.pr).length + RIVAL.mini.delante(S.pr);
+      S.de = E.length + 1 + S.nb;
       if (S.pr < (S.v.length + 1) * LARGO) return;
       const v = S.t - S.tv;
       S.v.push(v);
@@ -278,8 +289,10 @@ const MINI = (() => {
       mira();
     }
   }
-  const net = () => (S.f ? [S.f, S.n, Math.round(S.pr), Math.round((S.f === 1 ? Math.max(0, S.q) : S.f === 3 ? S.tot : S.t) * 10), S.h, Math.round(MEJOR.vuelta * 10)] : null);
-  return { S, K, L, tick, net, para, guia, giro, tope, pista, mejor: () => MEJOR };
+  const net = () => (S.f ? [S.f, S.n, Math.round(S.pr), Math.round((S.f === 1 ? Math.max(0, S.q) : S.f === 3 ? S.tot : S.t) * 10), S.h,
+    Math.round(MEJOR.vuelta * 10), S.nb] : null);
+  const riv = () => (S.f ? [S.n, S.nb, S.f === 1 ? 0 : S.f === 2 ? S.t : S.tot + S.t] : null);   // para mover a los rivales
+  return { riv, S, K, L, tick, net, para, guia, giro, tope, pista, mejor: () => MEJOR };
 })();
 window.__MIN = MINI;
 PLACES.push(['Carrera de minimotos', ...MCIR.PQ.en(3.4, 8.3), MCIR.PQ.h + Math.PI / 2]);

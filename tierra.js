@@ -100,6 +100,7 @@ function along(pts, step, off = 0) {
 const TILE = 1024;
 const texLoader = new T.TextureLoader();
 const TILES = [0, 1, 2, 3, 4].map(i => { const t = texLoader.load(`suelo_${IS_MOBILE ? 'm' : ''}${i}.jpg?v=2`); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; });
+const LEJOS_T = texLoader.load('lejos.jpg?v=3'); LEJOS_T.colorSpace = T.SRGBColorSpace; LEJOS_T.anisotropy = 8;   // lo de más lejos (y mapa-lejos.js)
 function landMat(map) {
   const m = new T.MeshStandardMaterial({ map, roughness: 0.96, envMapIntensity: 0.55 });
   m.onBeforeCompile = sh => {
@@ -151,8 +152,7 @@ function landMat(map) {
     const m = new T.Mesh(G.build(), landMat(TILES[t])); m.receiveShadow = true; world.add(m);
   }
   // lo de más lejos: huerta de Canet y Sagunto, Almardà y los muelles del sur, con la foto a menos detalle
-  const ft = texLoader.load('lejos.jpg?v=2'); ft.colorSpace = T.SRGBColorSpace; ft.anisotropy = 8;
-  const fm = new T.MeshStandardMaterial({ map: ft, roughness: 1 });
+  const fm = new T.MeshStandardMaterial({ map: LEJOS_T, roughness: 0.96, envMapIntensity: 0.55 });
   for (const P of TERR.f) {
     const G = new Geo(), c = P.map(p => new T.Vector2(p[0], p[1])); if (T.ShapeUtils.area(c) < 0) c.reverse();
     for (const p of c) G.v(p.x, 2.2, p.y, 0, 1, 0, (p.x + 5120) / 10240, 1 - (p.y + 1024) / 5120);

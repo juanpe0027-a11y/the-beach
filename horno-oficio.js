@@ -20,7 +20,7 @@ const HORNOF = (() => {
   const cerca = () => {   // el obrero más próximo al que se le puede coger el puesto
     let m = null, dm = 2.3;
     for (const f of HORNOG.FIG) {
-      const d = OFI[f.w.of] && !f.cede ? Math.hypot(f.x - R.x, f.z - R.z) : 9;
+      const d = OFI[f.w.of] && !f.cede && !f.turno ? Math.hypot(f.x - R.x, f.z - R.z) : 9;
       if (d < dm) [m, dm] = [f, d];
     }
     return m && { b: 'OCUPAR SU PUESTO', of: m };
