@@ -6,6 +6,7 @@
 //  - Círculo: se señala en la pantalla hacia dónde ir. Al soltarlo, la tabla mantiene el rumbo. En rojo, los rumbos contra el viento.
 //  - Cometa y tabla tienen que ir de acuerdo: para cada rumbo hay una zona de la ventana (la verde) donde tira. Fuera de ella se va frenando.
 //  - Cruzar la cometa a la vez que se cambia la tabla de lado es un cambio perfecto: no se pierde la velocidad.
+//  - Saltando, manda la cometa: si se cruza en el aire o justo al caer, la tabla sale hacia el lado al que apunta (circulo.js y sale).
 //  - Cámara: gira lo que se mueve el dedo y vuelve sola a su sitio.
 //  fisica.js, postura.js, controles.js y camara.js preguntan aquí. Con RUMBO.on = false vuelven los mandos de antes, donde al cruzar
 //  la cometa giraba la tabla sola: de momento solo lo usa la copia de prueba, para comparar.
@@ -52,9 +53,27 @@ const RUMBO = (() => {
   }
   const giro = () => S.err > 0.6 ? 1.6 : 1;
 
+  // ---- después de un salto: se sale navegando hacia el lado al que apunta la cometa, sin quedarse parado
+  const haciaLado = l => Math.atan2(WIND.F.z, WIND.F.x) + (sideOfS(1) === l ? 1 : -1) * 105 * DEG;
+  function sale(l) {
+    Object.assign(G, { listo: true, solo: false, sigue: false, lado: l, ladoK: l, falta: false, x: R.x, z: R.z, bx: 0, cruce: 2.2, mal: 0 });
+    S.th = l * IDEAL; S.meta = haciaLado(l); G.v0 = R.v = Math.max(R.v, 5);
+  }
+  function cae(A) {
+    G.tras = 2.5; if (!navega() || !A.lado || A.lado === A.lado0 || A.lp) return false;
+    R.v = Math.max(R.v, A.v0 * 0.85); sale(A.lado); return true;
+  }
+  // y si la cruza justo al caer, la tabla también se va detrás, mientras no se señale otra cosa en el círculo
+  function detras(dt) {
+    G.cruce = Math.max(0, (G.cruce || 0) - dt); if (!(G.tras > 0)) return;
+    G.tras -= dt; const a = angulo(), l = Math.sign(a);
+    if (GAME.mode !== 'kite' || surfea() || palanca() !== null) { G.tras = 0; return; }
+    if (!G.solo && Math.abs(a) > 0.2 && l !== Math.sign(cruza()) && !(G.cruce > 0)) { const th = S.th; sale(l); S.th = th; }
+  }
+
   // por cuánto se multiplica la velocidad que da el viento
   function tira() {
-    const q = acuerdo();
+    const q = Math.max(acuerdo(), G.cruce > 0 ? 0.9 : 0);
     return GAME.mode === 'kite' ? lerp(0.3, 0.95, q) + 0.35 * q * KITE.vk / 1.5 : lerp(0.4, 1.04, q);
   }
 
@@ -70,7 +89,7 @@ const RUMBO = (() => {
       else { const a = angulo(); if (G.solo) S.th = a; S.th = clamp(S.th + x * 2.4 * dt, a - 0.6, a + 0.6); }
       G.solo = false;
     } else if (G.bx && GAME.mode === 'kite') S.th = angulo() + 0.12 * Math.sign(G.bx);
-    S.th = clamp(S.th, -TOPE, TOPE); G.bx = x;
+    S.th = clamp(S.th, -TOPE, TOPE); G.bx = x; detras(dt);
     cambio(dt);
   }
   // cambio de lado: a la vez, perfecto; si la cometa se queda atrás, se avisa
@@ -197,6 +216,6 @@ const RUMBO = (() => {
     P.needsUpdate = C.needsUpdate = true;
   }
   const cambiaModo = () => { S.meta = null; S.yaw = S.pit = 0; G.listo = false; R.gybe = 0; R.gyT = 0; };
-  return Object.assign(S, { navega, manda, sujeta, guia, giro, tira, barra, cometa, alaFuera, zona, mira,
+  return Object.assign(S, { haciaLado, cae, navega, manda, sujeta, guia, giro, tira, barra, cometa, alaFuera, zona, mira,
     encuadra, sube, tick, cambiaModo, acuerdo, angulo, ideal, frente });
 })();

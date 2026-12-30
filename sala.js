@@ -114,7 +114,7 @@ function netSend(dt) {
     { const q = window.__CRO && CRONO.net(); if (q) st.bg = q; } { const q = window.__MIN && MINI.net(); if (q) st.mr = q; } { const q = window.__DRF && DRIFT.net(); if (q) st.dr = q; }
     if (window.__GRU) GRUAS.net(st);
     if (window.__CAR) CARRES.net(st); if (window.__PUE) PUENTE.net(st);
-    if (window.__VAR) VARADERO.net(st); { const q = window.__SKA && SKATE.net(); if (q) st.sk = q; } { const q = window.__PMO && PARA.net(); if (q) st.pm = q; } { const q = window.__REM && REM.net(); if (q) st.rm = q; }
+    if (window.__VAR) VARADERO.net(st); { const q = window.__SKA && SKATE.net(); if (q) { st.sk = q; st.sj = SKATE.net2(); } } { const q = window.__PMO && PARA.net(); if (q) st.pm = q; } { const q = window.__REM && REM.net(); if (q) st.rm = q; }
     if (window.__EST) ESTIB.net(st);
     if (VIC.on) st.vi = vicData();
     { const q = window.__TEN && TENIS.net(); if (q) st.te = q; }

@@ -22,10 +22,11 @@ const SKATE = (() => {
   // =====================================================================================
   //  LOS BOTONES
   // =====================================================================================
-  const bar = document.createElement('div'), bot = document.createElement('button'), eqi = document.createElement('div');
-  bar.id = 'skaB';
-  bar.innerHTML = `<button data-k="manual">Manual</button><button data-k="flip">Kickflip</button><button data-k="180">180</button><button data-k="360">360</button>
-    <button data-k="salta" class="gr">${ICO.svg('salto')}<span>Saltar</span></button>`;
+  //  Un solo círculo. Se aprieta y se agacha; al soltar, salta: en el centro, un ollie, y hacia un lado, el truco que pone en ese trozo.
+  //  Con algo delante para deslizar, los nombres cambian a las maneras de hacerlo; y deslizando, el truco que elijas es con el que sales.
+  const eqi = document.createElement('div'), bot = document.createElement('button'), bar = document.createElement('button');
+  bar.id = 'skaC';
+  bar.setAttribute('aria-label', 'Saltar y trucos');
   eqi.id = 'skaE';
   eqi.innerHTML = '<i></i>';
   bot.id = 'bSka';
@@ -33,38 +34,53 @@ const SKATE = (() => {
   bot.style.display = 'none';
   bar.hidden = eqi.hidden = true;
   hud.append(bar, eqi, bot);
-  const aguja = eqi.firstChild;
-  function pulsa(k, v) {
+  const aguja = eqi.firstChild, W = RUEDA.monta(bar);
+  // desde arriba y como el reloj: [lo que pone, lo que pide a SKF.paso]
+  const TRU = [[['KICK', 'FLIP'], { flip: 1 }], [['HEEL', 'FLIP'], { flip: -1 }], [['FRONT', '180'], { gira: PI }], [['MANUAL'], { manual: 1 }],
+    [['POP', 'SHOVE-IT'], { sh: PI }], [['NOSE', 'MANUAL'], { manual: -1 }], [['BACK', '180'], { gira: -PI }], [['360', 'FLIP'], { flip: 1, sh: TAU }]];
+  const GRI = [['NOSE', 'GRIND', 'NOSEGRIND'], ['CROO', 'KED', 'CROOKED'], ['BOARD', 'SLIDE', 'BOARDSLIDE'], ['TAIL', 'SLIDE', 'TAILSLIDE'], ['5-0', '', '5-0'],
+    ['SMITH', '', 'SMITH'], ['BOARD', 'SLIDE', 'BOARDSLIDE'], ['NOSE', 'SLIDE', 'NOSESLIDE']].map(([p, q, k]) => [q ? [p, q] : [p], { gr: k }]);
+  const NT = TRU.map(q => q[0]), NG = GRI.map(q => q[0]);
+  let gri = false, dedo = null, luce = -1, luceT = 0;   // gri: hay algo delante para deslizar
+  const fuerza = () => clamp((S.carga || 0) / 0.45, 0.01, 1);
+  function haz(i) {   // i: el trozo, o −1 el centro
+    const k = S.k, f = fuerza(), g = gri && !k.air && !k.rail, q = i < 0 ? g ? { gr: '50-50' } : {} : (g ? GRI : TRU)[i][1];
+    S.carga = 0; luce = i; luceT = GAME.t;
+    if (q.manual) {
+      if (k.man) S.ped.man0 = true; else if (k.air) k.quiere = q.manual; else S.ped.manual = q.manual;
+      return;
+    }
+    if (k.air && i < 0) return;
+    Object.assign(S.ped, q, { salta: f });
+  }
+  function pulsa(k, v) {   // el teclado (y las pruebas)
     if (!S.on || GAME.paused) return;
-    if (k === 'salta') {
-      if (v) S.carga = 0.001;
-      else if (S.carga) {
-        S.ped.salta = clamp(S.carga / 0.45, 0.01, 1);
-        S.carga = 0;
-      }
-    } else if (k === 'manual') {
-      if (v && S.k.man) S.ped.man0 = true;
-      S.man = v && !S.k.man;
-    } else if (v && k === 'flip') S.ped.flip = true;
-    else if (v) S.ped.gira = (S.ped.gira || 0) + (+k) * PI / 180;
+    if (k === 'salta') { if (v) S.carga = 0.001; else if (S.carga) haz(-1); } else if (v) haz(k);
   }
-  for (const b of bar.children) {
-    const k = b.dataset.k, off = () => {
-      if (!b.classList.contains('on')) return;
-      b.classList.remove('on');
-      pulsa(k, false);
-    };
-    b.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      e.stopPropagation();
-      b.classList.add('on');
-      pulsa(k, true);
-    });
-    for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, off);
-    b.addEventListener('contextmenu', e => e.preventDefault());
-  }
-  const TEC = { Space: 'salta', KeyJ: 'flip', KeyK: '180', KeyL: '360', ShiftLeft: 'manual' };
-  for (const [n, v] of [['keydown', true], ['keyup', false]]) addEventListener(n, e => { if (S.on && TEC[e.code] && !e.repeat && !e.target.closest?.('input')) pulsa(TEC[e.code], v); });
+  const libre = () => !S.k.air && !S.k.rail && !S.k.cae;
+  const donde = e => {
+    const b = bar.getBoundingClientRect(), x = (e.clientX - b.left - b.width / 2) / b.width * 2, y = -(e.clientY - b.top - b.height / 2) / b.height * 2;
+    return Math.hypot(x, y) < 0.34 ? -1 : RUEDA.trozo(x, y);
+  };
+  bar.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!S.on || GAME.paused) return;
+    try { bar.setPointerCapture(e.pointerId); } catch (r) { /* un dedo de mentira, en las pruebas */ }
+    dedo = { id: e.pointerId, i: donde(e) };
+    if (libre()) S.carga = 0.001;
+  });
+  bar.addEventListener('pointermove', e => { if (dedo && e.pointerId === dedo.id) dedo.i = donde(e); });
+  bar.addEventListener('pointerup', e => {
+    if (!dedo || e.pointerId !== dedo.id) return;
+    const i = dedo.i;
+    dedo = null;
+    if (S.on && !GAME.paused) haz(i);
+  });
+  bar.addEventListener('pointercancel', () => { dedo = null; S.carga = 0; });
+  bar.addEventListener('contextmenu', e => e.preventDefault());
+  const TEC = { Space: 'salta', KeyJ: 0, KeyH: 1, KeyK: 2, ShiftLeft: 3, KeyU: 4, KeyN: 5, KeyI: 6, KeyL: 7 };
+  for (const [n, v] of [['keydown', true], ['keyup', false]]) addEventListener(n, e => { if (S.on && e.code in TEC && !e.repeat && !e.target.closest?.('input')) pulsa(TEC[e.code], v); });
 
   // =====================================================================================
   //  COGERLO Y DEJARLO
@@ -74,7 +90,7 @@ const SKATE = (() => {
     if (S.on || !GAME.running || WK.ph !== 'free' || R.state !== 'walk') return;
     const primera = cerca() !== 2, q = nearestSpot(R.x, R.z, (x, z) => SKF.dura(x, z) && canWalk(x, z), 12) || [R.x, R.z];
     S.k = SKF.nuevo({ x: q[0], z: q[1], y: groundH(...q), h: R.h });
-    Object.assign(S, { on: true, carga: 0, ped: {}, man: false, suelto: null, tot: 0 });
+    Object.assign(S, { on: true, carga: 0, ped: {}, suelto: null, tot: 0 });
     Object.assign(WK, { near: false, car: false, item: null, ps: null, ns: null, press: true, pe: true, sp: 0, cr: 0, mix: 1, look: null, t: 0 });
     setPh('skate');
     hud.classList.add('fut');
@@ -83,14 +99,15 @@ const SKATE = (() => {
     bar.hidden = false;
     riderRoot.add(mia);
     mia.visible = true;
-    if (primera) say('¡UN SKATE!<small>salta, y cae sobre una barandilla para deslizar</small>', 'clean', 3);
+    if (primera) say('¡UN SKATE!<small>aprieta el círculo para agacharte y suelta hacia el truco</small>', 'clean', 3);
   }
   function deja() {
     if (!S.on) return;
     S.on = false;
     hud.classList.remove('fut');
     bar.hidden = eqi.hidden = true;
-    for (const b of bar.children) b.classList.remove('on');
+    dedo = null;
+    if (HUMAN) SKFIG.zapatillas(HUMAN, false);
     scene.add(mia);
     mia.visible = false;
     body.position.set(0, 0, 0);
@@ -140,10 +157,9 @@ const SKATE = (() => {
     WK.pe = fuera;
     if (hit) return sal();
     if (S.carga) S.carga += dt;
-    const c = { ix: z(IN.L.x + (b.KeyD || b.ArrowRight ? 1 : 0) - (b.KeyA || b.ArrowLeft ? 1 : 0)), iy: z(IN.L.y + (b.KeyW || b.ArrowUp ? 1 : 0) - (b.KeyS || b.ArrowDown ? 1 : 0)), manual: S.man, carga: S.carga > 0, ...S.ped };
+    const c = { ix: z(IN.L.x + (b.KeyD || b.ArrowRight ? 1 : 0) - (b.KeyA || b.ArrowLeft ? 1 : 0)), iy: z(IN.L.y + (b.KeyW || b.ArrowUp ? 1 : 0) - (b.KeyS || b.ArrowDown ? 1 : 0)), carga: S.carga > 0, ...S.ped };
     S.ped = {};
     SKF.paso(k, c, Math.min(dt, 0.05));
-    if (k.man) S.man = false;
     suena(k, dt, 0);
     if (k.hecho) {
       R.score += k.hecho.p;
@@ -165,10 +181,9 @@ const SKATE = (() => {
     RIDER.state = 'walk';
     WK.sp = 0;
   }
-  let ult = 0, gri = false;
-  const letra = bar.querySelector('.gr span');
+  let ult = 0;
   function pon(t) {
-    const dt = clamp(t - ult, 0, 0.05), q = SKF.foto(S.k);
+    const dt = clamp(t - ult, 0, 0.05), q = SKF.foto(S.k), q2 = SKF.foto2(S.k);
     ult = t;
     riderRoot.position.set(R.x, R.y, R.z);
     riderRoot.rotation.set(0, -R.h, 0);
@@ -176,11 +191,15 @@ const SKATE = (() => {
     trick.rotation.set(0, 0, 0);
     bodyLie(body, 0);
     R.yaw = body.rotation.y = SKF.mira(q)[0];
-    SKF.ponTabla(mia, q);
+    SKF.ponTabla(mia, q, q2);
     riderRoot.updateMatrixWorld(true);
-    if (HUMAN) SKF.pose(q, HUMAN, t);
+    if (HUMAN) SKF.pose(q, HUMAN, t, q2);
     placeGear(dt);
-    if (HUMAN) poseHuman(HUMAN, J);
+    if (HUMAN) {
+      SKFIG.zapatillas(HUMAN, true);
+      poseHuman(HUMAN, J);
+      SKFIG.mira(HUMAN, SKF.cabeza(q));
+    }
   }
   const cu = V3(), cl = V3();
   function camara(dt) {
@@ -213,14 +232,10 @@ const SKATE = (() => {
     puntos();
     marca(n ? k.com[n - 1] : '');
     if (eqi.hidden === !!e) eqi.hidden = !e;
-    if (S.n % 6 === 0) {   // con algo delante para deslizar, el botón lo dice
-      const g = !k.air && !k.rail && !k.cae && k.v > 0.8 && !!SKF.apunta(k);
-      if (g !== gri) {
-        gri = g;
-        letra.textContent = g ? 'Grindar' : 'Saltar';
-        letra.parentNode.classList.toggle('ya', g);
-      }
-    }
+    if (S.n % 6 === 0) gri = libre() && k.v > 0.8 && !!SKF.apunta(k);
+    const g = gri && libre(), i = dedo ? dedo.i : GAME.t - luceT < 0.5 ? luce : -1;
+    RUEDA.pinta(W, { N: g ? NG : NT, m: g ? 2 : k.rail ? 1 : 0, i, queda: S.carga ? S.carga / 0.45 : 0,
+      centro: g ? dedo ? '50-50|SUELTA' : 'GRINDAR|50-50' : k.rail ? 'SALIR|CON' : k.air ? 'EN EL|AIRE' : dedo ? 'SUELTA|OLLIE' : 'APRIETA|OLLIE' });
     if (e) aguja.style.transform = `translateX(${(clamp(k.eq, -1, 1) * 62).toFixed(1)}px)`;
   }
 
@@ -250,11 +265,12 @@ const SKATE = (() => {
       f.dm = 9e9;
       if (++f.n >= f.L.length) Object.assign(f, { L: vuelta(f), n: 0 });
       if (p[3] === 'rail') c.salta = 0.25;
-      else if (p[3] === 'flip') Object.assign(c, { flip: true, salta: 0.5 });
+      else if (p[3] === 'flip') Object.assign(c, { flip: 1, salta: 0.7 });
       else if (p[3] === 'salta') c.salta = 0.3;
       else if (p[3]) Object.assign(c, { gira: +p[3] * PI / 180, salta: 1 });
       return c;
     }
+    c.carga = !!p[3] && d < 3 && !k.air && !k.rail;   // se agacha llegando al salto
     if (f.ata > 5) {   // se ha quedado atascado: a empezar por arriba
       Object.assign(f, { L: vuelta(f), n: 0, ata: 0, dm: 9e9 });
       const [X, Z] = PASEO.at(44, 4.4);
@@ -267,15 +283,17 @@ const SKATE = (() => {
     return c;
   }
   function anda(f, dt, t) {   // psPose lo llama en vez de la postura de andar
-    const k = f.k, q = SKF.foto(k);
+    const k = f.k, q = SKF.foto(k), q2 = SKF.foto2(k);
     Object.assign(f, { x: k.x, z: k.z, a: k.h });
     f.inn.position.set(k.x, k.y, k.z);
     f.inn.rotation.set(0, -k.h, 0);
     f.body.rotation.y = SKF.mira(q)[0];
-    SKF.ponTabla(f.tb, q);
+    SKF.ponTabla(f.tb, q, q2);
     f.inn.updateMatrixWorld(true);
-    SKF.pose(q, f.h, t + f.i);
+    SKF.pose(q, f.h, t + f.i, q2);
+    SKFIG.zapatillas(f.h, true, [0x23262b, 0x7a2f2a, 0x2d4a6b][f.i]);
     poseHuman(f.h, J);
+    SKFIG.mira(f.h, SKF.cabeza(q));
   }
   function nace() {
     const w = QUIEN[S.L.length], f = psBuild({ k: 'bot', ...w, ride: anda });
@@ -308,7 +326,7 @@ const SKATE = (() => {
   // =====================================================================================
   //  LA SALA Y CADA FOTOGRAMA
   // =====================================================================================
-  const net = () => S.on ? SKF.foto(S.k).map(r2) : null;
+  const net = () => S.on ? SKF.foto(S.k).map(r2) : null, net2 = () => S.on ? SKF.foto2(S.k).map(r2) : null;
   function posa(V, st, t) {   // otro jugador en skate: la tabla va colgada de su cuerpo
     const q = V.skq ||= [...st.sk], dt = clamp(t - (V.skt || t), 0, 0.1), D = st.sk;   // los datos llegan a saltos: se va de uno a otro, y el empuje sigue solo
     V.skt = t;
@@ -317,8 +335,12 @@ const SKATE = (() => {
     q[1] = D[1] < 0 ? -1 : q[1] < 0 || Math.abs(D[1] - q[1]) > 0.3 ? D[1] : q[1] + dt * 0.9;
     if (!V.ska) V.inn.add(V.ska = SKF.tabla(0x2f7f6a, 0xe9c64a));
     V.ska.visible = true;
-    SKF.ponTabla(V.ska, q);
-    SKF.pose(q, V.h, t);
+    const E = st.sj || [0, 0, 0], q2 = V.skb ||= [0, 0, 0];
+    for (let i = 0; i < 3; i++) q2[i] = Math.abs(E[i] - q2[i]) > 2.5 ? E[i] : lerp(q2[i], E[i], amort(dt, 14));
+    SKF.ponTabla(V.ska, q, q2);
+    SKF.pose(q, V.h, t, q2);
+    SKFIG.zapatillas(V.h, true, 0x4a4d52);
+    V.skm = SKF.cabeza(q);
   }
   function tick(dt, t) {
     if (S.on && (WK.ph !== 'skate' || R.state !== 'walk' || !GAME.running)) deja();
@@ -333,13 +355,13 @@ const SKATE = (() => {
       ESC.forEach((o, i) => { o.visible = Math.hypot(camera.position.x - SITIOS[i][0], camera.position.z - SITIOS[i][1]) < 60; });
       for (const id in NET.peers) {
         const P = NET.peers[id];
-        if (P.vis && P.vis.ska && !(P.st && P.st.sk)) P.vis.ska.visible = false;
+        if (P.vis && P.vis.ska && !(P.st && P.st.sk)) { P.vis.ska.visible = false; SKFIG.zapatillas(P.vis.h, false); }
       }
     }
     losTres(dt, t);
   }
   bot.addEventListener('click', coge);
-  return { S, SITIOS, tick, net, posa, coge, sal, paso, pon, camara, marcador, pulsa };
+  return { S, SITIOS, tick, net, net2, posa, coge, sal, paso, pon, camara, marcador, pulsa };
 })();
 window.__SKA = SKATE;
 ACT.skate = {   // su ficha (actividades.js)

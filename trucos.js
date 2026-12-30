@@ -9,11 +9,11 @@
 //    seguro pero lento (hay que tener altura); soltar tarde es pasarse. Arriba y abajo, mortal; a los lados, giro; en diagonal, los dos.
 //  - Agarre (en el wing; en el kite va en el círculo): un botón que se mantiene; deslizando el dedo se elige cuál. Agarrado se gira algo más deprisa, y hay que soltar antes de caer.
 //  - Kiteloop: la barra a un lado hasta que la cometa da la vuelta y vuelve arriba; se suelta en lo verde. Antes, se queda sin fuerza.
-//    Si se empieza alto es un megaloop: tira más y deja el cuerpo tumbado.
+//    Es hacia el lado en el que está la cometa; hacia el contrario, la cruza (circulo.js). Si se empieza alto es un megaloop: tira más y deja el cuerpo tumbado.
 //  - La tabla fuera de los pies está en tabla-fuera.js, y los trucos con la barra suelta del arnés (raley), en desenganchado.js.
 //  Lo usan fisica.js (kite y wing), olas.js (surf) y wake.js. Con TRUCO.on = false vuelven los botones: solo para comparar en la copia de prueba.
 const TRUCO = (() => {
-  const MEGA = 4.5, ABIERTO = 1.7, COGIDO = 3.4, FRENO = 28, ENTRA = 34, PLANTA = 0.5, VUELTA = 1.25, V0 = 0.8, V1 = 1.1;
+  const MEGA = 4.5, ABIERTO = 1.7, COGIDO = 3.4, FRENO = 28, ENTRA = 34, PLANTA = 0.5, VUELTA = 1.25, V0 = 0.8, V1 = 1.1, TUMBO = 1.45;
   const VEL = { kite: 6.4, wing: 7, surf: 7.4 };
   // agarre: [nombre, mano (F delante, B detrás), a lo largo de la tabla, hacia los dedos (+) o los talones (−), puntos]
   const AGARRES = {
@@ -117,7 +117,7 @@ const TRUCO = (() => {
     const l = A.lp;
     if (!l) {
       if (Math.abs(x) < 0.5) A.bLibre = true;
-        else if (A.bLibre && !A.giro && !A.tf && !A.ra && Math.abs(x) > 0.8 && A.t > 0.25) A.lp = {
+        else if (A.bLibre && !A.giro && !A.tf && !A.ra && Math.abs(x) > 0.8 && A.t > 0.25 && Math.sign(x) === A.lado) A.lp = {
         f: 0, s: Math.sign(x), n: 0, tiron: false, mega: R.y - A.y0 > MEGA };
       return;
     }
@@ -136,6 +136,16 @@ const TRUCO = (() => {
       } else if (l.f > 0.15) {
       A.lift -= 0.45 * (1 - l.f); A.mal = true; if (l.tiron) R.vy -= 3.2; say('COMETA SIN FUERZA<small>aguanta la barra hasta lo verde</small>', 'info', 1.2);
     }
+  }
+  // cómo va el cuerpo con la cometa. Los mortales (back roll, front roll y los mobes) giran alrededor de las líneas, que le salen del arnés: siempre las tiene
+  // delante del pecho y la tabla da la vuelta por fuera, sin cruzarlas. Para eso se echa atrás hasta quedar casi atravesado a ellas, y va de lado
+  const LN = V3(), QL = new T.Quaternion(), EY = V3(0, 1, 0), QUE = new T.Quaternion();
+  function coloca(A, ra) {
+    const g = A.roll.a + (ra ? ra.r : 0), q = A.giro ? A.giro.p : 0;
+    KITE.g.getWorldPosition(LN).sub(riderRoot.position).y -= 0.9; LN.applyQuaternion(QUE.setFromAxisAngle(EY, R.h)).normalize();
+    const atras = Math.max(0, TUMBO - Math.acos(clamp(LN.y, -1, 1))) * smooth(0, 0.3, q) * (1 - smooth(0.7, 1, q));
+    trick.rotation.set(-R.s * (atras - 1.05 * (A.tum || 0) - (A.tx || 0)), A.spin.a + (ra ? ra.g : 0), A.tz || 0, 'YXZ');
+    if (Math.abs(g % TAU) > 1e-3) trick.quaternion.premultiply(QL.setFromAxisAngle(LN, R.s * g));
   }
   // para updateKite: el camino de la cometa en el loop, un círculo que baja delante de ti hasta casi el agua y vuelve arriba
   function potencia() {
@@ -228,5 +238,5 @@ const TRUCO = (() => {
     }
     if (ola) { const o = q.flip_.v ? q.flip_ : q.spin_; pinta(D.L, o, o === q.flip_ ? TAU : Math.PI, q.queda); }
   }
-  return Object.assign(S, { rueda, enlaza, eje, gira, verde, gesto, torcido, vuela, cuenta, potencia, cerca, suelto, tick, brilla, agarra, AG, VEL, viaje, medidor, pinta });
+  return Object.assign(S, { coloca, rueda, enlaza, eje, gira, verde, gesto, torcido, vuela, cuenta, potencia, cerca, suelto, tick, brilla, agarra, AG, VEL, viaje, medidor, pinta });
 })();

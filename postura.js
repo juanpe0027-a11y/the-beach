@@ -141,7 +141,7 @@ function updateKite(dt) {
   const D = WIND.D, E0 = WIND.E0, t = GAME.t, wk = R.state === 'walk';
   if (KITE.qSave) { KITE.g.quaternion.copy(KITE.qSave); KITE.qSave = null; }
   // ¿quién lleva la cometa? el jugador con la barra; al cargar el salto, en el aire, caído o en el menú, el piloto automático
-  const sd = sideOfS(R.gybe || R.s);
+  const sd = R.state === 'air' && R.air && R.air.lado || sideOfS(R.gybe || R.s);   // en el aire, el lado al que la ha cruzado
   let tilt = clamp(R.kiteIn || 0, -1, 1);
   if (!GAME.running) tilt = kiteSteer(sd * 0.7, 0.5 + 0.1 * Math.sin(t * 0.4));
   if (R.state === 'ride' && R.charge > 0.05) tilt = lerp(tilt, kiteSteer(KITE.kx * 0.3, 1.3), R.charge);

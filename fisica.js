@@ -25,7 +25,7 @@ function updateRider(dt, S) {
   const H = tmp.H.set(Math.cos(R.h), 0, Math.sin(R.h));
   R.twa = Math.acos(clamp(H.dot(F), -1, 1)) / DEG;
   const cr = H.x * D.z - H.z * D.x;
-  if (Math.abs(cr) > 0.06) { const ns = Math.sign(cr); if (ns !== R.s) { R.s = ns; if (R.state !== 'fallen' && GAME.mode !== 'sup' && !R.toShore && !(R.leave > 0)) maneuver(R.twa); stickWords(); } }
+  if (Math.abs(cr) > 0.06) { const ns = Math.sign(cr); if (ns !== R.s) { R.s = ns; if (R.state !== 'fallen' && R.state !== 'air' && GAME.mode !== 'sup' && !R.toShore && !(R.leave > 0)) maneuver(R.twa); stickWords(); } }
   // la barra de la cometa tarda más en notarse que el ala, que va en las manos
   R.power = lerp(R.power, clamp(0.6 + 0.4 * S.L.y, 0.15, 1), clamp(dt * (GAME.mode === 'kite' ? 2.2 : 3.5), 0, 1));
   R.kiteIn = GAME.mode === 'kite' && R.state !== 'fallen' ? S.L.x : 0;
@@ -170,7 +170,7 @@ function updateRider(dt, S) {
     }
     if (SALTO.on) SALTO.vuela(S.L.y, surf);
     const ra = RAL.giro(A);
-      trick.rotation.set(-R.s * (A.roll.a + (ra ? ra.r : 0) - 1.05 * (A.tum || 0) - (A.tx || 0)), A.spin.a + (ra ? ra.g : 0), A.tz || 0, 'YXZ');
+      if (GAME.mode === 'kite') TRUCO.coloca(A, ra); else trick.rotation.set(-R.s * (A.roll.a + (ra ? ra.r : 0) - 1.05 * (A.tum || 0) - (A.tx || 0)), A.spin.a + (ra ? ra.g : 0), A.tz || 0, 'YXZ');
     if (R.y <= surf && R.vy < 0) land(surf);
   }
   // choques con la costa y los obstáculos
@@ -212,7 +212,7 @@ function land(surf) {
   trick.rotation.set(0, 0, 0);
   R.y = surf; R.vy = 0; R.air = null;
   if (!ok) { fall('¡CAÍDA!<small>' + (tr && tr.por || 'acaba los giros antes de tocar el agua') + '</small>'); return; }
-  R.state = 'ride'; RAL.cae(A);
+  R.state = 'ride'; RAL.cae(A); const cambia = GAME.mode === 'kite' && RUMBO.cae(A);   // sale hacia donde apunta la cometa
   const parts = tr ? tr.N : [], H = Math.max(A.maxY, 0);
   if (rollN && !tr) parts.push((Math.abs(rollN) > 1 ? ['', '', 'Doble ', 'Triple '][Math.min(Math.abs(rollN), 3)] : '') + (rollN > 0 ? 'Back Roll' : 'Front Roll'));
   if (spinN && !tr) parts.push(Math.abs(spinN) * (step === Math.PI ? 180 : 360) + '');
@@ -220,6 +220,7 @@ function land(surf) {
   if (A.grabT > 0.3 && !tr) parts.push('Grab');
   let pts = Math.round(H * 40 + Math.abs(rollN) * 300 + Math.abs(spinN) * (step === Math.PI ? 150 : 300) + (A.loop ? 400 : 0) + (A.grabT > 0.3 ? 150 + A.grabT * 100 : 0));
   if (tr) pts = tr.pts;
+  if (cambia) { parts.push('Cambio de lado'); pts += 200; }
   let fin = '';
   if (SALTO.on) {
     const q = SALTO.puntos(pts, parts.join(' + '), como, H); pts = q.pts;

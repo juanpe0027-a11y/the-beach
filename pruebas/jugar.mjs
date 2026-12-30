@@ -87,8 +87,20 @@ async function empieza() {
       window.__tr=setInterval(()=>{const A=R.air;if(!A)return;IN.L.y=R.vy<0?${y}:0;__d=[A.cae||0,KITE.el,R.vy]},8)`, 4600,
       `(clearInterval(__tr),IN.L.y=0,(window.__ca2||={})[${y}]=[...__d,R.v,SALTO.ultimo.tiempo],R.state==='ride'&&(${y}<0?__d[0]>.8&&__d[1]<.75:__d[0]<-.8&&__d[1]>1.1&&__ca2[-1][2]<__d[2]-1&&__ca2[-1][3]>R.v))`,
       'JSON.stringify(__ca2)']),
+    // en los mortales se gira alrededor de las líneas: la tabla no las cruza nunca
+    ...[['Back Roll', .7, 0], ['Front Roll', -.7, 0], ['Back Mobe', .7, -1]].map(([n, x, by]) => [`kite: ${n} sin cruzar las líneas`,
+      `sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;SALTO.ultimo=null;R.v=8;startAir(11,.55);window.__m=9;{const P=V3(),O=V3(),D=V3();window.__tr=setInterval(()=>{const A=R.air;if(!A)return;
+      const on=A.t>.2&&A.t<.5;IN.R.x=on?${x}:0;IN.R.y=on?.7:0;IN.L.y=on?${by}:0;riderRoot.updateMatrixWorld(true);KITE.g.getWorldPosition(D);trick.getWorldPosition(O);D.sub(O).normalize();
+      for(let u=-.65;u<.7;u+=.13){boardGroup.localToWorld(P.set(u,.05,0)).sub(O);const l=P.dot(D);if(l>.1)__m=Math.min(__m,Math.sqrt(Math.max(0,P.lengthSq()-l*l)))}},8)}`, 5000,
+      `(clearInterval(__tr),IN.R.x=IN.R.y=IN.L.y=0,__m>.45&&!!SALTO.ultimo&&SALTO.ultimo.N.includes('${n}'))`, 'JSON.stringify([__m,SALTO.ultimo&&SALTO.ultimo.N])']),
+    // cruzando la cometa en el aire, o justo al caer, se sale navegando hacia el lado al que apunta
+    ...[['en el aire', 'A&&A.t>.3'], ['justo al caer', '!A&&__sa']].map(([n, c]) => [`kite: cruzar la cometa ${n}`,
+      `sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;SALTO.ultimo=null;R.v=8;window.__sa=0;window.__l0=sideOfS(R.s);window.__mv=99;startAir(10,.55);window.__tr=setInterval(()=>{const A=R.air;
+      if(A)__sa=1;IN.L.x=${c}&&KITE.kx*-__l0<.3?-__l0:0;if(!A&&__sa)__mv=Math.min(__mv,R.v)},8)`, 7500,
+      `(clearInterval(__tr),IN.L.x=0,R.state==='ride'&&sideOfS(R.s)===-__l0&&KITE.kx*-__l0>.3&&__mv>3.5&&R.v>5)`,
+      'JSON.stringify([__l0,sideOfS(R.s),KITE.kx,__mv,R.v,R.twa,SALTO.ultimo.N])']),
     ['kite: megaloop', `sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;SALTO.ultimo=null;startAir(13,.65);window.__q=0;window.__tr=setInterval(()=>{const A=R.air;if(!A){IN.L.x=0;return}
-      __q=Math.max(__q,A.tum||0);IN.L.x=A.maxY>5.5&&!A.megas&&!(A.lp&&A.lp.f>.95)?1:0},8)`, 6000,
+      __q=Math.max(__q,A.tum||0);IN.L.x=A.maxY>5.5&&!A.megas&&!(A.lp&&A.lp.f>.95)?A.lado:0},8)`, 6000,
       `(clearInterval(__tr),IN.L.x=0,__q>.6&&!!SALTO.ultimo&&SALTO.ultimo.N.join().includes('Megaloop'))`],
     // el círculo entero: hacia dónde se empuja [x, y], cómo está la barra [a los lados, arriba (+) o tirada (-)] y qué tiene que salir
     ...[['Raley', 0, 1, 0, 0], ['Blind Judge', 0, 1, 0, -1], ['S-Loop', 0, 1, 1, 0], ['Handle Pass 313', 0, -1, 0, 0], ['Front Mobe', 0, -1, 0, -1], ['KGB', 0, -1, -1, 0],
@@ -324,9 +336,17 @@ async function empieza() {
     ['varadero: al bajarse sigue el operario', `VARADERO.sal();window.__b=VARADERO.S.box;for(let i=0;i<9000&&VARADERO.S.ia;i++)VARADERO.tick(.05,GAME.t)`, 900,
       `WK.ph==='free'&&canWalk(R.x,R.z)&&!VARADERO.S.ia&&VARADERO.S.box<0&&VARADERO.S.P.filter(b=>b>=0).length===3&&Math.abs(VARADERO.S.x-5.2)<.2`],
     ['el skate está entre las plantas y se coge', `landAt(...PASEO.at(66.9,-1.5));setTimeout(()=>document.getElementById('bSka').click(),900)`, 1600, `WK.ph==='skate'&&SKATE.S.on`],
-    ['los botones del skate se dejan tocar', ``, 300, `[...document.querySelectorAll('#skaB button,#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`],
-    ['kickflip por las escaleras', `window.__sk=(u,v,vv)=>{const q=PASEO.at(u,v),a=PASEO.at(0,v);SKATE.S.k=SKF.nuevo({x:q[0],z:q[1],y:groundH(...q),h:Math.atan2(a[1]-q[1],a[0]-q[0]),v:vv})};window.__r=R.score;__sk(44,-2,5);setTimeout(()=>SKATE.pulsa('flip',true),320)`, 2600, `R.score>__r&&!SKATE.S.k.cae`],
+    ['los botones del skate se dejan tocar', ``, 300, `[...document.querySelectorAll('#skaC,#bExit')].every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e&&b.contains(e)})`],
+    // cada trozo del círculo, con el dedo: apretar, mover hacia el trozo y soltar. Sale su truco y no se cae
+    ['el círculo del skate hace los ocho trucos y el ollie', `{const b=document.getElementById('skaC'),r=b.getBoundingClientRect(),q=PASEO.at(140,1),a=PASEO.at(150,1);window.__n=[];
+      const ev=(t,i)=>b.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:7,clientX:r.x+r.width/2*(1+(i<0?0:.7*Math.sin(i*Math.PI/4))),clientY:r.y+r.height/2*(1-(i<0?0:.7*Math.cos(i*Math.PI/4)))}));
+      let i=-1;const f=()=>{if(i>7){window.__fin=1;return}const k=SKATE.S.k=SKF.nuevo({x:q[0],z:q[1],y:groundH(...q),h:Math.atan2(a[1]-q[1],a[0]-q[0]),v:4});ev('pointerdown',-1);
+        setTimeout(()=>{ev('pointermove',i);ev('pointerup',i);setTimeout(()=>{__n.push(k.com.join('+')+(k.cae?'!CAE':''));i++;f()},950)},200)};f()}`, 11500,
+      `window.__fin===1&&['','KICKFLIP','HEELFLIP','180','MANUAL','SHOVE-IT','NOSE MANUAL','180','360 FLIP'].every((n,i)=>__n[i].includes(n)&&!__n[i].includes('CAE'))`, 'JSON.stringify(__n)'],
+    ['kickflip por las escaleras', `window.__sk=(u,v,vv)=>{const q=PASEO.at(u,v),a=PASEO.at(0,v);SKATE.S.k=SKF.nuevo({x:q[0],z:q[1],y:groundH(...q),h:Math.atan2(a[1]-q[1],a[0]-q[0]),v:vv})};window.__r=R.score;__sk(44,-2,5);setTimeout(()=>SKATE.pulsa(0,true),320)`, 2600, `R.score>__r&&!SKATE.S.k.cae`],
     ['deslizar por el pasamanos', `window.__g=0;__sk(45,.6,5.5);setTimeout(()=>{SKATE.pulsa('salta',true);setTimeout(()=>SKATE.pulsa('salta',false),60)},280);window.__v=setInterval(()=>{if(SKATE.S.k.rail)__g++},30)`, 2400, `(clearInterval(__v),__g>3)`],
+    ...['CROOKED', 'NOSESLIDE', 'SMITH'].map(n => [`deslizar en ${n}`, `window.__g=0;__sk(45,.6,5.5);setTimeout(()=>{SKATE.S.carga=.2;Object.assign(SKATE.S.ped,{gr:'${n}',salta:.4});SKATE.S.carga=0},200);
+      window.__v=setInterval(()=>{const r=SKATE.S.k.rail;if(r&&r.k==='${n}')__g++},30)`, 2400, `(clearInterval(__v),__g>3)`]),
     ['el skate sube al banco en zigzag', `{const p=PASEO.at(352.6,-6.2),q=PASEO.at(356.2,-3.7),k=Object.assign(SKATE.S.k,SKF.nuevo({x:p[0],z:p[1],y:groundH(...p),h:Math.atan2(q[1]-p[1],q[0]-p[0]),v:3.2}));window.__gri=0;const z=setInterval(()=>{if(!k.air&&!k.rail&&!window.__gri&&SKF.apunta(k)){window.__gri=1;SKATE.pulsa('salta',true);SKATE.pulsa('salta',false)}if(k.rail){window.__gri=2;clearInterval(z)}},15);setTimeout(()=>clearInterval(z),2400)}`, 2500, `window.__gri===2`],
     ['dejar el skate', `IN.kb.Enter=true`, 900, `(IN.kb.Enter=false,WK.ph==='free'&&body.visible&&!SKATE.S.on&&canWalk(R.x,R.z))`],
     ['gente, perros y bicis por los paseos', `landAt(...PASEO.at(112,0))`, 9000, `PASEANTES.V.length>40&&PASEANTES.CU.some(f=>f.w)&&PASEANTES.V.every(w=>Number.isFinite(w.x+w.z))&&PASEANTES.CU.every(f=>Number.isFinite(f.x+f.z+f.a))`],

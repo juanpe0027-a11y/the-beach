@@ -20,7 +20,7 @@ const GUARDIA = (() => {
     q: lista(4), k: sitio(3), kq: lista(4), wl: sitio(3), wq: lista(4), b: sitio(7), g: sitio(7), wk: lista(7), j: lista(12, { 0: p, 1: p, 2: p }),
     rc: { w: s, kn: n, o: n, t: n },
     ca: lista(0, {}, lista(7, { 4: p, 5: p })),
-    cs: lista(0, {}, lista(5, { 3: p, 4: p })), pa: lista(2, { 0: s }), rg: lista(0), vq: lista(2), mx: lista(2), sw: lista(2), mt: lista(2), kj: lista(7, { 1: p, 2: p }), sk: lista(10), pm: lista(3), ba: lista(4),
+    cs: lista(0, {}, lista(5, { 3: p, 4: p })), pa: lista(2, { 0: s }), rg: lista(0), vq: lista(2), mx: lista(2), sw: lista(2), mt: lista(2), kj: lista(7, { 1: p, 2: p }), sk: lista(10), sj: lista(3), pm: lista(3), ba: lista(4),
     tw: lista(6, { 1: p, 2: p, 6: p, 7: p, 8: p, 18: s }, n, v => v[0] !== 2 || v.length > 12), tb: lista(3, { 3: p, 4: p }),
     pe: lista(8, { 2: p, 3: p, 8: x }), bu: lista(11, { 3: p, 4: p, 5: p }), vl: lista(2, { 1: p, 2: p }, n, v => v[0] === 2 || v.length > 6),
     pc: lista(3, { 1: lista(0, {}, en(3)), 2: lista(0, {}, en(4)) }), ct: lista(4, { 2: lista(0, {}, en(3)), 3: lista(0, {}, en(4)) }),
