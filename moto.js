@@ -149,7 +149,7 @@ function updateMoto(dt) {
     if (act && !WK.press) { C.off = true; } WK.press = act;
     if (C.off) iy = 0; C.gas = C.air ? 0.4 * iy : iy;
     const v0 = C.v, av = Math.abs(C.v);
-    if (!C.air) { if (bk) C.v -= Math.sign(C.v) * Math.min(av, 7.5 * dt); if (iy > 0) C.v += (C.v < 0 ? 9 : (C.K.ma || 8.5) * (1 - (C.v / (C.K.mv || 24)) ** 2)) * iy * dt; else if (iy < 0) C.v += (C.v > 0.3 ? 8 : 2.6 * Math.max(0, 1 + C.v / 3.5)) * iy * dt; C.v -= Math.sign(C.v) * Math.min(av, ((iy ? 0.1 : 0.7) + 0.10 * av * (iy ? 0 : 1) + (C.off ? 6 : 0) + Math.abs(ix) * av * 0.05) * dt); }
+    if (!C.air) { if (bk) C.v -= Math.sign(C.v) * Math.min(av, 7.5 * dt); if (iy > 0) C.v += (C.v < 0 ? 9 : (C.K.ma || 8.5) * (1 - (C.v / ((C.K.mv || 24) * (C.brio || 1))) ** 2)) * iy * dt; else if (iy < 0) C.v += (C.v > 0.3 ? 8 : 2.6 * Math.max(0, 1 + C.v / 3.5)) * iy * dt; C.v -= Math.sign(C.v) * Math.min(av, ((iy ? 0.1 : 0.7) + 0.10 * av * (iy ? 0 : 1) + (C.off ? 6 : 0) + Math.abs(ix) * av * 0.05) * dt); }
     C.st = lerp(C.st, ix * 0.45, clamp(dt * 6, 0, 1)); const yr = C.st / 0.45 * (0.25 + 1.25 * smooth(0, 7, av)) * (1 - 0.35 * av / 24) * (iy > 0.1 ? 1 : 0.7) * (C.air ? 0.3 : 1) * (C.v < -0.2 ? -1 : 1) * (bk ? 1.7 : 1);
     C.h += yr * dt; C.vh += angDiff(C.vh, C.h) * clamp(dt * (C.air ? 0 : bk ? 1 : 3.2), 0, 1); C.lean = lerp(C.lean, C.st / 0.45 * 0.34 * smooth(2, 12, av), clamp(dt * 4, 0, 1)); C.pit = lerp(C.pit, clamp((C.v - v0) / dt * 0.012, -0.05, 0.065), clamp(dt * 4, 0, 1));
     const vx = Math.cos(C.vh) * C.v, vz = Math.sin(C.vh) * C.v, nx = clamp(C.x + vx * dt, -3350, 3350), nz = Math.max(C.z + vz * dt, -3350), nose = (C.v < 0 ? -1 : 1) * (C.K.nz || 1.5), nw = C.K.nw || 0.5; let hit = null; const rl = PLAT.rail(C, dt, iy);

@@ -11,7 +11,7 @@
 //  Con tres o más en el equipo hace falta la camilla en la marca. cm (en la ficha de cada jugador, partida.js): 1 la lleva · 2 ya está en su sitio
 // =====================================================================================
 const SOCO = (() => {
-  const SUBE = 3400, CERCA = 7.5, SUAVE = 5.5, LLEGA = 17, CARRERA = 78, INTRO = 17;
+  const SUBE = 3400, CERCA = 7.5, SUAVE = 5.5, LLEGA = 17, CARRERA = 78, INTRO = 17, BRIO = 1.12;
   const MOT = [MOTOS[0], MOTOS[1]], SV = [SVS[1], SVS[0]], CASETA = [[-1288.5, 13.5], [907, 238]], COL = ['#ff5a4d', '#4aa8ff'];
   let on = false, D = null, V = [], P = null, rumbo = 0, meta = 1, marcas = [], salidas = [], cine = false, casa = 0;
   let boton = '', roba = 0, seca = 0, golpe = 0, dado = 0, aviso = 0, antes = false;
@@ -77,6 +77,7 @@ const SOCO = (() => {
   function acaba() {
     if (!on) return;
     on = false; boton = ''; ponCine(false);
+    for (const c of MOT) c.brio = 1;
     AVIONETA.quita(); BOTS.quita();
     for (let i = 0; i < 3; i++) vicDrop('svp' + i);
     for (const e of [0, 1]) {
@@ -160,6 +161,7 @@ const SOCO = (() => {
 
   function conduce(dt) {   // el que lleva la moto
     const M = CAR, voy = MOT.includes(M) && WK.ph === 'drive', i = lleva(NET.id);
+    for (const c of MOT) c.brio = c === M && voy && i < 0 ? BRIO : 1;   // sin víctima se corre más: a quien la lleva se le puede alcanzar
     if (i >= 0 && !voy) { if (!(MOT.includes(M) && inCar())) suelta(i, NET.id, true); return; }
     if (!voy) return;
     golpe -= dt; dado -= dt; aviso -= dt;
