@@ -119,7 +119,7 @@ function updateRider(dt, S) {
     R.foil = lerp(R.foil, R.foilOn ? 1 + 0.45 * R.wave : 0, clamp(dt * 1.6, 0, 1));
     // cargar el salto (o el pump) con el centro del círculo derecho
     if (S.R.hold) R.charge = Math.min(1, R.charge + dt * 1.4);
-    SALTO.carga(dt, !!S.R.hold);
+    SALTO.carga(dt, !!S.R.hold); IMPULSO.espuma();
     if (S.R.rel) {
       const c = R.charge, salta = (vy, lift) => {
         const q = SALTO.on ? SALTO.salida(vy, lift) : { vy, lift }; startAir(q.vy, q.lift);
@@ -200,7 +200,7 @@ function updateRider(dt, S) {
 }
 function startAir(vy, lift) {
   R.state = 'air'; R.vy = vy; R.foilOn = R.foil > 0.5;
-  R.air = { t: 0, lift, v0: R.v, maxY: 0, roll: { a: 0, v: 0 }, spin: { a: 0, v: 0 }, grab: 0, grabT: 0, loop: false, x0: R.x, z0: R.z };
+  R.air = { t: 0, lift, v0: R.v, maxY: 0, roll: { a: 0, v: 0 }, spin: { a: 0, v: 0 }, grab: 0, grabT: 0, loop: false, x0: R.x, z0: R.z, ca: R.charge }; R.charge = 0;
   sfxThump(120, 0.3, 0.15);
 }
 function land(surf) {

@@ -144,7 +144,7 @@ const TRUCO = (() => {
     const g = A.roll.a + (ra ? ra.r : 0), q = A.giro ? A.giro.p : 0;
     KITE.g.getWorldPosition(LN).sub(riderRoot.position).y -= 0.9; LN.applyQuaternion(QUE.setFromAxisAngle(EY, R.h)).normalize();
     const atras = Math.max(0, TUMBO - Math.acos(clamp(LN.y, -1, 1))) * smooth(0, 0.3, q) * (1 - smooth(0.7, 1, q));
-    trick.rotation.set(-R.s * (atras - 1.05 * (A.tum || 0) - (A.tx || 0)), A.spin.a + (ra ? ra.g : 0), A.tz || 0, 'YXZ');
+    trick.rotation.set(-R.s * (atras + IMPULSO.salida(A) - 1.05 * (A.tum || 0) - (A.tx || 0)), A.spin.a + (ra ? ra.g : 0), A.tz || 0, 'YXZ');
     if (Math.abs(g % TAU) > 1e-3) trick.quaternion.premultiply(QL.setFromAxisAngle(LN, R.s * g));
   }
   // para updateKite: el camino de la cometa en el loop, un círculo que baja delante de ti hasta casi el agua y vuelve arriba

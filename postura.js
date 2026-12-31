@@ -80,6 +80,7 @@ function computePose(t) {
   if (J.barK > 0) { TABF.codo(J.eF, J.sF, J.aF, 1, -0.4, -0.4); TABF.codo(J.eB, J.sB, J.aB, -1, -0.4, -0.4); }
   if (air && R.air && R.air.ra) RAL.cuerpo(J, R.air.ra);
   if (air && m === 'kite') TABF.pies(J, R.air && R.air.tf ? 1 - R.air.tf.f : 1);
+  if (m === 'kite' && !fallen && !(R.air && (R.air.ra || R.air.tf))) { IMPULSO.cuerpo(J, R.air); if (R.air) RAL.previo(J, R.air); }
   if (air && R.air && R.air.tf) TABF.cuerpo(J, R.air.tf, t);
   if (m === 'kite' && R.pasa && R.state === 'ride') RAL.cuerpo(J, R.pasa);
 }
@@ -104,8 +105,8 @@ function placeRider(t) {
   if (GAME.mode === 'sup') { if (R.wipe > 0) inner.position.y -= 0.75 * Math.sin(Math.PI * clamp(R.wipe / 2, 0, 1)); else riderRoot.position.y += R.hop || 0; } { const pv = GAME.mode === 'sup' && R.sw ? R.pv : 0.9; trick.position.y = pv; inner.position.y += 0.9 - pv; }   // la altura va en la raíz: así los mortales giran sobre la tabla. R.pv: en la pared se inclina desde los pies y en el aire gira por la cintura
   if (R.state === 'fallen') { trick.rotation.set(0, 0, -0.5 * R.s * Math.min(1, R.fallT * 2), 'YXZ'); }
   else if (R.state === 'ride') {   // la tabla se inclina con el canto en los giros y con la tracción
-    const ang = GAME.mode === 'sup' ? R.yr * 0.09 + 0.012 * Math.sin(t * 1.3) : -R.s * 0.12 * clamp(R.v / 10, 0, 1) * (GAME.mode === 'kite' ? 1 : 1.7 * (1 - (R.surf || 0))) + R.yr * 0.22;   // se tumba con el giro
-    if (GAME.mode === 'sup' && (R.sw || R.wipe > 0)) trick.rotation.set((R.tiltR || 0) + (R.sw ? (R.sw.ln || 0) * 0.92 : clamp((R.yr || 0) * 0.24, -0.62, 0.62)) + (R.wipe > 0 ? 3 * R.wipe : 0), R.spin || 0, (R.tiltP || 0) + (R.flip || 0), 'YXZ'); else trick.rotation.set(ang, 0, 0);
+    const ang = GAME.mode === 'sup' ? R.yr * 0.09 + 0.012 * Math.sin(t * 1.3) : -R.s * 0.12 * clamp(R.v / 10, 0, 1) * (GAME.mode === 'kite' ? 1 : 1.7 * (1 - (R.surf || 0))) + R.yr * 0.22 + (R.pasa ? RAL.vuelco() : 0) + IMPULSO.ang();   // se tumba con el giro
+    if (GAME.mode === 'sup' && (R.sw || R.wipe > 0)) trick.rotation.set((R.tiltR || 0) + (R.sw ? (R.sw.ln || 0) * 0.92 : clamp((R.yr || 0) * 0.24, -0.62, 0.62)) + (R.wipe > 0 ? 3 * R.wipe : 0), R.spin || 0, (R.tiltP || 0) + (R.flip || 0), 'YXZ'); else { trick.rotation.set(ang, 0, IMPULSO.punta()); inner.position.y += IMPULSO.baja(); }
     if (foilE()) EFOIL.inclina(trick);
   }
   if (R.pasa) { trick.rotation.y += RAL.agua(clamp(t - (R.pasT ?? t), 0, 0.05)); trick.rotation.order = 'YXZ'; } R.pasT = t;

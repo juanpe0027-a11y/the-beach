@@ -108,7 +108,7 @@ async function empieza() {
       ['Kiteloop,Melon', .7, -.7, 1, 0]].map(([n, x, y, bx, by]) => [`kite, círculo: ${n}`,
       `sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;SALTO.ultimo=null;window.__pa=0;startAir(12,.6);IN.L.x=IN.L.y=0;
       window.__tr=setInterval(()=>{const A=R.air,d=A&&A.t>.2&&A.t<.6;IN.R.x=d?${x}:0;IN.R.y=d?${y}:0;IN.L.x=d?${bx}:0;IN.L.y=d?${by}:0;if(R.pasa)__pa=1},8)`, 5400,
-      `(clearInterval(__tr),IN.R.x=IN.R.y=IN.L.x=IN.L.y=0,SALTO.ultimo&&SALTO.ultimo.N.join().replace('Mega','Kite')==='${n}'&&SALTO.ultimo.como!=='caida'&&R.state==='ride'&&!R.pasa&&!!__pa===${/Blind/.test(n)}&&boardGroup.position.length()<.01)`,
+      `(clearInterval(__tr),IN.R.x=IN.R.y=IN.L.x=IN.L.y=0,SALTO.ultimo&&SALTO.ultimo.N.join().replace('Mega','Kite')==='${n}'&&SALTO.ultimo.como!=='caida'&&R.state==='ride'&&!R.pasa&&!!__pa===${/Blind|313/.test(n)}&&boardGroup.position.length()<.01)`,
       'JSON.stringify(SALTO.ultimo)']),
     ['kite: con la vuelta a medias, te caes', `sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;window.__ca=0;startAir(7,.4);
       window.__tr=setInterval(()=>{if(R.air&&R.air.t>.1)IN.R.y=1;if(R.air&&R.vy<-3)R.air.roll.a=TAU*1.4;if(R.state==='fallen')__ca=2},8)`, 4500, `(clearInterval(__tr),IN.R.y=0,__ca===2)`],
