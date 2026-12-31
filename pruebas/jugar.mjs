@@ -121,6 +121,12 @@ async function empieza() {
       window.__tr=setInterval(()=>{const A=R.air,d=A&&A.t>.2&&A.t<.6;IN.R.x=d?${x}:0;IN.R.y=d?${y}:0;IN.L.x=d?${bx}:0;IN.L.y=d?${by}:0;if(R.pasa)__pa=1},8)`, 5400,
       `(clearInterval(__tr),IN.R.x=IN.R.y=IN.L.x=IN.L.y=0,SALTO.ultimo&&SALTO.ultimo.N.join().replace('Mega','Kite')==='${n}'&&SALTO.ultimo.como!=='caida'&&R.state==='ride'&&!R.pasa&&!!__pa===${/Blind|313/.test(n)}&&boardGroup.position.length()<.01)`,
       'JSON.stringify(SALTO.ultimo)']),
+    // empujar el círculo otra vez, hacia todos lados, con un truco a medias: no pasa nada raro
+    ...[['raley', 0, 1], ['mortal', .7, .7], ['tabla', 1, 0], ['agarre', .7, -.7]].map(([n, x, y]) => [`kite: empujar el círculo a medio truco: ${n}`,
+      `sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;SALTO.ultimo=null;window.__e0=GUARDIA.info.errores;window.__nv=0;startAir(12,.6);
+      window.__tr=setInterval(()=>{const A=R.air;if(!A){IN.R.x=IN.R.y=0;return}if(A.t>.7&&(A.giro||A.tf||A.ra||A.ag))__nv++;const u=(A.t-.7)/.35,i=Math.floor(u),d=A.t>.2&&A.t<.6,e=A.t>.7&&u-i<.6;
+        IN.R.x=d?${x}:e?Math.sin(i*2.4):0;IN.R.y=d?${y}:e?Math.cos(i*2.4):0},8)`, 5000,
+      `(clearInterval(__tr),IN.R.x=IN.R.y=0,GUARDIA.info.errores===__e0&&__nv>5&&!R.air)`, 'JSON.stringify([GUARDIA.info.errores-__e0,__nv,R.state])']),
     ['kite: con la vuelta a medias, te caes', `sailAt(...nearestSpot(1400,-1500,seaOK,3000));R.leave=0;window.__ca=0;startAir(7,.4);
       window.__tr=setInterval(()=>{if(R.air&&R.air.t>.1)IN.R.y=1;if(R.air&&R.vy<-3)R.air.roll.a=TAU*1.4;if(R.state==='fallen')__ca=2},8)`, 4500, `(clearInterval(__tr),IN.R.y=0,__ca===2)`],
     // el tutorial avanza solo al hacer lo que pide, y «Salir» lo quita

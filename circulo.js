@@ -104,8 +104,9 @@ const CIRC = (() => {
   function tick() {
     const A = R.air, on = !!(TRUCO.on && GAME.running && GAME.mode === 'kite' && R.state === 'air' && A && A.tr);
     if (on !== puesta) { puesta = on; W ||= RUEDA.monta($('stR')); $('hud').classList.toggle('ciR', on); } if (!on) return;
-    const c = A.ci, act = A.giro || A.tf || A.ra || A.ag ? c : null, b = act ? c.b : A.barra || 0;
-    const ya = !!(A.tf && c.dedo && TABF.queda(A.tf) + 0.4 > A.falta || A.ag && c.dedo && A.falta < 0.45);   // hay que soltar ya
+    // si a medio truco se vuelve a empujar, ese empujón aún no es ningún truco (no tiene va): no se enciende
+    const c = A.ci, act = c && c.va && (A.giro || A.tf || A.ra || A.ag) ? c : null, b = act ? c.b : A.barra || 0;
+    const ya = !!(c && A.tf && c.dedo && TABF.queda(A.tf) + 0.4 > A.falta || A.ag && c.dedo && A.falta < 0.45);   // hay que soltar ya
     RUEDA.pinta(W, { N: NOM[b], m: b, i: act ? c.i : -1, ya, queda: A.falta / (A.vt || 1), centro: ya ? '¡SUELTA!|YA' : 'BARRA|' + (!act && !b && A.arriba ? 'SUAVE' : BARRA[b]) });
   }
   return { TROZOS, vuela, cometa, toca, sujeta, agarra, tick };
