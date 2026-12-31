@@ -301,6 +301,10 @@ async function empieza() {
       `TUBOS.S.f===2&&TUBOS.S.L.every(f=>f.inn.visible)&&Math.hypot(...pl(TUBOS.S.M.x,TUBOS.S.M.z).map((q,i)=>q-TUBOS.PILAR[i]))<9`],
     ['se ríen, vuelven a la moto y se van', ``, 19000, `TUBOS.S.f===6&&TUBOS.S.L.every(f=>f.mk===1)`],
     ['el Pantalán cubre 8 metros a la mitad y 16 en la punta', ``, 100, `Math.abs(APN.base(...pw(1195,0))+16)<.6&&Math.abs(APN.base(...pw(600,0))+8)<.6`],
+    ['mar adentro el fondo baja por escalones: 40 metros donde la boya, y los sitios de buceo a 20', `window.__fd=[-300,-900,-1330,-1653,-2350].map(z=>APN.base(1310,z))`, 100,
+      `__fd.every((y,i)=>!i||y<__fd[i-1]-3)&&Math.abs(__fd[3]+40)<3&&BUC.SIT.every(s=>Math.abs(APN.base(s.x,s.z)+20)<1)`],
+    ['por cualquier sitio de mar adentro pasan delfines y rorcuales', `R.x=1310;camera.position.set(1310,3,-1500);window.__ce=[1e9,1e9];{const T0=Date.now,c=camera.position.clone();
+      for(let i=0;i<400;i++){Date.now=()=>1e12+i*1500;camera.position.copy(c);CETA.tick(0);CETA.mar.forEach((q,k)=>{if(q)__ce[k]=Math.min(__ce[k],Math.hypot(q[0]-1310,q[1]+1500))})}Date.now=T0}`, 100, `__ce[0]<90&&__ce[1]<90`],
     ['bucear junto a los pilares del Pantalán', `{const q=APN.PILAR.find(q=>APN.base(q[0],q[1])<-7);NAD.entra(q[0]+6,q[1]+3,0)}setTimeout(()=>APN.entra(),4500)`, 6500,
       `WK.ph==='apnea'&&APN.bajo()&&AG.act().pil.length>0`],
     ['el círculo derecho: hacia abajo baja y hacia arriba sube', `window.__ci=(t,y)=>{const e=document.getElementById('apVer'),b=e.getBoundingClientRect();
@@ -579,7 +583,7 @@ async function paramotor() {
   di(await hasta(`CAR.pm.m==='suelo'`, 12000) && await js(`return WK.ph==='drive'&&VID.V.v===100`), 'quitando potencia, aterriza sin hacerse daño');
   await js(`CAR.v=0;setPh('free');const q=RCG.L.find(q=>q.c===PARA.L[2]);window.__q=q;landAt(q.c.x+60,q.c.z);q.sol=44`);
   di(await hasta(`RCG.enCasa(__q)&&!__q.v`, 60000), 'si lo dejas por ahí, alguien lo lleva a su sitio', await js(`return [__q.c.x|0,__q.c.z|0].join()`));
-  di(await js(`const t=Date.now()/1000;return [0,1].every(k=>[0,100,200,300].every(s=>{const p=CETA.RM(t+s,k),q=CETA.RW(t+s,k),d=shoreZ(p[0])-p[1],e=shoreZ(q[0])-q[1];return d>25&&d<90&&e>60&&e<150&&groundC(...p)===G_.SEA&&groundC(...q)===G_.SEA}))`), 'los delfines y el rorcual pasan cerca de la orilla');
+  di(await js(`return CETA.RUTAS.every(r=>[0,1,2].every(i=>{for(let t=0;t<900;t+=7){const p=CETA.ruta(r,4.6,i,t);if(p[2]>25&&(groundC(p[0],p[1])!==G_.SEA||marAt(p[0],p[1])||APN.base(p[0],p[1])>-4.8))return false}return true}))&&!CETA.dibuja`), 'los delfines y los rorcuales van por dentro del mar, lejos de la orilla, y no salen en el mapa');
   await js(`CETA.fuerza=1;{const c=CARS.find(c=>c.K.ski&&!c.agua);CAR=MOTO=c;Object.assign(c,{x:300,z:-420,h:0,vh:0,v:8,used:true,seat:1,off:false,onT:false,fold:0,n:(c.n||0)+1})}setPh('drive');IN.btn.gas=true`);
   di(await hasta('!!CETA.V', 8000), 'los delfines vienen a jugar con la moto de agua'); await juega(4000); await js(`IN.btn.gas=false;CETA.fuerza=0;CAR.v=0;setPh('free')`);
 }

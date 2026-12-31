@@ -888,7 +888,7 @@ EL MAPA EN GRANDE: se abre al tocar el pequeño. Se arrastra, se acerca con dos 
 
 - Ofrece: `nearestSpot` (33), `PLACES` (25), `landAt` (25), `bigEl` (20), `seaOK` (7), `footOK` (6), `BIG` (5), `sailAt` (3), `bigClamp` (1), `bigCv` (1), `bigG` (1), `bigXY` (1), `closeMap` (1), `drawBig` (1), `irSitio` (1), `openMap` (1), `travel` (1)
 - Lo usan: complejo.js, andar.js, vuelco.js, moto.js, rescate.js, salvamento.js, pantalan.js, sentarse.js, barcos.js, papel.js, wake.js, kayak.js, velero.js, pesca.js, buceo.js, compartir.js, recoge.js, menus.js, futbol-mando.js, tenis.js, perros.js, voley.js, minigolf.js, basquet.js, crono.js, gruas.js, carretillas.js, carretillas-aparca.js, nave.js, varadero.js, skate.js, apnea.js, electrico.js, equipo.js, anfora.js, bots.js, rescate-partida.js, partida.js, horno.js, zodiac.js, remolques.js, arrastre.js, motocross.js, rampa.js, minimotos-carrera.js, paramotor.js, salida.js, destinos.js, aprender.js, mejoras/mapa.js, furgos.js
-- Depende de: base.js, surf.js, tierra.js, escenario.js, paseo.js, pantalan.js, iconos.js, minimapa.js, mapa-lejos.js, muelle-nuevo.js, nautico.js, estado.js, olas.js, plataformas.js, acuaticas.js, zodiac.js, moto.js, jeep.js, papel.js, policia.js, control.js, quad.js, partida.js, cetaceos.js, sala.js, velero.js, pesca.js, buceo.js, rescate.js, sonido.js, controles.js, andar.js, espigon.js, borde.js, humano.js, efoil.js, material.js, viento.js, camara.js, postura.js
+- Depende de: base.js, surf.js, tierra.js, escenario.js, paseo.js, pantalan.js, iconos.js, minimapa.js, mapa-lejos.js, muelle-nuevo.js, nautico.js, estado.js, olas.js, plataformas.js, acuaticas.js, zodiac.js, moto.js, jeep.js, papel.js, policia.js, control.js, quad.js, partida.js, sala.js, velero.js, pesca.js, buceo.js, rescate.js, sonido.js, controles.js, andar.js, espigon.js, borde.js, humano.js, efoil.js, material.js, viento.js, camara.js, postura.js
 
 ## wake-pantalla.js
 
@@ -1408,7 +1408,7 @@ A PULMÓN: siempre que nadas tienes BAJAR (y ya abajo, el círculo de palanca-ag
 
 - Ofrece: `APN` (10)
 - Lo usan: barcos.js, guardia.js, sala.js, juego.js, buceo.js, fusil.js, fusil-captura.js, ancla.js, anfora.js, partida.js
-- Depende de: pantalan.js, escenario.js, fondo.js, tierra.js, anfora.js, complejo.js, palanca-agua.js, estado.js, viaje.js, barcos.js, andar.js, material.js, camara.js, sonido.js, humano.js, fusil.js, fusil-captura.js, controles.js, viento.js, buceo.js, velero.js, pesca.js, jeep.js, ancla.js, sala.js, actividades.js
+- Depende de: escenario.js, pantalan.js, fondo.js, buceo.js, tierra.js, anfora.js, complejo.js, palanca-agua.js, estado.js, viaje.js, barcos.js, andar.js, material.js, camara.js, sonido.js, humano.js, fusil.js, fusil-captura.js, controles.js, viento.js, velero.js, pesca.js, jeep.js, ancla.js, sala.js, actividades.js
 
 ## fusil.js
 
@@ -1700,10 +1700,10 @@ LOS DELFINES Y EL RORCUAL COMÚN, el dibujo. El cuerpo es una sola piel redonda,
 
 ## cetaceos.js
 
-DELFINES Y RORCUAL COMÚN en la superficie: los que se ven navegando, en moto de agua, con la cometa o desde el aire. · Delante de cada playa, la de Canet y la del Puerto, va y viene una manada de delfines saltando, a unos 50 metros de la orilla: se ven desde…
+DELFINES Y RORCUAL COMÚN en la superficie: los que se ven navegando, en moto de agua, con la cometa o desde el aire. · Por todo el mar, nunca en la orilla: van en fila por unas rutas a lo largo de la costa, cada una más lejos (RUTAS), así que por cualquier…
 
-- Ofrece: `CETA` (2)
-- Lo usan: juego.js, viaje.js
+- Ofrece: `CETA` (1)
+- Lo usan: juego.js
 - Depende de: escenario.js, cetaceos-modelo.js, humano.js, sonido.js, estado.js, viento.js, jeep.js, andar.js, velero.js, pesca.js
 
 ## rivales.js

@@ -1,14 +1,15 @@
 'use strict';
 // =====================================================================================
 //  DELFINES Y RORCUAL COMÚN en la superficie: los que se ven navegando, en moto de agua, con la cometa o desde el aire.
-//  · Delante de cada playa, la de Canet y la del Puerto, va y viene una manada de delfines saltando, a unos 50 metros de la orilla: se ven desde la
-//    arena. Un poco más afuera pasa un rorcual: sale a respirar cuatro veces, con su soplo, arquea el lomo y se va al fondo un rato.
-//    De las dos manadas y los dos rorcuales solo se dibujan los que caen más cerca.
+//  · Por todo el mar, nunca en la orilla: van en fila por unas rutas a lo largo de la costa, cada una más lejos (RUTAS), así que por cualquier
+//    sitio acaba pasando una manada de delfines saltando, o un rorcual: sale a respirar cuatro veces, con su soplo, arquea el lomo y se va al
+//    fondo un rato. No salen en el mapa: te los encuentras. Solo se dibujan los que caen más cerca.
+//    También pasan por debajo, cerca de quien bucea a pulmón (apnea.js).
 //  · Muy de vez en cuando (visita), tres delfines se arriman a una moto de agua o a un barco que va en marcha y saltan a su lado un minuto.
 //  Todo sale de la hora, así que en la sala todos ven los mismos y en el mismo sitio, sin mandar nada. Los de bucear están en fondo.js.
 // =====================================================================================
 const CETA = (() => {
-  const NM = IS_MOBILE, uT = { value: 0 }, S = { k: 0, V: null, dicho: -999, rorc: null, manada: null }, MIRA = NM ? 620 : 1000;
+  const NM = IS_MOBILE, uT = { value: 0 }, S = { mar: [], V: null, dicho: -999 };
   // la piel mojada, y el coleteo: el cuerpo sube y baja cada vez más hacia la cola
   function piel(vel, amp) {
     const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.26, metalness: 0.05, side: T.DoubleSide });
@@ -51,33 +52,9 @@ const CETA = (() => {
     o.aire = aire;
   }
 
-  // ---- por dónde van: siguiendo la orilla de cada playa, de una punta a otra y vuelta. PLAYA: [el centro, hasta dónde llegan a cada lado]
-  const PLAYA = [[-1270, 290], [930, 290]], ORI = [];
-  function orilla(k, x) {   // la línea del agua, alisada, y por dentro de lo hondo. Se calcula una vez
-    const [c, a] = PLAYA[k], x0 = c - a - 60, n = Math.ceil((2 * a + 120) / 20) + 1;
-    if (!ORI[k]) {
-      const f = Array.from({ length: n + 10 }, (_, i) => {
-        const q = x0 + (i - 5) * 20;
-        let z = shoreZ(q);
-        while (z > -500 && groundH(q, z) > -1.7) z -= 4;
-        return z;
-      });
-      ORI[k] = Array.from({ length: n }, (_, i) => f.slice(i, i + 11).reduce((s, z) => s + z, 0) / 11);
-    }
-    const u = clamp((x - x0) / 20, 0, n - 1.001), i = u | 0;
-    return lerp(ORI[k][i], ORI[k][i + 1], u - i);
-  }
-  const RM = (t, k = 0) => { const x = PLAYA[k][0] + PLAYA[k][1] * Math.sin(t * 0.0155 + k * 2); return [x, orilla(k,
-    x) - 10 - 6 * Math.sin(t * 0.041 + k)]; };
-  const RW = (t, k = 0) => { const x = PLAYA[k][0] + PLAYA[k][1] * Math.sin(t * 0.0062 + 2 + k); return [x, orilla(k,
-    x) - 52 - 8 * Math.sin(t * 0.013 + k)]; };
-  const cual = () => (Math.abs(camera.position.x - PLAYA[0][0]) < Math.abs(camera.position.x - PLAYA[1][0]) ? 0 : 1);
-  const rumbo = (f, t) => { const k = S.k, a = f(t, k), b = f(t + 0.5, k); return [a[0], a[1], Math.atan2(b[1] - a[1], b[0] - a[0]), Math.hypot(b[0] - a[0],
-    b[1] - a[1]) * 2]; };
   const SITIO = [[0, 0], [-2.6, 3.4], [-3.4, -3.1], [-6.4, 0.8], [-6.9, 2], [-9.5, -3.6]];
-  function manada(t) {
-    const [x, z, h] = rumbo(RM, t), ve = lejos(x, z) < MIRA && camera.position.y > -0.5;
-    S.manada = [x, z, h];
+  function manada(t, D, [x, z, h], m) {
+    const ve = lejos(x, z) < m && camera.position.y > -0.5;
     D.forEach((o, i) => {
       o.visible = ve;
       if (!ve) return;
@@ -90,10 +67,9 @@ const CETA = (() => {
 
   // ---- el rorcual: 96 s de ciclo. Cuatro respiraciones cada 11 s, la última con el lomo bien arqueado y la cola; y abajo
   const CW = 96;
-  function ballena(t) {
-    const u = t % CW, [x, z, h, v] = rumbo(RW, t), d = lejos(x, z), n = Math.floor(u / 11), w = (u % 11) / 11, ult = n === 3;
-    S.rorc = [x, z, h, n < 4];
-    W.visible = d < MIRA * 1.6 && camera.position.y > -0.5 && u < 50;
+  function ballena(t, W, [x, z, h, v], m) {
+    const u = t % CW, d = lejos(x, z), n = Math.floor(u / 11), w = (u % 11) / 11, ult = n === 3;
+    W.visible = d < m && camera.position.y > -0.5 && u < 50;
     if (!W.visible) return;
     let y = -5.5, p = 0;
     if (n < 4) { const k = Math.sin(Math.PI * clamp(w / 0.72, 0, 1)); y = lerp(-4.6, ult ? 0.05 : -0.22, Math.pow(k, 0.8));
@@ -109,6 +85,38 @@ const CETA = (() => {
     } else if (w > 0.4) W.so = -1;
     if (y > -1.2 && d < 220 && Math.random() < 0.4) salpica(x + Math.cos(h) * (Math.random() * 12 - 5), z + Math.sin(h) * (Math.random() * 12 - 5), h,
       v, 2, 0.8);
+  }
+
+  // ---- las rutas de mar adentro: [z, desde qué x, hasta qué x, metros entre manada y manada, metros entre rorcuales (0, no hay), hacia dónde].
+  // Van en fila, una detrás de otra y sin parar, así que por cualquier sitio de la ruta pasa una manada cada par de minutos
+  const RUTAS = [[-470, 0, 1750, 580, 0, 1], [-500, -2300, -900, 460, 0, -1], [-800, -2300, 1750, 675, 1350, -1], [-1500, -2300, 2500, 685, 1200, 1], [-2250, -2300, 2500, 685, 1200, -1]];
+  function ruta([z, a, b, cada, _, s], v, i, t) {   // dónde va la número i: x, z, y si está cerca de una punta (ahí se hunde)
+    const L = b - a, q = (((i * cada + v * t) % L) + L) % L, x = s > 0 ? a + q : b - q;
+    return [x, z + 55 * Math.sin(x / 210 + z) + 12 * Math.sin(t * 0.05 + i), Math.min(q, L - q)];
+  }
+  function cercana(t, c, v) {   // la que cae más cerca: c, 3 las manadas o 4 los rorcuales
+    let M = null, m = 1e9;
+    for (const r of RUTAS) {
+      if (!r[c]) continue;
+      const q = [...r];
+      q[3] = r[c];
+      for (let i = 0; i < Math.floor((r[2] - r[1]) / r[c]); i++) {
+        const p = ruta(q, v, i, t), d = lejos(p[0], p[1]);
+        if (d < m && p[2] > 25) {
+          m = d;
+          M = [q, i, p];
+        }
+      }
+    }
+    if (!M) return null;
+    const [q, i, p] = M, b = ruta(q, v, i, t + 0.5);
+    return [p[0], p[1], Math.atan2(b[1] - p[1], b[0] - p[0]), v, i];
+  }
+  function altamar(t) {
+    const a = cercana(t, 3, 4.6), b = cercana(t, 4, 3.4), M = NM ? 420 : 520;   // desde donde se ven
+    S.mar = [a, b];
+    if (a) manada(t, D, a, M);
+    if (b) ballena(t + b[4] * 31, W, b, M * 1.4);
   }
 
   // ---- la visita: cada barco tiene su rato, cada cinco minutos; solo si va en marcha y por lo hondo
@@ -155,20 +163,9 @@ const CETA = (() => {
     if (!D) haz();
     const t = Date.now() / 1000 % 1e6;
     uT.value = t % 3600;
-    S.k = cual();
-    manada(t); ballena(t); visita(t, dt);
+    altamar(t);
+    visita(t, dt);
   }
-  function dibuja(g, xy, m) {   // en el mapa grande
-    const t = Date.now() / 1000 % 1e6;
-    for (const [P, n, c] of [0, 1].flatMap(k => [[RM(t, k), 'Delfines', '#7fd4ff'], [RW(t, k), 'Rorcual común', '#5f7f95']])) {
-      if (!P) continue;
-      const [u, v] = xy(P[0], P[1]);
-      g.fillStyle = c; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(u, v, 6, 0, TAU); g.fill(); g.stroke();
-      if (m > 5) continue;
-      g.font = '700 13px system-ui, Arial'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(8,20,30,.85)'; g.strokeText(n, u + 10, v + 4);
-        g.fillStyle = '#fff'; g.fillText(n, u + 10, v + 4);
-    }
-  }
-  return Object.assign(S, { tick, dibuja, toca, barcos, RM, RW, CW, mallas: () => ({ D, J, W }) });
+  return Object.assign(S, { tick, toca, barcos, RUTAS, ruta, CW, mallas: () => ({ D, J, W }) });
 })();
 window.__CET = CETA;
