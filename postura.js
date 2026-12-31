@@ -12,8 +12,10 @@ function computePose(t) {
   const m = GAME.mode, sb = Math.cos(R.yaw) >= 0 ? 1 : -1, pw = R.power;
   const air = R.state === 'air', fallen = R.state === 'fallen';
   const pull = fallen ? 0 : clamp(R.v / 10, 0, 1) * (0.4 + 0.6 * pw);
-  const c = clamp(0.25 + 0.35 * R.charge + (air ? 0.35 : 0) + (fallen ? 0.6 : 0) + (R.air ? R.air.grab * 0.3 + (R.air.enc || 0) * 0.3 : 0), 0, 1);
-  const leanBack = m === 'wing' ? 0.25 * pull : 0.35 + 0.65 * pull;   // con la cometa se cuelga del arnés hacia barlovento, bien tumbado
+  let c = clamp(0.25 + 0.35 * R.charge + (air ? 0.35 : 0) + (fallen ? 0.6 : 0) + (R.air ? R.air.grab * 0.3 + (R.air.enc || 0) * 0.3 : 0), 0, 1);
+  const ola = m === 'wing' && !air ? R.surf || 0 : 0, vivo = m === 'wing' && !air && !fallen ? 0.05 * Math.sin(t * 1.9) + 0.025 * Math.sin(t * 3.1) : 0;   // el foil sube y baja: las rodillas lo siguen
+  const leanBack = m === 'wing' ? (0.72 + vivo) * pull * (1 - ola) : 0.35 + 0.65 * pull;   // con la cometa se cuelga del arnés hacia barlovento, bien tumbado
+  if (m === 'wing') c = clamp(c + 0.14 * R.foil * (1 - ola) + 0.24 * ola + 1.3 * vivo, 0, 1);
   const wide = 0.28;
   J.fF.set(wide, 0.09, 0); J.fB.set(-wide, 0.09, 0);
   J.toeF.set(wide + 0.03, 0.09, J.fF.z + 0.15); J.toeB.set(-wide + 0.05, 0.09, J.fB.z + 0.15);
@@ -21,12 +23,14 @@ function computePose(t) {
   const kz = 0.1 + 0.25 * c + (0.06 + 0.1 * kl) * leanBack, ky = lerp(0.52, 0.42, c) - 0.05 * kl * leanBack;
   J.kF.set(wide + 0.02, ky, J.fF.z + kz); J.kB.set(-wide + 0.02, ky, J.fB.z + kz);
   J.hF.set(0.11, hy, hz); J.hB.set(-0.11, hy, hz);
-  const tw = m === 'wing' ? 0.55 : 0.3;
+  if (m === 'wing') { const d = J[sb > 0 ? 'toeF' : 'toeB']; d.x += sb * 0.09; d.z -= 0.05; }   // el pie de delante, algo abierto hacia la proa
+  const tw = m === 'wing' ? lerp(0.55, 1.12, ola) : 0.3;
   J.fw.set(Math.sin(tw) * sb, 0, Math.cos(tw)).normalize();
   J.ch.set(sb * 0.05, hy + 0.46 - 0.06 * kl * leanBack + Math.sin(t * 2.1) * 0.008, hz - (0.14 + 0.2 * kl) * leanBack + 0.06 + (m === 'wing' ? 0.06 : 0));
   const sl = V3(Math.cos(tw), 0, -Math.sin(tw) * sb).multiplyScalar(0.19);
   J.sF.copy(J.ch).add(sl).y += 0.04; J.sB.copy(J.ch).sub(sl).y += 0.04;
   J.hd.copy(J.ch).add(V3(sb * 0.07, 0.27, 0.04));
+  if (ola > 0.01) for (const k of ['ch', 'sF', 'sB', 'hd']) { J[k].x += sb * (k === 'hd' ? 0.2 : 0.13) * ola; J[k].z += 0.1 * ola; J[k].y -= 0.04 * ola; }   // en la ola, el pecho hacia la proa
   if (m === 'kite' && air && R.air) TABF.aire(J, R.air, sb);
   // manos según el deporte
   if (m === 'kite') {
@@ -34,28 +38,29 @@ function computePose(t) {
     J.aF.copy(J.ch).add(V3(0.22, -0.02 + 0.1 * leanBack, bz)); J.aB.copy(J.ch).add(V3(-0.22, -0.02 + 0.1 * leanBack, bz));
   } else if (m === 'wing') {
     // el ala delante y por encima, con el borde de ataque hacia proa y la envergadura inclinada
-    WP.C.copy(J.ch).add(V3(sb * 0.05, 0.32 - 0.1 * (1 - pw) + 0.1 * (R.surge || 0), 0.62 - 0.2 * (R.surge || 0)));   // con el tirón, el ala hacia el pecho
+    WP.C.copy(J.ch).add(V3(sb * 0.14, 0.24 - 0.1 * (1 - pw) + 0.08 * (R.surge || 0) + vivo, 0.7 - 0.2 * (R.surge || 0)));   // las manos a la altura del hombro, brazos casi estirados
     const af = RUMBO.alaFuera(); WP.C.x += sb * 0.3 * af;   // el ala se va hacia proa o hacia popa si no está en su sitio
-    WP.Y.set(sb * Math.cos(0.5 - 0.5 * af), Math.sin(0.5 - 0.5 * af), 0).normalize();
-    WP.X.set(0, 0.75, -0.66 + 0.4 * (1 - pw)); WP.X.addScaledVector(WP.Y, -WP.X.dot(WP.Y)).normalize();
+    WP.Y.set(sb * Math.cos(0.26 - 0.26 * af), Math.sin(0.26 - 0.26 * af), 0.12).normalize();
+    WP.X.set(sb * 0.1, 0.84, -0.52 + 0.3 * (1 - pw) + vivo); WP.X.addScaledVector(WP.Y, -WP.X.dot(WP.Y)).normalize();
     WP.Z.crossVectors(WP.X, WP.Y);
     if (WP.Z.z < 0) { WP.X.negate(); WP.Z.negate(); }   // el lado cóncavo (puntas y asas) mira al rider
     WP.m.makeBasis(WP.X, WP.Y, WP.Z); WING.g.quaternion.setFromRotationMatrix(WP.m); WING.g.position.copy(WP.C);
-    // surfeando la ola: el ala plana por encima, cogida solo con la mano de atrás, con el borde de ataque hacia delante
+    // surfeando la ola: el ala arriba, flotando plana por detrás; la lleva la mano de atrás, por el tubo del borde de ataque
     const fk = R.surf || 0;
     if (fk > 0.01) {
-      WP.m.makeBasis(V3(-1, 0, 0), V3(0, 0, 1), V3(0, 1, 0));   // plana, con la envergadura a lo largo de los hombros y el borde de ataque pegado a la espalda
-      WING.g.quaternion.slerp(new T.Quaternion().setFromRotationMatrix(WP.m), fk);
-      WING.g.position.lerp(V3().copy(J.ch).add(V3(-sb * 0.25, -0.2, -1.03)), fk);   // detrás de la espalda, a la altura de la cintura y el pecho (como en la foto)
+      WP.Y.set(sb * 0.8, 0.14 + 0.05 * Math.sin(t * 2.7), 0.58).normalize(); WP.Z.set(0.05 * Math.sin(t * 1.9), 1, 0.05);
+      WP.Z.addScaledVector(WP.Y, -WP.Z.dot(WP.Y)).normalize(); WP.X.crossVectors(WP.Y, WP.Z); WP.m.makeBasis(WP.X, WP.Y, WP.Z);
+      const q = new T.Quaternion().setFromRotationMatrix(WP.m);
+      WP.C.set(-sb * 0.32, 0.52 + 0.03 * Math.sin(t * 2.7), -0.16).add(J.ch); WP.X.set(0, 0.7, -0.03).applyQuaternion(q);
+      WING.g.quaternion.slerp(q, fk); WING.g.position.lerp(V3().copy(WP.C).sub(WP.X), fk);
     }
     const hz2 = -WING.hz;   // las asas por el lado del rider
     for (const hm of WING.handles) hm.position.z = hz2;
     const WC = WING.g.position, hF = V3(0, 0.3, hz2).applyQuaternion(WING.g.quaternion).add(WC), hB = V3(0, -0.35, hz2).applyQuaternion(WING.g.quaternion).add(WC);
     if (sb > 0) { J.aF.copy(hF); J.aB.copy(hB); } else { J.aB.copy(hF); J.aF.copy(hB); }
     if (fk > 0.01) {
-      J[sb > 0 ? 'aF' : 'aB'].lerp(V3().copy(J.ch).add(V3(sb * 0.62, -0.06, 0.24)), fk);   // la mano de delante, estirada hacia delante
-      const leP = V3(sb * 0.45, 0.7, -0.03).applyQuaternion(WING.g.quaternion).add(WING.g.position);   // el tubo del borde de ataque, junto a la cadera
-      J[sb > 0 ? 'aB' : 'aF'].lerp(leP, fk);                                                  // la de atrás lo coge por ahí, como en la foto
+      const d = V3(sb * 0.4, -0.27 + 0.05 * Math.sin(t * 1.6), 0.2).add(J.ch);   // la de delante, suelta y doblada, para el equilibrio
+      J[sb > 0 ? 'aF' : 'aB'].lerp(d, fk); J[sb > 0 ? 'aB' : 'aF'].lerp(WP.C, fk); J[sb > 0 ? 'gF' : 'gB'] = 1 - 0.7 * fk;
     }
   }
   if (R.air && R.air.grab > 0.01 && m !== 'sup') {   // grab: la mano al canto de la tabla. Cuál y dónde, en trucos.js; sin decirlo, la de atrás entre los pies
@@ -99,7 +104,7 @@ function placeRider(t) {
   if (GAME.mode === 'sup') { if (R.wipe > 0) inner.position.y -= 0.75 * Math.sin(Math.PI * clamp(R.wipe / 2, 0, 1)); else riderRoot.position.y += R.hop || 0; } { const pv = GAME.mode === 'sup' && R.sw ? R.pv : 0.9; trick.position.y = pv; inner.position.y += 0.9 - pv; }   // la altura va en la raíz: así los mortales giran sobre la tabla. R.pv: en la pared se inclina desde los pies y en el aire gira por la cintura
   if (R.state === 'fallen') { trick.rotation.set(0, 0, -0.5 * R.s * Math.min(1, R.fallT * 2), 'YXZ'); }
   else if (R.state === 'ride') {   // la tabla se inclina con el canto en los giros y con la tracción
-    const ang = GAME.mode === 'sup' ? R.yr * 0.09 + 0.012 * Math.sin(t * 1.3) : -R.s * 0.12 * clamp(R.v / 10, 0, 1) * (GAME.mode === 'kite' ? 1 : 0.5) + R.yr * 0.22;   // se tumba con el giro
+    const ang = GAME.mode === 'sup' ? R.yr * 0.09 + 0.012 * Math.sin(t * 1.3) : -R.s * 0.12 * clamp(R.v / 10, 0, 1) * (GAME.mode === 'kite' ? 1 : 1.7 * (1 - (R.surf || 0))) + R.yr * 0.22;   // se tumba con el giro
     if (GAME.mode === 'sup' && (R.sw || R.wipe > 0)) trick.rotation.set((R.tiltR || 0) + (R.sw ? (R.sw.ln || 0) * 0.92 : clamp((R.yr || 0) * 0.24, -0.62, 0.62)) + (R.wipe > 0 ? 3 * R.wipe : 0), R.spin || 0, (R.tiltP || 0) + (R.flip || 0), 'YXZ'); else trick.rotation.set(ang, 0, 0);
     if (foilE()) EFOIL.inclina(trick);
   }

@@ -98,17 +98,18 @@ const TABF = (() => {
 
   // ---- el cuerpo: colgado del arnés, las piernas sueltas, una mano en la barra y la otra con la tabla
   const PONE = {}; for (const k of ['hB', 'hF', 'kB', 'kF', 'fB', 'fF', 'ch', 'hd', 'sB', 'sF', 'aB', 'aF', 'eB', 'eF', 'toeB', 'toeF']) PONE[k] = V3();
-  const BARRA = V3();
+  const BARRA = V3(), TW = V3();
   function codo(E, S, H, hx, hy, hz) {   // el codo, para que el brazo llegue justo: brazo 0,29 y antebrazo 0,27
     v.subVectors(H, S); const d = clamp(v.length(), 0.12, 0.55); v.normalize();
     const a = (0.29 * 0.29 - 0.27 * 0.27 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, 0.29 * 0.29 - a * a));
     w.set(hx, hy, hz); w.addScaledVector(v, -w.dot(v)).normalize(); E.copy(S).addScaledVector(v, a).addScaledVector(w, h);
   }
   function cuerpo(J, s, t) {
-    const e = suave(s.f), G = PONE, q = sitio(s), tu = s.k === 1 ? 1.15 * suave(s.u) : 0, pat = Math.sin(t * 5) * 0.05, sub = s.k === 2 ? 1 : 0.6;
+    const e = suave(s.f), G = PONE, q = sitio(s), tu = s.k === 1 ? 1.15 * suave(s.u) : 0, pat = Math.sin(t * 3.6) * 0.055, sub = s.k === 2 ? 1 : 0.6;
     G.hF.set(0.1, 0.76, -0.12); G.hB.set(-0.1, 0.76, -0.12); G.ch.set(0.02, 1.18, -0.3); G.sF.set(0.21, 1.21, -0.28); G.sB.set(-0.17, 1.23, -0.28);
       G.hd.set(0.04, 1.45, -0.25);
-    G.kF.set(0.12, 0.62 + 0.05 * sub, 0.26 + pat); G.kB.set(-0.07, 0.36, 0.06 - pat); G.fF.set(0.09, 0.27, -0.02 + pat); G.fB.set(-0.09, -0.04, 0.04 - pat);
+    G.kF.set(0.17, 0.56 + 0.05 * sub, 0.26 + pat); G.kB.set(-0.13, 0.5, 0.22 - pat); G.fF.set(0.13, 0.24, -0.04 + 2 * pat); G.fB.set(-0.12, 0.1, -0.12 - 2 * pat);
+      // las dos rodillas dobladas, pataleando suave
     if (s.k === 1) { G.kF.set(0.13, 0.36, -0.06); G.kB.set(-0.13, 0.35, -0.03); G.fF.set(0.13, -0.05, -0.18 + pat); G.fB.set(-0.13, -0.06, -0.15 - pat); }
     BARRA.set(0.02, 1.24, 0.2); J.bar.copy(BARRA); J.barK = e;
     if (tu) for (const k in G) {   // tumbado boca abajo, estirado detrás de la barra
@@ -125,10 +126,18 @@ const TABF = (() => {
       if (r1 > 0) asa.lerp(w.set(-0.5, 1.28, 0.02), r1); }
     con('B', kB); con('F', kF); G.aB.x -= 0.09 * (1 - kB); G.aF.x += 0.09 * (1 - kF);
     codo(G.eB, G.sB, G.aB, -1, -0.5, -0.5); codo(G.eF, G.sF, G.aF, 1, -0.5, -0.5);
-    // la mano sale ya hacia la tabla mientras esta sube
+    // al quitársela se encoge hasta el asa, la agarra y la sube con la mano; al calzarla, al revés
+    const en = e < 0.4 ? smooth(0, 0.4, e) : 1 - smooth(0.4, 0.95, e), mano = q < 0.5 ? 'B' : 'F', ml = q < 0.5 ? -1 : 1, bul = Math.sin(Math.PI * e);
+    TW.set(0, 0.13, 0).lerp(v.copy(P).addScaledVector(Y, 0.055), e).add(w.set((Math.sign(P.x) || -1) * 0.3 * bul, -0.05 * bul, 0.12 * bul));
     for (const k in G) if (J[k]) J[k].lerp(G[k], e);
+    for (const k of ['hF', 'hB']) { J[k].y -= 0.16 * en; J[k].z -= 0.06 * en; }
+    for (const k of ['ch', 'sF', 'sB', 'hd']) { J[k].y -= 0.34 * en; J[k].z += 0.24 * en; J[k].x += ml * 0.12 * en; }
+    v.addVectors(J.hF, J.hB).multiplyScalar(0.5); w.subVectors(J.ch, v).normalize().multiplyScalar(0.5).add(v); w.y += 0.23; w.z += 0.07; J.hd.lerp(w, en);   // la cabeza sigue al tronco
+    const H = J['a' + mano]; H.lerp(TW, smooth(0.08, 0.35, e) * (1 - smooth(0.9, 1, e)));
+    { const O = q < 0.5 ? 'F' : 'B', b = J['a' + O]; b.x = lerp(b.x, -ml * 0.12, en); b.y -= 0.2 * en; b.z += 0.12 * en; J.bar.y -= 0.2 * en; J.bar.z += 0.12 * en;   // la otra sigue en la barra, delante
+      codo(J['e' + mano], J['s' + mano], H, ml, 0.1, -0.5); codo(J['e' + O], J['s' + O], b, -ml, -0.6, -0.4); }
     const suelta = s.k === 2 ? smooth(0.12, 0.2, s.u % 1) * (1 - smooth(0.78, 0.86, s.u % 1)) : 0; J.gB = 1 - 0.7 * suelta * e;
-    J.fw.lerp(w.set(0, 0, 1), e).normalize();
+    { const gi = s.k === 0 ? (q - 0.5) * 1.1 : -0.35; J.fw.lerp(w.set(Math.sin(gi), 0, Math.cos(gi)), e).normalize(); }   // el tronco se gira hacia la mano que la lleva
   }
   // las rodillas, para que el pie quede justo en su atadura y no asome por debajo de la tabla: muslo y espinilla del muñeco
   let LP = null; const F0 = V3();

@@ -11,11 +11,11 @@
 const RAL = (() => {
   // [nombre, puntos, mortal (−1 adelante, 1 atrás), cuánto gira de pie, cuándo empieza a girar, lo que pone el botón]
   const CUAL = [
-    ['Blind Judge', 700, 0, Math.PI, 0.54, 'BLIND JUDGE'], ['Handle Pass 313', 900, 0, TAU, 0.46, '313'], ['Front Mobe', 1150, -1, TAU, 0.52, 'FRONT MOBE'],
+    ['Blind Judge', 700, 0, Math.PI, 0.54, 'BLIND JUDGE'], ['Handle Pass 313', 900, 0, TAU, 0.44, '313'], ['Front Mobe', 1150, -1, TAU, 0.52, 'FRONT MOBE'],
     ['Back Mobe', 1150, 1, TAU, 0.52, 'BACK MOBE'], ['Front to Blind', 950, -1, Math.PI, 0.6, 'FRONT TO BLIND'],
     ['Raley', 450, 0, 0, 0.5, 'RALEY'], ['S-Loop', 1100, -1, 0, 0.5, 'S-LOOP'], ['KGB', 1450, 1, TAU, 0.52, 'KGB'],
   ];
-  const LARGO = 2.05, MINIMO = 1.85, TUMBA = 1.42, PASE = 0.85;   // segundos del truco, aire que hace falta, cuánto se tumba y la media vuelta en el agua
+  const LARGO = 2.05, MINIMO = 1.85, TUMBA = 1.24, PASE = 0.85;   // segundos del truco, aire que hace falta, cuánto se tumba y la media vuelta en el agua
   const HP2 = Math.PI / 2, M = new T.Matrix4(), q0 = new T.Quaternion(), EX = V3(1, 0, 0), v = V3(), w = V3(), F = V3();
   let movida = false;
   const S5 = x => { x = clamp(x, 0, 1); return x * x * x * (x * (6 * x - 15) + 10); };   // arranca y frena sin golpes
@@ -23,8 +23,8 @@ const RAL = (() => {
   // cómo va el cuerpo: tumba (0 de pie, 1 en horizontal), mortal y giro de pie, en radianes
   function donde(s, o = {}) {
     const c = CUAL[s.k], m = c[2]; if (s.w) { o.e = o.r = 0; o.g = Math.PI * (1 + S5(s.p)); return o; }
-    o.e = m ? tramo(s.p, 0, 0.2) * (1 - tramo(s.p, 0.3, 0.55)) : tramo(s.p, 0, 0.27) * (1 - tramo(s.p, 0.46, c[3] === Math.PI ? 0.88 : 0.74));
-    o.r = m * TAU * tramo(s.p, 0.16, 0.74); o.g = c[3] * tramo(s.p, c[4], 0.95); return o;
+    o.e = m ? tramo(s.p, 0, 0.2) * (1 - tramo(s.p, 0.3, 0.55)) : tramo(s.p, 0, 0.36) * (1 - tramo(s.p, 0.32, c[3] === Math.PI ? 0.84 : c[3] ? 0.66 : 0.88));   // un balanceo seguido: nunca se queda quieto tumbado
+    o.r = m * TAU * tramo(s.p, 0.16, 0.74); o.g = c[3] * tramo(s.p, c[4], c[3] === TAU ? 0.92 : 0.95); return o;
   }
   const D = {};
   // en el aire, en cada fotograma. Con un truco de estos no se hace otro a la vez
@@ -55,18 +55,22 @@ const RAL = (() => {
   // ---- la figura. La tabla cuelga de los pies: con las rodillas dobladas sube detrás de la espalda
   const TB = e => { const b = 1.12 * e; P0.set(0, 0.2 * e, -0.36 * e); q0.setFromAxisAngle(EX, b); }, P0 = V3();
   function cuerpo(J, s) {
-    const { e, g } = donde(s, D), o = s.w ? 1 - S5(s.p * 3 - 2) : S5(s.p * 6), pon = (n, x, y, z) => J[n].lerp(v.set(x, y, z), o), dob = Math.sin(Math.PI * clamp(Math.abs(D.r) / TAU, 0, 1));
-    const hy = 0.84 - 0.1 * dob, cy = lerp(1.24, 1.3, e) - 0.2 * dob, cz = lerp(-0.13, 0.02, e) + 0.1 * dob, hz = lerp(-0.1, 0.1, e) - 0.1 * dob;
+    const { e, g } = donde(s, D), o = s.w ? 1 - S5(s.p * 3 - 2) : S5(s.p * 6), pon = (n, x, y, z) => J[n].lerp(v.set(x, y, z), o), gira = Math.sin(Math.PI * clamp(g / TAU, 0, 1)) * (s.w ? 0.5 : 1);
+    const dob = Math.max(Math.sin(Math.PI * clamp(Math.abs(D.r) / TAU, 0, 1)), gira * 0.75, s.w ? 0 : 0.9 * tramo(s.p, 0.88, 1));
+      // para girar se encoge, y al llegar al agua dobla las rodillas
+    const hy = 0.84 - 0.18 * dob, cy = lerp(1.24, 1.3, e) - 0.2 * dob, cz = lerp(-0.13, 0.02, e) + 0.1 * dob, hz = lerp(-0.1, 0.1, e) - 0.1 * dob;
       // tumbado, la espalda arqueada
     pon('hF', 0.1, hy, hz); pon('hB', -0.1, hy, hz); pon('ch', 0, cy, cz); pon('sF', 0.19, cy + 0.05, cz + 0.02); pon('sB', -0.19, cy + 0.05, cz + 0.02);
-      pon('hd', 0, cy + 0.27, cz + 0.05 + 0.03 * e);
+      pon('hd', 0, cy + 0.32, cz + 0.05 + 0.03 * e + 0.09 * dob);
+    J.fw.lerp(v.set(Math.sin(0.55 * gira), 0, Math.cos(0.55 * gira)), o).normalize();   // el cuerpo va por delante de la tabla
     TB(e); for (const n of ['fF', 'fB', 'toeF', 'toeB']) { v.copy(J[n]).applyQuaternion(q0).add(P0); J[n].lerp(v, o); }
     // la barra se queda donde tira la cometa: si él gira, le pasa por el costado y por detrás de la espalda
     const a = g % TAU, det = (1 - Math.cos(a)) / 2, rad = lerp(0.42, 0.25, det) * (1 - 0.6 * e), c = Math.cos(a), si = Math.sin(a);
     J.bar.set(-si * rad, lerp(lerp(1.24, 0.98, det), cy + 0.56, e), lerp(cz * det - 0.02, cz + 0.1, e) + c * rad); J.barK = o;
     const suF = smooth(0.2, 0.32, a / Math.PI) * (1 - smooth(0.82, 0.94, a / Math.PI)), suB = smooth(1.04, 1.16, a / Math.PI) * (1 - smooth(1.66, 1.8, a / Math.PI));   // la mano que va suelta
     for (const [H, l, su] of [['aF', 1, suF], ['aB', -1, suB]]) {
-      F.set(l * 0.52, cy - 0.12, cz + 0.12); w.copy(J.bar).add(v.set(l * 0.15 * c, 0, l * 0.15 * si)); w.lerp(F, su); J[H].lerp(w, o);
+      if (l > 0) F.set(0.2, cy - 0.4, cz - 0.2); else F.set(-0.3, cy - 0.2, cz + 0.26);   // pegada al cuerpo: a la espalda a por la barra, o recogida delante
+      w.copy(J.bar).add(v.set(l * 0.15 * c, 0, l * 0.15 * si)); w.lerp(F, su); J[H].lerp(w, o);
     }
     TABF.codo(J.eF, J.sF, J.aF, 1, -0.5, -0.4); TABF.codo(J.eB, J.sB, J.aB, -1, -0.5, -0.4);
   }
