@@ -335,6 +335,10 @@ async function empieza() {
     ['varadero: no se cae por el borde', `IN.kb.KeyW=true`, 6500, `(IN.kb.KeyW=false,VARADERO.S.x>-9.5&&!VARADERO.choca(VARADERO.S.x,VARADERO.S.z,VARADERO.S.h))`],
     ['varadero: al bajarse sigue el operario', `VARADERO.sal();window.__b=VARADERO.S.box;for(let i=0;i<9000&&VARADERO.S.ia;i++)VARADERO.tick(.05,GAME.t)`, 900,
       `WK.ph==='free'&&canWalk(R.x,R.z)&&!VARADERO.S.ia&&VARADERO.S.box<0&&VARADERO.S.P.filter(b=>b>=0).length===3&&Math.abs(VARADERO.S.x-5.2)<.2`],
+    ['las furgonetas de surf: están las seis, su gente prepara las tablas callada y no se atraviesan',
+      `window.__sf=new Set(scene.children.filter(o=>o.isSprite));const p=PLACES.find(p=>p[0]==='Furgonetas de surf');landAt(...p.slice(1))`, 9000,
+      `FURGOS.S.n===FURGOS.PASOS.length&&FURGOS.GENTE.every(p=>p.f&&p.f.inn.visible&&!p.f.label)&&!!ROTONDAS.S.f&&!ROTONDAS.S.f.label&&WK.ph==='free'&&canWalk(R.x,R.z)
+        &&APARCA.SURF.mas.length===5&&[APARCA.SURF.furgo,...APARCA.SURF.mas].every(o=>!canWalk(o.x,o.z))&&FURGOS.GENTE.every(p=>!canWalk(p.x,p.z))`, 'FURGOS.S.n'],
     // el botón SALTAR (pasa.js): se salta lo que el muñeco hace solo, y acaba donde acabaría
     ['saltar la animación: al salir del agua, y sin arnés a pie', `window.__a=null;setMode('kite');sailAt(...nearestSpot(300,-60,seaOK,3000));toBeach(300);{const z=setInterval(()=>{if(WK.ph!=='up'||WK.t<.5)return;clearInterval(z);
       window.__a=[HUMAN.arnes.g.visible,PASA.va()];document.getElementById('bPasa').dispatchEvent(new PointerEvent('pointerdown'));document.getElementById('bPasa').click()},30)}`, 9000,

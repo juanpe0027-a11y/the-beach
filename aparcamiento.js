@@ -65,12 +65,10 @@ const APARCA = (() => {
       if (i === 4 || IS_MOBILE && i % 3 === 0) continue;
       mete([0, 1, 0, 2, 0, 1, 1, 0, 2, 0, 1][i], [0, 3, 0, 5, 0, 8, 2, 6, 1, 4, 9][i], ...eb(2.9 + i * 2.5, -5.6 - 0.3 * RND()), HB + (i % 4 ? 0 : Math.PI));
     }
-    for (let i = 0; i < 11; i++) {
-      const u = 2.2 + i * 2.65, [x, z] = eb(u, LIN(u) + 0.3 * RND());
-      if (i === 1) Object.assign(SURF, { x, z, h: HL + Math.PI });   // el hueco del surfista
-      else if (i === 2) AUTOS.push(SURF.furgo = { k: 'furgo', c: 0, x, z, h: HL, l: 2.35, w: 0.95, n: 1 });
-      else if (!IS_MOBILE || i % 3) mete([1, 0, 0, 0, 2, 0, 1, 0, 0, 2, 1][i], [6, 0, 0, 0, 0, 7, 2, 8, 0, 3, 0][i], x, z, HL + (i % 3 ? 0 : Math.PI) + (RND() - 0.5) * 0.08);
-    }
+    // la fila de tierra es de las furgonetas de surf: la del surfista (rotondas.js) y otras cinco (furgos.js). [u, tipo, medio largo, medio ancho, morro a la calle]
+    const pone = (u, o, r) => { const [x, z] = eb(u, LIN(u) + 0.1); AUTOS.push(Object.assign(o, { k: 'furgo', c: 0, x, z, h: HL + (r ? Math.PI : 0), n: 1 })); return o; }, HU = eb(4.95, LIN(4.95));
+    Object.assign(SURF, { x: HU[0], z: HU[1], h: HL + Math.PI, furgo: pone(7.5, { l: 2.35, w: 0.95 }) });
+    SURF.mas = [[2.75, 'clasica', 2.15, 0.88, 1], [12.35, 'moderna', 2.75, 1.03], [18.0, 'techo', 2.25, 0.91, 1], [22.6, 'chapa', 2.08, 0.95, 1], [27.2, 'noventa', 2.35, 0.94]].map(([u, t, l, w, r]) => pone(u, { t, l, w }, r));
   }
   AUTOS.push({ k: 'furgo', c: 0, x: MCIR.PQ.en(4.6, 11.6)[0], z: MCIR.PQ.en(4.6, 11.6)[1], h: MCIR.PQ.h, l: 2.35, w: 0.95, n: 1 });   // el de la carrera de minimotos
   for (const o of AUTOS) if (o.k === 'camper') o.v = 0; AUTOS.find(o => o.k === 'camper').v = 1;   // solo una lleva la rosa de los vientos
@@ -316,5 +314,5 @@ const APARCA = (() => {
       }
     }
   }
-  return { SURF, PD, PE, SITIO: AUTOS.find(o => o.k === 'venta'), cuerpo, hoja, POL, PB, PC, enPol, dentro, AUTOS, FILA, at, uv, pon, suelo };
+  return { SURF, PD, PE, COL, LIN, eb, SITIO: AUTOS.find(o => o.k === 'venta'), cuerpo, hoja, POL, PB, PC, enPol, dentro, AUTOS, FILA, at, uv, pon, suelo };
 })();
