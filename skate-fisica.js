@@ -9,7 +9,8 @@
 //  k: x, y, z · h, hacia dónde va (x = cos h, z = sin h) · v · vy · air · rail (lo que está deslizando) · yaw, lo girado sobre la tabla (π = al revés)
 //     fl, lo que le queda por dar vueltas a la tabla sobre su eje largo (+ kickflip, − heelflip) · sh, lo que le queda por girar plana (shove-it)
 //     gi, lo que le queda por girar a él · man, en manual (1, o −1 sobre la nariz) · eq, el equilibrio (−1 … 1) · cae, segundos en el suelo
-//     pre, los instantes que se agacha antes de saltar · abs, lo que tarda en amortiguar la caída
+//     pre, los instantes que se agacha antes de saltar · abs, lo que tarda en amortiguar la caída · gt, lo que le va a durar el truco
+//     fa, por dónde va el salto, para los brazos: 0 rodando · 1 agachado · 2 el golpe · 3 arriba · 4 llegando · 5 ya en el suelo · 6 = 0
 //  c: ix, iy (la palanca) · salta (0 … 1, al soltar) · flip (1 o −1) · sh y gira (radianes) · gr, qué grind quiere · manual (1 o −1)
 //
 //  Los movimientos salen de mirar a gente patinando: se agacha con el pie de atrás en la cola, se estira al dar el golpe, recoge las piernas mientras
@@ -18,8 +19,8 @@
 //  Los raíles son listas de puntos [x, y, z]: los da el paseo (PASEO.RAILES). Lo que se puede pasar por encima lleva su altura en OBST (al o va)
 // =====================================================================================
 const SKF = (() => {
-  const G = 9.8, AGARRE = 6.2, GIRO_T = 0.42, VMAX = 7.4, PI = Math.PI, MESA = 0.112;   // MESA: a qué altura van los pies
-  const nuevo = o => ({ x: 0, y: 0, z: 0, h: 0, v: 0, vy: 0, air: false, rail: null, yaw: 0, fl: 0, sh: 0, gi: 0, gy: 0, co: 0, ba: 0, pre: 0, abs: 0, ta: 0, man: 0, eq: 0, ma: 0, cae: 0, pu: -1, cr: 0, le: 0, t: 0, com: [], pts: 0, ban: 0, cx: 9e9, cz: 9e9, O: [], ...o });
+  const G = 9.8, AGARRE = 6.2, GIRO_T = 0.42, TARDE = 0.24, VMAX = 7.4, PI = Math.PI, MESA = 0.112;   // MESA: a qué altura van los pies
+  const nuevo = o => ({ x: 0, y: 0, z: 0, h: 0, v: 0, vy: 0, air: false, rail: null, yaw: 0, fl: 0, sh: 0, gi: 0, gy: 0, co: 0, ba: 0, pre: 0, abs: 0, ta: 0, gt: GIRO_T, fa: 0, man: 0, eq: 0, ma: 0, cae: 0, pu: -1, cr: 0, le: 0, t: 0, com: [], pts: 0, ban: 0, cx: 9e9, cz: 9e9, O: [], ...o });
 
   // =====================================================================================
   //  LOS RAÍLES
@@ -158,7 +159,7 @@ const SKF = (() => {
       k.sin = 0.35;
     }
     k.obj = r || k.id != null ? null : apunta(k);   // los que patinan solos ya van bien puestos
-    Object.assign(k, { air: true, vy: (r ? 2.7 : 3.15) + 0.8 * f, man: 0, pu: -1, giro: 0, ta: 0, ev: 'salta', y: k.y + 0.02, y0: k.y });
+    Object.assign(k, { air: true, vy: k.id != null ? (r ? 2.7 : 3.15) + 0.8 * f : (r ? 3.5 : 3.9) + 0.7 * f, man: 0, quiere: 0, pu: -1, giro: 0, ta: 0, ev: 'salta', y: k.y + 0.02, y0: k.y });
     k.nada = true;
     if (k.obj && sobre > 0) k.vy = Math.max(k.vy, Math.sqrt(2 * G * (sobre + 0.16)));   // lo justo para subirse
   }
@@ -166,6 +167,10 @@ const SKF = (() => {
   // =====================================================================================
   //  CADA PASO
   // =====================================================================================
+  // lo que le queda en el aire, en segundos
+  const falta = k => { const y = Math.max(0, k.y - groundH(k.x + Math.cos(k.h) * k.v * 0.3, k.z + Math.sin(k.h) * k.v * 0.3)); return (k.vy + Math.sqrt(k.vy * k.vy + 2 * G * y)) / G; };
+  // ¿puede empezar un truco ahora? Con la tabla quieta debajo y tiempo para acabarlo
+  const puede = (k, gira) => k.air && (gira ? !k.gi : !k.fl && !k.sh) && falta(k) > TARDE;
   function aire(k, c, dt) {
     k.ta += dt;
     k.vy -= G * dt;
@@ -173,11 +178,11 @@ const SKF = (() => {
     k.sin = Math.max(0, (k.sin || 0) - dt);
     if (k.obj) guia(k, dt);
     if (k.ta > 0.07) {   // primero el golpe de la cola; luego gira, y se para en seco debajo de los pies
-      if (k.fl) k.fl = Math.sign(k.fl) * Math.max(0, Math.abs(k.fl) - dt * TAU / GIRO_T);
-      if (k.sh) k.sh = Math.sign(k.sh) * Math.max(0, Math.abs(k.sh) - dt * (Math.abs(k.sh0) > 4 ? TAU : PI) / GIRO_T);
+      if (k.fl) k.fl = Math.sign(k.fl) * Math.max(0, Math.abs(k.fl) - dt * TAU / k.gt);
+      if (k.sh) k.sh = Math.sign(k.sh) * Math.max(0, Math.abs(k.sh) - dt * (Math.abs(k.sh0) > 4 ? TAU : PI) / k.gt);
     }
     if (k.gi) {
-      const q = Math.min(Math.abs(k.gi), dt * (Math.abs(k.gi0) > 4 ? TAU / 0.6 : PI / 0.42)) * Math.sign(k.gi);
+      const q = Math.min(Math.abs(k.gi), dt * Math.abs(k.gi0) / (k.gt * (Math.abs(k.gi0) > 4 ? 1.35 : 1))) * Math.sign(k.gi);
       k.gi -= q;
       k.yaw += q;
     }
@@ -185,7 +190,9 @@ const SKF = (() => {
     k.x = x;
     k.z = z;
     if (f > 0.7) k.v *= 0.35;
-    if (!k.sin && k.vy < 2.2 && engancha(k, c)) return;
+    // yendo a por un raíl espera arriba un instante, por si aún está eligiendo cómo deslizarlo
+    const ya = !k.obj || k.gr || k.id != null || k.vy < 0.4;
+    if (!k.sin && k.vy < 2.2 && ya && engancha(k, c)) return;
     const g = groundH(k.x, k.z);
     if (k.y > g || k.vy > 0) return;
     k.y = g;
@@ -246,7 +253,7 @@ const SKF = (() => {
       if (tope && k.v < tope - 1.1) k.pu = 0;
       return;
     }
-    const pisa = k.pu >= 0.22 && k.pu < 0.5, T_ = pisa ? clamp(0.78 / Math.max(k.v, 0.1), 0.17, 0.4) : 0;   // el pie va clavado en el suelo: cuanto más corre, menos dura
+    const pisa = k.pu >= 0.22 && k.pu < 0.5, T_ = pisa ? clamp(0.66 / Math.max(k.v, 0.1), 0.17, 0.4) : 0;   // el pie va clavado en el suelo: cuanto más corre, menos dura
     if (pisa) k.v += (tope ? 1.75 : 0.5) * dt / T_;
     k.pu += pisa ? 0.28 * dt / T_ : dt * (k.pu < 0.22 ? 0.22 / 0.3 : k.pu < 0.66 ? 0.16 / 0.16 : k.pu < 1 ? 0.34 / 0.36 : 0.25 / 0.36);
     if (k.pu >= 0.66 && k.pu < 0.72 && tope && k.v < tope) k.pu = 1;   // otro más
@@ -306,7 +313,7 @@ const SKF = (() => {
         c = { ...c, ...k.pide };
         k.pre = 0;
       } else if (k.pre > 0) c = { ...c, salta: 0, flip: 0, sh: 0, gira: 0, carga: true };
-      else if ((c.salta > 0 || c.flip || c.sh || c.gira) && !k.air && !k.rail && k.cr < 0.5 && k.id == null) {
+      else if ((c.salta > 0 || c.flip || c.sh || c.gira) && !k.air && !k.rail && k.cr < 0.35 && k.id == null) {
         k.pide = { salta: c.salta, flip: c.flip, sh: c.sh, gira: c.gira, gr: c.gr };
         k.pre = 0.13;
         c = { ...c, salta: 0, flip: 0, sh: 0, gira: 0, carga: true };
@@ -317,6 +324,7 @@ const SKF = (() => {
         k.gr = k.obj ? c.gr : null;
       }
       if (tr && k.air) {
+        k.gt = clamp(falta(k) * 0.8, 0.2, GIRO_T);   // cuanto menos aire le queda, más seca la patada
         if (c.flip || c.sh) {
           k.fl += TAU * (c.flip || 0);
           k.sh += k.sh0 = c.sh || 0;
@@ -339,13 +347,17 @@ const SKF = (() => {
     if (k.air || k.rail || k.cae > 0) k.lat = 0;
     k.abs = Math.max(0, k.abs - dt);
     // cr: 0 de pie, 1 agachado del todo. Se estira al dar el golpe, recoge arriba, alarga las piernas para llegar al suelo y amortigua
-    k.cr += ((k.cae > 0 ? 0 : golpe ? 0 : llega ? 0.3 : k.air ? 0.6 : k.rail ? 0.5 : c.carga ? 0.95 : k.abs > 0 ? 0.5 + 1.4 * k.abs : k.man ? 0.34 : 0.2 + 0.012 * k.v)
+    k.cr += ((k.cae > 0 ? 0 : golpe ? 0 : llega ? 0.13 : k.air ? 0.66 - 0.4 * smooth(2.2, 3.4, k.vy) : c.carga ? 0.66 : k.rail ? 0.32 : k.abs > 0 ? 0.2 + 0.9 * k.abs : k.man ? 0.2 : 0.12 + 0.008 * k.v)
       - k.cr) * amort(dt, golpe ? 26 : c.carga ? 15 : k.abs > 0 ? 17 : k.air ? 13 : 6);
     k.le += ((k.lat || 0) - k.le) * q;
-    k.ma += ((k.man ? 0.3 * k.man : k.rail ? k.rail.ma : golpe ? k.sh ? 0.3 : 0.62 : k.air ? k.fl || k.sh ? 0.12 : -0.04 : 0) - k.ma) * amort(dt, golpe ? 22 : 11);
+    k.ma += ((k.man ? 0.3 * k.man : k.rail ? k.rail.ma : golpe ? k.sh ? 0.3 : 0.7 : k.air ? k.fl || k.sh ? 0.12 : 0.6 * smooth(0.3, 2.6, k.vy) - 0.03 : 0) - k.ma) * amort(dt, golpe ? 22 : 11);
     k.co += ((k.rail ? k.rail.co : 0) - k.co) * amort(dt, 14);
     k.ba += ((k.rail ? k.rail.ba : 0) - k.ba) * amort(dt, 16);
     k.gy += ((k.rail ? k.rail.gy : 0) - k.gy) * q;
+    // los brazos siguen el salto: hacia delante, y al acabar vuelve a empezar por 0
+    const f = k.air ? k.ta < 0.13 && k.vy > 0 ? 2 : 3 + clamp((-k.vy - 0.2) / 2.4, 0, 1) : k.rail ? clamp(k.fa, 3, 4) : c.carga ? 1 : k.abs > 0 ? 5 : 0, r = dt * (f === 2 ? 14 : f === 1 ? 6 : f === 0 ? 3.2 : 8);
+    if (f < k.fa && k.fa > 2) k.fa = k.fa + r >= 6 ? 0 : k.fa + r;
+    else k.fa += clamp(f - k.fa, -r, r);
   }
 
   // =====================================================================================
@@ -383,11 +395,11 @@ const SKF = (() => {
 
   // =====================================================================================
   //  LA POSTURA. q: [encogido, empuje, giro, inclinación, giro de la tabla, morro arriba, caída, velocidad, equilibrio, en el aire]
-  //  q2: [lo que le queda a la tabla por girar plana, cuánto va a un lado del raíl, cuánto baja hasta apoyar en él]
+  //  q2: [lo que le queda a la tabla por girar plana, cuánto va a un lado del raíl, cuánto baja hasta apoyar en él, por dónde va el salto (fa)]
   // =====================================================================================
   const foto = k => [k.cr, k.pu, k.yaw + k.gy, k.le, k.fl, k.ma, k.cae, k.v, k.man || k.rail ? k.eq : 0, k.air ? 1 : 0];
-  const foto2 = k => [k.sh, k.co, k.ba];
-  const v = V3(), Q0 = [0, 0, 0], EJE = 0.215, BASE_ = 0.06, LIJA = MESA - BASE_, TOB = 0.09;   // EJE: a cuánto están los ejes del centro; TOB: del suelo al tobillo, con zapatillas
+  const foto2 = k => [k.sh, k.co, k.ba, k.fa];   // a los demás el último les va aparte (st.sn)
+  const v = V3(), Q0 = [0, 0, 0, 0], EJE = 0.215, BASE_ = 0.06, LIJA = MESA - BASE_, TOB = 0.09;   // EJE: a cuánto están los ejes del centro; TOB: del suelo al tobillo, con zapatillas
   function mira(q) {   // hacia dónde mira el cuerpo, en los ejes de la marcha (+X, adelante)
     const w = q[1] >= 0 ? smooth(0, 0.2, q[1]) * (q[1] < 1 ? 1 - smooth(0.7, 1, q[1]) : 1) : 0, sg = Math.cos(q[2]) >= -0.01 ? 1 : -1;
     return [q[2] + sg * 1.38 * w, w, sg];
@@ -398,15 +410,27 @@ const SKF = (() => {
   function pisada(pu, X, Y) {
     const S_ = TOB, m = (a, b, u) => a + (b - a) * u, e = u => u * u * (3 - 2 * u);
     if (pu < 0.22) { const u = pu / 0.22; return [m(X, 0.3, e(u)), smooth(0, 0.45, u), m(Y, S_, e(u)) + 0.07 * Math.sin(PI * u), 0]; }
-    if (pu < 0.5) { const u = (pu - 0.22) / 0.28; return [m(0.3, -0.48, u), 1, S_ + 0.1 * smooth(0.55, 1, u), smooth(0.5, 1, u)]; }
-    if (pu < 0.66) { const u = (pu - 0.5) / 0.16; return [m(-0.48, -0.62, Math.sin(u * PI / 2)), 1, m(0.19, 0.33, u), 1]; }
-    if (pu < 1) { const u = (pu - 0.66) / 0.34; return [m(-0.62, X, e(u)), 1 - smooth(0.35, 0.85, u), m(0.33, Y, e(u)) + 0.05 * Math.sin(PI * u), 1 - smooth(0.2, 0.9, u)]; }
+    if (pu < 0.5) { const u = (pu - 0.22) / 0.28; return [m(0.3, -0.36, u), 1, S_ + 0.1 * smooth(0.55, 1, u), smooth(0.5, 1, u)]; }
+    if (pu < 0.66) { const u = (pu - 0.5) / 0.16; return [m(-0.36, -0.47, Math.sin(u * PI / 2)), 1, m(0.19, 0.29, u), 1]; }
+    if (pu < 1) { const u = (pu - 0.66) / 0.34; return [m(-0.47, X, e(u)), 1 - smooth(0.35, 0.85, u), m(0.29, Y, e(u)) + 0.05 * Math.sin(PI * u), 1 - smooth(0.2, 0.9, u)]; }
     const u = (pu - 1) / 0.25;
-    return [m(-0.62, 0.3, e(u)), 1, m(0.33, S_, u) - 0.05 * Math.sin(PI * u), 1 - smooth(0.1, 0.6, u)];
+    return [m(-0.47, 0.3, e(u)), 1, m(0.29, S_, u) - 0.05 * Math.sin(PI * u), 1 - smooth(0.1, 0.6, u)];
   }
   // cuánto gira la cabeza para mirar hacia donde va (el pecho apunta a los dedos)
-  const cabeza = q => { const [, w, sg] = mira(q); return q[6] > 0 ? 0 : sg * 0.85 * (1 - w) * clamp(Math.abs(Math.cos(q[2])) * 1.6 - 0.2, 0, 1); };
-  const TRONCO = 0.46, H_ = V3(), W_ = V3();
+  const cabeza = q => { const [, w, sg] = mira(q); return q[6] > 0 ? 0 : sg * (q[9] ? 0.6 : 0.85) * (1 - w) * clamp(Math.abs(Math.cos(q[2])) * 1.6 - 0.2, 0, 1); };
+  // LOS BRAZOS, sacados fotograma a fotograma de vídeos de gente saltando: [mano de delante, mano de atrás, codo de delante, codo de atrás], desde el
+  // hombro: [hacia fuera, arriba, al frente]. Casi siempre cuelgan. Al saltar tira el codo, con el antebrazo colgando de él; nunca van abiertos en cruz
+  const COD = [0.4, -0.5, -0.8], BRA = [
+    [[0.17, -0.48, 0.07], [0.13, -0.49, 0.1], COD, COD],   // 0 rodando: sueltos junto a las piernas
+    [[0.17, -0.49, 0.03], [0.23, -0.47, 0.04], [0.8, -0.2, -0.6], [0.8, -0.2, -0.6]],   // 1 agachado: cuelgan rectos por fuera de las rodillas
+    [[0.38, -0.24, 0.1], [0.27, -0.42, -0.04], [0.5, 0.7, -0.5], [0.8, 0, -0.7]],   // 2 el golpe: sube el codo de delante y el antebrazo cuelga
+    [[0.34, -0.15, 0.17], [0.35, -0.24, -0.17], [0.7, 0.3, -0.6], [0.7, 0.2, -0.7]],   // 3 arriba: recogidos, el de delante ante el pecho y el otro atrás
+    [[0.31, -0.35, 0.09], [0.33, -0.34, -0.1], [0.7, 0, -0.7], [0.7, 0, -0.7]],   // 4 llegando: bajan los dos
+    [[0.29, -0.36, 0.15], [0.05, -0.43, 0.22], [0.7, -0.2, -0.7], [0.7, -0.3, -0.7]],   // 5 en el suelo: el de delante algo abierto, el otro ante el muslo
+  ];
+  // cuánto baja la cabeza: rodando mira al frente; para saltar y en el aire, a la tabla
+  const baja = (q, q2) => q[6] > 0 ? 0 : 0.08 + 0.42 * (q[9] ? 1 : smooth(0.3, 1, q2[3] || 0) * (1 - smooth(4.5, 6, q2[3] || 0)));
+  const CEQ = [0.7, 0.3, -0.7], TRONCO = 0.46, H_ = V3(), W_ = V3(), PO_ = V3(), CO_ = V3(), H1_ = V3();
   function pose(q, h, t, q2 = Q0) {
     const [cr, pu, , le, fl, , ca, , eq, ai] = q, [A, w, sg] = mira(q), a = h.thigh || 0.43, b = h.shin || 0.43, c = Math.cos(A), s = Math.sin(A);
     const caido = ca > 0 ? smooth(1.7, 1.45, ca) * smooth(0, 0.5, ca) : 0, c0 = Math.cos(q[2]), s0 = Math.sin(q[2]), sc = c0 < -0.01 ? -1 : 1;
@@ -414,17 +438,18 @@ const SKF = (() => {
     const ma = q[5] * sc, cm = Math.cos(ma), sm = Math.sin(ma), y00 = alza(q, q2), co = q2[1];
     // la tabla gira debajo: los pies se levantan, el de delante da la patada hacia fuera, y vuelven a pillarla
     const fa = Math.abs(fl), sa = Math.abs(q2[0]), suelta = clamp(Math.max(fa > 0 ? Math.sin(Math.min(fa, TAU) / 2) : 0, sa > PI ? 1 : smooth(0, 0.3, Math.sin(sa))), 0, 1), pat = fa > 0 ? smooth(TAU, 5.2, fa) * smooth(3, 4.4, fa) : 0;
-    const golpea = ai ? 0 : smooth(0.45, 0.85, cr) * (1 - w), pies = [[J.hF, J.kF, J.fF, J.toeF, 1], [J.hB, J.kB, J.fB, J.toeB, -1]];
+    const fs = q2[3] || 0, golpea = (fs < 2 ? smooth(0.1, 1, fs) : 1 - smooth(2, 2.7, fs)) * (1 - w), sube_ = ai ? 0 : smooth(0.1, 0.28, Math.abs(q[5]));   // sube_: en manual, el peso en una punta
+    const pies = [[J.hF, J.kF, J.fF, J.toeF, 1], [J.hB, J.kB, J.fB, J.toeB, -1]];
     // dónde va cada pie sobre la lija: rodando, encima de los tornillos; agachado para saltar, el de atrás en la cola
     const lija = (e, del, o) => {
-      const u = e * (del ? lerp(0.2, 0.11, Math.max(golpea, ai * 0.5)) + 0.13 * pat : lerp(0.225, 0.325, golpea)) * (1 - 0.3 * suelta * (1 - pat)), k = Math.max(0, Math.abs(u) - 0.27) / 0.135, vv = LIJA + 0.055 * Math.pow(k, 1.4);
+      const pu_ = sube_ * ((q[5] < 0) === del ? 1 : 0), u = e * lerp(del ? lerp(0.165, 0.07, golpea) + 0.1 * pat : lerp(0.19, 0.3, golpea), 0.29, pu_) * (1 - 0.15 * suelta * (1 - pat)), k = Math.max(0, Math.abs(u) - 0.27) / 0.135, vv = LIJA + 0.055 * Math.pow(k, 1.4);
       const X = u * cm - vv * sm, y = y00 + u * sm + vv * cm + TOB + 0.16 * suelta, Z = -0.1 * pat * (del ? Math.sign(fl) : 0);
       return cuerpo(o, X * c0 + Z * s0, y, -X * s0 + Z * c0 + co);
     };
-    const PX = -sg * 0.225 * c0, P_ = w > 0 ? pisada(pu, PX, MESA + TOB) : null;
+    const PX = -sg * 0.19 * c0, P_ = w > 0 ? pisada(pu, PX, MESA + TOB) : null;
     // el tronco: siempre igual de largo. Se dobla por la cadera cuanto más se agacha, y el culo va hacia atrás para no caerse
-    const zan = P_ ? clamp(P_[0] / 0.45, -1, 1) : 0, incl = lerp(0.12 + (ai ? 0.62 : 0.78) * cr, 0.4 + 0.16 * smooth(0.1, -0.8, zan), w), lado = le * c0;
-    let y0 = y00 + LIJA + TOB + L * 0.985 - 0.42 * cr - 0.05 * w;
+    const zan = P_ ? clamp(P_[0] / 0.45, -1, 1) : 0, incl = lerp(0.1 + (ai ? 0.5 : 1) * cr, 0.26 + 0.14 * smooth(0.1, -0.7, zan), w), lado = le * c0;
+    let y0 = y00 + LIJA + TOB + L * 0.985 - 0.5 * cr - 0.05 * w;
     const hz = lerp(0.06 - 0.58 * TRONCO * Math.sin(incl), 0.02, w) + 0.62 * lado * (1 - w), ax = 0, az = sg * 0.05 * w, oz = co * c;
     for (const [, , F, To, e] of pies) {
       const delante = e === sg; let talon = 0; lija(e, delante, F);
@@ -449,19 +474,24 @@ const SKF = (() => {
     J.sF.copy(J.ch).addScaledVector(v, 0.19); J.sB.copy(J.ch).addScaledVector(v, -0.19);
     J.sF.y = y1 + 0.04 + ba * sg; J.sB.y = y1 + 0.04 - ba * sg;
     J.hd.set(J.ch.x + sg * 0.05 * (1 - w), y1 + 0.27 - 0.05 * Math.sin(incl), J.ch.z + 0.04 + 0.12 * Math.sin(incl));
-    // los brazos: sueltos al rodar, delante de las rodillas al agacharse y arriba y abiertos en el aire o buscando el equilibrio
-    const ab = clamp((ai ? 0.35 + 0.6 * smooth(0.25, 0.55, cr) : 0) + (ca > 0 ? 0 : Math.abs(eq) * 0.5 + (Math.abs(eq) > 0 ? 0.5 : 0)) + Math.abs(lado) * 0.5, 0, 1) * (1 - w), co_ = smooth(0.3, 0.9, cr) * (1 - ab) * (1 - w);
+    // los brazos, según por dónde va el salto (BRA), y abiertos a media altura si está guardando el equilibrio
+    const i0 = Math.floor(fs) % 6, i1 = (i0 + 1) % 6, uf = ease(fs - Math.floor(fs)), eqb = ca > 0 ? 0 : clamp(Math.abs(eq) * 2.5 + (eq ? 0.6 : 0) + Math.abs(lado) * 0.7, 0, 1) * (1 - w);
     for (const [AA, E, S, e] of [[J.aF, J.eF, J.sF, 1], [J.aB, J.eB, J.sB, -1]]) {
-      const del = e === sg, m = Math.sin(t * 1.9 + e) * 0.012, br = w * zan * (del ? -1 : 1);   // al empujar, el brazo contrario al pie, como al andar
-      W_.set(e * 0.13, -0.5, 0.09 + 0.02 * cr);   // colgando
-      W_.lerp(del ? v.set(e * 0.24, -0.36, 0.3) : v.set(e * 0.12, -0.43, 0.24), co_);   // por fuera de la rodilla, sin tocarla
-      W_.lerp(v.set(e * (del ? 0.46 : 0.5), (del ? -0.1 : 0.1) - eq * e * 0.2, del ? 0.2 : -0.04), ab);
-      if (w) W_.lerp(v.set(e * 0.14, -0.46 + 0.06 * Math.abs(br), 0.06 - 0.2 * br), w);
-      W_.setLength(clamp(W_.length(), 0.505, 0.53));   // al pasar de abajo a arriba hace el arco, con el brazo casi estirado: si ataja, el codo sale disparado
-      AA.copy(S).add(W_); AA.y += m;
-      TABF.codo(E, S, AA, e * 0.4, -0.7, -0.6);
+      const del = e === sg ? 0 : 1, m = Math.sin(t * 1.9 + e) * 0.012, br = w * zan * (del ? 1 : -1);   // al empujar, el brazo contrario al pie, como al andar
+      PO_.set(...BRA[i0][del]); W_.copy(PO_).normalize(); let la = PO_.length();
+      PO_.set(...BRA[i1][del]); la = lerp(la, PO_.length(), uf); W_.lerp(PO_.normalize(), uf).normalize();   // dirección y largo por separado: hace el arco, sin pasar pegado al cuerpo
+      CO_.set(...BRA[i0][del + 2]).lerp(PO_.set(...BRA[i1][del + 2]), uf);
+      for (const [q_, V_, C_] of [[eqb, PO_.set(del ? 0.36 : 0.38, -0.28 + eq * (del ? 0.14 : -0.14), del ? -0.04 : 0.1), CEQ], [w, v.set(0.12, -0.47 + 0.05 * Math.abs(br), 0.05 - 0.2 * br), COD]]) {
+        if (!q_) continue;
+        la = lerp(la, V_.length(), q_);
+        W_.lerp(V_.normalize(), q_).normalize();
+        CO_.lerp(H1_.set(...C_), q_);
+      }
+      W_.multiplyScalar(Math.min(la, 0.53));
+      AA.set(S.x + W_.x * e, S.y + W_.y + m, S.z + W_.z);
+      TABF.codo(E, S, AA, e * CO_.x, CO_.y, CO_.z);
     }
-    J.gF = J.gB = 0.2;   // los dedos, sueltos
+    J.gF = J.gB = 0.42;   // los dedos, sueltos
     if (caido > 0) {   // sentado en el suelo, con las manos atrás
       const L = [[J.hF, 0.1, 0.13, -0.1], [J.hB, -0.1, 0.13, -0.1], [J.kF, 0.17, 0.42, 0.24], [J.kB, -0.15, 0.2, 0.3], [J.fF, 0.18, 0.09, 0.5], [J.fB, -0.2, 0.09, 0.7], [J.toeF, 0.19, 0.14, 0.65], [J.toeB, -0.24, 0.2, 0.8], [J.ch, 0, 0.55, -0.26],
         [J.hd, 0, 0.82, -0.2], [J.sF, 0.19, 0.6, -0.27], [J.sB, -0.19, 0.6, -0.27], [J.eF, 0.34, 0.34, -0.42], [J.eB, -0.34, 0.34, -0.42], [J.aF, 0.36, 0.1, -0.5], [J.aB, -0.36, 0.1, -0.5]];
@@ -473,5 +503,5 @@ const SKF = (() => {
     g.position.set(ca > 0 ? 0.75 * smooth(1.7, 1.2, ca) * smooth(0, 0.35, ca) : 0, alza(q, q2), q2[1]);
     g.rotation.set(q[4] + (ca > 0 ? PI * smooth(1.7, 1.4, ca) * smooth(0, 0.35, ca) : 0) - clamp(q[3], -0.8, 0.8) * 0.2 * sc, q[2] + q2[0], q[5] * sc);
   }
-  return { cabeza, nuevo, paso, GRIND, foto2, apunta, tabla, foto, pose, mira, ponTabla, dura, railes, tapado, VMAX };
+  return { puede, cabeza, baja, nuevo, paso, GRIND, foto2, apunta, tabla, foto, pose, mira, ponTabla, dura, railes, tapado, VMAX };
 })();

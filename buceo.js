@@ -317,5 +317,5 @@ window.__BUC = BUC;
 { const m = window.__mov; window.__mov = (x, z) => m(x, z) || (!BUC.on.v && BUC.B.some(b => BUC.inHull(b, x, z, 0.2)) ? 'una barca de buceo' : null); }
 PLACES.push(BUC.PLV); bigEl.querySelector('.bmP').insertAdjacentHTML('beforeend', `<button data-i="${PLACES.length - 1}">${BUC.PLV[0]}</button>`);
 // sus fichas (actividades.js): en la barca y buceando
-ACT.bbuc = { paso: dt => BUC.step(dt), musica: 'sup', marcador: () => marca(BUC.hud(), BUC.lugar()) };
-ACT.buzo = { ...ACT.bbuc, mando: 'NADAR', accion: 'DEPRISA' };
+ACT.bbuc = { paso: dt => BUC.step(dt), solo: () => BUC.on.eqT > 0, musica: 'sup', marcador: () => marca(BUC.hud(), BUC.lugar()) };
+ACT.buzo = { ...ACT.bbuc, solo: null, mando: 'NADAR', accion: 'DEPRISA' };

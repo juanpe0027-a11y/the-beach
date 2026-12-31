@@ -136,7 +136,9 @@ function kiteSteer(tx, tel) {   // piloto automático: gira el morro hacia un pu
   return clamp(angDiff(KITE.psi, Math.atan2(tx - KITE.kx, (tel - KITE.el) / (Math.PI / 2))) * 2.2, -1, 1);
 }
 function updateKite(dt) {
-  if (HUMAN && HUMAN.arnes) HUMAN.arnes.g.visible = GAME.mode === 'kite' && KITE.g.visible;   // el arnés, solo con la cometa
+  // el arnés, solo mientras lleva la barra: en la arena, sin cometa, se lo quita
+  const lleva = GAME.mode === 'kite' && KITE.g.visible && (R.state !== 'walk' || WK.bar === 'hand' && !ficha());
+  if (HUMAN && HUMAN.arnes) HUMAN.arnes.g.visible = lleva;
   if (GAME.mode !== 'kite') return;
   const D = WIND.D, E0 = WIND.E0, t = GAME.t, wk = R.state === 'walk';
   if (KITE.qSave) { KITE.g.quaternion.copy(KITE.qSave); KITE.qSave = null; }

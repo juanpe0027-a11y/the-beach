@@ -114,7 +114,7 @@ function netSend(dt) {
     { const q = window.__CRO && CRONO.net(); if (q) st.bg = q; } { const q = window.__MIN && MINI.net(); if (q) st.mr = q; } { const q = window.__DRF && DRIFT.net(); if (q) st.dr = q; }
     if (window.__GRU) GRUAS.net(st);
     if (window.__CAR) CARRES.net(st); if (window.__PUE) PUENTE.net(st);
-    if (window.__VAR) VARADERO.net(st); { const q = window.__SKA && SKATE.net(); if (q) { st.sk = q; st.sj = SKATE.net2(); } } { const q = window.__PMO && PARA.net(); if (q) st.pm = q; } { const q = window.__REM && REM.net(); if (q) st.rm = q; }
+    if (window.__VAR) VARADERO.net(st); { const q = window.__SKA && SKATE.net(); if (q) { st.sk = q; st.sj = SKATE.net2(); st.sn = SKATE.net3(); } } { const q = window.__PMO && PARA.net(); if (q) st.pm = q; } { const q = window.__REM && REM.net(); if (q) st.rm = q; }
     if (window.__EST) ESTIB.net(st);
     if (VIC.on) st.vi = vicData();
     { const q = window.__TEN && TENIS.net(); if (q) st.te = q; }
@@ -236,7 +236,7 @@ function muevePeer(P, dt, t) {
     pt2.b.fromArray(st.k).sub(pt2.c.set(st.x, st.y, st.z));
     if (P.ko.lengthSq() === 0) P.ko.copy(pt2.b); else P.ko.lerp(pt2.b, clamp(dt * 5, 0, 1));
     P.kq.slerp(pt2.q.set(st.kq[0], st.kq[1], st.kq[2], st.kq[3]).normalize(), clamp(dt * 6, 0, 1));
-    const down = st.s === 3 && st.wk && st.wk[6] > 0.95; V.lines.visible = !down && !V.ld;
+    const down = st.s === 3 && st.wk && st.wk[6] > 0.95; V.lines.visible = !down && !V.ld; if (V.h.arnes) V.h.arnes.g.visible = V.lines.visible;
     V.kite.position.copy(P.pos).add(P.ko); if (down) V.kite.position.fromArray(st.k); V.kite.quaternion.copy(P.kq); V.kite.updateMatrixWorld(true);
     const hand = pt2.c; if (V.h.knuckL) { V.h.knuckL.getWorldPosition(hand); hand.add(V.h.knuckR.getWorldPosition(pt2.b)).multiplyScalar(0.5); } else hand.copy(P.pos).y += 1.2;
     if (V.lines.visible) {   // su barra, su arnés y sus cuerdas, como las tuyas

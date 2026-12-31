@@ -582,6 +582,6 @@ const CUCANA = (() => {
 })();
 window.__CUC = CUCANA;
 ACT.cucana = {   // su ficha (actividades.js)
-  paso: CUCANA.paso, pon: CUCANA.pon, cam: 5.6, ojos: () => R.y + 1.25, mando: () => CUCANA.S.f % 4 ? 'EQUILIBRIO' : 'MOVER', bajar: () => CUCANA.S.f % 4 ? CUCANA.S.f === 2 ? '' : 'SALTAR' : 'SALIR', accion: 'CORRER', musica: 'fiesta', sinMaterial: true,
+  paso: CUCANA.paso, pon: CUCANA.pon, cam: 5.6, ojos: () => R.y + 1.25, solo: () => CUCANA.S.f === 0, mando: () => CUCANA.S.f % 4 ? 'EQUILIBRIO' : 'MOVER', bajar: () => CUCANA.S.f % 4 ? CUCANA.S.f === 2 ? '' : 'SALTAR' : 'SALIR', accion: 'CORRER', musica: 'fiesta', sinMaterial: true,
   marcador() { $('spd').innerHTML = CUCANA.espera() ? 'ESPERA TU TURNO' : 'LA CUCAÑA'; puntos(); },
 };

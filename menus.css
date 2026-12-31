@@ -283,7 +283,7 @@ body.buz #mpEq {
 }
 
 /* ---------- durante la partida: los mandos. El dibujo va de fondo (--ico) porque el juego cambia el texto de los botones */
-#hud :is(#bJump, #bExit, #bRun, #bArena, #bSalNo, #bSalSi) {
+#hud :is(#bJump, #bExit, #bRun, #bArena, #bSalNo, #bSalSi, #bPasa) {
   position: absolute;
   padding: 36px 5px 0;
   border: 2px solid #fff;
@@ -299,7 +299,7 @@ body.buz #mpEq {
     var(--ico, none) center 15%/27px no-repeat,
     var(--osc);
 }
-#hud :is(#bJump, #bExit, #bRun, #bArena, #bSalNo, #bSalSi)::first-letter {
+#hud :is(#bJump, #bExit, #bRun, #bArena, #bSalNo, #bSalSi, #bPasa)::first-letter {
   text-transform: uppercase;
 }
 #hud :is(#bJump, #bExit, #bRun, #bArena, #bSalNo, #bSalSi).on {
@@ -2961,7 +2961,16 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #hud.sal :is(#stL, #stR, #bJump, #bExit, #bRun, #bArena, #ventana) {
   display: none;
 }
-#hud #bSalSi {
+/* pasa.js: saltarse la animación, en el mismo sitio */
+#hud:not(.pasa) #bPasa,
+#hud.pasa :is(#bJump, #bRun, #bArena) {
+  display: none;
+}
+#hud.pasa.walk.sube:not(.drive):not(.sal) #bExit {
+  right: calc(var(--pr) + 124px);
+  bottom: calc(26px + env(safe-area-inset-bottom));
+}
+#hud :is(#bSalSi, #bPasa) {
   right: calc(var(--pr) + 14px);
   bottom: calc(26px + env(safe-area-inset-bottom));
   width: 96px;
@@ -4224,6 +4233,13 @@ body.enpartida #bigmap :is(.mpL, .mpF) {
 }
 #skaC .ciS .rim {
   fill: none;
+}
+/* en el suelo, los trucos apagados: primero el ollie */
+#skaC .ciS :is(.tz, text:not(.ba)) {
+  transition: opacity 0.12s;
+}
+#skaC.ap .ciS :is(.tz, text:not(.ba)) {
+  opacity: 0.38;
 }
 #skaC .ciS text {
   fill: #fff;

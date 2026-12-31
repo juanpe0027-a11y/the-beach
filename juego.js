@@ -123,7 +123,7 @@ function fotograma() {
     BUGGYS.tick(dt); MOTOX.tick(dt); if (window.__RIV) RIVAL.tick(dt, t); PISTA.tick(dt); TR.tras(dt, t); if (window.__RCG) RCG.tras(dt, t); placeSleds(t); updateRescue(dt, t); updateTorre(dt, t); updatePuesto(dt, t); showPolicia(dt, t); CTL.show(dt, t); VID.show(dt, t); sfxJeep(dt); updateCalles(); updateBase(); updateTubes(dt, t);
     updateSpray(dt); ESTELA.tick(dt);
     updateTrail(dt, t);
-    if (GAME.running) { hud(); drawSticks(); SALIDA.tick(); SALTO.tick(dt); TRUCO.tick(); RUMBO.tick(dt); APRENDER.tick(dt); if (window.__MAN) __MAN.tick(); drawMap(); }
+    if (GAME.running) { hud(); drawSticks(); SALIDA.tick(); PASA.tick(dt); SALTO.tick(dt); TRUCO.tick(); RUMBO.tick(dt); APRENDER.tick(dt); if (window.__MAN) __MAN.tick(); drawMap(); }
     sfxUpdate(); VOZ.sigue();
   } else netSend(dt);   // en pausa también: así los demás te siguen viendo y te llegan las invitaciones
   if (!window.__freeCam) {
