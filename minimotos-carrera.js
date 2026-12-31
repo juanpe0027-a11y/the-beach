@@ -242,8 +242,23 @@ const MINI = (() => {
     c.mg = lerp(c.mg || 0, ix, clamp(dt * (Math.abs(ix) < Math.abs(c.mg || 0) ? 11 : 7), 0, 1));
     return c.mg * gmax(c);
   }
+  // el rebufo: pegado detrás de otra minimoto (de un amigo o de un rival) el aire no te frena y corres un poco más. Entra y se va poco a
+  // poco, así que al salir a adelantar todavía te dura un momento
+  const REBUFO = 0.08, ESTELA = 11;
+  function rebufo(c, dt) {
+    let m = 0; const co = Math.cos(c.h), si = Math.sin(c.h);
+    const ve = (x, z, v) => {
+      const a = (x - c.x) * co + (z - c.z) * si, l = Math.abs((z - c.z) * co - (x - c.x) * si);
+      if (v > 5 && a > 0.8 && a < ESTELA) m = Math.max(m, (1 - smooth(0.6, 1.3 + a * 0.05, l)) * (1 - smooth(6, ESTELA, a)));
+    };
+    if (c.v > 6 && WK.ph === 'drive') {
+      for (const o of L) if (o !== c && o.who) ve(o.x, o.z, o.v);
+      if (RIVAL.mini.S.on) for (const b of RIVAL.mini.S.B) ve(b.x, b.z, b.v);
+    }
+    c.reb = lerp(c.reb || 0, m, clamp(dt * (m > (c.reb || 0) ? 2.2 : 1.1), 0, 1));
+  }
   function tope(c) {
-    const p = pista(c), vm = K.vm[0];
+    const p = pista(c), vm = K.vm[0] * (1 + REBUFO * (c.reb || 0));
     if (!p || Math.abs(p[2]) > 1.1) return vm;
     let v = vm;
     for (let m = 0; m < 26; m += 2) {
@@ -282,6 +297,7 @@ const MINI = (() => {
   function tick(dt) {
     S.t += dt;
     motos(dt);
+    if (llevo()) rebufo(CAR, dt);
     paso[S.f](dt);
     if (S.verde > 0 && (S.verde -= dt) <= 0) CALLEMOTO.semaforo(0);
     if (k++ % 4 === 0 || S.f === 3) {
@@ -292,7 +308,7 @@ const MINI = (() => {
   const net = () => (S.f ? [S.f, S.n, Math.round(S.pr), Math.round((S.f === 1 ? Math.max(0, S.q) : S.f === 3 ? S.tot : S.t) * 10), S.h,
     Math.round(MEJOR.vuelta * 10), S.nb] : null);
   const riv = () => (S.f ? [S.n, S.nb, S.f === 1 ? 0 : S.f === 2 ? S.t : S.tot + S.t] : null);   // para mover a los rivales
-  return { riv, S, K, L, tick, net, para, guia, giro, tope, pista, mejor: () => MEJOR };
+  return { riv, S, K, L, tick, net, para, guia, giro, tope, rebufo, pista, mejor: () => MEJOR };
 })();
 window.__MIN = MINI;
 PLACES.push(['Carrera de minimotos', ...MCIR.PQ.en(3.4, 8.3), MCIR.PQ.h + Math.PI / 2]);

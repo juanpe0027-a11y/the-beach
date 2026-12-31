@@ -51,7 +51,7 @@ function beginBeach() {
   setPh('glide'); sfxSplash(0.35); say('A LA ARENA', 'info', 1.4);
 }
 // ---- volver al agua: ir hasta el material y recogerlo
-function beginBack() { if (WK.ph !== 'free') return; if (!SALIDA.hay()) SALIDA.guarda(); setPh('go'); WK.stuck = 0; say('A NAVEGAR', 'info', 1.2); }
+function beginBack() { if (WK.ph !== 'free') return; if (!SALIDA.hay()) SALIDA.guarda(); setPh('go'); WK.plazo = PRESTA.plazo(); WK.stuck = 0; say('A NAVEGAR', 'info', 1.2); }
 // dejarlo todo como navegando (al irse al menú, a las olas, mar adentro…)
 function walkOff() { if (!WK.ph && R.state !== 'walk') return; if (PL.on) pierQuit(); equip(); R.state = 'ride'; WK.ph = null; WK.kg = 0; WK.mix = 0; WK.bar = 'hand'; WK.grace = 0; boardGroup.position.set(0, 0, 0); boardGroup.quaternion.identity(); R.toShore = false; KITE.qSave = null; CAM.off = CAM.lookOff = null; carReset(); }
 
@@ -173,8 +173,8 @@ function updateWalk(dt, S) {
   } else if (WK.ph === 'go') {
     if (kite && t <= dt * 1.5 && window.__KTR) KITERS.llama(WK.ks.p);
     const G = WK.gear, c = Math.cos(G.a - 0.5), s = Math.sin(G.a - 0.5), gx = G.x - c * 0.55 - s * 0.35, gz = G.z - s * 0.55 + c * 0.35, d = Math.hypot(gx - R.x, gz - R.z);
-    if (d < 0.2 || t > 4) WK.arr = true;
-    if (WK.arr) { dir = Math.atan2(G.z - R.z, G.x - R.x); if (Math.abs(angDiff(R.h, dir)) < 0.25 || t > 9) { WK.arr = false; setPh('pick'); } }
+    if (d < 0.2 || t > (WK.plazo || 4)) WK.arr = true;
+    if (WK.arr) { dir = Math.atan2(G.z - R.z, G.x - R.x); if (Math.abs(angDiff(R.h, dir)) < 0.25 || t > 5 + (WK.plazo || 4)) { WK.arr = false; setPh('pick'); } }
     else { dir = Math.atan2(gz - R.z, gx - R.x); want = Math.min(3.4, d * 2.5 + 0.25); turn = 9; }
   } else if (WK.ph === 'pick') {
     WK.cr = Math.sin(Math.PI * clamp(t / 1.6, 0, 1)); if (t > 0.6 && WK.bar === 'ground') { if (!kite) { moveGear('bd', boardGroup, 'hand', 0.7); moveGear('wg', handObj(), 'hand', 0.8); } WK.bar = 'hand'; }   // con la cometa, primero la barra

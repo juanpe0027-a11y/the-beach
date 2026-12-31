@@ -245,7 +245,8 @@ const GMAR = (() => {
       const r = pas ? 1 : clamp(dt * 9, 0, 1), P = k.bp ||= TP.clone(), Q = k.bq ||= TQ.clone(); if (o.tb === 1 && k.tb1 > 0.5 || pas) { P.copy(TP); Q.copy(TQ); } else { P.lerp(TP, r); Q.slerp(TQ, r); } k.tb1 = o.tb === 1 ? (k.tb1 || 0) + dt : 0; V.board.position.copy(V.inn.worldToLocal(P1.copy(P))); V.board.quaternion.copy(V.inn.quaternion).invert().multiply(Q); V.board.visible = k.dist < 200;
     }
     if (V.kite) {
-      const K = KITERS.G[k.g].K[k.n]; k.mm = o.m; V.barra.visible = false; k.F.lerp(o.m > 1.98 ? WIND.F : o.F, k.nuevo ? 1 : clamp(dt * 2, 0, 1)); P2.set(K[0], 0, K[1]);
+      const K = KITERS.G[k.g].K[k.n], pr = PRESTA.mia(k) && o.m > 1.98; k.mm = o.m; V.kite.visible = !pr; if (pr && o.tb === 2 && V.board) V.board.visible = false;   // si la llevas tú
+      V.barra.visible = false; k.F.lerp(o.m > 1.98 ? WIND.F : o.F, k.nuevo ? 1 : clamp(dt * 2, 0, 1)); P2.set(K[0], 0, K[1]);
       if (o.m < 1.98) { cuelga(k, Math.sign((K[0] - x) * WIND.E0.x + (K[1] - z) * WIND.E0.z) * 0.3 || 0.3, 1.2, 0.15, dt); P2.set(K[0], 0, K[1]); COMETAS.posa(V.kite, o.m, k.mano, P2, k.F); if (o.m > 0.2 && o.m < 0.9 && o.et === 'sube' && k.dist < 80 && Math.random() < dt * 30) emit(K[0] + rn(4), groundH(K[0], K[1]) + 0.1, K[1] + rn(3), WIND.D.x + rn(1), 0.6 + Math.random(), WIND.D.z + rn(1), 0.25, 0.8); }
       else { k.ka = k.ke = undefined; if (k.nuevo || nf % 6 === k.i % 6 && k.dist < 150 || !k.pos1) { k.pos1 = 1; COMETAS.posa(V.kite, 2, P1.set(K[0] + k.F.z * 15, 0, K[1] - k.F.x * 15), P2, k.F); } }
     }

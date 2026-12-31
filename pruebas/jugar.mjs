@@ -66,6 +66,17 @@ async function empieza() {
       `(clearInterval(__ai),__a1===1)&&WK.ph==='free'&&WK.none&&!WK.gear&&!WING.g.visible&&Math.hypot(R.x-__a0[0],R.z-__a0[1])<.1&&BASE.items.filter(i=>i.g.visible).length===__a0[2]`],
     ['directo al agua', `takeItem(BASE.items.find(i=>i.m==='kite'&&i.g.visible));setTimeout(()=>{$('bSalSi').dispatchEvent(new PointerEvent('pointerdown'));$('bSalSi').click()},700)`, 2600,
       `R.state==='ride'&&GAME.mode==='kite'&&!R.leave&&groundH(R.x,R.z)<-1&&R.v>1&&!$('hud').classList.contains('sal')`],
+    // el material también se coge desde la cometa o el ala tumbadas, y el de los grupos de kiters se presta
+    ...[['nueva del puesto', `(()=>{const i=BASE.items.find(i=>i.kt&&i.post===BASE);window.__es=()=>BASE.mine===i;return[i.ks.p.x,i.ks.p.z,i.kd]})()`],
+      ['de siempre', `[BASE.ks.p.x,BASE.ks.p.z,'']`],
+      ['kiter del Puerto', `(()=>{const k=GMAR.L.find(k=>k.g===0&&PRESTA.libre(k));return[...KITERS.G[0].K[k.n],k.p.cometa]})()`],
+      ['kiter de Canet', `(()=>{const k=GMAR.L.find(k=>k.g===1&&PRESTA.libre(k));return[...KITERS.G[1].K[k.n],k.p.cometa]})()`, 'BASE2']].map(([n, p, b = 'BASE']) => [`coger desde la cometa: ${n}`,
+      `beginShore();goBase(${b});updateBase();window.__es=null;window.__c=0;window.__d=99;setTimeout(()=>{window.__c=${p};R.x=__c[0]+1.5;R.z=__c[1]+1},2500);
+      window.__q='';
+      window.__ai=setInterval(()=>{if(__c&&!__q&&WK.item&&/KITE/.test($('bJump').textContent)){__q=$('bJump').textContent;IN.btn.jump=true}if(WK.ph!=='free')IN.btn.jump=false;if(WK.ph==='pick'&&__d>90)__d=Math.hypot(R.x-WK.gear.x,R.z-WK.gear.z)},15)`, 14500,
+      `(clearInterval(__ai),/KITE/.test(__q)&&GEAR.kd===__c[2]&&WK.ph==='launch'&&Math.hypot(WK.ks.p.x-__c[0],WK.ks.p.z-__c[1])<.1&&__d<1.5&&boardGroup.visible)`,
+      'JSON.stringify([__q,GEAR.kd,__c,WK.ph,WK.t,__d,WK.ks&&[WK.ks.p.x,WK.ks.p.z]])']),
+    ['y con la prestada, al agua', `window.__m=BASE.mine&&BASE.mine.de;$('bSalSi').dispatchEvent(new PointerEvent('pointerdown'));$('bSalSi').click()`, 2500, `!!__m&&R.state==='ride'&&KITE.g.visible&&GMAR.L.filter(k=>PRESTA.mia(k)).length===1`],
     // girar es cosa del jugador: mantener el círculo y soltarlo en lo verde es un mortal limpio; no soltarlo es caerse
     // los seis vientos de Juanpe: por la orilla o entrando del mar (N a NE y SE a S), nunca de tierra ni de levante; y todos salen
     ['los vientos, solo del norte y del sur', ``, 100, `(()=>{const v=new Set(),mal=[];for(let b=0;b<300;b++){const w=windOf(b).w;v.add(w[0]);if(!(w[2]>=0&&w[2]<=45||w[2]>=125&&w[2]<=180))mal.push(w[0])}
@@ -518,10 +529,18 @@ async function minis() {
   await js(PILOTO);
   di(await hasta('MINI.S.pr>330', 60000), 'se da casi media vuelta corriendo', await js(`return [MINI.S.pr|0,CAR.v.toFixed(1),WK.ph].join()`));
   di(await js('return __ro>.6&&__ro<1'), 'tumba hasta la rodilla', await js('return __ro'));
+  // pegado a la rueda de un rival en plena carrera, el rebufo entra
+  await js(`{const b=RIVAL.mini.S.B[3];window.__re=setInterval(()=>{const p=MCIR.donde(b.x,b.z);if(!p)return;const q=MCIR.punto(p[0]-3,p[1]);Object.assign(CAR,{x:q[0],z:q[1],h:q[2],vh:q[2],v:Math.max(b.v,6.5)})},8)}`);
+  di(await hasta('CAR.reb>.6', 9000), 'pegado detrás de un rival, coge rebufo', await js('return clearInterval(__re),CAR.reb'));
   await js(`${enMini(0, 890, 9)};MINI.S.pr=3*MCIR.LARGO-15;MINI.S.v=[60,60]`);
   di(await hasta('MINI.S.f===3&&MINI.S.v.length===3', 8000), 'a las tres vueltas, la meta');
   await js(`clearInterval(__pil);IN.btn.gas=IN.btn.jump=false;IN.L.x=0;MINI.para()`);
   await juega(400); di(await js(`return !RIVAL.mini.S.on&&MINI.L.slice(1).every(c=>Math.hypot(c.m.g.position.x-c.x,c.m.g.position.z-c.z)<.2)`), 'al acabar, sus motos vuelven al parque');
+  // el rebufo: detrás de otra moto corre un poco más que sola; al lado, no
+  await js(`window.__rb=l=>{const c={x:0,z:0,h:0,v:14,reb:0},o=MINI.L[5],g={x:o.x,z:o.z,v:o.v,who:o.who},f=WK.ph;WK.ph='drive';
+    Object.assign(o,{x:4,z:l,v:14,who:'yo'});for(let i=0;i<120;i++)MINI.rebufo(c,1/60);Object.assign(o,g);WK.ph=f;return[c.reb,MINI.tope(c)]}`);
+  const [r1, r2] = await js('return[__rb(0),__rb(3)]');
+  di(r1[0] > 0.9 && r2[0] < 0.05 && r1[1] > r2[1] + 1 && r1[1] < r2[1] + 1.8, 'el rebufo da un poco más de velocidad', JSON.stringify([r1, r2]));
   // no gira sola: en recta y a gas, y frenando antes de una curva, mantiene el rumbo; y a gas todo el rato, girando a lo bruto, no toca las vallas
   await js(`${enMini(0, 58, 9)};CAR.mg=0;window.__h0=CAR.h;IN.btn.gas=true`); await juega(1500); const rec = await js('return Math.abs(angDiff(CAR.h,__h0))');
   await js(`IN.btn.gas=false;${enMini(0, 560, 14)};CAR.mg=0;window.__h0=CAR.h;IN.btn.jump=true`); await juega(900);
