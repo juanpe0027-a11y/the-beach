@@ -343,6 +343,86 @@ const TREPA = (() => {
     SALE[2] = lerp(z, c, k);
     return SALE;
   }
+  // =====================================================================================
+  //  LAS CÁMARAS: la de siempre, desde el asiento, junto a la rueda de delante, de lado y desde arriba
+  // =====================================================================================
+  const VC = ['DETRÁS', 'AL VOLANTE', 'EN LA RUEDA', 'DE LADO', 'DESDE ARRIBA'], V = { m: 0, s: 1, ya: false, d: null }, P1 = V3(), P2 = V3(), QH = new T.Quaternion();
+  const bot = document.createElement('button');
+  bot.id = 'bCaT';
+  bot.hidden = true;
+  bot.setAttribute('aria-label', 'Cámara');
+  ICO.pon(bot, 'camera');
+  $('hud').append(bot);
+  const suya = () => R.state === 'walk' && WK.ph === 'drive' && !!CAR.K.roca;
+  function otraCam() {
+    if (!suya()) return false;
+    V.m = (V.m + 1) % VC.length;
+    V.ya = false;
+    const c = CAR;   // de lado, por el lado en el que ya estabas
+    V.s = Math.cos(c.h) * (camera.position.z - c.z) - Math.sin(c.h) * (camera.position.x - c.x) < 0 ? -1 : 1;
+    msg('CÁMARA: ' + VC[V.m], 1.2);
+    return true;
+  }
+  bot.addEventListener('click', otraCam);
+  function cristales(c) {   // desde dentro, sin el tinte, que lo oscurece todo
+    if (V.d === c) return;
+    if (V.d) V.d.m.cris.visible = true;
+    V.d = c;
+    if (c) c.m.cris.visible = false;
+  }
+  function camara(dt) {   // true si la pone ella
+    if (!V.m) return false;
+    if (!suya()) {
+      cristales(null);
+      if (!inCar()) V.m = 0;
+      WK.look = null;
+      return false;
+    }
+    const c = CAR, port = camera.aspect < 1, far = port ? 1.45 : 1, dentro = V.m === 1, pega = dentro || V.m === 2;
+    cristales(dentro ? c : null);
+    const y0 = c.vu && !dentro ? c.ys ?? c.y : c.y;
+    // pegada al coche va con él; las otras solo miran hacia dónde apunta. Volcado, la de la rueda también se queda derecha
+    QH.copy(pega && !(c.vu && !dentro) ? c.q : QV.setFromAxisAngle(UP, -c.h));
+    if (dentro) {
+      P1.set(0.1, 1.68, -0.4);
+      P2.set(5, 0.9, -0.25);
+    } else if (V.m === 2) {
+      P1.set(-0.7 * far, 1.3, -1.9 * far);
+      P2.set(2.1, 0.45, -0.75);
+    } else if (V.m === 3) {
+      P1.set(0.6, 1.7, V.s * 6.2 * far);
+      P2.set(0.1, 0.9, 0);
+    } else {
+      P1.set(-4.2 * far, 10.5 * far, 0);
+      P2.set(1.2, 0.5, 0);
+    }
+    for (const p of [P1, P2]) p.applyQuaternion(QH).add(A.set(c.x, y0, c.z));
+    if (!dentro) {
+      P1.y = Math.max(P1.y, groundH(P1.x, P1.z) + 0.45);
+      if (V.m > 2) P1.set(...mira(c.x, y0 + 1.5, c.z, P1.x, P1.y, P1.z));
+    }
+    const fov = port ? 72 : dentro ? 66 : 58;
+    if (camera.fov !== fov) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+    const q = pega ? V.ya ? 1 : amort(dt, 9) : amort(dt, 6);
+    if (!WK.look) WK.look = P2.clone();
+    if (CAM.pos.copy(camera.position).distanceTo(P1) > 40) {
+      CAM.pos.copy(P1);
+      WK.look.copy(P2);
+    }
+    if (dentro) V.ya = true;   // hacia dentro no viaja: atravesaría el techo
+    CAM.pos.lerp(P1, dentro ? 1 : q);
+    WK.look.lerp(P2, dentro ? 1 : q);
+    if (pega && CAM.pos.distanceTo(P1) < 0.15) V.ya = true;
+    camera.position.copy(CAM.pos);
+    camera.up.set(0, 1, 0);
+    if (dentro) camera.up.applyQuaternion(c.q);   // se inclina con el coche
+    camera.lookAt(WK.look);
+    camera.up.set(0, 1, 0);
+    return true;
+  }
   const L = ROCAM.SITIOS.map((h, i) => {
     const c = mkCar({ ...h }, K);
     Object.assign(c, { home: { ...h }, m: TREPAMOD.haz(i ? 'gris' : 'rojo'), y: groundH(h.x, h.z) });
@@ -350,6 +430,8 @@ const TREPA = (() => {
     return c;
   });
   function tick(t, dt) {
+    const no = !suya();
+    if (bot.hidden !== no) bot.hidden = no;
     ROCAS.tick(t);
     const b = !!IN.btn.caba && puede();
     if (b && !W.pul) winch();
@@ -362,7 +444,7 @@ const TREPA = (() => {
     for (const c of L) c.m.g.visible = Math.hypot(c.x - camera.position.x, c.z - camera.position.z) < (IS_MOBILE ? 170 : 320) || CAR === c && inCar();
   }
   const hud = c => (W.on ? ' · WINCH' : c.vu ? ' · VOLCADO' : ' · ' + M.g.toUpperCase());
-  return { K, L, M, REDU, W, winch, puede, marcha, cambia, tumba, mira, pisa, apoyo, posa, tope, conduce, tick, hud };
+  return { K, L, M, REDU, W, winch, puede, marcha, cambia, tumba, mira, otraCam, camara, V, pisa, apoyo, posa, tope, conduce, tick, hud };
 })();
 window.__TRE = TREPA;
 { const C = CAR; for (CAR of TREPA.L) settleCar(-1); CAR = C; }   // ya posados en su sitio

@@ -283,7 +283,8 @@ const TREPAMOD = (() => {
     pon(C.B, mate(0x17191b));
     pon(C.N, mN);
     pon(C.S, mS, false);
-    pon(C.G, mV, false).renderOrder = 2;
+    const cris = pon(C.G, mV, false);
+    cris.renderOrder = 2;
     const rep = pon(rueda, mB);
     rep.position.set(XR - 0.25, 1.2, 0.05);
     rep.rotation.y = Math.PI / 2;
@@ -335,7 +336,7 @@ const TREPAMOD = (() => {
       }
       swm.rotation.z = -st * 4;
     }
-    return { g, wheels, swm, dress: viste, S };
+    return { g, wheels, swm, dress: viste, S, cris };
   }
   return { haz, AX, TK, RAD };
 })();

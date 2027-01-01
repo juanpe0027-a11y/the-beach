@@ -548,10 +548,19 @@ async function winch() {
   di(await js(`return TREPA.M.g==='larga'&&$('mMar').classList.contains('larga')&&getComputedStyle($('mMar')).display==='flex'`), 'el botón cambia a la marcha larga');
   await js(enRocas('ROCAS.punto(ROCAS.PASOS[3].s-6)') + 'IN.btn.gas=true;window.__vm=0;window.__pil=setInterval(()=>{__vm=Math.max(__vm,CAR.v)},50)'); await juega(2500);
   di(await js('clearInterval(__pil);IN.btn.gas=false;return __vm>2.6&&__vm<7'), 'la larga corre más', await js('return __vm.toFixed(1)'));
+  // las cinco cámaras, y al bajarse vuelve la de siempre
+  const cam = [];
+  for (let i = 0; i < 5; i++) {
+    await js(`document.getElementById('bCaT').click()`); await espera(1100);
+    cam.push(await js(`return [TREPA.V.m,Math.hypot(camera.position.x-CAR.x,camera.position.z-CAR.z)<16&&camera.position.y>groundH(camera.position.x,camera.position.z)+.2,TREPA.L[0].m.cris.visible].join()`));
+  }
+  di(cam.join(' ') === '1,true,false 2,true,true 3,true,true 4,true,true 0,true,true', 'el botón pasa por las cinco cámaras', cam.join(' '));
+  await js(`document.getElementById('bCaT').click()`);   // se baja con la de dentro puesta
   // y a pie también se le da la vuelta
   await js(enRocas('[24,-20,2.6]') + `TREPA.tumba(CAR,1,{r:-1,p:0});CAR.vu.w=3.6`); await hasta('CAR.vu&&!CAR.vu.l', 15000);
   await js('IN.btn.exit=true'); await espera(300); await js('IN.btn.exit=false');
   di(await hasta(`/DARLE LA VUELTA AL TODOTERRENO/.test($('bExit').textContent)`, 8000), 'volcado, a pie, se ofrece darle la vuelta', await js(`return $('bExit').textContent`));
+  di(await js(`return TREPA.V.m===0&&TREPA.L[0].m.cris.visible&&$('bCaT').hidden`), 'al bajarse, la cámara de siempre');
   await espera(400); await js('IN.btn.exit=true'); await espera(300); await js('IN.btn.exit=false');
   di(await hasta(`WK.ph==='drive'&&!CAR.vu`, 12000), 'y se le da', await js('return WK.ph'));
   await js(`TREPA.marcha('corta')`);

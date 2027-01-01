@@ -143,8 +143,17 @@ input:focus-visible {
     transform: scale(1.15);
   }
 }
-/* la cámara del remolque (remolques.js), a la izquierda del micrófono */
-#hud #bRca {
+/* la cámara del remolque (remolques.js) y la de los todoterrenos (trepador.js), a la izquierda del micrófono */
+#hud #bCaT[hidden] {
+  display: none;
+}
+#hud #bCaT {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 26px;
+}
+#hud :is(#bRca, #bCaT) {
   position: absolute;
   right: calc(var(--pr) + 58px);
   top: calc(var(--pt) + var(--mapaH) + 10px);
@@ -153,7 +162,7 @@ input:focus-visible {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--ico) center / 26px no-repeat var(--osc);
+  background: var(--ico, none) center / 26px no-repeat var(--osc);
   pointer-events: auto;
   touch-action: manipulation;
 }
@@ -163,6 +172,17 @@ body.buz #bMic {
 }
 .tr > div:last-child {
   margin: 12px 58px 0 0;
+}
+@media (orientation: landscape) {
+  #hud:has(#bCaT:not([hidden])) .tr > div:last-child {
+    margin-right: 116px;
+  }
+}
+@media (orientation: portrait) {   /* debajo del micrófono: a su lado están los puntos */
+  #hud #bCaT#bCaT {
+    right: var(--pr);
+    top: calc(var(--pt) + var(--mapaH) + 68px);
+  }
 }
 .tr #score {
   font: 400 22px/1 var(--display);
