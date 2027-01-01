@@ -112,7 +112,7 @@ const CTL = (() => {
   // ---- fuga: cada uno al coche que le toca, y el que conduce arranca
   function fuga(S, txt) {
     if (PARTIDA.juega) return;   // en una partida no persiguen a nadie
-    fase(S, 'caza'); S.far = S.pg = S.cor = S.ch = 0; S.p = S.b = null; S.rob = CAR.ctl && montado() ? 1 : 0; const L = hay(S); if (!L.length) L.push(S.cars[0]); for (const c of S.cars) if (!ido(c)) { c.i = -1; c.v = 0; } const A = L[0], d = p => Math.hypot(p.x - A.x, p.z - A.z);
+    fase(S, 'caza'); S.tq = 4; S.far = S.pg = S.cor = S.ch = 0; S.p = S.b = null; S.rob = CAR.ctl && montado() ? 1 : 0; const L = hay(S); if (!L.length) L.push(S.cars[0]); for (const c of S.cars) if (!ido(c)) { c.i = -1; c.v = 0; } const A = L[0], d = p => Math.hypot(p.x - A.x, p.z - A.z);
     const pl = L.flatMap(c => [[c, -1, 0], [c, 1, 0]]); if (L.length < 2) pl.push([A, -1, 1], [A, 1, 1]);   // si solo queda un coche, van los cuatro en él
     const sen = S.cops.filter(p => p.s === 'seat' && L.includes(p.car)); for (const p of sen) { const k = pl.findIndex(q => q[0] === p.car && q[1] === p.seat && q[2] === (p.tr || 0)); if (k >= 0) pl.splice(k, 1); }
     S.cops.filter(p => !sen.includes(p)).sort((a, b) => d(a) - d(b)).forEach(p => { [p.car, p.seat, p.tr] = pl.shift() || [A, 1, 1]; p.stuck = 0; if (p.s !== 'run') setCop(p, 'run'); }); for (const p of S.cops) p.ac = 'nada';
@@ -144,6 +144,26 @@ const CTL = (() => {
     return p.s === 'seat';
   }
   function rastro(S) { const L = S.tr, e = L[L.length - 1], d = e ? Math.hypot(R.x - e[0], R.z - e[1]) : 9; if (e && d > 40) return false; if (d > 1.5) L.push([R.x, R.z]); return true; }
+  // cada pocos segundos, el primer coche te busca la esquina de atrás para que se te cruce el coche (toque.js)
+  function toque(S, c, dt, v) {
+    S.tq = (S.tq ?? 4) - dt;
+    const d = dJ(c);
+    if (S.tq > 0 || !alVolante() || !TOQUE.puede(CAR) || v < 5 || d > 24 || S.cor > 0) return false;
+    if (S.tq < -6) { S.tq = 3; return false; }   // no ha podido: sigue detrás y lo intenta luego
+    S.ld = TOQUE.lado(c, CAR, S.ld);
+    const [x, z] = TOQUE.cola(c, CAR, S.ld);
+    if (!polWalk(x, z)) return false;
+    rueda(c, x, z, Math.min(27, v + 3 + d * 0.35), dt);
+    c.i = -1;   // luego, a tu rastro por donde le pille más cerca
+    if (!TOQUE.toca(c, CAR)) return true;
+    TOQUE.da(c, CAR);
+    const mas = CAR.tq && CAR.tq.n < 3 && Math.random() < 0.5;   // a veces te remata cuando ya vas cruzado
+    S.tq = mas ? 0.6 : 8;
+    TOQUE.suena(c, CAR);
+    c.v *= mas ? 0.9 : 0.6;
+    if (CAR.tq && CAR.tq.n < 2) say('¡TE HAN DADO!<small>no te pares</small>', 'fall', 1.2);
+    return true;
+  }
   function caza(S, dt) {
     const v = vel(), libre = R.state === 'walk' && (montado() || WK.ph === 'free'), sigue = rastro(S), L = hay(S), dm = Math.min(...L.map(dJ), ...S.cops.filter(pie).map(dJ)); S.sh = (S.sh || 0) - dt;
     // ---- los coches: por donde has pasado tú
@@ -151,6 +171,7 @@ const CTL = (() => {
       const D = S.cops.filter(p => p.car === c), dr = D.find(p => p.seat < 0 && !p.tr); if (!dr) return; const listo = dr.s === 'seat' && (D.every(p => p.s === 'seat') || dr.t > 3.5 && D.every(p => p.s !== 'board' && p.s !== 'step')); if (!listo || S.tr.length < 2) { c.v = Math.max(0, c.v - 9 * dt); return; }
       if (c.i < 0) { let b = 1e9; S.tr.forEach((q, i) => { const d = Math.hypot(q[0] - c.x, q[1] - c.z); if (d < b) { b = d; c.i = i; } }); }
       if (S.cor > 0 && k === 0 && montado()) { const [x, z] = carPt(CAR.K.l + 3.6, -1.6); if (polWalk(x, z)) { rueda(c, x, z, Math.min(20, v + 9), dt); return; } }   // te adelanta y te cierra
+      if (k === 0 && toque(S, c, dt, v)) return;
       while (c.i < S.tr.length - 1 && Math.hypot(S.tr[c.i][0] - c.x, S.tr[c.i][1] - c.z) < 2.6) c.i++;
       const gap = (S.tr.length - 1 - c.i) * 1.5 + Math.hypot(S.tr[c.i][0] - c.x, S.tr[c.i][1] - c.z), hueco = 7.5 + k * 7, want = gap < hueco ? Math.min(v * 0.9, (gap - hueco + 4) * 2) : Math.min(19.5, v + (gap - hueco) * 0.9), o = L[1 - k], tapa = k && Math.hypot(o.x - c.x, o.z - c.z) < 6 && o.v < 1 && Math.cos(c.h) * (o.x - c.x) + Math.sin(c.h) * (o.z - c.z) > 0;
       rueda(c, S.tr[c.i][0], S.tr[c.i][1], tapa ? 0 : Math.max(0, want), dt);

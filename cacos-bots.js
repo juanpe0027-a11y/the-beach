@@ -46,6 +46,15 @@ const CACOBOT = (() => {
   function guia(b, x, z, vT, dt, caza) {
     const c = b.c, co = Math.cos(c.h), si = Math.sin(c.h);
     let pega = false, q = 0;
+    if (TOQUE.on(c)) {   // le han dado: va cruzado y no manda él
+      TOQUE.lleva(c, dt);
+      b.aton -= dt; b.gol -= dt;
+      const X = c.x + Math.cos(c.vh) * c.v * dt, Z = c.z + Math.sin(c.vh) * c.v * dt;
+      if (solido(X + Math.cos(c.vh) * c.K.w, Z + Math.sin(c.vh) * c.K.w)) c.v = 0; else { c.x = X; c.z = Z; }
+      c.spin += c.v * dt / c.K.r;
+      if (Math.random() < dt * 30) emit(c.x, groundH(c.x, c.z) + 0.15, c.z, Math.random() - 0.5, 0.8, Math.random() - 0.5, 0.6, 0.9);
+      return 0;
+    }
     for (const o of CARS) {
       if (o === c || o === caza || o.K.ski || o.K.para) continue;
       const dx = o.x - c.x, dz = o.z - c.z;
@@ -132,11 +141,10 @@ const CACOBOT = (() => {
   function golpe(q) {   // lo embisten: a la tercera se queda parado
     const b = L.find(w => w.c === q.c);
     if (!b || b.gol > 0) return;
-    b.gol = 1.2;
+    b.gol = 0.6;
     b.n = (b.n || 0) + 1;
-    b.c.v *= 0.35;
-    b.aton = b.n % 3 ? 0.75 : 2.6;
-    b.c.h += 0.25 * (Math.random() < 0.5 ? -1 : 1);
+    if (!TOQUE.da(CAR, b.c)) b.c.v *= 0.35;
+    b.aton = b.n % 3 ? 0 : 3;   // a la tercera se le cala
   }
 
   // =====================================================================================
@@ -164,11 +172,14 @@ const CACOBOT = (() => {
       c.h = c.vh = Math.atan2(tr[k + 1][1] - c.z, tr[k + 1][0] - c.x);
     }
     const goma = clamp((d - 45) / 14, 0, 6), a = b.ve ? Math.min(d / 20, 0.9) : 0, lado = (n ? 1 : -1) * (d > 9 ? 1.5 : 0);
-    const [x, z] = b.ve ? [R.x + Math.cos(R.h) * mv * a - Math.sin(R.h) * lado, R.z + Math.sin(R.h) * mv * a + Math.cos(R.h) * lado] : tr[b.i] || [R.x, R.z];
+    let [x, z] = b.ve ? [R.x + Math.cos(R.h) * mv * a - Math.sin(R.h) * lado, R.z + Math.sin(R.h) * mv * a + Math.cos(R.h) * lado] : tr[b.i] || [R.x, R.z];
+    // pegado a ti, busca la esquina de atrás
+    const cierra = b.ve && inCar() && d < 17 && mv > 5 && b.aton <= 0 && b.gol < 1;
+    if (cierra) { b.ld = TOQUE.lado(c, CAR, b.ld || (n ? 1 : -1)); [x, z] = TOQUE.cola(c, CAR, b.ld); } else b.ld = 0;
     const vm = b.ve ? Math.min(21.5, mv + 3.5 + d * 0.16) : 18.5 + goma;
     guia(b, x, z, d < 6.5 && mv < 1.5 ? 0 : b.ve ? vm : curva(tr, b.i, Math.abs(c.v), vm), dt, b.aton > 0 ? null : CAR);
     if (inCar() && b.gol <= 0 && CACOS.toca(c, CAR, 0.25)) {   // te da y se queda un momento atontado: ahí te puedes escapar
-      if (CACOS.choque(c, CAR) > 2.5) { b.gol = 3.4; b.aton = 1.5; c.v *= -0.15; } else if (mv > 2) c.v = Math.min(c.v, mv * 0.8);
+      if (CACOS.choque(c, CAR) > 2.5) { CACOS.dado(c); const mas = CAR.tq && CAR.tq.n < 3 && Math.random() < 0.5; b.gol = mas ? 0.7 : 3.4; b.aton = mas ? 0 : 1.2; c.v *= mas ? 0.85 : 0.6; } else if (mv > 2) c.v = Math.min(c.v, mv * 0.8);
     }
     if (inCar() && CACOS.toca(c, CAR, -0.1)) {   // que no se meta dentro
       const k = Math.hypot(c.x - CAR.x, c.z - CAR.z) || 1, X = c.x + (c.x - CAR.x) / k * 3 * dt, Z = c.z + (c.z - CAR.z) / k * 3 * dt;

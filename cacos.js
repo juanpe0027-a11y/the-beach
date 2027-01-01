@@ -42,7 +42,7 @@ const CACOS = (() => {
   }
   function pon(c, x, z, h) {
     dibuja1(c);
-    Object.assign(c, { x, z, h, vh: h, v: 0, st: 0, gas: 0, pit: 0, seat: 0, wh: 0, hb: 0, slip: 0, tgt: null, off: false, vu: null, sal: null, rx: 0,
+    Object.assign(c, { x, z, h, vh: h, v: 0, st: 0, gas: 0, pit: 0, seat: 0, wh: 0, hb: 0, slip: 0, tgt: null, off: false, vu: null, sal: null, rx: 0, tq: null,
       rzz: 0, quieto: null });
     const C = CAR;
     CAR = c; settleCar(-1); CAR = C;
@@ -210,13 +210,7 @@ const CACOS = (() => {
       say('¡CAMBIO!<small>' + (yo.i === 2 ? 'este escondite es el bueno' : 'ahí hay policía: a otro escondite') + '</small>', 'fall', 2.4);
       sfxThump(300, 0.3, 0.25);
     }
-    if (inCar() && yo.golpe <= 0) for (const p of P) if (p.c && toca(CAR, p.c) && choque(CAR, p.c) > 4) {   // me embisten: pierdo casi toda la carrerilla
-      yo.golpe = 1.5;
-      CAR.v *= 0.42;
-      chispas((CAR.x + p.c.x) / 2, (CAR.z + p.c.z) / 2);
-      say('¡TE HAN DADO!<small>no te pares</small>', 'fall', 1.2);
-      break;
-    }
+    for (const p of P) if (p.c && inCar() && toca(CAR, p.c) && choque(CAR, p.c) > 3) dado(p.c);
     if (d < 34) grita('', Math.random() < 0.6 ? 'pol-a-alto' : 'pol-b-alto', cerca);
     const pillado = d < (m.c ? CERCA : 3.2) && (m.c ? m.v < QUIETO : true) && yo.t > 6;
     yo.sin = pillado ? yo.sin + dt : Math.max(0, yo.sin - dt * 2);
@@ -231,6 +225,13 @@ const CACOS = (() => {
       todos();
     }
   }
+  function dado(c) {   // me embisten: el coche se me cruza (toque.js)
+    if (yo.golpe > 0 || !inCar()) return;
+    yo.golpe = 0.7;
+    if (!TOQUE.da(c, CAR)) CAR.v *= 0.42;
+    chispas((CAR.x + c.x) / 2, (CAR.z + c.z) / 2);
+    if (!CAR.tq || CAR.tq.n < 2) say('¡TE HAN DADO!<small>no te pares</small>', 'fall', 1.2);
+  }
   function todos() {   // ¿nos han cogido a todos? Lo dice el último
     if (yo.ya || D.bot && !D.mio) return;
     if (D.lista(1).every(p => p.id === NET.id ? yo.preso : p.pr === D.ronda)) { yo.ya = true; D.ganan(0); }
@@ -244,10 +245,10 @@ const CACOS = (() => {
     if (!q) return;
     const d = lejos(q, m);
     if (q.c && inCar() && yo.golpe <= 0 && toca(CAR, q.c) && choque(CAR, q.c) > 4) {
-      yo.golpe = 1.3;
+      yo.golpe = 0.7;
       chispas((CAR.x + q.c.x) / 2, (CAR.z + q.c.z) / 2);
       CACOBOT.golpe(q);
-      CAR.v *= 0.72;
+      CAR.v *= 0.85;
       say('¡LE HAS DADO!<small>que no arranque: tiene que estar parado un segundo</small>', 'clean', 1.4);
     }
     if (d < 30) grita('', Math.random() < 0.6 ? 'pol-a-alto' : 'pol-b-baja', m);
@@ -311,6 +312,6 @@ const CACOS = (() => {
   const rotulo = q => { const s = CACINE.letra(INTRO - q / 1000); return s ? `<small>${s}</small>` : ''; };
   return { TIPOS, INTRO, CINE, TOPE, L, vale, coche, salida, pon, empieza, acaba, final, quita, tick, trasFin, tras, dibuja, letrero, rotulo, columna, sir,
     polis, ladrones, toca, choque,
-    chispas, meta, escondites, cara: () => antes && antes.r, get on() { return on; }, get cine() { return cine; }, get fin() { return fin; },
+    chispas, dado, meta, escondites, cara: () => antes && antes.r, get on() { return on; }, get cine() { return cine; }, get fin() { return fin; },
       get yo() { return yo; }, get D() { return D; } };
 })();
