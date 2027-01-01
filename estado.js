@@ -109,6 +109,7 @@ function rodeaPilar(x, z) {
 function zoneName(x, z) {
   const on = R.state === 'walk' && groundC(x, z) >= G_.QUAY, off = Math.min(shoreZ(clamp(x, -2500, 1650)), 300) - z;
   { const e = ESPIGON.nombre(x, z); if (e) return e; }
+  if (window.__MON && MONTE.dentro(x, z)) return '';   // la montaña no se anuncia
   if (off > 1500 || x < -3600 || x > 3000) return 'MAR ABIERTO';
   if (off > 560) return 'EN MEDIO DE LA BAHÍA';
   if (enCampo(x, z, 5)) return 'CAMPO DE FÚTBOL';
