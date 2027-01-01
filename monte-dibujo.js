@@ -243,7 +243,7 @@ const MONTED = (() => {
       const u = i * PA - U, v = j * PA - V, dx = (h(i + 1, j) - h(i - 1, j)) / (2 * PA), dz = (h(i, j + 1) - h(i, j - 1)) / (2 * PA), l = Math.hypot(dx, 1, dz);
       p.set([u, h(i, j) - (fa ? 1.2 : 0), v], q);
       nn.set([-dx / l, 1 / l, -dz / l], q);
-      const d = Math.abs(MONTE.lejos(u, v)), w = d < 12 ? MONTE.ancho(MONTE.donde(u, v)) : 1;
+      const d0 = Math.abs(MONTE.lejos(u, v)), w = d0 < 12 ? MONTE.ancho(MONTE.donde(u, v)) : 1, d = Math.min(d0, MONTE.atajo(u, v) + w - 0.65);
       const pe = 1 - 1 / l, cla = ruido(u / 14, v / 14);
       // tierra roja de la senda y de los cortados · verde de la hierba · sombra de lo hondo
       t.set([clamp(1.15 - smooth(w * 0.75, w + 1, d) + smooth(0.14, 0.3, pe) * 0.34 + 0.34 * smooth(0.1, 0.8, cla), 0, 1.3), clamp(0.2 + 0.7 * ruido(u / 9 + 40, v / 9) + 0.3 * (1 - smooth(1, 4, d)), 0, 1), 0.86 + 0.14 * ruido(u / 3, v / 3)], q);
@@ -415,6 +415,7 @@ const MONTED = (() => {
     };
     // tumbada sobre el suelo: escala [ancho, alto, largo], hunde = cuánto asoma su centro
     const echa = (L, k, u, v, es, asoma, giro, tono, ladeo = 0.06, recta = 0) => {
+      if (es[0] > 0.13 && MONTE.atajo(u, v) < 0.55 + es[0]) return;   // el paso de al lado, limpio de piedra gorda
       QQ.setFromUnitVectors(UP, normal(u, v).lerp(UP, recta).normalize()).multiply(Q2.setFromEuler(EU.set(entre(-ladeo, ladeo), giro, entre(-ladeo, ladeo))));
       L.push([k, new T.Matrix4().compose(V3(u, alt(u, v) + asoma, v), QQ, V3(...es)), col.setHex(tono).multiplyScalar(entre(0.86, 1.1)).clone()]);
     };
@@ -447,7 +448,7 @@ const MONTED = (() => {
         if (Math.abs(MONTE.lejos(u, v)) > w * 0.8 + q) echa(c.bol, r() * BOL.length | 0, u, v, [q * entre(0.9, 1.4), q * entre(0.7, 1), q], q * 0.12, r() * 6, r() < 0.65 ? de(GRIS) : de(TEJA), 0.3);
       }
     }
-    for (const [s, a] of MONTE.BANCAL) {   // el muro de cada bancal, a los lados del paso, y lo que se ha caído de él
+    for (const [s, a, za] of MONTE.BANCAL) {   // el muro de cada bancal, a los lados del paso, y lo que se ha caído de él
       const c = caj[s / TR | 0], w = MONTE.ancho(s + 0.5);
       for (const k of [-1, 1]) for (let d = w + 0.1; d < w + 5;) {   // solo donde hay tierra que sujetar, y sin pasar de ella
         const e = entre(0.16, 0.34), D1 = k * (d + e * 0.5), [u0, v0] = lado(s + 1.9, D1), [u1, v1] = lado(s - 0.5, D1), y0 = alt(u0, v0), y1 = alt(u1, v1), roto = ruido(s + k * 7, d * 0.8) > 0.22;
@@ -459,8 +460,8 @@ const MONTED = (() => {
           y += g;
         }
       }
-      for (let i = 0, n = Q(170, 80); i < n; i++) {   // el montón de piedra partida, al pie y a un lado
-        const k = r() < 0.72 ? 1 : -1, d = k * (a > 1 ? -1 : 1) * (w * 0.75 + 2 * r() ** 1.3), [u, v] = lado(s + entre(0.9, 5.2), d), q = 0.05 + 0.13 * r() ** 2;
+      for (let i = 0, n = Q(170, 80); i < n * Math.min(1, a); i++) {   // el montón de piedra partida, al pie y a un lado
+        const d = (r() < 0.85 ? -za : za) * (w * 0.75 + 2 * r() ** 1.3), [u, v] = lado(s + entre(0.9, 5.2), d), q = 0.05 + 0.13 * r() ** 2;
         echa(c.chi, r() * CHI.length | 0, u, v, [q * entre(0.9, 1.7), q, q], q * entre(0.05, 0.6), r() * 6, r() < 0.6 ? de(TEJA) : de(GRIS), 0.6);
       }
     }
@@ -495,14 +496,14 @@ const MONTED = (() => {
     const mH = hojas(TX.mata), MAS = [mata(0, 4, 0.95), arbusto(), mata(2, 3, 0.9), mata(3, 2, 0.8)], mts = Array.from({ length: nB }, () => [[], [], [], []]), VER = [0xf0e8d2, 0xdad4b6, 0xf7e9cc, 0xcac8a8, 0xe6ddcb];
     for (let s = 1; s < MONTE.LARGO - 1; s += Q(0.055, 0.11)) {
       const w = MONTE.ancho(s), d = (r() < 0.5 ? -1 : 1) * (w + 0.22 + 13 * r() ** 1.5), [u, v] = lado(s, d), a = Math.abs(MONTE.lejos(u, v));
-      if (a < w + 0.12) continue;
+      if (a < w + 0.12 || MONTE.atajo(u, v) < 1.05) continue;
       const k = a < w + 0.8 ? (r() < 0.84 ? 2 : 0) : r() < 0.26 ? 0 : r() < 0.34 ? 1 : r() < 0.8 ? 2 : 3, e = [entre(0.6, 1.35), entre(0.7, 1.5) + (a > 2.6 && r() < 0.4 ? entre(0.6, 2) : 0), entre(0.3, 0.8), entre(0.5, 1.2)][k] * (a < w + 0.9 ? 0.62 : 1);
       M.compose(V3(u, alt(u, v) - 0.04, v), QQ.setFromEuler(EU.set(0, r() * 6, 0)), V3(e, e * entre(0.8, 1.15), e));
       mts[s / TR | 0][k].push([M.clone(), col.setHex(de(VER)).clone()]);
     }
     for (const t of MONTE.TRAMOS) if (t[1] === 'suelta') for (let s = t[2] + 4; s < Math.min(t[3], MONTE.LARGO) - 4; s += Q(0.5, 0.8)) {   // en los canchales, el matorral cierra la senda por los dos lados
       const k = r() < 0.5 ? -1 : 1, [u, v] = lado(s, k * (MONTE.ancho(s) + entre(1, 3.4))), a = Math.abs(MONTE.lejos(u, v)), e = clamp((a - MONTE.ancho(s)) * 1.5, 0.9, 2.9);
-      if (a < MONTE.ancho(s) + 0.8) continue;
+      if (a < MONTE.ancho(s) + 0.8 || MONTE.atajo(u, v) < 1.9) continue;
       M.compose(V3(u, alt(u, v) - 0.08, v), QQ.setFromEuler(EU.set(0, r() * 6, 0)), V3(e, e * entre(0.85, 1.1), e));
       mts[s / TR | 0][1].push([M.clone(), col.setHex(de(VER)).multiplyScalar(0.9).clone()]);
     }
@@ -538,7 +539,7 @@ const MONTED = (() => {
     };
     for (let v = -V + 3; v < V - 3; v += Q(3.5, 4.8)) for (let u = -U + 3; u < U - 3; u += Q(3.5, 4.8)) {
       const a = u + entre(-2, 2), b = v + entre(-2, 2), d = Math.abs(MONTE.lejos(a, b)), s = d < 9 ? MONTE.donde(a, b) : 99, den = ruido(a / 34 + 9, b / 34);
-      if (d < (d < 12 ? MONTE.ancho(MONTE.donde(a, b)) : 1) + 0.75 || s < 30 && d < 5 || r() > (d > 30 ? 0.34 : 0.7) + 0.34 * den) continue;   // claros y manchas espesas; en la salida, despejado
+      if (MONTE.atajo(a, b) < 1.35 || d < (d < 12 ? MONTE.ancho(MONTE.donde(a, b)) : 1) + 0.75 || s < 30 && d < 5 || r() > (d > 30 ? 0.34 : 0.7) + 0.34 * den) continue;   // claros y manchas espesas; en la salida, despejado
       planta(a, b);
     }
     for (const q of sitio.values()) {
