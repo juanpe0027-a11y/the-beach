@@ -28,6 +28,10 @@ Las lee cada Claude después de `git pull`, antes de empezar. Sirven para correg
 - **30-12-2026, siempre.** Surfear está ahora en `surfeo.js` (antes, al final de `olas.js`): turbo, salto con el botón, tubo del que se entra y se sale
   cuando se quiere, combo y «Otra ola». `olas.js` solo dibuja las olas. Todo lo que se dibuje nada más coger la ola ha de tener ya valor en `surfStart`.
 
+- **30-12-2026, siempre.** Dos cosas que en el Alto Horno dejaban al jugador sin manos y con la cara rota. `poseWalk` necesita todos los datos de `STILL`: usa
+  `const W = { ...STILL }` propio, no un `W_` de otro archivo. Y si pasas a alguien de `scene` a otra escena, llama a `FLU.entera(grupo)`: le devuelve el
+  cuerpo completo. Para quitar a otro jugador, `removeFromParent()`, que puede no estar en `scene`.
+
 ## Para el Claude de Leo
 
 Nada pendiente.

@@ -66,9 +66,9 @@ const HORNOG = (() => {
       h.b[n].attach(m);
     };
     if (w.casco) cose([[new T.SphereGeometry(0.128, 18, 9, 0, TAU, 0, PI * 0.52), w.casco, [0, 0, 0], [0, 0, 0], [0.98, 1, 1.14]], [new T.CylinderGeometry(0.15, 0.158, 0.012, 20), w.casco, [0, -0.004, 0.012], [0.04, 0, 0], [1, 1, 1.16]],
-      [new T.BoxGeometry(0.02, 0.012, 0.25), w.casco, [0, 0.127, 0]]], donde('Head').add(V3(0, 0.098, 0.014)), 'Head');
-    if (w.abrigo) {   // el abrigo de lona del fundidor, hasta media pierna, y sus gafas
-      cose([[new T.CylinderGeometry(0.185, 0.29, 0.62, 18, 1, true), 0xb9b2a2, [0, -0.3, 0], [0, 0, 0], [1, 1, 0.8]], [new T.CylinderGeometry(0.19, 0.19, 0.05, 18, 1, true), 0x4a3a2c, [0, 0.02, 0], [0, 0, 0], [1, 1, 0.8]]], donde('Hips').add(V3(0, 0.04, 0.005)), 'Hips', VD);
+      [new T.TorusGeometry(0.128, 0.009, 5, 18, PI), w.casco, [0, 0, 0], [0, PI / 2, 0], [1.14, 1, 1]]], donde('Head').add(V3(0, 0.098, 0.014)), 'Head');
+    if (w.abrigo) {   // el abrigo de lona del fundidor, hasta medio muslo (más largo, la pierna lo atraviesa al andar), y sus gafas
+      cose([[new T.CylinderGeometry(0.18, 0.3, 0.37, 18, 1, true), 0xb9b2a2, [0, -0.175, 0.02], [0, 0, 0], [1, 1, 1.2]], [new T.CylinderGeometry(0.19, 0.19, 0.05, 18, 1, true), 0x4a3a2c, [0, 0.02, 0], [0, 0, 0], [1, 1, 0.8]]], donde('Hips').add(V3(0, 0.04, 0.005)), 'Hips', VD);
       const y = GRD_FIT.ey;
       cose([-0.034, 0.034].map(x => [new T.CylinderGeometry(0.03, 0.03, 0.025, 14), 0x15161a, [x, 0, 0], [PI / 2, 0, 0]]).concat([[new T.BoxGeometry(0.17, 0.018, 0.012), 0x2c2722, [0, 0, -0.012]]]), donde('Head').add(V3(0, y, 0.112)), 'Head');
     }
@@ -102,6 +102,15 @@ const HORNOG = (() => {
   };
   function pose(f, h, t) {
     if (f.cede) return;   // le ha dejado el puesto a un jugador (horno-oficio.js)
+    if (f.turno && !f.hace) return;   // va a hacer un paso de la colada, sin su herramienta: anda como cualquiera
+    if (f.vuelve) {   // y vuelve a su sitio con ella en las manos, sin trabajar por el camino
+      if (!f.ap) return;
+      const largo = f.w.of === 'vara' || f.w.of === 'fogon';
+      if (largo) manos(0.12, 0.95, 0.34, -0.16, 1.06, 0.06);
+      else manos(0.16, 1.14, 0.3, -0.12, 0.8, 0.22);
+      empuna(f);
+      return;
+    }
     const s = Math.sin(t * 2.1 + f.n * 2), of = f.hace || f.w.of;
     if (of === 'vara' || of === 'fogon') {   // la mete, espera y la saca
       const k = smooth(-0.3, 0.5, Math.sin(t * 0.8 + f.n));
@@ -222,13 +231,18 @@ const HORNOG = (() => {
     for (const f of FIG) {
       const w = f.w;
       let y = 0;
+      f.vuelve = false;
       if (f.cede) {   // se aparta y mira cómo lo haces
         if (ve(f, O[0] + f.cede[0], O[2] + f.cede[1], 1.1, dt)) psTurn(f, Math.atan2(R.z - f.z, R.x - f.x), dt, 2.4);
         f.cr = 0;
       } else if (f.turno) {   // le toca un paso de la colada (horno-turno.js)
         if (ve(f, O[0] + f.turno[0], O[2] + f.turno[1], 1.5, dt)) psTurn(f, f.hace ? f.turno[2] : Math.atan2(R.z - f.z, R.x - f.x), dt, 2.6);
         f.cr = 0;
-      } else if (w.p && !w.q && w.of !== 'anda' && Math.hypot(f.x - O[0] - w.p[0], f.z - O[2] - w.p[1]) > 0.31) ve(f, O[0] + w.p[0], O[2] + w.p[1], 1.1, dt);   // y vuelve
+      } else if (w.p && !w.q && w.of !== 'anda' && Math.hypot(f.x - O[0] - w.p[0], f.z - O[2] - w.p[1]) > 0.31) {   // y vuelve
+        ve(f, O[0] + w.p[0], O[2] + w.p[1], 1.1, dt);
+        f.vuelve = true;
+        f.cr = 0;
+      }
       else if (w.of === 'carro') {
         const q = f.va > 0 ? w.q : w.p;
         // si estás en medio, espera a que te quites

@@ -15,6 +15,8 @@ const HORNO = (() => {
   const S = { on: false, f: 0, e: 0, t: 0, n: 0, cargas: 0, temp: 200, temple: 0, man: 0, barro: 0, cuch: 0, av: 0, coladas: 0, abierto: false,
     ci: null, tren: 140, hum: 0, pas: 0,
     hierro: 0.55, esc: 0.3, sil: [0.12, 0.12, 0.12], sk: 0, lado: 0, sube: false, sale: 0, hov: null, press: true, pe: true };
+  // CU: la postura del jugador aquí dentro, con todos sus datos: si falta alguno (carry, right), las manos no se dibujan. MANDO: agarrado al mando
+  const CU = { ...STILL }, MANDO = { w: { of: 'valvula' }, n: 0 };
   let H = null, ultimoPaso = 0;
   const aqui = () => [R.x - O[0], R.z - O[2]];
   // los pasos: título, qué hacer, dónde (metros desde el horno), qué pone en el botón, y si hay que mantenerlo apretado
@@ -62,7 +64,7 @@ const HORNO = (() => {
 #hud.horno :is(#mpEq, #bMic, #bArena, #map, #mapa, #mini, #wind) { display: none !important; }
 #hud.horno.hoAct #bJump { background: #b8391f; border-color: #ffd21f; }
 #hud.hoCine :is(#hoP, #hoVe, #stL, #stR, #bJump, #bExit) { opacity: 0; pointer-events: none; }
-@media (orientation: portrait) { #hoP { max-width: 88vw; width: max-content; top: calc(104px + env(safe-area-inset-top)); } }`;
+@media (orientation: portrait) { #hoP { max-width: 88vw; width: max-content; top: calc(120px + env(safe-area-inset-top)); } }`;
   document.head.append(css);
   const ent = document.createElement('button'), pan = document.createElement('div'), ver = document.createElement('button'),
     tel = document.createElement('div');
@@ -80,6 +82,7 @@ const HORNO = (() => {
     em: pan.querySelector('em'), s: pan.querySelector('s') };
   ent.addEventListener('click', () => entra());
   ver.addEventListener('click', () => {
+    ver.blur();   // si se queda elegido, el siguiente ENTER lo vuelve a pulsar
     S.abierto = !S.abierto;
     ver.classList.toggle('on', S.abierto);
     ver.textContent = S.abierto ? 'CERRAR EL HORNO' : 'VER POR DENTRO';
@@ -194,6 +197,7 @@ const HORNO = (() => {
         return;
       }
       H.sc.add(riderRoot);
+      FLU.entera(riderRoot);   // con el cuerpo entero, no con el de verlo de lejos
       Object.assign(R, { x: O[0] + PUERTA[0], z: O[2] + PUERTA[1] - 8.4, y: O[1], h: -PI / 2, v: 0 });
       hud.classList.add('horno');
       empieza();
@@ -204,13 +208,13 @@ const HORNO = (() => {
     }, 750);
   }
   function limpia() {   // lo que hay que devolver a su sitio, se salga como se salga
+    Object.assign(S, { on: false, ci: null });   // lo primero: sitio() lo mira para devolver a los demás a la playa
     calla(1.2);
     HORNOF.suelta();
     scene.add(riderRoot);
     for (const id in NET.peers) sitio(NET.peers[id]);
     hud.classList.remove('horno', 'hoAct', 'hoCine');
     if (S.abierto) ver.click();
-    Object.assign(S, { on: false, ci: null });
     qualVuelve();
     NET.sendT = 0;
   }
@@ -218,6 +222,7 @@ const HORNO = (() => {
     const D = S.por || D0, q = nearestSpot(D.x, D.z, canWalk, 30) || [D.x, D.z];
     Object.assign(R, { x: q[0], z: q[1], y: groundH(...q), v: 0, h: D.h });
     Object.assign(WK, { sp: 0, press: true, pe: true, look: null, cy: D.h, cp: 0.2, camT: 9 });
+    camera.position.set(R.x - Math.cos(D.h) * 4.6, R.y + 2.3, R.z - Math.sin(D.h) * 4.6);   // si no, viene volando desde la fábrica
   }
   function deja(ya) {
     if (!S.on) return;
@@ -253,7 +258,7 @@ const HORNO = (() => {
     HORNOT.libera();
     S.mio = false;
     Object.assign(S, { cargas: 0, temp: 200, temple: 0, barro: 0, cuch: 0, av: 0, tren: 140, hierro: 0.55, esc: 0.3, sk: 0, lado: 0, sube: false,
-      cal: 0.25, pas: 0, ac: false, pu: 0, fr: [0, 0], fe: [0, 0], q: -1, vis: false });
+      cal: 0.25, pas: 0, ac: false, pu: 0, fr: [0, 0], fe: [0, 0], q: -1, vis: false, auto: false });
     pasa(0);
     S.hice = 0;
     H.cuch.forEach(c => c.llena(0));
@@ -493,9 +498,13 @@ const HORNO = (() => {
       if (S.t > 9.6) for (const p of H.puertas) if (Math.random() < 0.35) chispas(32.8, 1.2, p.z + rnd(-1.2, 1.2), 1, 1.8, -1.6, 0);
       if (S.t > 14.6) {
         S.coladas++;
-        const todo = S.hice + (S.mio ? 1 : 0) > 6;
+        if (S.mio) {   // este paso no acaba en pasa(): se apunta aquí
+          S.hice++;
+          R.score += TERMINAL;
+        }
+        const todo = S.hice > 6;
         if (todo) R.score += ENTERA;
-        sirena(S.hice || S.mio ? 0.26 : 0.1);
+        sirena(S.hice ? 0.26 : 0.1);
         dice('¡COLADA TERMINADA!', 'con este hierro se hacían carriles, chapas, vigas y puentes' + (todo ? ` · +${ENTERA}` : ''), 5);
         const n = S.coladas;
         empieza();
@@ -578,6 +587,7 @@ const HORNO = (() => {
     const quiere = S.on && P.st && P.st.ho ? H && H.sc : scene;
     if (!quiere || V.inn.parent === quiere) return;
     quiere.add(V.inn);
+    FLU.entera(V.inn);
     if (V.label) quiere.add(V.label);
   };
   let nb = 0;
@@ -684,7 +694,7 @@ const HORNO = (() => {
         HORNOF.coge(q.of);
         return;
       }
-      else if (!q.man) {
+      else if (q.p && !q.man) {
         S.mio = true;
         pulsado();
       }
@@ -725,9 +735,10 @@ const HORNO = (() => {
   }
   function ponlo(t) {
     if (HUMAN) {
-      Object.assign(W_, { sp: WK.sp, gait: WK.gait, cr: HORNOF.on ? HORNOF.cr : S.ap ? 0.12 : 0.03 });
-      poseWalk(W_, HUMAN, 'kite', t);
-      HORNOF.pose(t);
+      Object.assign(CU, { sp: WK.sp, gait: WK.gait, cr: HORNOF.on ? HORNOF.cr : S.ap ? 0.12 : 0.03 });
+      poseWalk(CU, HUMAN, 'kite', t);
+      if (HORNOF.on) HORNOF.pose(t);
+      else if (S.ap) HORNOG.pose(MANDO, HUMAN, t);
     }
     riderRoot.position.set(R.x, R.y, R.z);
     riderRoot.rotation.set(0, -R.h, 0);

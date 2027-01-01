@@ -374,8 +374,8 @@ LA ESTELA DEL SURF: el agua blanca que deja la tabla por donde pasa y el abanico
 
 LAS OLAS QUE ROMPEN Y EL SURF. Cada ola empieza a romper en un sitio y la rotura corre por un solo lado, en paralelo a la playa: delante, la pared limpia; donde rompe, el labio que cae y hace el tubo; detrás, la espuma. El cuerpo de la ola es el del agua…
 
-- Ofrece: `SURF_VP` (6), `SURF_TB` (4), `wallY` (2), `W_` (1), `updateTubes` (1), `wallAt` (1)
-- Lo usan: efoil.js, surfeo.js, estado.js, pico.js, inicio.js, juego.js, viaje.js, gente.js, horno.js
+- Ofrece: `SURF_VP` (6), `SURF_TB` (4), `wallY` (2), `updateTubes` (1), `wallAt` (1)
+- Lo usan: efoil.js, surfeo.js, estado.js, pico.js, inicio.js, juego.js, viaje.js, gente.js
 - Depende de: escenario.js, viento.js, estado.js, camara.js, humano.js
 
 ## surfeo.js
@@ -398,8 +398,8 @@ LA BASE EN LA ARENA: aquí empieza el juego, a pie, con todo el material delante
 
 EL RESCATE: al coger la moto de agua aparece un círculo rojo en el mapa, cerca de la orilla (en Canet o en el Puerto, según la moto) y cada vez en un sitio. Es alguien que se ahoga: te acercas despacio, nada hasta la camilla y se sube (si llevas a otro detrás,…
 
-- Ofrece: `STILL` (22), `mixJ` (9), `saveJ` (9), `BANISTA` (5), `VIC` (4), `banBuild` (4), `vicDots` (3), `VCOL` (2), `VLOOK` (2), `poseSled` (2), `sledSeat` (2), `vicData` (2), `vicDrop` (2), `vicShow` (2), `BAN_P` (1), `VV` (1), `avisoR` (1), `poseHelp` (1), `updateRescue` (1), `vicAll` (1), `vicBuild` (1), `vicHud` (1), `vicId` (1), `vicQuien` (1)
-- Lo usan: jeep.js, moto.js, torre.js, puesto.js, salvamento.js, pantalan.js, policia.js, bar.js, nado.js, vallas.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, papel.js, material.js, mortales.js, minimapa.js, inicio.js, sala.js, juego.js, viaje.js, velero.js, pesca-tierra.js, futbol-figuras.js, tenis.js, voley.js, minigolf.js, basquet.js, camiseta.js, nave.js, ancla.js, tubos.js, bots.js, rescate-partida.js, rescate-luz.js, mejoras/mapa.js
+- Ofrece: `STILL` (23), `mixJ` (9), `saveJ` (9), `BANISTA` (5), `VIC` (4), `banBuild` (4), `vicDots` (3), `VCOL` (2), `VLOOK` (2), `poseSled` (2), `sledSeat` (2), `vicData` (2), `vicDrop` (2), `vicShow` (2), `BAN_P` (1), `VV` (1), `avisoR` (1), `poseHelp` (1), `updateRescue` (1), `vicAll` (1), `vicBuild` (1), `vicHud` (1), `vicId` (1), `vicQuien` (1)
+- Lo usan: jeep.js, moto.js, torre.js, puesto.js, salvamento.js, pantalan.js, policia.js, bar.js, nado.js, vallas.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, papel.js, material.js, mortales.js, minimapa.js, inicio.js, sala.js, juego.js, viaje.js, velero.js, pesca-tierra.js, futbol-figuras.js, tenis.js, voley.js, minigolf.js, basquet.js, camiseta.js, nave.js, ancla.js, tubos.js, bots.js, rescate-partida.js, rescate-luz.js, horno.js, mejoras/mapa.js
 - Depende de: escenario.js, material.js, rescate-partida.js, sala.js, moto.js, zodiac.js, salvamento.js, andar.js, viaje.js, humano.js, inicio.js, pelo.js, avioneta.js, jeep.js, estado.js, sonido.js, viento.js, postura.js, nado.js
 
 ## voces.js
@@ -1512,7 +1512,7 @@ EL ALTO HORNO, por dentro del año 1965. En el muelle de tierra adentro está la
 
 - Ofrece: `HORNO` (4)
 - Lo usan: sala.js, juego.js, horno-gente.js, muelle-tren.js
-- Depende de: horno-modelo.js, estado.js, muelle-tren.js, escenario.js, sonido.js, andar.js, partida.js, juego.js, guardia.js, material.js, sala.js, horno-oficio.js, viaje.js, horno-turno.js, horno-gente.js, controles.js, viento.js, olas.js, surf.js, humano.js, postura.js, camara.js, actividades.js
+- Depende de: horno-modelo.js, rescate.js, estado.js, muelle-tren.js, escenario.js, sonido.js, andar.js, partida.js, juego.js, guardia.js, material.js, mejoras/fluidez.js, sala.js, horno-oficio.js, viaje.js, horno-turno.js, horno-gente.js, controles.js, viento.js, surf.js, humano.js, postura.js, camara.js, actividades.js
 
 ## zodiac.js
 
@@ -1782,8 +1782,8 @@ LAS REJAS Y LAS REDES. Pieza de los gráficos nuevos: se carga detrás de planta
 
 FLUIDEZ: lo mismo en pantalla con menos trabajo. Se apaga con MAQ.pon(0), como el resto de las mejoras. 1. las piezas sueltas de la ciudad y la playa que nunca se mueven se juntan por material y por zona: cientos de órdenes de dibujo menos 2. lo que está…
 
-- Ofrece: `FLU` (2)
-- Lo usan: mejoras/lejanos.js, arranque.js
+- Ofrece: `FLU` (3)
+- Lo usan: horno.js, mejoras/lejanos.js, arranque.js
 - Depende de: escenario.js, tierra.js, mejoras/ligero.js, juego.js, minimapa.js, estado.js, mejoras/graficos.js
 
 ## mejoras/nitidez.js

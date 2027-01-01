@@ -185,7 +185,7 @@ function buildPeer(P) {
   const label = makeLabel(st.n || 'Rider'); scene.add(inn, label);   // al final: si algo falla antes, no se queda una figura suelta
   return { board, inn, bodyG, h, kite, lines, wing, label, key: [P.ch, !!RIDERS[P.ch], st.m, st.kb, st.fb, st.sb, st.w, st.n, st.kd].join('|') };
 }
-function dropPeerVis(P) { const V = P.vis; if (!V) return; if (window.__TW) __TW.drop(V); scene.remove(V.inn, V.label); if (V.kite) scene.remove(V.kite, V.lines); P.vis = null; }
+function dropPeerVis(P) { const V = P.vis; if (!V) return; if (window.__TW) __TW.drop(V); V.inn.removeFromParent(); V.label?.removeFromParent(); if (V.kite) scene.remove(V.kite, V.lines); P.vis = null; }
 // la postura de otro jugador: la misma que la nuestra, calculada con sus datos (y dejando la nuestra como estaba)
 function posePeer(V, st, t) {
   const sv = { yaw: R.yaw, power: R.power, v: R.v, charge: R.charge, state: R.state, air: R.air, surge: R.surge, surf: R.surf, pad: R.pad, padK: R.padK, padS: R.padS, sw: R.sw }, pp = PADDLE.position.clone(), pq = PADDLE.quaternion.clone(), sm = GAME.mode, sw = WK.mix;
@@ -246,8 +246,15 @@ function toCrew(quiet) {
   if (!l.length) { if (!quiet) say('NO HAY NADIE MÁS<small>pasa el enlace y entrad a la vez</small>', 'info', 2); return; }
   NET.crewI = ((NET.crewI || 0) + 1) % l.length;
   if (window.__HOR && (l[NET.crewI].st.ho || HORNO.S.on)) {   // está en el Alto Horno, o lo estás tú
-    if (l[NET.crewI].st.ho && !HORNO.S.on) HORNO.entra();
-    return;
+    if (l[NET.crewI].st.ho) {
+      if (HORNO.S.on) return;
+      HORNO.entra();
+      if (HORNO.S.on) return;
+      HORNO.llega();   // solo se entra a pie: a la puerta, y dentro
+      HORNO.entra();
+      return;
+    }
+    HORNO.deja(true);   // está fuera: primero se sale, y luego se va con él
   }
   { const Q = l[NET.crewI].st; if (Q.s === 3) { if (WK.ph === 'free') { R.x = Q.x + 1.5; R.z = Q.z + 1.5; for (let k = 0; k < 20 && !canWalk(R.x, R.z); k++) { R.x = Q.x + Math.cos(k) * (1.5 + k * 0.4); R.z = Q.z + Math.sin(k) * (1.5 + k * 0.4); } WK.look = null; } else if (R.state !== 'walk') toBeach(Q.x); say('CON ' + esc(Q.n || 'RIDER').toUpperCase(), 'info', 1.6); return; } }
   walkOff(); const P = l[NET.crewI], F = WIND.F, phi = Math.atan2(F.z, F.x);

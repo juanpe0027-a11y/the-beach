@@ -86,8 +86,15 @@ const FLU = (() => {
     const G = new T.BufferGeometry(); for (const k in g.attributes) G.setAttribute(k, g.attributes[k]); G.setIndex(new T.BufferAttribute(n > 65535 ? new Uint32Array(L) : new Uint16Array(L), 1)); G.boundingSphere = g.boundingSphere; G.boundingBox = g.boundingBox; return G;
   }
   const suelta1 = (o, q) => { if (q.lg && o.geometry === q.lg) o.geometry = q.g; q.lg = null; q.n = 0; if (q.oc) { o.layers.mask = 1; q.oc = false; } };
+  // quien deja la playa (al Alto Horno, por ejemplo) recupera antes su cuerpo entero: si no, se quedaba con el ligero, y sin ojos, para siempre
+  const entera = raiz => raiz.traverse(o => {
+    const q = figuras.get(o);
+    if (!q) return;
+    suelta1(o, q);
+    figuras.delete(o);
+  });
   function gente() {
-    const t = performance.now(); if (t - tg > 3000) { tg = t; scene.traverse(o => { if (o.isSkinnedMesh && o.onBeforeRender === O3.onBeforeRender && !figuras.has(o) && o.layers.mask === 1 && o.geometry.index && o.skeleton) figuras.set(o, { g: o.geometry, n: 0, lg: null, oc: false }); }); for (const [o] of figuras) { let q = o; while (q.parent) q = q.parent; if (q !== scene) figuras.delete(o); } }
+    const t = performance.now(); if (t - tg > 3000) { tg = t; scene.traverse(o => { if (o.isSkinnedMesh && o.onBeforeRender === O3.onBeforeRender && !figuras.has(o) && o.layers.mask === 1 && o.geometry.index && o.skeleton) figuras.set(o, { g: o.geometry, n: 0, lg: null, oc: false }); }); for (const [o] of figuras) { let q = o; while (q.parent) q = q.parent; if (q !== scene) { suelta1(o, figuras.get(o)); figuras.delete(o); } } }
     hacer = 1; let i = 0; vg = (vg + 1) % 8; for (const [o, q] of figuras) {
       if (i++ % 8 !== vg) continue; if (o.geometry !== q.g && o.geometry !== q.lg) { q.g = o.geometry; q.n = 0; q.lg = null; } if (!veo(o)) continue;
       const e = o.skeleton.bones[0].matrixWorld.elements, d = Math.hypot(e[12] - ojo.x, e[13] - ojo.y, e[14] - ojo.z), f = FUERA[[].concat(o.material)[0].name];
@@ -124,5 +131,5 @@ const FLU = (() => {
   MAQ.al(n => { si = n > 0; med = deuda = 0; pon(); });
   let veces = 0; const id = setInterval(() => { if (GAME.running && veces) { clearInterval(id); return; } if (document.readyState !== 'complete') return; junta(); if (++veces > 4) clearInterval(id); }, 2500);
   const pronto = () => { junta(); veces = 1; };   // antes de la primera imagen (arranque.js): si no, el parón llegaba ya jugando
-  MAQ.info.fluidez = info; return { pronto, info, piezas, bloques, junta, gente, figuras, CERCA, solo: n => { si = n > 0; med = deuda = 0; pon(); } };   // solo(0): apaga esto y deja el resto de las mejoras
+  MAQ.info.fluidez = info; return { pronto, info, piezas, bloques, junta, gente, entera, figuras, CERCA, solo: n => { si = n > 0; med = deuda = 0; pon(); } };   // solo(0): apaga esto y deja el resto de las mejoras
 })();
