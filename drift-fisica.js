@@ -5,7 +5,7 @@
 //    · al acelerar el peso se va atrás y al frenar, delante: levantar el gas o tocar el freno al entrar también suelta la cola
 //    · las ruedas de delante se van solas hacia donde corre el coche (contravolante), como cuando sueltas el volante; tu dedo se suma a eso
 //    · con la ayuda (m.dr) va RECTO si no guías y se cruza solo si tú giras: cuanto más dedo, más ángulo, siempre hacia donde mandas. Al soltar se
-//      endereza él, y al cambiar de curva pasa de un lado al otro con su peso, no de golpe. En la calle (m.calle) se cruza poco, salvo con el freno de mano
+//      endereza él, poco a poco, y al cambiar de curva pasa de un lado al otro con su peso, no de golpe. En la calle (m.calle) se cruza poco, salvo con el freno de mano
 //    · con mucho ángulo el motor se corta un poco: es la única ayuda, para que un pulgar en el gas no acabe siempre en trompo
 //  No dibuja nada ni conoce el circuito: jeep.js le pasa los mandos y él deja en el coche su velocidad (v, vh), su rumbo (h) y su giro (dw).
 //  Metros, segundos, kilos y newtons. Positivo, a la derecha.
@@ -44,9 +44,11 @@ const DRFIS = (() => {
       const k = u > 0 ? (m.dr || 0) * sua(2.5, 6, V) : 0;
       if (k > 0) {   // an: el ángulo que se busca, según lo que giras; lat: lo que tira hacia ese lado. Los dos tardan, que el coche pesa
         const A = Math.min((m.mano ? 9.6 : 8.6) * m.mu, V * V / 6), g = Math.atan2(-l, u), tx = x / V, tz = z / V, li = 1240 / K.m;
-        D.lat = (D.lat || 0) + (m.ix * A - (D.lat || 0)) * lim(q * 5.5 * li, 0, 1);
+        // al soltar el dedo no se endereza de golpe: sigue un poco la curva y la va abriendo. Si giras al otro lado, responde como siempre
+        const suel = (1 - sua(0.05, 0.5, m.ix * Math.sign(D.an || 0))) * (1 - sua(0.05, 0.35, -m.ix * Math.sign(D.an || 0))) * (m.calle ? 0.4 : 1);
+        D.lat = (D.lat || 0) + (m.ix * A - (D.lat || 0)) * lim(q * (5.5 - 3.2 * suel) * li, 0, 1);
         const an = Math.sign(m.ix) * sua(0.1, m.mano ? 0.5 : 0.75, Math.abs(m.ix)) * ((m.calle ? 0.16 : 0.74) + (m.mano ? 0.52 : 0)) * (m.gas || m.mano ? 1 : 0.6) * sua(3, 9, V);
-        D.an = (D.an || 0) + (an - (D.an || 0)) * lim(q * (m.mano ? 7 : 4.6) * li, 0, 1);   // el freno de mano saca el culo antes y más
+        D.an = (D.an || 0) + (an - (D.an || 0)) * lim(q * (m.mano ? 7 : 4.6 - 2.6 * suel) * li, 0, 1);   // el freno de mano saca el culo antes y más
         const at = ex * tx + ez * tz + 1.6 * k * m.gas * (1 - sua(15, 23, V)), ap = (-ex * tz + ez * tx) * (1 - 0.9 * k) + D.lat * 0.9 * k;
         ex = at * tx - ap * tz;
         ez = at * tz + ap * tx;
