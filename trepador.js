@@ -13,7 +13,7 @@ const TREPA = (() => {
   const K = { n: 'TODOTERRENO', art: 'EL', roca: true, l: 2.3, w: 0.97, ax: AX, tk: TK, r: RAD, seat: [-0.06, 0.5, -0.4], door: [0.15, 1.5], vm: [17, 5, 12], ac: 4.4, eng: 'rally' };
   // el escarabajo tiene otras medidas: más ancho de ruedas, más altas y la panza más arriba. ojo: desde dónde mira el que conduce; morro: el cabrestante
   const K2 = { ...K, n: 'ESCARABAJO', l: 2.05, w: 1, ax: ESCARA.AX, tk: ESCARA.TK, r: ESCARA.RAD, seat: [-0.2, 0.58, -0.31], door: [-0.05, 1.5], panza: 0.7, ojo: [-0.08, 1.77, -0.31], morro: [1.86, 0.95, 0] };
-  const REDU = 1.7, LARGA = 5.5, VUELCA = 0.8, TREPAX = 1.25;   // m/s en las rocas con la corta y con la larga, y lo que aguanta tumbado y de morro
+  const REDU = 1.7, LARGA = 5.5, VUELCA = 1.35, TREPAX = 1.6, AGUANTA = 0.6;   // m/s con la corta y con la larga; la pendiente que aguanta tumbado (53°) y de morro (58°), y los segundos
   // lo alto de lo que se pisa ahí: el suelo o la piedra de la escollera que haya encima
   const alto = (x, z) => Math.max(groundH(x, z), ESPIGON.piedra(x, z));
   // ¿hay piedras de una escollera debajo del coche o justo delante?
@@ -312,11 +312,11 @@ const TREPA = (() => {
       sfxThump(62, 0.25, 0.2);
     }
     // se tumba si las ruedas quedan demasiado de lado o de pie; con carrerilla, antes. Tirando del cable aguanta mucho más
-    const con = W.on && c.gas > 0, VU = con ? 1.3 : VUELCA - Math.abs(c.v) * 0.03, TX = con ? 9 : TREPAX;
+    const con = W.on && c.gas > 0, VU = con ? 1.9 : VUELCA - Math.abs(c.v) * 0.03, TX = con ? 9 : TREPAX;
     const mal = Math.abs(P.r) > VU ? 1 : Math.abs(P.p) > TX ? 2 : 0;
     M.av = Math.max(0, M.av);
     M.mal = mal && Math.abs(c.v) > 0.2 && !M.av ? (M.mal || 0) + dt : 0;
-    if (M.mal > 0.22) {
+    if (M.mal > AGUANTA) {
       tumba(c, mal, P);
       return;
     }
