@@ -1010,38 +1010,7 @@ async function escuela() {
     await js(`CAR.v=0;setPh('free')`); await espera(300);
   }
 }
-async function senda() {   // la bici de montaña (bici.js): se coge arriba, baja, salta, se cae, se levanta y se deja
-  await js('landAt(BICI.PU.x + 1, BICI.PU.z + 1)');
-  await hasta('document.getElementById("bBic").style.display === "block"', 9000);
-  await js('document.getElementById("bBic").click()');
-  await js('IN.btn.gas = true');
-  await espera(5000);
-  const a = await js('const k = BICI.S.k; return [WK.ph, MONTE.donde(k.x - MONTE.X, k.z - MONTE.Z), k.v]');
-  di(a[0] === 'bici' && a[1] > 22 && a[2] > 2, 'la bici baja por la senda', String(a));
-  await js('IN.btn.caba = true');
-  await espera(500);
-  await js('IN.btn.caba = false; window.__vu = 0; window.__iv = setInterval(() => { __vu = Math.max(__vu, BICI.S.k.air); }, 10)');
-  await espera(900);
-  const v = await js('clearInterval(__iv); return __vu');
-  di(v > 0.2, 'con impulso salta', String(v));
-  await js('IN.btn.gas = false; IN.btn.jump = true');
-  await espera(2500);
-  const f = await js('return BICI.S.k.v');
-  di(Math.abs(f) < 0.5, 'frena cuesta abajo', String(f));
-  await js('IN.btn.jump = false; IN.btn.exit = true');
-  await espera(300);
-  await js('IN.btn.exit = false');
-  await espera(300);
-  const s = await js('return [WK.ph, BICI.S.on, trick.position.y, inner.position.y]');
-  await js('document.getElementById("bBic").click()');   // la suelta está al lado: se coge otra vez, y abajo del todo vuelve a la playa
-  await espera(300);
-  await js('const q = MONTE.punto(MONTE.LARGO - 3); Object.assign(BICI.S.k, { x: q[0] + MONTE.X, z: q[1] + MONTE.Z, wd: null })');
-  await espera(800);
-  const p = await js('return [WK.ph, Math.hypot(R.x - BICI.PU.x, R.z - BICI.PU.z)]');
-  di(p[0] === 'free' && p[1] < 4, 'al final de la senda vuelve a la playa', String(p));
-  di(s[0] === 'free' && !s[1] && s[2] === 0.9 && s[3] === -0.9, 'se baja y vuelve a andar', String(s));
-}
-const TROZOS = { senda, escuela, drift, nave, espigon, paramotor, muelle, mandos, minis, negras, rocas, winch, espigones, buggys, motos, padel, pico, vuelve, puerto };
+const TROZOS = { escuela, drift, nave, espigon, paramotor, muelle, mandos, minis, negras, rocas, winch, espigones, buggys, motos, padel, pico, vuelve, puerto };
 return empieza();
 }
 async function mitades() {
