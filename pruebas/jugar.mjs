@@ -961,12 +961,12 @@ async function drift() {
   await espera(1500);
   const rec = await js(`return [Math.abs(CAR.df.be),Math.abs(angDiff(CAR.vh,__h0))]`); di(rec[0] < 0.03 && rec[1] < 0.03, 'con el gas a fondo y sin girar va recto', rec.map(v => v.toFixed(3)).join());
   await js(`IN.L.x=.9`); await espera(450);
-  const g1 = await js('return CAR.df.be'); await js('IN.L.x=0'); await espera(300); const gm = await js('return CAR.df.be'); await espera(1600);
+  const g1 = await js('return CAR.df.be'); await js('IN.L.x=0'); await espera(450); const gm = await js('return CAR.df.be'), rs = await js('return CAR.st'); await espera(2750);
   const g2 = await js('return CAR.df.be'); await js('IN.R.gas=false;CAR.v=0');
   await js(`IN.R.gas=true;IN.L.x=.9;{const q=DRPISTA.enEje(-58,0);Object.assign(CAR,{x:q[0],z:q[1],h:__h0,vh:__h0,v:9,dw:0})}`); await espera(450); const sin = await js('return CAR.df.be');
   await js(`{const q=DRPISTA.enEje(-58,0);Object.assign(CAR,{x:q[0],z:q[1],h:__h0,vh:__h0,v:9,dw:0});CAR.df=null;IN.btn.mano=true}`); await espera(450); const con = await js('return CAR.df.be');
   await js('IN.btn.mano=IN.R.gas=false;IN.L.x=0;CAR.v=0'); di(con > sin + 0.12, 'con el freno de mano se va más de atrás', [sin, con].map(v => v.toFixed(2)).join());
-  di(g1 > 0.25 && gm > g1 * 0.5 && Math.abs(g2) < 0.08, 'al girar se cruza y al soltar sigue un poco y se endereza', [g1, gm, g2].map(v => v.toFixed(2)).join());
+  di(g1 > 0.25 && gm > 0.4 && gm < 0.8 && Math.abs(rs) < 0.1 && Math.abs(g2) < 0.1, 'al soltar aguanta cruzado, sin contravolante solo, y luego se endereza', [g1, gm, rs, g2].map(v => v.toFixed(2)).join());
   // un piloto con los mandos de verdad da la vuelta
   await js(`window.__hy=[99,-9];window.__cz=[];window.__pi=setInterval(()=>{const C=DRIFT.C,q=C.donde(CAR.x,CAR.z);if(!q||DRIFT.S.f!==2){IN.R.gas=IN.btn.jump=false;IN.L.x=0;return}
     const v=Math.abs(CAR.v),i=k=>((Math.floor((q[0]+k)/C.PASO))%C.M+C.M)%C.M,j=i(4+v*.55),dir=Math.atan2(C.SZ[j]-CAR.z,C.SX[j]-CAR.x);let vm=99;
