@@ -537,6 +537,59 @@ async function papeles() {
   di(await A.hasta('SOCO.V[0].s===2', 9000) && await B.hasta('SOCO.V[0].s===2&&!PARTIDA.gana', 5000), 'con la camilla en la marca, uno a salvo y falta otro'); await A.js('IN.kb.KeyW=false'); await espera(1200); await FOTO(A, 'uno');
   di(!A.errores.length && !B.errores.length, 'los papeles, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
 }
+// POLIS Y CACOS (cacos.js): Ana es poli y Beto caco. Ven el atraco, cada uno sale con lo que ha elegido, lo paran y queda detenido; luego, otra en la que llega
+const PILLA = `(c=>Object.assign(CAR,{x:c.x-Math.cos(c.h)*(c.K.l+CAR.K.l+1),z:c.z-Math.sin(c.h)*(c.K.l+CAR.K.l+1),h:c.h,vh:c.h,v:0}))(CACOS.ladrones()[0].c)`;
+const A_LISTO = async L => { for (const p of L) { await p.hasta(`document.querySelector('[data-p="listo"]:not([disabled])')`, 20000); await PUL(p, 'listo'); } };
+async function cacos() {
+  await denuevo([[A, 'Ana'], [B, 'Beto']]);
+  await crea('cacos', 2);
+  await B.js(`location.search='?partida='+${JSON.stringify(await A.js('return PARTIDA.id'))}`);
+  if (!await B.hasta(EN_SALA, 90000)) throw new Error('Beto no entra');
+  await PUL(B, 'vale');
+  for (const [p, v] of [[A, 'b'], [B, 'n']]) { await p.hasta("document.querySelector('.paV')", 20000); await PUL(p, 've', v); }
+  await A_LISTO([A, B]); await FOTO(A, 'sala-cacos2');
+  const suyo = await A.js('return CACOS.cara()||RIDER_NAME');
+  await A.hasta(`document.querySelector('[data-p="empieza"]:not([disabled])')`, 9000); await PUL(A, 'empieza');
+  di(await A.hasta("CACOS.cine==='intro'", 20000) && await B.hasta("CACOS.cine==='intro'", 9000), 'los dos ven el atraco');
+  await A.hasta('CACINE.letra(CACOS.INTRO-(PARTIDA.salida-Date.now()-MIC.off)/1000).includes("atraco")', 12000); await FOTO(A, 'atraco');
+  di(await A.hasta('CACOS.yo.t>0.5', 30000) && await B.hasta('CACOS.yo.t>0.5', 9000), 'cuenta atrás y a correr');
+  di(await A.js("return CAR.tipo==='b'&&CAR.cac==='poli'&&RIDER_NAME==='bruno'") && await B.js("return CAR.tipo==='n'&&CAR.cac==='caco'&&RIDER_NAME==='caco'"), 'cada uno, en lo que ha elegido y vestido de lo suyo');
+  di(await A.hasta('CACOS.ladrones()[0]&&CACOS.ladrones()[0].c&&CACOS.ladrones()[0].c.ya', 9000) && await B.hasta('CACOS.polis()[0]&&CACOS.polis()[0].c', 9000), 'se ven el uno al otro');
+  await A.hasta('CACOS.yo.t>3.5', 9000); await A.js(PILLA); await espera(900); await FOTO(A, 'caco-visto'); await FOTO(B, 'poli-detras');   // los polis salen tres segundos después
+  di(await B.hasta('CACOS.yo.preso||PARTIDA.gana', 12000) && await A.hasta('PARTIDA.gana&&PARTIDA.gana.e===0', 9000) && await B.hasta('PARTIDA.gana&&PARTIDA.gana.e===0', 9000), 'parado un segundo con un poli al lado: detenido, y ganan los polis',
+    JSON.stringify(await B.js('return [CACOS.yo.t,CACOS.yo.sin,CAR.v,CACOS.polis().map(p=>[p.x-R.x,p.z-R.z])]')));
+  await espera(3900); await FOTO(A, 'esposado-a'); await FOTO(B, 'esposado-b');
+  await PUL(A, 'otra'); await PUL(B, 'otra');
+  di(await A.js('return RIDER_NAME') === suyo && await A.js("return !CACOS.cine&&!window.__freeCam&&localStorage.getItem('kite-rider')") === suyo, 'al acabar, cada uno vuelve a ser quien era');
+  await espera(600); await A_LISTO([A, B]);
+  await A.hasta(`document.querySelector('[data-p="empieza"]:not([disabled])')`, 9000); await PUL(A, 'empieza');
+  di(await B.hasta('CACOS.on&&PARTIDA.C.r===2&&CACOS.yo.t>0.3', 45000), 'otra partida');
+  for (let i = 0; i < 3; i++) {
+    await B.js('const [x,z]=CACOS.meta();Object.assign(CAR,{x,z,v:0})'); if (i < 2) await B.hasta('CACOS.yo.i===' + (i + 1), 6000);
+  }
+  di(await B.hasta('PARTIDA.gana&&PARTIDA.gana.e===1', 9000) && await A.hasta("PARTIDA.gana&&PARTIDA.gana.e===1&&CACINE.modo==='botin'", 9000), 'le cambian dos veces de escondite y en el tercero gana');
+  await espera(2500); await FOTO(A, 'botin-a');
+  di(!A.errores.length && !B.errores.length, 'polis y cacos, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
+}
+// y contra la máquina: Ana de poli embiste al caco hasta pararlo, mientras Beto, de caco, se queda quieto y lo cogen
+async function cacobot() {
+  await denuevo([[A, 'Ana'], [B, 'Beto']]);
+  for (const [p, e] of [[A, 0], [B, 1]]) {
+    await p.js("$('iPart').children[0].click()"); await PUL(p, 'j', 'cacos'); await PUL(p, 'nj', 2); await PUL(p, 'crea');
+    if (!await p.hasta(EN_SALA, 90000)) throw new Error('no se crea la partida');
+    await PUL(p, 'vale'); await p.hasta("document.querySelector('.paV')", 20000);
+    if (e) { await PUL(p, 'eq', 1); await p.hasta('PARTIDA.reparto().L[1].length', 9000); await espera(1200); }
+    await PUL(p, 'conBot');
+  }
+  await A.hasta('CACOS.on&&CACOS.yo.t>4', 60000);
+  di(await A.hasta('Math.hypot(CACOBOT.L[0].c.x+1141,CACOBOT.L[0].c.z-424)>90', 25000), 'el caco de la máquina huye');
+  await A.js(`window.__k=setInterval(()=>{if(!CACOS.on)return;const c=CACOBOT.L[0].c,d=Math.hypot(c.x-CAR.x,c.z-CAR.z);
+    if(d>12)Object.assign(CAR,{x:c.x-Math.cos(c.h)*9,z:c.z-Math.sin(c.h)*9,h:c.h,vh:c.h,v:c.v+6});CAR.h=CAR.vh=Math.atan2(c.z-CAR.z,c.x-CAR.x);CAR.v=Math.max(CAR.v,Math.min(d*2,Math.abs(c.v)+7))},30)`);
+  di(await B.hasta('CACOBOT.L.length===2&&PARTIDA.gana&&PARTIDA.gana.e===0', 60000), 'los polis de la máquina cogen al que se queda quieto', JSON.stringify(await B.js('return CACOBOT.L.map(b=>[b.c.x|0,b.c.z|0])')));
+  di(await A.hasta('PARTIDA.gana&&PARTIDA.gana.e===0', 60000), 'a embestidas, el caco se para y queda detenido', JSON.stringify(await A.js('return [CACOS.yo.t,CACOBOT.L.map(b=>[b.n,b.c.v,b.sin])]')));
+  await A.js('clearInterval(__k)');
+  di(!A.errores.length && !B.errores.length, 'contra la máquina, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
+}
 // CONTRA UN BOT (bots.js): Ana, sola, en los dos juegos. No hace nada y el bot tiene que ganar por sí mismo
 async function bots() {
   await denuevo([[A, 'Ana']]);
@@ -614,7 +667,7 @@ async function partida() {
   di(!A.errores.length && !B.errores.length, 'la partida, sin errores', [...A.unicos(), ...B.unicos()].join(' · '));
 }
 
-try { await juegan(); if (toca('partida') && !vieja) await partida(); if (toca('rescate') && !vieja) await rescate(); if (toca('papeles') && !vieja) await papeles(); if (toca('bots') && !vieja) await bots(); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
+try { await juegan(); if (toca('partida') && !vieja) await partida(); if (toca('rescate') && !vieja) await rescate(); if (toca('papeles') && !vieja) await papeles(); if (toca('bots') && !vieja) await bots(); if (toca('cacos') && !vieja) await cacos(); if (toca('cacobot') && !vieja) await cacobot(); } catch (e) { di(false, 'la prueba se ha parado', e.message.split('\n')[0]); }
 console.log(`\n${cuantosFallos() ? 'HAY FALLOS: no lo publiques así' : 'TODO BIEN'}`);
 await chrome.cierra(); nuevo.cierra(); if (otro !== nuevo) otro.cierra(); if (vieja) try { rmSync(vieja, { recursive: true, force: true }); } catch { /* Windows aún lo tiene cogido */ }
 process.exit(cuantosFallos() ? 1 : 0);

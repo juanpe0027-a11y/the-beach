@@ -272,7 +272,7 @@ const VID = (() => {
     barra();
   }
   function show(dt, t) { armas(); for (const c of PV.flat()) c.m.lamp.emissiveIntensity = c.who || CAR === c && inCar() ? Math.sin(t * (V.sir ? 17 : 8)) > 0 ? 3 : 0.2 : 0.15; for (const c of PV) if (c[0].m.doors) { const k = c[0], ab = CAR === k && (WK.ph === 'sit' && k.seat < 0.75 || WK.ph === 'off'); k.m.doors.forEach((o, i) => { const s = i ? 1 : -1; o.rotation.y = lerp(o.rotation.y, ab && s === k.side ? -s * 1.15 : 0, clamp(dt * 8, 0, 1)); }); } }
-  const patrulla = () => WK.ph === 'drive' && !!(CAR.papel || rol() === 'poli' && (CAR.pol || CAR.ctl));
+  const patrulla = () => WK.ph === 'drive' && !!(CAR.papel || CAR.cac === 'poli' || rol() === 'poli' && (CAR.pol || CAR.ctl));
   // ---- la barra de vida, los objetos y la sirena
   let ant = ''; function barra() {
     const on = R.state === 'walk', q = [on, Math.round(V.v), V.inv.length, patrulla(), V.sir, V.fx > 0].join(); if (q === ant) return; ant = q; el('vid').style.display = on ? 'flex' : 'none'; const b = el('vidB'); b.style.width = V.v + '%'; b.style.background = V.v > 60 ? '#7bd84a' : V.v > 30 ? '#ffb52e' : '#ff4a3d'; el('vid').classList.toggle('golpe', V.fx > 0); el('bObj').hidden = !V.inv.length; el('bSir').hidden = !patrulla(); if (!patrulla()) V.sir = false; el('bSir').classList.toggle('on', V.sir); if (!on) el('objs').hidden = true;
@@ -284,7 +284,7 @@ const VID = (() => {
   let ab = null; const abre = () => { ab = [rol(), delPuerto(), V.sal]; }, nuevo = () => !!ab && !!rol() && (rol() !== ab[0] || delPuerto() !== ab[1] || V.sal !== ab[2]);
   function menu() { if (typeof goTxt === 'function' && ab) goTxt(); const r = rol(), d = el('salida'); d.hidden = r !== 'soc'; if (!r) return; const t = ['Torre', 'Posta']; d.querySelectorAll('button').forEach((b, i) => { b.textContent = t[i]; b.classList.toggle('sel', i === (V.sal ? 1 : 0)); }); el('riderSub').hidden = false; el('riderSub').textContent = r === 'poli' ? 'Policía de ' + (delPuerto() ? 'Puerto City' : 'Canet City') : 'Socorrista de ' + (delPuerto() ? 'Puerto City' : 'Canet City'); }
   el('salida').querySelectorAll('button').forEach((b, i) => b.onclick = () => { V.sal = i; try { localStorage.setItem('kite-sal', i); } catch (e) {} menu(); });
-  const sir = () => V.sir && patrulla() ? { cars: [CAR] } : null, puede = c => !c.papel;
+  const sir = () => V.sir && patrulla() ? { cars: [CAR] } : null, puede = c => !c.papel && !c.cac;
   return { V, OB, abre, nuevo, PV, MED, rol, sale, torre, dano, cae, quieto, manos, pose, npc, limpia, tumba, levanta, verbo, fuera, conCoche, actua, golpe, toque, mePegan, oye, coge, empuna, tick, show, menu, sir, puede, NOM, caja, renace, puestos, sitios: () => SIT, get k() { return V.k; }, kind, vista: () => Math.round(V.v) };
 })();
 window.__VID = VID;

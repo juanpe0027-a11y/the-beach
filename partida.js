@@ -1,19 +1,21 @@
 'use strict';
 // =====================================================================================
 //  LAS PARTIDAS: crear una con su nombre y cuántos entran (de 2 a 8: los equipos se hacen solos, por orden de llegada), entrar en las que hay abiertas o con un enlace, y jugar.
-//  Dos juegos: EL ÁNFORA (anfora.js), escondida en el fondo del mar, y EL RESCATE (rescate-partida.js), con la avioneta que cae al agua.
+//  Tres juegos: EL ÁNFORA (anfora.js), escondida en el fondo del mar; EL RESCATE (rescate-partida.js), con la avioneta que cae al agua, y POLIS Y CACOS
+//  (cacos.js), con el atraco a la gasolinera.
 //  Si estás solo en la sala, se puede jugar contra un bot (bots.js).
 //
 //  Cada partida es otra playa: se entra recargando con ?partida=xxxxxx y sala.js se conecta a su propia sala. Así los que juegan libres no ven nada
 //  de ella (ni con una versión vieja), y todo empieza en su sitio. Lo de la partida va aparte, y con la forma que dejan las reglas de Firebase:
 //    salas/kite-wing-g-<id>/players/sala   la ficha: n nombre · nj cuántos entran (tam, por equipo: lo que entienden las versiones de antes) · j a qué se juega · bo contra un bot · ab abierta · f fase · t0 salida · sem dónde está el ánfora · r ronda
 //    salas/kite-wing-g-<id>/players/k…     cada jugador: n · e equipo (−1, el que toque) · l listo · t cuándo entró. El primero que entró es quien empieza
+//                                          en polis y cacos, además: ve con qué vehículo sale · pr la ronda en que lo han detenido
 //    salas/kite-wing-g-<id>/players/v…     en el rescate, dónde está cada víctima
 //    salas/kite-wing-g-<id>/msgs           quién la ha cogido, con la hora del servidor: gana la más temprana
 //    salas/kite-wing-partidas/players/<id> la lista de las abiertas que aún no han empezado
 // =====================================================================================
 const PARTIDA = (() => {
-  const EQ = [['ROJOS', '#ff5a4d'], ['AZULES', '#4aa8ff']], TAMS = [1, 2, 4], MAX = 8, ABANDONO = 60000;
+  const COLORES = [['ROJOS', '#ff5a4d'], ['AZULES', '#4aa8ff']], BANDOS = [['POLIS', '#4aa8ff'], ['CACOS', '#ff5a4d']], TAMS = [1, 2, 4], MAX = 8, ABANDONO = 60000;
   // qué se lee al entrar y al crearla; n, cuántos entran
   const JUEGOS = {
     anfora: { nm: 'El ánfora', corto: 'Está escondida en el fondo del mar. Gana el equipo del primero que la coge.', como: () => [
@@ -27,6 +29,11 @@ const PARTIDA = (() => {
       ...(n > 2 ? [['users', 'El 2.º se sube detrás: si os vienen a por la víctima, los empuja; y si la llevan ellos, os ponéis al lado y se la roba.']] : []),
       ...(n > 4 ? [['ambulance', 'El 3.º lleva la camilla a la marca de la arena: sin ella no vale.' + (n > 6 ? ' El 4.º lo lleva en el quad.' : '')]] : [])] },
   };
+  JUEGOS.cacos = { nm: 'Polis y cacos', corto: 'Atracan la gasolinera de Canet y huyen a Puerto City. Ganan los polis si los paran; los cacos, si llegan.', como: n => [
+    ['car-4wd', 'Elige bando y con qué sales: los polis, coche patrulla, buggy o quad; los cacos, 4x4 o quad.'],
+    ['map-pin', 'Caco: sigue la brújula hasta tu escondite de Puerto City. Cuando estés llegando te lo cambian; el tercero es el bueno.'],
+    ['shield', 'Poli: la brújula te lleva al caco. Embístelo o ciérrale el paso: si se queda parado un segundo contigo al lado, está detenido.'],
+    ['trophy', n > 2 ? 'Los polis tienen que coger a todos los cacos. A los cacos les basta con que llegue uno.' : 'Tienes ocho minutos para pillarlo.']] };
   const JK = v => Object.hasOwn(JUEGOS, v) ? v : 'anfora';
   const cabe = n => Math.ceil(n / 2), contra = n => `${cabe(n)} contra ${n >> 1}`, cuantos = s => Number.isInteger(s.nj) && s.nj > 1 && s.nj <= MAX ? s.nj
     : (TAMS.includes(s.tam) ? s.tam : 1) * 2;
@@ -36,6 +43,7 @@ const PARTIDA = (() => {
     corto = (v, n = 16) => String(v ?? '').replace(/[|<>]/g, '').slice(0, n);
   const lee = () => { try { return JSON.parse(sessionStorage.getItem('beach-partida')) || {}; } catch (e) { return {}; } };
   const guarda = o => { try { sessionStorage.setItem('beach-partida', JSON.stringify(o)); } catch (e) {} };
+  const caco = () => !!C && C.j === 'cacos', eq = e => (caco() ? BANDOS : COLORES)[e];
   let C = null, sabe = false, G = {}, V = {}, yo = null, lista = {}, oyeLista = null;   // C: la ficha · G: quién hay · yo: lo mío
   let juega = false, ronda = 0, mio = 0, salida = 0, sitio = null, cogida = false, gana = null, primera = null, solos = 0, vista = '', prev = 0, bot = false, leido = false;
   const equipos = {};   // de qué equipo es cada uno, aunque se le corte la conexión
@@ -58,7 +66,7 @@ const PARTIDA = (() => {
   const ficha = o => { C = { ...C, ...o }; return nodo('g-' + id + '/players/sala').set({ ch: 'sala', st: C }).catch(() => {}); };
   function pon(o) {   // lo mío, a la sala
     yo = { n: myName(), e: -1, l: 0, t: ahora(), ...yo, ...o };
-    return nodo('g-' + id + '/players/' + NET.id).set({ ch: RIDER_NAME, st: yo }).catch(() => {});
+    return nodo('g-' + id + '/players/' + NET.id).set({ ch: window.__CAC && CACOS.cara() || RIDER_NAME, st: yo }).catch(() => {});
   }
 
   // =====================================================================================
@@ -83,7 +91,7 @@ const PARTIDA = (() => {
         SOCO.llega(v.key, s);
         return;
       } else if (/^k[a-z0-9]{1,15}$/.test(v.key) && Object.keys(G).length < 24) {
-        G[v.key] = { id: v.key, ch: corto(d.ch, 20), n: corto(s.n) || 'Jugador', e: num(s.e, -1), l: s.l ? 1 : 0, t: num(s.t), cm: num(s.cm) };
+        G[v.key] = { id: v.key, ch: corto(d.ch, 20), n: corto(s.n) || 'Jugador', e: num(s.e, -1), l: s.l ? 1 : 0, t: num(s.t), cm: num(s.cm), ve: corto(s.ve, 1), pr: num(s.pr) };
       }
       mira();
     };
@@ -179,7 +187,7 @@ const PARTIDA = (() => {
   };
   function empieza(bot) {
     if (!jefe() || !bot && falta()) return;
-    const antes = C.j === 'rescate' ? SOCO.INTRO * 1000 + (GAME.running ? 1500 : 5000) : GAME.running ? 7000 : 13000;   // en el rescate, primero la avioneta
+    const intro = C.j === 'rescate' ? SOCO.INTRO : caco() ? CACOS.INTRO : 0, antes = intro ? intro * 1000 + (GAME.running ? 1500 : caco() ? 7000 : 5000) : GAME.running ? 7000 : 13000;   // en el rescate, primero la avioneta; en los cacos, el atraco
     ficha({ f: 'juega', bo: bot ? 1 : 0, r: C.r + 1, sem: 1 + (Math.random() * 1e9 | 0), t0: ahora() + antes }).then(mira);
   }
   function conBot() {   // solo en la sala: te toca un bot de rival
@@ -191,6 +199,7 @@ const PARTIDA = (() => {
   }
   function otra() {
     fin.hidden = true;
+    CACOS.quita();
     if (C && C.f !== 'espera') ficha({ f: 'espera' });
     pon({ l: 0, e: mio });
     abre('sala');
@@ -199,8 +208,9 @@ const PARTIDA = (() => {
   // =====================================================================================
   //  LA PARTIDA
   // =====================================================================================
+  const cargando = () => $('go').disabled || caco() && !window.__CAC;
   function arranca() {
-    if ($('go').disabled) { clearTimeout(arranca.t); arranca.t = setTimeout(mira, 400); return; }   // aún está cargando
+    if (cargando()) { clearTimeout(arranca.t); arranca.t = setTimeout(mira, 400); return; }   // aún está cargando
     const vuelve = lee().id === id && lee().r === C.r && lee().va;   // ha recargado a mitad
     ronda = C.r; salida = C.t0; cogida = false; primera = gana = null; solos = 0; juega = true; fin.hidden = true;
     const { L, fuera } = reparto();
@@ -208,19 +218,19 @@ const PARTIDA = (() => {
     mio = equipos[NET.id];
     guarda({ id, r: ronda, e: mio, va: 1 });
     pon({ l: 0, e: mio });
-    EQUIPO.fija(id + 'ra'[mio]);
+    EQUIPO.fija(id + (caco() ? 'ar' : 'ra')[mio]);
     while (AG.COLA.length) AG.monta();
     if (AG.SITES[2]) AG.quita(2);
     bot = !!C.bo;
-    const res = C.j === 'rescate', enEquipo = e => reparto().L[e], jug = { id, ronda, mio, sem: C.sem, bot, jefe, lista: enEquipo, gana: (e, n) => acaba({ at: 0, e, n }),
+    const res = C.j === 'rescate', cac = caco(), enEquipo = e => reparto().L[e], jug = { id, ronda, mio, sem: C.sem, bot, jefe, lista: enEquipo, gana: (e, n) => acaba({ at: 0, e, n }), ganan,
       todos: L[0].length + L[1].length, equipo: i => equipos[i], nombre: i => i === 'bot' ? 'El bot' : (G[i] || {}).n || 'Otro', pon,
       avisa: (t, a) => NET.db.ref('salas/kite-wing-g-' + id + '/msgs/' + ronda + t + ahora() + NET.id).set({ at: ahora(), tx: [ronda, t, a].join('|') }).catch(() => {}) };
-    sitio = res ? null : ANFORA.donde(C.sem);
+    sitio = res || cac ? null : ANFORA.donde(C.sem);
     MENUS.cierra();
     if (GAME.menu) sigue(); else if (!GAME.running) $('go').onclick();
     if (res) { SOCO.empieza(jug); for (const k in V) SOCO.llega(k, V[k]); }
     const n = Math.max(0, L[mio].findIndex(p => p.id === NET.id)), [x, z, h] = res ? SOCO.salida(mio, n) : [BASE.x + (mio ? 1 : -1) * (15 + 1.7 * n), BASE.z + 7, -Math.PI / 2];
-    if (!res && bot) BOTS.anfora(jug);
+    if (!res && !cac && bot) BOTS.anfora(jug);
     if (!vuelve || ahora() < salida) {
       landAt(x, z);
       WK.none = true; WK.gear = null; nude();
@@ -228,6 +238,7 @@ const PARTIDA = (() => {
       WK.look = null;
       arranca.p = [R.x, R.z];
     } else arranca.p = null;
+    if (cac) { CACOS.empieza(jug, n, yo.ve); arranca.p = null; }
     document.body.classList.add('enpartida');
     prev = 0;
     say('', 'info', 0.1); msg('');
@@ -239,33 +250,45 @@ const PARTIDA = (() => {
     sfxThump(660, 0.3, 0.3);
     say('¡LA TIENES!', 'clean', 1.5);
   }
+  // el final de polis y cacos: lo dice quien llega, o a quien cogen el último; gana el aviso más temprano
+  function ganan(e, n = e === mio ? myName() : '') {
+    if (cogida || !juega) return;
+    cogida = true;
+    if (bot) { acaba({ at: 0, e, n }); return; }
+    NET.db.ref('salas/kite-wing-g-' + id + '/msgs/' + ronda + '-' + NET.id).set({ at: firebase.database.ServerValue.TIMESTAMP, tx: [ronda, e, n].join('|') }).catch(() => { cogida = false; });
+  }
   function acaba(w) {
     if (!juega || !w) return;
     juega = false; gana = w;
     guarda({ id, r: ronda, e: mio });
     ANFORA.quita(); SOCO.acaba(); BOTS.quita();
+    const cac = CACOS.on;
+    if (cac) { CACOS.final(w); CACOS.acaba(); }
     document.body.classList.remove('enpartida');
     chip.hidden = cuenta.hidden = true;
     if (jefe()) ficha({ f: 'fin' });
-    const si = w.e === mio, [t, c] = EQ[w.e];
+    const si = w.e === mio, [t, c] = eq(w.e);
     fin.innerHTML = `<b style="color:${c}">¡GANAN LOS ${t}!</b><span></span>
       <div><button class="bo" data-p="sal">Salir</button><button class="bo si" data-p="otra">Otra partida</button></div>`;
-    fin.querySelector('span').textContent = w.n ? w.n + (C && C.j === 'rescate' ? ' ha llegado con la víctima' : ' tiene el ánfora') : 'El otro equipo se ha ido';
-    fin.hidden = false;
+    if (cac) fin.querySelector('span').textContent = w.e ? (w.n || 'El caco') + ' ha llegado a su escondite con el botín' : 'El botín vuelve a la gasolinera';
+    else fin.querySelector('span').textContent = w.n ? w.n + (C && C.j === 'rescate' ? ' ha llegado con la víctima' : ' tiene el ánfora') : 'El otro equipo se ha ido';
+    if (cac) setTimeout(() => { if (!juega && CACOS.fin) fin.hidden = false; }, 3400); else fin.hidden = false;   // primero se ve la escena
     sfxThump(si ? 720 : 240, 0.5, 0.3);
   }
   // en cada fotograma (juego.js)
   function tick(dt) {
+    CACOS.trasFin(dt, GAME.t);
     if (!juega) return;
     const t = ahora(), q = salida - t, res = SOCO.on;
     if (res) {
       SOCO.tick(dt, q);
       if (!juega) return;
     }
+    if (CACOS.on) { cacos(dt, q, t); return; }
     if (q > 0 && arranca.p) {   // en la salida nadie se mueve
       [R.x, R.z] = arranca.p; WK.sp = 0;
       const n = Math.ceil(q / 1000),
-        r = res && q > (SOCO.INTRO - AVIONETA.DURA) * 1000, h = r ? SOCO.rotulo(q) || `<small>${JUEGOS.rescate.nm}</small>` : n > 3 ? `<small>Eres de los</small><b style="color:${EQ[mio][1]}">${EQ[mio][0]}</b><small>${res ? 'a por la moto y al círculo rojo del mapa' : 'encuentra el ánfora en el fondo del mar'}</small>` : `<b>${n}</b>`;
+        r = res && q > (SOCO.INTRO - AVIONETA.DURA) * 1000, h = r ? SOCO.rotulo(q) || `<small>${JUEGOS.rescate.nm}</small>` : n > 3 ? `<small>Eres de los</small><b style="color:${eq(mio)[1]}">${eq(mio)[0]}</b><small>${res ? 'a por la moto y al círculo rojo del mapa' : 'encuentra el ánfora en el fondo del mar'}</small>` : `<b>${n}</b>`;
       if (prev !== h) { cuenta.innerHTML = prev = h; if (n < 4 && !r) sfxThump(420, 0.12, 0.2); }
       cuenta.hidden = false;
       $('trick').style.opacity = $('msg').style.opacity = 0;   // que no se pise con los avisos de siempre
@@ -285,7 +308,7 @@ const PARTIDA = (() => {
     tick.t = 0.5;
     const seg = Math.max(0, (t - salida) / 1000), txt = `${Math.floor(seg / 60)}:${String(Math.floor(seg % 60)).padStart(2, '0')}`,
       k = pista(), nuevo = !res && tick.k !== k && k > 0;
-    chip.innerHTML = `<i style="background:${EQ[mio][1]}"></i>${txt}<small>${res ? SOCO.letrero() : k < ANFORA.RADIOS.length - 1
+    chip.innerHTML = `<i style="background:${eq(mio)[1]}"></i>${txt}<small>${res ? SOCO.letrero() : k < ANFORA.RADIOS.length - 1
       ? 'pista ' + (60 - Math.floor(seg % 60)) + ' s' : ''}</small>`;
     chip.hidden = false;
     if (nuevo && tick.k !== undefined) { msg('El círculo del mapa es más pequeño', 2); sfxThump(560, 0.16, 0.14); }
@@ -297,9 +320,33 @@ const PARTIDA = (() => {
       nodo('g-' + id + '/msgs/' + ronda + '-x').set({ at: firebase.database.ServerValue.TIMESTAMP, tx: ronda + '|' + mio + '|' }).catch(() => {});
     }
   }
+  let salen = false;
+  function cacos(dt, q, t) {
+    CACOS.tick(dt, q);
+    if (!juega) return;
+    if (q > 0) {
+      const ci = CACOS.cine, n = Math.ceil(q / 1000), h = ci ? CACOS.rotulo(q) : n > 3 ? '' : `<small>${mio ? '¡Corre a Puerto City!' : '¡A por el caco!'}</small><b>${n}</b>`;
+      if (prev !== h) { cuenta.innerHTML = prev = h; if (!ci && n < 4) sfxThump(420, 0.12, 0.2); }
+      cuenta.hidden = !h; chip.hidden = true; salen = false;
+      $('trick').style.opacity = $('msg').style.opacity = 0;
+      return;
+    }
+    if (!salen) {
+      salen = true; cuenta.hidden = true;
+      sfxThump(840, 0.35, 0.3);
+      say(mio ? '¡ACELERA!<small>sigue la brújula</small>' : '¡A POR ÉL!<small>sigue la brújula</small>', 'clean', 2);
+    }
+    if ((tick.t = (tick.t || 0) - dt) > 0) return;
+    tick.t = 0.5;
+    const s = Math.floor((t - salida) / 1000);
+    chip.innerHTML = `<i style="background:${eq(mio)[1]}"></i>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}<small>${CACOS.letrero()}</small>`;
+    chip.hidden = false;
+    if (bot || reparto().L[1 - mio].length) solos = 0; else if (!solos) solos = t; else if (t - solos > ABANDONO) ganan(mio);   // se han ido todos los otros
+  }
   const pista = () => clamp(Math.floor((ahora() - salida) / 60000), 0, ANFORA.RADIOS.length - 1);
   function dibuja(g, xy) {   // el círculo, en los dos mapas
     if (juega && SOCO.on) SOCO.dibuja(g, xy);
+    if (juega && CACOS.on) CACOS.dibuja(g, xy);
     if (!juega || !sitio) return;
     const [x, z, r] = ANFORA.circulo(pista()), [u, v] = xy(x, z),
       [a, b] = xy(x + r, z), q = Math.hypot(a - u, b - v);
@@ -355,16 +402,22 @@ const PARTIDA = (() => {
     if (C.f === 'juega' && !juega) return solo('Esta partida ya ha empezado. Espera a que acabe o crea otra.');
     if (!dentro) return solo('La partida está llena.');
     if (!leido && C.f === 'espera') return como();
-    const f = falta(), van = L[0].length + L[1].length, tope = cabe(C.nj), carga = $('go').disabled, nadie = gente().length === 1;
-    const col = e => `<div class="paE" style="--c:${EQ[e][1]}"><h3>${EQ[e][0]}<small>${L[e].length}</small></h3>${L[e].map(p =>
-      `<div>${cara(p)}<b>${esc(p.n)}</b>${p.l ? ICO.svg('check') : '<small>…</small>'}</div>`).join('')}${L[e].length < tope && !L[e].some(p => p.id === NET.id)
+    const f = falta(), van = L[0].length + L[1].length, tope = cabe(C.nj), carga = cargando(), nadie = gente().length === 1;
+    const col = e => `<div class="paE" style="--c:${eq(e)[1]}"><h3>${eq(e)[0]}<small>${L[e].length}</small></h3>${L[e].map(p =>
+      `<div>${cara(p)}<b>${esc(p.n)}</b>${caco() && window.__CAC ? ICO.svg(tipo(e, p.ve)[2]) : ''}${p.l ? ICO.svg('check') : '<small>…</small>'}</div>`).join('')}${L[e].length < tope && !L[e].some(p => p.id === NET.id)
       ? `<button class="bo" data-p="eq" data-v="${e}">Ir a este equipo</button>` : ''}</div>`;
-    return cab(esc(C.n) + `<small>${van} de ${C.nj} jugadores</small>`) + `<div class="paF"><b>${JUEGOS[C.j].nm}</b><button class="bo" data-p="reglas">Cómo se juega</button></div>` + campo() + `<div class="paC">${col(0)}${col(1)}</div>
+    return cab(esc(C.n) + `<small>${van} de ${C.nj} jugadores</small>`) + `<div class="paF"><b>${JUEGOS[C.j].nm}</b><button class="bo" data-p="reglas">Cómo se juega</button></div>` + campo() + `<div class="paC">${col(0)}${col(1)}</div>${caco() && window.__CAC ? vehiculos(L) : ''}
       <footer><button class="bo" data-p="sal">Salir</button><button class="bo" data-p="enlace">${ICO.svg('brand-whatsapp')}Invitar</button>
       <small class="paNota">${nadie ? 'Invita a alguien o juega contra un bot' : jefe() ? esc(f) : f ? esc(f) : 'Empieza ' + esc(gente()[0].n)}</small>
       ${nadie && jefe() ? `<button class="bo si" data-p="conBot" ${carga ? 'disabled' : ''}>${carga ? 'Cargando…' : 'Contra un bot'}</button>`
         : `<button class="bo ${yo && yo.l ? 'ya' : 'si'}" data-p="listo" ${carga ? 'disabled' : ''}>${carga ? 'Cargando…' : yo && yo.l ? 'Listo' : 'Estoy listo'}</button>`}
       ${jefe() && !nadie ? `<button class="bo si" data-p="empieza" ${f ? 'disabled' : ''}>Empezar</button>` : ''}</footer>`;
+  }
+  const tipo = (e, k) => CACOS.TIPOS[e].find(q => q[0] === k) || CACOS.TIPOS[e][0];
+  function vehiculos(L) {   // con qué sales, según tu equipo
+    const e = L[1].some(p => p.id === NET.id) ? 1 : 0, y = tipo(e, yo && yo.ve)[0];
+    return `<div class="paF paV"><span>Sales con</span>${CACOS.TIPOS[e].map(([k, n, i]) =>
+      `<button class="bo${k === y ? ' ya' : ''}" data-p="ve" data-v="${k}">${ICO.svg(i)}${n}</button>`).join('')}</div>`;
   }
   function pinta() {
     const t = id ? ['Sala de la partida', 'Salir de la partida'] : ['Crear partida', 'Partidas'];
@@ -393,7 +446,7 @@ const PARTIDA = (() => {
   const HACE = {
     x: () => MENUS.cierra(), nueva: () => abre('crear'), crea, sal, enlace, listo, conBot, empieza: () => empieza(), otra, vale: () => { leido = true; pinta(); }, reglas: () => { leido = false; pinta(); },
     j: v => { nueva.j = v; pinta(); },
-    nj: v => { nueva.nj = +v; pinta(); }, ab: v => { nueva.ab = +v; pinta(); }, eq: v => pon({ e: +v, l: 0 }),
+    nj: v => { nueva.nj = +v; pinta(); }, ab: v => { nueva.ab = +v; pinta(); }, eq: v => pon({ e: +v, l: 0 }), ve: v => pon({ ve: v }),
     entra: v => { va(v); },
   };
   for (const e of [el, fin]) e.addEventListener('click', v => { const b = v.target.closest('button[data-p]'); if (b && !b.disabled) HACE[b.dataset.p](b.dataset.v); });

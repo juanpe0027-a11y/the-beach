@@ -38,7 +38,7 @@ const RESLUZ = (() => {
     return q;
   }
   // a quién hay que alumbrar: [x, z, color, si la lleva alguien]
-  const quienes = () => (window.__SOC && SOCO.on ? SOCO.V.filter(v => v && v.s < 2).map(v => (v.s ? [v.x, v.z, EQUIPO[v.e === 1 ? 1 : 0], true] : [v.x, v.z, ORO, false]))
+  const quienes = () => (window.__CAC && CACOS.on ? CACOS.columna() : window.__SOC && SOCO.on ? SOCO.V.filter(v => v && v.s < 2).map(v => (v.s ? [v.x, v.z, EQUIPO[v.e === 1 ? 1 : 0], true] : [v.x, v.z, ORO, false]))
     : vicAll().map(([x, z]) => [x, z, ORO, false]));
   function tick(t) {
     const Q = quienes(), c = camera.position;

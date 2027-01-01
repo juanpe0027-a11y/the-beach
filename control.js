@@ -322,6 +322,6 @@ const CTL = (() => {
   function net() { const S = act() || SITIOS.find(q => q.f === 'vuelve' && q.cars.some(c => !ido(c) && !enCasa(q, c))); if (!S) return null; return [S.id, F.indexOf(S.f), S.cars.map(c => [r2(c.x), r2(c.z), r2(c.h % TAU), c.fuera ? 1 : 0]), S.cops.map(p => { const o = p.s === 'step'; return [r2(o ? p.tx : p.x), r2(o ? p.tz : p.z), r2(p.h % TAU), ST.indexOf(p.s), r2(p.sp), S.cars.indexOf(p.car), p.seat * (p.tr ? 2 : 1), Math.max(0, AC.indexOf(p.ac))]; })]; }
   const sir = () => { const S = SITIOS.find(q => (q.host ? q.rf : q.f) === 'caza' && hay(q).some(c => c.v > 1)); return S ? { cars: hay(S).sort((a, b) => dJ(a) - dJ(b)) } : null; };
   const hud = () => { const S = SITIOS.find(q => q.f === 'caza'); return S ? ' · POLICÍA A ' + Math.min(...hay(S).map(dJ), ...S.cops.filter(pie).map(dJ)).toFixed(0) + ' M' : ''; };
-  return { turno, manda, rueda, SITIOS, TIPO, largo, viste, deja, roba, tick, show, net, sir, hud, da, coloca, fuga, act, preso: null, caza: () => SITIOS.some(q => q.f === 'caza') };
+  return { turno, manda, rueda, SITIOS, TIPO, K1, haz, largo, viste, deja, roba, tick, show, net, sir, hud, da, coloca, fuga, act, preso: null, caza: () => SITIOS.some(q => q.f === 'caza') };
 })();
 window.__CTL = CTL;

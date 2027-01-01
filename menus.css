@@ -4035,6 +4035,28 @@ body.cine::after {
   border-radius: 16px;
   background: rgba(13, 22, 32, 0.94);
 }
+/* con la escena del final detrás, abajo: que no tape las caras */
+body.cine #paFin {
+  top: auto;
+  bottom: calc(var(--pb, 0px) + 6px);
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 18px;
+  align-items: center;
+  padding: 7px 14px;
+  text-align: left;
+  font-size: 15px;
+}
+body.cine #paFin > b {
+  font-size: 22px;
+}
+body.cine #paFin > div {
+  grid-area: 1 / 2 / 3 / 3;
+  margin: 0;
+}
+body.cine #paFin[hidden] {
+  display: none;
+}
 #paFin > b {
   display: block;
   font: 400 30px/1.05 var(--display);
@@ -4088,6 +4110,53 @@ body.cine::after {
 #paChip small {
   font-size: 13px;
   opacity: 0.9;
+}
+.paV > span {
+  font-weight: 700;
+}
+/* polis y cacos: la brújula, pequeña, a la izquierda del mapa */
+#cacB {
+  position: fixed;
+  z-index: 6;
+  right: calc(var(--pr) + var(--mapa) + 32px);
+  top: calc(var(--pt) + 60px);
+  width: 54px;
+  text-align: center;
+  color: #ffd046;
+  pointer-events: none;
+}
+@media (orientation: portrait) {
+  #cacB {   /* ahí arriba están los botones de amigos y pausa: va debajo */
+    top: calc(var(--pt) + 120px);
+  }
+}
+#cacB.poli {
+  color: #ff6a5c;
+}
+#cacB[hidden] {
+  display: none;
+}
+#cacB svg {
+  display: block;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto;
+}
+#cacB circle {
+  fill: rgba(13, 22, 32, 0.78);
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 2;
+}
+#cacB path {
+  fill: currentColor;
+}
+#cacB b {
+  display: block;
+  margin-top: 1px;
+  color: #fff;
+  font: 700 13px/1.2 var(--mbody);
+  text-shadow: 0 1px 4px #000;
+  white-space: nowrap;
 }
 #paFin[hidden],
 #paCuenta[hidden],
