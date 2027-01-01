@@ -45,7 +45,13 @@ const ROCAS = (() => {
   const ondas = (u, v) => 0.5 * Math.sin(u * 0.9 + 1.3 * Math.sin(v * 0.5)) * Math.cos(v * 0.8 + 0.7) + 0.5 * Math.sin(u * 2.1 - v * 1.7) * Math.cos(v * 2.3 + u * 0.6);
   const lomas = (u, v) => 0.5 + 0.5 * Math.sin(u * 0.34 + 1.1 * Math.sin(v * 0.21 + 1)) * Math.cos(v * 0.29 - u * 0.12 + 0.6);   // las cúpulas de arenisca
   const ESC = [-18, -14.4, -10.8, -7.2], ALE = 0.43, CU = [6, 7];   // los escalones y el centro de la cumbre
-  const PUE = [[-9.6, 1], [-7.7, -1], [-5.8, 1], [-3.9, -1], [-2, 1]];   // los montones de los puentes: [u, de qué lado]
+  // los montones de los puentes cruzados: uno a cada lado, a la distancia que hay entre los dos ejes. Así una rueda de delante y la contraria de atrás
+  // suben a la vez, las otras dos cuelgan y los ejes se cruzan en aspa. De [u, v] salen n montones, siguiendo el camino: [u, v, rumbo, lado]
+  const PASO = 2.9, tanda = (u, v, n) => Array.from({ length: n }, (_, i) => {
+    const q = punto(lejosDe(u, v)[1] + i * PASO), l = i % 2 ? -1 : 1;
+    return [q[0] - Math.sin(q[2]) * 0.98 * l, q[1] + Math.cos(q[2]) * 0.98 * l, q[2], l];
+  });
+  const PUE = tanda(-11.5, 29, 5), MONTONES = [...PUE, ...tanda(-14.5, -29.5, 4), ...tanda(8.6, -6, 4)], ALTOM = 1.15;
   const orla = (u, v) => smooth(0, 0.34, borde(u + X, v + Z) + 0.09 * ondas(u * 0.4, v * 0.4));   // por fuera baja hasta el campo, sin corte
   const enCanon = v => smooth(-6, -1.5, v) * (1 - smooth(11, 15.5, v));
   // el monte de arenisca: paredes redondas a los lados del camino, que en el cañón se cierran en V; la cumbre y los escalones
@@ -58,9 +64,11 @@ const ROCAS = (() => {
     const d = lerp(dist(u, v), Math.abs(u + 21 + 0.72 * Math.sin(v * 0.72)), cn);
     const alta = lerp(1.2 + 3.3 * lomas(u, v), 6 + 1.2 * lomas(u * 1.4, v), cn) * smooth(5, 15.5, r) * smooth(7, 14, Math.hypot(u - 24, v + 25));
     h += alta * smooth(lerp(1.75, 0.35, cn), lerp(5.6, 5.1, cn), d);
-    for (const [pu, s] of PUE) {
-      const q = Math.hypot((u - pu) / 1.25, (v - 30 - s * 0.95) / 0.95);
-      if (q < 1) h += 0.7 * (0.5 + 0.5 * Math.cos(q * Math.PI));
+    for (const [pu, pv, a] of MONTONES) {
+      const x = u - pu, z = v - pv;
+      if (x * x + z * z > 3) continue;
+      const q = Math.hypot((x * Math.cos(a) + z * Math.sin(a)) / 1.7, (z * Math.cos(a) - x * Math.sin(a)) / 1.02);
+      if (q < 1) h += ALTOM * (0.5 + 0.5 * Math.cos(Math.max(0, q - 0.12) / 0.88 * Math.PI));
     }
     return h + 0.05 * Math.sin(h * 7 + 0.8 * ondas(u * 0.5, v * 0.5)) * smooth(0.6, 1.6, h) * smooth(1.6, 2.4, d) + 0.04 * ondas(u * 1.3, v * 1.3);   // las capas de la arenisca
   }
@@ -102,7 +110,7 @@ const ROCAS = (() => {
   // la escalera: losas que hacen de borde en cada escalón
   for (const e of ESC) for (let i = -2; i <= 2; i++) pon(-21 + i * 1.32 + entre(-0.1, 0.1), e + 0.34 + entre(-0.12, 0.12), [0.82, 0.36, 0.62], 1, -0.62, entre(-0.12, 0.12), 0.72, 0.035);
   // los puentes: cada montón, coronado por una piedra
-  for (const [pu, s] of PUE) pon(pu, 30 + s * 0.95, [0.8, 0.3, 0.62], 1, -0.5, entre(-0.3, 0.3), 0.7, 0.05);
+  for (const [pu, pv, h] of PUE) pon(pu, pv, [0.8, 0.3, 0.55], 1, -0.62, -h + entre(-0.3, 0.3), 0.7, 0.05);
   // resaltes en la subida a la cumbre
   for (const [u, v] of [[8.9, 23], [7, 22.6], [8.6, 19], [6.9, 18.6], [7.9, 15.4]]) pon(u, v, [0.75, 0.26, 0.55], 1, -0.45, entre(-0.4, 0.4), 0.7, 0.05);
   // las caídas de las paredes, al borde del camino

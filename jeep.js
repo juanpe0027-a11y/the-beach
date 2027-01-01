@@ -147,7 +147,7 @@ settleJeep(-1);
 const CARPTS = [[1, 1], [1, 0], [1, -1], [0.5, 1], [0.5, -1], [0, 1], [0, -1], [-0.5, 1], [-0.5, -1], [-1, 1], [-1, 0], [-1, -1]];
 function carHit(x, z, h) {
   const c = Math.cos(h), s = Math.sin(h); let p = 0;
-  for (const [a1, b1] of CARPTS) { const a = a1 * CAR.K.l, b = b1 * CAR.K.w; const X = x + c * a - s * b, Z = z + s * a + c * b, k = groundC(X, Z); if (k === G_.BUILD || k === G_.ROCK || k === G_.BASIN || k === G_.LAG || CALLEJA.roza(X, Z) || !CAR.K.roca && window.__ROC && ROCAS.alto(X, Z) > 0.6 || groundH(X, Z) < -0.4 || X < TERR.x0 + 10 || X > TERR.x1 - 10 && !ESPIGON.pasa(X, Z) || !BORDE.dentro(X, Z)) p += 1; }
+  for (const [a1, b1] of CARPTS) { const a = a1 * CAR.K.l, b = b1 * CAR.K.w; const X = x + c * a - s * b, Z = z + s * a + c * b, k = groundC(X, Z); if (k === G_.BUILD || k === G_.BASIN || k === G_.LAG || CALLEJA.roza(X, Z) || (CAR.K.roca && window.__TRE ? TREPA.corta(X, Z, CAR) : k === G_.ROCK || window.__ROC && ROCAS.alto(X, Z) > 0.6 || groundH(X, Z) < -0.4) || X < TERR.x0 + 10 || X > TERR.x1 - 10 && !ESPIGON.pasa(X, Z) || !BORDE.dentro(X, Z)) p += 1; }
   for (const o of CAR.near) { if (o[3] === 1 || o[3] === 2 && Math.abs(CAR.v) > 3.4) continue; const dx = o[0] - x, dz = o[1] - z, a = Math.max(0, Math.abs(c * dx + s * dz) - CAR.K.l), b = Math.max(0, Math.abs(-s * dx + c * dz) - CAR.K.w), d = Math.hypot(a, b); if (d < o[2]) p += 0.05 + o[2] - d; }
   return p;
 }
@@ -296,7 +296,7 @@ function updateJeep(dt) {
     if (CAR.off) { iy = 0; bk = false; }
     CAR.bk = bk;
     // motor, freno y rozamiento: por la arena corre menos que por la calle; por el agua, casi nada
-    const c = groundC(CAR.x, CAR.z), via = URB.cls(CAR.x, CAR.z), lib = via === 7, hard = c === G_.TOWN || c === G_.QUAY || via === 1 || lib, wet = !lib && groundH(CAR.x, CAR.z) < 0.05, vm = CAR.K.roca && (ROCAS.dentro(CAR.x, CAR.z) || TREPA.M.g === 'corta') ? TREPA.tope(CAR, CAR.K.vm[hard ? 0 : wet ? 1 : 2]) : (CAR.K.mini && hard ? MINI.tope(CAR) : CAR.K.vm[hard ? 0 : wet ? 1 : 2]) * (lib ? CAR.K.pie ? 1.1 : CAR.K.dri ? 1.3 : 1.45 : 1) * (1 - (CAR.K.bug ? 0.24 : 0.42) * TRAZO.barro(CAR.x, CAR.z)), v0 = CAR.v, x0 = CAR.x, z0 = CAR.z, hh = CAR.h, vuela = CAR.K.bug ? BUGGYS.volando(CAR) : !!CAR.K.cross && MOTOX.volando(CAR);   // la carretera de Canet al Puerto (lib) es despejada: ahí se corre más
+    const c = groundC(CAR.x, CAR.z), via = URB.cls(CAR.x, CAR.z), lib = via === 7, hard = c === G_.TOWN || c === G_.QUAY || via === 1 || lib, wet = !lib && groundH(CAR.x, CAR.z) < 0.05, vm = CAR.K.roca && (TREPA.redu(CAR) || TREPA.M.g === 'corta') ? TREPA.tope(CAR, CAR.K.vm[hard ? 0 : wet ? 1 : 2]) : (CAR.K.mini && hard ? MINI.tope(CAR) : CAR.K.vm[hard ? 0 : wet ? 1 : 2]) * (lib ? CAR.K.pie ? 1.1 : CAR.K.dri ? 1.3 : 1.45 : 1) * (1 - (CAR.K.bug ? 0.24 : 0.42) * TRAZO.barro(CAR.x, CAR.z)), v0 = CAR.v, x0 = CAR.x, z0 = CAR.z, hh = CAR.h, vuela = CAR.K.bug ? BUGGYS.volando(CAR) : !!CAR.K.cross && MOTOX.volando(CAR);   // la carretera de Canet al Puerto (lib) es despejada: ahí se corre más
     CAR.gas = iy; const fis = !!CAR.K.dft && !wet, der = fis || CAR.K.dri && !CAR.K.dft && !wet && !CAR.off && iy >= 0 && CAR.v >= 0 && (CAR.v > 0.3 || iy > 0), h0 = CAR.h; if (fis) DRIFT.conduce(CAR, dt, P, hard, c === G_.SAND, lib); else if (der) deriva(CAR, dt, ix, iy, bk, vm, CAR.K.bug ? BUGGYS.agarre(CAR) / 11 : hard ? 1 : 0.65, (CAR.K.ac || 5) * (lib ? 1.5 : 1), vuela); else CAR.dz = CAR.dw = 0; const h1 = CAR.h, st1 = CAR.st; CAR.h = h0;
     if (der || vuela); else if (CAR.off) CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), (CAR.gast ? 4.5 : 9) * dt);
     else if (bk) CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), (CAR.v > 0 ? (hard ? 7.2 : 6.4) * (CAR.inv ? 0.6 : 1) : 9) * dt);
@@ -323,7 +323,7 @@ function updateJeep(dt) {
     CAR.pit = lerp(CAR.pit, clamp((CAR.v - v0) / dt * 0.004, -0.045, 0.03), clamp(dt * 5, 0, 1));
     TR.choca(dt); CAR.near = OBST.filter(o => Math.abs(o[0] - CAR.x) < 7 && Math.abs(o[1] - CAR.z) < 7); for (const o of CARS) if (o !== CAR && !(o.K.dft && Math.abs(o.y - CAR.y) > 2.5) && !(o.K.para && PARA.enAire(o)) && !TR.empuja(o)) CAR.near.push([o.x, o.z, o.K.w + 0.5]);
     rebota(dt); const nx = CAR.x + Math.cos(CAR.vh) * CAR.v * dt, nz = CAR.z + Math.sin(CAR.vh) * CAR.v * dt, now = carHit(CAR.x, CAR.z, CAR.h);
-    if (!(CAR.K.roca && ROCAS.dentro(CAR.x, CAR.z)) && atasco(dt, CAR.off ? 0 : Math.sign(iy)));
+    if (!(CAR.K.roca && TREPA.redu(CAR)) && atasco(dt, CAR.off ? 0 : Math.sign(iy)));
     else if (carHit(nx, nz, nh) === 0) { CAR.x = nx; CAR.z = nz; CAR.h = nh; }
     else if (now > 0) suelta(dt, nx, nz, nh, now);   // ya estaba metido en algo: que salga siempre
     else roza(nx, nz, nh);
@@ -333,11 +333,11 @@ function updateJeep(dt) {
     tracks(dt, c, wet);
     if (CAR.K.cap && Math.abs(CAR.v) < 1.2 && WK.gear && !CAR.load && Math.hypot(WK.gear.x - CAR.x, WK.gear.z - CAR.z) < 8 && !CAR.off) loadGear();   // al parar junto al material, se carga
     if (CAR.off && Math.abs(CAR.v) < 0.1) {
-      CAR.v = 0; CAR.wh = CAR.wm = CAR.dm = 0; CAR.side = [-1, 1].find(s => { const [x, z] = carPt(CAR.K.door[0], s * (CAR.K.door[1] + 0.04)); return canWalk(x, z); }) || -1; CAR.p0 = carPt(CAR.K.door[0], CAR.side * (CAR.K.door[1] + 0.04)); setPh('off');
+      CAR.v = 0; CAR.wh = CAR.wm = CAR.dm = 0; CAR.side = [-1, 1].find(s => { const [x, z] = carPt(CAR.K.door[0], s * (CAR.K.door[1] + 0.04)); return canWalk(x, z, CAR.K.roca); }) || -1; CAR.p0 = carPt(CAR.K.door[0], CAR.side * (CAR.K.door[1] + 0.04)); setPh('off');
     }
   } else if (WK.ph === 'off') {
     CAR.seat = 1 - ease(t / 0.95); if (t > 1) {
-      CAR.seat = 0; [R.x, R.z] = CAR.p0; R.h = CAR.h; R.y = groundH(R.x, R.z); setPh('free'); WK.sp = 0; WK.press = true; const was = CAR.load && CAR.K.cap, ok = was && unloadGear();
+      CAR.seat = 0; [R.x, R.z] = CAR.p0; R.h = CAR.h; R.y = CAR.K.roca ? PISA(R.x, R.z) : groundH(R.x, R.z); setPh('free'); WK.sp = 0; WK.press = true; const was = CAR.load && CAR.K.cap, ok = was && unloadGear();
       if (was) say(ok ? 'MATERIAL EN LA ARENA<small>cógelo para volver al agua</small>' : 'A PIE<small>tu material sigue en la baca: aparca en la arena para bajarlo</small>', 'info', 2.4);
     }
   }

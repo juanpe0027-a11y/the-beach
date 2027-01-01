@@ -532,9 +532,11 @@ async function rocas() {
     IN.L.x=clamp(a*2.2,-1,1);IN.btn.gas=true;__vm=Math.max(__vm,c.v)},50);window.__vm=0`);
   const P = await js('return ROCAS.PASOS.map(p=>p.s)'), L = [16, 14, 19, 14, 16, 14];
   for (let i = 0; i < 6; i++) {
-    await js(`TREPA.M.n=${i};${enRocas(`ROCAS.punto(${P[i] - 3})`, i % 2)}`);
+    await js(`TREPA.M.n=${i};${enRocas(`ROCAS.punto(${P[i] - 3})`, i % 3)}`);
     di(await hasta(`ROCAS.lejosDe(CAR.x,CAR.z)[1]>${P[i] + L[i]}&&TREPA.M.n===${i + 1}`, 32000), 'paso ' + (i + 1) + ', superado', await js('return [ROCAS.lejosDe(CAR.x,CAR.z).map(v=>v.toFixed(1)),CAR.v.toFixed(2),TREPA.M.n].join()'));
   }
+  di(await js(`const [u,v,h]=ROCAS.punto(ROCAS.PASOS[3].s+6);let m=0;for(const c of TREPA.L)for(let d=-3;d<3;d+=.3){const q=ROCAS.punto(ROCAS.PASOS[3].s+6+d);
+    m=Math.max(m,TREPA.cruce(TREPA.apoyo(q[0]+ROCAM.X,q[1]+ROCAM.Z,q[2],c.K)))}return m>.45`), 'en los puentes, los ejes se cruzan mucho');
   di(await js('clearInterval(__pil);IN.L.x=0;IN.btn.gas=false;return __vm<2.6'), 'siempre despacito', await js('return __vm.toFixed(2)'));
 }
 async function winch() {
@@ -572,6 +574,17 @@ async function winch() {
   // los demás coches no entran
   await js(`setPh('free');{const c=JEEP,[u,v]=[24,-4];Object.assign(c,{x:ROCAM.X+38,z:ROCAM.Z+4,h:Math.PI,vh:Math.PI,v:0,used:true,seat:1,off:false,n:(c.n||0)+1});CAR=c;settleCar(-1);setPh('drive')}IN.btn.gas=true`); await juega(5000);
   di(await js(`IN.btn.gas=false;return ROCAS.alto(JEEP.x,JEEP.z)<1.3`), 'el jeep de la playa no trepa', await js('return ROCAS.alto(JEEP.x,JEEP.z).toFixed(2)'));
+}
+// los espigones: los tres coches suben a las piedras desde la arena, entra la corta, y si vuelcan el winch los endereza
+async function espigones() {
+  for (const [i, q] of [[428.6, 47.2, 2.8], [446.5, 29, 4.4], [-406.1, -127, 4.8]].entries()) {
+    await js(`setPh('free');{const c=TREPA.L[${i}];Object.assign(c,{x:${q[0]},z:${q[1]},h:${q[2]},vh:${q[2]},v:0,vu:null,ap2:null,used:true,seat:1,off:false,n:(c.n||0)+1});
+      CAR=c;settleCar(-1);setPh('drive');window.__y=c.y;IN.btn.gas=true}`);
+    di(await hasta(`CAR.y>__y+.7&&TREPA.M.g==='corta'&&ESPIGON.piedra(CAR.x,CAR.z)>-5`, 14000), 'sube a las piedras del espigón ' + (i + 1), await js('return [CAR.y-__y,CAR.v,TREPA.M.g].join()'));
+    await js('IN.btn.gas=false;CAR.v=0;CAR.vu={a:1.55,w:0,l:false,t:true,eje:1,tt:0,q:0}'); await espera(700);
+    di(await js('return CAR.m.S.e.flat().every(h=>Math.abs(h)<.2)'), 'volcado, los ejes siguen en su sitio', await js('return CAR.m.S.e.flat().map(h=>h.toFixed(2)).join()'));
+    await js('IN.btn.caba=true'); di(await hasta('!CAR.vu', 9000), 'y el winch lo endereza'); await js('IN.btn.caba=false'); await espera(300);
+  }
 }
 // la moto negra: se coge en el parque con el botón y sirve para correr; los rivales van mezclados; por la calle se coge la aparcada y la que va circulando
 async function negras() {
@@ -997,7 +1010,7 @@ async function escuela() {
     await js(`CAR.v=0;setPh('free')`); await espera(300);
   }
 }
-const TROZOS = { escuela, drift, nave, espigon, paramotor, muelle, mandos, minis, negras, rocas, winch, buggys, motos, padel, pico, vuelve, puerto };
+const TROZOS = { escuela, drift, nave, espigon, paramotor, muelle, mandos, minis, negras, rocas, winch, espigones, buggys, motos, padel, pico, vuelve, puerto };
 return empieza();
 }
 async function mitades() {

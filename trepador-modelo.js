@@ -317,7 +317,8 @@ const TREPAMOD = (() => {
       ejes.forEach((e, i) => {
         const h = [-1, 1].map(s => {
           vp.set((i ? -1 : 1) * AX, 0, s * TK).applyQuaternion(g.quaternion).add(g.position);
-          return window.__ROC && ROCAS.cerca(vp.x, vp.z) ? clamp(TREPA.pisa(vp.x, vp.z, g) - vp.y, -0.3, 0.3) : 0;
+          // volcado, los ejes no buscan el suelo
+          return window.__TRE ? clamp(TREPA.pisa(vp.x, vp.z, g) - vp.y, -TREPA.BAJA, TREPA.SUBE) * smooth(0.3, 0.55, g.matrixWorld.elements[5]) : 0;
         });
         e.position.y = RAD + (h[0] + h[1]) / 2;
         e.rotation.x = -Math.atan2(h[1] - h[0], 2 * TK);
@@ -338,5 +339,5 @@ const TREPAMOD = (() => {
     }
     return { g, wheels, swm, dress: viste, S, cris };
   }
-  return { haz, AX, TK, RAD };
+  return { haz, rueda, AX, TK, RAD };
 })();
