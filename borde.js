@@ -18,6 +18,7 @@ const BORDE = (() => {
   const MACIZOS = [...PLANOM.NAVES.map(n => n.P), PLANOM.OFI, PLANOM.TALLER].map(P => [P, cajaDe(P)]);
   const dentro = (x, z) => {
     if (x > X0 + 0.5 && x < X1 - 0.5 && z < Z - 0.5) return true;
+    if (window.__MON && MONTE.dentro(x, z)) return true;   // la montaña de las bicis, lejos del pueblo
     if (ESPIGON.pasa(x, z)) return true;   // por el espigón se sigue hasta la punta
     return CASAS.dentro(ZONA, x, z) && !MACIZOS.some(([P, c]) => enCaja(c, x, z) && CASAS.dentro(P, x, z));
   };
