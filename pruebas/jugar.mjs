@@ -520,6 +520,36 @@ async function motos() {
   await salta(true, 0.95); await hasta(`WK.ph==='free'`, 3000);
   await espera(1800); await js(`CAR=MOTOX.L[0];landAt(...nearestSpot(CAR.x+1.6,CAR.z+1,canWalk,9));beginCar()`); di(await hasta(`WK.ph==='drive'&&!CAR.mx.tum`, 15000), 'la levanta y vuelve a subirse'); await js(`CAR.v=0;setPh('free')`);
 }
+// las rocas: se coge un todoterreno andando, entra la reductora, hace los seis pasos solo, una pared lo para y el winch lo sube
+const enRocas = q => `{const c=TREPA.L[0],[u_,v_,h_]=${q};Object.assign(c,{x:ROCAM.X+u_,z:ROCAM.Z+v_,h:h_,vh:h_,v:0,ap2:null,used:true,seat:1,off:false,n:(c.n||0)+1});CAR=c;settleCar(-1);setPh('drive')}`;
+async function rocas() {
+  di(await js(`return !PLACES.some(p=>/roca|todoterreno/i.test(p[0]))`), 'las rocas no salen en el mapa');
+  await js(`setPh('free');R.state='walk';{const c=CAR=TREPA.L[0],[x,z]=carPt(.15,-1.9);landAt(x,z,c.h)}`); await hasta(`/SUBIR AL TODOTERRENO/.test($('bExit').textContent)`, 8000); await espera(500);
+  await js('IN.btn.exit=true'); await espera(300); await js('IN.btn.exit=false');
+  di(await hasta(`WK.ph==='drive'&&CAR===TREPA.L[0]`, 9000), 'se sube uno al todoterreno', await js('return [WK.ph,CAR.K.n].join()'));
+  // cada paso, desde un poco antes de su puerta
+  await js(`window.__pil=setInterval(()=>{if(WK.ph!=='drive')return;const c=CAR,[,s]=ROCAS.lejosDe(c.x,c.z),[u,v]=ROCAS.punto(s+3.2),a=angDiff(c.h,Math.atan2(v+ROCAM.Z-c.z,u+ROCAM.X-c.x));
+    IN.L.x=clamp(a*2.2,-1,1);IN.btn.gas=true;__vm=Math.max(__vm,c.v)},50);window.__vm=0`);
+  const P = await js('return ROCAS.PASOS.map(p=>p.s)'), L = [16, 14, 19, 14, 16, 14];
+  for (let i = 0; i < 6; i++) {
+    await js(`TREPA.M.n=${i};${enRocas(`ROCAS.punto(${P[i] - 3})`)}`);
+    di(await hasta(`ROCAS.lejosDe(CAR.x,CAR.z)[1]>${P[i] + L[i]}&&TREPA.M.n===${i + 1}`, 32000), 'paso ' + (i + 1) + ', superado', await js('return [ROCAS.lejosDe(CAR.x,CAR.z).map(v=>v.toFixed(1)),CAR.v.toFixed(2),TREPA.M.n].join()'));
+  }
+  di(await js('clearInterval(__pil);IN.L.x=0;IN.btn.gas=false;return __vm<2.6'), 'siempre despacito', await js('return __vm.toFixed(2)'));
+}
+async function winch() {
+  // la pared del cañón: a gas no sube; con el winch, sí
+  await js(enRocas('[-19.5,4,-.02]') + 'IN.btn.gas=true'); await juega(6000);
+  const a = await js('IN.btn.gas=false;return [CAR.x-ROCAM.X,CAR.y]');
+  await js(enRocas('[-19.5,4,-.02]')); await juega(600);
+  di(await js(`return !$('mCab').hidden&&getComputedStyle($('mCab')).display!=='none'&&/Winch/.test($('mCab').textContent)`), 'se ve el botón del winch');
+  await js('IN.btn.caba=true'); await juega(9000); await js('window.__w=[TREPA.W.on,CAR.x-ROCAM.X,CAR.y]'); await hasta('!TREPA.W.on', 9000);
+  const b = await js('IN.btn.caba=false;return [CAR.x-ROCAM.X,CAR.y]');
+  di(b[1] > a[1] + 1.5, 'la pared no se sube a gas, y con el winch sí', JSON.stringify([a, b, await js('return __w')]));
+  // los demás coches no entran
+  await js(`setPh('free');{const c=JEEP,[u,v]=[24,-4];Object.assign(c,{x:ROCAM.X+38,z:ROCAM.Z+4,h:Math.PI,vh:Math.PI,v:0,used:true,seat:1,off:false,n:(c.n||0)+1});CAR=c;settleCar(-1);setPh('drive')}IN.btn.gas=true`); await juega(5000);
+  di(await js(`IN.btn.gas=false;return ROCAS.alto(JEEP.x,JEEP.z)<1.3`), 'el jeep de la playa no trepa', await js('return ROCAS.alto(JEEP.x,JEEP.z).toFixed(2)'));
+}
 // la moto negra: se coge en el parque con el botón y sirve para correr; los rivales van mezclados; por la calle se coge la aparcada y la que va circulando
 async function negras() {
   const boton = async () => { await js('IN.btn.exit=true'); await espera(160); await js('IN.btn.exit=false'); };
@@ -944,7 +974,7 @@ async function escuela() {
     await js(`CAR.v=0;setPh('free')`); await espera(300);
   }
 }
-const TROZOS = { escuela, drift, nave, espigon, paramotor, muelle, mandos, minis, negras, buggys, motos, padel, pico, vuelve, puerto };
+const TROZOS = { escuela, drift, nave, espigon, paramotor, muelle, mandos, minis, negras, rocas, winch, buggys, motos, padel, pico, vuelve, puerto };
 return empieza();
 }
 async function mitades() {

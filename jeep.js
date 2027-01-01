@@ -126,6 +126,7 @@ function settleCar(dt) {
   if (CAR.who && CAR.fol) { SH.pinta(CAR); return; }   // lo conduce otro de la sala (compartir.js)
   if (CAR.K.bug) { BUGGYS.posa(CAR, dt, CAR === CARU && WK.ph === 'drive'); return; }   // los del circuito llevan su suspensión (buggys.js)
   if (CAR.K.cross) { MOTOX.posa(CAR, dt, CAR === CARU && WK.ph === 'drive'); return; }   // las de motocross saltan (motocross.js)
+  if (CAR.K.roca && !(dt > 0 && CAR !== CARU && aparcadoYa(CAR))) { TREPA.posa(CAR, dt); return; } else if (CAR.K.roca) return;   // trepan por las rocas (trepador.js)
   if (CAR.K.para && PARA.posa(CAR)) return;   // el paramotor, en el aire o flotando (paramotor.js)
   if (CAR.K.ski) { settleMoto(dt, CAR); return; } if (CAR.tra && CAR !== CARU && !CAR.m.g.visible) return;
   if (dt > 0 && CAR !== CARU && aparcadoYa(CAR)) return;
@@ -146,7 +147,7 @@ settleJeep(-1);
 const CARPTS = [[1, 1], [1, 0], [1, -1], [0.5, 1], [0.5, -1], [0, 1], [0, -1], [-0.5, 1], [-0.5, -1], [-1, 1], [-1, 0], [-1, -1]];
 function carHit(x, z, h) {
   const c = Math.cos(h), s = Math.sin(h); let p = 0;
-  for (const [a1, b1] of CARPTS) { const a = a1 * CAR.K.l, b = b1 * CAR.K.w; const X = x + c * a - s * b, Z = z + s * a + c * b, k = groundC(X, Z); if (k === G_.BUILD || k === G_.ROCK || k === G_.BASIN || k === G_.LAG || CALLEJA.roza(X, Z) || groundH(X, Z) < -0.4 || X < TERR.x0 + 10 || X > TERR.x1 - 10 && !ESPIGON.pasa(X, Z) || !BORDE.dentro(X, Z)) p += 1; }
+  for (const [a1, b1] of CARPTS) { const a = a1 * CAR.K.l, b = b1 * CAR.K.w; const X = x + c * a - s * b, Z = z + s * a + c * b, k = groundC(X, Z); if (k === G_.BUILD || k === G_.ROCK || k === G_.BASIN || k === G_.LAG || CALLEJA.roza(X, Z) || !CAR.K.roca && window.__ROC && ROCAS.alto(X, Z) > 0.6 || groundH(X, Z) < -0.4 || X < TERR.x0 + 10 || X > TERR.x1 - 10 && !ESPIGON.pasa(X, Z) || !BORDE.dentro(X, Z)) p += 1; }
   for (const o of CAR.near) { if (o[3] === 1 || o[3] === 2 && Math.abs(CAR.v) > 3.4) continue; const dx = o[0] - x, dz = o[1] - z, a = Math.max(0, Math.abs(c * dx + s * dz) - CAR.K.l), b = Math.max(0, Math.abs(-s * dx + c * dz) - CAR.K.w), d = Math.hypot(a, b); if (d < o[2]) p += 0.05 + o[2] - d; }
   return p;
 }
@@ -195,7 +196,7 @@ const inver = (C, bk) => !!(bk && C.K.bike && !C.K.pie && (Math.max(IN.L.y, IN.R
 const PED = { gas: 0, stop: false, rev: false, q: 0 };
 function pedals(C, dt) {
   const k = IN.kb, b = IN.btn, ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + MAREO.gira * 0.5, -1, 1), dn = (k.KeyS || k.ArrowDown) && !caba(C), slow = Math.abs(C.v) < 0.7 || C.v < 0;
-  PED.gas = IN.R.gas || b.gas || b.caba || k.KeyW || k.ArrowUp ? Math.min(1, PED.gas + dt * 4) : 0;
+  PED.gas = IN.R.gas || b.gas || b.caba && !(C.K.roca && !TREPA.W.on) || k.KeyW || k.ArrowUp ? Math.min(1, PED.gas + dt * 4) : 0;
   // el mismo botón: frena y, parado del todo un momento, marcha atrás hasta que lo sueltas
   PED.q = b.jump && slow ? PED.q + dt : 0; if (!b.jump) PED.rev = false; else if (PED.q > 0.3 || !PED.b && slow) PED.rev = true; PED.b = !!b.jump;
   const brake = !!(b.jump && !PED.rev || k.Space || dn && C.v > 0.7 && !PED.kr); PED.kr = !!dn && (PED.kr || slow);
@@ -295,7 +296,7 @@ function updateJeep(dt) {
     if (CAR.off) { iy = 0; bk = false; }
     CAR.bk = bk;
     // motor, freno y rozamiento: por la arena corre menos que por la calle; por el agua, casi nada
-    const c = groundC(CAR.x, CAR.z), via = URB.cls(CAR.x, CAR.z), lib = via === 7, hard = c === G_.TOWN || c === G_.QUAY || via === 1 || lib, wet = !lib && groundH(CAR.x, CAR.z) < 0.05, vm = (CAR.K.mini && hard ? MINI.tope(CAR) : CAR.K.vm[hard ? 0 : wet ? 1 : 2]) * (lib ? CAR.K.pie ? 1.1 : CAR.K.dri ? 1.3 : 1.45 : 1) * (1 - (CAR.K.bug ? 0.24 : 0.42) * TRAZO.barro(CAR.x, CAR.z)), v0 = CAR.v, vuela = CAR.K.bug ? BUGGYS.volando(CAR) : !!CAR.K.cross && MOTOX.volando(CAR);   // la carretera de Canet al Puerto (lib) es despejada: ahí se corre más
+    const c = groundC(CAR.x, CAR.z), via = URB.cls(CAR.x, CAR.z), lib = via === 7, hard = c === G_.TOWN || c === G_.QUAY || via === 1 || lib, wet = !lib && groundH(CAR.x, CAR.z) < 0.05, vm = CAR.K.roca && ROCAS.dentro(CAR.x, CAR.z) ? TREPA.tope(CAR) : (CAR.K.mini && hard ? MINI.tope(CAR) : CAR.K.vm[hard ? 0 : wet ? 1 : 2]) * (lib ? CAR.K.pie ? 1.1 : CAR.K.dri ? 1.3 : 1.45 : 1) * (1 - (CAR.K.bug ? 0.24 : 0.42) * TRAZO.barro(CAR.x, CAR.z)), v0 = CAR.v, x0 = CAR.x, z0 = CAR.z, hh = CAR.h, vuela = CAR.K.bug ? BUGGYS.volando(CAR) : !!CAR.K.cross && MOTOX.volando(CAR);   // la carretera de Canet al Puerto (lib) es despejada: ahí se corre más
     CAR.gas = iy; const fis = !!CAR.K.dft && !wet, der = fis || CAR.K.dri && !CAR.K.dft && !wet && !CAR.off && iy >= 0 && CAR.v >= 0 && (CAR.v > 0.3 || iy > 0), h0 = CAR.h; if (fis) DRIFT.conduce(CAR, dt, P, hard, c === G_.SAND, lib); else if (der) deriva(CAR, dt, ix, iy, bk, vm, CAR.K.bug ? BUGGYS.agarre(CAR) / 11 : hard ? 1 : 0.65, (CAR.K.ac || 5) * (lib ? 1.5 : 1), vuela); else CAR.dz = CAR.dw = 0; const h1 = CAR.h, st1 = CAR.st; CAR.h = h0;
     if (der || vuela); else if (CAR.off) CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), (CAR.gast ? 4.5 : 9) * dt);
     else if (bk) CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), (CAR.v > 0 ? (hard ? 7.2 : 6.4) * (CAR.inv ? 0.6 : 1) : 9) * dt);
@@ -322,10 +323,11 @@ function updateJeep(dt) {
     CAR.pit = lerp(CAR.pit, clamp((CAR.v - v0) / dt * 0.004, -0.045, 0.03), clamp(dt * 5, 0, 1));
     TR.choca(dt); CAR.near = OBST.filter(o => Math.abs(o[0] - CAR.x) < 7 && Math.abs(o[1] - CAR.z) < 7); for (const o of CARS) if (o !== CAR && !(o.K.dft && Math.abs(o.y - CAR.y) > 2.5) && !(o.K.para && PARA.enAire(o)) && !TR.empuja(o)) CAR.near.push([o.x, o.z, o.K.w + 0.5]);
     rebota(dt); const nx = CAR.x + Math.cos(CAR.vh) * CAR.v * dt, nz = CAR.z + Math.sin(CAR.vh) * CAR.v * dt, now = carHit(CAR.x, CAR.z, CAR.h);
-    if (atasco(dt, CAR.off ? 0 : Math.sign(iy)));
+    if (!(CAR.K.roca && ROCAS.dentro(CAR.x, CAR.z)) && atasco(dt, CAR.off ? 0 : Math.sign(iy)));
     else if (carHit(nx, nz, nh) === 0) { CAR.x = nx; CAR.z = nz; CAR.h = nh; }
     else if (now > 0) suelta(dt, nx, nz, nh, now);   // ya estaba metido en algo: que salga siempre
     else roza(nx, nz, nh);
+    if (CAR.K.roca) TREPA.conduce(CAR, x0, z0, hh, dt);
     CAR.spin += CAR.v * dt / CAR.K.r; if (CAR.K.cross) { MOTOX.conduce(CAR); if (WK.ph !== 'drive') return; }
     if (VUELCO.vale(CAR)) { VUELCO.conduce(CAR, dt, CAR.sal ? 0 : angDiff(h0, CAR.h), ym * Math.abs(CAR.v)); if (WK.ph !== 'drive') return; }
     tracks(dt, c, wet);
@@ -403,7 +405,7 @@ ACT.drive = {
   sobre: () => PARA.enAire(CAR),   // volando, la cámara puede estar encima de un edificio
   camAgua: () => CAR.K.ski, mando: 'GIRAR', bajar: () => (CAR.K.para && PARA.enAire(CAR) ? '' : 'BAJAR'), musica: () => PL.on && PL.moto ? 'moto' : musCoche(),
   marcador() {
-    const que = CAR.K.ski ? (vicHud().slice(3) || 'EN LA ' + (CAR.K.nm || 'MOTO DE AGUA')) : (CAR.K.art === 'LA' ? 'EN LA ' : 'EN EL ') + CAR.K.n + polHud() + CTL.hud();
+    const que = CAR.K.ski ? (vicHud().slice(3) || 'EN LA ' + (CAR.K.nm || 'MOTO DE AGUA')) : (CAR.K.art === 'LA' ? 'EN LA ' : 'EN EL ') + CAR.K.n + (CAR.K.roca ? TREPA.hud(CAR) : '') + polHud() + CTL.hud();
     kmh(Math.abs(CAR.v)); puntos(); marca(CAR.K.para ? PARA.hud(CAR) : que + (CAR.load && CAR.K.cap ? ' · CON EL MATERIAL' : ''));
   },
 };

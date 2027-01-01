@@ -162,7 +162,13 @@ const MANDOS = (() => {
         fre.classList.toggle('atras', atras);
       }
       gas.classList.toggle('pisa', PED.gas > 0);
-      cab.hidden = !CAR.K.cross;
+      const win = !!CAR.K.roca && TREPA.puede();   // en las rocas, el mismo botón es el winch
+      cab.hidden = !CAR.K.cross && !win;
+      if (win !== (cab.dataset.win === '1')) {
+        cab.dataset.win = win ? '1' : '';
+        cab.innerHTML = win ? ICO.svg('anchor') + 'Winch' : ICO.svg('salto') + 'Impulso';
+        hud.classList.toggle('roc', win);
+      }
       gas.classList.toggle('baja', !!IN.btn.baja && !!CAR.K.bike);
       hud.classList.toggle('rapido', Math.abs(CAR.v) > 2.5); // BAJAR solo sale casi parado: así no se toca sin querer
     }

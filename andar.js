@@ -23,7 +23,7 @@ function canWalk(x, z, trepa) {
   return !(WK.ph === 'free' && (enAuto(x, z, 0.15) || psSolid(x, z) || window.__TR && TR.solido(x, z) || TERRAZA.solido(x, z)));
 }
 // un paso en la dirección a: si hay algo delante, resbala por el lado
-const escalon = (x, z) => (groundC(x, z) === G_.ROCK || ESPIGON.pasa(x, z)) && PISA(x, z) - R.y > (groundC(x, z) === G_.ROCK && ESPIGON.piedra(x, z) > -5 ? 1 : 0.66);   // demasiado alto para subirlo andando: hay que trepar (salto-pie.js)
+const escalon = (x, z) => window.__ROC && ROCAS.cerca(x, z) && groundH(x, z) - R.y > 0.75 || (groundC(x, z) === G_.ROCK || ESPIGON.pasa(x, z)) && PISA(x, z) - R.y > (groundC(x, z) === G_.ROCK && ESPIGON.piedra(x, z) > -5 ? 1 : 0.66);   // demasiado alto para subirlo andando: hay que trepar (salto-pie.js)
 function stepTo(a, d) {
   for (const k of [0, 0.5, -0.5, 1.0, -1.0, 1.45, -1.45]) { const x = R.x + Math.cos(a + k) * d, z = R.z + Math.sin(a + k) * d; if (canWalk(x, z, true) && !escalon(x, z) || !canWalk(R.x, R.z, true)) { R.x = x; R.z = z; WK.stuck = 0; return a + k; } }
   WK.stuck += 1; return a;

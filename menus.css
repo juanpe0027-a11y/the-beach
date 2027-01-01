@@ -1918,6 +1918,10 @@ body.buz #mpEq {
 #hud.drive:not(.rapido) #mCab {
   display: none !important;
 }
+/* en las rocas es el winch, y ahí siempre se va despacio */
+#hud.drive.roc #mCab:not([hidden]) {
+  display: grid !important;
+}
 #hud.walk.drive.sube #bExit {
   right: calc(var(--pr) + 145px);
   bottom: calc(130px + env(safe-area-inset-bottom));

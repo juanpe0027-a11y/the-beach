@@ -120,6 +120,7 @@ function fotograma() {
     PUERTAS.tick(dt);
     updatePolicia(dt); CTL.tick(dt); TR.tick(dt, t); VID.tick(dt, t); if (window.__RCG) { RCG.tick(dt, t); ARR.tick(dt); } settleJeep(dt); if (window.__REM) REM.tras(dt); if (window.__ELE) ELEC.tick(dt, t);
     if (window.__DRF) DRIFT.tick(dt);
+    if (window.__TRE) TREPA.tick(t, dt);
     BUGGYS.tick(dt); MOTOX.tick(dt); if (window.__RIV) RIVAL.tick(dt, t); PISTA.tick(dt); TR.tras(dt, t); if (window.__RCG) RCG.tras(dt, t); placeSleds(t); updateRescue(dt, t); updateTorre(dt, t); updatePuesto(dt, t); showPolicia(dt, t); CTL.show(dt, t); VID.show(dt, t); sfxJeep(dt); updateCalles(); updateBase(); updateTubes(dt, t);
     updateSpray(dt); ESTELA.tick(dt);
     updateTrail(dt, t);
