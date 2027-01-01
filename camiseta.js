@@ -53,22 +53,15 @@ const CAMISETA = (() => {
     c.fillText('THE BEACH', w / 2, 218, 240);
   });
   function tela(color) {
-    const m = MAT(0xffffff, 0.92, 0, { side: T.DoubleSide }), u = { uCam: { value: V3() }, uCol: { value: new T.Color(color) }, uDib: { value: dibujo() }, uLis: { value: 0 } };
+    const m = MAT(0xffffff, 0.92, 0, { side: T.DoubleSide }), u = { uCam: { value: V3() }, uCol: { value: new T.Color(color) }, uDib: { value: dibujo() } };
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader.replace('void main() {', VERT).replace('#include <beginnormal_vertex>', NORMAL).replace('#include <begin_vertex>', FORMA);
-      s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vCam; uniform vec3 uCol; uniform sampler2D uDib; uniform float uLis; void main() {')
+      s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vCam; uniform vec3 uCol; uniform sampler2D uDib; void main() {')
         .replace('#include <color_fragment>', `#include <color_fragment>
       diffuseColor.rgb = uCol * (vCam.y > 1.455 || abs(vCam.x) > 0.262 || vCam.y < 0.926 ? 0.55 : 1.0);
       vec2 du = vec2(0.5 - vCam.x / 0.27, (vCam.y - 1.08) / 0.27);
-      if (uLis < 0.5 && vCam.z < 0.03 && du.x > 0.0 && du.x < 1.0 && du.y > 0.0 && du.y < 1.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9), texture2D(uDib, du).a);
-      if (uLis > 0.5) {   // la de la bici: negra arriba, gris abajo y unas rayas que se van cerrando
-        float ba = 1.345 - vCam.y - 0.35 * vCam.x * vCam.x, fo = 0.055 - 0.07 * ba, ra = fract(ba / 0.052), cu = step(abs(vCam.x), 0.2);
-        vec3 gri = mix(vec3(0.03), vec3(0.13, 0.125, 0.145), smoothstep(0.0, 0.36, ba) * cu);
-        float li = ba < 0.027 ? 1.0 : ba > 0.104 && ba < 0.36 ? step(ra, clamp(0.72 - 1.9 * (ba - 0.1), 0.14, 0.7)) : 0.0;
-        vec3 tin = ba < 0.027 ? vec3(0.3, 0.3, 0.32) : mix(vec3(0.15, 0.15, 0.17), vec3(0.022), smoothstep(0.12, 0.2, ba));
-        diffuseColor.rgb = mix(gri, tin, step(0.0, ba) * li * cu);
-      }`);   // el cuello y los dobladillos
+      if (vCam.z < 0.03 && du.x > 0.0 && du.x < 1.0 && du.y > 0.0 && du.y < 1.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9), texture2D(uDib, du).a);`);   // el cuello y los dobladillos
     };
     m.customProgramCacheKey = () => 'camiseta';
     return { m, u };
@@ -86,7 +79,7 @@ const CAMISETA = (() => {
     o.bind(new T.Skeleton(L, p.i), p.b);
     return { o, u };
   }
-  function pon(h, si, color = 0, v = 0, lado = 0, listas = 0) {   // listas: 1, la de la bici de montaña (bici-ropa.js)
+  function pon(h, si, color = 0, v = 0, lado = 0) {
     if (!h || !h.sc) return;
     let c = h.mxT;
     if (!si) {
@@ -103,7 +96,6 @@ const CAMISETA = (() => {
     if (!c.o) return;
     c.o.visible = true;
     c.u.uCol.value.set(color);
-    c.u.uLis.value = listas;
     c.u.uCam.value.set(GAME.t % 600, clamp(v, 0, 1), clamp(lado, -1.5, 1.5));
   }
   return { pon };

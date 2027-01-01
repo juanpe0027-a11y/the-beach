@@ -126,7 +126,6 @@ const MANDOS = (() => {
   // ---- qué toca en cada momento
   function modo() {
     if (R.state !== 'walk') return '';
-    if (ficha()?.pedales) return 'ped';   // la bici (bici.js)
     switch (WK.ph) {
       case 'drive':
         return 'ped';
@@ -156,8 +155,7 @@ const MANDOS = (() => {
       else delete hud.dataset.mando;
     }
     if (!m) return;
-    const bici = !!ficha()?.pedales, K = bici ? ficha() : CAR.K;   // en bici no hay vehículo de CARS: su ficha hace de ficha
-    const cross = m === 'ped' && !!K.cross, para = m === 'ped' && !!K.para, nom = cross ? 'Peso' : para ? 'Volar' : LLEVA[m] || '';
+    const cross = m === 'ped' && !!CAR.K.cross, para = m === 'ped' && !!CAR.K.para, nom = cross ? 'Peso' : para ? 'Volar' : LLEVA[m] || '';
     if (vol.firstChild.textContent !== nom) vol.firstChild.textContent = nom;
     if (cross) {   // la palanca de las motos de motocross: en todas direcciones
       const [x, y] = MOTOX.palo();
@@ -174,26 +172,26 @@ const MANDOS = (() => {
     if (m === 'pal') pal.lastChild.style.transform = `translateY(${(-L.v * (pal.clientHeight / 2 - 30)).toFixed(1)}px)`;
     if (m === 'ped') {
       const atras = PED.stop && !PED.gas && !para,
-        t = para ? 'Menos potencia' : atras && !bici ? 'Marcha atrás' : 'Frenar',
-        a = para ? 'Más potencia' : bici ? 'Pedalear' : 'Acelerar';
+        t = para ? 'Menos potencia' : atras ? 'Marcha atrás' : 'Frenar',
+        a = para ? 'Más potencia' : 'Acelerar';
       if (gas.lastChild.textContent !== a) gas.lastChild.textContent = a;
       if (fre.lastChild.textContent !== t) {
         fre.lastChild.textContent = t;
         fre.classList.toggle('atras', atras);
       }
       gas.classList.toggle('pisa', PED.gas > 0);
-      const win = !!K.roca && TREPA.puede();   // en las rocas, el mismo botón es el winch
-      cab.hidden = !K.cross && !win && !bici;
+      const win = !!CAR.K.roca && TREPA.puede();   // en las rocas, el mismo botón es el winch
+      cab.hidden = !CAR.K.cross && !win;
       if (win !== (cab.dataset.win === '1')) {
         cab.dataset.win = win ? '1' : '';
         cab.innerHTML = win ? ICO.svg('anchor') + 'Winch' : ICO.svg('salto') + 'Impulso';
         hud.classList.toggle('roc', win);
       }
       cab.classList.toggle('pide', win && !!CAR.vu && !CAR.vu.l && !TREPA.W.on);   // volcado: se ilumina
-      mar.hidden = !K.roca;
-      if (K.roca) mar.classList.toggle('larga', TREPA.M.g === 'larga');
-      gas.classList.toggle('baja', !!IN.btn.baja && !!K.bike);
-      hud.classList.toggle('rapido', Math.abs(bici ? R.v : CAR.v) > 2.5); // BAJAR solo sale casi parado: así no se toca sin querer
+      mar.hidden = !CAR.K.roca;
+      if (CAR.K.roca) mar.classList.toggle('larga', TREPA.M.g === 'larga');
+      gas.classList.toggle('baja', !!IN.btn.baja && !!CAR.K.bike);
+      hud.classList.toggle('rapido', Math.abs(CAR.v) > 2.5); // BAJAR solo sale casi parado: así no se toca sin querer
     }
   }
 
@@ -234,7 +232,7 @@ const MANDOS = (() => {
     // el dedo sobre el volante: solo cuenta de lado. En las motos, además, hacia delante con el freno pisado es el invertido
     gira(dx, dy) {
       const f = v => (Math.sign(v) * Math.max(0, Math.min(1, Math.abs(v)) - 0.07)) / 0.93;
-      if (ficha()?.pedales || WK.ph === 'drive' && (CAR.K.cross || CAR.K.para)) {   // las de motocross y el paramotor: en todas direcciones
+      if (WK.ph === 'drive' && (CAR.K.cross || CAR.K.para)) {   // las de motocross y el paramotor: en todas direcciones
         const l = Math.max(1, Math.hypot(dx, dy) / 58);
         IN.L.x = f(dx / 58 / l);
         IN.L.y = f(-dy / 58 / l);
