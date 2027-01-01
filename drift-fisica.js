@@ -15,7 +15,7 @@ const DRFIS = (() => {
   // m: masa · I: lo que cuesta hacerlo girar · a, b: del centro de masas a cada eje · hc: altura de ese centro · mf, mr: agarre · R, J: rueda e inercia de lo que gira con ella
   // T: par en las ruedas · P: potencia · giro: volante a tope · cx: aire
   const BASE = { m: 1240, I: 1900, a: 1.24, b: 1.36, hc: 0.46, mf: 1.2, mr: 1.26, R: 0.32, J: 5.2, T: 3600, P: 260000, giro: 0.62, cx: 0.55, cas: 1.06, am: 1300, lib: 4.4 };
-  const AG = 0.9, lerp_ = (a, b, k) => a + (b - a) * k;
+  const AG = 0.35, lerp_ = (a, b, k) => a + (b - a) * k;
   const curva = s => Math.sin(1.42 * Math.atan(8 * s));   // cuánto agarra una rueda según lo que resbala: sube, toca techo y cae un poco
 
   function paso(C, dt, m) {   // m: { ix, gas, freno, mano, atras, mu, dr, calle, cu (cuesta) }
