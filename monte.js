@@ -52,6 +52,16 @@ const MONTE = (() => {
   const tramo = s => TRAMOS.find(t => s < t[3]) || TRAMOS[TRAMOS.length - 1];
   const PU = new Float32Array(N + 1), PV = new Float32Array(N + 1), PY = new Float32Array(N + 1), PW = new Float32Array(N + 1), PC = new Float32Array(N + 1);
   const ESCALON = [];   // [s, lo que baja]
+  // los BANCALES: antiguas terrazas que la senda baja de un salto. [s del borde, lo que cae]. Se llega en llano, para coger impulso, el borde levanta un poco y la caída, de unos 40°:
+  // se puede saltar o bajar rodando. La terraza sigue a los dos lados de la senda, sujeta por un muro de piedra seca medio caído
+  const BANCAL = [], bancal = s => {   // lo que sube el suelo a s metros de la salida
+    let h = 0;
+    for (const [b, a] of BANCAL) {
+      const x = s - b;
+      if (x > -11 && x < 3) h += a * (x < 0 ? smooth(-11, -1, x) : 1 - smooth(-0.15, 0.95 + a * 0.75, x)) + 0.19 * Math.exp(-((x + 0.7) ** 2) / 0.7);
+    }
+    return h;
+  };
   let H = null, D = null, S = null;   // alturas, distancia a la senda (con signo: + a la derecha) y por dónde de ella
   const punto = s => {   // [u, v, rumbo, altura] a s metros de la salida
     const k = clamp(s / DS, 0, N - 0.001), i = k | 0, f = k - i;
@@ -78,13 +88,25 @@ const MONTE = (() => {
       const a = Math.max(0, i - 10), b = Math.min(N, i + 10), m = (a + b) >> 1, h1 = Math.atan2(PV[m] - PV[a], PU[m] - PU[a]), h2 = Math.atan2(PV[b] - PV[m], PU[b] - PU[m]);
       PC[i] = angDiff(h1, h2) / ((b - a) / 2 * DS);
     }
+    for (let s = 50; s < LARGO - 26; s += 34 + 26 * r()) {   // cada bancal, en lo más recto que haya cerca
+      let m = s, c = 9;
+      for (let x = s - 9; x <= s + 9; x++) {
+        let k = 0;
+        for (let d = -6; d <= 7; d++) k = Math.max(k, Math.abs(PC[clamp(Math.round((x + d) / DS), 0, N)]));
+        if (k < c) {
+          c = k;
+          m = x;
+        }
+      }
+      if (c < 0.09 && (!BANCAL.length || m - BANCAL[BANCAL.length - 1][0] > 22)) BANCAL.push([m, 0.75 + 0.6 * r()]);
+    }
     for (const t of TRAMOS) {   // los escalones: el trozo de antes se allana y la roca cae de golpe
       if (t[1] !== 'escalones' && t[1] !== 'lajas') continue;
       const gordo = t[1] === 'escalones';
       let s = t[2] + 3;
       while (s < Math.min(t[3], LARGO - 4) - 2) {
         const g = gordo ? 2.6 + 2.6 * r() : 4 + 4 * r();
-        ESCALON.push([s, gordo ? 0.24 + 0.24 * r() : 0.12 + 0.12 * r(), g]);
+        if (!BANCAL.some(b => s > b[0] - 6 && s < b[0] + 6)) ESCALON.push([s, gordo ? 0.24 + 0.24 * r() : 0.12 + 0.12 * r(), g]);
         s += g;
       }
     }
@@ -92,10 +114,12 @@ const MONTE = (() => {
       const x = i * DS - s;
       PY[i] += a * 0.75 * (x < 0 ? smooth(-g, 0, x) : 1 - smooth(0, 0.3, x));
     }
+    for (let i = 0; i <= N; i++) PY[i] += bancal(i * DS);
     for (let i = 0; i <= N; i++) {
       let t = 0;
       for (let k = -12; k <= 12; k += 4) t += ANCHO[tramo((i + k) * DS)[1]];
       PW[i] = t / 7 * (1 + 0.16 * ruido(i * DS / 5, 3)) * (1 + 1.4 * Math.min(0.25, Math.abs(PC[i])));
+      for (const [b] of BANCAL) PW[i] = Math.max(PW[i], 1.5 * smooth(-4, -1, i * DS - b) * (1 - smooth(3, 6, i * DS - b)));   // ahí se abre
     }
   }
   function haz() {   // calcula la montaña; solo la primera vez
@@ -126,6 +150,12 @@ const MONTE = (() => {
         y += 0.13 * smooth(0.2, 1, a / w) - 0.07 * Math.exp(-(((d - 0.3 * Math.sin(s * 0.19)) / 0.2) ** 2)) - clamp(PC[k] * 1.9, -0.3, 0.3) * clamp(d, -w * 1.4, w * 1.4);
         y += (t === 'pista' ? 0.05 : t === 'tierra' ? 0.035 : 0.075) * ruido(u / 0.9, v / 0.9 + 3);
         const m = Math.max(0, a - w - 0.1), z = clamp(h, y - m * 0.75, y + m * 0.85 + 0.3 * smooth(0, 0.5, m));   // los cortados, nunca a plomo
+        const T1 = bancal(s);
+        h += T1 * (1 - smooth(6, 11, a));
+        for (const [e, g] of BANCAL) {   // el agua baja por el canto y lo deja acanalado
+          const x = s - e;
+          if (x > -1.5 && x < 3) y -= 0.1 * g * smooth(-1.5, 0, x) * (1 - smooth(1.4, 3, x)) * Math.max(0, ruido(d / 0.42 + e, x / 3));
+        }
         h = lerp(y, lerp(z, h, smooth(8, R, a)), smooth(w, w + 2.2, a));
       }
       H[q] = h;
@@ -144,6 +174,6 @@ const MONTE = (() => {
     groundH = (x, z) => (cerca(x, z) ? Math.max(h0(x, z), alto(x - X, z - Z)) : h0(x, z));
     groundC = (x, z) => (cerca(x, z) ? G_.SCRUB : c0(x, z));
   }
-  return { X, Z, U, V, PA, NX, NZ, FUERA, LARGO, TRAMOS, ESCALON, azar, ruido, monte, tramo, punto, haz, alto, lejos, donde, dentro, ancho: s => PW[clamp(Math.round(s / DS), 0, N)], get H() { return H; } };
+  return { X, Z, U, V, PA, NX, NZ, FUERA, LARGO, TRAMOS, ESCALON, BANCAL, azar, ruido, monte, tramo, punto, haz, alto, lejos, donde, dentro, ancho: s => PW[clamp(Math.round(s / DS), 0, N)], get H() { return H; } };
 })();
 window.__MON = MONTE;
