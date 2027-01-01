@@ -316,9 +316,9 @@ function camWalk(dt) {
   const tx = R.x, ty = F && F.ojos ? F.ojos() : R.y + (kp ? 2 : 1.42) - WK.cr * 0.4, tz = R.z, c = Math.cos(WK.cp), dx = -Math.cos(WK.cy) * c, dy = Math.sin(WK.cp), dz = -Math.sin(WK.cy) * c;
   let L = WK.cd; for (let s = 0.6; s < L; s += 0.25) if (groundC(tx + dx * s, tz + dz * s) === G_.BUILD && !(F && F.sobre && F.sobre()) || window.__DRF && DRPISTA.corta(tx, tz, tx + dx * s, tz + dz * s)) { L = Math.max(1, s - 0.6); break; }   // no se mete en los edificios
   if (!(WK.cl > 0) || !WK.look) WK.cl = L; L = WK.cl = Math.min(WK.cd, lerp(WK.cl, L, amort(dt, L < WK.cl ? 11 : 2.2)));   // se acerca deprisa y se separa despacio, sin saltos
-  const px = tx + dx * L, pz = tz + dz * L, py = Math.max(ty + dy * L, Math.max(groundH(px, pz), F && actTexto(F.camAgua) ? surfaceH(px, pz, GAME.t) + 0.35 : 0) + 0.45, PL.on ? pierCamMin(px, pz) : -9), pt = window.__DRF ? DRPISTA.techo(px, pz, py) : py, kc = auto ? 3 : WK.t < 1.2 ? 4 : 14; WK.ck = kc < (WK.ck || 14) ? kc : lerp(WK.ck || kc, kc, amort(dt, 2.5)); const k = amort(dt, WK.ck);
+  const px = tx + dx * L, pz = tz + dz * L, py = Math.max(ty + dy * L, Math.max(groundH(px, pz), F && actTexto(F.camAgua) ? surfaceH(px, pz, GAME.t) + 0.35 : 0) + 0.45, PL.on ? pierCamMin(px, pz) : -9), M_ = window.__TRE && inCar() && CAR.K.roca ? TREPA.mira(tx, ty, tz, px, py, pz) : null, pt = window.__DRF ? DRPISTA.techo(px, pz, py) : py, kc = auto ? 3 : WK.t < 1.2 ? 4 : 14; WK.ck = kc < (WK.ck || 14) ? kc : lerp(WK.ck || kc, kc, amort(dt, 2.5)); const k = amort(dt, WK.ck);
   engancha(R.x, R.z, camera.position, WK.look);
-  CAM.pos.copy(camera.position).lerp(wkT.a.set(px, pt, pz), k); WK.look = (WK.look || V3(tx, ty, tz)).lerp(wkT.b.set(tx, ty, tz), amort(dt, auto ? 5 : 16));
+  CAM.pos.copy(camera.position).lerp(M_ ? wkT.a.set(...M_) : wkT.a.set(px, pt, pz), k); WK.look = (WK.look || V3(tx, ty, tz)).lerp(wkT.b.set(tx, ty, tz), amort(dt, auto ? 5 : 16));
   if (WK.look.distanceTo(wkT.b) > 30) { WK.look.copy(wkT.b); CAM.pos.set(px, py, pz); }
   camera.position.copy(CAM.pos); camera.lookAt(WK.look);
 }

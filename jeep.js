@@ -296,7 +296,7 @@ function updateJeep(dt) {
     if (CAR.off) { iy = 0; bk = false; }
     CAR.bk = bk;
     // motor, freno y rozamiento: por la arena corre menos que por la calle; por el agua, casi nada
-    const c = groundC(CAR.x, CAR.z), via = URB.cls(CAR.x, CAR.z), lib = via === 7, hard = c === G_.TOWN || c === G_.QUAY || via === 1 || lib, wet = !lib && groundH(CAR.x, CAR.z) < 0.05, vm = CAR.K.roca && ROCAS.dentro(CAR.x, CAR.z) ? TREPA.tope(CAR) : (CAR.K.mini && hard ? MINI.tope(CAR) : CAR.K.vm[hard ? 0 : wet ? 1 : 2]) * (lib ? CAR.K.pie ? 1.1 : CAR.K.dri ? 1.3 : 1.45 : 1) * (1 - (CAR.K.bug ? 0.24 : 0.42) * TRAZO.barro(CAR.x, CAR.z)), v0 = CAR.v, x0 = CAR.x, z0 = CAR.z, hh = CAR.h, vuela = CAR.K.bug ? BUGGYS.volando(CAR) : !!CAR.K.cross && MOTOX.volando(CAR);   // la carretera de Canet al Puerto (lib) es despejada: ahí se corre más
+    const c = groundC(CAR.x, CAR.z), via = URB.cls(CAR.x, CAR.z), lib = via === 7, hard = c === G_.TOWN || c === G_.QUAY || via === 1 || lib, wet = !lib && groundH(CAR.x, CAR.z) < 0.05, vm = CAR.K.roca && (ROCAS.dentro(CAR.x, CAR.z) || TREPA.M.g === 'corta') ? TREPA.tope(CAR, CAR.K.vm[hard ? 0 : wet ? 1 : 2]) : (CAR.K.mini && hard ? MINI.tope(CAR) : CAR.K.vm[hard ? 0 : wet ? 1 : 2]) * (lib ? CAR.K.pie ? 1.1 : CAR.K.dri ? 1.3 : 1.45 : 1) * (1 - (CAR.K.bug ? 0.24 : 0.42) * TRAZO.barro(CAR.x, CAR.z)), v0 = CAR.v, x0 = CAR.x, z0 = CAR.z, hh = CAR.h, vuela = CAR.K.bug ? BUGGYS.volando(CAR) : !!CAR.K.cross && MOTOX.volando(CAR);   // la carretera de Canet al Puerto (lib) es despejada: ahí se corre más
     CAR.gas = iy; const fis = !!CAR.K.dft && !wet, der = fis || CAR.K.dri && !CAR.K.dft && !wet && !CAR.off && iy >= 0 && CAR.v >= 0 && (CAR.v > 0.3 || iy > 0), h0 = CAR.h; if (fis) DRIFT.conduce(CAR, dt, P, hard, c === G_.SAND, lib); else if (der) deriva(CAR, dt, ix, iy, bk, vm, CAR.K.bug ? BUGGYS.agarre(CAR) / 11 : hard ? 1 : 0.65, (CAR.K.ac || 5) * (lib ? 1.5 : 1), vuela); else CAR.dz = CAR.dw = 0; const h1 = CAR.h, st1 = CAR.st; CAR.h = h0;
     if (der || vuela); else if (CAR.off) CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), (CAR.gast ? 4.5 : 9) * dt);
     else if (bk) CAR.v -= Math.sign(CAR.v) * Math.min(Math.abs(CAR.v), (CAR.v > 0 ? (hard ? 7.2 : 6.4) * (CAR.inv ? 0.6 : 1) : 9) * dt);
@@ -341,7 +341,7 @@ function updateJeep(dt) {
       if (was) say(ok ? 'MATERIAL EN LA ARENA<small>cógelo para volver al agua</small>' : 'A PIE<small>tu material sigue en la baca: aparca en la arena para bajarlo</small>', 'info', 2.4);
     }
   }
-  if (WK.ph !== 'geton' && WK.ph !== 'free') { const [x, z] = carPt(CAR.K.seat[0], CAR.K.seat[2]); R.x = x; R.z = z; R.h = CAR.h; R.y = CAR.K.cross ? MOTOX.alto(CAR) : CAR.y; R.v = Math.abs(CAR.v); }
+  if (WK.ph !== 'geton' && WK.ph !== 'free') { const [x, z] = carPt(CAR.K.seat[0], CAR.K.seat[2]); R.x = x; R.z = z; R.h = CAR.h; R.y = CAR.K.cross ? MOTOX.alto(CAR) : CAR.K.roca && CAR.vu ? CAR.ys ?? CAR.y : CAR.y; R.v = Math.abs(CAR.v); }
   if (CAR.load && WK.gear) { WK.gear.x = WK.gear.bx = JEEP.x; WK.gear.z = WK.gear.bz = JEEP.z; }
   RIDER.pos.set(R.x, 0, R.z); RIDER.vel.set(0, 0, 0); RIDER.edge = 0; RIDER.state = 'walk';
 }

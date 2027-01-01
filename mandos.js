@@ -25,6 +25,7 @@ const MANDOS = (() => {
     gas = crea('button', 'pGas', ICO.svg('rayo') + '<b>Acelerar</b>'),
     fre = crea('button', 'pFre', ICO.svg('hand-stop') + '<b>Frenar</b>'),
     cab = crea('button', 'mCab', ICO.svg('salto') + 'Impulso'),   // solo en las de motocross: el caballito se hace con el dedo del gas
+    mar = crea('button', 'mMar', '<b>Corta</b><b>Larga</b>'),   // solo en los todoterrenos de las rocas: sus dos marchas
     vela = crea('button', 'mVela', ICO.svg('hand-stop') + 'Soltar vela'),
     pal = crea('button', 'mPal', '<span>Avante</span><span>Parado</span><span>Atrás</span><i></i>');
   pal.setAttribute('aria-label', 'Palanca del motor');
@@ -52,6 +53,11 @@ const MANDOS = (() => {
     b.addEventListener('contextmenu', e => e.preventDefault());
     suelta.push(off);
   }
+
+  mar.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (!GAME.paused) TREPA.cambia();
+  });
 
   // ---- el caballito: sin soltar el gas, el dedo hacia abajo; al subirlo, baja la rueda. El dedo se queda con el botón aunque se salga de él
   const G = { id: null, y: 0 };
@@ -104,6 +110,18 @@ const MANDOS = (() => {
     if (!L.dedo) L.v = clamp(va > 0 ? va / max : -va / min, -1, 1);
     return L.suya && va < 0 ? va : null; // atrás también se queda puesta
   }
+
+  // Hay aplicaciones de Android que abren la página por debajo de la barra de abajo del móvil y no lo dicen: los botones quedan cortados.
+  // Se nota en que la página llega casi hasta el final de la pantalla sin estar a pantalla completa. Entonces se suben.
+  const sonda = document.createElement('i');
+  sonda.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-bottom)';
+  document.body.append(sonda);
+  function corte() {
+    const f = screen.height - innerHeight;
+    hud.classList.toggle('corte', /Android/.test(navigator.userAgent) && innerHeight > innerWidth && f > 30 && f < 100 && sonda.offsetHeight < 10);
+  }
+  addEventListener('resize', corte);
+  corte();
 
   // ---- qué toca en cada momento
   function modo() {
@@ -169,6 +187,9 @@ const MANDOS = (() => {
         cab.innerHTML = win ? ICO.svg('anchor') + 'Winch' : ICO.svg('salto') + 'Impulso';
         hud.classList.toggle('roc', win);
       }
+      cab.classList.toggle('pide', win && !!CAR.vu && !CAR.vu.l && !TREPA.W.on);   // volcado: se ilumina
+      mar.hidden = !CAR.K.roca;
+      if (CAR.K.roca) mar.classList.toggle('larga', TREPA.M.g === 'larga');
       gas.classList.toggle('baja', !!IN.btn.baja && !!CAR.K.bike);
       hud.classList.toggle('rapido', Math.abs(CAR.v) > 2.5); // BAJAR solo sale casi parado: así no se toca sin querer
     }

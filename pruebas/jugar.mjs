@@ -521,31 +521,45 @@ async function motos() {
   await espera(1800); await js(`CAR=MOTOX.L[0];landAt(...nearestSpot(CAR.x+1.6,CAR.z+1,canWalk,9));beginCar()`); di(await hasta(`WK.ph==='drive'&&!CAR.mx.tum`, 15000), 'la levanta y vuelve a subirse'); await js(`CAR.v=0;setPh('free')`);
 }
 // las rocas: se coge un todoterreno andando, entra la reductora, hace los seis pasos solo, una pared lo para y el winch lo sube
-const enRocas = q => `{const c=TREPA.L[0],[u_,v_,h_]=${q};Object.assign(c,{x:ROCAM.X+u_,z:ROCAM.Z+v_,h:h_,vh:h_,v:0,ap2:null,used:true,seat:1,off:false,n:(c.n||0)+1});CAR=c;settleCar(-1);setPh('drive')}`;
+const enRocas = (q, n = 0) => `{const c=TREPA.L[${n}],[u_,v_,h_]=${q};Object.assign(c,{x:ROCAM.X+u_,z:ROCAM.Z+v_,h:h_,vh:h_,v:0,ap2:null,used:true,seat:1,off:false,n:(c.n||0)+1});CAR=c;settleCar(-1);setPh('drive')}`;
 async function rocas() {
   di(await js(`return !PLACES.some(p=>/roca|todoterreno/i.test(p[0]))`), 'las rocas no salen en el mapa');
-  await js(`setPh('free');R.state='walk';{const c=CAR=TREPA.L[0],[x,z]=carPt(.15,-1.9);landAt(x,z,c.h)}`); await hasta(`/SUBIR AL TODOTERRENO/.test($('bExit').textContent)`, 8000); await espera(500);
-  await js('IN.btn.exit=true'); await espera(300); await js('IN.btn.exit=false');
+  await js(`setPh('free');R.state='walk';{const c=CAR=TREPA.L[0],[x,z]=carPt(.15,-1.9);landAt(x,z,c.h)}`); await hasta(`/SUBIR AL TODOTERRENO/.test($('bExit').textContent)`, 8000); await espera(1500);
+  await js('IN.btn.exit=true'); await hasta(`WK.ph!=='free'`, 3000); await js('IN.btn.exit=false');
   di(await hasta(`WK.ph==='drive'&&CAR===TREPA.L[0]`, 9000), 'se sube uno al todoterreno', await js('return [WK.ph,CAR.K.n].join()'));
   // cada paso, desde un poco antes de su puerta
   await js(`window.__pil=setInterval(()=>{if(WK.ph!=='drive')return;const c=CAR,[,s]=ROCAS.lejosDe(c.x,c.z),[u,v]=ROCAS.punto(s+3.2),a=angDiff(c.h,Math.atan2(v+ROCAM.Z-c.z,u+ROCAM.X-c.x));
     IN.L.x=clamp(a*2.2,-1,1);IN.btn.gas=true;__vm=Math.max(__vm,c.v)},50);window.__vm=0`);
   const P = await js('return ROCAS.PASOS.map(p=>p.s)'), L = [16, 14, 19, 14, 16, 14];
   for (let i = 0; i < 6; i++) {
-    await js(`TREPA.M.n=${i};${enRocas(`ROCAS.punto(${P[i] - 3})`)}`);
+    await js(`TREPA.M.n=${i};${enRocas(`ROCAS.punto(${P[i] - 3})`, i % 2)}`);
     di(await hasta(`ROCAS.lejosDe(CAR.x,CAR.z)[1]>${P[i] + L[i]}&&TREPA.M.n===${i + 1}`, 32000), 'paso ' + (i + 1) + ', superado', await js('return [ROCAS.lejosDe(CAR.x,CAR.z).map(v=>v.toFixed(1)),CAR.v.toFixed(2),TREPA.M.n].join()'));
   }
   di(await js('clearInterval(__pil);IN.L.x=0;IN.btn.gas=false;return __vm<2.6'), 'siempre despacito', await js('return __vm.toFixed(2)'));
 }
 async function winch() {
-  // la pared del cañón: a gas no sube; con el winch, sí
-  await js(enRocas('[-19.5,4,-.02]') + 'IN.btn.gas=true'); await juega(6000);
+  // la pared del cañón: a gas no se para, vuelca; con el winch se endereza y, tirando de él, sube
+  await js(enRocas('[-19.5,4,-.02]') + `TREPA.marcha('corta');IN.btn.gas=true`);
+  di(await hasta('CAR.vu&&!CAR.vu.l', 15000), 'por la pared, a gas, vuelca y se queda volcado', await js('return [CAR.vu&&CAR.vu.a,CAR.v,CAR.y].join()'));
   const a = await js('IN.btn.gas=false;return [CAR.x-ROCAM.X,CAR.y]');
+  await js('IN.btn.caba=true');
+  di(await hasta('!CAR.vu&&!TREPA.W.on', 12000), 'el winch lo pone sobre las ruedas'); await js('IN.btn.caba=false');
+  await js(`$('mMar').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`); await espera(400);
+  di(await js(`return TREPA.M.g==='larga'&&$('mMar').classList.contains('larga')&&getComputedStyle($('mMar')).display==='flex'`), 'el botón cambia a la marcha larga');
+  await js(enRocas('ROCAS.punto(ROCAS.PASOS[3].s-6)') + 'IN.btn.gas=true;window.__vm=0;window.__pil=setInterval(()=>{__vm=Math.max(__vm,CAR.v)},50)'); await juega(2500);
+  di(await js('clearInterval(__pil);IN.btn.gas=false;return __vm>2.6&&__vm<7'), 'la larga corre más', await js('return __vm.toFixed(1)'));
+  // y a pie también se le da la vuelta
+  await js(enRocas('[24,-20,2.6]') + `TREPA.tumba(CAR,1,{r:-1,p:0});CAR.vu.w=3.6`); await hasta('CAR.vu&&!CAR.vu.l', 15000);
+  await js('IN.btn.exit=true'); await espera(300); await js('IN.btn.exit=false');
+  di(await hasta(`/DARLE LA VUELTA AL TODOTERRENO/.test($('bExit').textContent)`, 8000), 'volcado, a pie, se ofrece darle la vuelta', await js(`return $('bExit').textContent`));
+  await espera(400); await js('IN.btn.exit=true'); await espera(300); await js('IN.btn.exit=false');
+  di(await hasta(`WK.ph==='drive'&&!CAR.vu`, 12000), 'y se le da', await js('return WK.ph'));
+  await js(`TREPA.marcha('corta')`);
   await js(enRocas('[-19.5,4,-.02]')); await juega(600);
   di(await js(`return !$('mCab').hidden&&getComputedStyle($('mCab')).display!=='none'&&/Winch/.test($('mCab').textContent)`), 'se ve el botón del winch');
   await js('IN.btn.caba=true'); await juega(9000); await js('window.__w=[TREPA.W.on,CAR.x-ROCAM.X,CAR.y]'); await hasta('!TREPA.W.on', 9000);
   const b = await js('IN.btn.caba=false;return [CAR.x-ROCAM.X,CAR.y]');
-  di(b[1] > a[1] + 1.5, 'la pared no se sube a gas, y con el winch sí', JSON.stringify([a, b, await js('return __w')]));
+  di(b[1] > 8, 'con el winch puesto sube la pared', JSON.stringify([a, b, await js('return __w')]));
   // los demás coches no entran
   await js(`setPh('free');{const c=JEEP,[u,v]=[24,-4];Object.assign(c,{x:ROCAM.X+38,z:ROCAM.Z+4,h:Math.PI,vh:Math.PI,v:0,used:true,seat:1,off:false,n:(c.n||0)+1});CAR=c;settleCar(-1);setPh('drive')}IN.btn.gas=true`); await juega(5000);
   di(await js(`IN.btn.gas=false;return ROCAS.alto(JEEP.x,JEEP.z)<1.3`), 'el jeep de la playa no trepa', await js('return ROCAS.alto(JEEP.x,JEEP.z).toFixed(2)'));

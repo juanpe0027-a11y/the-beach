@@ -97,7 +97,7 @@ const VUELCO = (() => {
   // ---- la sala
   const net = () => { const c = CAR, v = c.vu; return c.used && !c.who && v && v.t ? [CARS.indexOf(c), Math.round(v.a * 100) / 100] : null; };
   function sala() {   // los que han volcado los demás
-    const m = new Map(); for (const id in NET.peers) { const P = NET.peers[id], q = P.st && P.st.vq; if (q && CARS[q[0]] && vale(CARS[q[0]]) && performance.now() - P.seen < 4500) m.set(CARS[q[0]], [id, +q[1] || 0]); }
+    const m = new Map(); for (const id in NET.peers) { const P = NET.peers[id], q = P.st && P.st.vq; if (q && CARS[q[0]] && (vale(CARS[q[0]]) || CARS[q[0]].K.roca) && performance.now() - P.seen < 4500) m.set(CARS[q[0]], [id, +q[1] || 0]); }
     for (const c of CARS) { const q = m.get(c), v = c.vu; if (q && !(CAR === c && inCar()) && (!v || v.de)) { if (v) v.a = lerp(v.a, q[1], 0.2); else c.vu = { ...nuevo(c), a: q[1], t: true, de: q[0] }; } else if (v && v.de && !q && !(CAR === c && inCar())) c.vu = null; }
   }
   return { vale, agarre, conduce, levanta, antes, despues, quita, net, sala, suelto: c => !!(c.vu && c.vu.l), tumbado: c => !!(c.vu && c.vu.t) };

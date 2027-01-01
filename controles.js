@@ -59,6 +59,7 @@ addEventListener('pointerup', endTouch); addEventListener('pointercancel', endTo
 addEventListener('keydown', e => {
   if (e.repeat || !window.__game) return;   // mientras se carga (escribiendo tu nombre), las teclas aún no hacen nada
   IN.kb[e.code] = true;
+  if (e.code === 'KeyX' && WK.ph === 'drive' && CAR.K.roca && R.state === 'walk' && !GAME.paused) TREPA.cambia();
   if (e.code === 'KeyC') nextCam();
   if (e.code === 'KeyP') togglePause();
   if (e.code === 'KeyM') toOpenSea();
