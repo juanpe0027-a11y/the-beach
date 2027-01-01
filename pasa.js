@@ -4,6 +4,7 @@
 //  arena y recoge la cometa, trepa al Pantalán, se coloca para la cucaña, se pone el equipo de buceo…) sale el botón SALTAR donde el de correr.
 //  No se inventa el final: da de golpe los mismos pasos que daría la animación, así que acaba igual. En el teclado, Espacio.
 //  De camino al agua ya está el de salida.js (AL AGUA). Una actividad con ficha lo pide con solo: () => true mientras vaya sola.
+//  En una partida no se salta nada: todos tardan lo mismo en echar la moto al agua o en levantar la cometa.
 //    PASA.va()  ¿hay algo que saltarse?      PASA.ya()  se lo salta
 // =====================================================================================
 const PASA = (() => {
@@ -12,7 +13,7 @@ const PASA = (() => {
   let t = 0, ve = false, libre = false, mio = false;
 
   function va() {
-    if (!GAME.running || R.state !== 'walk' || SALIDA.va()) return false;
+    if (!GAME.running || R.state !== 'walk' || PARTIDA.juega || SALIDA.va()) return false;
     const F = ficha();
     if (F) return !!(F.solo && F.solo());
     return PL.on ? MUELLE.has(PL.s) : FASES.has(WK.ph);

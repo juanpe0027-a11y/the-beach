@@ -23,7 +23,7 @@ const PARTIDA = (() => {
       ['jetski', 'Se sale a la vez desde la playa. Ve como quieras: nadando, en moto de agua, en barco… En el mapa no se puede saltar.'],
       ['scuba-mask', 'Cuando llegues, tírate al agua y baja a pulmón. De cerca brilla.'], ['trophy', 'El primero que la toca gana, él y su equipo.']] },
     rescate: { nm: 'El rescate', corto: 'Cae una avioneta. Gana quien lleve antes a la víctima a su playa.', como: n => [
-      ['jetski', 'Los rojos salís de la caseta de Canet y los azules de la del Puerto. Corre a la moto, tírala al agua y ve al círculo rojo del mapa.'],
+      ['jetski', 'Los rojos salís de la caseta de Canet y los azules de la del Puerto. Hay una moto de agua para cada uno: tírala al agua y ve al círculo rojo del mapa.'],
       ['first-aid-kit', (n > 3 ? 'Hay dos personas: gana quien salve a dos, y si vais uno a uno sale otra. ' : '') + 'Acércate despacio y se sube. ' + (n > 3 ? 'Llévala' : 'Gana quien la lleva') + ' a la arena de tu marca.'],
       ['rayo', 'Si chocas con la moto que lleva a la víctima, se cae al agua y es del primero que la coja.'],
       ...(n > 2 ? [['users', 'El 2.º se sube detrás: si os vienen a por la víctima, los empuja; y si la llevan ellos, os ponéis al lado y se la roba.']] : []),
@@ -208,7 +208,7 @@ const PARTIDA = (() => {
   // =====================================================================================
   //  LA PARTIDA
   // =====================================================================================
-  const cargando = () => $('go').disabled || caco() && !window.__CAC;
+  const cargando = () => $('go').disabled || caco() && !window.__CAC || C && C.j === 'rescate' && !window.__RMO;
   function arranca() {
     if (cargando()) { clearTimeout(arranca.t); arranca.t = setTimeout(mira, 400); return; }   // aún está cargando
     const vuelve = lee().id === id && lee().r === C.r && lee().va;   // ha recargado a mitad

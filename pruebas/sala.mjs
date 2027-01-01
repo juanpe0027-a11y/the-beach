@@ -476,6 +476,11 @@ async function rescate() {
   if (hay('--foto')) for (let i = 0; i < 5; i++) { await FOTO(A, 'avion' + i); await espera(2300); }
   di(await A.hasta('PARTIDA.salida<Date.now()+MIC.off&&!SOCO.cine', 30000) && await B.hasta('!SOCO.cine', 5000), 'cuenta atrás y a correr');
   const [ea, eb] = [await A.js('return PARTIDA.mio'), await B.js('return PARTIDA.mio')]; await FOTO(A, 'salida');
+  // en una partida no se adelanta ni se rebobina nada: ni echar la moto al agua ni salir con la cometa
+  const fijo = await A.js('return PARTIDA.mio'), quieto = `getComputedStyle($('bPasa')).display==='none'&&getComputedStyle($('bSalSi')).display==='none'&&getComputedStyle($('bSalNo')).display==='none'`;
+  await A.js(`window.__M=RESMOT.de(${fijo})[0];landAt(__M.x+1,__M.z+3);CAR=__M;beginCar()`); await espera(1200); await A.js('IN.kb.Space=true'); await espera(500); await A.js('IN.kb.Space=false');
+  di(await A.js(`return ['geton','push'].includes(WK.ph)&&!PASA.va()&&${quieto}`), 'echar la moto al agua no se puede saltar', await A.js('return WK.ph'));
+  di(await A.hasta(`WK.ph==='drive'&&CAR===__M`, 60000), 'y la echa al agua con su animación entera');
   const LUZ = `(o=>o&&o.g.visible&&Math.hypot(o.g.position.x-SOCO.V[0].x,o.g.position.z-SOCO.V[0].z)<1)(RESLUZ.L[0])`;
   if (await B.js('return !!window.__SOC&&typeof RESLUZ!=="undefined"')) di(await A.hasta(LUZ, 3000) && await B.hasta(LUZ, 3000), 'la luz está encima de la víctima');
   if (hay('--foto')) for (const [n, d, y] of [['luz1', 9, 2.4], ['luz2', 45, 3], ['luz3', 250, 4]]) {
@@ -593,7 +598,7 @@ async function cacobot() {
 // CONTRA UN BOT (bots.js): Ana, sola, en los dos juegos. No hace nada y el bot tiene que ganar por sí mismo
 async function bots() {
   await denuevo([[A, 'Ana']]);
-  await crea('rescate', 2); await PUL(A, 'conBot');
+  await crea('rescate', 2); await A.hasta(`document.querySelector('[data-p="conBot"]:not([disabled])')`, 20000); await PUL(A, 'conBot');
   di(await A.hasta('SOCO.on&&BOTS.F', 20000), 'sola en la sala: juega contra un bot', await A.js('return SOCO.on&&BOTS.F?1:0') ? '' : JSON.stringify(await A.js('return [PARTIDA.C,PARTIDA.G,PARTIDA.juega,SOCO.on,!!BOTS.F,GAME.running,$("go").disabled]')) + A.unicos().join(' · ')); await A.hasta('!SOCO.cine&&PARTIDA.salida<Date.now()+MIC.off', 40000);
   const t0 = Date.now(), tarda = () => Math.round((Date.now() - t0) / 1000) + ' s';
   for (const [c, n] of [["BOTS.fase==='empuja'", 'corre hasta su moto'], ["BOTS.fase==='moto'&&BOTS.M.v>8", 'sale al mar'], ["SOCO.lleva('bot')===0", 'coge a la víctima']]) di(await A.hasta(c, 110000), 'el bot ' + n, tarda());

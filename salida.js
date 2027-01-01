@@ -3,6 +3,7 @@
 //  EL CAMINO AL AGUA: desde que coges el material hasta que navegas va todo solo (andar.js: go, pick, launch, in, mount; y unos segundos
 //  más ya en el agua, R.leave). Mientras dura hay dos botones: CANCELAR, que lo deja todo como estaba antes de cogerlo, y AL AGUA, que se
 //  salta el paseo y te pone navegando. En el teclado, Enter y Espacio.
+//  En una partida no sale ninguno de los dos: ni se adelanta ni se vuelve atrás, todos hacen el camino entero.
 //  guarda() se llama antes de tocar nada: al coger algo del puesto (base.js) o al volver a por lo tuyo (andar.js).
 // =====================================================================================
 const SALIDA = (() => {
@@ -66,7 +67,7 @@ const SALIDA = (() => {
   boton('bSalNo', 'Cancelar', 'x', cancela); boton('bSalSi', 'Al agua', 'player-skip-forward', directo);
 
   function tick() {
-    const v = va(); if (A && !v) A = null;
+    const v = va() && !PARTIDA.juega; if (A && !va()) A = null;
     if (v !== ve) { ve = v; libre = false; $('hud').classList.toggle('sal', v); }
     if (!v) return;
     const no = !!IN.kb.Enter, si = !!IN.kb.Space;   // la tecla con la que lo has cogido tiene que soltarse antes
