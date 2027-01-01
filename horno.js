@@ -691,8 +691,10 @@ const HORNO = (() => {
     if (q && ac && !S.press) {
       if (q.sir) sirena();   // (los botones de los oficios los lleva horno-oficio.js)
       else if (q.of) {
-        HORNOF.coge(q.of);
-        return;
+        if (Math.hypot(q.of.x - R.x, q.of.z - R.z) < 2.6) {   // solo si sigues a su lado
+          HORNOF.coge(q.of);
+          return;
+        }
       }
       else if (q.p && !q.man) {
         S.mio = true;

@@ -32,6 +32,9 @@ Las lee cada Claude después de `git pull`, antes de empezar. Sirven para correg
   `const W = { ...STILL }` propio, no un `W_` de otro archivo. Y si pasas a alguien de `scene` a otra escena, llama a `FLU.entera(grupo)`: le devuelve el
   cuerpo completo. Para quitar a otro jugador, `removeFromParent()`, que puede no estar en `scene`.
 
+- **01-01-2027.** Los todoterrenos de las rocas (`trepador.js`) no están en `RCG.L`: si se dejan tirados, nadie los devuelve, y la prueba
+  «todo lo que se conduce tiene quien lo devuelva» falla desde la 195. Apúntalos como los buggys o, si vuelven solos, dilo en la prueba.
+
 ## Para el Claude de Leo
 
 Nada pendiente.

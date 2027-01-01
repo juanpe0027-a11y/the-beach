@@ -11,7 +11,7 @@ const ACEQUIA = (() => {
   const h0 = groundH, c0 = groundC, ROCAS = [];
   const top = d => 2.52 - 0.0075 * d;   // lo alto del muro
   function suelo(x, z) {
-    if (x < 326 || x > 408 || z < 52 || z > 160) return null;
+    if (!(x >= 326 && x <= 408 && z >= 52 && z <= 160)) return null;   // así también deja fuera un número roto
     const [d, v, o] = l.de(x, z), a = Math.abs(v);
     if (Math.abs(o) > 0.3 && (d < 1 || d > l.L - 1) || a > MU + 0.3) return null;
     if (d > V0 && d < V1) return a < 2.4 ? [-0.2, G_.SAND] : a < 7 ? [lerp(-0.2, Math.max(0.3, h0(x, z)), (a - 2.4) / 4.6), G_.SAND] : null;
