@@ -70,7 +70,7 @@
   for (const m of deArbol) {
     const por = [[], [], []]; for (let i = 0; i < m.count; i++) {
       m.getMatrixAt(i, A); A.decompose(P, Q, S); const c = new T.Color(1, 1, 1); if (m.instanceColor) m.getColorAt(i, c); const y0 = groundH(P.x, P.z), H = Math.max(2.2, P.y - y0 + S.y * 1.05), k = Math.abs(Math.sin(P.x * 12.9898 + P.z * 78.233) * 43758.5453) % 1, zona = Math.sin(P.x * 0.012) + Math.sin(P.z * 0.021 + P.x * 0.005);
-      const e = H < 3.4 ? 1 : zona + k > 0.9 ? 0 : k < 0.62 ? 1 : 2, an = clamp(S.x / (H * [0.43, 0.37, 0.27][e]), 0.75, 1.35), q = { e, x: P.x, z: P.z, c, cerca: false, M: new T.Matrix4().compose(V3(P.x, y0, P.z), new T.Quaternion().setFromAxisAngle(UP, k * TAU), V3(H * an, H, H * an)), tr: troncos.get(P.x.toFixed(1) + '_' + P.z.toFixed(1)) }; por[e].push(q); L.push(q);
+      const e = H < 3.4 || VIAS.talud(P.x, P.z) ? 1 : zona + k > 0.9 ? 0 : k < 0.62 ? 1 : 2, an = clamp(S.x / (H * [0.43, 0.37, 0.27][e]), 0.75, 1.35), q = { e, x: P.x, z: P.z, c, cerca: false, M: new T.Matrix4().compose(V3(P.x, y0, P.z), new T.Quaternion().setFromAxisAngle(UP, k * TAU), V3(H * an, H, H * an)), tr: troncos.get(P.x.toFixed(1) + '_' + P.z.toFixed(1)) }; por[e].push(q); L.push(q);
     }
     por.forEach((l, e) => { if (!l.length) return; const n = new T.InstancedMesh(lejosG[e], lejosM[e], l.length); l.forEach((q, i) => { n.setMatrixAt(i, q.M); n.setColorAt(i, q.c); q.le = [n, i]; });
       const t = new T.InstancedMesh(lejosT[e], mad, l.length);

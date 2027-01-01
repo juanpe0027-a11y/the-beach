@@ -7,6 +7,8 @@ const MURO = (() => {
   const { l, MU, M0, M1, V0, V1, top } = ACEQUIA, { az } = ESPIGON, g = ESPDIB.g, L = [], S = { d: 0, lado: 1 };
   ESPDIB.escollera(ACEQUIA.ROCAS, [0xb8a68c, 0xa8957a, 0xc6b497, 0x9a8a74, 0xd0c0a4, 0xaf9f88], 260);
   ESPDIB.escollera(ESCOLL.ROCAS, [0x9c9080, 0x877d6e, 0xab9f8c, 0x776f64, 0xb5a78f, 0x8e8272], FLOJO ? 150 : IS_MOBILE ? 230 : 520, IS_MOBILE ? 1100 : 2400);   // los espigones de escolleras.js
+  VIAS.piedras(ESPIGON.apunta);   // la orilla del camino del mar (vias.js)
+  ESPDIB.escollera(VIAS.ROCAS, [0xd8cdb8, 0xc9bda6, 0xe3d9c6, 0xb9ad97, 0xcfc2aa, 0xded3bd], FLOJO ? 160 : IS_MOBILE ? 240 : 480);
   // el agua
   const nt = U.tNrm.value.clone();
   nt.wrapS = nt.wrapT = T.RepeatWrapping;

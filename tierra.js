@@ -418,6 +418,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
     if (CLUB.campo(Q[i] / 4, Q[i + 1] / 4)) continue;   // ni en el césped del Náutico
     if (CAMPOV.libre(Q[i] / 4, Q[i + 1] / 4) || ROCAM.libre(Q[i] / 4, Q[i + 1] / 4)) continue;   // ni en la explanada de los paramotores, ni en las rocas
     if (MCIR.libre(Q[i] / 4, Q[i + 1] / 4, (Q[i + 2] & 255) / 40)) continue;   // ni en las calles de las minimotos
+    if (VIAS.libre(Q[i] / 4, Q[i + 1] / 4, (Q[i + 2] & 255) / 20)) continue;   // ni en la carretera de dos alturas, que lleva los suyos
     if (TRAZO.libre(Q[i] / 4, Q[i + 1] / 4, 5 + (Q[i + 2] & 255) / 16)) continue;   // ni en el circuito de buggys
     const x = Q[i] / 4, z = Q[i + 1] / 4, r = (Q[i + 2] & 255) / 20, bush = Q[i + 2] >> 8, y = groundH(x, z), k = (i * 7 % 13) / 13;
     if (bush) bushes.push({ x, y: y + r * 0.35, z, ry: k * 6, sx: r * 1.25, sy: r * (0.7 + 0.3 * k), sz: r * 1.25, c: greens[(i / 3) % 5] });
@@ -428,6 +429,12 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
     trees.push({ x, y: y + h, z, ry: i, sx: r * 1.1, sy: r * 0.85, sz: r * 1.1, c: greens[i % 5] });
     trunks.push({ x, y, z, sx: 0.1 + r * 0.05, sy: h, sz: 0.1 + r * 0.05 });
     if (r < 3) OBST.push([x, z, 0.3]);
+  }
+  for (const [i, [x, z, r, duro]] of VIAS.ARBOLES.entries()) {   // los de la carretera de dos alturas y su bosque
+    const y = groundH(x, z), k = (i * 7 % 13) / 13, h = VIAS.talud(x, z) ? r * 0.5 + 1.5 + 0.5 * k : r * 0.85 + 1.9 + k;
+    trees.push({ x, y: y + h, z, ry: k * 6, sx: r * 1.15, sy: r * (0.9 + 0.25 * k), sz: r * 1.15, c: greens[i % 5] });
+    trunks.push({ x, y: y - 0.1, z, sx: 0.12 + r * 0.05, sy: h, sz: 0.12 + r * 0.05 });
+    if (duro) OBST.push([x, z, 0.3]);
   }
   for (const [x, z, r] of PLANOM.ARBOLES) {   // los del muelle de tierra adentro (muelle-plano.js)
     const h = r * 0.8 + 1.6, i = Math.round(x + z);
