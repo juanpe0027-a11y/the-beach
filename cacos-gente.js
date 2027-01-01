@@ -145,6 +145,16 @@ const CACOSAS = (() => {
       f.body.rotation.y = Math.PI / 2;
       return f;
     },
+    marinero: i => {   // los del barco mercante (mercante-cine.js), con su chaleco y su gorro
+      const c = [0xc2571a, 0x24506e][i % 2], f = envuelve(psViste({ top: i % 2 ? [0.02, 0.08, 0.14] : [0.42, 0.1, 0.02], bot: [0.03, 0.035, 0.05],
+        face: i % 2 ? 'leo' : 'nico', src: 'nico', gorra: i % 2 ? 0xe0a020 : 0x1d2a3a }));
+      if (!f) return null;
+      f.body.rotation.y = 0;
+      CTL.largo(f.h, f.body, c, 0x232b36);
+      ropa(f.h, f.body, c, false);
+      f.body.rotation.y = Math.PI / 2;
+      return f;
+    },
     poli: i => {
       const f = CTL.viste({ look: i % 2, cara: ['pol1', 'pol2', 'leo'][i % 3], tipo: CTL.TIPO[[0, 1, 2][i % 3]] });
       if (f) { f.label.visible = false; f.gait = 0; }

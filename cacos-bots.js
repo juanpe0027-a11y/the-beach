@@ -14,15 +14,22 @@ const CACOBOT = (() => {
     for (let i = 1; i < n; i++) { const x = lerp(a, c, i / n), z = lerp(b, d, i / n); if (solido(x + u, z + v) || solido(x - u, z - v)) return false; }
     return true;
   };
+  const mer = () => D && D.j === 'mercante';   // empieza en moto de agua: hasta que se suben al coche los lleva mercante-bots.js
   function nuevo(e, n, k) {
-    const c = CACOS.pon(CACOS.coche(e, n, k), ...CACOS.salida(e, n)), quad = c.K.quad;
+    const c = mer() ? CACOS.coche(e, n, k) : CACOS.pon(CACOS.coche(e, n, k), ...CACOS.salida(e, n)), quad = c.K.quad;
     c.npc = 1;
     const p = mkCop(c, quad ? 0 : -1, n);
-    return { e, c, p, v: 0, des: 0, quie: 0, mal: 0, atras: 0, aton: 0, gol: 0, sin: 0, pr: false, i: 0 };
+    const b = { e, c, p, v: 0, des: 0, quie: 0, mal: 0, atras: 0, aton: 0, gol: 0, sin: 0, pr: false, i: 0 };
+    if (mer()) MERBOT.nace(b, n);
+    return b;
   }
   function empieza(d, y) {
     quita();
     D = d; yo = y; tr = [];
+    if (mer()) {
+      L = d.mio ? [nuevo(0, 0, 'p'), nuevo(0, 1, 'p')] : [nuevo(1, 0, 't')];
+      return;
+    }
     if (d.mio) {
       L = [nuevo(0, 0, 'p'), nuevo(0, 1, 'q')];
       // hasta la gasolinera; luego, detrás de ti
@@ -36,7 +43,7 @@ const CACOBOT = (() => {
   }
   function acaba() { for (const b of L) b.fuera = true; }
   function quita() {
-    for (const b of L) { b.c.npc = 0; if (b.p.fig) b.p.fig.inn.visible = false; }
+    for (const b of L) { b.c.npc = 0; if (b.coche) b.coche.npc = 0; if (b.p.fig) b.p.fig.inn.visible = false; }
     L = [];
   }
 
@@ -122,12 +129,13 @@ const CACOBOT = (() => {
     if (b.pr) { c.v *= Math.exp(-5 * dt); return; }
     b.i = avance(b.P, b.i, c.x, c.z);
     const S = CACORUT.SITIOS, [mx, mz] = S[b.metas[b.k]], f = Math.hypot(mx - c.x, mz - c.z), me = { x: c.x, z: c.z }, d = Math.hypot(R.x - c.x, R.z - c.z);
-    if (b.k < 2 && f < 14) {   // ha llegado y hay policía: al siguiente
+    const ult = b.metas.length - 1;
+    if (b.k < ult && f < (mer() ? 62 : 14)) {   // ha llegado y hay policía: al siguiente
       b.k++;
       b.P = CACORUT.ruta(b.metas[b.k - 1] + 1, b.metas[b.k] + 1); b.i = 0;
       b.i = avance(b.P, 0, c.x, c.z);
-      msg('El caco cambia de escondite', 2.4);
-    } else if (b.k === 2 && f < 9) { D.gana(1, 'El caco'); return; }
+      msg('El caco cambia de ' + (mer() ? 'sitio' : 'escondite'), 2.4);
+    } else if (b.k === ult && f < 9) { D.gana(1, 'El caco'); return; }
     const v = Math.abs(c.v);
     let n = 3 + Math.round(v * 0.28), q = b.P[Math.min(b.P.length - 1, b.i + n)];
     while (n > 2 && !libre(c.x, c.z, ...q)) q = b.P[Math.min(b.P.length - 1, b.i + --n)];   // sin recortar por las esquinas
@@ -140,6 +148,7 @@ const CACOBOT = (() => {
   }
   function golpe(q) {   // lo embisten: a la tercera se queda parado
     const b = L.find(w => w.c === q.c);
+    if (b && b.mar) { MERBOT.golpe(b); return; }
     if (!b || b.gol > 0) return;
     b.gol = 0.6;
     b.n = (b.n || 0) + 1;
@@ -151,6 +160,7 @@ const CACOBOT = (() => {
   //  LOS POLIS: por donde has pasado, y derechos a ti en cuanto te ven
   // =====================================================================================
   function miga() {
+    if (mer() && MERC.tramo() !== 'tierra' && MERC.tramo() !== 'pie') return;   // por el agua no hay coche que siga
     const e = tr[tr.length - 1];
     if (!e || Math.hypot(e[0] - R.x, e[1] - R.z) > 3) { tr.push([R.x, R.z]);
       if (tr.length > 900) { tr.splice(0, 300); for (const b of L) b.i = Math.max(0, b.i - 300); } }
@@ -199,7 +209,7 @@ const CACOBOT = (() => {
     if (!L.length) return;
     if (dt && D.mio) miga();
     L.forEach((b, n) => {
-      if (dt && !b.fuera) { if (b.e) caco(b, dt); else if (seg > 2.5 + n * 1.3) poli(b, dt, n, t); }
+      if (dt && !b.fuera) { if (b.mar && (b.e || seg > 3 + n)) MERBOT.tick(b, dt, n); else if (b.mar); else if (b.e) caco(b, dt); else if (seg > 2.5 + n * 1.3) poli(b, dt, n, t); }
       if (!b.p.fig && (TS -= 1) < 0) { figura(b, n); TS = 20; }
     });
   }
@@ -207,10 +217,11 @@ const CACOBOT = (() => {
     for (const b of L) if (b.p.fig) {
       const d = Math.hypot(b.c.x - camera.position.x, b.c.z - camera.position.z), I = b.p.fig.inn;
       I.visible = d < 260 && CACOS.cine !== 'fin' && !(b.e && CACOS.cine);
+      if (I.visible && b.mar && MERBOT.pinta(b, dt, t)) continue;
       if (I.visible) copShow(b.p, { cars: [b.c], cops: [b.p], c: b.c, m: 'pat' }, dt, t);
     }
   }
   const de = e => L.filter(b => b.e === e).map(b => ({ x: b.c.x, z: b.c.z, v: Math.abs(b.c.v), c: b.c, id: 'bot', nm: 'El caco', pr: b.pr }));
-  return { empieza, acaba, quita, tick, pinta, golpe, de, get L() { return L; }, get tr() { return tr; } };
+  return { empieza, acaba, curva, libre, quita, tick, pinta, golpe, de, get L() { return L; }, get tr() { return tr; } };
 })();
 window.__CAC = CACOS;   // ya está todo lo de polis y cacos

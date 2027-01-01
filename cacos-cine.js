@@ -104,7 +104,7 @@ const CACINE = (() => {
   // =====================================================================================
   // un sitio llano y despejado cerca de (x, z), con siete metros libres por delante para la cámara: [x, z, hacia dónde]
   function claro(x, z) {
-    const coche = (a, b) => CARS.some(c => Math.abs(c.x - a) < 4 && Math.abs(c.z - b) < 4 && Math.hypot(c.x - a, c.z - b) < c.K.l + 0.5),
+    const coche = (a, b) => CARS.some(c => Math.hypot(c.x - a, c.z - b) < c.K.l + 2.2),
       bien = (a, b) => footOK(a, b) && !coche(a, b);
     for (let r = 2.5; r < 60; r += r > 15 ? 4 : 1.5) for (let i = 0; i < 12; i++) {
       const a = i / 12 * TAU, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r;

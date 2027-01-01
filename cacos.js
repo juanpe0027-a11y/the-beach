@@ -9,12 +9,14 @@
 //  chocar, bajarse— ya funciona entre jugadores.
 //  El caco es quien dice que lo han cogido (pr, en su ficha: la ronda): es el único que sabe de verdad lo que corre su coche.
 //  Si estás solo en la sala, los del otro equipo los lleva la máquina (cacos-bots.js).
+//  «El mercante» es esta misma persecución empezando en el mar: lo que cambia está en mercante.js, y aquí se le pregunta con mer().
 // =====================================================================================
 const CACOS = (() => {
   const INTRO = 16, CINE = 12.2, VENTAJA = 3, CERCA = 9, QUIETO = 1.2, CAMBIA = 62, META = 11, TOPE = 480;
   const TIPOS = [[['p', 'Coche patrulla', 'car-4wd'], ['b', 'Buggy', 'steering-wheel'], ['q', 'Quad', 'quad']],
     [['t', '4x4', 'car-4wd'], ['n', 'Quad', 'quad']]];
   const L = [], FUERA = 6000, CANET = ['bruno', 'dani'];
+  const mer = () => D && D.j === 'mercante' ? MERC : null;
   let on = false, D = null, cine = '', yo = null, antes = null, fin = null;
   RNAMES.caco = 'Caco';
   { let h = null; Object.defineProperty(RIDERS, 'caco', { get: () => h ||= RIDERS.leo || RIDERS.kai ? CACOSAS.caco() : null }); }
@@ -70,11 +72,12 @@ const CACOS = (() => {
   function empieza(d, n, k) {
     quita();
     D = d; on = true;
-    yo = { n, c: coche(D.mio, n, k), t: 0, preso: false, i: 0, metas: escondites(D.sem + n * 77), golpe: 0, sin: 0, dicho: 0, grita: 0 };
+    const X = mer();
+    yo = { n, c: X ? X.moto(D.mio, n) : coche(D.mio, n, k), t: 0, preso: false, i: 0, metas: escondites(D.sem + n * 77).slice(0, X ? 2 : 3), golpe: 0, sin: 0, dicho: 0, grita: 0 };
     antes = { r: RIDER_NAME };
     disfraza(D.mio ? 'caco' : CANET[n % 2]);
     guarda();
-    for (const e of [0, 1]) D.lista(e).forEach((p, i) => pon(coche(e, i, p.ve), ...salida(e, i)));
+    if (X) X.prepara(D); else for (const e of [0, 1]) D.lista(e).forEach((p, i) => pon(coche(e, i, p.ve), ...salida(e, i)));
     if (D.bot) CACOBOT.empieza(D, yo);
     VID.V.serv = 0;
     monta();
@@ -85,7 +88,8 @@ const CACOS = (() => {
     try { localStorage.setItem('kite-rider', antes.r); } catch (e) {}
   }
   function monta() {   // ya sentado al volante
-    const c = yo.c;
+    const c = yo.c, X = mer();
+    if (X) { X.pon(c, ...X.salida(D.mio, yo.n, yo.u || 0)); X.monta(c); return; }
     pon(c, ...salida(D.mio, yo.n));
     CAR = c;
     Object.assign(c, { n: (c.n || 0) + 1, seat: 1, used: true, side: -1, p0: copDoor(c, -1) });
@@ -107,7 +111,7 @@ const CACOS = (() => {
     }
     return q;
   }
-  const meta = () => CACORUT.SITIOS[yo.metas[yo.i]];
+  const meta = () => mer() ? MERC.meta(D, yo) : CACORUT.SITIOS[yo.metas[yo.i]];
   function acaba() {   // se acabó la persecución; la escena del final la pide partida.js con final()
     if (!on) return;
     on = false;
@@ -117,7 +121,10 @@ const CACOS = (() => {
     for (const c of L) if (c.ya) luces(c, 0, false);
   }
   function final(w) {   // w.e, quién gana; w.n, el nombre
-    const sitio = w.e ? (w.e === D.mio && yo.llego ? [R.x, R.z] : botin(w)) : yo.preso ? [R.x, R.z] : ultimo();
+    const X = mer();
+    let sitio = w.e ? (w.e === D.mio && yo.llego ? [R.x, R.z] : botin(w)) : yo.preso ? [R.x, R.z] : ultimo();
+    if (X) sitio = X.seco(sitio);
+    if (X && groundH(R.x, R.z) < 0) landAt(...X.seco([R.x, R.z]));   // que no se quede nadando detrás de la escena
     if (inCar()) CAR.v = CAR.gas = 0;
     fin = { t: 0, e: w.e, k: w.e === D.mio ? yo.c.tipo : 't' };
     ponCine('fin');
@@ -131,12 +138,14 @@ const CACOS = (() => {
     fin = null;
     CACINE.quita();
     CACOBOT.quita();
+    if (mer()) MERC.quita();
     if (antes) { const r = antes.r; antes = null; if (RIDERS[r]) setRider(r); }
   }
 
   // =====================================================================================
   //  QUIÉN ESTÁ DÓNDE
   // =====================================================================================
+  const mio = c => on && !yo.preso && c.cac === (D.mio ? 'caco' : 'poli');   // los de mi equipo los puedo coger; los otros, no
   const vivo = P => P && P.st && P.st.p && performance.now() - P.seen < 6000;
   function otros(e) {   // los de un equipo que llevan otros: [{ x, z, v, c, id, nm, pr }]
     const o = [];
@@ -160,7 +169,7 @@ const CACOS = (() => {
   const choque = (a, b) => Math.hypot(Math.cos(a.vh) * a.v - Math.cos(b.vh) * b.v, Math.sin(a.vh) * a.v - Math.sin(b.vh) * b.v);
   function chispas(x, z, n = 26) {
     sfxThump(58, 0.6, 0.3); sfxBurst(0.28, 3800, 300, 0.32);
-    for (let i = 0; i < n; i++) emit(x, groundH(x, z) + 0.5, z, (Math.random() - 0.5) * 7, 1 + Math.random() * 3.5, (Math.random() - 0.5) * 7, 0.16, 0.5);
+    for (let i = 0; i < n; i++) emit(x, Math.max(0, groundH(x, z)) + 0.5, z, (Math.random() - 0.5) * 7, 1 + Math.random() * 3.5, (Math.random() - 0.5) * 7, 0.16, 0.5);
   }
 
   // =====================================================================================
@@ -175,11 +184,16 @@ const CACOS = (() => {
   }
   // q: milisegundos que faltan para salir (en negativo, los que se llevan)
   function tick(dt, q) {
-    const t = GAME.t, u = INTRO - q / 1000;
-    ponCine(u < CINE ? 'intro' : '');
+    const X = mer(), t = GAME.t, u = (X || { INTRO }).INTRO - q / 1000;
+    yo.u = u;
+    ponCine(u < (X || { CINE }).CINE ? 'intro' : '');
     for (const c of L) if (c.who || c.npc || c === CAR && inCar()) dibuja1(c);
     for (const c of L) if (c.ya && c.cac === 'poli') luces(c, t, c.who || c.npc || c === CAR && inCar());
-    if (cine) { CACINE.intro(u, dt, t, D); escondeA(); } else CACINE.intro(99, dt, t, D);
+    if (X) {
+      X.tick(dt, t, u, D, yo);
+      MERCINE.intro(u, dt, t, D);
+      if (cine) MERCINE.tapa(yo.n, D) || (body.visible = true);
+    } else if (cine) { CACINE.intro(u, dt, t, D); escondeA(); } else CACINE.intro(99, dt, t, D);
     const para = q > (D.mio ? 0 : -VENTAJA * 1000);
     if (para) quieta();
     if (q > 0) { CACOBOT.tick(0, t); return; }
@@ -190,10 +204,11 @@ const CACOS = (() => {
     if (on) brujula();
   }
   function quieta() {   // hasta la salida, cada uno en su sitio con el motor en marcha
-    if (cine && D.mio && !yo.n && WK.ph === 'drive') return;   // ese coche sale en el atraco
-    const c = yo.c, [x, z, h] = salida(D.mio, yo.n);
+    const X = mer();
+    if (!X && cine && D.mio && !yo.n && WK.ph === 'drive') return;   // ese coche sale en el atraco
+    const c = yo.c, [x, z, h] = X ? X.salida(D.mio, yo.n, yo.u) : salida(D.mio, yo.n);
     if (WK.ph !== 'drive' || CAR !== c) { if (WK.ph !== 'sit' && WK.ph !== 'off') monta(); return; }
-    Object.assign(c, { x, z, h, vh: h, v: 0 });
+    Object.assign(c, { x, z, h, vh: h, v: X ? 3.2 : 0 });
   }
   const escondeA = () => { for (const id in NET.peers) { const V = NET.peers[id].vis; if (V) V.inn.visible = V.label.visible = false; } };
   const grita = (txt, voz, o) => { if (yo.grita > 0) return; yo.grita = 7; VOZ.di(voz, o); msg(txt, 2); };
@@ -203,20 +218,20 @@ const CACOS = (() => {
     yo.golpe -= dt; yo.grita -= dt;
     if (yo.preso) { if (inCar()) { CAR.v = 0; } WK.sp = 0; todos(); return; }
     const P = polis(), m = mia(), cerca = P.reduce((a, b) => !a || lejos(b, m) < lejos(a, m) ? b : a, null), d = cerca ? lejos(cerca, m) : 1e9,
-      [x, z] = meta(), f = Math.hypot(x - R.x, z - R.z);
-    if (f < META && yo.i === 2) { yo.llego = true; D.ganan(1); return; }
-    if (f < CAMBIA && yo.i < 2) {
+      X = mer(), [x, z] = meta(), f = X && X.tramo() !== 'tierra' ? 1e9 : Math.hypot(x - R.x, z - R.z), ult = yo.metas.length - 1;
+    if (f < META && yo.i === ult) { yo.llego = true; D.ganan(1); return; }
+    if (f < CAMBIA && yo.i < ult) {
       yo.i++;
-      say('¡CAMBIO!<small>' + (yo.i === 2 ? 'este escondite es el bueno' : 'ahí hay policía: a otro escondite') + '</small>', 'fall', 2.4);
+      say('¡CAMBIO!<small>' + (X ? 'ahí hay policía: la entrega es en otro sitio' : yo.i === ult ? 'este escondite es el bueno' : 'ahí hay policía: a otro escondite') + '</small>', 'fall', 2.4);
       sfxThump(300, 0.3, 0.25);
     }
     for (const p of P) if (p.c && inCar() && toca(CAR, p.c) && choque(CAR, p.c) > 3) dado(p.c);
     if (d < 34) grita('', Math.random() < 0.6 ? 'pol-a-alto' : 'pol-b-alto', cerca);
-    const pillado = d < (m.c ? CERCA : 3.2) && (m.c ? m.v < QUIETO : true) && yo.t > 6;
+    const pillado = d < (X ? X.alcance() : m.c ? CERCA : 3.2) && (m.c ? m.v < QUIETO : true) && yo.t > 6;
     yo.sin = pillado ? yo.sin + dt : Math.max(0, yo.sin - dt * 2);
-    if (pillado && yo.dicho <= 0) { yo.dicho = 1.5; say('¡ARRANCA!<small>que te cogen</small>', 'fall', 0.9); }
+    if (pillado && yo.dicho <= 0) { yo.dicho = 1.5; say((m.c ? '¡ARRANCA!' : X && X.tramo() === 'agua' ? '¡SUBE A LA MOTO!' : '¡CORRE!') + '<small>que te cogen</small>', 'fall', 0.9); }
     yo.dicho -= dt;
-    if (yo.sin >= 1) {
+    if (yo.sin >= (X ? X.aguante() : 1)) {
       yo.preso = true;
       if (inCar()) CAR.v = CAR.gas = 0;
       D.pon({ pr: D.ronda });
@@ -228,6 +243,7 @@ const CACOS = (() => {
   function dado(c) {   // me embisten: el coche se me cruza (toque.js)
     if (yo.golpe > 0 || !inCar()) return;
     yo.golpe = 0.7;
+    if (mer() && CAR.K.ski) { MERC.dado(c); return; }
     if (!TOQUE.da(c, CAR)) CAR.v *= 0.42;
     chispas((CAR.x + c.x) / 2, (CAR.z + c.z) / 2);
     if (!CAR.tq || CAR.tq.n < 2) say('¡TE HAN DADO!<small>no te pares</small>', 'fall', 1.2);
@@ -236,11 +252,12 @@ const CACOS = (() => {
     if (yo.ya || D.bot && !D.mio) return;
     if (D.lista(1).every(p => p.id === NET.id ? yo.preso : p.pr === D.ronda)) { yo.ya = true; D.ganan(0); }
   }
+  const tope = () => mer() ? MERC.TOPE : TOPE;
   // ---- el poli
   function persigue(dt) {
     yo.golpe -= dt; yo.grita -= dt;
     const m = mia(), Q = ladrones().filter(p => !p.pr), q = Q.reduce((a, b) => !a || lejos(b, m) < lejos(a, m) ? b : a, null);
-    if (yo.t > TOPE && !yo.ya) { yo.ya = true; D.ganan(0); return; }
+    if (yo.t > tope() && !yo.ya) { yo.ya = true; D.ganan(0); return; }
     yo.q = q;
     if (!q) return;
     const d = lejos(q, m);
@@ -263,7 +280,7 @@ const CACOS = (() => {
   document.body.appendChild(bru);
   const fl = bru.querySelector('path'), tx = bru.querySelector('b');
   function brujula() {
-    const o = D.mio ? { x: meta()[0], z: meta()[1] } : yo.q, ve = !!o && !cine && !yo.preso;
+    const o = D.mio ? { x: meta()[0], z: meta()[1] } : mer() && yo.q ? MERC.guia(D, yo, yo.q) : yo.q, ve = !!o && !cine && !yo.preso;
     if (bru.hidden === ve) bru.hidden = !ve;
     if (!ve) return;
     camera.getWorldDirection(AV);
@@ -289,11 +306,13 @@ const CACOS = (() => {
       for (const p of polis()) if (Math.hypot(p.x - R.x, p.z - R.z) < 220) punto(p.x, p.z, 6, '#4aa8ff');
     } else for (const p of ladrones()) if (!p.pr) punto(p.x, p.z, 8 + 1.5 * Math.sin(GAME.t * 6), '#ff3b2e');
   }
-  const letrero = () => D.mio ? `sitio ${yo.i + 1} de 3` : yo.t > TOPE - 60 ? 'queda ' + Math.max(0, TOPE - yo.t | 0) + ' s' : ladrones().length > 1
+  const letrero = () => mer() && MERC.letra() ? MERC.letra() : D.mio ? `sitio ${yo.i + 1} de ${yo.metas.length}`
+    : yo.t > tope() - 60 ? 'queda ' + Math.max(0, tope() - yo.t | 0) + ' s' : ladrones().length > 1
     ? 'cacos: ' + ladrones().filter(p => !p.pr).length : 'a por el caco';
   const columna = () => on && D.mio && !cine ? [[...meta(), 0xffab1f, false]] : [];   // la columna de luz del escondite (rescate-luz.js)
   function sir() {   // de qué coche sale la sirena: el de policía más cercano
     if (!on || cine === 'fin') return null;
+    if (mer() && MERC.sir(D)) return MERC.sir(D);
     if (!D.mio) return null;   // la mía la lleva su botón (papel.js)
     const p = polis().filter(q => q.c).sort((a, b) => lejos(a, R) - lejos(b, R))[0];
     return p && lejos(p, R) < 190 ? { cars: [p.c] } : null;
@@ -306,12 +325,13 @@ const CACOS = (() => {
   }
   function tras(dt, t) {   // con los coches ya apoyados en el suelo: quien va sentado en ellos
     if (!on && !fin) return;
+    if (mer()) MERC.tras(dt);
     CACOBOT.pinta(dt, t);
-    if (cine === 'intro') CACINE.sienta(dt, t);
+    if (cine === 'intro' && mer()) MERCINE.tras(dt, t); else if (cine === 'intro') CACINE.sienta(dt, t);
   }
-  const rotulo = q => { const s = CACINE.letra(INTRO - q / 1000); return s ? `<small>${s}</small>` : ''; };
-  return { TIPOS, INTRO, CINE, TOPE, L, vale, coche, salida, pon, empieza, acaba, final, quita, tick, trasFin, tras, dibuja, letrero, rotulo, columna, sir,
+  const rotulo = q => { const s = mer() ? MERCINE.letra(MERC.INTRO - q / 1000) : CACINE.letra(INTRO - q / 1000); return s ? `<small>${s}</small>` : ''; };
+  return { TIPOS, mio, INTRO, intro: j => j === 'mercante' ? MERC.INTRO : INTRO, CINE, TOPE, L, vale, coche, salida, pon, empieza, acaba, final, quita, tick, trasFin, tras, dibuja, letrero, rotulo, columna, sir,
     polis, ladrones, toca, choque,
-    chispas, dado, meta, escondites, cara: () => antes && antes.r, get on() { return on; }, get cine() { return cine; }, get fin() { return fin; },
+       chispas, dado, meta, escondites, cara: () => antes && antes.r, get on() { return on; }, get cine() { return cine; }, get fin() { return fin; },
       get yo() { return yo; }, get D() { return D; } };
 })();

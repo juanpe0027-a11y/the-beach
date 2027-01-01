@@ -284,7 +284,7 @@ const VID = (() => {
   let ab = null; const abre = () => { ab = [rol(), delPuerto(), V.sal]; }, nuevo = () => !!ab && !!rol() && (rol() !== ab[0] || delPuerto() !== ab[1] || V.sal !== ab[2]);
   function menu() { if (typeof goTxt === 'function' && ab) goTxt(); const r = rol(), d = el('salida'); d.hidden = r !== 'soc'; if (!r) return; const t = ['Torre', 'Posta']; d.querySelectorAll('button').forEach((b, i) => { b.textContent = t[i]; b.classList.toggle('sel', i === (V.sal ? 1 : 0)); }); el('riderSub').hidden = false; el('riderSub').textContent = r === 'poli' ? 'Policía de ' + (delPuerto() ? 'Puerto City' : 'Canet City') : 'Socorrista de ' + (delPuerto() ? 'Puerto City' : 'Canet City'); }
   el('salida').querySelectorAll('button').forEach((b, i) => b.onclick = () => { V.sal = i; try { localStorage.setItem('kite-sal', i); } catch (e) {} menu(); });
-  const sir = () => V.sir && patrulla() ? { cars: [CAR] } : null, puede = c => !c.papel && !c.cac;
+  const sir = () => V.sir && patrulla() ? { cars: [CAR] } : null, puede = c => !c.papel && (!c.cac || !!window.__CAC && CACOS.mio(c));
   return { V, OB, abre, nuevo, PV, MED, rol, sale, torre, dano, cae, quieto, manos, pose, npc, limpia, tumba, levanta, verbo, fuera, conCoche, actua, golpe, toque, mePegan, oye, coge, empuna, tick, show, menu, sir, puede, NOM, caja, renace, puestos, sitios: () => SIT, get k() { return V.k; }, kind, vista: () => Math.round(V.v) };
 })();
 window.__VID = VID;

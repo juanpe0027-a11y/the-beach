@@ -1,8 +1,8 @@
 'use strict';
 // =====================================================================================
 //  LAS PARTIDAS: crear una con su nombre y cuántos entran (de 2 a 8: los equipos se hacen solos, por orden de llegada), entrar en las que hay abiertas o con un enlace, y jugar.
-//  Tres juegos: EL ÁNFORA (anfora.js), escondida en el fondo del mar; EL RESCATE (rescate-partida.js), con la avioneta que cae al agua, y POLIS Y CACOS
-//  (cacos.js), con el atraco a la gasolinera.
+//  Cuatro juegos: EL ÁNFORA (anfora.js), escondida en el fondo del mar; EL RESCATE (rescate-partida.js), con la avioneta que cae al agua; POLIS Y CACOS
+//  (cacos.js), con el atraco a la gasolinera, y EL MERCANTE (mercante.js), la misma persecución pero empezando en moto de agua.
 //  Si estás solo en la sala, se puede jugar contra un bot (bots.js).
 //
 //  Cada partida es otra playa: se entra recargando con ?partida=xxxxxx y sala.js se conecta a su propia sala. Así los que juegan libres no ven nada
@@ -34,6 +34,12 @@ const PARTIDA = (() => {
     ['map-pin', 'Caco: sigue la brújula hasta tu escondite de Puerto City. Cuando estés llegando te lo cambian; el tercero es el bueno.'],
     ['shield', 'Poli: la brújula te lleva al caco. Embístelo o ciérrale el paso: si se queda parado un segundo contigo al lado, está detenido.'],
     ['trophy', n > 2 ? 'Los polis tienen que coger a todos los cacos. A los cacos les basta con que llegue uno.' : 'Tienes ocho minutos para pillarlo.']] };
+  JUEGOS.mercante = { nm: 'El mercante', corto: 'Desde un barco tiran el dinero a los cacos. Ganan si lo entregan; los polis, si los cogen a todos.', como: n => [
+    ['jetski', 'Mar adentro, desde el barco les tiran los sacos a los cacos. Todos salís en moto de agua: sigue la brújula hasta el muelle del Náutico.'],
+    ['car-4wd', 'Al llegar saltas al muelle: a los cacos les espera un 4x4 y a los polis un coche patrulla para cada uno.'],
+    ['rayo', 'Si te dan de lado se te cruza la moto, y a la segunda vuelcas: súbete y sigue. Si te quedas parado con un poli al lado, estás detenido.'],
+    ['map-pin', 'La entrega es en Puerto City, y cuando estés llegando te la cambian de sitio.'],
+    ['trophy', n > 2 ? 'A los cacos les basta con que llegue uno. Los polis tienen que cogerlos a todos.' : 'Gana el caco si llega, y el poli si lo coge antes de once minutos.']] };
   const JK = v => Object.hasOwn(JUEGOS, v) ? v : 'anfora';
   const cabe = n => Math.ceil(n / 2), contra = n => `${cabe(n)} contra ${n >> 1}`, cuantos = s => Number.isInteger(s.nj) && s.nj > 1 && s.nj <= MAX ? s.nj
     : (TAMS.includes(s.tam) ? s.tam : 1) * 2;
@@ -43,7 +49,7 @@ const PARTIDA = (() => {
     corto = (v, n = 16) => String(v ?? '').replace(/[|<>]/g, '').slice(0, n);
   const lee = () => { try { return JSON.parse(sessionStorage.getItem('beach-partida')) || {}; } catch (e) { return {}; } };
   const guarda = o => { try { sessionStorage.setItem('beach-partida', JSON.stringify(o)); } catch (e) {} };
-  const caco = () => !!C && C.j === 'cacos', eq = e => (caco() ? BANDOS : COLORES)[e];
+  const mer = () => !!C && C.j === 'mercante', caco = () => !!C && C.j === 'cacos' || mer(), eq = e => (caco() ? BANDOS : COLORES)[e];
   let C = null, sabe = false, G = {}, V = {}, yo = null, lista = {}, oyeLista = null;   // C: la ficha · G: quién hay · yo: lo mío
   let juega = false, ronda = 0, mio = 0, salida = 0, sitio = null, cogida = false, gana = null, primera = null, solos = 0, vista = '', prev = 0, bot = false, leido = false;
   const equipos = {};   // de qué equipo es cada uno, aunque se le corte la conexión
@@ -187,7 +193,7 @@ const PARTIDA = (() => {
   };
   function empieza(bot) {
     if (!jefe() || !bot && falta()) return;
-    const intro = C.j === 'rescate' ? SOCO.INTRO : caco() ? CACOS.INTRO : 0, antes = intro ? intro * 1000 + (GAME.running ? 1500 : caco() ? 7000 : 5000) : GAME.running ? 7000 : 13000;   // en el rescate, primero la avioneta; en los cacos, el atraco
+    const intro = C.j === 'rescate' ? SOCO.INTRO : caco() ? CACOS.intro(C.j) : 0, antes = intro ? intro * 1000 + (GAME.running ? 1500 : caco() ? 7000 : 5000) : GAME.running ? 7000 : 13000;   // en el rescate, primero la avioneta; en los cacos, el atraco
     ficha({ f: 'juega', bo: bot ? 1 : 0, r: C.r + 1, sem: 1 + (Math.random() * 1e9 | 0), t0: ahora() + antes }).then(mira);
   }
   function conBot() {   // solo en la sala: te toca un bot de rival
@@ -208,7 +214,7 @@ const PARTIDA = (() => {
   // =====================================================================================
   //  LA PARTIDA
   // =====================================================================================
-  const cargando = () => $('go').disabled || caco() && !window.__CAC || C && C.j === 'rescate' && !window.__RMO;
+  const cargando = () => $('go').disabled || caco() && !window.__CAC || mer() && !window.__MER || C && C.j === 'rescate' && !window.__RMO;
   function arranca() {
     if (cargando()) { clearTimeout(arranca.t); arranca.t = setTimeout(mira, 400); return; }   // aún está cargando
     const vuelve = lee().id === id && lee().r === C.r && lee().va;   // ha recargado a mitad
@@ -222,7 +228,7 @@ const PARTIDA = (() => {
     while (AG.COLA.length) AG.monta();
     if (AG.SITES[2]) AG.quita(2);
     bot = !!C.bo;
-    const res = C.j === 'rescate', cac = caco(), enEquipo = e => reparto().L[e], jug = { id, ronda, mio, sem: C.sem, bot, jefe, lista: enEquipo, gana: (e, n) => acaba({ at: 0, e, n }), ganan,
+    const res = C.j === 'rescate', cac = caco(), enEquipo = e => reparto().L[e], jug = { id, j: C.j, ronda, mio, sem: C.sem, bot, jefe, lista: enEquipo, gana: (e, n) => acaba({ at: 0, e, n }), ganan,
       todos: L[0].length + L[1].length, equipo: i => equipos[i], nombre: i => i === 'bot' ? 'El bot' : (G[i] || {}).n || 'Otro', pon,
       avisa: (t, a) => NET.db.ref('salas/kite-wing-g-' + id + '/msgs/' + ronda + t + ahora() + NET.id).set({ at: ahora(), tx: [ronda, t, a].join('|') }).catch(() => {}) };
     sitio = res || cac ? null : ANFORA.donde(C.sem);
@@ -270,7 +276,8 @@ const PARTIDA = (() => {
     const si = w.e === mio, [t, c] = eq(w.e);
     fin.innerHTML = `<b style="color:${c}">¡GANAN LOS ${t}!</b><span></span>
       <div><button class="bo" data-p="sal">Salir</button><button class="bo si" data-p="otra">Otra partida</button></div>`;
-    if (cac) fin.querySelector('span').textContent = w.e ? (w.n || 'El caco') + ' ha llegado a su escondite con el botín' : 'El botín vuelve a la gasolinera';
+    if (cac) fin.querySelector('span').textContent = w.e ? (w.n || 'El caco') + (mer() ? ' ha entregado el dinero del barco' : ' ha llegado a su escondite con el botín')
+      : mer() ? 'Ni un saco ha llegado a su sitio' : 'El botín vuelve a la gasolinera';
     else fin.querySelector('span').textContent = w.n ? w.n + (C && C.j === 'rescate' ? ' ha llegado con la víctima' : ' tiene el ánfora') : 'El otro equipo se ha ido';
     if (cac) setTimeout(() => { if (!juega && CACOS.fin) fin.hidden = false; }, 3400); else fin.hidden = false;   // primero se ve la escena
     sfxThump(si ? 720 : 240, 0.5, 0.3);
@@ -325,7 +332,7 @@ const PARTIDA = (() => {
     CACOS.tick(dt, q);
     if (!juega) return;
     if (q > 0) {
-      const ci = CACOS.cine, n = Math.ceil(q / 1000), h = ci ? CACOS.rotulo(q) : n > 3 ? '' : `<small>${mio ? '¡Corre a Puerto City!' : '¡A por el caco!'}</small><b>${n}</b>`;
+      const ci = CACOS.cine, n = Math.ceil(q / 1000), h = ci ? CACOS.rotulo(q) : n > 3 ? '' : `<small>${mio ? mer() ? '¡Corre al Náutico!' : '¡Corre a Puerto City!' : '¡A por el caco!'}</small><b>${n}</b>`;
       if (prev !== h) { cuenta.innerHTML = prev = h; if (!ci && n < 4) sfxThump(420, 0.12, 0.2); }
       cuenta.hidden = !h; chip.hidden = true; salen = false;
       $('trick').style.opacity = $('msg').style.opacity = 0;
@@ -404,7 +411,7 @@ const PARTIDA = (() => {
     if (!leido && C.f === 'espera') return como();
     const f = falta(), van = L[0].length + L[1].length, tope = cabe(C.nj), carga = cargando(), nadie = gente().length === 1;
     const col = e => `<div class="paE" style="--c:${eq(e)[1]}"><h3>${eq(e)[0]}<small>${L[e].length}</small></h3>${L[e].map(p =>
-      `<div>${cara(p)}<b>${esc(p.n)}</b>${caco() && window.__CAC ? ICO.svg(tipo(e, p.ve)[2]) : ''}${p.l ? ICO.svg('check') : '<small>…</small>'}</div>`).join('')}${L[e].length < tope && !L[e].some(p => p.id === NET.id)
+      `<div>${cara(p)}<b>${esc(p.n)}</b>${caco() && window.__CAC ? ICO.svg(mer() ? 'jetski' : tipo(e, p.ve)[2]) : ''}${p.l ? ICO.svg('check') : '<small>…</small>'}</div>`).join('')}${L[e].length < tope && !L[e].some(p => p.id === NET.id)
       ? `<button class="bo" data-p="eq" data-v="${e}">Ir a este equipo</button>` : ''}</div>`;
     return cab(esc(C.n) + `<small>${van} de ${C.nj} jugadores</small>`) + `<div class="paF"><b>${JUEGOS[C.j].nm}</b><button class="bo" data-p="reglas">Cómo se juega</button></div>` + campo() + `<div class="paC">${col(0)}${col(1)}</div>${caco() && window.__CAC ? vehiculos(L) : ''}
       <footer><button class="bo" data-p="sal">Salir</button><button class="bo" data-p="enlace">${ICO.svg('brand-whatsapp')}Invitar</button>
@@ -415,6 +422,7 @@ const PARTIDA = (() => {
   }
   const tipo = (e, k) => CACOS.TIPOS[e].find(q => q[0] === k) || CACOS.TIPOS[e][0];
   function vehiculos(L) {   // con qué sales, según tu equipo
+    if (mer()) return '';   // todos en moto de agua
     const e = L[1].some(p => p.id === NET.id) ? 1 : 0, y = tipo(e, yo && yo.ve)[0];
     return `<div class="paF paV"><span>Sales con</span>${CACOS.TIPOS[e].map(([k, n, i]) =>
       `<button class="bo${k === y ? ' ya' : ''}" data-p="ve" data-v="${k}">${ICO.svg(i)}${n}</button>`).join('')}</div>`;
