@@ -51,7 +51,7 @@ const SKFIG = (() => {
     if (h.zapV !== si) { h.zapV = si; for (const m of h.zap) m.visible = si; }
   }
   function mira(h, a, c = 0) {   // a: hacia el lado; c: hacia abajo
-    if (Math.abs(a) + c < 0.02) return; const b = h.b.Head;
+    if (Math.abs(a) + Math.abs(c) < 0.02) return; const b = h.b.Head;
     b.getWorldQuaternion(HQ); h.root.getWorldQuaternion(H2); const e = V3().copy(UP).applyQuaternion(H2);
     const l = V3(1, 0, 0).applyQuaternion(H2).applyAxisAngle(e, a);
     HQ.premultiply(H2.setFromAxisAngle(e, a)).premultiply(H2.setFromAxisAngle(l, c)); b.parent.getWorldQuaternion(H2); b.quaternion.copy(H2.invert()).multiply(HQ); b.updateMatrixWorld(true);

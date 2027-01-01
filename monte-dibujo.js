@@ -406,8 +406,10 @@ const MONTED = (() => {
     // ---- las piedras, en trozos de 24 m de senda
     const mR = MAT(0xffffff, 0.93, 0, { map: TX.roca, vertexColors: true, envMapIntensity: 0.5, ...(NM ? {} : { bumpMap: TX.roca, bumpScale: 1.4 }) });
     const LAJ = Array.from({ length: Q(6, 4) }, laja), BOL = Array.from({ length: Q(4, 3) }, bolo), CHI = Array.from({ length: Q(5, 3) }, china);
+    formas = { laj: LAJ, bol: BOL, chi: CHI };
     const TEJA = [0xe3bda6, 0xd3a48c, 0xc48f77, 0xecd2bf, 0xdab29b, 0xb9826c], GRIS = [0xc4b6a4, 0xaea08f, 0xd2c6b5, 0xbfa590], col = new T.Color();
-    const TR = 24, nB = Math.ceil(MONTE.LARGO / TR), caj = Array.from({ length: nB }, () => ({ laj: [], bol: [], chi: [] }));
+    const nB = Math.ceil(MONTE.LARGO / TR);
+    caj = Array.from({ length: nB }, () => ({ laj: [], bol: [], chi: [] }));
     const normal = (u, v, e = 0.4) => A.set(alt(u - e, v) - alt(u + e, v), 2 * e, alt(u, v - e) - alt(u, v + e)).normalize();
     const lado = (s, d) => {
       const q = MONTE.punto(s);
@@ -525,6 +527,7 @@ const MONTED = (() => {
       sep(caj[b].bol, BOL.length).forEach((L, k) => ins(BOL[k], mR, L, o.lejos, true));
       sep(caj[b].chi, CHI.length).forEach((L, k) => ins(CHI[k], mR, L, o.cerca, false));
       mts[b].forEach((L, k) => ins(MAS[k], mH, L, k === 1 || k === 0 ? o.lejos : o.cerca, k < 2));
+      raiz[b] = RAI[b].map(q => q[0]);
       if (RAI[b].length) mete(mergeParts(RAI[b]), mM, true, o.cerca);
       G.add(o.lejos, o.cerca);
       BLO.push(o);
@@ -535,6 +538,9 @@ const MONTED = (() => {
       const k = (Math.floor(u / PAR)) + ',' + Math.floor(v / PAR), e = entre(5.2, 10.5);
       if (!sitio.has(k)) sitio.set(k, { u: (Math.floor(u / PAR) + 0.5) * PAR, v: (Math.floor(v / PAR) + 0.5) * PAR, L: [] });
       M.compose(V3(u, alt(u, v) - 0.05, v), QQ.setFromEuler(EU.set(0, r() * TAU, 0)), V3(e * 1.02, e, e * 1.02));
+      const ct = (Math.floor(u / 4)) + ',' + Math.floor(v / 4);
+      if (!TRON.has(ct)) TRON.set(ct, []);
+      TRON.get(ct).push([u, v, e * 0.019]);
       sitio.get(k).L.push([r() * 3 | 0, M.clone(), col.setHex(de(VP)).multiplyScalar(entre(0.82, 1.05)).clone()]);
     };
     for (let v = -V + 3; v < V - 3; v += Q(3.5, 4.8)) for (let u = -U + 3; u < U - 3; u += Q(3.5, 4.8)) {
@@ -559,6 +565,61 @@ const MONTED = (() => {
     G.traverse(o => { o.matrixAutoUpdate = false; });
     tick();
   }
+  // =====================================================================================
+  //  LAS PIEDRAS, PARA LAS RUEDAS: lo alto de cada punto, en cuadros de 8 cm. Se apunta por trozos de senda, al acercarse (graba)
+  // =====================================================================================
+  const CE = 0.08, LA = 50, CUA = new Map(), hecho = [], TRON = new Map(), PV = V3(), TR = 24;
+  let caj = null, formas = null;
+  const raiz = [];
+  function apunta(g, m) {
+    const p = g.attributes.position, ix = g.index, n = ix ? ix.count : p.count, T3 = [0, 1, 2].map(() => [0, 0, 0]);
+    for (let i = 0; i < n; i += 3) {
+      for (let k = 0; k < 3; k++) {
+        PV.fromBufferAttribute(p, ix ? ix.getX(i + k) : i + k);
+        if (m) PV.applyMatrix4(m);
+        T3[k][0] = PV.x / CE;
+        T3[k][1] = PV.y;
+        T3[k][2] = PV.z / CE;
+      }
+      const [a, b, c] = T3, D = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+      if (Math.abs(D) < 1e-6) continue;
+      for (let z = Math.ceil(Math.min(a[2], b[2], c[2])); z <= Math.max(a[2], b[2], c[2]); z++) for (let x = Math.ceil(Math.min(a[0], b[0], c[0])); x <= Math.max(a[0], b[0], c[0]); x++) {
+        const s = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / D, t = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / D;
+        if (s < -0.001 || t < -0.001 || s + t > 1.001) continue;
+        const y = s * a[1] + t * b[1] + (1 - s - t) * c[1], X0 = Math.floor(x / LA), Z0 = Math.floor(z / LA), k = X0 * 4096 + Z0;
+        let q = CUA.get(k);
+        if (!q) CUA.set(k, q = new Float32Array(LA * LA).fill(-1e9));
+        const j = (z - Z0 * LA) * LA + x - X0 * LA;
+        if (y > q[j]) q[j] = y;
+      }
+    }
+  }
+  function graba(u, v) {
+    if (Math.abs(MONTE.lejos(u, v)) > 12) return;
+    const b = MONTE.donde(u, v) / TR | 0;
+    for (const i of [b, b + 1, b - 1]) if (caj[i] && !hecho[i]) {
+      hecho[i] = true;
+      for (const n of ['laj', 'bol', 'chi']) for (const [k, m] of caj[i][n]) if (n !== 'chi' || Math.abs(m.elements[5]) > 0.045) apunta(formas[n][k], m);
+      for (const g of raiz[i]) apunta(g, null);
+      return;   // uno por fotograma, que no dé tirón
+    }
+  }
+  const cel = (i, j) => {
+    const X0 = Math.floor(i / LA), Z0 = Math.floor(j / LA), q = CUA.get(X0 * 4096 + Z0);
+    return q ? q[(j - Z0 * LA) * LA + i - X0 * LA] : -1e9;
+  };
+  function piedra_(u, v) {   // lo alto del suelo con sus piedras
+    const g = MONTE.alto(u, v), x = u / CE, z = v / CE, i = Math.floor(x), j = Math.floor(z), f = x - i, e = z - j, h = (a, b) => Math.max(g, cel(a, b));
+    return (h(i, j) * (1 - f) + h(i + 1, j) * f) * (1 - e) + (h(i, j + 1) * (1 - f) + h(i + 1, j + 1) * f) * e;
+  }
+  function tronco(u, v, rad) {   // ¿toca un pino? Hacia dónde apartarse y cuánto
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const t of TRON.get((Math.floor(u / 4) + a) + ',' + (Math.floor(v / 4) + b)) || []) {
+      const x = u - t[0], z = v - t[1], d = Math.hypot(x, z) || 0.01;
+      if (d < t[2] + rad) return [x / d, z / d, t[2] + rad - d];
+    }
+    return null;
+  }
+  const suelta = (u, v) => Math.abs(MONTE.lejos(u, v)) < 2.5 && MONTE.tramo(MONTE.donde(u, v))[1] === 'suelta';
   // ---- qué se dibuja según dónde esté la cámara
   function tick() {
     if (!G) return;
@@ -588,5 +649,5 @@ const MONTED = (() => {
       a.lejos.visible = !k;
     }
   }
-  return { pon, tick };
+  return { pon, tick, graba, piedra: piedra_, tronco, suelta };
 })();

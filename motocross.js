@@ -512,7 +512,7 @@ const MOTOX = (() => {
   // la camiseta: el viento de la velocidad, y el tirón cuando el cuerpo cambia de lado
   const TELA = [0x1f55d6, 0xe4571b];
   function viste(h, si, c, dt, v = c && c.v) {
-    if (!si) { if (h.mxT) CAMISETA.pon(h, false); return; }
+    if (!si) { if (h.mxT && !h.biV) CAMISETA.pon(h, false); return; }
     const B = de(c), x = B.cu2, q = dt > 0 ? (x - (B.cu3 || 0)) / dt : 0;
     B.cu3 = x;
     B.ti = lerp(B.ti || 0, clamp(-0.45 * q - 0.5 * x, -1.5, 1.5), clamp(dt * 7, 0, 1));
@@ -533,7 +533,7 @@ const MOTOX = (() => {
     }
     const sube = inCar() && CAR.seat > 0.5, va = !!CAR.K.cross && sube;
     if (HUMAN) {
-      MXMOD.casco(HUMAN, va || !!CAR.K.casco && sube, CAR.K.casco && MINIMOD.casco());   // también en las minimotos
+      MXMOD.casco(HUMAN, va || !!CAR.K.casco && sube || WK.ph === 'bici', WK.ph === 'bici' ? BICIROPA.casco() : CAR.K.casco && MINIMOD.casco());   // también en las minimotos
       viste(HUMAN, va, CAR, dt);
     }
     for (const id in NET.peers) {

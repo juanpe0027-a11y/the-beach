@@ -91,7 +91,7 @@ const MONTE = (() => {
       }
       PY[i] = t / n;
     }
-    for (let i = 1; i <= N; i++) PY[i] = clamp(PY[i], PY[i - 1] - 0.72 * DS, PY[i - 1] + 0.05 * DS);
+    for (let i = 1; i <= N; i++) PY[i] = clamp(PY[i], PY[i - 1] - 0.46 * DS, PY[i - 1] + 0.05 * DS);
     for (let i = 0; i <= N; i++) {   // lo que tuerce, para peraltar
       const a = Math.max(0, i - 10), b = Math.min(N, i + 10), m = (a + b) >> 1, h1 = Math.atan2(PV[m] - PV[a], PU[m] - PU[a]), h2 = Math.atan2(PV[b] - PV[m], PU[b] - PU[m]);
       PC[i] = angDiff(h1, h2) / ((b - a) / 2 * DS);

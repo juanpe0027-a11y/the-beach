@@ -800,7 +800,7 @@ body.buz #mpEq {
   display: block;
 }
 /* subirse a un barco, las escaleras y la documentación */
-:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut, #bTen, #bVol, #bBas, #bPis, #bGru, #bCar, #bPue, #bCaj, #bSil, #bGol, #bVar, #bSka, #bArp, #bRem, #bBot, #bApn) {
+:is(#bLad, #bWake, #bKet, #bPes, #bBuc, #bDoc, #bFut, #bTen, #bVol, #bBas, #bPis, #bGru, #bCar, #bPue, #bCaj, #bSil, #bGol, #bVar, #bSka, #bBic, #bArp, #bRem, #bBot, #bApn) {
   padding: 13px 20px 13px 50px !important;
   border: 3px solid #fff !important;
   border-radius: 16px !important;
@@ -2394,7 +2394,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #bGru,
 #bCar,
 #bPue,
-#bCaj, #bSil, #bGol, #bVar, #bSka, #bArp, #bRem, #bBot, #bApn {
+#bCaj, #bSil, #bGol, #bVar, #bSka, #bBic, #bArp, #bRem, #bBot, #bApn {
   position: fixed;
   z-index: 4;
   left: 50%;
@@ -2413,7 +2413,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #bGru::first-letter,
 #bCar::first-letter,
 #bPue::first-letter,
-#bCaj::first-letter, #bSil::first-letter, #bGol::first-letter, #bVar::first-letter, #bSka::first-letter, #bArp::first-letter, #bRem::first-letter, #bBot::first-letter, #bApn::first-letter {
+#bCaj::first-letter, #bSil::first-letter, #bGol::first-letter, #bVar::first-letter, #bSka::first-letter, #bBic::first-letter, #bArp::first-letter, #bRem::first-letter, #bBot::first-letter, #bApn::first-letter {
   text-transform: uppercase;
 }
 #hud:is(.fut, .gru) :is(#bJump, #stR, #bRun, #vid, #bArena) {
@@ -2828,7 +2828,7 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   #bGru,
   #bCar,
   #bPue,
-  #bCaj, #bSil, #bGol, #bVar, #bSka, #bArp, #bRem, #bBot, #bApn {
+  #bCaj, #bSil, #bGol, #bVar, #bSka, #bBic, #bArp, #bRem, #bBot, #bApn {
     bottom: calc(300px + env(safe-area-inset-bottom));
   }
   #hud:is(.fut, .gru) #trick {
