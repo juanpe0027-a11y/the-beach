@@ -185,8 +185,13 @@ const TRA = [], TR = (() => {
     ...URB.cup.map(q => ['cupe', 0, 'paseo', 0, 0, q]),   // y unos cuantos más por las avenidas
   ];
   const MESH = { rally: 'cinco', cinco: 'cincoB' };
+  // ficha, modelo, recorrido, por dónde empieza, quién la lleva y, si está aparcada, su sitio
+  function mete(K_, m, r, fase, quien, casa) {
+    const rt = RT[r], p = en(rt, ahora() + fase * rt.T), c = mkCar({ x: p[0], z: p[1], h: p[2] }, K_); Object.assign(c, { tra: true, onT: true, ruta: rt, fase, quien, i: TRA.length, tt: ahora() + fase * rt.T, fr: 1, ox: 0, oz: 0, oh: 0, bx: 0, bz: 0, bh: 0, bt: 0, dw: 0, wt: 0, lean: 0, m }); c.m.g.visible = false; if (casa) Object.assign(c, { ...casa, vh: casa.h, onT: false, casa }); TRA.push(c); CARS.push(c); if (casa) { const C = CAR; CAR = c; settleCar(-1); CAR = C; }
+    return c;
+  }
   for (const [k, col, r, fase, quien, casa] of LIS) {
-    const rt = RT[r], p = en(rt, ahora() + fase * rt.T), c = mkCar({ x: p[0], z: p[1], h: p[2] }, K[k]); Object.assign(c, { tra: true, onT: true, ruta: rt, fase, quien, i: TRA.length, tt: ahora() + fase * rt.T, fr: 1, ox: 0, oz: 0, oh: 0, bx: 0, bz: 0, bh: 0, bt: 0, dw: 0, wt: 0, lean: 0, m: k === 'cupe' ? CUPE.haz() : K[k].bike ? COCHES.dos(k, col) : COCHES.haz(MESH[k] || k, col, quien) }); c.m.g.visible = false; if (casa) Object.assign(c, { ...casa, vh: casa.h, onT: false, casa }); TRA.push(c); CARS.push(c); if (casa) { const C = CAR; CAR = c; settleCar(-1); CAR = C; }
+    mete(K[k], k === 'cupe' ? CUPE.haz() : K[k].bike ? COCHES.dos(k, col) : COCHES.haz(MESH[k] || k, col, quien), r, fase, quien, casa);
   }
   function sitio(c) {   // por dónde se vuelve a meter en su ruta uno que han dejado tirado
     const r = c.ruta; let b = null, m = 1e9;
@@ -401,6 +406,6 @@ const TRA = [], TR = (() => {
     }
   }
   const solido = (x, z) => PEL.solido(x, z) || [...CUERPO, ...ECH].some(f => f && (f.w || f.est) && f.inn.visible && Math.hypot(f.x - x, f.z - z) < 0.42 && Math.hypot(f.x - R.x, f.z - R.z) > Math.hypot(f.x - x, f.z - z));
-  return { tick, tras, sitio, coge, echa, choca, empuja, blanco, colleja, pega, net, solido, RT, PASEO, CUERPO, ECH, MU, en, lanza, golpea, LOOK, monta, pose, sentado, pinta, anda, pisa, habla, coloca, manda, recibeG, rotulo, aparta, esquiva, tira, planta, apunta: g => { g.t = 0; if (!DADOS.includes(g)) DADOS.push(g); } };
+  return { mete, tick, tras, sitio, coge, echa, choca, empuja, blanco, colleja, pega, net, solido, RT, PASEO, CUERPO, ECH, MU, en, lanza, golpea, LOOK, monta, pose, sentado, pinta, anda, pisa, habla, coloca, manda, recibeG, rotulo, aparta, esquiva, tira, planta, apunta: g => { g.t = 0; if (!DADOS.includes(g)) DADOS.push(g); } };
 })();
 window.__TR = TR;

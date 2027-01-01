@@ -4,7 +4,7 @@
 //  Los que llevan K.dft (estos y los cupés de la calle) no van con la conducción de los demás: jeep.js llama a conduce(), que pasa los mandos a
 //  drift-fisica.js. GAS, FRENO y el botón FRENO DE MANO (en el teclado, Espacio).
 //  Los puntos: ángulo por velocidad mientras vas cruzado; enlazar derrapes multiplica. Si trompeas o te das, pierdes los que no habías cerrado.
-//  Dentro del circuito van SIEMPRE cruzados, hacia el lado de la curva que toca (LADO); tú guías, das gas y con el freno de mano cierras más.
+//  Van rectos mientras no guíes, y se cruzan hacia donde giras tú; con el freno de mano cierras más. LADO: hacia dónde es la curva que viene.
 //  La competición es de DOS EN DOS, como las de verdad: cuartos, semifinal y final. Cada duelo, dos mangas de una vuelta: en la primera abres tú y
 //  el otro te persigue; en la segunda, al revés. Cuenta el ángulo, y al que persigue, ir pegado. El rival lo calcula rivales.js y aquí solo se le
 //  adelanta o atrasa el reloj para que no se despegue; en la sala se ve igual. st.dr = [fase, número, metros, décimas del rival, 0, 0, 1]
@@ -42,15 +42,7 @@ const DRIFT = (() => {
   // =====================================================================================
   //  CONDUCIR (lo llama updateJeep). P: lo que devuelve pedals(); duro: si aquí es calle
   // =====================================================================================
-  const U = { be: 0, atras: false, q: 0, hum: 0, va: 0, cad: 0, mul: 1, dt: 0, fin: 0, tot: 0, golpe: 0, la: 1, gi: 0 };
-  // hacia qué lado toca ir cruzado: el de la curva que viene, o el que mandas si giras con ganas
-  function lado(ix, dt, x, z, v) {
-    const q = CIR.donde(x, z), quiere = Math.abs(ix) > 0.45 ? Math.sign(ix) : 0;
-    U.gi = quiere && quiere !== U.la ? U.gi + dt : 0;
-    if (U.gi > 0.16) U.la = quiere;
-    else if (!quiere && q) U.la = LADO[Math.floor((q[0] + v * 0.6) / CIR.PASO) % N];
-    return U.la;
-  }
+  const U = { be: 0, atras: false, q: 0, hum: 0, va: 0, cad: 0, mul: 1, dt: 0, fin: 0, tot: 0, golpe: 0, to: -9 };
   function conduce(C, dt, P, duro, arena, via) {
     const b = IN.btn, k = IN.kb, abajo = !!(b.jump || k.KeyS || k.ArrowDown), v = Math.abs(C.v), gas = C.off ? 0 : PED.gas, asf = PISO(C.x, C.z);
     // el mismo pedal frena y, ya parado, da marcha atrás hasta que lo sueltas
@@ -60,7 +52,7 @@ const DRIFT = (() => {
     const mano = !C.off && !!(b.mano || k.Space), en = DRPISTA.dentro(C.x, C.z);
     const mu = asf || duro && !en ? 1 : arena ? 0.5 : 0.62, tope = (via ? 33 : asf || duro ? 27 : 17);
     const D = DRFIS.paso(C, dt, { ix: P.ix, gas: gas * (1 - smooth(tope - 3, tope, v)), freno: C.off || abajo && !U.atras, mano, atras: abajo && U.atras && !gas ? 1 : 0, mu,
-      dr: en && !C.off ? 1 : 0, lado: en ? lado(P.ix, dt, C.x, C.z, v) : 0 });
+      dr: C.off ? 0 : 1, calle: !en, cu: en ? DRPISTA.cuesta(C.x, C.z, C.h) : 0 });
     if (C.off && Math.abs(C.v) < 0.25) C.v = 0;
     C.gas = gas;
     C.bk = abajo && !U.atras || mano;
@@ -138,7 +130,9 @@ const DRIFT = (() => {
     const M = N, LARGO = PT.reduce((a, p, i) => a + p.distanceTo(PT[(i + 1) % N]), 0), PASO = LARGO / N, SX = PT.map(p => p.x), SZ = PT.map(p => p.z), SH = TG.map(t => Math.atan2(t.z, t.x));
     const donde = (x, z) => {
       let b = 1e9, j = 0;
+      const cr = DRPISTA.vano(x, z, 6), ar = DRPISTA.capas.yo;   // donde se cruzan, solo vale el camino de tu altura
       for (let i = 0; i < N; i++) {
+        if (cr && (DRPISTA.HT[i] > 2 ? 1 : 0) !== ar) continue;
         const d = (SX[i] - x) ** 2 + (SZ[i] - z) ** 2;
         if (d < b) [b, j] = [d, i];
       }
@@ -158,22 +152,36 @@ const DRIFT = (() => {
     }
     return 1;
   });
-  const VA = LADO.map((_, i) => {
+  const VA = LADO.map((_, i) => {   // lo cruzado que va el rival en cada sitio: recto en las rectas y de lado en las curvas
     let a = 0, n = 0;
-    for (let e = -5; e <= 5; e += 0.5, n++) a += LADO[mod(i + m2(e))];
-    return a / n;
+    for (let e = -3; e <= 8; e += 0.5, n++) a += CIR.SK[mod(i + m2(e))];
+    return clamp(a / n * 15, -1, 1);
   });
-  const cruza = (s, v) => VA[mod(Math.floor(s / CIR.PASO))] * (0.76 + 0.06 * Math.sin(s * 0.09)) * smooth(2.5, 8, v);
+  const cruza = (s, v) => VA[mod(Math.floor(s / CIR.PASO))] * (0.78 + 0.06 * Math.sin(s * 0.09)) * smooth(2.5, 8, v);
+  // el rival se toca contigo (drift-choque.js): suena, salta el polvo y a cada uno lo mueve lo suyo. Un roce no quita puntos, que en drift se tocan
+  function golpea(b, x, z, h, va, v, d, dt) {
+    const yo = llevo() && S.f !== 1 && Math.abs(CAR.y - (b.y ?? CAR.y)) < 2 ? CAR : null;
+    return CHOQUE.golpea(b, x, z, h, va, v, d, W + 0.2, yo, dt, (j, p) => {
+      Object.assign(U, { va: Math.abs(CAR.v), golpe: 0.25 });
+      if (j < 0.5 || GAME.t - U.to < 0.12) return;
+      U.to = GAME.t;
+      const f = clamp(j / 6, 0.12, 1);
+      sfxThump(70 + 50 * Math.random(), 0.18 + 0.2 * f, 0.5 * f);
+      sfxBurst(0.09 + 0.1 * f, 2600, 700, 0.35 * f);
+      for (let i = 0; i < 10 * f; i++) emit(p[0], CAR.y + 0.45, p[1], (Math.random() - 0.5) * 3, 0.6 + Math.random() * 1.6, (Math.random() - 0.5) * 3, 0);
+    });
+  }
   // quién abre y quién persigue: el número de la carrera lleva la ronda y la manga
   const manga = n => n & 1, ronda = n => (n >> 1) & 3, DEL = [-3.4, -1.9], DET = [-10.2, 1.9];
-  const RI = RIVAL.carrera({ k: 'drift', C: CIR, L, K: K0, vueltas: 1, vm: 22, pareja: (h, s) => (h > 0 ? 1 : -1) * (LADO[mod(m2(s))] || 1), ag: 6.6, ac: 5.4, fr: 6, largo: 4.6, ancho: 1.95, cruza,
+  const RI = RIVAL.carrera({ k: 'drift', C: CIR, L, K: K0, vueltas: 1, vm: 22, pareja: (h, s) => (h > 0 ? 1 : -1) * (LADO[mod(m2(s))] || 1), ag: 6.6, ac: 5.4, fr: 6, largo: 4.6, ancho: 1.95, cruza, firme: 40, golpea,
+    capa: s => DRPISTA.como(DRPISTA.HT[mod(Math.floor(s / CIR.PASO))] > 2 ? 1 : 0),
     sale: (i, n) => (manga(n) ? DEL : DET), nivel: n => 0.86 + 0.05 * ronda(n),
     humo: (b, x, z, dt) => {
       b.hu = Math.min(5, (b.hu || 0) + dt * smooth(0.25, 0.6, Math.abs(b.cz)) * smooth(3, 8, b.v) * (NM ? 40 : 110) * DRHUMO.CABE);
       while (b.hu > 1) {
         b.hu--;
         const l = Math.random() < 0.5 ? -0.8 : 0.8, co = Math.cos(b.h), si = Math.sin(b.h);
-        DRHUMO.echa(x - co * 1.5 - si * l, DRPISTA.Y, z - si * 1.5 + co * l, co * 2, si * 2, 0.9);
+        DRHUMO.echa(x - co * 1.5 - si * l, (b.y ?? DRPISTA.Y) + 0.02, z - si * 1.5 + co * l, co * 2, si * 2, 0.9);
       }
     } });
   const S = { f: 0, n: 0, r: 0, m: 0, t: 0, tb: 0, q: 0, pr: 0, pts: 0, el: 0, luz: -1, peg: false, gana: false, x: 0, z: 0, h: 0 }, cambia = f => Object.assign(S, { f, t: 0 });
@@ -187,7 +195,7 @@ const DRIFT = (() => {
     CAR.df = null;
     WK.camT = 9;
     WK.cy = h;
-    say(`${RONDAS[r].toUpperCase()}<small>${m ? 'ahora abre él: persíguele pegado y cruzado' : 'abres tú: cruzado y sin que te coja'}</small>`, 'info', 2.4);
+    say(`${RONDAS[r].toUpperCase()}<small>${m ? 'ahora abre él: persíguele pegado y cruzado' : 'abres tú: cruza en las curvas y que no te coja'}</small>`, 'info', 2.4);
   }
   function empieza() {
     if (!llevo() || !en() || S.f) return;

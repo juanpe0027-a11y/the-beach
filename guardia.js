@@ -20,7 +20,7 @@ const GUARDIA = (() => {
     q: lista(4), k: sitio(3), kq: lista(4), wl: sitio(3), wq: lista(4), b: sitio(7), g: sitio(7), wk: lista(7), j: lista(12, { 0: p, 1: p, 2: p }),
     rc: { w: s, kn: n, o: n, t: n },
     ca: lista(0, {}, lista(7, { 4: p, 5: p })),
-    cs: lista(0, {}, lista(5, { 3: p, 4: p })), pa: lista(2, { 0: s }), rg: lista(0), vq: lista(2), mx: lista(2), sw: lista(2), mt: lista(2), kj: lista(7, { 1: p, 2: p }), sk: lista(10), pm: lista(3), ba: lista(4),
+    cs: lista(0, {}, lista(5, { 3: p, 4: p })), pa: lista(2, { 0: s }), rg: lista(0), vq: lista(2), mx: lista(2), sw: lista(2), mt: lista(2), kj: lista(7, { 1: p, 2: p }), sk: lista(10), sj: lista(3), sn: n, pm: lista(3), ba: lista(4),
     tw: lista(6, { 1: p, 2: p, 6: p, 7: p, 8: p, 18: s }, n, v => v[0] !== 2 || v.length > 12), tb: lista(3, { 3: p, 4: p }),
     pe: lista(8, { 2: p, 3: p, 8: x }), bu: lista(11, { 3: p, 4: p, 5: p }), vl: lista(2, { 1: p, 2: p }, n, v => v[0] === 2 || v.length > 6),
     pc: lista(3, { 1: lista(0, {}, en(3)), 2: lista(0, {}, en(4)) }), ct: lista(4, { 2: lista(0, {}, en(3)), 3: lista(0, {}, en(4)) }),
@@ -28,7 +28,7 @@ const GUARDIA = (() => {
     tv: lista(0, {}, lista(2, { 1: s, 2: x }, x)), iv: lista(0, {}, lista(3, { 1: s, 2: s, 3: x })), eq: lista(2, { 0: s }),
     bg: lista(4, { 4: s }), mr: lista(5), dr: lista(5), fu: lista(8), fj: lista(20), gb: lista(1), hb: lista(1), gr: lista(6), hr: lista(6), gv: lista(4), hv: lista(4), cr: lista(5), cz: lista(5),
     gs: lista(1), vg: lista(7), vj: en(6), te: lista(5, { 1: s }), vo: lista(3), mg: lista(4, { 3: 'j' }), ho: n,
-    an: en(2), ap: sitio(6), rm: lista(0, {}, lista(6, { 3: p, 4: p })), pu: lista(8),
+    an: en(2), ap: sitio(6), rm: lista(0, {}, lista(6, { 3: p, 4: p })), pu: lista(8), tf: lista(3), ra: lista(3),
   };
   const LARGO = { n: 16, fq: 200 }, MODOS = ['kite', 'wing', 'sup'], TOPE = 2000;   // TOPE: cuántas cosas caben en una lista
   const info = { limpias: 0, quitado: {}, vetos: 0, errores: 0, apartes: 0, porque: '' };

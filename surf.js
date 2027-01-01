@@ -42,16 +42,20 @@ function poseSurf(t) {
   // de pie: de lado, rodillas flexionadas, brazos abiertos y mirando hacia donde vas
   const tn = clamp(R.yr || 0, -1.3, 1.3), b = 0.02 * Math.sin(t * 2.6); const q = R.sw, tk = q ? q.tk || 0 : 0, ai = q && q.air ? 1 : 0, gr = ai ? q.air.g || 0 : 0, ln = q && q.ln || 0, cr = q && q.cr || 0, su = ai ? smooth(0, 4, Math.abs(q.air.vy || 0)) : 0; poseWalk({ ...still, cr: 0.52 + 0.42 * tk * (0.6 + 0.4 * cr) + 0.55 * cr * (1 - tk) + 0.3 * ai * (1 - su) }, HUMAN, 'sup', t);
   for (const [F, K, Hp, To, x, z] of [[J.fF, J.kF, J.hF, J.toeF, 0.36, 0.0], [J.fB, J.kB, J.hB, J.toeB, -0.36, -0.03]]) { F.set(x, 0.12, z); kneeIK(Hp, F, 0.43, 0.43, K); To.set(x + (x > 0 ? 0.07 : 0.01), 0.07, z + 0.16); }
-  for (const q of [J.ch, J.sF, J.sB, J.hd]) q.z -= 0.08; const y = J.sF.y; J.aF.set(0.66, y - 0.12 + b + 0.1 * tn, 0.3); J.aB.set(-0.6, y + 0.02 - b - 0.1 * tn, 0.12); for (const [A, E, S] of [[J.aF, J.eF, J.sF], [J.aB, J.eB, J.sB]]) { E.lerpVectors(S, A, 0.5); E.y -= 0.07; E.z -= 0.03; }
+  for (const q of [J.ch, J.sF, J.sB, J.hd]) q.z -= 0.08; const y = J.sF.y; J.aF.set(0.66, y - 0.12 + b + 0.1 * tn, 0.3); J.aB.set(-0.46, y - 0.08 - b - 0.1 * tn, 0.32); for (const [A, E, S] of [[J.aF, J.eF, J.sF], [J.aB, J.eB, J.sB]]) { E.lerpVectors(S, A, 0.5); E.y -= 0.07; E.z -= 0.03; }
   // en el canto: los hombros giran antes que la tabla, la mano de dentro baja al agua y la otra abre
   if (Math.abs(ln) > 0.02 || cr > 0.02) {
     const a = Math.abs(ln), de = ln > 0 ? 1 : -1; for (const [S, k] of [[J.sF, 1], [J.sB, -1]]) { S.z += k * 0.13 * ln; S.x -= 0.03 * a; } J.hd.z += 0.05 * ln; J.hd.x += 0.05 * a;
-    J.aF.lerp(wkT.a.set(0.62, y - 0.02 + 0.12 * (1 - cr), 0.34 * de), a * 0.8); J.aB.lerp(ln > 0 ? wkT.a.set(-0.3, lerp(y - 0.1, 0.24, cr), 0.62) : wkT.a.set(-0.5, y + 0.05, -0.42), a * 0.9);
+    J.aF.lerp(wkT.a.set(0.62, y - 0.02 + 0.12 * (1 - cr), 0.34 * de), a * 0.8); J.aB.lerp(ln > 0 ? wkT.a.set(-0.3, lerp(y - 0.1, 0.24, cr), 0.62) : wkT.a.set(-0.5, y - 0.1, 0.04), a * 0.9);
   }
-  if (tk > 0.01) { J.aF.lerp(wkT.a.set(0.58, lerp(J.ch.y + 0.2, 0.3, cr), 0.3), tk); J.aB.lerp(wkT.a.set(-0.55, J.ch.y + 0.2 - 0.3 * cr, 0.2 + 0.2 * cr), tk); }   // en el tubo: agachado, una mano delante y la otra en la pared
+  if (tk > 0.01) {
+    for (const S of [J.ch, J.sF, J.sB, J.hd]) { S.x += 0.17 * tk; S.z += 0.05 * tk; S.y -= 0.03 * tk; } J.hd.x += 0.09 * tk; J.hd.y += 0.04 * tk;   // el pecho hacia la punta y la vista al frente
+    J.aF.lerp(wkT.a.set(0.72, J.ch.y - 0.1 - 0.14 * cr + b, 0.12), tk);
+    J.aB.lerp(wkT.a.set(-0.2, J.ch.y - 0.2 - 0.08 * cr - b, 0.42), tk); }   // en el tubo: agachado, los brazos sueltos y bajos, siempre por delante del pecho
   if (ai) { J.aF.lerp(wkT.a.set(0.66 - 0.2 * su, J.ch.y + 0.2 + 0.36 * su, 0.16), 0.85); J.aB.lerp(wkT.a.set(-0.62, J.ch.y + 0.1 + 0.4 * su, 0.05), 0.85); J.aB.lerp(wkT.a.set(-0.06, 0.16, 0.24), gr); if (gr > 0.05) { J.ch.y -= 0.12 * gr; for (const S of [J.sF, J.sB, J.hd]) S.y -= 0.12 * gr; } }   // en el aire: brazo arriba, y el de atrás coge el canto
   if (tk > 0.01 || ai || Math.abs(ln) > 0.02) for (const [A, E, S] of [[J.aF, J.eF, J.sF], [J.aB, J.eB, J.sB]]) { E.lerpVectors(S, A, 0.5); E.y -= 0.06; E.z -= 0.04; }
-  J.fw.set(0.86, -0.05, 0.5).normalize(); J.gF = J.gB = 0.2;
+  const ab = 0.3 * tk; J.fw.set(0.86 - ab, -0.05, 0.5 + ab).normalize(); J.gF = J.gB = 0.3;
+  if (!ai) { TABF.codo(J.eF, J.sF, J.aF, 0.3, -0.8, -0.1); TABF.codo(J.eB, J.sB, J.aB, -0.5, -0.8, -0.1); }   // codos doblados hacia abajo, como los de una persona
   if (lie < 0.001) return;
   saveS();
   // tumbado: el cuerpo entero va girado (bodyLie); aquí +Y es hacia la punta y +Z hacia el agua. Un brazo tira mientras el otro vuelve

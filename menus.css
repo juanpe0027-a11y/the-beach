@@ -143,8 +143,17 @@ input:focus-visible {
     transform: scale(1.15);
   }
 }
-/* la cámara del remolque (remolques.js), a la izquierda del micrófono */
-#hud #bRca {
+/* la cámara del remolque (remolques.js) y la de los todoterrenos (trepador.js), a la izquierda del micrófono */
+#hud #bCaT[hidden] {
+  display: none;
+}
+#hud #bCaT {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 26px;
+}
+#hud :is(#bRca, #bCaT) {
   position: absolute;
   right: calc(var(--pr) + 58px);
   top: calc(var(--pt) + var(--mapaH) + 10px);
@@ -153,7 +162,7 @@ input:focus-visible {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--ico) center / 26px no-repeat var(--osc);
+  background: var(--ico, none) center / 26px no-repeat var(--osc);
   pointer-events: auto;
   touch-action: manipulation;
 }
@@ -163,6 +172,17 @@ body.buz #bMic {
 }
 .tr > div:last-child {
   margin: 12px 58px 0 0;
+}
+@media (orientation: landscape) {
+  #hud:has(#bCaT:not([hidden])) .tr > div:last-child {
+    margin-right: 116px;
+  }
+}
+@media (orientation: portrait) {   /* debajo del micrófono: a su lado están los puntos */
+  #hud #bCaT#bCaT {
+    right: var(--pr);
+    top: calc(var(--pt) + var(--mapaH) + 68px);
+  }
 }
 .tr #score {
   font: 400 22px/1 var(--display);
@@ -283,7 +303,7 @@ body.buz #mpEq {
 }
 
 /* ---------- durante la partida: los mandos. El dibujo va de fondo (--ico) porque el juego cambia el texto de los botones */
-#hud :is(#bJump, #bExit, #bRun, #bArena, #bSalNo, #bSalSi) {
+#hud :is(#bJump, #bExit, #bRun, #bArena, #bSalNo, #bSalSi, #bPasa) {
   position: absolute;
   padding: 36px 5px 0;
   border: 2px solid #fff;
@@ -299,7 +319,7 @@ body.buz #mpEq {
     var(--ico, none) center 15%/27px no-repeat,
     var(--osc);
 }
-#hud :is(#bJump, #bExit, #bRun, #bArena, #bSalNo, #bSalSi)::first-letter {
+#hud :is(#bJump, #bExit, #bRun, #bArena, #bSalNo, #bSalSi, #bPasa)::first-letter {
   text-transform: uppercase;
 }
 #hud :is(#bJump, #bExit, #bRun, #bArena, #bSalNo, #bSalSi).on {
@@ -495,6 +515,62 @@ body.buz #mpEq {
 #hud #bAg.on {
   color: var(--mink);
   background: #c6f432;
+}
+/* circulo.js: los trucos del kite dentro del círculo derecho, más grande mientras se vuela */
+#stR .ciS,
+#hud.ciR #bAg,
+#hud.ciR.vue:not(.walk) #stR > svg.trS.trS,
+#hud.ciR #stR > svg:not(.ciS) {
+  display: none;
+}
+#hud.ciR:not(.walk) #stR > svg.ciS {
+  display: block;
+}
+#hud.ciR:not(.walk) #stR {
+  width: 194px;
+  height: 194px;
+}
+:is(.stick, #skaC) .ciS .tz {
+  fill: rgba(13, 22, 32, 0.5);
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 0.8;
+}
+:is(.stick, #skaC) .ciS .tz.va {
+  fill: rgba(198, 244, 50, 0.75);
+}
+:is(.stick, #skaC) .ciS .ti {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+}
+:is(.stick, #skaC) .ciS .ce {
+  fill: rgba(13, 22, 32, 0.75);
+  stroke: #fff;
+  stroke-width: 1.2;
+}
+:is(.stick, #skaC) .ciS text {
+  font: 700 8px var(--mbody);
+  letter-spacing: 0;
+  text-anchor: middle;
+}
+:is(.stick, #skaC) .ciS .ba {
+  font-size: 7.5px;
+}
+:is(.stick, #skaC) .ciS.b1 .ce {
+  fill: #d8342c;
+}
+:is(.stick, #skaC) .ciS.b2 .ce {
+  fill: #1f6fd6;
+}
+:is(.stick, #skaC) .ciS.ya .ce,
+:is(.stick, #skaC) .ciS.ya .tz.va {
+  fill: #ff5042;
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  #hud.ciR:not(.walk) #stR {
+    width: 166px;
+    height: 166px;
+  }
 }
 #bucle {
   --f: 0;
@@ -1859,11 +1935,51 @@ body.buz #mpEq {
   gap: 8px;
 }
 /* BAJAR, solo casi parado; en las motos deja sitio al caballito, que solo sirve en marcha */
-#hud.drive.rapido #bExit {
-  display: none;
-}
 #hud.drive:not(.rapido) #mCab {
   display: none !important;
+}
+#hud.corte {
+  bottom: 46px;
+}
+#mCab.pide {
+  background: var(--sun);
+  color: var(--mink);
+}
+/* las dos marchas del todoterreno, encima del volante */
+#mMar {
+  left: calc(var(--pl) + 14px);
+  bottom: calc(142px + env(safe-area-inset-bottom));
+  width: 160px;
+  height: 52px;
+  padding: 3px;
+  border: 2px solid #fff;
+  border-radius: 26px;
+  background: var(--osc);
+  font-size: 15px;
+}
+@media (orientation: landscape) {
+  #mMar {
+    left: calc(var(--pl) + 242px);
+    bottom: calc(36px + env(safe-area-inset-bottom));
+  }
+}
+#hud[data-mando='ped'] #mMar:not([hidden]) {
+  display: flex;
+}
+#mMar b {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+}
+#mMar:not(.larga) b:first-child,
+#mMar.larga b:last-child {
+  background: var(--sun);
+  color: var(--mink);
+}
+/* en las rocas es el winch, y ahí siempre se va despacio */
+#hud.drive.roc #mCab:not([hidden]) {
+  display: grid !important;
 }
 #hud.walk.drive.sube #bExit {
   right: calc(var(--pr) + 145px);
@@ -2908,7 +3024,16 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
 #hud.sal :is(#stL, #stR, #bJump, #bExit, #bRun, #bArena, #ventana) {
   display: none;
 }
-#hud #bSalSi {
+/* pasa.js: saltarse la animación, en el mismo sitio */
+#hud:not(.pasa) #bPasa,
+#hud.pasa :is(#bJump, #bRun, #bArena) {
+  display: none;
+}
+#hud.pasa.walk.sube:not(.drive):not(.sal) #bExit {
+  right: calc(var(--pr) + 124px);
+  bottom: calc(26px + env(safe-area-inset-bottom));
+}
+#hud :is(#bSalSi, #bPasa) {
   right: calc(var(--pr) + 14px);
   bottom: calc(26px + env(safe-area-inset-bottom));
   width: 96px;
@@ -3183,61 +3308,8 @@ body.enmenu :is(#ketBar, #pesBar, #bucBar, #wkHud) {
   }
 }
 /* el skate (skate.js): los trucos a la derecha, en abanico alrededor de saltar, y la barra del equilibrio */
-:is(#skaB, #skaE)[hidden] {
+:is(#skaC, #skaE)[hidden] {
   display: none;
-}
-#skaB button {
-  position: absolute;
-  width: 62px;
-  height: 62px;
-  padding: 0;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: var(--osc);
-  color: #fff;
-  pointer-events: auto;
-  touch-action: manipulation;
-  font: 700 13px/1 var(--mbody);
-}
-#skaB .gr {
-  right: calc(var(--pr) + 14px);
-  bottom: calc(20px + env(safe-area-inset-bottom));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  width: 82px;
-  height: 82px;
-  font-size: 14px;
-}
-#skaB .gr svg {
-  width: 26px;
-  height: 26px;
-}
-#skaB .gr.ya {
-  background: #f7c873;
-  color: #0d1620;
-}
-#skaB [data-k='manual'] {
-  right: calc(var(--pr) + 110px);
-  bottom: calc(14px + env(safe-area-inset-bottom));
-}
-#skaB [data-k='flip'] {
-  right: calc(var(--pr) + 102px);
-  bottom: calc(84px + env(safe-area-inset-bottom));
-}
-#skaB [data-k='180'] {
-  right: calc(var(--pr) + 46px);
-  bottom: calc(130px + env(safe-area-inset-bottom));
-}
-#skaB [data-k='360'] {
-  right: calc(var(--pr) + 116px);
-  bottom: calc(154px + env(safe-area-inset-bottom));
-}
-#skaB button.on {
-  background: var(--sun);
-  color: var(--mink);
 }
 #skaE {
   position: absolute;
@@ -4144,5 +4216,104 @@ body.enpartida #bigmap :is(.mpL, .mpF) {
   }
   #bDrC {
     top: calc(216px + env(safe-area-inset-top));
+  }
+}
+
+/* BAJAR, siempre arriba a la izquierda y siempre a la vista (bajar.js mide --baja): coches, motos, barcos y todo lo demás */
+#hud#hud.walk.sube.baja:not(.fut, .gru, .horno) #bExit {
+  left: var(--pl) !important;
+  right: auto !important;
+  top: var(--baja, 140px) !important;
+  bottom: auto !important;
+  width: 66px;
+  height: 66px;
+  padding: 34px 2px 0;
+  font-size: 13px;
+  background-size: 24px, auto;
+}
+:is(#ketBar, #pesBar, .wbt) {
+  left: 0 !important;
+  right: 0;
+  margin-inline: auto;
+  width: max-content;
+  transform: none !important;
+}
+#wkHud#wkHud .wbt {
+  left: 0 !important;
+}
+#wkHud:not(.pilot) .wbt {
+  right: 13%;
+}
+:is(#ketBar [data-a='off'], :is(#pesBar, .wbt) .salir, :is(#pesBar, .wbt).uno [data-a='off']) {
+  position: fixed;
+  left: var(--pl);
+  top: var(--baja, 140px);
+}
+@media (max-height: 430px) {
+  #hud#hud.walk.sube.baja:not(.fut, .gru, .horno) #bExit {
+    width: 58px;
+    height: 58px;
+    padding-top: 30px;
+    font-size: 12px;
+    background-size: 21px, auto;
+  }
+}
+/* con el móvil de pie, la tarjeta de aprender y los rivales dejan libre el botón */
+@media (orientation: portrait) {
+  body:has(#hud.sube.baja) #aprende {
+    top: calc(var(--baja, 140px) + 82px);
+  }
+  #hud#hud.sube.baja #riB {
+    left: calc(var(--pl) + 80px);
+    top: calc(var(--baja, 140px) + 12px);
+    transform: none;
+  }
+  #hud#hud.sube.baja #bDrC {
+    top: calc(var(--baja, 140px) + 84px);
+  }
+}
+/* el círculo de trucos del skate (skate.js y rueda.js) */
+#skaC {
+  position: absolute;
+  right: var(--pr);
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  width: 194px;
+  height: 194px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #fff;
+  pointer-events: auto;
+  touch-action: none;
+}
+#skaC svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#skaC .ciS .rim {
+  fill: none;
+}
+/* en el suelo, los trucos apagados: primero el ollie */
+#skaC .ciS :is(.tz, text:not(.ba)) {
+  transition: opacity 0.12s;
+}
+#skaC.ap .ciS :is(.tz, text:not(.ba)) {
+  opacity: 0.38;
+}
+#skaC .ciS text {
+  fill: #fff;
+  font-size: 7.4px;
+}
+#skaC .ciS .ti {
+  stroke: #c6f432;
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  #skaC {
+    width: 176px;
+    height: 176px;
   }
 }

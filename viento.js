@@ -25,16 +25,17 @@ const angDiff = (a, b) => { let d = b - a; d -= TAU * Math.round(d / TAU); retur
 // =====================================================================================
 const compass = b => V3(-Math.cos(b * DEG), 0, -Math.sin(b * DEG));   // rumbo (0 = N, 90 = E) → vector del mundo
 const WINDS = [
-  ['garbi', 'Garbí', 120, 'SE · la marinada'], ['levante', 'Levante', 25, 'E · desde el náutico'],
-  ['gregal', 'Gregal', 45, 'NE · de Canet'], ['poniente', 'Poniente', 270, 'O · terral, saca mar adentro'],
+  // los seis que marcó Juanpe en el mapa: por la orilla o entrando un poco del mar. Ni de tierra ni de frente
+  ['norte', 'Tramontana', 6, 'N · de Almardà'], ['nne', 'Nornordeste', 18, 'NNE · de Canet'], ['gregal', 'Gregal', 35, 'NE · de Canet'],
+  ['garbi', 'Garbí', 132, 'SE · la marinada'], ['sse', 'Sursureste', 156, 'SSE · del Puerto'], ['migjorn', 'Mediodía', 174, 'S · del Puerto'],
 ];
-const WIND = { id: 'garbi', name: 'Garbí', dir: 120, kn: 16, knNow: 16, ms: 8, F: V3(), D: V3(), E0: V3() };
+const WIND = { id: 'garbi', name: 'Garbí', dir: 132, kn: 16, knNow: 16, ms: 8, F: V3(), D: V3(), E0: V3() };
 // el viento lo pone el azar y cambia solo cada 5 minutos. Sale de la hora: en todos los móviles es el mismo sin tener que ponerse de acuerdo
 const WCH = { every: 300, turn: 60, b: -1, off: false };   // cada cuánto cambia y lo que tarda en rolar (segundos)
 const windRnd = (b, k) => { let h = Math.imul(b ^ 0x5bd1e995, 0x9e3779b1) ^ Math.imul(k + 1, 0x85ebca6b); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
-function windOf(b) {   // los cuatro vientos barajados de cuatro en cuatro: salen todos y en otro orden cada vez
-  const g = Math.floor(b / 4), L = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const q = Math.floor(windRnd(g, i) * (i + 1)); [L[i], L[q]] = [L[q], L[i]]; }
-  return { w: WINDS[L[b - g * 4]], kn: 11 + Math.round(windRnd(b, 9) * 14) };
+function windOf(b) {   // tres seguidos del norte y tres del sur, cada vez en otro orden: así casi nunca tiene que cruzar de un lado a otro
+  const g = Math.floor(b / 3), n = (g % 2) * 3, L = [n, n + 1, n + 2]; for (let i = 2; i > 0; i--) { const q = Math.floor(windRnd(g, i) * (i + 1)); [L[i], L[q]] = [L[q], L[i]]; }
+  return { w: WINDS[L[b - g * 3]], kn: 11 + Math.round(windRnd(b, 9) * 14) };
 }
 function autoWind(sec) {
   if (WCH.off) return; const b = Math.floor(sec / WCH.every), k = clamp((sec - b * WCH.every) / WCH.turn, 0, 1), e = k * k * (3 - 2 * k), N = windOf(b), P = windOf(b - 1);

@@ -2,15 +2,16 @@
 // =====================================================================================
 //  LA DESEMBOCADURA DE LA SALIDA DEL PUERTO HACIA CANET (39.665929, -0.207173): el suelo. Una acequia recta con piedras a los lados, desde el paso de
 //  la carretera hasta la playa, y el muro bajo donde se sienta la gente. Trazada sobre la foto aérea. El dibujo y el sentarse, en acequia-dibujo.js.
-//  Va después de espigon.js (usa sus piedras) y antes de tierra.js, que dibuja el relieve ya retocado y los árboles que quedan.
+//  Su eje está en escolleras.js: sale por fuera del espigón, por el lado de Canet.
+//  Va después de espigon.js y escolleras.js (usa sus piedras) y antes de tierra.js, que dibuja el relieve ya retocado y los árboles que quedan.
 //  d: metros desde la carretera hacia el mar; v: a la izquierda (Canet) positivo, y hacia el muro (el Puerto) negativo.
 // =====================================================================================
 const ACEQUIA = (() => {
-  const { az } = ESPIGON, l = ESPIGON.linea([[339, 150.5], [375, 100], [383, 89], [392, 70], [394.5, 60]]), AG = 1.9, OR = 6.5, MU = 7.1, M0 = 4, M1 = 69, V0 = 71, V1 = 82;   // V0-V1: el vado, por donde se cruza andando o en coche
+  const { az } = ESPIGON, l = ESCOLL.CANAL, AG = 1.9, OR = 6.5, MU = 7.1, M0 = 4, M1 = 69, V0 = 71, V1 = 82;   // V0-V1: el vado, por donde se cruza andando o en coche
   const h0 = groundH, c0 = groundC, ROCAS = [];
   const top = d => 2.52 - 0.0075 * d;   // lo alto del muro
   function suelo(x, z) {
-    if (x < 326 || x > 408 || z < 56 || z > 160) return null;
+    if (x < 326 || x > 408 || z < 52 || z > 160) return null;
     const [d, v, o] = l.de(x, z), a = Math.abs(v);
     if (Math.abs(o) > 0.3 && (d < 1 || d > l.L - 1) || a > MU + 0.3) return null;
     if (d > V0 && d < V1) return a < 2.4 ? [-0.2, G_.SAND] : a < 7 ? [lerp(-0.2, Math.max(0.3, h0(x, z)), (a - 2.4) / 4.6), G_.SAND] : null;

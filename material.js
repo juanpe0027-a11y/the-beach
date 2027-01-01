@@ -297,26 +297,12 @@ const KITE = (() => {
   const forma = (o, k) => { for (const c of o.children) if (c.morphTargetInfluences) c.morphTargetInfluences[0] = k; };
   scene.add(g);
   // puntos de las líneas: delanteras en el borde de ataque, traseras en las puntas
-  const at = { fl: P(-0.45, 0.1), fr: P(0.45, 0.1), bl: P(-1, 0.9), br: P(1, 0.9) }, atQ = { fl: Q(-0.45, 0.1), fr: Q(0.45, 0.1), bl: Q(-1, 0.9), br: Q(1, 0.9) };
+  const at = { fl: P(-0.45, 0.1), fr: P(0.45, 0.1), bl: P(-1, 0.9), br: P(1, 0.9), f1: P(-0.2, 0.02), f2: P(-0.7, 0.03), f3: P(0.2, 0.02), f4: P(0.7, 0.03) }, atQ = { fl: Q(-0.45, 0.1), fr: Q(0.45, 0.1), bl: Q(-1, 0.9), br: Q(1, 0.9), f1: Q(-0.2, 0.02), f2: Q(-0.7, 0.03), f3: Q(0.2, 0.02), f4: Q(0.7, 0.03) };   // f1…f4: los cabos de la brida (arnes.js)
   const ancla = (o, a) => V3().copy(at[a]).lerp(atQ[a], o.children[0].morphTargetInfluences[0]);   // de dónde salen las líneas
-  const SEG = 18, NV = (4 * SEG + 2) * 2, lineGeo = new T.BufferGeometry();
-  lineGeo.setAttribute('position', new T.BufferAttribute(new Float32Array(NV * 3), 3));
-  lineGeo.setAttribute('color', new T.BufferAttribute(new Float32Array(NV * 3), 3));
+  const lineGeo = new T.BufferGeometry();   // las líneas y la barra las hace arnes.js
   const lines = new T.LineSegments(lineGeo, new T.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9 })); lines.frustumCulled = false; scene.add(lines);
-  const COLS = [[0.92, 0.93, 0.9], [1, 0.3, 0.25], [0.2, 0.5, 1]];   // centrales claras, mando izquierdo rojo, derecho azul
-  // una línea de a a b que cuelga (y se la lleva un poco el viento) y vibra un poco
-  const pt = V3();
-  function line(a, b, sag, ph, col) {
-    const n = sag ? SEG : 1, P = lineGeo.attributes.position, C = lineGeo.attributes.color, cc = COLS[col];
-    for (let k = 0; k < n; k++) for (const s of [k / n, (k + 1) / n]) {
-      const bow = 4 * s * (1 - s), vib = 0.03 * Math.sin(ph + s * 9) * bow;
-      pt.lerpVectors(a, b, s); pt.y -= sag * bow; pt.addScaledVector(WIND.D, sag * 0.25 * bow); pt.x += vib; pt.z += vib;
-      if (WK.kg > 0) pt.y = Math.max(pt.y, groundH(pt.x, pt.z) + 0.03);   // en la playa, las líneas quedan por la arena
-      const i = KITE.ln++; P.setXYZ(i, pt.x, pt.y, pt.z); C.setXYZ(i, cc[0], cc[1], cc[2]);
-    }
-  }
   const bar = new T.Mesh(new T.CylinderGeometry(0.018, 0.018, 0.52, 8), MAT(0x15171a, 0.4)); bar.castShadow = true; scene.add(bar);
-  return { g, forma, ancla, baseQ: Float32Array.from(posQ), at, lines, lineGeo, bar, line, ln: 0, cgeo: geo, base: Float32Array.from(pos), NS, NC, az: 0.8, el: 0.6, side: 1, loop: 0, pos: V3(), barC: V3() };
+  return { g, forma, ancla, baseQ: Float32Array.from(posQ), at, lines, bar, cgeo: geo, base: Float32Array.from(pos), NS, NC, az: 0.8, el: 0.6, side: 1, loop: 0, pos: V3(), barC: V3() };
 })();
 
 // por si el móvil trae un index.html viejo: lo que falte no para el juego

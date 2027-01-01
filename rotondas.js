@@ -380,27 +380,30 @@ const ROTONDAS = (() => {
   }
 
   // =====================================================================================
-  //  EL SURFISTA: al lado de la furgoneta con su tabla de pie. Si te acercas, te saluda y te cuenta
+  //  EL SURFISTA: al lado de la furgoneta, encerando su tabla puesta de pie. No habla
   // =====================================================================================
-  const DICE = ['¡Buenas, loco! ¿Viste qué furgo?', 'Hoy no hay ni una ola... ¡un plato!', 'Si entra levante, ¡te venís conmigo!'], S = { f: null, g: null, n: 0, t: 9, k: 0, up: 0 };
+  const S = { f: null, g: null, k: 0 };
   function pose(f, h, t) {
-    J.aB.set(-0.35, 1.08, 0.2);
-    psElb(J.eB, J.sB, J.aB, -1, 0.08, -0.1);
-    J.gB = 0.55;
-    if (S.up > 0.01) {
-      J.aF.lerp(PSV.a.set(0.36 + 0.07 * Math.sin(t * 9), 1.5, 0.14), S.up);
-      J.eF.lerp(PSV.a.set(0.38, 1.18, 0.04), S.up);
-      J.gF = lerp(0.3, 0.05, S.up);
-    }
+    const y = 1.17 + 0.26 * Math.sin(t * 0.42), w = t * 6.4, x = 0.07 * Math.cos(w), b = 0.05 * (1.2 - y);
+    for (const v of [J.ch, J.sF, J.sB, J.hd]) v.z += 0.05;
+    J.sF.z += 0.05;
+    J.hd.z += 0.03;
+    J.fw.set(0.05, -0.1, 1).normalize();
+    J.aF.set(0.05 + x, y + 0.07 * Math.sin(w), 0.41 + b);
+    psElb(J.eF, J.sF, J.aF, 1, 0.13, -0.05, -0.03);
+    J.aB.set(-0.27, 1.16, 0.45);   // la otra la sujeta por el canto
+    psElb(J.eB, J.sB, J.aB, -1, 0.1, -0.09, -0.04);
+    J.gF = 0.55;
+    J.gB = 0.45;
   }
   function nace(o) {
-    const f = psBuild({ k: 'bot', x: o.x, z: o.z, h: o.h, top: [0.02, 0.2, 0.24], bot: [0.45, 0.12, 0.03], face: 'nico', src: 'kai', hair: [0.42, 0.26, 0.1], tz: [0.86, 0.72, 0.6], sz: [1, 1.02], pose });
+    const f = psBuild({ k: 'bot', x: o.x, z: o.z, h: o.h - 1.9, top: [0.02, 0.2, 0.24], bot: [0.45, 0.12, 0.03], face: 'nico', src: 'kai', hair: [0.42, 0.26, 0.1], tz: [0.86, 0.72, 0.6], sz: [1, 1.02], pose });
     if (!f) return;
     const a = new T.Group(), b = makeSurf('s_fina');   // de pie, con la punta arriba
     b.rotation.z = Math.PI / 2;
     b.updateMatrixWorld(true);
-    a.position.set(-0.63, -new T.Box3().setFromObject(b).min.y, 0.2);
-    a.rotation.y = Math.PI / 2;
+    a.position.set(0, -new T.Box3().setFromObject(b).min.y, 0.52);
+    a.rotation.y = -Math.PI / 2;   // la cara de arriba, hacia él
     a.add(b);
     f.body.add(a);
     S.f = f;
@@ -409,7 +412,6 @@ const ROTONDAS = (() => {
     const o = APARCA.SURF, d = Math.hypot(camera.position.x - o.x, camera.position.z - o.z);
     if (d > 330) {
       if (S.f) S.f.inn.visible = false;
-      if (S.f && S.f.label) S.f.label.visible = false;
       return;
     }
     S.g ||= furgo(o.furgo);
@@ -417,28 +419,8 @@ const ROTONDAS = (() => {
       if (d < 200 && (RIDERS.kai || RIDERS.leo)) nace(o);
       return;
     }
-    const f = S.f, on = d < 170, r = Math.hypot(R.x - f.x, R.z - f.z);
-    f.inn.visible = on;
-    f.lt -= dt;
-    if (f.label) f.label.visible = on && f.lt > 0;
-    if (!on) return;
-    S.t += dt;
-    if (r < 40) VOZ.pre(['surf-0', 'surf-1', 'surf-2']);
-    if (GAME.running && r < 8 && S.n < 3 && S.t > (S.n ? 6.5 : 0.5)) {
-      psSay(f, DICE[S.n], 4);
-      VOZ.di('surf-' + S.n, f);
-      S.n++;
-      S.t = 0;
-    } else if (r > 45) S.n = 0;
-    f.sp = 0;
-    psTurn(f, r < 12 ? Math.atan2(R.z - f.z, R.x - f.x) : o.h, dt, 2.5);
-    S.up = lerp(S.up, S.n === 1 && S.t < 2.6 ? 1 : 0, clamp(dt * 6, 0, 1));
-    if (d < 60 || S.k++ % 3 === 0) psPose(f, d < 60 ? dt : dt * 3, t);
-    if (f.label && f.label.visible) {
-      const s = clamp(d / 9, 0.4, 2.2);
-      f.label.position.set(f.x, f.inn.position.y + 2.15, f.z);
-      f.label.scale.set(3.6 * s, 0.45 * s, 1);
-    }
+    const f = S.f, on = f.inn.visible = d < 170;
+    if (on && (d < 60 || S.k++ % 3 === 0)) psPose(f, d < 60 ? dt : dt * 3, t);
   }
   function pon(zona) {
     control(zona);

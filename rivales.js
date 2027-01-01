@@ -5,7 +5,7 @@
 //  Toda la carrera de los rivales se calcula entera en la parrilla (ensaya): sale solo del número de carrera y de cuántos son, así que en la sala
 //  todos ven a los mismos en el mismo sitio, y basta con mandar cuántos (último dato de st.mr y de st.bg). Los elige quien abre la carrera.
 //  Van con las máquinas que están libres en el parque: aquí solo se mueve su dibujo, y al acabar vuelven a estar donde estaban.
-//  A ti te esquivan: ni chocan ni atropellan a nadie.
+//  A ti te esquivan: ni chocan ni atropellan a nadie. Los del drift sí se tocan contigo (golpea, en drift-choque.js).
 // =====================================================================================
 const RIVAL = (() => {
   const NM = IS_MOBILE, PASO = 0.1, GUARDA = 'beach-rivales';
@@ -90,14 +90,14 @@ const RIVAL = (() => {
     const ocupada = c => !!c.who || CAR === c && (inCar() || /pass|steal|geton/.test(WK.ph)) || !!(c.used && Math.abs(c.v) > 0.3);
     function reparte() {
       for (const b of S.B) if (b.c && ocupada(b.c)) b.c = null;
-      for (const b of S.B) if (!b.c) b.c = [...o.L].reverse().find(c => !ocupada(c) && !S.B.some(q => q.c === c)) || null;
+      for (const b of S.B) if (!b.c) b.c = (o.orden ? o.orden(o.L) : [...o.L].reverse()).find(c => !ocupada(c) && !S.B.some(q => q.c === c)) || null;
     }
     const X = V3(), Y = V3(), Z = V3(), yo = { s: 0, d: 0, va: false };
     function pon(t, dt, gt) {   // t: segundos desde el semáforo
       S.t = t;
       if (!S.on) return;
       reparte();
-      const { ax, tk } = o.K, p0 = CAR.K && (CAR.K === o.K || o.L.includes(CAR)) && WK.ph === 'drive' ? C.donde(CAR.x, CAR.z) : null;
+      const p0 = CAR.K && (CAR.K === o.K || o.L.includes(CAR)) && WK.ph === 'drive' ? C.donde(CAR.x, CAR.z) : null;
       S.B.forEach((b, i) => {
         const [s, d0, v, vd] = lee(b, t), c = b.c, f = figura(o, i);
         if (!c) {
@@ -112,11 +112,14 @@ const RIVAL = (() => {
             e = p0[1] + lado * w - d0;
           }
         }
-        b.e = lerp(b.e, e, clamp(dt * (e ? 7 : 1.2), 0, 1));
-        const d = clamp(d0 + b.e, 0.4 - C.W, C.W - 0.4), [x, z, hr, k] = punto(s, d),
-          cz = o.cruza ? lerp(b.cz || 0, o.cruza(s, v), clamp(dt * 4.5, 0, 1)) : 0, h = hr + Math.atan2(vd, Math.max(3, v)) + cz,   // cz: lo cruzado que va
+        if (o.golpea) b.e += clamp((e - b.e) * 1.5, -1.3, 1.3) * dt;   // se abre guiando, sin saltos
+        else b.e = lerp(b.e, e, clamp(dt * (e ? 7 : 1.2), 0, 1));
+        const d = clamp(d0 + b.e, 0.4 - C.W, C.W - 0.4), [x0, z0, hr, k] = punto(s, d),
+          cz = o.cruza ? lerp(b.cz || 0, o.cruza(s, v), clamp(dt * 4.5, 0, 1)) : 0, h0 = hr + Math.atan2(vd, Math.max(3, v)) + cz,   // cz: lo cruzado que va
+          [x, z, h] = o.golpea ? o.golpea(b, x0, z0, h0, hr, v, d, dt) : [x0, z0, h0],
           D = Math.hypot(x - camera.position.x, z - camera.position.z);
         const ve = D < (FLOJO ? 90 : NM ? 150 : 280), g = c.m.g;
+        const { ax, tk } = c.K;   // en las minimotos hay de dos clases (motillo.js)
         g.visible = ve;
         Object.assign(b, { x, z, h, v, s, cz });
         if (o.humo && ve) o.humo(b, x, z, dt);
@@ -125,9 +128,11 @@ const RIVAL = (() => {
           b.y = null;
           return;
         }
+        if (o.capa) o.capa(s);   // por arriba o por debajo del puente (drift-pista.js)
         const co = Math.cos(h), si = Math.sin(h), en = (a, q) => groundH(x + co * a - si * q, z + si * a + co * q), w = [en(ax, -tk), en(ax, tk),
           en(-ax, -tk), en(-ax, tk)];
         const y = (w[0] + w[1] + w[2] + w[3]) / 4 - 0.012;
+        if (o.capa) DRPISTA.como(null);
         let p = (w[0] + w[1] - w[2] - w[3]) / (4 * ax), r = (w[1] + w[3] - w[0] - w[2]) / (4 * tk), aire = false;
         if (b.y === null || dt <= 0) [b.y, b.vy] = [y, 0];
         else if (o.salta) {   // coge vuelo en los saltos y cae
@@ -137,7 +142,7 @@ const RIVAL = (() => {
           if (!aire) b.vy = clamp((y - b.y) / dt, -9, 6);
           b.y = aire ? q : y;
           if (aire) [p, r] = [clamp(b.vy / Math.max(5, v), -0.35, 0.35), 0];
-        } else b.y = lerp(b.y, y, clamp(dt * 14, 0, 1));
+        } else b.y = lerp(b.y, y, clamp(dt * (o.firme || 14), 0, 1));
         b.lean = lerp(b.lean, clamp(Math.atan(v * v * k / 9.8) * (o.K.bike ? 1.05 : -0.08), -0.72, 0.72), clamp(dt * 7, 0, 1));
         r -= Math.tan(b.lean);
         X.set(co, p, si).normalize();
@@ -145,7 +150,7 @@ const RIVAL = (() => {
         Y.crossVectors(Z, X).normalize();
         Z.crossVectors(X, Y);
         b.q.slerp(basisQ(X, Y, Z), dt > 0 ? clamp(dt * 13, 0, 1) : 1);
-        b.spin += v * dt / o.K.r;
+        b.spin += v * dt / c.K.r;
         g.position.set(x, b.y, z);
         g.quaternion.copy(b.q);
         const st = clamp(k * (o.K.bike ? 0.7 : 2.4) - cz * 0.95, cz ? -0.6 : -0.4, cz ? 0.6 : 0.4);
@@ -181,15 +186,15 @@ const RIVAL = (() => {
     return L[i] = f;
   }
   function monta(o, f, b, st, t, D) {
-    f.inn.position.set(...o.K.seat).applyQuaternion(b.q).add(b.c.m.g.position);
+    f.inn.position.set(...b.c.K.seat).applyQuaternion(b.q).add(b.c.m.g.position);
     f.inn.quaternion.copy(b.q);
     f.salto = (f.salto || 0) + 1;
     if (D > 30 && f.salto % 3) return;   // de lejos, la postura se rehace menos veces
     f.inn.updateMatrixWorld(true);
     const C = CAR;
-    CAR = Object.assign(falso, { v: b.v, st, q: b.q, K: o.K, lean: b.lean });
+    CAR = Object.assign(falso, { v: b.v, st, q: b.q, K: b.c.K, lean: b.lean });
     try {
-      poseSeat(st, t, o.K.quad, falso);
+      poseSeat(st, t, b.c.K.quad, falso);
     } finally {
       CAR = C;
     }
@@ -252,6 +257,10 @@ const RIVAL = (() => {
   //  LAS DOS CARRERAS. fuente(): la mía o, si no corro, la de quien esté corriendo por allí
   // =====================================================================================
   const mini = carrera({ k: 'mini', C: MCIR, L: MINI.L, K: MINI.K, vueltas: 3, vm: 17, ag: 13 * 0.7, ac: 5.4, fr: 6, largo: 1.5, ancho: 0.85,
+    orden: L => {   // una moto negra, una minimoto, y así, para que corran mezcladas
+      const A = L.filter(c => c.K !== MINI.K).reverse(), B = L.filter(c => c.K === MINI.K).reverse();
+      return B.flatMap((c, i) => (A[i] ? [A[i], c] : [c]));
+    },
     sale: i => [-(2.3 + i * 2.2), i % 2 ? 1.2 : -1.2] });
   const bug = carrera({ k: 'bug', C: TRAZO, L: BUGGYS.L, K: BUGGYS.L[0].K, vueltas: 3, vm: 16.5, ag: 9, ac: 7, fr: 7, largo: 3.6, ancho: 2, salta: true,
     sale: i => [[9, -2.2], [9, 2.2], [15, -2.2]][i],

@@ -99,7 +99,7 @@ function along(pts, step, off = 0) {
 // =====================================================================================
 const TILE = 1024;
 const texLoader = new T.TextureLoader();
-const TILES = [0, 1, 2, 3, 4].map(i => { const t = texLoader.load(`suelo_${IS_MOBILE ? 'm' : ''}${i}.jpg?v=2`); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; });
+const TILES = [0, 1, 2, 3, 4].map(i => { const t = texLoader.load(`suelo_${IS_MOBILE ? 'm' : ''}${i}.jpg?v=3`); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; });
 const LEJOS_T = texLoader.load('lejos.jpg?v=3'); LEJOS_T.colorSpace = T.SRGBColorSpace; LEJOS_T.anisotropy = 8;   // lo de más lejos (y mapa-lejos.js)
 function landMat(map) {
   const m = new T.MeshStandardMaterial({ map, roughness: 0.96, envMapIntensity: 0.55 });
@@ -416,7 +416,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
     if (Q[i] < -1680 && groundC(Q[i] / 4, Q[i + 1] / 4) === G_.BUILD) continue;   // en Canet, ninguno sale de un tejado
     if (enCampo(Q[i] / 4, Q[i + 1] / 4, 5 + (Q[i + 2] & 255) / 20)) continue;
     if (CLUB.campo(Q[i] / 4, Q[i + 1] / 4)) continue;   // ni en el césped del Náutico
-    if (CAMPOV.libre(Q[i] / 4, Q[i + 1] / 4)) continue;   // ni en la explanada de los paramotores
+    if (CAMPOV.libre(Q[i] / 4, Q[i + 1] / 4) || ROCAM.libre(Q[i] / 4, Q[i + 1] / 4)) continue;   // ni en la explanada de los paramotores, ni en las rocas
     if (MCIR.libre(Q[i] / 4, Q[i + 1] / 4, (Q[i + 2] & 255) / 40)) continue;   // ni en las calles de las minimotos
     if (TRAZO.libre(Q[i] / 4, Q[i + 1] / 4, 5 + (Q[i + 2] & 255) / 16)) continue;   // ni en el circuito de buggys
     const x = Q[i] / 4, z = Q[i + 1] / 4, r = (Q[i + 2] & 255) / 20, bush = Q[i + 2] >> 8, y = groundH(x, z), k = (i * 7 % 13) / 13;
@@ -595,24 +595,7 @@ const PROMS = [URB.pc, URB.pp];   // los paseos marítimos: Nou d'Octubre en Can
 //  ESPIGONES, PUERTO SILES, EL PANTALÁN, EL PUERTO Y LO DEL FONDO
 // =====================================================================================
 {
-  // rocas sobre las escolleras (las mismas líneas con las que se hizo el relieve): línea, medio ancho, altura y densidad
-  const RL = [[[[1690, 95], [1700, 60], [1822, -248], [1850, -258], [2250, -322], [2488, -128], [2570, -156]], 12, 4.2, 5], [[[-776, -200], [-735, -221], [-600, -250], [-480, -270], [-408, -276]], 12, 4.2, 5], [[[-466, -200], [-452, -140], [-380, -134]], 8, 3, 4],
-    [[[350, 102], [378, 70], [400, 44], [430, 14], [455, 3], [480, 3], [496, 14], [499, 26]], 10, 3, 5.5], [[[-776, -204], [-742, -185], [-738, -150]], 6, 2.4, 3]];
-  const rk = new T.IcosahedronGeometry(1, IS_MOBILE ? 0 : 1); { const p = rk.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = 1 + 0.22 * Math.sin(x * 5.1 + y * 3.7) + 0.16 * Math.sin(z * 6.3 - y * 4.1); p.setXYZ(i, x * n, y * n * 0.8, z * n); } rk.computeVertexNormals(); }
-  const rocks = [], tones = [0x9a8c78, 0x877b6a, 0xa79a86, 0x766c5f];
-  for (const [P, w, h, dens] of RL) for (const q of along(P, 1)) for (let k = 0; k < dens * (IS_MOBILE ? 0.35 : 0.62); k++) {
-    const o = rnd(-1, 1), x = q.x - Math.sin(q.a) * o * w * 1.02, z = q.z + Math.cos(q.a) * o * w * 1.02, y = h * (1 - Math.abs(o) ** 1.6) - 0.95 + rnd(-0.35, 0.25), s = rnd(0.8, 1.75);
-    if (PASEO.dentro(x, z) && PASEO.de(x, z)[1] > -9.5) continue;
-    if (CLUB.dentro(x, z, 0.4)) continue;   // el espaldón del dique las para
-    const o_ = { x, y, z, rx: rnd(0, 6), ry: rnd(0, 6), rz: rnd(0, 6), sx: s * rnd(0.8, 1.35), sy: s, sz: s * rnd(0.8, 1.3), c: tones[(rnd() * 4) | 0] };
-    if (x > 1846 && z < -90) continue;   // las del puerto, en espigon.js
-    rocks.push(o_);
-    ESPIGON.apunta({ x, y, z, ry: 0, sx: s, sy: s * 0.85, sz: s });   // para andar por encima
-  }
-  for (const [x, z] of [[-143, -239], [-128, -276]]) for (let k = 0; k < 14; k++) void ({ x: x + rnd(-4, 4), y: rnd(-0.6, 0.35), z: z + rnd(-4, 4), rx: rnd(0, 6), ry: rnd(0, 6), s: rnd(0.9, 1.8), c: tones[3] });   // las rocas sueltas frente a la bocana
-  for (const o of PASEO.rocas()) rocks.push({ ...o, c: tones[o.c] });
-  instChunks(rk, new T.MeshStandardMaterial({ roughness: 0.95, flatShading: true }), rocks, true);
-
+  // las piedras de las escolleras, en escolleras.js
   // Puerto Siles por dentro (muelles, pantalanes y barcos), en nautico.js
   // luces de la bocana de Puerto Siles (el espigón del medio no tiene faro)
   const light = (x, z, c, y = 3) => { const t = new T.Mesh(new T.CylinderGeometry(0.7, 1, 6, 14), MAT(c, 0.5)); t.position.set(x, y + 3, z); t.castShadow = true; world.add(t); const l = new T.Mesh(new T.CylinderGeometry(0.5, 0.5, 1.1, 10), MAT(0xffffff, 0.3, 0, { emissive: c, emissiveIntensity: 0.8 })); l.position.set(x, y + 6.6, z); world.add(l); };

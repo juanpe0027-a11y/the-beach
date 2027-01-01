@@ -51,6 +51,7 @@ const DRHUMO = (() => {
   o.visible = false;
   scene.add(o);
   let i = 0, vivas = 0;
+  const su = new Float32Array(M);   // a qué altura está el suelo de cada bocanada (en el puente, el tablero)
   const az = q => (Math.random() - 0.5) * q;
   function echa(x, y, z, vx, vz, k, polvo = 0) {
     const a = i * 3, b = i * 4;
@@ -60,6 +61,7 @@ const DRHUMO = (() => {
     v[a] = vx + az(1.6);
     v[a + 1] = 0.35 + Math.random() * 0.7;
     v[a + 2] = vz + az(1.6);
+    su[i] = y;
     d[b] = 1;
     d[b + 1] = 0.8 + 0.5 * k;
     d[b + 2] = Math.random() * 6.28;
@@ -79,7 +81,7 @@ const DRHUMO = (() => {
       vivas = 1;
       d[b] -= dt / t[j];
       d[b + 1] += dt * 2.6 * (0.25 + d[b]);
-      p[a + 1] = Math.max(p[a + 1], DRPISTA.Y + d[b + 1] * 0.4);   // que el suelo no la corte por la mitad
+      p[a + 1] = Math.max(p[a + 1], su[j] + d[b + 1] * 0.4);   // que el suelo no la corte por la mitad
       d[b + 2] += dt * (j % 2 ? 0.25 : -0.25);
       v[a] = wx + (v[a] - wx) * r;
       v[a + 2] = wz + (v[a + 2] - wz) * r;

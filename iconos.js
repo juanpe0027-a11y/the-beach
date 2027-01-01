@@ -160,7 +160,7 @@ const ICO = (() => {
     [/VELERO|VELAS/, 'sailboat'], [/KAYAK/, 'kayak'], [/PANTALÁN/, 'ladder'], [/QUAD/, 'quad'], [/WAKE/, 'wake'], [/MOTOCROSS/, 'motorbike'], [/MOTO|CAMILLA/, 'jetski'], [/BARCA/, 'speedboat'],
     [/CUCAÑA/, 'run'], [/JEEP|BUGGY|4X4/, 'car-4wd'], [/COCHE|CUPÉ|BERLINA|PATRULLA|SUBIR/, 'steering-wheel'], [/FRENAR|EMPUJAR/, 'hand-stop'], [/ROBA/, 'hand-grab'], [/ATRÁS/, 'arrow-back-up'], [/BAJAR|DEJAR|^SALIR$/, 'logout'],
     [/AGUA/, 'swimming'], [/CANCELAR/, 'x'], [/VUELTA/, 'rotate'], [/^GAS$/i, 'rayo'], [/SALTO|PUMP|SALTAR/, 'salto'], [/TRUCO/, 'star'], [/CURAR|LEVANTAR/, 'first-aid-kit'],
-    [/DETENER/, 'shield'], [/PESCAR/, 'fish-hook'], [/COGER/, 'hand-grab']];
+    [/DETENER/, 'shield'], [/PESCAR|CAÑA/, 'fish-hook'], [/COGER/, 'hand-grab']];
   const segun = t => { for (const [r, n] of PONE) if (r.test(t)) return n; return ''; };
   return { D, svg, url, pon, fondo, pinta, segun };
 })();

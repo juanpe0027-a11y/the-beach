@@ -1,8 +1,9 @@
 'use strict';
 // =====================================================================================
-//  PESCAR DESDE EL ESPIGÓN: en el camino de los pescadores, en las piedras o en el dique, el botón PESCAR saca la caña, a pie.
+//  PESCAR DESDE TIERRA: en los espigones y los muelles hay siempre gente con su caña, su cubo y su caja. Te acercas a uno y te deja la suya: con el
+//    botón naranja la coges, te pones en su sitio y él se queda al lado mirando. Al devolverla, sigue pescando.
 //    Es la misma pesca que la de la barca (pesca.js): apuntas, LANZAR, ¡CLAVAR! cuando pica y RECOGER sin que se rompa el sedal. Los peces y los
-//    récords son los mismos. En el camino hay siempre pescadores con su caña, su cubo y su caja.
+//    récords son los mismos.
 //  F.st: 1 lista · 2 cargando · 3 en el aire · 4 esperando · 5 ¡pica! · 6 la pelea · 7 la foto
 // =====================================================================================
 const PESTI = (() => {
@@ -90,28 +91,29 @@ const PESTI = (() => {
   //  TÚ
   // =====================================================================================
   let mio = null, fish = null;
-  function sitio() {   // hacia dónde hay agua desde aquí, y a cuántos metros empieza
-    const n = ESPIGON.nombre(R.x, R.z);
-    if (n === 'LAS CUCAÑAS' || !n && groundC(R.x, R.z) !== G_.ROCK || marAt(R.x, R.z)) return null;
-    for (const k of [0, 0.35, -0.35, 0.75, -0.75, 1.2, -1.2]) for (let r = 1; r < 20; r += 1) {
-      const c = Math.cos(R.h + k), s = Math.sin(R.h + k);
-      if (agua(R.x + c * r, R.z + s * r)) {
-        if (agua(R.x + c * (r + 7), R.z + s * (r + 7))) return { h: R.h + k, r };
-        break;
-      }
+  function sitio(x, z, h) {   // mirando hacia h, a cuántos metros empieza el agua
+    for (let r = 1; r < 24; r += 0.5) {
+      const c = Math.cos(h), s = Math.sin(h);
+      if (agua(x + c * r, z + s * r)) return agua(x + c * (r + 7), z + s * (r + 7)) ? r : 0;
     }
-    return null;
+    return 0;
   }
-  const btn = document.createElement('button');
-  btn.id = 'bPti';
-  btn.hidden = true;
-  document.body.append(btn);
-  {
-    const s = document.createElement('style');
-    s.textContent = `#bPti { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom)); padding: 13px 20px; border-radius: 30px; border: 2.5px solid #fff; background: rgba(16,110,130,.94); color: #fff;
-      font: 900 15px/1 system-ui, sans-serif; letter-spacing: .04em; pointer-events: auto; touch-action: none; } #bPti[hidden], body:not(.jugando) #bPti { display: none; } #bPti.g { top: calc(10px + env(safe-area-inset-top)); bottom: auto; font-size: 12px; background: rgba(10,25,36,.7); }
-      @media (max-width: 520px) and (orientation: portrait) { #bPti { bottom: calc(385px + env(safe-area-inset-bottom)); } #bPti.g { top: calc(110px + env(safe-area-inset-top)); } }`;
-    document.head.appendChild(s);
+  let deja = null, antes = null;   // el pescador que te ha dejado la caña y dónde estabas
+  function cerca() {   // el pescador que tienes al lado
+    if (WK.ph !== 'free' || R.state !== 'walk' || !GAME.running) return null;
+    return FIG.find(f => f.inn.visible && !f.mu && Math.hypot(R.x - f.x, R.z - f.z) < 2.6 && Math.abs(R.y - f.p.y) < 2.2) || null;
+  }
+  const letrero = () => (cerca() ? 'COGER LA CAÑA' : '');
+  function coge() {
+    const f = cerca();
+    if (!f) return false;
+    antes = [R.x, R.y, R.z];
+    [R.x, R.z] = [f.p.x, f.p.z];
+    deja = f;
+    f.ap.ve(false);
+    f.mu = 1;
+    saca(f.p);
+    return true;
   }
   const TX = ['', 'LANZAR', '¡SUELTA!', '…', 'RECOGER', '¡CLAVAR!', 'RECOGER<br>SEDAL', 'SEGUIR'], on = () => WK.ph === 'pescatierra';
   function tecla() {
@@ -120,8 +122,7 @@ const PESTI = (() => {
     acc.innerHTML = TX[F.st];
     acc.classList.toggle('ya', F.st === 5);
     med.hidden = !v || F.st !== 2 && F.st !== 6;
-    for (const c of ['pes', 'pesca']) document.body.classList.toggle(c, v);
-    btn.classList.toggle('g', v);
+    for (const c of ['pes', 'pesca', 'tierra']) document.body.classList.toggle(c, v);
   }
   const st = n => {
     F.st = n;
@@ -129,35 +130,36 @@ const PESTI = (() => {
     if (n < 5 && fish) fish.visible = false;
     tecla();
   };
-  function saca() {
-    const q = sitio();
-    if (!q || WK.ph !== 'free' || R.state !== 'walk') return;
-    Object.assign(F, { a: q.h, a0: q.h, r: q.r, btn: false });
+  function saca(p) {   // p: el puesto del pescador
+    const q = { h: p.h, r: sitio(p.x, p.z, p.h) || 6 };
+    Object.assign(F, { ex: true, a: q.h, a0: q.h, r: q.r, btn: false });
     R.h = q.h;
     Object.assign(WK, { sp: 0, cr: 0, near: false, car: false, item: null, press: true, pe: true, mix: 1, cy: q.h, cp: 0.2, look: null });
     if (!mio) mio = aparejo(body, 0x7a1f22);
     setPh('pescatierra');
     st(1);
-    say('CAÑA LISTA<small>izquierda, apuntas · mantén pulsado LANZAR y suelta</small>', 'info', 3.4);
+    say('TOMA, PRUEBA<small>izquierda, apuntas · mantén pulsado LANZAR y suelta</small>', 'info', 3.4);
   }
   function quita() {   // recoge los trastos
     if (mio) mio.ve(false);
     if (fish) fish.visible = false;
     F.st = 0;
     F.btn = false;
+    if (deja) {
+      deja.mu = 0;
+      deja.ap.ve(true);
+      deja = null;
+    }
     tecla();
   }
   function guarda() {
     setPh('free');
     WK.press = WK.pe = true;
     WK.look = null;
+    if (antes) [R.x, R.y, R.z] = antes;
+    antes = null;
     quita();
   }
-  btn.addEventListener('click', () => {
-    if (GAME.paused) return;
-    if (on()) guarda();
-    else saca();
-  });
   const soltado = (w, s) => {
     say(w + '<small>' + s + '</small>', 'fall', 2.2);
     st(1);
@@ -279,6 +281,9 @@ const PESTI = (() => {
     F.t += dt;
     WK.t += dt;
     const k = IN.kb, ix = clamp(IN.L.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), -1, 1);
+    const fin = !!(IN.btn.exit || k.Enter);
+    if (fin && !F.ex && WK.t > 0.5) return guarda();   // el botón de arriba a la izquierda
+    F.ex = fin;
     WK.pe = WK.press = true;
     Object.assign(R, { v: 0, turn: 0, yr: 0, yaw: Math.PI / 2, y: Math.max(PISA(R.x, R.z), -1) });
     RIDER.pos.set(R.x, 0, R.z);
@@ -394,28 +399,41 @@ const PESTI = (() => {
     { top: [0.09, 0.16, 0.1], bot: [0.05, 0.05, 0.06], face: 'pol2', src: 'leo', gorra: 0x6d6a48, sz: [1.05, 1] }, { top: [0.5, 0.52, 0.55], bot: [0.03, 0.05, 0.11], face: 'soc', src: 'kai', hair: [0.3, 0.28, 0.26], sz: [1.08, 0.98] },
     { top: [0.35, 0.05, 0.04], bot: [0.12, 0.1, 0.07], face: 'pol4', src: 'leo', gorra: 0x20262c, sz: [1, 1.01] }, { top: [0.02, 0.14, 0.32], bot: [0.07, 0.07, 0.075], face: 'kai', src: 'kai', hair: [0.05, 0.035, 0.025], sz: [1, 1] },
     { top: [0.7, 0.66, 0.55], bot: [0.09, 0.1, 0.06], face: 'pol1', src: 'leo', gorra: 0xc9bf9e, sz: [1.02, 0.97] }];
-  const FIG = [], PUESTO = QUIEN.slice(0, IS_MOBILE ? 3 : 5).map((w, i) => {
-    const d = INI + 84 + i * 31, [x, z] = EJE.en(d, 11.35), [a, b] = EJE.en(d, 14);
-    return { w: { k: 'bot', x, z, h: Math.atan2(b - z, a - x), ...w }, d, h: Math.atan2(b - z, a - x) };
-  });
-  {   // sus trastos: el cubo, la caja y una silla plegable
-    const P = [];
-    PUESTO.forEach((p, i) => {
-      const at = (d, v, y) => {
-        const [x, z] = EJE.en(p.d + d, v);
-        return [x, ESPIGON.CAMINO + y, z];
-      };
-      P.push([new T.CylinderGeometry(0.16, 0.125, 0.3, 18, 1, true), [0xf0f0ec, 0x2a6fb8, 0xd8322a][i % 3], at(0.75, 11.7, 0.15)], [new T.CylinderGeometry(0.15, 0.15, 0.01, 18), 0x3d6a7a, at(0.75, 11.7, 0.24)], [new T.TorusGeometry(0.16, 0.008, 6, 20), 0xdedede, at(0.75, 11.7, 0.3), [Math.PI / 2, 0, 0]],
-        [new T.BoxGeometry(0.44, 0.24, 0.26), [0x2f5d3a, 0x3a4148, 0xb5482a][i % 3], at(1.25, 11.2, 0.13), [0, i, 0]], [new T.BoxGeometry(0.46, 0.05, 0.28), 0xd9d6cc, at(1.25, 11.2, 0.27), [0, i, 0]]);
-      for (const s of [-1, 1]) for (const r of [-0.5, 0.5]) P.push([new T.CylinderGeometry(0.012, 0.012, 0.62, 7), 0xb8bdc0, at(-1.1 + s * 0.2, 11.1, 0.25), [r, -p.h, 0]]);
-      P.push([new T.BoxGeometry(0.42, 0.025, 0.36), [0x2a4f86, 0x7a2a2a, 0x3a5a3a][i % 3], at(-1.1, 11.1, 0.46), [0, -p.h, 0]]);
-      OBST.push([...EJE.en(p.d, 11.35), 0.25], [...EJE.en(p.d - 1.1, 11.1), 0.25], [...EJE.en(p.d + 1.25, 11.2), 0.25]);
+  // los sitios, por zonas: solo se llenan los de la zona donde estás, con las mismas personas
+  const FIG = [], mira = (l, d, v, w, y) => {
+    const [x, z] = l.en(d, v), [a, b] = l.en(d, w);
+    return { x, z, y, h: Math.atan2(b - z, a - x) };
+  };
+  const llana = l => ESCOLL.LLANAS.filter(p => p.l === l), { DIQUE, CAMINO, Y } = ESPIGON;
+  const muelle = (t, u) => {
+    const v = ESPIGON.HOND - 0.7;
+    return { x: t.a[0] + t.c * u + t.s * v, z: t.a[1] + t.s * u - t.c * v, y: Y, h: Math.atan2(-t.c, t.s) };
+  };
+  const ZONAS = [
+    [0, 1, 2, 3, 4].map(i => mira(EJE, INI + 84 + i * 31, 11.35, 14, CAMINO)),   // el espigón del puerto
+    [62, 83, 104, 125].map(d => mira(DIQUE, d, -9.2, -14, Y)),   // el dique, hacia la dársena
+    llana(ESCOLL.CANET), llana(ESCOLL.NAUT).filter(p => p.d > 99), llana(ESCOLL.NAUT).filter(p => p.d < 99), llana(ESCOLL.NAUT2), llana(ESCOLL.PANT),   // en las losas
+    [22, 41, 60, 82].map(u => muelle(ESPIGON.QUAI[3], u)),   // el muelle pequeño, por fuera, de espaldas a las cucañas
+  ].filter(L => L.length).map(L => ({ L, x: L.reduce((a, p) => a + p.x, 0) / L.length, z: L.reduce((a, p) => a + p.z, 0) / L.length }));
+  ZONAS.forEach((Z, k) => {   // sus trastos: el cubo, la caja y, en lo llano, una silla plegable
+    const P = [], firme = Z.L[0].y === Y || Z.L[0].y === CAMINO;
+    Z.L.forEach((p, i) => {
+      const c = Math.cos(p.h), s = Math.sin(p.h), at = (d, v, y) => [p.x - s * d + c * v, p.y + y, p.z + c * d + s * v], q = firme ? 1 : 0.8;
+      const cu = at(0.75 * q, 0.3, 0.15), ca = firme ? at(1.25, -0.15, 0.13) : at(-0.75, -0.75, 0.12);
+      P.push([new T.CylinderGeometry(0.16, 0.125, 0.3, 18, 1, true), [0xf0f0ec, 0x2a6fb8, 0xd8322a][i % 3], cu], [new T.CylinderGeometry(0.15, 0.15, 0.01, 18), 0x3d6a7a, [cu[0], cu[1] + 0.09, cu[2]]],
+        [new T.TorusGeometry(0.16, 0.008, 6, 20), 0xdedede, [cu[0], cu[1] + 0.15, cu[2]], [Math.PI / 2, 0, 0]],
+        [new T.BoxGeometry(0.44, 0.24, 0.26), [0x2f5d3a, 0x3a4148, 0xb5482a][i % 3], ca, [0, i, 0]], [new T.BoxGeometry(0.46, 0.05, 0.28), 0xd9d6cc, [ca[0], ca[1] + 0.14, ca[2]], [0, i, 0]]);
+      OBST.push([p.x, p.z, 0.25]);
+      if (!firme) return;
+      for (const a of [-1, 1]) for (const r of [-0.5, 0.5]) P.push([new T.CylinderGeometry(0.012, 0.012, 0.62, 7), 0xb8bdc0, at(-1.1 + a * 0.2, -0.25, 0.25), [r, -p.h, 0]]);
+      P.push([new T.BoxGeometry(0.42, 0.025, 0.36), [0x2a4f86, 0x7a2a2a, 0x3a5a3a][i % 3], at(-1.1, -0.25, 0.46), [0, -p.h, 0]]);
+      OBST.push([at(-1.1, -0.25, 0)[0], at(-1.1, -0.25, 0)[2], 0.25], [ca[0], ca[2], 0.25]);
     });
     const m = new T.Mesh(mergeParts(P), MAT(0xffffff, 0.7, 0, { vertexColors: true, side: T.DoubleSide }));
     m.castShadow = m.receiveShadow = true;
     world.add(m);
-    ESPDIB.TROZOS.push([m, 2680, -190, 420]);
-  }
+    ESPDIB.TROZOS.push([m, Z.x, Z.z, 300]);
+  });
   function faena(f, t) {   // lo que hace cada uno: espera, le pica y recoge, y vuelta a lanzar
     const q = f.pe, u = (t + f.i * 11) % 38, d = 21 + 5 * az(f.i, 121), a = f.h0 + 0.18 * Math.sin(f.i * 3.1);
     q.st = u < 1.6 ? 1 : u < 2.6 ? 2 : u < 3.8 ? 3 : u < 30 ? 4 : u < 37 ? 6 : 1;
@@ -426,43 +444,69 @@ const PESTI = (() => {
     q.ten = 0.35 + 0.2 * Math.sin(t * 2.1);
     q.reel = true;
   }
-  let esp = 0;
+  let esp = 0, zona = null;
+  const TOPE = IS_MOBILE ? 3 : 5;
+  function coloca(f, p) {   // lo pone en un puesto (o lo guarda, si no hay para él)
+    f.p = p;
+    if (!p) return;
+    Object.assign(f, { x: p.x, z: p.z, h0: p.h, a: p.h });
+  }
+  function postura(f, h, t) {   // con la caña, o al lado mirando cómo pescas tú
+    const g = Math.max(groundH(f.x, f.z), -1.05);
+    f.hop = f.p.y - g;
+    if (!f.mu) return posa(f.ap, f.pe, f.body, h, Math.min(0.05, f.dt), t);
+    J.hd.z += 0.02;
+    for (const [A, E, k] of [[J.aF, J.eF, 1], [J.aB, J.eB, -1]]) {   // los brazos en jarra
+      A.set(k * 0.2, 0.98, 0.06);
+      E.set(k * 0.42, 1.14, -0.05);
+    }
+  }
   function tick(dt, t) {
     if (!on() && F.st) quita();
     if (++S.n % 8 === 0) {
-      const q = on() ? 'GUARDAR LA CAÑA' : WK.ph === 'free' && R.state === 'walk' && GAME.running && sitio() ? 'PESCAR' : '';
-      if (btn.hidden !== !q) btn.hidden = !q;
-      if (q && btn.textContent !== q) btn.textContent = q;
+      let m = 210, z = null;
+      for (const Z of ZONAS) {
+        const d = Math.hypot(camera.position.x - Z.x, camera.position.z - Z.z) - (Z === zona ? 25 : 0);
+        if (d < m) [m, z] = [d, Z];
+      }
+      if (z && z !== zona && !on()) {
+        zona = z;
+        FIG.forEach((f, i) => coloca(f, z.L[i]));
+      }
     }
-    const cx = camera.position.x, cz = camera.position.z;
-    if (FIG.length < PUESTO.length && Math.hypot(cx - PUESTO[2].w.x, cz - PUESTO[2].w.z) < 190 && (esp -= dt) < 0) {
+    if (zona && FIG.length < Math.min(TOPE, zona.L.length) && (esp -= dt) < 0) {
       esp = 0.4;
-      const p = PUESTO[FIG.length], f = psBuild(p.w);
+      const i = FIG.length, p = zona.L[i], f = psBuild({ k: 'bot', x: p.x, z: p.z, h: p.h, ...QUIEN[i] });
       if (f) {
-        Object.assign(f, { i: FIG.length, h0: p.h, a: p.h, pe: { st: 1, i: FIG.length } });
-        f.ap = aparejo(f.body, [0x1c2a4a, 0x1f5a3a, 0x2b2d30][f.i % 3]);
-        f.pose = (g, h, T_) => posa(g.ap, g.pe, g.body, h, Math.min(0.05, g.dt), T_);
+        Object.assign(f, { i, mu: 0, pe: { st: 1, i } });
+        coloca(f, p);
+        f.ap = aparejo(f.body, [0x1c2a4a, 0x1f5a3a, 0x2b2d30][i % 3]);
+        f.pose = postura;
         FIG.push(f);
       }
     }
     for (const f of FIG) {
-      const d = Math.hypot(cx - f.x, cz - f.z), ve = d < 150;
+      const d = f.p ? Math.hypot(camera.position.x - f.p.x, camera.position.z - f.p.z) : 999, ve = d < 150;
       if (f.inn.visible !== ve) {
         f.inn.visible = ve;
-        f.ap.ve(ve);
+        f.ap.ve(ve && !f.mu);
       }
       if (!ve) continue;
       f.dt = dt;
-      faena(f, t);
+      const c = Math.cos(f.p.h), s = Math.sin(f.p.h), k = f.ap_ = lerp(f.ap_ || 0, f.mu, clamp(dt * 4, 0, 1));   // se aparta un paso
+      f.x = f.p.x + (s * 1.05 - c * 0.35) * k;
+      f.z = f.p.z + (-c * 1.05 - s * 0.35) * k;
+      f.a = f.p.h + 0.55 * k;
+      if (!f.mu) faena(f, t);
       f.inn.updateMatrixWorld(true);
       psPose(f, dt, t);
     }
   }
-  return { F, S, sitio, saca, guarda, paso, pon, camara, tick, pulsa: pulsa_, FIG, captura };
+  return { F, S, ZONAS, cerca, letrero, coge, guarda, paso, pon, camara, tick, pulsa: pulsa_, FIG, captura };
 })();
 window.__PTI = PESTI;
 ACT.pescatierra = {   // su ficha (actividades.js)
-  paso: PESTI.paso, pon: PESTI.pon, camara: PESTI.camara, mando: 'APUNTAR', musica: 'sup', sinMaterial: true,
+  paso: PESTI.paso, pon: PESTI.pon, camara: PESTI.camara, mando: 'APUNTAR', bajar: 'DEJAR', musica: 'sup', sinMaterial: true,
   marcador() {
     $('spd').innerHTML = ['', 'APUNTA Y LANZA', 'CARGANDO', 'LANZANDO', 'ESPERANDO', '¡PICA!', '¡EN EL ANZUELO!', '¡BUENA PIEZA!'][PESTI.F.st];
     puntos();

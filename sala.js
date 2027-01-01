@@ -114,7 +114,7 @@ function netSend(dt) {
     { const q = window.__CRO && CRONO.net(); if (q) st.bg = q; } { const q = window.__MIN && MINI.net(); if (q) st.mr = q; } { const q = window.__DRF && DRIFT.net(); if (q) st.dr = q; }
     if (window.__GRU) GRUAS.net(st);
     if (window.__CAR) CARRES.net(st); if (window.__PUE) PUENTE.net(st);
-    if (window.__VAR) VARADERO.net(st); { const q = window.__SKA && SKATE.net(); if (q) st.sk = q; } { const q = window.__PMO && PARA.net(); if (q) st.pm = q; } { const q = window.__REM && REM.net(); if (q) st.rm = q; }
+    if (window.__VAR) VARADERO.net(st); { const q = window.__SKA && SKATE.net(); if (q) { st.sk = q; st.sj = SKATE.net2(); st.sn = SKATE.net3(); } } { const q = window.__PMO && PARA.net(); if (q) st.pm = q; } { const q = window.__REM && REM.net(); if (q) st.rm = q; }
     if (window.__EST) ESTIB.net(st);
     if (VIC.on) st.vi = vicData();
     { const q = window.__TEN && TENIS.net(); if (q) st.te = q; }
@@ -127,12 +127,13 @@ function netSend(dt) {
   if (GAME.mode === 'kite') { const k = KITE.pos, q = KITE.g.quaternion; st.k = [r2(k.x), r2(k.y), r2(k.z)]; st.kq = [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; st.kd = GEAR.kd || ''; }
   if (window.__EQ) Object.assign(st, __EQ.net());
   if (GAME.mode !== 'kite') { const p = handObj().position, q = handObj().quaternion; st.wl = [r3(p.x), r3(p.y), r3(p.z)]; st.wq = [r3(q.x), r3(q.y), r3(q.z), r3(q.w)]; }
+  { const k = GAME.mode === 'kite', q = k && TABF.net(), u = k && RAL.net(); if (q) st.tf = q; if (u) st.ra = u; }
   NTX.manda(st, now);
 }
 // ---- a la sala solo va lo que ha cambiado desde lo último que se mandó. Los demás siguen teniendo la ficha entera (la junta Firebase), así que para ellos no cambia nada.
 // Cerca de alguien, al ritmo de siempre; lejos de todos, menos veces: entre mensaje y mensaje cada uno sigue por donde iba. Una acción sale siempre al momento
 const NTX = (() => {
-  const MOV = new Set('x y z vx vy vz q yw sf tk pd pk pw v c wk b g k kq wl wq j tw bu vl pe kj pc ct fu fj fq bg gr hr cr sk rm ap pm pu'.split(' ')), TOL = { x: 0.015, y: 0.015, z: 0.015, vx: 0.04, vy: 0.04, vz: 0.04, v: 0.1, pw: 0.03, yw: 0.012, pd: 0.03, wl: 0.012, q: 0.004, kq: 0.004, wq: 0.004 }, OCULTO = ['k', 'kq', 'b', 'g', 'wl', 'wq'];
+  const MOV = new Set('x y z vx vy vz q yw sf tk pd pk pw v c wk b g k kq wl wq j tw bu vl pe kj pc ct fu fj fq bg gr hr cr sk rm ap pm pu tf ra'.split(' ')), TOL = { x: 0.015, y: 0.015, z: 0.015, vx: 0.04, vy: 0.04, vz: 0.04, v: 0.1, pw: 0.03, yw: 0.012, pd: 0.03, wl: 0.012, q: 0.004, kq: 0.004, wq: 0.004 }, OCULTO = ['k', 'kq', 'b', 'g', 'wl', 'wq'];
   const S = { L: null, ch: '', full: true, solo: false, tm: -1e9, tf: -1e9, ts: -1e9, tc: -1e9, cs: null };
   // 0 igual · 1 se ha movido · 2 ha pasado algo
   function dif(a, b, t) {
@@ -179,8 +180,9 @@ function buildPeer(P) {
   let kite = null, lines = null, wing = null;
   if (st.m === 'kite') {
     kite = COMETAS.viste(KITE.g.clone(true), st.kd); kite.visible = true; scene.add(kite);
-    const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(new Float32Array(8 * 3), 3));
-    lines = new T.LineSegments(lg, new T.LineBasicMaterial({ color: 0xe9e9e2, transparent: true, opacity: 0.85 })); lines.frustumCulled = false; scene.add(lines);
+    lines = new T.LineSegments(new T.BufferGeometry(), new T.LineBasicMaterial({ transparent: true, opacity: 0.85 })); lines.frustumCulled = false;
+      scene.add(lines);
+    lines.userData.E = ARNES.equipo(lines); lines.add(lines.userData.barra = new T.Mesh(KITE.bar.geometry, KITE.bar.material)); ARNES.pon(h);
   } else if (!sinRemo(st.sb) || st.m !== 'sup') { wing = st.m === 'sup' ? PADDLE.clone(true) : makeWingFor(st.w); wing.visible = true; bodyG.add(wing); }
   const label = makeLabel(st.n || 'Rider'); scene.add(inn, label);   // al final: si algo falla antes, no se queda una figura suelta
   return { board, inn, bodyG, h, kite, lines, wing, label, key: [P.ch, !!RIDERS[P.ch], st.m, st.kb, st.fb, st.sb, st.w, st.n, st.kd].join('|') };
@@ -188,9 +190,12 @@ function buildPeer(P) {
 function dropPeerVis(P) { const V = P.vis; if (!V) return; if (window.__TW) __TW.drop(V); V.inn.removeFromParent(); V.label?.removeFromParent(); if (V.kite) scene.remove(V.kite, V.lines); P.vis = null; }
 // la postura de otro jugador: la misma que la nuestra, calculada con sus datos (y dejando la nuestra como estaba)
 function posePeer(V, st, t) {
-  const sv = { yaw: R.yaw, power: R.power, v: R.v, charge: R.charge, state: R.state, air: R.air, surge: R.surge, surf: R.surf, pad: R.pad, padK: R.padK, padS: R.padS, sw: R.sw }, pp = PADDLE.position.clone(), pq = PADDLE.quaternion.clone(), sm = GAME.mode, sw = WK.mix;
+  const sv = { yaw: R.yaw, power: R.power, v: R.v, charge: R.charge, state: R.state, air: R.air, surge: R.surge, surf: R.surf, pad: R.pad, padK: R.padK, padS: R.padS, sw: R.sw, pasa: R.pasa }, pp = PADDLE.position.clone(), pq = PADDLE.quaternion.clone(), sm = GAME.mode, sw = WK.mix;
   const wp = WING.g.position.clone(), wq = WING.g.quaternion.clone(), hz = WING.handles.map(o => o.position.z), gsb = GEAR.sb; GEAR.sb = st.sb;
-  R.yaw = st.yw; R.surf = st.sf || 0; R.power = st.pw; R.v = st.v; R.charge = st.c; R.state = ['ride', 'air', 'fallen'][st.s] || 'ride'; R.air = st.s === 1 ? { grab: 0 } : null; R.surge = 0; R.pad = st.pd || 0; R.padK = st.pk || 0; R.padS = st.ps || 1; R.sw = st.tk || st.ai ? { tk: st.tk || 0, air: st.ai ? { g: st.ai - 1 } : null } : null; GAME.mode = st.m;
+  R.yaw = st.yw; R.surf = st.sf || 0; R.power = st.pw; R.v = st.v; R.charge = st.c; R.state = ['ride', 'air', 'fallen'][st.s] || 'ride';
+    R.air = st.s === 1 ? { grab: 0, tf: st.m === 'kite' ? TABF.lee(st.tf) : null, ra: st.m === 'kite' && !st.tf ? RAL.lee(st.ra) : null } : null;
+    R.pasa = st.s === 0 && st.m === 'kite' ? RAL.lee(st.ra) : null; R.surge = 0; R.pad = st.pd || 0; R.padK = st.pk || 0;
+    R.padS = st.ps || 1; R.sw = st.tk || st.ai ? { tk: st.tk || 0, air: st.ai ? { g: st.ai - 1 } : null } : null; GAME.mode = st.m;
   try { if (st.kj && st.kj[4] && PIR.L[st.kj[0]]) { PIR.postura(PIR.L[st.kj[0]], J); J.gF = J.gB = 1; } else if (st.pa) SH.postura(st.pa[1], t); else if (st.sl) poseSled(st.sl, t); else if (st.sw && st.mt) MORTAL.posa(st.mt[0], clamp(st.mt[1], 0, 1), V.h, t); else if (st.sw && st.sw[0] < 4) posePL(st.sw[0], st.sw[1], V.h, t); else if (st.s === 3 && st.j && st.j[10] > 0.5) poseSeat(st.j[7], t, (CARS[st.j[11]] || JEEP).K.quad, CARS[st.j[11]] || JEEP); else if (st.ba && window.__SEN) SENTAR.posa(V, st, t); else if (st.te && st.wk && window.__TEN) TENIS.posa(V, st, t); else if (st.vo && st.wk && window.__VOL) VOLEY.posa(V, st, t); else if (st.mg && st.wk && window.__GOL) MINIGOLF.posa(V, st, t); else if (st.sk && window.__SKA) SKATE.posa(V, st, t); else if (st.s === 3 && st.wk) { const w = st.wk; J.gF = J.gB = 1; if (w[9] > 0.8 && V.h && !V.h.rx && !V.gq) { V.gq = 1; PEL.impacto(V.h, Math.PI, 0, 0.9); } else if (w[9] < 0.5) V.gq = 0; poseWalk({ sp: w[0], gait: V.gait || 0, cr: w[2], carry: w[3], right: w[4], kg: w[6], pu: w[7] || 0, sl: w[8] || 0, hob: st.ob, pz: w[11], gp: w[9] || 0, hu: w[10] || 0 }, V.h, st.m, t); if (st.sw) posePL(4, st.sw[1], V.h, t); } else computePose(t); poseHuman(V.h, J); }
   finally { GEAR.sb = gsb; WK.mix = sw; Object.assign(R, sv); GAME.mode = sm; PADDLE.position.copy(pp); PADDLE.quaternion.copy(pq); WING.g.position.copy(wp); WING.g.quaternion.copy(wq); WING.handles.forEach((o, i) => o.position.z = hz[i]); }
 }
@@ -216,8 +221,12 @@ function muevePeer(P, dt, t) {
   V.inn.position.copy(P.pos); V.inn.quaternion.copy(P.q); V.bodyG.rotation.y = st.yw; bodyLie(V.bodyG, st.m === 'sup' && st.s !== 3 && isSurf(st.sb) ? surfLie(st.sf) : 0);
   V.inn.updateMatrixWorld(true); V.bodyG.visible = !st.hid;   // al timón del velero se le ve allí
   if (st.s === 3 && st.wk) V.gait = (V.gait || 0) + (st.wk[0] > 0.05 ? gaitRate(st.wk[0]) * dt : 0);
-  posePeer(V, st, t); if (window.__TW) __TW.peer(V, st, dt, t);
-  if (st.s === 3 && st.b) { setWorld(V.board, pt2.b.fromArray(st.b), pt2.q.set(st.b[3], st.b[4], st.b[5], st.b[6]).normalize()); } else { V.board.position.set(0, 0, 0); V.board.quaternion.identity(); }
+  posePeer(V, st, t); if (st.tf || st.ra) { V.bodyG.updateWorldMatrix(true, false); (P.bar ||= V3()).copy(J.bar); V.bodyG.localToWorld(P.bar); }
+  if (window.__TW) __TW.peer(V, st, dt, t);
+  if (st.s === 3 && st.b) { setWorld(V.board, pt2.b.fromArray(st.b), pt2.q.set(st.b[3], st.b[4], st.b[5], st.b[6]).normalize());
+    } else { V.board.position.set(0, 0, 0); V.board.quaternion.identity();
+    if (st.tf && st.s === 1 && st.m === 'kite') TABF.tabla(V.board, V.bodyG, TABF.lee(st.tf));
+      else if (st.ra && st.s === 1 && st.m === 'kite') RAL.tabla(V.board, V.bodyG, RAL.lee(st.ra)); }
   if (V.wing && st.s === 3 && st.g) setWorld(V.wing, pt2.b.fromArray(st.g), pt2.q.set(st.g[3], st.g[4], st.g[5], st.g[6]).normalize());
   else if (V.wing && st.wl) { P.wl.lerp(pt2.b.fromArray(st.wl), k); P.wq.slerp(pt2.q.set(st.wq[0], st.wq[1], st.wq[2], st.wq[3]).normalize(), k); V.wing.position.copy(P.wl); V.wing.quaternion.copy(P.wq); }
   // el jeep de los demás, cuando lo usan
@@ -227,12 +236,17 @@ function muevePeer(P, dt, t) {
     pt2.b.fromArray(st.k).sub(pt2.c.set(st.x, st.y, st.z));
     if (P.ko.lengthSq() === 0) P.ko.copy(pt2.b); else P.ko.lerp(pt2.b, clamp(dt * 5, 0, 1));
     P.kq.slerp(pt2.q.set(st.kq[0], st.kq[1], st.kq[2], st.kq[3]).normalize(), clamp(dt * 6, 0, 1));
-    const down = st.s === 3 && st.wk && st.wk[6] > 0.95; V.lines.visible = !down && !V.ld;
+    const down = st.s === 3 && st.wk && st.wk[6] > 0.95; V.lines.visible = !down && !V.ld; if (V.h.arnes) V.h.arnes.g.visible = V.lines.visible;
     V.kite.position.copy(P.pos).add(P.ko); if (down) V.kite.position.fromArray(st.k); V.kite.quaternion.copy(P.kq); V.kite.updateMatrixWorld(true);
     const hand = pt2.c; if (V.h.knuckL) { V.h.knuckL.getWorldPosition(hand); hand.add(V.h.knuckR.getWorldPosition(pt2.b)).multiplyScalar(0.5); } else hand.copy(P.pos).y += 1.2;
-    const arr = V.lines.geometry.attributes.position; let i = 0;
-    for (const a of ['fl', 'fr', 'bl', 'br']) { arr.setXYZ(i++, hand.x, hand.y, hand.z); const e = V.kite.localToWorld(pt2.b.copy(KITE.ancla(V.kite, a))); arr.setXYZ(i++, e.x, e.y, e.z); }
-    arr.needsUpdate = true;
+    if (V.lines.visible) {   // su barra, su arnés y sus cuerdas, como las tuyas
+      const ba = V.lines.userData.barra, una = (st.tf || st.ra) && P.bar, eje = pt2.b; if (una) hand.copy(P.bar);
+        RAL.cruza(eje.subVectors(V.kite.position, hand), eje); let g = null;
+        if (V.h.knuckL && !una) eje.subVectors(V.h.knuckR.getWorldPosition(eje), V.h.knuckL.getWorldPosition(P.kn ||= V3())).normalize();
+      if (V.h.arnes && !st.ra && st.s !== 3 && st.s !== 2) g = ARNES.gancho(V.h, P.ga ||= V3());
+      ba.position.copy(hand); ARNES.giraBarra(ba, eje, P.kz = (P.kz || V3()).subVectors(V.kite.position, hand));
+      ARNES.tiende(V.lines.userData.E, g, hand, eje, V.kite, 0.6, GAME.t, { cerca: camera.position.distanceToSquared(hand) < 3600 });
+    }
   }
   V.label.position.set(P.pos.x, P.pos.y + 2.6, P.pos.z);
 }

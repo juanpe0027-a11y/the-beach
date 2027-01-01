@@ -6,9 +6,9 @@
 //  KET.S.anc: null sin ancla · f 0 frenando, 1 fondeado, 2 levando · x, z dónde agarra · t segundos que lleva. A los demás va en st.an
 // =====================================================================================
 const ANCLA = (() => {
-  const S = KET.S, on = KET.on, g = new T.Group(), CAE = 5.2, SUBE = 5, NC = 190; g.visible = false; scene.add(g);
+  const S = KET.S, on = KET.on, g = new T.Group(), CAE = 5.2, SUBE = 5, NC = 420; g.visible = false; scene.add(g);
   const VC = { vertexColors: true }, HI = 0x8d9599, cy = (r, l, n = 10, r2 = r) => new T.CylinderGeometry(r2, r, l, n);
-  const cadena = new T.InstancedMesh(new T.TorusGeometry(0.055, 0.017, 6, 12), MAT(HI, 0.45, 0.6), NC); cadena.frustumCulled = false; cadena.castShadow = true; g.add(cadena);
+  const cadena = new T.InstancedMesh(new T.TorusGeometry(0.055, 0.017, 5, 9), MAT(HI, 0.45, 0.6), NC); cadena.frustumCulled = false; cadena.castShadow = true; g.add(cadena);
   const brazo = new T.TorusGeometry(0.42, 0.045, 8, 20, Math.PI); brazo.rotateZ(Math.PI);
   const pata = e => [new T.ConeGeometry(0.13, 0.26, 4), 0x6f777b, [e * 0.42, 0.06, 0], [0, 0.78, 0], [1, 1, 0.45]];
   const hierro = new T.Mesh(mergeParts([[cy(0.04, 1.15), HI, [0, 0.15, 0]], [brazo, 0x6f777b], pata(1), pata(-1), [cy(0.028, 0.85, 8), HI, [0, 0.6, 0], [Math.PI / 2, 0, 0]], [new T.TorusGeometry(0.08, 0.02, 6, 14), HI, [0, 0.8, 0]]]), MAT(0xffffff, 0.5, 0.5, VC)); hierro.castShadow = true; g.add(hierro);
@@ -47,7 +47,7 @@ const ANCLA = (() => {
     const u = a.f === 2 ? a.u0 * (1 - clamp(a.r / SUBE, 0, 1)) : clamp(a.t / CAE, 0, 1), tumba = a.f === 2 ? a.u0 === 1 ? 1 - smooth(0, 0.7, a.r) : 0 : smooth(0, 0.8, a.t - CAE), y1 = fondo(a.x, a.z) + lerp(1.3, 0.34, tumba); proa(7.28, 1.56, A); B.set(lerp(A.x, a.x, u * u), lerp(A.y - 0.3, y1, u), lerp(A.z, a.z, u * u));
     C.set(lerp(A.x, B.x, 0.32), B.y + 0.1, lerp(A.z, B.z, 0.32)); let n = 0, resto = 0; const L = 60, at = k => { const w = 1 - k; return P.set(w * w * A.x + 2 * w * k * C.x + k * k * B.x, Math.max(w * w * A.y + 2 * w * k * C.y + k * k * B.y, Math.min(B.y, y1)), w * w * A.z + 2 * w * k * C.z + k * k * B.z); };
     const p0 = A.clone(); let largo = 0; for (let i = 1; i <= L; i++) { at(i / L); largo += P.distanceTo(p0); p0.copy(P); }
-    const paso = Math.max(0.088, largo / (NC - 2)); p0.copy(A);
+    const paso = Math.max(0.088, largo / (NC - 2)); p0.copy(A); UNO.setScalar(clamp(paso / 0.088, 1, 1.8));   // donde cubre mucho, eslabones más grandes
     for (let i = 1; i <= L && n < NC; i++) {
       at(i / L); D.subVectors(P, p0); const d = D.length(); if (d < 1e-5) continue; D.divideScalar(d); Q.setFromUnitVectors(EX, D);
       while (resto <= d && n < NC) { M.compose(B.copy(p0).addScaledVector(D, resto), Q2.copy(Q).multiply(M_[n % 2]), UNO); cadena.setMatrixAt(n++, M); resto += paso; } resto -= d; p0.copy(P);

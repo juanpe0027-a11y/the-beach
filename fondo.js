@@ -6,7 +6,7 @@
 // =====================================================================================
 const AG = (() => {
   const sc = new T.Scene(), SITES = [], uT = { value: 0 }, L_ = IS_MOBILE ? 0.62 : 1, COLA = []; let act = null, fr = 0;
-  const F0 = [0x4a, 0xab, 0xb4], F1 = [0x23, 0x70, 0x84], uF = { value: new T.Vector3(0.2, 0.5, 0.58) }; sc.fog = new T.FogExp2(0x2f8597, 0.036);
+  const F0 = [0x4a, 0xab, 0xb4], F1 = [0x23, 0x70, 0x84], F2 = [0x0f, 0x40, 0x5c], uF = { value: new T.Vector3(0.2, 0.5, 0.58) }; sc.fog = new T.FogExp2(0x2f8597, 0.036);
   sc.add(new T.HemisphereLight(0xcdf3f4, 0x7a6848, 2.1)); const sol = new T.DirectionalLight(0xfff3d8, 2.3); sol.position.set(0.35, 1, 0.25); sc.add(sol, sol.target);
   const foco = new T.SpotLight(0xffe9c4, 26, 16, 0.52, 0.75, 1.4); foco.target = new T.Object3D(); sc.add(foco, foco.target);   // la linterna: devuelve los marrones y los rojos
   const cy = (r, l, n = 10, r2 = r) => new T.CylinderGeometry(r2, r, l, n), bola = (r, a = 14, b = 10) => new T.SphereGeometry(r, a, b);
@@ -191,13 +191,6 @@ const AG = (() => {
     const llam = () => pez({ a: 0.135, g: 0.05, cola: 0.23, hor: 0.88, na: 12, nz: 16, morro: 0.42, col: (u, y, f) => f ? 0x2b86a8 : y > 0.35 ? 0x1c7f9c
       : h2(Math.round(u * 22), Math.round(y * 6)) > 0.86 ? 0x2c6f8c : mez(0xe6e08a, 0x4fae8c, 0.5 + y) });
     const atun = () => pez({ a: 0.15, g: 0.105, cola: 0.21, hor: 0.92, na: 12, nz: 15, ojo: 0.014, morro: 0.8, col: (u, y, f) => f ? 0x2c3742 : y > 0.15 ? 0x14263c : mez(0xdfe6e8, 0x8fa0aa, 0.5 + y) });
-    if (S.P) { S.P.peces(S, { ban, ronda, quieto, N, top, cast, sarg, salp, barr, sard, fred, dora, llam, atun }); return; }
-    ban('dora', dora, N(16), 0.36, 0.56, ronda(3, 2, 11, 14, -0.04, 1, -15), [2.8, 0.9, 2.8], 0.14, { pez: [0.045, 5, 6] }); ban('llam', llam, N(12), 0.7, 1.05, ronda(0, 0, 21, 17, 0.08, 2, -5), [3.2, 0.9, 3.2], 0.2, { pez: [0.05, 4.5, 7] });
-    ban('atun', atun, N(8), 1.2, 1.7, ronda(0, -2, 27, 25, -0.09, 5, -10), [4, 1.1, 4], 0.16, { pez: [0.03, 4, 8] });
-    for (const [k, n] of [[0, 90], [1, 80], [2, 90], [3, 60]]) { const q = top[k]; ban('cast', cast, N(n), 0.11, 0.17, quieto(q[0], q[1] + 2.6, q[2]), [q[3] * 0.42, 1.7, q[3] * 0.42], 0.09, { pez: [0.05, 5, 8] }); }
-    { const a = top[1], b = top[2]; ban('anth', anth, N(80), 0.1, 0.16, quieto(a[0] + 3, a[1] + 1.1, a[2] - 2), [3.2, 0.9, 3.2], 0.1); ban('anth', anth, N(70), 0.1, 0.16, quieto(b[0] - 3, b[1] + 1.1, b[2] + 4), [3, 0.8, 3], 0.12); }
-    ban('sarg', sarg, N(46), 0.26, 0.4, ronda(0, 0, 13, 11, 0.045, 0, -15), [3.2, 1.3, 3.2], 0.16); ban('salp', salp, N(70), 0.24, 0.34, ronda(4, -3, 19, 15, -0.05, 2, -16.4), [3.4, 0.9, 3.4], 0.2); ban('barr', barr, N(26), 0.7, 1.0, ronda(-2, 4, 20, 20, 0.05, 4, -8.5), [4.2, 1.2, 4.2], 0.18, { pez: [0.035, 4, 5] });
-    ban('sard', sard, N(260), 0.11, 0.15, ronda(0, 0, 24, 18, 0.06, 1, -6.5), [3.6, 1.7, 3.6], 0.42, { pez: [0.06, 5, 14] }); ban('fred', fred, N(34), 0.16, 0.24, quieto(top[0][0], top[0][1] + 0.7, top[0][2]), [7, 0.7, 7], 0.05);
     const uno = (g, m, k, f, ex = {}) => { const o = new T.Mesh(g, m); o.frustumCulled = false; S.g.add(o); S.ani.push({ t: 'uno', m: o, k, f, ...ex }); return o; };
     // delfines
     const gd = geo('delf', () => {
@@ -205,9 +198,18 @@ const AG = (() => {
       const L = [[seccs(18, 26, u => (u === 0 || u === 1 ? 0.004 : 1) * pr(u) * (1 - 0.55 * smooth(0.6, 1, u)), u => (u === 0 || u === 1 ? 0.004 : 1) * pr(u) * (1 + 0.12 * smooth(0.6, 1, u)), u => 1.15 - 2.3 * u, u => -0.035 * smooth(0.17, 0.08, u), (u, y) => y > 0.2 ? 0x3f4a52 : y > -0.35 ? 0x7d8a90 : 0xd9dedb)]], al = (V, I) => [plano(V, I, 0x3f4a52)];
       L.push(al([[0, 0.2, 0.2], [0, 0.33, 0.0], [0, 0.42, -0.14], [0, 0.32, -0.1], [0, 0.2, -0.14]], [0, 1, 4, 1, 3, 4, 1, 2, 3])); for (const e of [1, -1]) L.push(al([[e * 0.13, -0.06, 0.55], [e * 0.3, -0.16, 0.38], [e * 0.42, -0.22, 0.2], [e * 0.28, -0.17, 0.26], [e * 0.13, -0.09, 0.36]], [0, 1, 4, 1, 3, 4, 1, 2, 3]), al([[0, 0, -1.0], [e * 0.18, 0, -1.16], [e * 0.34, 0, -1.36], [e * 0.14, 0, -1.3], [0, 0, -1.24]], [0, 1, 4, 1, 3, 4, 1, 2, 3]), [tinta(bola(0.018, 6, 5), 0x0a0b0c), e * 0.118, 0.03, 0.79]); return junta(L);
     });
-    const md = mat_('delf', () => PHO({ cab: 1 }, { side: T.DoubleSide, shininess: 60 })); for (let i = 0; i < 4; i++) uno(gd, md, 'delfin', (t, o) => { const a = 0.155 * t + S.i - i * 0.085, e = i * 1.3; o.x = (22 + 3 * Math.sin(a * 0.31)) * Math.cos(a) + 1.2 * Math.sin(e * 2); o.z = (17 + 5 * Math.sin(a * 0.23)) * Math.sin(a) + 1.4 * Math.cos(e * 3); o.y = -7.2 + 3.6 * Math.sin(a * 2.3) + 0.8 * Math.sin(e + t * 0.4); o.s = i === 3 ? 0.72 : 1.05; return o; });
+    const md = mat_('delf', () => PHO({ cab: 1 }, { side: T.DoubleSide, shininess: 60 }));
+    const mr = mat_('rorc', () => PHO({ cab: 2 }, { side: T.DoubleSide, shininess: 45 })), pasa = { delfin: f => uno(gd, md, 'delfin', f), rorcual: f => uno(CETAMOD.rorcual(), mr, 'rorcual', f) };
+    if (S.P) { S.P.peces(S, { pasa, ban, ronda, quieto, N, top, cast, sarg, salp, barr, sard, fred, dora, llam, atun }); return; }
+    ban('dora', dora, N(16), 0.36, 0.56, ronda(3, 2, 11, 14, -0.04, 1, -15), [2.8, 0.9, 2.8], 0.14, { pez: [0.045, 5, 6] }); ban('llam', llam, N(12), 0.7, 1.05, ronda(0, 0, 21, 17, 0.08, 2, -5), [3.2, 0.9, 3.2], 0.2, { pez: [0.05, 4.5, 7] });
+    ban('atun', atun, N(8), 1.2, 1.7, ronda(0, -2, 27, 25, -0.09, 5, -10), [4, 1.1, 4], 0.16, { pez: [0.03, 4, 8] });
+    for (const [k, n] of [[0, 90], [1, 80], [2, 90], [3, 60]]) { const q = top[k]; ban('cast', cast, N(n), 0.11, 0.17, quieto(q[0], q[1] + 2.6, q[2]), [q[3] * 0.42, 1.7, q[3] * 0.42], 0.09, { pez: [0.05, 5, 8] }); }
+    { const a = top[1], b = top[2]; ban('anth', anth, N(80), 0.1, 0.16, quieto(a[0] + 3, a[1] + 1.1, a[2] - 2), [3.2, 0.9, 3.2], 0.1); ban('anth', anth, N(70), 0.1, 0.16, quieto(b[0] - 3, b[1] + 1.1, b[2] + 4), [3, 0.8, 3], 0.12); }
+    ban('sarg', sarg, N(46), 0.26, 0.4, ronda(0, 0, 13, 11, 0.045, 0, -15), [3.2, 1.3, 3.2], 0.16); ban('salp', salp, N(70), 0.24, 0.34, ronda(4, -3, 19, 15, -0.05, 2, -16.4), [3.4, 0.9, 3.4], 0.2); ban('barr', barr, N(26), 0.7, 1.0, ronda(-2, 4, 20, 20, 0.05, 4, -8.5), [4.2, 1.2, 4.2], 0.18, { pez: [0.035, 4, 5] });
+    ban('sard', sard, N(260), 0.11, 0.15, ronda(0, 0, 24, 18, 0.06, 1, -6.5), [3.6, 1.7, 3.6], 0.42, { pez: [0.06, 5, 14] }); ban('fred', fred, N(34), 0.16, 0.24, quieto(top[0][0], top[0][1] + 0.7, top[0][2]), [7, 0.7, 7], 0.05);
+    for (let i = 0; i < 4; i++) uno(gd, md, 'delfin', (t, o) => { const a = 0.155 * t + S.i - i * 0.085, e = i * 1.3; o.x = (22 + 3 * Math.sin(a * 0.31)) * Math.cos(a) + 1.2 * Math.sin(e * 2); o.z = (17 + 5 * Math.sin(a * 0.23)) * Math.sin(a) + 1.4 * Math.cos(e * 3); o.y = -7.2 + 3.6 * Math.sin(a * 2.3) + 0.8 * Math.sin(e + t * 0.4); o.s = i === 3 ? 0.72 : 1.05; return o; });
     // el rorcual común, que da la vuelta por lo hondo, alrededor del sitio (cetaceos-modelo.js)
-    uno(CETAMOD.rorcual(), mat_('rorc', () => PHO({ cab: 2 }, { side: T.DoubleSide, shininess: 45 })), 'rorcual', (t, o) => {
+    uno(CETAMOD.rorcual(), mr, 'rorcual', (t, o) => {
       const a = 0.052 * t + S.i * 2 + 1.4;
       o.x = (33 + 4 * Math.sin(a * 0.7)) * Math.cos(a);
       o.z = 31 * Math.sin(a);
@@ -282,8 +284,9 @@ const AG = (() => {
   let calma = 1;   // a qué ritmo nadan los bancos: 1 el suyo
   const ritmo = v => { calma = v; };
   function tick(dt, t, BZ) {   // BZ: buzos cerca, [x, y, z] del mundo, para que los peces se aparten
-    const S = act; if (!S) return; uT.value = t % 3600; const C = camera.position, cx = C.x - S.X, cz = C.z - S.Z, k = clamp(-C.y / 20, 0, 1); uF.value.set(...[0, 1, 2].map(i => lerp(F0[i], F1[i], k) / 255)); sc.fog.color.setRGB(uF.value.x, uF.value.y, uF.value.z, T.SRGBColorSpace);
-    cielo.position.copy(C); sup.position.set(C.x, 0, C.z); sol.intensity = 2.5 - 0.7 * k; sol.position.set(C.x + 7, C.y + 20, C.z + 5); sol.target.position.copy(C); sol.target.updateMatrixWorld();
+    const S = act; if (!S) return; uT.value = t % 3600; const C = camera.position, cx = C.x - S.X, cz = C.z - S.Z, k = clamp(-C.y / 20, 0, 1); const k2 = clamp((-C.y - 20) / 32, 0, 1);   // de 20 metros para abajo, cada vez más azul y más oscuro
+    uF.value.set(...[0, 1, 2].map(i => lerp(lerp(F0[i], F1[i], k), F2[i], k2) / 255)); sc.fog.color.setRGB(uF.value.x, uF.value.y, uF.value.z, T.SRGBColorSpace);
+    cielo.position.copy(C); sup.position.set(C.x, 0, C.z); sol.intensity = 2.5 - 0.7 * k - 0.8 * k2; sol.position.set(C.x + 7, C.y + 20, C.z + 5); sol.target.position.copy(C); sol.target.updateMatrixWorld();
     for (const m of rayos) { const u = m.userData, q = 0.5 + 0.5 * Math.sin(t * 0.33 + u.f), x = C.x + Math.cos(u.a + t * 0.01) * u.r, z = C.z + Math.sin(u.a + t * 0.01) * u.r; m.position.set(x - 3.2, -9.5, z - 2.3); m.scale.set(u.w * (0.8 + 0.4 * q), 20, 1); m.rotation.set(0, Math.atan2(C.x - x, C.z - z), 0.33, 'YXZ'); m.material.opacity = (0.05 + 0.13 * q) * (1 - 0.35 * k); }
     { const N = nieve; for (let i = 0; i < N.n; i++) { for (let j = 0; j < 3; j++) { const c = j ? j === 1 ? C.y : C.z : C.x, v = N.o[i * 3 + j] + (j === 1 ? -t % 2400 * 0.05 : 0.12 * Math.sin(t * 0.3 + i)) - c; N.p[i * 3 + j] = c + ((v % 24) + 24) % 24 - 12; } if (N.p[i * 3 + 1] > -0.1) N.p[i * 3 + 1] = -500; } N.m.geometry.attributes.position.needsUpdate = true; N.m.material.uniforms.uS.value = bur.m.material.uniforms.uS.value = renderer.domElement.height / (2 * Math.tan(camera.fov * DEG / 2)); }
     for (let i = 0; i < NB; i++) if (bur.s[i] > 0) { const j = i * 3; bur.p[j] += (bur.v[j] + Math.sin(t * 7 + i) * 0.16) * dt; bur.p[j + 1] += bur.v[j + 1] * dt; bur.p[j + 2] += (bur.v[j + 2] + Math.cos(t * 6 + i) * 0.16) * dt; bur.v[j] *= 1 - dt; bur.v[j + 2] *= 1 - dt; bur.s[i] *= 1 + dt * 0.05; if (bur.p[j + 1] > -0.05) bur.s[i] = 0; } bur.m.geometry.attributes.position.needsUpdate = bur.m.geometry.attributes.aS.needsUpdate = true;

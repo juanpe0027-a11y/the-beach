@@ -18,6 +18,7 @@
 //    accion      qué pone en el botón de acción (si no, CORRER)
 //    marcador()  escribe el marcador de arriba a la izquierda
 //    musica      de qué estilo suena (o función)
+//    solo()      true mientras va sola una animación: sale el botón SALTAR (pasa.js)
 //    sinMaterial true si ahí no pueden traerte el material (recoge.js)
 // =====================================================================================
 const ACT = {}, ficha = () => ACT[WK.ph];

@@ -101,7 +101,10 @@ const GMAR = (() => {
   function cuerpo(p) { const h = p ? KITERS.cuerpo(p) : window.__KTR ? KITERS.cuerpo(ROPA[POOL.length % ROPA.length]) : null; if (!h) return null; if (IS_MOBILE) h.root.traverse(o => { if (o.isMesh) o.castShadow = false; }); const q = { h, k: null, p }; POOL.push(q); return q; }
 
   // ---- las líneas de todas las cometas y las estelas de todos: un dibujo cada cosa
-  const lg = new T.BufferGeometry(), lp = new Float32Array(L.filter(k => k.m === 'kite').length * 24); lg.setAttribute('position', new T.BufferAttribute(lp, 3)); const lines = new T.LineSegments(lg, new T.LineBasicMaterial({ color: 0xe9e9e2, transparent: true, opacity: 0.8 })); lines.frustumCulled = false; scene.add(lines);
+  const LT = 9, lg = new T.BufferGeometry(), lp = new Float32Array(L.filter(k => k.m === 'kite').length * 4 * LT * 6), lc = new Float32Array(lp.length);
+    lg.setAttribute('position', new T.BufferAttribute(lp, 3)); lg.setAttribute('color', new T.BufferAttribute(lc, 3));
+    const lines = new T.LineSegments(lg, new T.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.65 })); lines.frustumCulled = false;
+    scene.add(lines);
   const EN = 14, EM = 12, eg = new T.BufferGeometry(), ep = new Float32Array(EM * EN * 6), ec = new Float32Array(EM * EN * 8).fill(1), ei = [];
   for (let m = 0; m < EM; m++) for (let i = 0; i < EN - 1; i++) { const a = (m * EN + i) * 2; ei.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   eg.setAttribute('position', new T.BufferAttribute(ep, 3)); eg.setAttribute('color', new T.BufferAttribute(ec, 4)); eg.setIndex(ei);
@@ -134,9 +137,11 @@ const GMAR = (() => {
     k.air = k.roll = k.chg = k.spin = k.grab = k.loop = 0; k.cae = -1; const kt = k.m === 'kite', X = reloj(k, T1), sal = k.sal || 1; if (k.tur) { nav(k, T1, o3); if (k.pw < 0.97) return 0; } k.cae = RJ.cae; if (RJ.cae >= 0) return 0;
     const u = (k.tur ? RJ.X : X) / k.per * 2 + 0.5, h = Math.floor(u), q = (u - h) * k.per / 2, se = h + (k.sem || 0), r = windRnd(se * 5 + k.i * 101, 77); if (r > (kt ? 0.55 + 0.2 * sal : 0.34)) return 0;   // q: segundos desde la última trasluchada
     const H = kt ? Math.min(15, (2.5 + 5.2 * windRnd(se + k.i * 13, 78)) * sal) : 0.9 + 2.5 * r, D = kt ? 1.5 + 0.34 * H : 1.25, t0 = k.per / 4 - D / 2 + (r - 0.3) * 6, a = (q - t0) / D; if (a <= 0) k.chg = smooth(-0.6, -0.05, q - t0); if (a <= 0 || a >= 1) return 0;
-    k.air = a; if (kt) {   // los trucos: mortal atrás o adelante, giro, grab, kiteloop y, si va muy alto, dos mortales
-      const q = Math.floor(windRnd(se * 3 + k.i, 79) * 6), v = smooth(0.12, 0.85, a), g = smooth(0.15, 0.3, a) * (1 - smooth(0.65, 0.82, a)); if (q === 0 || q === 4) k.roll = TAU * v * (H > 8 && q === 4 ? 2 : 1); else if (q === 1) k.roll = -TAU * v; else if (q === 2) k.spin = TAU * v; else if (q === 3 || H < 4) k.grab = g; else { k.loop = v; k.grab = g; }
-      if (q === 4 && H <= 8) k.grab = g;
+    k.air = a; if (kt) {   // los trucos: mortal atrás o adelante, giro, grab, y kiteloop; siempre una sola vuelta
+      const q = Math.floor(windRnd(se * 3 + k.i, 79) * 6), v = smooth(0.12, 0.85, a), g = smooth(0.15, 0.3, a) * (1 - smooth(0.65, 0.82, a));
+        if (q === 0 || q === 4) k.roll = TAU * v; else if (q === 1) k.roll = -TAU * v; else if (q === 2) k.spin = TAU * v;
+        else if (q === 3 || H < 4) k.grab = g; else { k.loop = v; k.grab = g; }
+      if (q === 4) k.grab = g;
     } return 4 * H * a * (1 - a);
   }
   // ---- se apartan: de ti, de los demás jugadores, de los barcos y entre ellos. EV: [x, z, radio]
@@ -180,7 +185,7 @@ const GMAR = (() => {
       if (k.m === 'moto') moto(k, dt, t); else if (k.m === 'surf') surfista(k, dt, t); else vela(k, dt, t, T1); PEL.marPose(k, dt);
       k.nuevo = false; if (k.V.kite) nl = lineas(k, nl);
     }
-    lg.setDrawRange(0, nl); lg.attributes.position.needsUpdate = true; lines.visible = nl > 0;
+    lg.setDrawRange(0, nl); lg.attributes.position.needsUpdate = lg.attributes.color.needsUpdate = true; lines.visible = nl > 0;
     const E = L.filter(k => k.on && k.m !== 'surf' && !k.tie && k.dist < (IS_MOBILE ? 260 : 480)).sort((a, b) => a.dist - b.dist).slice(0, IS_MOBILE ? 6 : EM); E.forEach((k, m) => estela(m, k, t, T1)); eg.setDrawRange(0, E.length * (EN - 1) * 6); est.visible = E.length > 0; eg.attributes.position.needsUpdate = eg.attributes.color.needsUpdate = true;
     if (nf % 20 === 0) reparte();
   }
@@ -216,7 +221,10 @@ const GMAR = (() => {
     if (k.b && k.b.h.knuckL) { const h = k.b.h; if (k.una) h.knuckR.getWorldPosition(B); else { h.knuckL.getWorldPosition(B); B.add(h.knuckR.getWorldPosition(P2)).multiplyScalar(0.5); } } else V.body.localToWorld(B.set(0, 1.28, 0.42));
     V.kite.position.copy(B).addScaledVector(WIND.D, Math.cos(a) * LINE * Math.cos(el)).addScaledVector(WIND.E0, Math.sin(a) * LINE * Math.cos(el)); V.kite.position.y += LINE * Math.sin(el);
     Z1.subVectors(V.kite.position, B).normalize(); X1.copy(WIND.E0).addScaledVector(Z1, -WIND.E0.dot(Z1)).normalize(); Y1.crossVectors(X1, Z1).multiplyScalar(Math.cos(psi)).addScaledVector(X1, Math.sin(psi)).normalize(); X1.crossVectors(Y1, Z1); Y1.crossVectors(Z1, X1);
-    V.kite.quaternion.setFromRotationMatrix(M1.makeBasis(X1, Y1, Z1)); V.kite.updateMatrixWorld(true); if (k.cae < 0 && !k.tie) KITE.forma(V.kite, 0); V.barra.visible = !!k.b && k.dist < 60; if (V.barra.visible) { V.barra.position.copy(B); X1.set(-Math.sin(k.h), 0, Math.cos(k.h)); if (!k.una) X1.set(Math.cos(k.yaw), 0, -Math.sin(k.yaw)).applyQuaternion(V.inn.quaternion); V.barra.quaternion.setFromUnitVectors(UP, X1.normalize()); }
+    V.kite.quaternion.setFromRotationMatrix(M1.makeBasis(X1, Y1, Z1)); V.kite.updateMatrixWorld(true); if (k.cae < 0 && !k.tie) KITE.forma(V.kite, 0);
+      V.barra.visible = !!k.b && k.dist < 60; if (V.barra.visible) { V.barra.position.copy(B); X1.set(-Math.sin(k.h), 0, Math.cos(k.h));
+      if (!k.una) X1.set(Math.cos(k.yaw), 0, -Math.sin(k.yaw)).applyQuaternion(V.inn.quaternion);
+      ARNES.giraBarra(V.barra, X1.normalize(), Z1.subVectors(V.kite.position, B)); }
   }
   // ---- en tierra: andando con la tabla, sentado con los demás, subiendo o bajando la cometa, o sujetándosela a otro (kiters.js dice qué toca)
   const TP = V3(), TQ = new T.Quaternion();
@@ -237,14 +245,26 @@ const GMAR = (() => {
       const r = pas ? 1 : clamp(dt * 9, 0, 1), P = k.bp ||= TP.clone(), Q = k.bq ||= TQ.clone(); if (o.tb === 1 && k.tb1 > 0.5 || pas) { P.copy(TP); Q.copy(TQ); } else { P.lerp(TP, r); Q.slerp(TQ, r); } k.tb1 = o.tb === 1 ? (k.tb1 || 0) + dt : 0; V.board.position.copy(V.inn.worldToLocal(P1.copy(P))); V.board.quaternion.copy(V.inn.quaternion).invert().multiply(Q); V.board.visible = k.dist < 200;
     }
     if (V.kite) {
-      const K = KITERS.G[k.g].K[k.n]; k.mm = o.m; V.barra.visible = false; k.F.lerp(o.m > 1.98 ? WIND.F : o.F, k.nuevo ? 1 : clamp(dt * 2, 0, 1)); P2.set(K[0], 0, K[1]);
+      const K = KITERS.G[k.g].K[k.n], pr = PRESTA.mia(k) && o.m > 1.98; k.mm = o.m; V.kite.visible = !pr; if (pr && o.tb === 2 && V.board) V.board.visible = false;   // si la llevas tú
+      V.barra.visible = false; k.F.lerp(o.m > 1.98 ? WIND.F : o.F, k.nuevo ? 1 : clamp(dt * 2, 0, 1)); P2.set(K[0], 0, K[1]);
       if (o.m < 1.98) { cuelga(k, Math.sign((K[0] - x) * WIND.E0.x + (K[1] - z) * WIND.E0.z) * 0.3 || 0.3, 1.2, 0.15, dt); P2.set(K[0], 0, K[1]); COMETAS.posa(V.kite, o.m, k.mano, P2, k.F); if (o.m > 0.2 && o.m < 0.9 && o.et === 'sube' && k.dist < 80 && Math.random() < dt * 30) emit(K[0] + rn(4), groundH(K[0], K[1]) + 0.1, K[1] + rn(3), WIND.D.x + rn(1), 0.6 + Math.random(), WIND.D.z + rn(1), 0.25, 0.8); }
       else { k.ka = k.ke = undefined; if (k.nuevo || nf % 6 === k.i % 6 && k.dist < 150 || !k.pos1) { k.pos1 = 1; COMETAS.posa(V.kite, 2, P1.set(K[0] + k.F.z * 15, 0, K[1] - k.F.x * 15), P2, k.F); } }
     }
     if (k.label && (k.lt > 0 || k.label.visible)) TR.rotulo(k, x, y + 2.1 - 0.8 * k.sen, z, dt);
     if (k.dist < 40 && GAME.running && !(k.lt > 0) && Math.random() < dt * 0.02) TR.habla(k, o.et === 'grupo' ? ['¿Hoy qué cometa has montado?', 'Está entrando más viento.', 'Luego entro yo.', '¡Menudo salto ha pegado!', 'Una siete va perfecta.'] : o.et === 'des' || o.et === 'ayuda' && k.sen > 0.5 ? ['¡Vaya viento hoy!', '¿Has visto ese salto?', 'Un descanso y otra vez.', '¡Qué baño!'] : o.et === 'aTabla' ? ['¡Me toca!', '¿Me la subes?'] : ['¡Vamos!']);
   }
-  function lineas(k, n) { if (k.dist > 420) return n; const B = k.mano; for (const a of ['fl', 'fr', 'bl', 'br']) { const e = k.V.kite.localToWorld(P2.copy(KITE.ancla(k.V.kite, a))), i = n * 3; lp[i] = B.x; lp[i + 1] = B.y; lp[i + 2] = B.z; lp[i + 3] = e.x; lp[i + 4] = e.y; lp[i + 5] = e.z; n += 2; } return n; }
+  // las de delante salen del centro de la barra y las de atrás de las puntas, roja y azul; todas con su curva
+  const LQ = [['fl', 0, 0.92, 0.93, 0.89], ['fr', 0, 0.92, 0.93, 0.89], ['bl', -0.25, 0.95, 0.2, 0.16], ['br', 0.25, 0.16, 0.42, 0.95]], LA = V3(), LB = V3(), LP = V3();
+  function lineas(k, n) {
+    if (k.dist > 420) return n; const V = k.V, N = k.dist < 90 ? LT : 2;
+    for (const [a, s, r, g, b] of LQ) {
+      const e = V.kite.localToWorld(P2.copy(KITE.ancla(V.kite, a))); LA.copy(k.mano);
+        if (s && V.barra.visible) LA.addScaledVector(LB.set(0, 1, 0).applyQuaternion(V.barra.quaternion), s);
+      for (let i = 0; i < N; i++) for (const u of [i / N, (i + 1) / N]) { ARNES.curva(LA, e, 0.5, k.i, u, LP); lp.set([LP.x, LP.y, LP.z], n * 3);
+        lc.set([r, g, b], n * 3); n++; }
+    }
+    return n;
+  }
   function moto(k, dt, t) {
     const V = k.V, C = V.car, c = Math.cos(k.h), s = Math.sin(k.h), at = (a, b) => surfaceH(k.x + c * a - s * b, k.z + s * a + c * b, t) - 0.2, f = at(1.2, 0), b = at(-1.2, 0), l = at(0, -0.5), r = at(0, 0.5), pl = smooth(3, 13, k.vv), hop = pl * 0.16 * Math.max(0, Math.sin(t * 3.1 + k.i) * Math.sin(t * 1.7 + k.i * 2)), y = (f + b + l + r) / 4 + 0.1 * pl + hop;
     C.st = lerp(C.st, clamp(k.yr * 0.5, -0.45, 0.45), clamp(dt * 6, 0, 1)); C.lean = lerp(C.lean, C.st * 0.7 * smooth(2, 10, k.vv), clamp(dt * 4, 0, 1)); C.y = k.nuevo ? y : lerp(C.y, y, clamp(dt * 9, 0, 1)); C.x = k.x; C.z = k.z; C.h = k.h; C.v = k.vv;

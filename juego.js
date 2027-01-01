@@ -102,9 +102,9 @@ function fotograma() {
     updateRider(dt, S);
     GUARDIA.firme();
     pierWatch(dt); if (surfB() || foilE()) WK.right = 0;   // la tabla de surf y el electrofoil no llevan remo
-    placeRider(t); if (window.__TW) __TW.tick(dt, t); SILMOT.tick(); if (window.__ZOD) ZOD.tick(); MAREO.tick(dt); if (window.__SEN) SENTAR.tick(); TERRAZA.tick(dt, t); ROTONDAS.tick(dt, t); MALABARES.tick(dt, t); if (window.__KET) { KET.tick(dt, t); PIR.tick(dt, t); } if (window.__FI) __FI.tick(dt, t); if (window.__PES) PES.tick(dt, t); if (window.__BUC) BUC.tick(dt, t); if (NAUT.near) NAUT.near();
+    placeRider(t); if (window.__TW) __TW.tick(dt, t); SILMOT.tick(); if (window.__ZOD) ZOD.tick(); MAREO.tick(dt); if (window.__SEN) SENTAR.tick(); TERRAZA.tick(dt, t); ROTONDAS.tick(dt, t); FURGOS.tick(dt, t); MALABARES.tick(dt, t); if (window.__KET) { KET.tick(dt, t); PIR.tick(dt, t); } if (window.__FI) __FI.tick(dt, t); if (window.__PES) PES.tick(dt, t); if (window.__BUC) BUC.tick(dt, t); if (NAUT.near) NAUT.near();
     updateKite(dt);
-    netSend(dt); updatePeers(dt, t); PARTIDA.tick(dt); MORTAL.mira(); EFOIL.guarda(); if (window.__KTR) KITERS.tick(dt, t); if (window.__GEN) __GEN.tick(dt, t); if (window.__FUT) FUT.tick(dt, t); if (window.__TEN) TENIS.tick(dt, t); if (window.__VOL) { VOLEY.tick(dt, t); PERROS.tick(dt, t); } if (window.__GOL) MINIGOLF.tick(dt, t); if (window.__COM) { COMPLEJO.tick(dt, t); NADO.tick(dt); } if (window.__BAS) BASQUET.tick(dt, t);
+    netSend(dt); updatePeers(dt, t); PARTIDA.tick(dt); MORTAL.mira(); EFOIL.guarda(); if (window.__KTR) KITERS.tick(dt, t); if (window.__GEN) __GEN.tick(dt, t); if (window.__FUT) FUT.tick(dt, t); if (window.__TEN) TENIS.tick(dt, t); if (window.__VOL) { VOLEY.tick(dt, t); PERROS.tick(dt, t); ESCUELA.tick(dt, t); } if (window.__GOL) MINIGOLF.tick(dt, t); if (window.__COM) { COMPLEJO.tick(dt, t); NADO.tick(dt); } if (window.__BAS) BASQUET.tick(dt, t);
     if (window.__ANC) { ANCLA.tick(dt, t); APN.tick(dt, t); FUSIL.tick(dt); TUBOS.tick(dt, t); }
     CRONO.tick(dt); MINI.tick(dt); RESLUZ.tick(GAME.t);
     if (window.__HOR) HORNO.tick(dt, t);
@@ -120,10 +120,11 @@ function fotograma() {
     PUERTAS.tick(dt);
     updatePolicia(dt); CTL.tick(dt); TR.tick(dt, t); VID.tick(dt, t); if (window.__RCG) { RCG.tick(dt, t); ARR.tick(dt); } settleJeep(dt); if (window.__REM) REM.tras(dt); if (window.__ELE) ELEC.tick(dt, t);
     if (window.__DRF) DRIFT.tick(dt);
+    if (window.__TRE) TREPA.tick(t, dt);
     BUGGYS.tick(dt); MOTOX.tick(dt); if (window.__RIV) RIVAL.tick(dt, t); PISTA.tick(dt); TR.tras(dt, t); if (window.__RCG) RCG.tras(dt, t); placeSleds(t); updateRescue(dt, t); updateTorre(dt, t); updatePuesto(dt, t); showPolicia(dt, t); CTL.show(dt, t); VID.show(dt, t); sfxJeep(dt); updateCalles(); updateBase(); updateTubes(dt, t);
     updateSpray(dt); ESTELA.tick(dt);
     updateTrail(dt, t);
-    if (GAME.running) { hud(); drawSticks(); SALIDA.tick(); SALTO.tick(dt); TRUCO.tick(); RUMBO.tick(dt); APRENDER.tick(dt); if (window.__MAN) __MAN.tick(); drawMap(); }
+    if (GAME.running) { hud(); drawSticks(); SALIDA.tick(); PASA.tick(dt); SALTO.tick(dt); TRUCO.tick(); RUMBO.tick(dt); APRENDER.tick(dt); if (window.__MAN) __MAN.tick(); drawMap(); }
     sfxUpdate(); VOZ.sigue();
   } else netSend(dt);   // en pausa también: así los demás te siguen viendo y te llegan las invitaciones
   if (!window.__freeCam) {

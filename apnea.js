@@ -14,10 +14,42 @@ const APN = (() => {
   // =====================================================================================
   //  EL FONDO: el mismo para todos, porque sale de las coordenadas
   // =====================================================================================
-  const [MEDIO, LEJOS] = [600, 1200].map(u => { const p = pw(u, 0); return shoreZ(p[0]) - p[1]; });   // de la orilla a la mitad del Pantalán y a su punta
-  function base(x, z) {   // 8 m a la altura de la mitad del Pantalán y 16 en la punta
-    const g = marAt(x, z) === 3 ? -3 : groundH(x, z), d = shoreZ(x) - z;
-    return g - (5 * clamp((d - 70) / (MEDIO - 70), 0, 1) + 8 * clamp((d - MEDIO) / (LEJOS - MEDIO), 0, 1)) * smooth(-1.9, -2.8, g);
+  // la línea de la orilla, alisada, para saber a cuánto estás de tierra. En el puerto, donde no hay playa, la raíz del Pantalán
+  const ORX = -2600, ORI = (() => {
+    const vale = x => {   // en el Náutico no hay playa: la más cercana a un lado o a otro
+      for (let k = 0; k < 900; k += 10) for (const q of [x - k, x + k]) if (Math.abs(shoreZ(q)) < 400) return shoreZ(q);
+      return 0;
+    };
+    const f = x => { const c = clamp(x, -2400, 1350); return lerp(vale(c), pw(0, 0)[1] + 40, smooth(1350, 1800, x)); }, L = [];
+    for (let i = 0; i < 230; i++) {
+      const Z = [];
+      for (let k = -8; k <= 8; k++) Z.push(f(ORX + i * 25 + k * 20));
+      L.push(Z.reduce((a, b) => a + b) / Z.length);
+    }
+    return L;
+  })();
+  const mar_ = (x, z) => {   // metros hasta la orilla
+    const u = clamp((x - ORX) / 25, 0, 228.99), i = u | 0;
+    return lerp(ORI[i], ORI[i + 1], u - i) - z;
+  };
+  // cómo baja el fondo, por escalones: [metros a la orilla, metros que se suman a los 3 de la playa]. 8 m a la mitad del Pantalán, 16 en la
+  // punta, y por fuera dos cortados: 40 a la altura de la boya de buceo, y casi 60 mar adentro
+  const BAJA = [[70, 0], [330, 2], [600, 5], [820, 8], [1110, 13], [1260, 14.5], [1330, 24], [1470, 26.5], [1550, 35.5], [1700, 37], [2020, 39.5], [2130, 52],
+    [2700, 56], [4000, 62]];
+  function baja_(d) {
+    let i = 1;
+    while (i < BAJA.length - 1 && d > BAJA[i][0]) i++;
+    const [a, b] = BAJA[i - 1], [c, e] = BAJA[i];
+    return lerp(b, e, clamp((d - a) / (c - a), 0, 1));
+  }
+  function base(x, z) {
+    const g = marAt(x, z) === 3 ? -3 : groundH(x, z);
+    if (g > -1.9) return g;
+    let d = mar_(x, z);
+    if (d > 1200) d += (AG.vn(x / 130, z / 130) - 0.5) * 90 * smooth(1200, 1400, d);   // los cortados hacen entrantes y salientes
+    let y = baja_(d);
+    for (const s of BUC.SIT) y = lerp(y, Math.min(y, 17), smooth(300, 90, Math.hypot(x - s.x, z - s.z)));   // los sitios de buceo son montes a 20 metros
+    return g - y * smooth(-1.9, -2.8, g);
   }
   const CEL = 25;
   function macizos(x, z, r) {   // los que caen cerca: x, z, radio, altura
@@ -25,7 +57,7 @@ const APN = (() => {
     for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) {
       if (hz(i, j) < 0.45) continue;
       const u = (i + 0.2 + 0.6 * hz(i + 7, j)) * CEL, v = (j + 0.2 + 0.6 * hz(i, j + 7)) * CEL, h = -base(u, v);
-      if (h > 2.3) L.push([u, v, 4.5 + 6 * hz(i + 3, j + 5), Math.min(h - 1.6, 0.9 + 2.6 * hz(i + 9, j + 2))]);
+      if (h > 2.3) L.push([u, v, 4.5 + 6 * hz(i + 3, j + 5), Math.min(h - 1.6, (0.9 + 2.6 * hz(i + 9, j + 2)) * (1 + clamp((h - 12) / 25, 0, 1.2)))]);
     }
     return L;
   }
@@ -78,10 +110,31 @@ const APN = (() => {
     F.ban('salp', F.salp, N(44), 0.2, 0.3, bajito(H, 13, 11, -0.06, 1, 0.3), [2.4, 0.5, 2.4], 0.2);
     F.ban('sard', F.sard, N(170), 0.1, 0.14, bajito(H, 17, 14, 0.07, 3, 0.62), [3, 0.7, 3], 0.42, { pez: [0.06, 5, 14] });
     if (H(0, 0) < -4.5) F.ban('barr', F.barr, N(14), 0.6, 0.85, bajito(H, 20, 18, 0.06, 5, 0.6), [3.4, 0.7, 3.4], 0.18, { pez: [0.035, 4, 5] });
+    if (H(0, 0) < -7) visitas(H, F);
     // los bancos de pesca: doradas cerca del fondo, llampugas arriba y, donde cubre de verdad, atunes
     if (H(0, 0) < -2.8) F.ban('dora', F.dora, N(14), 0.34, 0.52, capa(H, 9, 12, -0.05, 2, -5), [2.4, 0.7, 2.4], 0.14, { pez: [0.045, 5, 6] });
     if (H(0, 0) < -4) F.ban('llam', F.llam, N(11), 0.65, 1, capa(H, 16, 13, 0.09, 4, -2.4), [2.8, 0.6, 2.8], 0.2, { pez: [0.05, 4.5, 7] });
     if (H(0, 0) < -6.5) F.ban('atun', F.atun, N(7), 1.15, 1.65, capa(H, 23, 20, -0.1, 0, -6), [3.6, 0.9, 3.6], 0.16, { pez: [0.03, 4, 8] });
+  }
+  // mar adentro, a los buceadores les pasan cerca los delfines y el rorcual: vienen de lo azul, cruzan por donde andas y se van
+  function cruza(H, T0, dur, v, f, hondo) {   // cada T0 segundos, un paso de dur segundos. f: lo que se separa cada uno de los del grupo
+    const P = { n: -1 };
+    return (t, o) => {
+      const n = Math.floor(t / T0), u = t - n * T0 - dur / 2;
+      if (P.n !== n && Math.abs(u) < dur) {   // hacia dónde va este paso, y a qué lado de ti
+        const S = AG.act(), C = camera.position, a = hz(n, T0) * TAU, l = (hz(n, 7) < 0.5 ? -1 : 1) * hondo[2];
+        Object.assign(P, { n, a, x: S ? clamp(C.x - S.X, -50, 50) - Math.sin(a) * l : 0, z: S ? clamp(C.z - S.Z, -50, 50) + Math.cos(a) * l : 0, y: C.y });
+      }
+      const s = u * v + f[0], w = f[1] + 5 * Math.sin(u * 0.14), c = Math.cos(P.a), q = Math.sin(P.a);
+      o.x = P.x + c * s - q * w; o.z = P.z + q * s + c * w;
+      o.y = Math.min(-1.6, Math.max(P.y + hondo[0] + f[2] + hondo[1] * Math.sin(u * 0.5 + f[1]), H(clamp(o.x, -110, 110), clamp(o.z, -110, 110)) + 3));
+      o.s = f[3];
+      return o;
+    };
+  }
+  function visitas(H, F) {
+    for (const f of [[0, 0, 0, 1.6], [-2.8, 2.6, 0.5, 1.5], [-3.6, -2.4, -0.4, 1.7], [-6.4, 0.6, 0.8, 1.1], [-8, 3, 0, 1.55]]) F.pasa.delfin(cruza(H, 48, 34, 4.2, f, [1.2, 1.1, 5]));
+    F.pasa.rorcual(cruza(H, 110, 56, 3, [0, 0, 0, 7.6], [2.5, 0.8, 13]));
   }
   const capa = (H, a, b, w, f, y) => (t, o) => {   // da vueltas a esa profundidad, o a un metro de la arena si no hay tanta
     const q = w * t + f; o.x = a * Math.cos(q); o.z = b * Math.sin(q); o.y = Math.min(-0.9, Math.max(H(o.x, o.z) + 1, y)); return o;

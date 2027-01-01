@@ -25,7 +25,7 @@ function updateRider(dt, S) {
   const H = tmp.H.set(Math.cos(R.h), 0, Math.sin(R.h));
   R.twa = Math.acos(clamp(H.dot(F), -1, 1)) / DEG;
   const cr = H.x * D.z - H.z * D.x;
-  if (Math.abs(cr) > 0.06) { const ns = Math.sign(cr); if (ns !== R.s) { R.s = ns; if (R.state !== 'fallen' && GAME.mode !== 'sup' && !R.toShore && !(R.leave > 0)) maneuver(R.twa); stickWords(); } }
+  if (Math.abs(cr) > 0.06) { const ns = Math.sign(cr); if (ns !== R.s) { R.s = ns; if (R.state !== 'fallen' && R.state !== 'air' && GAME.mode !== 'sup' && !R.toShore && !(R.leave > 0)) maneuver(R.twa); stickWords(); } }
   // la barra de la cometa tarda más en notarse que el ala, que va en las manos
   R.power = lerp(R.power, clamp(0.6 + 0.4 * S.L.y, 0.15, 1), clamp(dt * (GAME.mode === 'kite' ? 2.2 : 3.5), 0, 1));
   R.kiteIn = GAME.mode === 'kite' && R.state !== 'fallen' ? S.L.x : 0;
@@ -119,7 +119,7 @@ function updateRider(dt, S) {
     R.foil = lerp(R.foil, R.foilOn ? 1 + 0.45 * R.wave : 0, clamp(dt * 1.6, 0, 1));
     // cargar el salto (o el pump) con el centro del círculo derecho
     if (S.R.hold) R.charge = Math.min(1, R.charge + dt * 1.4);
-    SALTO.carga(dt, !!S.R.hold);
+    SALTO.carga(dt, !!S.R.hold); IMPULSO.espuma();
     if (S.R.rel) {
       const c = R.charge, salta = (vy, lift) => {
         const q = SALTO.on ? SALTO.salida(vy, lift) : { vy, lift }; startAir(q.vy, q.lift);
@@ -159,7 +159,7 @@ function updateRider(dt, S) {
       if (Math.abs(input) <= 0.45) { const tg = (o.v > 0 ? Math.ceil(o.a / step - 1e-3) : Math.floor(o.a / step + 1e-3)) * step; if ((o.v > 0 && nx >= tg) || (o.v < 0 && nx <= tg)) { o.a = tg; o.v = 0; return; } }
       o.a = nx;
     };
-    if (TRUCO.on && GAME.running) TRUCO.vuela(A, dt, S.L.x, surf);
+    if (TRUCO.on && GAME.running) TRUCO.vuela(A, dt, S.L.x, surf, S.L.y);
     else {
       turnTo(A.roll, S.R.y, TAU, 5.2);
       turnTo(A.spin, -S.R.x, GAME.mode === 'kite' ? Math.PI : TAU, 6.5);
@@ -169,7 +169,8 @@ function updateRider(dt, S) {
       if (S.R.circle && !A.loop) { A.loop = true; KITE.loop = 1; R.vy += 2.5; R.v += 3; A.lift += 0.25; say('KITELOOP', 'clean', 1); }
     }
     if (SALTO.on) SALTO.vuela(S.L.y, surf);
-    trick.rotation.set(-R.s * A.roll.a, A.spin.a, 0, 'YXZ');
+    const ra = RAL.giro(A);
+      if (GAME.mode === 'kite') TRUCO.coloca(A, ra); else trick.rotation.set(-R.s * (A.roll.a + (ra ? ra.r : 0) - 1.05 * (A.tum || 0) - (A.tx || 0)), A.spin.a + (ra ? ra.g : 0), A.tz || 0, 'YXZ');
     if (R.y <= surf && R.vy < 0) land(surf);
   }
   // choques con la costa y los obstáculos
@@ -199,7 +200,7 @@ function updateRider(dt, S) {
 }
 function startAir(vy, lift) {
   R.state = 'air'; R.vy = vy; R.foilOn = R.foil > 0.5;
-  R.air = { t: 0, lift, v0: R.v, maxY: 0, roll: { a: 0, v: 0 }, spin: { a: 0, v: 0 }, grab: 0, grabT: 0, loop: false };
+  R.air = { t: 0, lift, v0: R.v, maxY: 0, roll: { a: 0, v: 0 }, spin: { a: 0, v: 0 }, grab: 0, grabT: 0, loop: false, x0: R.x, z0: R.z, ca: R.charge }; R.charge = 0;
   sfxThump(120, 0.3, 0.15);
 }
 function land(surf) {
@@ -211,7 +212,7 @@ function land(surf) {
   trick.rotation.set(0, 0, 0);
   R.y = surf; R.vy = 0; R.air = null;
   if (!ok) { fall('¡CAÍDA!<small>' + (tr && tr.por || 'acaba los giros antes de tocar el agua') + '</small>'); return; }
-  R.state = 'ride';
+  R.state = 'ride'; RAL.cae(A); const cambia = GAME.mode === 'kite' && RUMBO.cae(A);   // sale hacia donde apunta la cometa
   const parts = tr ? tr.N : [], H = Math.max(A.maxY, 0);
   if (rollN && !tr) parts.push((Math.abs(rollN) > 1 ? ['', '', 'Doble ', 'Triple '][Math.min(Math.abs(rollN), 3)] : '') + (rollN > 0 ? 'Back Roll' : 'Front Roll'));
   if (spinN && !tr) parts.push(Math.abs(spinN) * (step === Math.PI ? 180 : 360) + '');
@@ -219,16 +220,20 @@ function land(surf) {
   if (A.grabT > 0.3 && !tr) parts.push('Grab');
   let pts = Math.round(H * 40 + Math.abs(rollN) * 300 + Math.abs(spinN) * (step === Math.PI ? 150 : 300) + (A.loop ? 400 : 0) + (A.grabT > 0.3 ? 150 + A.grabT * 100 : 0));
   if (tr) pts = tr.pts;
+  if (cambia) { parts.push('Cambio de lado'); pts += 200; }
   let fin = '';
   if (SALTO.on) {
     const q = SALTO.puntos(pts, parts.join(' + '), como, H); pts = q.pts;
     if (como === 'perfecto') { R.v = Math.max(R.v, A.v0); R.surge = 1; } else if (como === 'feo') R.v *= 0.55;
-    fin = (q.mult > 1 ? ' · x' + q.mult : '') + (q.rep < 1 ? ' · REPETIDO' : '') + (como === 'perfecto' ? '<br>ATERRIZAJE PERFECTO' : como === 'feo' ? '<br>ATERRIZAJE FEO' : '');
+    const cae = GAME.mode === 'kite' && tr && como !== 'feo' ? CIRC.toca(A) : '';   // con la barra tirada o empujada
+    fin = (cae ? ' · ' + cae : '') + (q.mult > 1 ? ' · x' + q.mult : '') + (q.rep < 1 ? ' · REPETIDO' : '') + (como === 'perfecto' ? '<br>ATERRIZAJE PERFECTO' : como === 'feo' ? '<br>ATERRIZAJE FEO' : '');
   }
   SALTO.ultimo = { alto: H, pts, como, tiempo: A.t, N: parts, verde: !!A.verde };
   if (GAME.running) R.score += pts;
   if (GAME.running && pts > (REC.bestTrickPts || 0)) { REC.bestTrickPts = pts; REC.bestTrick = parts.length ? parts.join(' + ') : 'Salto'; }
-  say((parts.length ? parts.join(' + ') : (GAME.mode === 'kite' ? 'Salto' : 'Saltito')) + `<small>${H.toFixed(1)} M · +${pts}${fin}</small>`, como === 'feo' ? 'info' : 'clean', 1.8);
+  const largo = Math.hypot(R.x - A.x0, R.z - A.z0), nota = clamp(3.5 + pts / 420 + (como === 'perfecto' ? 1.5 : como === 'feo' ? -2 : 0), 1, 10);
+  const datos = GAME.mode === 'kite' && H > 1.5 ? `${H.toFixed(1)} M · ${A.t.toFixed(1)} S · ${largo.toFixed(0)} M DE LARGO<br>NOTA ${nota.toFixed(1).replace('.', ',')}` : H.toFixed(1) + ' M';
+  say((parts.length ? parts.join(' + ') : (GAME.mode === 'kite' ? 'Salto' : 'Saltito')) + `<small>${datos} · +${pts}${fin}</small>`, como === 'feo' ? 'info' : 'clean', 1.8);
   sfxSplash(0.3 + H * 0.08);
   if (GAME.mode !== 'kite' && R.foilOn) R.foil = 1;
 }

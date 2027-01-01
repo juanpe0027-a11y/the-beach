@@ -8,8 +8,8 @@ Los archivos van en el orden en que se cargan. «Lo usan» dice a quién puedes 
 
 LOS ICONOS: un solo juego de dibujos, todos con el mismo trazo, en lugar de emojis (que en cada móvil salen distintos). Se usan por su nombre: ICO.svg('kite') da el dibujo para meterlo en una página; ICO.pon(el, 'kite', 'Kite') lo pone en un botón con su…
 
-- Ofrece: `ICO` (25)
-- Lo usan: papel.js, mortales.js, inicio.js, notas.js, viaje.js, palanca-agua.js, buceo.js, menus.js, mandos.js, futbol-mando.js, tenis.js, voley.js, minigolf.js, basquet.js, gruas.js, skate.js, fusil-captura.js, equipo.js, partida.js, remolques.js, motocross.js, salida.js, destinos.js, aprender.js, mejoras/mapa.js
+- Ofrece: `ICO` (26)
+- Lo usan: papel.js, mortales.js, inicio.js, notas.js, viaje.js, palanca-agua.js, buceo.js, menus.js, mandos.js, futbol-mando.js, tenis.js, voley.js, minigolf.js, basquet.js, gruas.js, fusil-captura.js, equipo.js, partida.js, remolques.js, motocross.js, salida.js, pasa.js, destinos.js, aprender.js, trepador.js, mejoras/mapa.js
 - Depende de: nada
 
 ## mapa.js (datos generados: no leer ni editar)
@@ -44,8 +44,8 @@ EL CIRCUITO DE MINIMOTOS, por las calles cortadas del Puerto (la plaza de los fi
 
 ESCENARIO: cielo, luz, agua y piezas básicas. La tierra (playas, edificios, puertos) está en tierra.js, hecha con el mapa real (mapa.js). Todo en metros, a escala 1:1: la costa corre a lo largo de X, el mar está en -Z y la tierra en +Z. +X = sur (Pantalán), -X…
 
-- Ofrece: `clamp` (162), `T` (156), `lerp` (133), `V3` (125), `TAU` (122), `MAT` (109), `groundH` (101), `camera` (99), `IS_MOBILE` (93), `smooth` (86), `scene` (84), `canvasTex` (81), `$` (60), `G_` (48), `UP` (44), `groundC` (41), `surfaceH` (31), `FLOJO` (24), `TERR` (19), `marAt` (18), `renderer` (18), `shoreZ` (16), `U` (14), `MAR` (11), `rnd` (11) y 27 más
-- Lo usan: faro.js, calles.js, casas.js, club.js, paseo.js, aparcamiento.js, canet.js, minigolf-campo.js, minigolf-dibujo.js, finca.js, complejo.js, rotondas.js, centro.js, esquina.js, minimotos-calles.js, plazas.js, avenida.js, espigon.js, acequia.js, tierra.js, espigon-dibujo.js, borde.js, nautico.js, club-dibujo.js, humano.js, pelo.js, actividades.js, mareo.js, andar.js, vuelco.js, jeep.js, calleja.js, moto.js, surf.js, efoil.js, estela.js, olas.js, surfeo.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, formas.js, cupe.js, control.js, trafico.js, malabares.js, plataformas.js, acuaticas.js, bar.js, nado.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, publico.js, acequia-dibujo.js, barcos.js, papel.js, pelea.js, chicas.js, viento.js, material.js, cometas.js, estado.js, pico.js, controles.js, saltos.js, trucos.js, rumbo.js, fisica.js, postura.js, mortales.js, camara.js, minimapa.js, sonido.js, inicio.js, sala.js, notas.js, juego.js, mapa-lejos.js, viaje.js, wake-agua.js, wake-tabla.js, wake-postura.js, wake-efectos.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, pesca-tierra.js, fondo.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol-campo.js, futbol.js, futbol-figuras.js, futbol-sala.js, futbol-mando.js, tenis.js, perros.js, manada.js, voley.js, minigolf.js, basquet.js, pista.js, camiseta.js, buggys-modelo.js, buggys.js, crono.js, camion-modelo.js, muelle.js, astillero.js, practicos.js, carpas.js, gruas-modelo.js, carga.js, gruas.js, carretillas-modelo.js, carretillas.js, carretillas-aparca.js, nave-modelo.js, nave.js, varadero-modelo.js, varadero.js, skate-fisica.js, skate.js, paseantes.js, estibadores.js, venta.js, pareja.js, apnea.js, fusil.js, fusil-captura.js, ancla.js, tubos.js, electrico-modelo.js, electrico.js, puertas.js, equipo.js, anfora.js, avioneta.js, bots.js, rescate-partida.js, rescate-luz.js, partida.js, tren-modelo.js, horno-modelo.js, muelle-nuevo.js, horno-gente.js, horno-oficio.js, muelle-puerta.js, muelle-tren.js, horno.js, zodiac.js, remolques.js, arrastre.js, motocross-modelo.js, motocross.js, rampa.js, aparcados.js, minimotos-modelo.js, minimotos-carrera.js, alturas.js, paramotor-modelo.js, paramotor.js, cetaceos-modelo.js, cetaceos.js, rivales.js, salida.js, destinos.js, aprender.js, drift-humo.js, drift-modelo.js, drift-pista.js, drift.js, mejoras/graficos.js, mejoras/coches.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/agua.js, mejoras/personas.js, mejoras/pasos.js, mejoras/plantas.js, mejoras/rejas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, mejoras/memoria.js, mejoras/lejanos.js, mejoras/ligero.js, arranque.js
+- Ofrece: `clamp` (177), `T` (170), `lerp` (145), `V3` (138), `TAU` (136), `MAT` (119), `groundH` (106), `camera` (104), `IS_MOBILE` (103), `smooth` (97), `scene` (90), `canvasTex` (85), `$` (64), `G_` (50), `UP` (44), `groundC` (42), `surfaceH` (34), `FLOJO` (25), `TERR` (20), `marAt` (18), `renderer` (18), `shoreZ` (16), `U` (14), `MAR` (11), `rnd` (11) y 27 más
+- Lo usan: faro.js, calles.js, casas.js, club.js, paseo.js, aparcamiento.js, canet.js, minigolf-campo.js, minigolf-dibujo.js, finca.js, complejo.js, rotondas.js, centro.js, esquina.js, minimotos-calles.js, plazas.js, avenida.js, espigon.js, escolleras.js, acequia.js, tierra.js, espigon-dibujo.js, borde.js, nautico.js, club-dibujo.js, humano.js, pelo.js, actividades.js, mareo.js, andar.js, vuelco.js, jeep.js, calleja.js, moto.js, surf.js, efoil.js, estela.js, olas.js, surfeo.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, formas.js, cupe.js, control.js, trafico.js, malabares.js, plataformas.js, acuaticas.js, bar.js, nado.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, publico.js, acequia-dibujo.js, barcos.js, papel.js, pelea.js, chicas.js, viento.js, material.js, cometas.js, arnes.js, estado.js, pico.js, controles.js, saltos.js, trucos.js, rueda.js, circulo.js, tabla-fuera.js, desenganchado.js, impulso.js, rumbo.js, fisica.js, postura.js, mortales.js, camara.js, minimapa.js, sonido.js, inicio.js, sala.js, notas.js, juego.js, mapa-lejos.js, viaje.js, wake-agua.js, wake-tabla.js, wake-postura.js, wake-efectos.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, pesca-tierra.js, fondo.js, buceo.js, kiters.js, coge-cometa.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol-campo.js, futbol.js, futbol-figuras.js, futbol-sala.js, futbol-mando.js, tenis.js, perros.js, manada.js, escuela.js, voley.js, minigolf.js, basquet.js, pista.js, camiseta.js, buggys-modelo.js, buggys.js, crono.js, camion-modelo.js, muelle.js, astillero.js, practicos.js, carpas.js, gruas-modelo.js, carga.js, gruas.js, carretillas-modelo.js, carretillas.js, carretillas-aparca.js, nave-modelo.js, nave.js, varadero-modelo.js, varadero.js, skate-figura.js, skate-fisica.js, skate.js, paseantes.js, estibadores.js, venta.js, pareja.js, apnea.js, fusil.js, fusil-captura.js, ancla.js, tubos.js, electrico-modelo.js, electrico.js, puertas.js, equipo.js, anfora.js, avioneta.js, bots.js, rescate-partida.js, rescate-luz.js, partida.js, tren-modelo.js, horno-modelo.js, muelle-nuevo.js, horno-gente.js, horno-oficio.js, muelle-puerta.js, muelle-tren.js, horno.js, zodiac.js, remolques.js, arrastre.js, motocross-modelo.js, motocross.js, rampa.js, aparcados.js, minimotos-modelo.js, minimotos-carrera.js, alturas.js, paramotor-modelo.js, paramotor.js, cetaceos-modelo.js, cetaceos.js, rivales.js, salida.js, pasa.js, destinos.js, aprender.js, drift-humo.js, drift-modelo.js, drift-pista.js, drift-choque.js, drift.js, motillo-modelo.js, rocas.js, trepador-modelo.js, escarabajo-modelo.js, trepador.js, bajar.js, mejoras/graficos.js, mejoras/coches.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/agua.js, mejoras/personas.js, mejoras/pasos.js, mejoras/plantas.js, mejoras/rejas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, mejoras/memoria.js, mejoras/lejanos.js, mejoras/ligero.js, furgos-chapa.js, furgos.js, arranque.js
 - Depende de: estado.js, mapa.js, siles.js, pista-trazado.js
 
 ## urbe.js (datos generados: no leer ni editar)
@@ -72,8 +72,8 @@ EL FARO DE CANET, a partir de la foto que mandó el usuario: torre redonda de pi
 
 LA CALLE: calzadas, aceras, los dos paseos marítimos, tapias, piscinas, coches aparcados y terrazas, con sus medidas reales (urbe.js). Va antes de tierra.js: el suelo sube en las aceras y las tapias y los coches paran a quien anda y conduce. cuadrícula de 1 m:…
 
-- Ofrece: `URB` (29), `gH0` (12), `urbSolid` (5), `enAuto` (4), `nearAcc` (2), `buildCalles` (1), `updateCalles` (1)
-- Lo usan: casas.js, club.js, paseo.js, aparcamiento.js, canet.js, minigolf-dibujo.js, finca.js, complejo.js, rotondas.js, centro.js, minimotos-calles.js, plazas.js, avenida.js, tierra.js, borde.js, nautico.js, club-dibujo.js, andar.js, vuelco.js, jeep.js, calleja.js, motores.js, salvamento.js, trafico.js, vallas.js, juego.js, recoge.js, tenis.js, voley.js, buggys.js, skate-fisica.js, paseantes.js, motocross.js, aparcados.js, mejoras/coches.js
+- Ofrece: `URB` (30), `gH0` (13), `urbSolid` (5), `enAuto` (4), `nearAcc` (2), `buildCalles` (1), `updateCalles` (1)
+- Lo usan: casas.js, club.js, paseo.js, aparcamiento.js, canet.js, minigolf-dibujo.js, finca.js, complejo.js, rotondas.js, centro.js, minimotos-calles.js, plazas.js, avenida.js, tierra.js, borde.js, nautico.js, club-dibujo.js, andar.js, vuelco.js, jeep.js, calleja.js, motores.js, salvamento.js, trafico.js, vallas.js, juego.js, recoge.js, tenis.js, voley.js, buggys.js, skate-fisica.js, paseantes.js, motocross.js, aparcados.js, mejoras/coches.js, furgos.js
 - Depende de: urbe.js, escenario.js, minimotos-trazado.js, pista-trazado.js, aparcamiento.js, paseo.js, tierra.js, canet.js, centro.js, faro.js, rutas.js, minimotos-calles.js
 
 ## casas-datos.js (datos generados: no leer ni editar)
@@ -94,24 +94,24 @@ LAS CASAS DEL INTERIOR DE CANET: en mapa.js solo estaban los edificios altos y l
 
 EL RECINTO DEL NÁUTICO: por dónde va el muro y dónde están las puertas (siempre abiertas), y el suelo de dentro, llano hasta el muro. Sacado de la foto aérea y de las capturas de Juanpe. Va después de calles.js y antes de tierra.js: aquí se nivela el relieve y…
 
-- Ofrece: `CLUB` (2)
-- Lo usan: tierra.js, club-dibujo.js
+- Ofrece: `CLUB` (3)
+- Lo usan: escolleras.js, tierra.js, club-dibujo.js
 - Depende de: escenario.js, calles.js
 
 ## paseo.js
 
 EL PASEO DEL PANTALÁN: sale de la última rotonda y va por encima de la escollera hasta el Pantalán, sacado de las fotos de satélite de Juanpe. Gradas de entrada, rampa, jardineras con palmeras, seis pérgolas de lamas, chiringuito (sin nombre), sombrillas de…
 
-- Ofrece: `PASEO` (8)
-- Lo usan: calles.js, tierra.js, estado.js, viaje.js, voley.js, skate-fisica.js, skate.js, paseantes.js
+- Ofrece: `PASEO` (9)
+- Lo usan: calles.js, escolleras.js, tierra.js, estado.js, viaje.js, voley.js, skate-fisica.js, skate.js, paseantes.js
 - Depende de: escenario.js, calles.js, tierra.js, aparcamiento.js
 
 ## aparcamiento.js
 
 EL PARKING DE LA AVENIDA DEL PUERTO (39.665786, -0.208043): la isleta de asfalto con sus plazas en diagonal, como en la foto aérea, y lo que hay aparcado: autocaravanas, campers tipo furgón y coches. Modelos hechos aquí, sin marcas. Y los otros dos parkings:…
 
-- Ofrece: `APARCA` (11)
-- Lo usan: calles.js, paseo.js, canet.js, finca.js, complejo.js, rotondas.js, centro.js, plazas.js, avenida.js, tenis.js, venta.js
+- Ofrece: `APARCA` (13)
+- Lo usan: calles.js, paseo.js, canet.js, finca.js, complejo.js, rotondas.js, centro.js, plazas.js, avenida.js, tenis.js, venta.js, furgos-chapa.js, furgos.js
 - Depende de: escenario.js, calles.js, minimotos-trazado.js, tierra.js, plazas.js
 
 ## canet.js
@@ -160,7 +160,7 @@ LAS DOS ROTONDAS DEL PUERTO Y LA FURGONETA DEL SURFISTA · la del control: mosai
 
 - Ofrece: `ROTONDAS` (3)
 - Lo usan: centro.js, plazas.js, juego.js
-- Depende de: escenario.js, calles.js, tierra.js, aparcamiento.js, surf.js, postura.js, puesto.js, material.js, estado.js, voces.js
+- Depende de: escenario.js, calles.js, tierra.js, aparcamiento.js, surf.js, postura.js, puesto.js, material.js
 
 ## centro.js
 
@@ -210,6 +210,14 @@ LA EXPLANADA DE LOS PARAMOTORES: dónde está, dónde va aparcado cada uno y dó
 - Lo usan: tierra.js, estado.js, paramotor.js
 - Depende de: nada
 
+## rocas-campo.js
+
+EL CAMPO DE ROCAS, donde trepan los todoterrenos: dónde está, por dónde va el camino y dónde no puede crecer nada (tierra.js lo pregunta). Está en el descampado de detrás del minigolf, hacia el mar de los paramotores. Las piedras y lo que se ve las hace…
+
+- Ofrece: `ROCAM` (3)
+- Lo usan: tierra.js, rocas.js, trepador.js
+- Depende de: nada
+
 ## avenida.js
 
 LA AVENIDA y lo que rodea a los dos parkings: el bar azul de la esquina, la casa salmón con su tapia, el edificio blanco, las casas bajas, el mural, el parque de la fuente, las vallas del tenis y cómo es cada finca (FIN, por su número en tierra.js). Todo hecho…
@@ -222,25 +230,33 @@ LA AVENIDA y lo que rodea a los dos parkings: el bar azul de la esquina, la casa
 
 EL ESPIGÓN DEL PUERTO Y LA DÁRSENA PEQUEÑA: el suelo. Medido sobre la foto aérea. El espigón largo sale de la explanada, tuerce dos veces y acaba en el dique de cajones. Por encima va una carretera (coches y motos); del lado del mar, el murete de bloques, el…
 
-- Ofrece: `ESPIGON` (13), `PISA` (5)
-- Lo usan: acequia.js, tierra.js, espigon-dibujo.js, borde.js, andar.js, jeep.js, vallas.js, salto-pie.js, cucana.js, publico.js, acequia-dibujo.js, estado.js, viaje.js, pesca-tierra.js, nave.js
+- Ofrece: `ESPIGON` (14), `PISA` (6)
+- Lo usan: escolleras.js, acequia.js, espigon-dibujo.js, borde.js, andar.js, jeep.js, vallas.js, salto-pie.js, cucana.js, publico.js, acequia-dibujo.js, estado.js, viaje.js, pesca-tierra.js, nave.js, trepador.js
 - Depende de: escenario.js
+
+## escolleras.js
+
+LAS ESCOLLERAS: el espigón de Canet, las dos del Náutico y la del Pantalán, piedra a piedra y sin huecos (las del puerto, en espigon.js). El espigón de Canet va por donde está de verdad en la foto aérea: sale de la playa, tuerce y acaba en gancho. La acequia…
+
+- Ofrece: `ESCOLL` (4)
+- Lo usan: acequia.js, acequia-dibujo.js, pesca-tierra.js, trepador.js
+- Depende de: espigon.js, escenario.js, club.js, paseo.js
 
 ## acequia.js
 
 LA DESEMBOCADURA DE LA SALIDA DEL PUERTO HACIA CANET (39.665929, -0.207173): el suelo. Una acequia recta con piedras a los lados, desde el paso de la carretera hasta la playa, y el muro bajo donde se sienta la gente. Trazada sobre la foto aérea. El dibujo y el…
 
-- Ofrece: `ACEQUIA` (1)
-- Lo usan: acequia-dibujo.js
-- Depende de: espigon.js, escenario.js
+- Ofrece: `ACEQUIA` (2)
+- Lo usan: acequia-dibujo.js, trepador.js
+- Depende de: espigon.js, escolleras.js, escenario.js
 
 ## tierra.js
 
 LA TIERRA: el Puerto de Sagunto y Canet d'En Berenguer con sus datos reales (mapa.js, a escala 1:1) · suelo: ortofoto del IGN sobre el relieve de la playa · edificios: contorno y plantas del Catastro · árboles: las manchas verdes de la foto · paseos, dársena y…
 
-- Ofrece: `mergeParts` (94), `OBST` (67), `world` (44), `Geo` (25), `inst` (16), `Obj` (6), `PIER` (6), `TILES` (6), `instChunks` (5), `along` (4), `GENTE` (3), `JEEP_HOME` (3), `MOTO2_HOME` (3), `MOTO_HOME` (3), `MUEB` (3), `QUAD_HOME` (3), `SOLAR` (3), `TOWERS` (3), `TILE` (2), `enCampo` (2), `suelto` (2), `BASE2_AT` (1), `BASE_AT` (1), `LEJOS_T` (1), `TOWER1` (1) y 3 más
-- Lo usan: faro.js, calles.js, paseo.js, aparcamiento.js, canet.js, minigolf-dibujo.js, finca.js, complejo.js, rotondas.js, centro.js, esquina.js, minimotos-calles.js, plazas.js, avenida.js, espigon-dibujo.js, borde.js, nautico.js, club-dibujo.js, andar.js, vuelco.js, jeep.js, moto.js, efoil.js, base.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, cupe.js, control.js, trafico.js, malabares.js, plataformas.js, acuaticas.js, bar.js, sentarse.js, vallas.js, cucana.js, publico.js, acequia-dibujo.js, papel.js, pelea.js, chicas.js, material.js, cometas.js, estado.js, minimapa.js, mapa-lejos.js, viaje.js, velero.js, fiesta.js, pesca.js, pesca-tierra.js, buceo.js, kiters.js, gente.js, recoge.js, futbol-campo.js, futbol-sala.js, futbol-mando.js, tenis.js, perros.js, manada.js, voley.js, minigolf.js, pista.js, buggys-modelo.js, crono.js, camion-modelo.js, muelle.js, astillero.js, practicos.js, carpas.js, gruas-modelo.js, carga.js, carretillas-modelo.js, carretillas.js, nave-modelo.js, nave.js, varadero-modelo.js, varadero.js, skate-fisica.js, paseantes.js, estibadores.js, venta.js, pareja.js, apnea.js, fusil.js, ancla.js, tubos.js, electrico-modelo.js, electrico.js, puertas.js, avioneta.js, tren-modelo.js, horno-modelo.js, muelle-nuevo.js, horno-gente.js, muelle-puerta.js, muelle-tren.js, zodiac.js, remolques.js, motocross-modelo.js, motocross.js, rampa.js, minimotos-modelo.js, paramotor-modelo.js, paramotor.js, drift-modelo.js, drift-pista.js, mejoras/graficos.js, mejoras/coches.js, mejoras/plantas.js, mejoras/fluidez.js, mejoras/memoria.js
-- Depende de: escenario.js, finca.js, casas.js, calles.js, plazas.js, canet.js, centro.js, avenida.js, club.js, paramotor-campo.js, minimotos-trazado.js, pista-trazado.js, minimotos-calles.js, muelle-plano.js, paseo.js, minigolf-dibujo.js, espigon.js, faro.js
+- Ofrece: `mergeParts` (101), `OBST` (68), `world` (46), `Geo` (25), `inst` (16), `Obj` (6), `PIER` (6), `TILES` (6), `instChunks` (5), `along` (4), `GENTE` (3), `JEEP_HOME` (3), `MOTO2_HOME` (3), `MOTO_HOME` (3), `MUEB` (3), `QUAD_HOME` (3), `SOLAR` (3), `TOWERS` (3), `TILE` (2), `enCampo` (2), `suelto` (2), `BASE2_AT` (1), `BASE_AT` (1), `LEJOS_T` (1), `TOWER1` (1) y 3 más
+- Lo usan: faro.js, calles.js, paseo.js, aparcamiento.js, canet.js, minigolf-dibujo.js, finca.js, complejo.js, rotondas.js, centro.js, esquina.js, minimotos-calles.js, plazas.js, avenida.js, espigon-dibujo.js, borde.js, nautico.js, club-dibujo.js, andar.js, vuelco.js, jeep.js, moto.js, efoil.js, base.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, cupe.js, control.js, trafico.js, malabares.js, plataformas.js, acuaticas.js, bar.js, sentarse.js, vallas.js, cucana.js, publico.js, acequia-dibujo.js, papel.js, pelea.js, chicas.js, material.js, cometas.js, arnes.js, estado.js, minimapa.js, mapa-lejos.js, viaje.js, velero.js, fiesta.js, pesca.js, pesca-tierra.js, buceo.js, kiters.js, gente.js, recoge.js, futbol-campo.js, futbol-sala.js, futbol-mando.js, tenis.js, perros.js, manada.js, escuela.js, voley.js, minigolf.js, pista.js, buggys-modelo.js, crono.js, camion-modelo.js, muelle.js, astillero.js, practicos.js, carpas.js, gruas-modelo.js, carga.js, carretillas-modelo.js, carretillas.js, nave-modelo.js, nave.js, varadero-modelo.js, varadero.js, skate-fisica.js, paseantes.js, estibadores.js, venta.js, pareja.js, apnea.js, fusil.js, ancla.js, tubos.js, electrico-modelo.js, electrico.js, puertas.js, avioneta.js, tren-modelo.js, horno-modelo.js, muelle-nuevo.js, horno-gente.js, muelle-puerta.js, muelle-tren.js, zodiac.js, remolques.js, motocross-modelo.js, motocross.js, rampa.js, minimotos-modelo.js, paramotor-modelo.js, paramotor.js, drift-modelo.js, drift-pista.js, motillo-modelo.js, rocas.js, trepador-modelo.js, escarabajo-modelo.js, mejoras/graficos.js, mejoras/coches.js, mejoras/plantas.js, mejoras/fluidez.js, mejoras/memoria.js, furgos.js
+- Depende de: escenario.js, finca.js, casas.js, calles.js, plazas.js, canet.js, centro.js, avenida.js, club.js, paramotor-campo.js, rocas-campo.js, minimotos-trazado.js, pista-trazado.js, minimotos-calles.js, muelle-plano.js, paseo.js, minigolf-dibujo.js, faro.js
 
 ## espigon-dibujo.js
 
@@ -278,8 +294,8 @@ EL NÁUTICO, lo que se ve del recinto: el muro blanco con su valla, el espaldón
 
 PIEZAS COPIADAS DEL JUEGO DEL WAKE: la tabla de wake, las salpicaduras, la estela de espuma de la tabla y el montaje del personaje (esqueleto de MakeHuman) con su postura por articulaciones
 
-- Ofrece: `poseHuman` (47), `emit` (36), `RIDER` (28), `setupHuman` (11), `loader` (10), `humanoDe` (8), `trail` (5), `relQuat` (3), `setBoneRelQuat` (3), `setRod` (3), `aimBone` (2), `hM` (2), `loadGLB` (2), `sprayMat` (2), `encogeDibujo` (1), `hq` (1), `relPos` (1), `updateSpray` (1), `updateTrail` (1)
-- Lo usan: espigon-dibujo.js, andar.js, vuelco.js, jeep.js, moto.js, efoil.js, olas.js, surfeo.js, rescate.js, torre.js, puesto.js, salvamento.js, pantalan.js, policia.js, control.js, trafico.js, acuaticas.js, bar.js, nado.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, papel.js, chicas.js, fisica.js, postura.js, telon.js, inicio.js, sala.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, pesca-tierra.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, futbol-campo.js, futbol-figuras.js, futbol-mando.js, tenis.js, perros.js, voley.js, minigolf.js, basquet.js, gruas-modelo.js, gruas.js, carretillas.js, nave.js, varadero.js, skate.js, paseantes.js, venta.js, pareja.js, apnea.js, fusil.js, fusil-captura.js, ancla.js, tubos.js, avioneta.js, bots.js, rescate-partida.js, horno.js, zodiac.js, paramotor.js, cetaceos.js, rivales.js, salida.js, mejoras/personas.js, mejoras/pasos.js, mejoras/ligero.js
+- Ofrece: `poseHuman` (48), `emit` (41), `RIDER` (28), `setupHuman` (11), `loader` (10), `humanoDe` (8), `trail` (5), `relQuat` (3), `setBoneRelQuat` (3), `setRod` (3), `aimBone` (2), `hM` (2), `loadGLB` (2), `sprayMat` (2), `encogeDibujo` (1), `hq` (1), `relPos` (1), `updateSpray` (1), `updateTrail` (1)
+- Lo usan: espigon-dibujo.js, andar.js, vuelco.js, jeep.js, moto.js, efoil.js, olas.js, surfeo.js, rescate.js, torre.js, puesto.js, salvamento.js, pantalan.js, policia.js, control.js, trafico.js, acuaticas.js, bar.js, nado.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, papel.js, chicas.js, desenganchado.js, impulso.js, fisica.js, postura.js, telon.js, inicio.js, sala.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, pesca-tierra.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, futbol-campo.js, futbol-figuras.js, futbol-mando.js, tenis.js, perros.js, escuela.js, voley.js, minigolf.js, basquet.js, gruas-modelo.js, gruas.js, carretillas.js, nave.js, varadero.js, skate.js, paseantes.js, venta.js, pareja.js, apnea.js, fusil.js, fusil-captura.js, ancla.js, tubos.js, avioneta.js, bots.js, rescate-partida.js, horno.js, zodiac.js, paramotor.js, cetaceos.js, rivales.js, salida.js, drift.js, trepador.js, mejoras/personas.js, mejoras/pasos.js, mejoras/ligero.js
 - Depende de: escenario.js, material.js, pelea.js
 
 ## pelo.js
@@ -294,8 +310,8 @@ EL PELO: capas finas de mechones que salen del cuero cabelludo (con su largo, co
 
 LAS FICHAS: cada cosa a la que te subes cuenta aquí lo suyo, y el resto del juego pregunta a la ficha en vez de preguntar «¿va en kayak?». La ficha la apunta el archivo de la actividad, al final: ACT.kayak = { … }. El nombre es el valor de WK.ph. Tienen ficha…
 
-- Ofrece: `ACT` (27), `marca` (22), `puntos` (18), `ficha` (6), `kmh` (4), `actTexto` (3)
-- Lo usan: andar.js, jeep.js, moto.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, controles.js, camara.js, juego.js, wake.js, kayak.js, velero.js, pesca.js, pesca-tierra.js, buceo.js, compartir.js, recoge.js, musica.js, futbol-mando.js, tenis.js, voley.js, minigolf.js, basquet.js, gruas.js, carretillas.js, nave.js, varadero.js, skate.js, apnea.js, horno.js
+- Ofrece: `ACT` (27), `marca` (22), `puntos` (18), `ficha` (8), `kmh` (4), `actTexto` (3)
+- Lo usan: andar.js, jeep.js, moto.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, controles.js, postura.js, camara.js, juego.js, wake.js, kayak.js, velero.js, pesca.js, pesca-tierra.js, buceo.js, compartir.js, recoge.js, musica.js, futbol-mando.js, tenis.js, voley.js, minigolf.js, basquet.js, gruas.js, carretillas.js, nave.js, varadero.js, skate.js, apnea.js, horno.js, pasa.js
 - Depende de: andar.js, escenario.js, estado.js
 
 ## mareo.js
@@ -310,9 +326,9 @@ EL MAREO DE LA CERVEZA: un minuto justo desde el último trago. La cámara se ba
 
 A LA ARENA: al llegar a la playa el rider se baja de la tabla, sube andando con el material, posa la cometa (o el ala), deja la tabla en la arena y pasea a pie. Al volver, lo recoge todo, levanta la cometa y entra al agua. Se carga antes que estado.js,…
 
-- Ofrece: `WK` (94), `ease` (44), `setPh` (38), `canWalk` (35), `poseWalk` (35), `gaitRate` (21), `placeGear` (20), `wkLast` (19), `kneeIK` (18), `wkT` (10), `basisQ` (7), `inland` (6), `toBeach` (6), `walkOff` (4), `camWalk` (3), `footfall` (3), `kiteSpot` (3), `stepTo` (3), `AUTO` (2), `moveGear` (2), `JR` (1), `Q_KHAND` (1), `beginBack` (1), `beginBeach` (1), `boardTarget` (1) y 8 más
-- Lo usan: complejo.js, actividades.js, vuelco.js, jeep.js, moto.js, surf.js, efoil.js, base.js, rescate.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, apoyo.js, coches.js, control.js, trafico.js, malabares.js, bar.js, nado.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, papel.js, pelea.js, material.js, cometas.js, estado.js, controles.js, fisica.js, postura.js, mortales.js, camara.js, minimapa.js, inicio.js, guardia.js, sala.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, pesca.js, pesca-tierra.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol.js, futbol-figuras.js, futbol-mando.js, tenis.js, perros.js, manada.js, voley.js, minigolf.js, basquet.js, buggys.js, crono.js, muelle.js, gruas.js, carretillas.js, carretillas-aparca.js, nave.js, varadero.js, skate-fisica.js, skate.js, paseantes.js, estibadores.js, venta.js, apnea.js, fusil.js, fusil-captura.js, ancla.js, tubos.js, electrico.js, puertas.js, equipo.js, bots.js, rescate-partida.js, partida.js, horno-oficio.js, muelle-tren.js, horno.js, zodiac.js, remolques.js, arrastre.js, motocross.js, rampa.js, aparcados.js, minimotos-carrera.js, paramotor.js, cetaceos.js, rivales.js, salida.js, destinos.js, aprender.js, drift-pista.js, drift.js, mejoras/personas.js, mejoras/pasos.js, mejoras/nitidez.js, mejoras/mapa.js
-- Depende de: escenario.js, actividades.js, espigon.js, calles.js, minimotos-trazado.js, borde.js, jeep.js, tierra.js, puesto.js, trafico.js, bar.js, estado.js, viaje.js, viento.js, material.js, sonido.js, salida.js, pantalan.js, base.js, camara.js, partida.js, humano.js, postura.js, cometas.js, efoil.js, surf.js, barcos.js, policia.js, kiters.js, papel.js, controles.js, compartir.js, moto.js, control.js, kayak.js, mareo.js, vallas.js, cucana.js, acequia-dibujo.js, salto-pie.js, pico.js, drift-pista.js
+- Ofrece: `WK` (96), `ease` (46), `setPh` (38), `poseWalk` (36), `canWalk` (35), `gaitRate` (22), `kneeIK` (20), `placeGear` (20), `wkLast` (19), `wkT` (10), `basisQ` (8), `inland` (6), `toBeach` (6), `camWalk` (4), `walkOff` (4), `footfall` (3), `kiteSpot` (3), `stepTo` (3), `AUTO` (2), `moveGear` (2), `updateWalk` (2), `JR` (1), `Q_KHAND` (1), `beginBack` (1), `beginBeach` (1) y 8 más
+- Lo usan: complejo.js, actividades.js, vuelco.js, jeep.js, moto.js, surf.js, efoil.js, base.js, rescate.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, apoyo.js, coches.js, control.js, trafico.js, malabares.js, bar.js, nado.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, papel.js, pelea.js, cometas.js, estado.js, controles.js, impulso.js, fisica.js, postura.js, mortales.js, camara.js, minimapa.js, inicio.js, guardia.js, sala.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, pesca.js, pesca-tierra.js, buceo.js, kiters.js, coge-cometa.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol.js, futbol-figuras.js, futbol-mando.js, tenis.js, perros.js, manada.js, escuela.js, voley.js, minigolf.js, basquet.js, buggys.js, crono.js, muelle.js, gruas.js, carretillas.js, carretillas-aparca.js, nave.js, varadero.js, skate-fisica.js, skate.js, paseantes.js, estibadores.js, venta.js, apnea.js, fusil.js, fusil-captura.js, ancla.js, tubos.js, electrico.js, puertas.js, equipo.js, bots.js, rescate-partida.js, partida.js, horno-oficio.js, muelle-tren.js, horno.js, zodiac.js, remolques.js, arrastre.js, motocross.js, rampa.js, aparcados.js, minimotos-carrera.js, paramotor.js, cetaceos.js, rivales.js, salida.js, pasa.js, destinos.js, aprender.js, drift-pista.js, drift.js, trepador.js, mejoras/personas.js, mejoras/pasos.js, mejoras/nitidez.js, mejoras/mapa.js
+- Depende de: escenario.js, actividades.js, espigon.js, calles.js, minimotos-trazado.js, borde.js, jeep.js, tierra.js, puesto.js, trafico.js, bar.js, rocas.js, estado.js, viaje.js, viento.js, material.js, sonido.js, salida.js, coge-cometa.js, pantalan.js, base.js, camara.js, partida.js, humano.js, postura.js, cometas.js, efoil.js, surf.js, barcos.js, policia.js, kiters.js, papel.js, controles.js, compartir.js, moto.js, control.js, kayak.js, mareo.js, vallas.js, cucana.js, acequia-dibujo.js, pesca-tierra.js, salto-pie.js, pico.js, drift-pista.js, trepador.js
 
 ## vuelco.js
 
@@ -326,9 +342,9 @@ EL VUELCO DE LOS QUADS: si giras fuerte y rápido se levantan dos ruedas, puedes
 
 EL JEEP DE LA PLAYA: aparcado junto al espigón. Te acercas andando, subes, conduces por la arena, las dunas y las calles, y te bajas donde quieras. Si tu material está al lado, se carga en la baca y viaja contigo. Fases (WK.ph): geton (ir a la puerta) → sit →…
 
-- Ofrece: `CAR` (51), `CARS` (41), `inCar` (29), `mkCar` (18), `poseSeat` (13), `JEEP` (12), `settleCar` (11), `carPt` (10), `QUAD` (7), `carLocal` (6), `dressJeep` (5), `carHit` (4), `inCarBox` (4), `makeQuad` (4), `PED` (3), `showGear` (3), `CARU` (2), `LOAD` (2), `beginCar` (2), `carLook` (2), `pedals` (2), `placeDriver` (2), `toJeep` (2), `aparcadoYa` (1), `bota` (1) y 8 más
-- Lo usan: andar.js, vuelco.js, calleja.js, moto.js, base.js, rescate.js, motores.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, control.js, trafico.js, plataformas.js, acuaticas.js, barcos.js, papel.js, pelea.js, controles.js, minimapa.js, inicio.js, sala.js, juego.js, viaje.js, kayak.js, velero.js, gente.js, compartir.js, recoge.js, musica.js, mandos.js, buggys.js, crono.js, gruas.js, carretillas.js, carretillas-aparca.js, nave.js, varadero-modelo.js, varadero.js, skate-fisica.js, paseantes.js, apnea.js, tubos.js, electrico.js, puertas.js, equipo.js, bots.js, rescate-partida.js, zodiac.js, remolques.js, arrastre.js, motocross.js, rampa.js, aparcados.js, minimotos-carrera.js, paramotor.js, cetaceos.js, rivales.js, salida.js, aprender.js, drift-pista.js, drift.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/mapa.js, mejoras/memoria.js
-- Depende de: escenario.js, tierra.js, andar.js, paramotor.js, compartir.js, buggys.js, motocross.js, moto.js, vuelco.js, estado.js, calleja.js, espigon.js, borde.js, material.js, base.js, sonido.js, acuaticas.js, zodiac.js, remolques.js, control.js, papel.js, policia.js, trafico.js, pelea.js, barcos.js, partida.js, controles.js, mareo.js, viento.js, drift-pista.js, minimotos-carrera.js, calles.js, pista-trazado.js, drift.js, humano.js, coches.js, postura.js, actividades.js, pantalan.js, musica.js, rescate.js
+- Ofrece: `CAR` (52), `CARS` (42), `inCar` (30), `mkCar` (19), `poseSeat` (13), `JEEP` (12), `settleCar` (12), `carPt` (11), `QUAD` (7), `carHit` (6), `carLocal` (6), `dressJeep` (6), `inCarBox` (4), `makeQuad` (4), `PED` (3), `showGear` (3), `CARU` (2), `LOAD` (2), `beginCar` (2), `carLook` (2), `pedals` (2), `placeDriver` (2), `toJeep` (2), `aparcadoYa` (1), `bota` (1) y 8 más
+- Lo usan: andar.js, vuelco.js, calleja.js, moto.js, base.js, rescate.js, motores.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, control.js, trafico.js, plataformas.js, acuaticas.js, barcos.js, papel.js, pelea.js, controles.js, minimapa.js, inicio.js, sala.js, juego.js, viaje.js, kayak.js, velero.js, gente.js, compartir.js, recoge.js, musica.js, mandos.js, buggys.js, crono.js, gruas.js, carretillas.js, carretillas-aparca.js, nave.js, varadero-modelo.js, varadero.js, skate-fisica.js, paseantes.js, apnea.js, tubos.js, electrico.js, puertas.js, equipo.js, bots.js, rescate-partida.js, zodiac.js, remolques.js, arrastre.js, motocross.js, rampa.js, aparcados.js, minimotos-carrera.js, paramotor.js, cetaceos.js, rivales.js, salida.js, aprender.js, drift-pista.js, drift-choque.js, drift.js, trepador.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/mapa.js, mejoras/memoria.js
+- Depende de: escenario.js, tierra.js, andar.js, paramotor.js, compartir.js, buggys.js, motocross.js, trepador.js, moto.js, drift-pista.js, vuelco.js, estado.js, calleja.js, rocas.js, espigon.js, borde.js, material.js, base.js, sonido.js, acuaticas.js, zodiac.js, remolques.js, control.js, papel.js, policia.js, trafico.js, pelea.js, barcos.js, partida.js, controles.js, mareo.js, viento.js, minimotos-carrera.js, calles.js, pista-trazado.js, drift.js, humano.js, coches.js, postura.js, actividades.js, pantalan.js, musica.js, rescate.js
 
 ## calleja.js
 
@@ -350,9 +366,9 @@ LA MOTO DE AGUA (blanca, amarillo lima y asiento verde) del puesto de Canet, sob
 
 TABLAS DE SURF: el puesto de la arena junto al Pantalán. Se rema tumbado y, al coger la ola, se pone de pie de lado. Por dentro es el mismo modo que el pádel surf ('sup'), con una tabla cuyo nombre empieza por «s_» y sin remo.
 
-- Ofrece: `bodyLie` (21), `surfB` (10), `isSurf` (7), `makeSurf` (3), `surfLie` (3), `BASE3` (2), `BASE4` (2), `poseSurf` (2), `SURFS` (1)
-- Lo usan: rotondas.js, andar.js, efoil.js, surfeo.js, base.js, pantalan.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, estado.js, controles.js, fisica.js, postura.js, inicio.js, sala.js, juego.js, viaje.js, kayak.js, pesca-tierra.js, gente.js, musica.js, futbol-mando.js, tenis.js, voley.js, minigolf.js, basquet.js, gruas.js, skate.js, equipo.js, horno.js, aprender.js
-- Depende de: estado.js, material.js, escenario.js, postura.js, andar.js
+- Ofrece: `bodyLie` (21), `surfB` (10), `isSurf` (7), `makeSurf` (4), `surfLie` (3), `BASE3` (2), `BASE4` (2), `poseSurf` (2), `SURFS` (1)
+- Lo usan: rotondas.js, andar.js, efoil.js, surfeo.js, base.js, pantalan.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, estado.js, controles.js, fisica.js, postura.js, inicio.js, sala.js, juego.js, viaje.js, kayak.js, pesca-tierra.js, gente.js, musica.js, futbol-mando.js, tenis.js, escuela.js, voley.js, minigolf.js, basquet.js, gruas.js, skate.js, equipo.js, horno.js, aprender.js
+- Depende de: estado.js, material.js, escenario.js, postura.js, andar.js, tabla-fuera.js
 
 ## efoil.js
 
@@ -390,9 +406,9 @@ SURFEAR UNA OLA, al estilo de los juegos de surf de recreativa. Coger la ola est
 
 LA BASE EN LA ARENA: aquí empieza el juego, a pie, con todo el material delante: tablas de kite con su cometa, equipos de wing foil, tablas de pádel surf con su remo y, al lado, el jeep. Te acercas a algo y lo coges. Y EL PÁDEL SURF: remar de pie, girar y…
 
-- Ofrece: `BASE` (15), `nude` (6), `PADDLE` (5), `POSTS` (4), `beginShore` (4), `BASE2` (3), `handObj` (3), `setSup` (3), `supBoard` (3), `postNear` (2), `updateBase` (2), `GEARS` (1), `equip` (1), `goBase` (1), `initBase` (1), `layKite` (1), `makeSup` (1), `nearItem` (1), `poseSup` (1), `supIn` (1), `takeItem` (1), `updateSup` (1)
-- Lo usan: andar.js, jeep.js, moto.js, efoil.js, salvamento.js, pantalan.js, policia.js, papel.js, material.js, estado.js, fisica.js, postura.js, telon.js, inicio.js, sala.js, juego.js, viaje.js, kayak.js, velero.js, kiters.js, gente.js, compartir.js, recoge.js, anfora.js, bots.js, partida.js, salida.js, aprender.js
-- Depende de: tierra.js, surf.js, estado.js, escenario.js, efoil.js, material.js, andar.js, sala.js, cometas.js, moto.js, kiters.js, viento.js, trafico.js, jeep.js, salida.js, inicio.js, controles.js, surfeo.js, sonido.js, pico.js, postura.js
+- Ofrece: `BASE` (16), `PADDLE` (6), `nude` (6), `POSTS` (5), `BASE2` (4), `beginShore` (4), `handObj` (3), `postNear` (3), `setSup` (3), `supBoard` (3), `makeSup` (2), `updateBase` (2), `GEARS` (1), `equip` (1), `goBase` (1), `initBase` (1), `layKite` (1), `nearItem` (1), `poseSup` (1), `supIn` (1), `takeItem` (1), `updateSup` (1)
+- Lo usan: andar.js, jeep.js, moto.js, efoil.js, salvamento.js, pantalan.js, policia.js, papel.js, material.js, estado.js, fisica.js, postura.js, telon.js, inicio.js, sala.js, juego.js, viaje.js, kayak.js, velero.js, kiters.js, coge-cometa.js, gente.js, compartir.js, recoge.js, escuela.js, anfora.js, bots.js, partida.js, salida.js, aprender.js
+- Depende de: tierra.js, surf.js, estado.js, escenario.js, efoil.js, material.js, andar.js, sala.js, cometas.js, moto.js, kiters.js, viento.js, trafico.js, coge-cometa.js, jeep.js, salida.js, inicio.js, controles.js, surfeo.js, sonido.js, pico.js, postura.js
 
 ## rescate.js
 
@@ -406,8 +422,8 @@ EL RESCATE: al coger la moto de agua aparece un círculo rojo en el mapa, cerca 
 
 Las voces, ya grabadas (voz-*.mp3): suenan desde quien habla, por su lado, y se apagan al alejarte (también a media frase)
 
-- Ofrece: `VOZ` (10)
-- Lo usan: rotondas.js, mareo.js, torre.js, policia.js, control.js, bar.js, juego.js, manada.js, venta.js, pareja.js
+- Ofrece: `VOZ` (9)
+- Lo usan: mareo.js, torre.js, policia.js, control.js, bar.js, juego.js, manada.js, venta.js, pareja.js
 - Depende de: sonido.js, estado.js, escenario.js, notas.js
 
 ## motores.js
@@ -430,8 +446,8 @@ EL SOCORRISTA DE LA TORRE DEL ESPIGÓN: vigila el mar y, cuando te acercas, vien
 
 CANET, RACÓ DE MAR: el puesto de los socorristas (el de más arriba) y el punto accesible, para gente con discapacidad (el de junto al agua), donde están de verdad (39.680240, -0.202348). Casetas de franjas rojas, toldos blancos sobre postes de madera, tarima y…
 
-- Ofrece: `psSay` (18), `psPose` (14), `psTurn` (14), `psBuild` (12), `psElb` (11), `PARM` (5), `psGo` (5), `PSV` (4), `PST` (2), `psChair` (2), `psKnees` (2), `psTela` (2), `psViste` (2), `PS_MAR` (1), `PS_ROSA` (1), `PS_WHO` (1), `ponGorra` (1), `psSolid` (1), `updatePuesto` (1)
-- Lo usan: rotondas.js, andar.js, socorro.js, salvamento.js, policia.js, apoyo.js, trafico.js, malabares.js, bar.js, sentarse.js, papel.js, pelea.js, material.js, inicio.js, juego.js, kayak.js, velero.js, fiesta.js, pesca-tierra.js, kiters.js, recoge.js, perros.js, manada.js, voley.js, minigolf.js, skate.js, paseantes.js, estibadores.js, venta.js, pareja.js, ancla.js, tubos.js, avioneta.js, horno-gente.js, rivales.js
+- Ofrece: `psSay` (18), `psPose` (15), `psTurn` (14), `psBuild` (13), `psElb` (12), `PARM` (5), `psGo` (5), `PSV` (3), `psKnees` (3), `PST` (2), `psChair` (2), `psTela` (2), `psViste` (2), `PS_MAR` (1), `PS_ROSA` (1), `PS_WHO` (1), `ponGorra` (1), `psSolid` (1), `updatePuesto` (1)
+- Lo usan: rotondas.js, andar.js, socorro.js, salvamento.js, policia.js, apoyo.js, trafico.js, malabares.js, bar.js, sentarse.js, papel.js, pelea.js, material.js, inicio.js, juego.js, kayak.js, velero.js, fiesta.js, pesca-tierra.js, kiters.js, recoge.js, perros.js, manada.js, escuela.js, voley.js, minigolf.js, skate.js, paseantes.js, estibadores.js, venta.js, pareja.js, ancla.js, tubos.js, avioneta.js, horno-gente.js, rivales.js, furgos.js
 - Depende de: escenario.js, tierra.js, chicas.js, material.js, humano.js, inicio.js, pelo.js, viento.js, estado.js, salvamento.js, andar.js, postura.js, rescate.js, socorro.js, pelea.js
 
 ## socorro.js
@@ -462,8 +478,8 @@ LOS RESCATES DE LOS SOCORRISTAS (Puerto y Canet), nada más acercarte y luego ca
 
 LAS ESCALERAS DEL PANTALÁN: te acercas con lo que lleves (kite, wing, tabla o moto de agua), SUBIR, y amarras al lado, nadas hasta la escalera y trepas. Arriba se anda por el tablero, la plataforma y la pasarela hasta el faro; en el borde te asomas y SALTAR AL…
 
-- Ofrece: `PL` (16), `pw` (5), `LADS` (3), `pl` (3), `gearH` (2), `onMoto` (2), `pierQuit` (2), `dropAfloat` (1), `pierArriba` (1), `pierCam` (1), `pierCamMin` (1), `pierHud` (1), `pierNet` (1), `pierSobre` (1), `pierTecho` (1), `pierWatch` (1), `pisoPier` (1), `placePier` (1), `poseClimb` (1), `poseLean` (1), `posePL` (1), `pqt` (1), `setPl` (1), `splash` (1), `updatePier` (1)
-- Lo usan: andar.js, jeep.js, moto.js, barcos.js, papel.js, pelea.js, controles.js, postura.js, mortales.js, minimapa.js, sala.js, juego.js, viaje.js, velero.js, buceo.js, compartir.js, recoge.js, musica.js, menus.js, apnea.js, fusil.js, tubos.js, salida.js
+- Ofrece: `PL` (17), `pw` (5), `LADS` (3), `pl` (3), `gearH` (2), `onMoto` (2), `pierQuit` (2), `dropAfloat` (1), `pierArriba` (1), `pierCam` (1), `pierCamMin` (1), `pierHud` (1), `pierNet` (1), `pierSobre` (1), `pierTecho` (1), `pierWatch` (1), `pisoPier` (1), `placePier` (1), `poseClimb` (1), `poseLean` (1), `posePL` (1), `pqt` (1), `setPl` (1), `splash` (1), `updatePier` (1)
+- Lo usan: andar.js, jeep.js, moto.js, barcos.js, papel.js, pelea.js, controles.js, postura.js, mortales.js, minimapa.js, sala.js, juego.js, viaje.js, velero.js, buceo.js, compartir.js, recoge.js, musica.js, menus.js, apnea.js, fusil.js, tubos.js, salida.js, pasa.js
 - Depende de: tierra.js, escenario.js, estado.js, andar.js, jeep.js, moto.js, barcos.js, controles.js, material.js, viaje.js, base.js, viento.js, cometas.js, humano.js, sonido.js, postura.js, mortales.js, nado.js, rescate.js, surf.js
 
 ## policia.js
@@ -494,16 +510,16 @@ LA POLICÍA ACUDE A LOS RESCATES: cuando los socorristas sacan a alguien, la pat
 
 LOS COCHES Y LAS MOTOS DE LA CALLE: utilitario de rally de los 80, furgoneta de reparto, compacto deportivo, furgoneta familiar, moto, ciclomotor de pedales, minimoto y patinete. Hechos aquí, sin marcas ni logotipos. Ejes: +X = hacia delante, +Z = su derecha,…
 
-- Ofrece: `COCHES` (31), `poseRide` (1)
-- Lo usan: jeep.js, cupe.js, control.js, trafico.js, pista.js, buggys-modelo.js, camion-modelo.js, muelle.js, astillero.js, practicos.js, carpas.js, gruas-modelo.js, carga.js, carretillas-modelo.js, nave-modelo.js, nave.js, varadero-modelo.js, skate-fisica.js, paseantes.js, electrico-modelo.js, puertas.js, tren-modelo.js, horno-modelo.js, muelle-nuevo.js, muelle-puerta.js, muelle-tren.js, motocross-modelo.js, minimotos-modelo.js, minimotos-carrera.js, drift-modelo.js, mejoras/coches.js, mejoras/vehiculos.js
+- Ofrece: `COCHES` (36), `poseRide` (1)
+- Lo usan: jeep.js, cupe.js, control.js, trafico.js, pista.js, buggys-modelo.js, camion-modelo.js, muelle.js, astillero.js, practicos.js, carpas.js, gruas-modelo.js, carga.js, carretillas-modelo.js, nave-modelo.js, nave.js, varadero-modelo.js, skate-fisica.js, paseantes.js, electrico-modelo.js, puertas.js, tren-modelo.js, horno-modelo.js, muelle-nuevo.js, muelle-puerta.js, muelle-tren.js, motocross-modelo.js, minimotos-modelo.js, minimotos-carrera.js, drift-modelo.js, motillo-modelo.js, motillo.js, rocas.js, trepador-modelo.js, escarabajo-modelo.js, mejoras/coches.js, mejoras/vehiculos.js
 - Depende de: escenario.js, tierra.js, postura.js, jeep.js, andar.js
 
 ## formas.js
 
 LAS HERRAMIENTAS DE HACER CURVAS, para que los modelos no salgan a base de cajas: una curva que pasa por unos puntos, una superficie, un cuerpo redondeado y un tubo que engorda. Las usan las minimotos (minimotos-modelo.js) y el tren (tren-modelo.js). Dan…
 
-- Ofrece: `FORMAS` (9)
-- Lo usan: nave-modelo.js, tren-modelo.js, muelle-nuevo.js, muelle-puerta.js, muelle-tren.js, minimotos-modelo.js, paramotor-modelo.js, paramotor.js, cetaceos-modelo.js
+- Ofrece: `FORMAS` (13)
+- Lo usan: nave-modelo.js, tren-modelo.js, muelle-nuevo.js, muelle-puerta.js, muelle-tren.js, minimotos-modelo.js, paramotor-modelo.js, paramotor.js, cetaceos-modelo.js, motillo-modelo.js, rocas.js, trepador-modelo.js, escarabajo-modelo.js
 - Depende de: escenario.js
 
 ## cupe.js
@@ -526,8 +542,8 @@ LOS CONTROLES DE POLICÍA: uno en una rotonda de Canet (39.672587, -0.203898) y 
 
 EL TRÁFICO Y LA GENTE DEL PASEO Los coches y las motos dan vueltas por las calles (rutas.js) según la hora: todos los de la sala los ven en el mismo sitio. Se les puede quitar el vehículo (pasa a ser uno de los de todos, compartir.js), chocar contra ellos (se…
 
-- Ofrece: `TR` (18), `TRA` (2)
-- Lo usan: andar.js, jeep.js, base.js, motores.js, control.js, papel.js, pelea.js, sala.js, juego.js, kiters.js, gente.js, compartir.js, recoge.js, carretillas-aparca.js, paseantes.js, estibadores.js, venta.js, pareja.js, electrico.js, arrastre.js
+- Ofrece: `TR` (20), `TRA` (2)
+- Lo usan: andar.js, jeep.js, base.js, motores.js, control.js, papel.js, pelea.js, sala.js, juego.js, kiters.js, gente.js, compartir.js, recoge.js, escuela.js, carretillas-aparca.js, paseantes.js, estibadores.js, venta.js, pareja.js, electrico.js, arrastre.js, motillo.js
 - Depende de: escenario.js, calles.js, estado.js, jeep.js, andar.js, sala.js, tierra.js, rutas.js, puesto.js, papel.js, postura.js, material.js, pelea.js, coches.js, cupe.js, sonido.js, humano.js, compartir.js, guardia.js
 
 ## malabares.js
@@ -616,7 +632,7 @@ LA DESEMBOCADURA, dibujada: el agua quieta, las piedras, el muro de hormigón, l
 
 - Ofrece: `MURO` (3)
 - Lo usan: andar.js, controles.js, juego.js
-- Depende de: acequia.js, espigon.js, espigon-dibujo.js, escenario.js, tierra.js, publico.js, estado.js, andar.js, controles.js, viento.js, humano.js, material.js, surf.js, rescate.js, postura.js, actividades.js
+- Depende de: acequia.js, espigon.js, espigon-dibujo.js, escolleras.js, escenario.js, tierra.js, publico.js, estado.js, andar.js, controles.js, viento.js, humano.js, material.js, surf.js, rescate.js, postura.js, actividades.js
 
 ## barcos.js
 
@@ -654,32 +670,40 @@ LAS CHICAS: tres personajes para elegir en el menú (policía, en bañador y con
 
 EL VIENTO Y LOS MODOS: de dónde sopla, con qué fuerza, y lo que cambia entre kite, wing y pádel surf. Es el primero de los que antes formaban juego.js. Aquí están también los vectores de usar y tirar (tmp).
 
-- Ofrece: `angDiff` (73), `WIND` (25), `DEG` (16), `tmp` (5), `FOIL_H` (4), `MODES` (4), `WCH` (2), `windRnd` (2), `WINDS` (1), `compass` (1), `polar` (1), `polarTabla` (1), `sailName` (1), `sombraDelante` (1), `updateWind` (1), `windOf` (1)
-- Lo usan: andar.js, vuelco.js, jeep.js, moto.js, efoil.js, estela.js, olas.js, surfeo.js, base.js, rescate.js, torre.js, puesto.js, salvamento.js, pantalan.js, policia.js, control.js, plataformas.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, papel.js, material.js, estado.js, pico.js, controles.js, trucos.js, rumbo.js, fisica.js, postura.js, camara.js, minimapa.js, inicio.js, sala.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, pesca.js, pesca-tierra.js, fondo.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, futbol.js, futbol-sala.js, futbol-mando.js, tenis.js, perros.js, voley.js, minigolf.js, basquet.js, buggys.js, crono.js, practicos.js, gruas.js, carretillas.js, carretillas-aparca.js, nave.js, varadero.js, skate-fisica.js, skate.js, paseantes.js, venta.js, pareja.js, apnea.js, fusil-captura.js, tubos.js, bots.js, horno-oficio.js, muelle-tren.js, horno.js, remolques.js, arrastre.js, motocross.js, minimotos-carrera.js, paramotor.js, cetaceos.js, rivales.js, aprender.js, drift-humo.js, drift.js
+- Ofrece: `angDiff` (76), `WIND` (29), `DEG` (16), `tmp` (5), `FOIL_H` (4), `MODES` (4), `WCH` (2), `windRnd` (2), `WINDS` (1), `compass` (1), `polar` (1), `polarTabla` (1), `sailName` (1), `sombraDelante` (1), `updateWind` (1), `windOf` (1)
+- Lo usan: andar.js, vuelco.js, jeep.js, moto.js, efoil.js, estela.js, olas.js, surfeo.js, base.js, rescate.js, torre.js, puesto.js, salvamento.js, pantalan.js, policia.js, control.js, plataformas.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, papel.js, arnes.js, estado.js, pico.js, controles.js, trucos.js, circulo.js, desenganchado.js, impulso.js, rumbo.js, fisica.js, postura.js, camara.js, minimapa.js, inicio.js, sala.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, pesca.js, pesca-tierra.js, fondo.js, buceo.js, kiters.js, coge-cometa.js, gente.js, compartir.js, recoge.js, futbol.js, futbol-sala.js, futbol-mando.js, tenis.js, perros.js, voley.js, minigolf.js, basquet.js, buggys.js, crono.js, practicos.js, gruas.js, carretillas.js, carretillas-aparca.js, nave.js, varadero.js, skate-fisica.js, skate.js, paseantes.js, venta.js, pareja.js, apnea.js, fusil-captura.js, tubos.js, bots.js, horno-oficio.js, muelle-tren.js, horno.js, remolques.js, arrastre.js, motocross.js, minimotos-carrera.js, paramotor.js, cetaceos.js, rivales.js, aprender.js, drift-humo.js, drift.js, trepador.js
 - Depende de: escenario.js, estado.js
 
 ## material.js
 
 EL MATERIAL QUE SE VE: el esqueleto de grupos del rider, las tablas, el ala de mano y la cometa con sus líneas. Solo los modelos; cómo se mueven está en fisica.js y postura.js. EL RIDER: riderRoot (posición y rumbo) → trick (giros en el aire) → inner (altura…
 
-- Ofrece: `RIDERS` (36), `HUMAN` (33), `body` (33), `riderRoot` (30), `trick` (29), `inner` (24), `KITE` (17), `RIDER_NAME` (14), `GEAR` (11), `boardGroup` (9), `WING` (8), `RNAMES` (5), `$el` (4), `makeFoilBoard` (4), `makeKiteBoard` (4), `WING_DESIGNS` (3), `KITE_BOARDS` (2), `LINE` (2), `RESTIB` (2), `RSOCOS` (2), `drawWing` (2), `kiteBoard` (2), `wingBoard` (2), `FOIL_BOARDS` (1)
-- Lo usan: rotondas.js, humano.js, andar.js, jeep.js, moto.js, surf.js, efoil.js, base.js, rescate.js, torre.js, puesto.js, pantalan.js, policia.js, trafico.js, malabares.js, bar.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, papel.js, pelea.js, chicas.js, cometas.js, estado.js, saltos.js, rumbo.js, fisica.js, postura.js, camara.js, sonido.js, inicio.js, sala.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, pesca-tierra.js, buceo.js, kiters.js, gente.js, compartir.js, futbol-mando.js, tenis.js, voley.js, minigolf.js, basquet.js, gruas-modelo.js, gruas.js, carretillas.js, nave.js, varadero-modelo.js, varadero.js, skate.js, paseantes.js, estibadores.js, apnea.js, equipo.js, partida.js, horno-gente.js, horno-oficio.js, horno.js, motocross.js, rivales.js, salida.js, aprender.js, mejoras/personas.js, mejoras/nitidez.js, mejoras/previa.js, mejoras/memoria.js
-- Depende de: escenario.js, tierra.js, base.js, viento.js, andar.js, rescate.js, puesto.js, socorro.js, papel.js, chicas.js
+- Ofrece: `RIDERS` (37), `HUMAN` (34), `body` (34), `riderRoot` (31), `trick` (30), `inner` (24), `KITE` (20), `RIDER_NAME` (14), `GEAR` (11), `boardGroup` (11), `WING` (8), `RNAMES` (5), `$el` (4), `makeFoilBoard` (4), `makeKiteBoard` (4), `WING_DESIGNS` (3), `KITE_BOARDS` (2), `LINE` (2), `RESTIB` (2), `RSOCOS` (2), `drawWing` (2), `kiteBoard` (2), `wingBoard` (2), `FOIL_BOARDS` (1)
+- Lo usan: rotondas.js, humano.js, andar.js, jeep.js, moto.js, surf.js, efoil.js, base.js, rescate.js, torre.js, puesto.js, pantalan.js, policia.js, trafico.js, malabares.js, bar.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, papel.js, pelea.js, chicas.js, cometas.js, arnes.js, estado.js, saltos.js, trucos.js, circulo.js, tabla-fuera.js, desenganchado.js, rumbo.js, fisica.js, postura.js, camara.js, sonido.js, inicio.js, sala.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, pesca-tierra.js, buceo.js, kiters.js, gente.js, compartir.js, futbol-mando.js, tenis.js, voley.js, minigolf.js, basquet.js, gruas-modelo.js, gruas.js, carretillas.js, nave.js, varadero-modelo.js, varadero.js, skate.js, paseantes.js, estibadores.js, apnea.js, equipo.js, partida.js, horno-gente.js, horno-oficio.js, horno.js, motocross.js, rivales.js, salida.js, aprender.js, mejoras/personas.js, mejoras/nitidez.js, mejoras/previa.js, mejoras/memoria.js, furgos.js
+- Depende de: escenario.js, tierra.js, base.js, rescate.js, puesto.js, socorro.js, papel.js, chicas.js
 
 ## cometas.js
 
 LAS COMETAS: los diseños de la tela (colores inventados, sin marcas), las tablas nuevas y cómo se posa una cometa: tumbada en la arena sobre el borde de ataque, de pie mientras alguien la sujeta, y volando. Lo usan la tuya y las de los kiters.
 
-- Ofrece: `COMETAS` (7)
-- Lo usan: andar.js, base.js, pantalan.js, sala.js, kiters.js, gente.js, salida.js
+- Ofrece: `COMETAS` (8)
+- Lo usan: andar.js, base.js, pantalan.js, sala.js, kiters.js, coge-cometa.js, gente.js, salida.js
 - Depende de: material.js, escenario.js, tierra.js, estado.js, andar.js
+
+## arnes.js
+
+EL ARNÉS, LA BARRA Y LAS LÍNEAS DEL KITE. El arnés se talla sobre el cuerpo de cada uno (se mide su cintura por todo alrededor) y va cosido a los mismos huesos, así que se dobla con él: faja acolchada, barra de acero curva y gancho. Del gancho sale el lazo, y…
+
+- Ofrece: `ARNES` (3)
+- Lo usan: postura.js, sala.js, gente.js
+- Depende de: escenario.js, viento.js, tierra.js, material.js
 
 ## estado.js
 
 EL ESTADO DE LA PARTIDA: el jugador (R), la pausa y el reloj (GAME), las olas, la costa con sus obstáculos y los mensajes en pantalla.
 
-- Ofrece: `GAME` (115), `R` (115), `say` (66), `msg` (19), `solidAt` (13), `SPOT` (9), `WAVES` (7), `setMode` (6), `waveTo` (4), `zoneName` (4), `SPOTS` (3), `waveRide` (3), `waveSet` (3), `waveUnder` (3), `updateWaves` (2), `waveAl` (2), `waveSide` (2), `rodeaPilar` (1)
-- Lo usan: escenario.js, complejo.js, rotondas.js, espigon-dibujo.js, borde.js, nautico.js, actividades.js, mareo.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, efoil.js, olas.js, surfeo.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, salvamento.js, pantalan.js, policia.js, control.js, trafico.js, malabares.js, plataformas.js, bar.js, nado.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, papel.js, pelea.js, viento.js, cometas.js, pico.js, controles.js, saltos.js, trucos.js, rumbo.js, fisica.js, postura.js, mortales.js, camara.js, minimapa.js, sonido.js, telon.js, inicio.js, guardia.js, sala.js, juego.js, viaje.js, wake-postura.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, pesca-tierra.js, palanca-agua.js, buceo.js, kiters.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol-sala.js, futbol-mando.js, tenis.js, perros.js, manada.js, voley.js, minigolf.js, basquet.js, camiseta.js, buggys.js, crono.js, muelle.js, practicos.js, gruas.js, carretillas.js, carretillas-aparca.js, nave.js, varadero.js, skate.js, paseantes.js, estibadores.js, venta.js, pareja.js, apnea.js, fusil.js, fusil-captura.js, ancla.js, tubos.js, electrico.js, puertas.js, equipo.js, bots.js, rescate-partida.js, partida.js, horno-gente.js, horno-oficio.js, muelle-tren.js, horno.js, zodiac.js, remolques.js, arrastre.js, motocross.js, rampa.js, aparcados.js, minimotos-carrera.js, paramotor.js, cetaceos.js, rivales.js, salida.js, destinos.js, aprender.js, drift-pista.js, drift.js, mejoras/graficos.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, mejoras/memoria.js, mejoras/ligero.js, arranque.js
+- Ofrece: `R` (122), `GAME` (121), `say` (69), `msg` (20), `solidAt` (13), `SPOT` (9), `WAVES` (7), `setMode` (6), `waveTo` (4), `zoneName` (4), `SPOTS` (3), `waveRide` (3), `waveSet` (3), `waveUnder` (3), `updateWaves` (2), `waveAl` (2), `waveSide` (2), `rodeaPilar` (1)
+- Lo usan: escenario.js, complejo.js, espigon-dibujo.js, borde.js, nautico.js, actividades.js, mareo.js, andar.js, vuelco.js, jeep.js, moto.js, surf.js, efoil.js, olas.js, surfeo.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, salvamento.js, pantalan.js, policia.js, control.js, trafico.js, malabares.js, plataformas.js, bar.js, nado.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, papel.js, pelea.js, viento.js, cometas.js, pico.js, controles.js, saltos.js, trucos.js, circulo.js, tabla-fuera.js, desenganchado.js, impulso.js, rumbo.js, fisica.js, postura.js, mortales.js, camara.js, minimapa.js, sonido.js, telon.js, inicio.js, guardia.js, sala.js, juego.js, viaje.js, wake-postura.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, pesca-tierra.js, palanca-agua.js, buceo.js, kiters.js, coge-cometa.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol-sala.js, futbol-mando.js, tenis.js, perros.js, manada.js, escuela.js, voley.js, minigolf.js, basquet.js, camiseta.js, buggys.js, crono.js, muelle.js, practicos.js, gruas.js, carretillas.js, carretillas-aparca.js, nave.js, varadero.js, skate.js, paseantes.js, estibadores.js, venta.js, pareja.js, apnea.js, fusil.js, fusil-captura.js, ancla.js, tubos.js, electrico.js, puertas.js, equipo.js, bots.js, rescate-partida.js, partida.js, horno-gente.js, horno-oficio.js, muelle-tren.js, horno.js, zodiac.js, remolques.js, arrastre.js, motocross.js, rampa.js, aparcados.js, minimotos-carrera.js, paramotor.js, cetaceos.js, rivales.js, salida.js, pasa.js, destinos.js, aprender.js, drift-pista.js, drift.js, trepador.js, mejoras/graficos.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, mejoras/memoria.js, mejoras/ligero.js, arranque.js
 - Depende de: viento.js, material.js, base.js, andar.js, escenario.js, surf.js, efoil.js, inicio.js, olas.js, muelle.js, tierra.js, espigon.js, minigolf-campo.js, paramotor-campo.js, pista-trazado.js, minimotos-trazado.js, paseo.js
 
 ## pico.js
@@ -694,9 +718,9 @@ EL PICO: llegar hasta las olas y cogerlas, con tabla de surf o con pádel. Antes
 
 LOS CONTROLES: círculos, botones y teclado. Lo apuntan todo en IN, y drawSticks dibuja qué pone en cada botón.
 
-- Ofrece: `IN` (47), `touches` (4), `drawSticks` (2), `stickWords` (2), `readSticks` (1)
-- Lo usan: andar.js, jeep.js, moto.js, efoil.js, base.js, pantalan.js, policia.js, sentarse.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, papel.js, trucos.js, rumbo.js, fisica.js, inicio.js, guardia.js, juego.js, viaje.js, kayak.js, velero.js, pesca.js, pesca-tierra.js, palanca-agua.js, buceo.js, compartir.js, menus.js, mandos.js, futbol-mando.js, tenis.js, voley.js, minigolf.js, basquet.js, gruas.js, carretillas.js, nave.js, varadero.js, skate.js, apnea.js, fusil-captura.js, rescate-partida.js, horno.js, motocross.js, paramotor.js, salida.js, aprender.js, drift.js
-- Depende de: escenario.js, rumbo.js, estado.js, andar.js, camara.js, inicio.js, jeep.js, fisica.js, viento.js, papel.js, efoil.js, pantalan.js, actividades.js, pesca.js, velero.js, barcos.js, compartir.js, policia.js, vuelco.js, vallas.js, cucana.js, acequia-dibujo.js, salto-pie.js, surf.js
+- Ofrece: `IN` (50), `touches` (4), `drawSticks` (2), `readSticks` (2), `stickWords` (2)
+- Lo usan: andar.js, jeep.js, moto.js, efoil.js, base.js, pantalan.js, policia.js, sentarse.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, papel.js, trucos.js, circulo.js, rumbo.js, fisica.js, inicio.js, guardia.js, juego.js, viaje.js, kayak.js, velero.js, pesca.js, pesca-tierra.js, palanca-agua.js, buceo.js, compartir.js, menus.js, mandos.js, futbol-mando.js, tenis.js, voley.js, minigolf.js, basquet.js, gruas.js, carretillas.js, nave.js, varadero.js, skate.js, apnea.js, fusil-captura.js, rescate-partida.js, horno.js, motocross.js, paramotor.js, salida.js, pasa.js, aprender.js, drift.js, trepador.js
+- Depende de: escenario.js, rumbo.js, estado.js, andar.js, jeep.js, trepador.js, camara.js, inicio.js, fisica.js, viento.js, papel.js, efoil.js, pantalan.js, actividades.js, pesca.js, velero.js, barcos.js, compartir.js, policia.js, vuelco.js, vallas.js, cucana.js, acequia-dibujo.js, pesca-tierra.js, salto-pie.js, surf.js
 
 ## saltos.js
 
@@ -710,17 +734,57 @@ SALTOS de kite y wing: soltar en el momento justo, aterrizaje perfecto, normal o
 
 LOS TRUCOS EN EL AIRE: girar encogido y abrirse a tiempo, agarrar la tabla y dar la vuelta a la cometa
 
-- Ofrece: `TRUCO` (8)
-- Lo usan: surfeo.js, rumbo.js, fisica.js, postura.js, camara.js, juego.js, wake.js, motocross.js
-- Depende de: escenario.js, viento.js, controles.js, estado.js, saltos.js, sonido.js
+- Ofrece: `TRUCO` (11)
+- Lo usan: surfeo.js, circulo.js, tabla-fuera.js, desenganchado.js, rumbo.js, fisica.js, postura.js, camara.js, juego.js, wake.js, motocross.js
+- Depende de: escenario.js, viento.js, controles.js, estado.js, saltos.js, circulo.js, tabla-fuera.js, desenganchado.js, sonido.js, material.js, impulso.js
+
+## rueda.js
+
+LA RUEDA DE TRUCOS: el círculo partido en ocho que se dibuja en la pantalla. Lo usan el kite (circulo.js) y el skate (skate.js)
+
+- Ofrece: `RUEDA` (2)
+- Lo usan: circulo.js, skate.js
+- Depende de: escenario.js
+
+## circulo.js
+
+EL CÍRCULO DE TRUCOS DEL KITE: en el aire, todos los trucos salen del círculo derecho, y la barra decide de qué manera se hacen
+
+- Ofrece: `CIRC` (2)
+- Lo usan: trucos.js, fisica.js
+- Depende de: controles.js, desenganchado.js, estado.js, trucos.js, tabla-fuera.js, escenario.js, rueda.js, postura.js, material.js, viento.js, rumbo.js
+
+## tabla-fuera.js
+
+QUITARSE LA TABLA en el aire con el kite: pasarla por la espalda, lanzarla, enseñarla o volar tumbado con ella en la mano
+
+- Ofrece: `TABF` (8)
+- Lo usan: surf.js, trucos.js, circulo.js, desenganchado.js, impulso.js, postura.js, sala.js, skate-fisica.js
+- Depende de: escenario.js, sonido.js, trucos.js, estado.js, material.js
+
+## desenganchado.js
+
+LOS TRUCOS DESENGANCHADO: el raley y sus cinco variantes, como en el vídeo que mandó Juanpe
+
+- Ofrece: `RAL` (5)
+- Lo usan: trucos.js, circulo.js, fisica.js, postura.js, sala.js
+- Depende de: escenario.js, sonido.js, trucos.js, estado.js, viento.js, tabla-fuera.js, material.js, postura.js, humano.js
+
+## impulso.js
+
+EL IMPULSO del kite antes de saltar: sentado a ras de agua contra el canto, y estirón
+
+- Ofrece: `IMPULSO` (3)
+- Lo usan: trucos.js, fisica.js, postura.js
+- Depende de: escenario.js, estado.js, tabla-fuera.js, andar.js, humano.js, viento.js
 
 ## rumbo.js
 
 LOS MANDOS de kite y wing: la barra lleva la cometa (o el ala), el círculo lleva la tabla y el dedo en el centro mueve la cámara
 
-- Ofrece: `RUMBO` (7)
-- Lo usan: controles.js, fisica.js, postura.js, camara.js, inicio.js, juego.js, aprender.js
-- Depende de: estado.js, viento.js, material.js, escenario.js, camara.js, trucos.js, controles.js
+- Ofrece: `RUMBO` (8)
+- Lo usan: controles.js, circulo.js, fisica.js, postura.js, camara.js, inicio.js, juego.js, aprender.js
+- Depende de: estado.js, viento.js, material.js, escenario.js, camara.js, trucos.js, controles.js, postura.js
 
 ## fisica.js
 
@@ -728,15 +792,15 @@ LA FÍSICA de navegar: acelerar, ceñir, planear, saltar, caer y salir a la aren
 
 - Ofrece: `getUp` (2), `fall` (1), `updateRider` (1)
 - Lo usan: papel.js, controles.js, juego.js
-- Depende de: viento.js, estado.js, material.js, saltos.js, sonido.js, andar.js, escenario.js, controles.js, base.js, rumbo.js, postura.js, camara.js, sala.js, humano.js, trucos.js, surf.js, efoil.js
+- Depende de: viento.js, estado.js, material.js, saltos.js, sonido.js, andar.js, escenario.js, controles.js, base.js, rumbo.js, postura.js, camara.js, sala.js, impulso.js, humano.js, trucos.js, desenganchado.js, surf.js, efoil.js, circulo.js
 
 ## postura.js
 
 LA POSTURA del cuerpo navegando (J) y el vuelo de la cometa y del ala, con sus líneas.
 
-- Ofrece: `J` (63), `snapKite` (6), `computePose` (3), `sideOfS` (2), `placeRider` (1), `updateKite` (1)
-- Lo usan: rotondas.js, andar.js, jeep.js, moto.js, surf.js, efoil.js, base.js, rescate.js, torre.js, puesto.js, socorro.js, salvamento.js, pantalan.js, policia.js, apoyo.js, coches.js, control.js, trafico.js, malabares.js, bar.js, nado.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, papel.js, fisica.js, mortales.js, inicio.js, sala.js, juego.js, viaje.js, kayak.js, pesca-tierra.js, buceo.js, kiters.js, gente.js, compartir.js, futbol-figuras.js, tenis.js, perros.js, manada.js, voley.js, minigolf.js, basquet.js, gruas-modelo.js, nave.js, skate-fisica.js, skate.js, paseantes.js, estibadores.js, fusil.js, fusil-captura.js, ancla.js, tubos.js, bots.js, horno-gente.js, horno.js, zodiac.js, motocross.js, paramotor.js, rivales.js, mejoras/personas.js, mejoras/pasos.js
-- Depende de: escenario.js, estado.js, andar.js, base.js, rumbo.js, material.js, trucos.js, viento.js, efoil.js, surf.js, humano.js, pantalan.js
+- Ofrece: `J` (66), `snapKite` (6), `sideOfS` (4), `computePose` (3), `placeRider` (1), `updateKite` (1)
+- Lo usan: rotondas.js, andar.js, jeep.js, moto.js, surf.js, efoil.js, base.js, rescate.js, torre.js, puesto.js, socorro.js, salvamento.js, pantalan.js, policia.js, apoyo.js, coches.js, control.js, trafico.js, malabares.js, bar.js, nado.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, acequia-dibujo.js, barcos.js, papel.js, circulo.js, desenganchado.js, rumbo.js, fisica.js, mortales.js, inicio.js, sala.js, juego.js, viaje.js, kayak.js, pesca-tierra.js, buceo.js, kiters.js, gente.js, compartir.js, futbol-figuras.js, tenis.js, perros.js, manada.js, escuela.js, voley.js, minigolf.js, basquet.js, gruas-modelo.js, nave.js, skate-fisica.js, skate.js, paseantes.js, estibadores.js, fusil.js, fusil-captura.js, ancla.js, tubos.js, bots.js, horno-gente.js, horno.js, zodiac.js, motocross.js, paramotor.js, rivales.js, mejoras/personas.js, mejoras/pasos.js, furgos.js
+- Depende de: escenario.js, estado.js, andar.js, base.js, tabla-fuera.js, rumbo.js, material.js, trucos.js, viento.js, desenganchado.js, impulso.js, efoil.js, surf.js, humano.js, actividades.js, pantalan.js, arnes.js
 
 ## mortales.js
 
@@ -750,9 +814,9 @@ LOS MORTALES AL SALTAR AL AGUA desde el Pantalán: hacia atrás, estirado y con 
 
 LAS CÁMARAS de navegar y lo que las acerca o las cambia. La de a pie está en andar.js.
 
-- Ofrece: `CAM` (31), `amort` (29), `engancha` (6), `nextCam` (3), `setCam` (2), `updateCamera` (1)
-- Lo usan: andar.js, olas.js, surfeo.js, barcos.js, controles.js, rumbo.js, fisica.js, inicio.js, guardia.js, sala.js, juego.js, viaje.js, wake.js, velero.js, pesca.js, pesca-tierra.js, buceo.js, futbol-mando.js, tenis.js, perros.js, manada.js, voley.js, minigolf.js, basquet.js, gruas.js, carretillas.js, nave.js, varadero-modelo.js, varadero.js, skate-fisica.js, skate.js, paseantes.js, apnea.js, fusil.js, fusil-captura.js, ancla.js, horno.js, remolques.js, salida.js, mejoras/nitidez.js
-- Depende de: escenario.js, remolques.js, estado.js, ancla.js, velero.js, pesca.js, buceo.js, actividades.js, viento.js, material.js, rumbo.js, andar.js, trucos.js
+- Ofrece: `CAM` (32), `amort` (30), `engancha` (6), `nextCam` (3), `setCam` (2), `updateCamera` (1)
+- Lo usan: andar.js, olas.js, surfeo.js, barcos.js, controles.js, rumbo.js, fisica.js, inicio.js, guardia.js, sala.js, juego.js, viaje.js, wake.js, velero.js, pesca.js, pesca-tierra.js, buceo.js, futbol-mando.js, tenis.js, perros.js, manada.js, voley.js, minigolf.js, basquet.js, gruas.js, carretillas.js, nave.js, varadero-modelo.js, varadero.js, skate-fisica.js, skate.js, paseantes.js, apnea.js, fusil.js, fusil-captura.js, ancla.js, horno.js, remolques.js, salida.js, trepador.js, mejoras/nitidez.js
+- Depende de: escenario.js, remolques.js, trepador.js, estado.js, ancla.js, velero.js, pesca.js, buceo.js, actividades.js, viento.js, material.js, rumbo.js, andar.js, trucos.js
 
 ## minimapa.js
 
@@ -766,8 +830,8 @@ EL MINIMAPA de la esquina. El mapa grande está en viaje.js.
 
 EL SONIDO hecho a mano: viento, agua, golpes y salpicaduras. La música está en musica.js, y los motores, en motores.js.
 
-- Ofrece: `sfxThump` (57), `sfxBurst` (52), `sfxSplash` (29), `SFX` (22), `sfxUpdate` (4), `sfxInit` (2), `sfxSkid` (2)
-- Lo usan: andar.js, vuelco.js, jeep.js, moto.js, efoil.js, surfeo.js, base.js, rescate.js, voces.js, motores.js, torre.js, salvamento.js, pantalan.js, policia.js, apoyo.js, control.js, trafico.js, plataformas.js, bar.js, nado.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, barcos.js, papel.js, pelea.js, trucos.js, fisica.js, inicio.js, notas.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, pesca.js, pesca-tierra.js, buceo.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, futbol-mando.js, tenis.js, perros.js, voley.js, minigolf.js, basquet.js, buggys.js, crono.js, muelle.js, gruas.js, carretillas.js, nave.js, varadero.js, skate.js, estibadores.js, venta.js, apnea.js, fusil.js, fusil-captura.js, ancla.js, tubos.js, electrico.js, puertas.js, equipo.js, avioneta.js, bots.js, rescate-partida.js, partida.js, horno-gente.js, muelle-tren.js, horno.js, remolques.js, arrastre.js, motocross.js, minimotos-carrera.js, paramotor.js, cetaceos.js, salida.js, aprender.js, drift-pista.js, drift.js
+- Ofrece: `sfxThump` (60), `sfxBurst` (55), `sfxSplash` (30), `SFX` (23), `sfxUpdate` (4), `sfxInit` (2), `sfxSkid` (2)
+- Lo usan: andar.js, vuelco.js, jeep.js, moto.js, efoil.js, surfeo.js, base.js, rescate.js, voces.js, motores.js, torre.js, salvamento.js, pantalan.js, policia.js, apoyo.js, control.js, trafico.js, plataformas.js, bar.js, nado.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, barcos.js, papel.js, pelea.js, trucos.js, tabla-fuera.js, desenganchado.js, fisica.js, inicio.js, notas.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, pesca.js, pesca-tierra.js, buceo.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, futbol-mando.js, tenis.js, perros.js, voley.js, minigolf.js, basquet.js, buggys.js, crono.js, muelle.js, gruas.js, carretillas.js, nave.js, varadero.js, skate.js, estibadores.js, venta.js, apnea.js, fusil.js, fusil-captura.js, ancla.js, tubos.js, electrico.js, puertas.js, equipo.js, avioneta.js, bots.js, rescate-partida.js, partida.js, horno-gente.js, muelle-tren.js, horno.js, remolques.js, arrastre.js, motocross.js, minimotos-carrera.js, paramotor.js, cetaceos.js, salida.js, pasa.js, aprender.js, drift-pista.js, drift.js, trepador.js
 - Depende de: estado.js, notas.js, escenario.js, material.js
 
 ## telon.js
@@ -800,7 +864,7 @@ LA SALA: lo que cada uno manda (netSend), cómo se dibuja a los demás (updatePe
 
 - Ofrece: `NET` (51), `esc` (11), `makeLabel` (5), `myName` (4), `REC` (3), `SALA_P` (2), `makeWingFor` (2), `netEspera` (1), `netSend` (1), `peerData` (1), `peerGone` (1), `recSave` (1), `recShow` (1), `roomJoinOrCreate` (1), `updatePeers` (1)
 - Lo usan: vuelco.js, moto.js, surfeo.js, base.js, rescate.js, motores.js, salvamento.js, policia.js, control.js, trafico.js, sentarse.js, papel.js, pelea.js, fisica.js, minimapa.js, inicio.js, guardia.js, notas.js, juego.js, viaje.js, wake.js, kayak.js, velero.js, pesca.js, buceo.js, gente.js, compartir.js, recoge.js, menus.js, futbol-sala.js, futbol-mando.js, tenis.js, voley.js, minigolf.js, crono.js, gruas.js, carretillas.js, carretillas-aparca.js, nave.js, varadero.js, skate.js, estibadores.js, apnea.js, puertas.js, equipo.js, bots.js, rescate-partida.js, partida.js, horno-modelo.js, horno.js, zodiac.js, remolques.js, motocross.js, aparcados.js, minimotos-carrera.js, paramotor.js, rivales.js, drift.js
-- Depende de: escenario.js, material.js, notas.js, guardia.js, estado.js, andar.js, viento.js, jeep.js, pantalan.js, compartir.js, aparcados.js, pesca.js, apnea.js, ancla.js, buceo.js, velero.js, nado.js, barcos.js, kayak.js, policia.js, control.js, vuelco.js, motocross.js, futbol-mando.js, crono.js, minimotos-carrera.js, drift.js, gruas.js, carretillas.js, nave.js, varadero.js, skate.js, paramotor.js, remolques.js, estibadores.js, rescate.js, tenis.js, voley.js, sentarse.js, minigolf.js, horno.js, papel.js, fusil.js, trafico.js, base.js, humano.js, cometas.js, efoil.js, postura.js, mortales.js, pelea.js, surf.js, partida.js, camara.js, inicio.js
+- Depende de: escenario.js, material.js, notas.js, guardia.js, estado.js, andar.js, viento.js, jeep.js, pantalan.js, compartir.js, aparcados.js, pesca.js, apnea.js, ancla.js, buceo.js, velero.js, nado.js, barcos.js, kayak.js, policia.js, control.js, vuelco.js, motocross.js, futbol-mando.js, crono.js, minimotos-carrera.js, drift.js, gruas.js, carretillas.js, nave.js, varadero.js, skate.js, paramotor.js, remolques.js, estibadores.js, rescate.js, tenis.js, voley.js, sentarse.js, minigolf.js, horno.js, papel.js, fusil.js, trafico.js, base.js, tabla-fuera.js, desenganchado.js, humano.js, cometas.js, arnes.js, efoil.js, postura.js, mortales.js, pelea.js, surf.js, partida.js, camara.js, inicio.js
 
 ## notas.js
 
@@ -816,7 +880,7 @@ THE BEACH — kitesurf, wing foil y mucho más, en mundo libre por la bahía del
 
 - Ofrece: `frame` (5), `clock` (4), `qualVuelve` (4), `QUAL` (3), `PANT` (1), `PREP` (1), `hud` (1), `quality` (1), `sombras` (1)
 - Lo usan: inicio.js, menus.js, tenis.js, voley.js, minigolf.js, horno.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/previa.js, mejoras/memoria.js, mejoras/ligero.js, arranque.js
-- Depende de: escenario.js, estado.js, humano.js, controles.js, material.js, viento.js, actividades.js, pantalan.js, andar.js, jeep.js, efoil.js, surfeo.js, surf.js, guardia.js, telon.js, aparcados.js, compartir.js, vuelco.js, fisica.js, postura.js, acuaticas.js, zodiac.js, mareo.js, sentarse.js, bar.js, rotondas.js, malabares.js, velero.js, pesca.js, buceo.js, nautico.js, sala.js, partida.js, mortales.js, kiters.js, futbol-mando.js, tenis.js, voley.js, perros.js, minigolf.js, complejo.js, nado.js, basquet.js, ancla.js, apnea.js, fusil.js, tubos.js, crono.js, minimotos-carrera.js, rescate-luz.js, horno.js, paramotor.js, cetaceos.js, muelle-tren.js, muelle.js, borde.js, astillero.js, espigon-dibujo.js, cucana.js, publico.js, acequia-dibujo.js, pesca-tierra.js, practicos.js, gruas.js, carretillas.js, nave.js, varadero.js, skate.js, paseantes.js, estibadores.js, venta.js, pareja.js, puertas.js, policia.js, control.js, trafico.js, papel.js, recoge.js, arrastre.js, remolques.js, electrico.js, drift.js, buggys.js, motocross.js, rivales.js, pista.js, moto.js, rescate.js, torre.js, puesto.js, motores.js, calles.js, base.js, olas.js, estela.js, salida.js, saltos.js, trucos.js, rumbo.js, aprender.js, minimapa.js, sonido.js, voces.js, camara.js, rescate-partida.js, inicio.js
+- Depende de: escenario.js, estado.js, humano.js, controles.js, material.js, viento.js, actividades.js, pantalan.js, andar.js, jeep.js, efoil.js, surfeo.js, surf.js, guardia.js, telon.js, aparcados.js, compartir.js, vuelco.js, fisica.js, postura.js, acuaticas.js, zodiac.js, mareo.js, sentarse.js, bar.js, rotondas.js, furgos.js, malabares.js, velero.js, pesca.js, buceo.js, nautico.js, sala.js, partida.js, mortales.js, kiters.js, futbol-mando.js, tenis.js, voley.js, perros.js, escuela.js, minigolf.js, complejo.js, nado.js, basquet.js, ancla.js, apnea.js, fusil.js, tubos.js, crono.js, minimotos-carrera.js, rescate-luz.js, horno.js, paramotor.js, cetaceos.js, muelle-tren.js, muelle.js, borde.js, astillero.js, espigon-dibujo.js, cucana.js, publico.js, acequia-dibujo.js, pesca-tierra.js, practicos.js, gruas.js, carretillas.js, nave.js, varadero.js, skate.js, paseantes.js, estibadores.js, venta.js, pareja.js, puertas.js, policia.js, control.js, trafico.js, papel.js, recoge.js, arrastre.js, remolques.js, electrico.js, drift.js, trepador.js, buggys.js, motocross.js, rivales.js, pista.js, moto.js, rescate.js, torre.js, puesto.js, motores.js, calles.js, base.js, olas.js, estela.js, salida.js, pasa.js, saltos.js, trucos.js, rumbo.js, aprender.js, minimapa.js, sonido.js, voces.js, camara.js, rescate-partida.js, inicio.js
 
 ## mapa-lejos.js
 
@@ -830,9 +894,9 @@ EL MAPA, MÁS ALLÁ DE LO DETALLADO: lo que queda tierra adentro y a los lados s
 
 EL MAPA EN GRANDE: se abre al tocar el pequeño. Se arrastra, se acerca con dos dedos (o la rueda, o + y −) y, al pinchar un sitio, te lleva: a la arena o a la calle, andando y con tu material; al agua, en electrofoil si ibas a pie; y si vas en el jeep o en el…
 
-- Ofrece: `nearestSpot` (33), `landAt` (25), `PLACES` (24), `bigEl` (19), `seaOK` (7), `footOK` (6), `BIG` (5), `sailAt` (3), `bigClamp` (1), `bigCv` (1), `bigG` (1), `bigXY` (1), `closeMap` (1), `drawBig` (1), `irSitio` (1), `openMap` (1), `travel` (1)
-- Lo usan: complejo.js, andar.js, vuelco.js, moto.js, rescate.js, salvamento.js, pantalan.js, sentarse.js, barcos.js, papel.js, wake.js, kayak.js, velero.js, pesca.js, buceo.js, compartir.js, recoge.js, menus.js, futbol-mando.js, tenis.js, perros.js, voley.js, minigolf.js, basquet.js, crono.js, gruas.js, carretillas.js, carretillas-aparca.js, nave.js, varadero.js, skate.js, apnea.js, electrico.js, equipo.js, anfora.js, bots.js, rescate-partida.js, partida.js, horno.js, zodiac.js, remolques.js, arrastre.js, motocross.js, rampa.js, minimotos-carrera.js, paramotor.js, salida.js, destinos.js, aprender.js, mejoras/mapa.js
-- Depende de: base.js, surf.js, tierra.js, escenario.js, paseo.js, pantalan.js, iconos.js, minimapa.js, mapa-lejos.js, muelle-nuevo.js, nautico.js, estado.js, olas.js, plataformas.js, acuaticas.js, zodiac.js, moto.js, jeep.js, papel.js, policia.js, control.js, quad.js, partida.js, cetaceos.js, sala.js, velero.js, pesca.js, buceo.js, rescate.js, sonido.js, controles.js, andar.js, espigon.js, borde.js, humano.js, efoil.js, material.js, viento.js, camara.js, postura.js
+- Ofrece: `nearestSpot` (33), `PLACES` (25), `landAt` (25), `bigEl` (20), `seaOK` (7), `footOK` (6), `BIG` (5), `sailAt` (3), `bigClamp` (1), `bigCv` (1), `bigG` (1), `bigXY` (1), `closeMap` (1), `drawBig` (1), `irSitio` (1), `openMap` (1), `travel` (1)
+- Lo usan: complejo.js, andar.js, vuelco.js, moto.js, rescate.js, salvamento.js, pantalan.js, sentarse.js, barcos.js, papel.js, wake.js, kayak.js, velero.js, pesca.js, buceo.js, compartir.js, recoge.js, menus.js, futbol-mando.js, tenis.js, perros.js, voley.js, minigolf.js, basquet.js, crono.js, gruas.js, carretillas.js, carretillas-aparca.js, nave.js, varadero.js, skate.js, apnea.js, electrico.js, equipo.js, anfora.js, bots.js, rescate-partida.js, partida.js, horno.js, zodiac.js, remolques.js, arrastre.js, motocross.js, rampa.js, minimotos-carrera.js, paramotor.js, salida.js, destinos.js, aprender.js, mejoras/mapa.js, furgos.js
+- Depende de: base.js, surf.js, tierra.js, escenario.js, paseo.js, pantalan.js, iconos.js, minimapa.js, mapa-lejos.js, muelle-nuevo.js, nautico.js, estado.js, olas.js, plataformas.js, acuaticas.js, zodiac.js, moto.js, jeep.js, papel.js, policia.js, control.js, quad.js, partida.js, sala.js, velero.js, pesca.js, buceo.js, rescate.js, sonido.js, controles.js, andar.js, espigon.js, borde.js, humano.js, efoil.js, material.js, viento.js, camara.js, postura.js
 
 ## wake-pantalla.js
 
@@ -910,8 +974,8 @@ LOS KAYAKS (los pinta PIR, en velero.js): SE COGEN LOS QUE VAN REMANDO, NADANDO,
 
 EL VELERO: un Endurance 44, ketch de dos palos, copiado de las fotos (13,40 × 4,00 m; modelo en trabajo/mapa/ketch_modelo.js). Vive en el náutico, al otro lado del pantalán de la barca de wake: sale marcha atrás, iza las velas, sube hasta Canet, baja por la…
 
-- Ofrece: `KET` (17), `PIR` (5)
-- Lo usan: barcos.js, controles.js, camara.js, minimapa.js, sala.js, juego.js, viaje.js, kayak.js, fiesta.js, pesca.js, buceo.js, gente.js, recoge.js, mandos.js, apnea.js, ancla.js, equipo.js, cetaceos.js
+- Ofrece: `KET` (17), `PIR` (6)
+- Lo usan: barcos.js, controles.js, camara.js, minimapa.js, sala.js, juego.js, viaje.js, kayak.js, fiesta.js, pesca.js, buceo.js, gente.js, recoge.js, mandos.js, escuela.js, apnea.js, ancla.js, equipo.js, cetaceos.js
 - Depende de: escenario.js, tierra.js, viento.js, pantalan.js, ancla.js, estado.js, controles.js, sonido.js, humano.js, puesto.js, sala.js, material.js, jeep.js, viaje.js, barcos.js, andar.js, camara.js, moto.js, partida.js, base.js, kayak.js, rescate.js, actividades.js
 
 ## fiesta.js
@@ -932,11 +996,11 @@ LA BARCA DE PESCA: una cabinada de 5 metros como la de las fotos (casco de tingl
 
 ## pesca-tierra.js
 
-PESCAR DESDE EL ESPIGÓN: en el camino de los pescadores, en las piedras o en el dique, el botón PESCAR saca la caña, a pie. Es la misma pesca que la de la barca (pesca.js): apuntas, LANZAR, ¡CLAVAR! cuando pica y RECOGER sin que se rompa el sedal. Los peces y…
+PESCAR DESDE TIERRA: en los espigones y los muelles hay siempre gente con su caña, su cubo y su caja. Te acercas a uno y te deja la suya: con el botón naranja la coges, te pones en su sitio y él se queda al lado mirando. Al devolverla, sigue pescando. Es la…
 
-- Ofrece: `PESTI` (1)
-- Lo usan: juego.js
-- Depende de: espigon.js, escenario.js, pesca.js, tierra.js, andar.js, rescate.js, postura.js, estado.js, material.js, sonido.js, humano.js, viento.js, controles.js, surf.js, camara.js, espigon-dibujo.js, puesto.js, actividades.js
+- Ofrece: `PESTI` (3)
+- Lo usan: andar.js, controles.js, juego.js
+- Depende de: espigon.js, escenario.js, pesca.js, tierra.js, andar.js, rescate.js, postura.js, estado.js, material.js, sonido.js, humano.js, viento.js, controles.js, surf.js, camara.js, escolleras.js, espigon-dibujo.js, puesto.js, actividades.js
 
 ## fondo.js
 
@@ -966,17 +1030,25 @@ EL CENTRO DE BUCEO: el edificio del náutico, dos neumáticas abarloadas al muel
 
 LOS GRUPOS DE KITERS, donde está el material: descansan en la arena, cogen su tabla, uno les sujeta la cometa por el borde de ataque y la suelta cuando le hacen la señal, entran al agua, navegan y saltan, salen, les recogen la cometa y vuelven a sentarse. Todo…
 
-- Ofrece: `KITERS` (9)
-- Lo usan: andar.js, base.js, chicas.js, juego.js, gente.js, perros.js, venta.js, pareja.js, salida.js
+- Ofrece: `KITERS` (12)
+- Lo usan: andar.js, base.js, chicas.js, juego.js, coge-cometa.js, gente.js, perros.js, escuela.js, venta.js, pareja.js, salida.js, furgos.js
 - Depende de: escenario.js, viento.js, tierra.js, cometas.js, andar.js, base.js, humano.js, puesto.js, postura.js, estado.js, material.js, trafico.js
+
+## coge-cometa.js
+
+COGER EL MATERIAL DESDE LA COMETA (o el ala) que está en la arena, y no solo desde su tabla
+
+- Ofrece: `PRESTA` (3)
+- Lo usan: andar.js, base.js, gente.js
+- Depende de: estado.js, kiters.js, viento.js, escenario.js, base.js, cometas.js, andar.js, gente.js
 
 ## gente.js
 
 LA GENTE DEL MAR: riders de cometa, de wing, surfistas y motos de agua que andan solos por toda la costa. Su sitio sale de la hora (y del viento, que también sale de la hora): en todos los móviles de la sala se ven en el mismo punto. Los de cometa y wing van y…
 
-- Ofrece: `GMAR` (1)
-- Lo usan: pelea.js
-- Depende de: viento.js, escenario.js, kiters.js, estado.js, olas.js, tierra.js, cometas.js, material.js, sala.js, surf.js, acuaticas.js, andar.js, base.js, jeep.js, postura.js, humano.js, velero.js, pesca.js, buceo.js, moto.js, zodiac.js, pelea.js, sonido.js, trafico.js
+- Ofrece: `GMAR` (2)
+- Lo usan: pelea.js, coge-cometa.js
+- Depende de: viento.js, escenario.js, kiters.js, estado.js, olas.js, tierra.js, cometas.js, material.js, sala.js, surf.js, acuaticas.js, andar.js, base.js, jeep.js, postura.js, humano.js, velero.js, pesca.js, buceo.js, moto.js, zodiac.js, pelea.js, sonido.js, trafico.js, arnes.js, coge-cometa.js
 
 ## compartir.js
 
@@ -1016,7 +1088,7 @@ LOS MANDOS de lo que se conduce: un pulgar dirige (volante) y el otro hace cosas
 
 - Ofrece: nada
 - Lo usan: nadie
-- Depende de: escenario.js, iconos.js, controles.js, estado.js, andar.js, velero.js, pesca.js, jeep.js, motocross.js
+- Depende de: escenario.js, iconos.js, controles.js, estado.js, trepador.js, andar.js, velero.js, pesca.js, jeep.js, motocross.js
 
 ## futbol-campo.js
 
@@ -1070,8 +1142,8 @@ EL TENIS: las tres pistas que hay junto al parking (avenida.js) y la azul del co
 
 LA PLAYA DE PERROS, junto al Náutico: gente en el agua tirándoles la pelota, una pareja bañándose con el suyo, dos que se persiguen por la orilla, uno de paseo y otro tumbado con su dueña. Si te acercas a los que van sueltos, vienen a saludarte. Son inventados…
 
-- Ofrece: `PERROS` (3)
-- Lo usan: juego.js, manada.js, paseantes.js
+- Ofrece: `PERROS` (4)
+- Lo usan: juego.js, manada.js, escuela.js, paseantes.js
 - Depende de: escenario.js, tierra.js, viento.js, camara.js, humano.js, estado.js, sonido.js, kiters.js, puesto.js, postura.js, andar.js, manada.js, viaje.js
 
 ## manada.js
@@ -1081,6 +1153,14 @@ LA CHICA DE LOS PERROS, en la playa de perros (perros.js): morena, bajita y con 
 - Ofrece: `MANADA` (1)
 - Lo usan: perros.js
 - Depende de: perros.js, camara.js, estado.js, escenario.js, tierra.js, postura.js, puesto.js, voces.js, andar.js
+
+## escuela.js
+
+LA ESCUELA DE LA PLAYA DE PERROS: tres monitoras, con camiseta azul y MONITORA en la espalda, enseñan a los niños. En la arena, con las tablas, a ponerse de pie para hacer surf; en la orilla, a subirse al kayak y dar una vuelta; y más adentro, al paddle surf.…
+
+- Ofrece: `ESCUELA` (1)
+- Lo usan: juego.js
+- Depende de: perros.js, escenario.js, postura.js, andar.js, tierra.js, kiters.js, surf.js, base.js, velero.js, puesto.js, humano.js, estado.js, trafico.js
 
 ## voley.js
 
@@ -1274,13 +1354,21 @@ LA GRÚA DEL VARADERO, lo que hace: te subes, llega una lancha al foso, la coges
 - Lo usan: sala.js, juego.js
 - Depende de: varadero-modelo.js, gruas.js, viento.js, barcos.js, tierra.js, escenario.js, jeep.js, sonido.js, estado.js, sala.js, andar.js, mejoras/memoria.js, material.js, viaje.js, controles.js, humano.js, camara.js, actividades.js, motores.js
 
+## skate-figura.js
+
+EL QUE PATINA: las zapatillas (nadie va en skate descalzo) y la cabeza, que mira hacia donde va y no hacia donde apunta el pecho
+
+- Ofrece: `SKFIG` (1)
+- Lo usan: skate.js
+- Depende de: escenario.js
+
 ## skate-fisica.js
 
 EL SKATE, cómo rueda: empujar, girar, saltar, los trucos en el aire, deslizar por barandillas y bordillos, el manual y las caídas. Vale igual para ti y para los que patinan solos (skate.js): paso(k, c, dt) mueve a k según lo que pida c. También hace la tabla y…
 
 - Ofrece: `SKF` (1)
 - Lo usan: skate.js
-- Depende de: paseo.js, escenario.js, viento.js, camara.js, calles.js, jeep.js, tierra.js, coches.js, postura.js, andar.js
+- Depende de: paseo.js, escenario.js, viento.js, camara.js, calles.js, jeep.js, tierra.js, coches.js, postura.js, andar.js, tabla-fuera.js
 
 ## skate.js
 
@@ -1288,7 +1376,7 @@ EL SKATE DEL PASEO DEL PANTALÁN: hay uno escondido entre las plantas de una jar
 
 - Ofrece: `SKATE` (2)
 - Lo usan: sala.js, juego.js
-- Depende de: skate-fisica.js, escenario.js, paseo.js, iconos.js, estado.js, andar.js, viaje.js, material.js, sonido.js, controles.js, humano.js, surf.js, postura.js, viento.js, camara.js, actividades.js, puesto.js, sala.js
+- Depende de: skate-fisica.js, escenario.js, paseo.js, rueda.js, estado.js, andar.js, viaje.js, material.js, skate-figura.js, sonido.js, controles.js, humano.js, surf.js, postura.js, viento.js, camara.js, actividades.js, puesto.js, sala.js
 
 ## paseantes.js
 
@@ -1328,7 +1416,7 @@ A PULMÓN: siempre que nadas tienes BAJAR (y ya abajo, el círculo de palanca-ag
 
 - Ofrece: `APN` (10)
 - Lo usan: barcos.js, guardia.js, sala.js, juego.js, buceo.js, fusil.js, fusil-captura.js, ancla.js, anfora.js, partida.js
-- Depende de: pantalan.js, escenario.js, fondo.js, tierra.js, anfora.js, complejo.js, palanca-agua.js, estado.js, viaje.js, barcos.js, andar.js, material.js, camara.js, sonido.js, humano.js, fusil.js, fusil-captura.js, controles.js, viento.js, buceo.js, velero.js, pesca.js, jeep.js, ancla.js, sala.js, actividades.js
+- Depende de: escenario.js, pantalan.js, fondo.js, buceo.js, tierra.js, anfora.js, complejo.js, palanca-agua.js, estado.js, viaje.js, barcos.js, andar.js, material.js, camara.js, sonido.js, humano.js, fusil.js, fusil-captura.js, controles.js, viento.js, velero.js, pesca.js, jeep.js, ancla.js, sala.js, actividades.js
 
 ## fusil.js
 
@@ -1574,16 +1662,16 @@ LOS COCHES APARCADOS QUE SE PUEDEN COGER: uno de cada cinco de los que hay en la
 
 LAS MINIMOTOS, su forma: carenado de curvas con su cúpula, dorsal pegado a la chapa, colín, ruedas lisas y gordas, horquilla, motor de dos tiempos con su tubarro y chasis de tubo. Cómo se corre con ellas está en minimotos-carrera.js. Sin marcas: los dibujos…
 
-- Ofrece: `MINIMOD` (3)
-- Lo usan: motocross.js, minimotos-carrera.js, rivales.js
+- Ofrece: `MINIMOD` (4)
+- Lo usan: motocross.js, minimotos-carrera.js, rivales.js, motillo.js
 - Depende de: coches.js, formas.js, escenario.js, tierra.js
 
 ## minimotos-carrera.js
 
-LA CARRERA DE MINIMOTOS: ocho minimotos junto al furgón. Te subes, sales a la calle cortada y te coloca en la parrilla. Si hay más gente por allí, la salida espera un poco para que se apunten; luego el semáforo y tres vueltas, todos a la vez. El recorrido está…
+LA CARRERA DE MINIMOTOS: las minimotos junto al furgón. Te subes, sales a la calle cortada y te coloca en la parrilla. Si hay más gente por allí, la salida espera un poco para que se apunten; luego el semáforo y tres vueltas, todos a la vez. El recorrido está…
 
-- Ofrece: `MINI` (4)
-- Lo usan: jeep.js, sala.js, juego.js, rivales.js
+- Ofrece: `MINI` (5)
+- Lo usan: jeep.js, sala.js, juego.js, rivales.js, motillo.js
 - Depende de: minimotos-trazado.js, escenario.js, coches.js, jeep.js, minimotos-modelo.js, sala.js, andar.js, estado.js, minimotos-calles.js, rivales.js, sonido.js, viento.js, compartir.js, viaje.js
 
 ## alturas.js
@@ -1620,10 +1708,10 @@ LOS DELFINES Y EL RORCUAL COMÚN, el dibujo. El cuerpo es una sola piel redonda,
 
 ## cetaceos.js
 
-DELFINES Y RORCUAL COMÚN en la superficie: los que se ven navegando, en moto de agua, con la cometa o desde el aire. · Delante de cada playa, la de Canet y la del Puerto, va y viene una manada de delfines saltando, a unos 50 metros de la orilla: se ven desde…
+DELFINES Y RORCUAL COMÚN en la superficie: los que se ven navegando, en moto de agua, con la cometa o desde el aire. · Por todo el mar, nunca en la orilla: van en fila por unas rutas a lo largo de la costa, cada una más lejos (RUTAS), así que por cualquier…
 
-- Ofrece: `CETA` (2)
-- Lo usan: juego.js, viaje.js
+- Ofrece: `CETA` (1)
+- Lo usan: juego.js
 - Depende de: escenario.js, cetaceos-modelo.js, humano.js, sonido.js, estado.js, viento.js, jeep.js, andar.js, velero.js, pesca.js
 
 ## rivales.js
@@ -1632,15 +1720,23 @@ LOS RIVALES: corredores que lleva el juego en la carrera de minimotos (minimotos
 
 - Ofrece: `RIVAL` (4)
 - Lo usan: juego.js, crono.js, minimotos-carrera.js, drift.js
-- Depende de: escenario.js, viento.js, jeep.js, andar.js, pista.js, material.js, puesto.js, motocross-modelo.js, minimotos-modelo.js, humano.js, postura.js, minimotos-trazado.js, minimotos-carrera.js, pista-trazado.js, buggys.js, sala.js, estado.js, crono.js
+- Depende de: escenario.js, viento.js, jeep.js, andar.js, drift-pista.js, pista.js, material.js, puesto.js, motocross-modelo.js, minimotos-modelo.js, humano.js, postura.js, minimotos-trazado.js, minimotos-carrera.js, pista-trazado.js, buggys.js, sala.js, estado.js, crono.js
 
 ## salida.js
 
 EL CAMINO AL AGUA: desde que coges el material hasta que navegas va todo solo (andar.js: go, pick, launch, in, mount; y unos segundos más ya en el agua, R.leave). Mientras dura hay dos botones: CANCELAR, que lo deja todo como estaba antes de cogerlo, y AL…
 
-- Ofrece: `SALIDA` (5)
-- Lo usan: andar.js, base.js, barcos.js, inicio.js, juego.js
+- Ofrece: `SALIDA` (6)
+- Lo usan: andar.js, base.js, barcos.js, inicio.js, juego.js, pasa.js
 - Depende de: estado.js, andar.js, material.js, base.js, jeep.js, pantalan.js, inicio.js, cometas.js, kiters.js, escenario.js, humano.js, pico.js, viaje.js, camara.js, controles.js, sonido.js, iconos.js
+
+## pasa.js
+
+SALTARSE LA ANIMACIÓN: mientras el muñeco hace algo él solo (se sube a un coche, a una moto o al paramotor, empuja la moto de agua, sale a la arena y recoge la cometa, trepa al Pantalán, se coloca para la cucaña, se pone el equipo de buceo…) sale el botón…
+
+- Ofrece: `PASA` (1)
+- Lo usan: juego.js
+- Depende de: estado.js, salida.js, actividades.js, pantalan.js, andar.js, sonido.js, controles.js, iconos.js, escenario.js
 
 ## destinos.js
 
@@ -1672,7 +1768,7 @@ EL HUMO DE LAS RUEDAS de los coches de drift: bocanadas blandas que salen a ras 
 
 - Ofrece: `DRHUMO` (1)
 - Lo usan: drift.js
-- Depende de: escenario.js, viento.js, drift-pista.js
+- Depende de: escenario.js, viento.js
 
 ## drift-modelo.js
 
@@ -1687,8 +1783,16 @@ CÓMO SON LOS COCHES DE DRIFT: el coupé cuadrado de los ochenta (el 325), el co
 EL CIRCUITO DE DERRAPES, escondido en el solar entre la calle estrecha y la carretera del Puerto: una valla ciega de chapa lo rodea entero y desde fuera no se ve nada. No lleva carteles ni sale en el mapa. Se entra por la calle estrecha: la puerta corredera se…
 
 - Ofrece: `DRPISTA` (4)
-- Lo usan: andar.js, jeep.js, drift-humo.js, drift.js
-- Depende de: escenario.js, tierra.js, estado.js, andar.js, sonido.js, jeep.js
+- Lo usan: andar.js, jeep.js, rivales.js, drift.js
+- Depende de: escenario.js, estado.js, tierra.js, jeep.js, andar.js, sonido.js
+
+## drift-choque.js
+
+EL CHOQUE CON EL RIVAL DEL DRIFT: dos coches que pesan lo mismo. Se tocan por la carrocería (dos rectángulos girados), y según a cuánto y por dónde se den, cada uno se lleva su parte del empujón y del giro. Al rival lo descoloca unos palmos y él solo, con su…
+
+- Ofrece: `CHOQUE` (1)
+- Lo usan: drift.js
+- Depende de: escenario.js, jeep.js
 
 ## drift.js
 
@@ -1696,7 +1800,63 @@ LOS COCHES DE DRIFT Y SU COMPETICIÓN, en el circuito escondido (drift-pista.js)
 
 - Ofrece: `DRIFT` (3)
 - Lo usan: jeep.js, sala.js, juego.js
-- Depende de: drift-pista.js, escenario.js, cupe.js, jeep.js, drift-modelo.js, recoge.js, controles.js, drift-fisica.js, sonido.js, drift-humo.js, estado.js, rivales.js, andar.js, sala.js, viento.js
+- Depende de: drift-pista.js, escenario.js, cupe.js, jeep.js, drift-modelo.js, recoge.js, controles.js, drift-fisica.js, sonido.js, drift-humo.js, estado.js, drift-choque.js, humano.js, rivales.js, andar.js, sala.js, viento.js
+
+## motillo-modelo.js
+
+LA MOTO PEQUEÑA DE CHASIS DE CHAPA, su forma: cuadro negro de una pieza que hace de depósito, asiento largo con costuras, faro redondo, manillar alto con espejos, guardabarros y portabultos cromados, ruedas de doce pulgadas y el escape alto con su rejilla por…
+
+- Ofrece: `MOTILLOMOD` (1)
+- Lo usan: motillo.js
+- Depende de: coches.js, formas.js, escenario.js, tierra.js
+
+## motillo.js
+
+LA MOTO PEQUEÑA NEGRA (motillo-modelo.js): cuatro en el parque de las minimotos, mezcladas con ellas (y cuatro minimotos más), y otras por las calles de las dos clases, unas con alguien que las lleva y otras aparcadas. Con cualquiera se puede correr (K.mini) o…
+
+- Ofrece: nada
+- Lo usan: nadie
+- Depende de: coches.js, motillo-modelo.js, minimotos-carrera.js, minimotos-modelo.js, trafico.js
+
+## rocas.js
+
+LAS ROCAS: el monte de arenisca con sus cañones, los seis pasos y las puertas de estacas. Cada piedra es una forma distinta, cortada a golpes, y de esas mismas piedras sale la altura que pisan las ruedas y los pies (ALT): se pisa justo lo que se ve. Todo sale…
+
+- Ofrece: `ROCAS` (3)
+- Lo usan: andar.js, jeep.js, trepador.js
+- Depende de: rocas-campo.js, escenario.js, tierra.js, coches.js, formas.js
+
+## trepador-modelo.js
+
+CÓMO ES EL TODOTERRENO DE TREPAR: el moderno de cuatro puertas, cuadrado pero con todo redondeado: frente negro con los faros de aro metidos dentro y la barra blanca que los une, aletas de goma negra, paragolpes de acero, techo negro y la de repuesto colgada…
+
+- Ofrece: `TREPAMOD` (2)
+- Lo usan: escarabajo-modelo.js, trepador.js
+- Depende de: coches.js, formas.js, escenario.js, tierra.js, trepador.js
+
+## escarabajo-modelo.js
+
+EL ESCARABAJO DE TREPAR: carrocería negra de escarabajo, recortada por abajo, subida sobre ruedas enormes de barro. Brazos, manguetas y estribos morados, amortiguadores largos con el pie dorado, luz morada dentro y los dos faros redondos blancos azulados. Sin…
+
+- Ofrece: `ESCARA` (1)
+- Lo usan: trepador.js
+- Depende de: coches.js, formas.js, escenario.js, tierra.js, trepador-modelo.js, trepador.js
+
+## trepador.js
+
+TREPAR POR LAS ROCAS: los dos todoterrenos (trepador-modelo.js), el escarabajo (escarabajo-modelo.js) y cómo van por el campo de piedras (rocas.js). Dentro del campo llevan la REDUCTORA: van a paso de persona, con mucha fuerza, y sin gas se quedan clavados en…
+
+- Ofrece: `TREPA` (8)
+- Lo usan: andar.js, jeep.js, controles.js, camara.js, juego.js, mandos.js, trepador-modelo.js, escarabajo-modelo.js
+- Depende de: trepador-modelo.js, escarabajo-modelo.js, escenario.js, espigon.js, rocas.js, andar.js, jeep.js, viento.js, escolleras.js, acequia.js, estado.js, sonido.js, humano.js, iconos.js, camara.js, rocas-campo.js, controles.js
+
+## bajar.js
+
+BAJAR, SIEMPRE ARRIBA A LA IZQUIERDA, debajo del nombre del sitio y de la velocidad: en los coches, las motos, los barcos y todo lo demás. El dibujo lo coloca menus.css; aquí se mide dónde acaba lo de arriba (--baja) y se marca cuándo el botón es de bajarse…
+
+- Ofrece: nada
+- Lo usan: nadie
+- Depende de: escenario.js
 
 ## mejoras/graficos.js
 
@@ -1841,6 +2001,22 @@ Enciende los gráficos nuevos al terminar de cargar los archivos, antes de la pr
 - Ofrece: nada
 - Lo usan: nadie
 - Depende de: mejoras/graficos.js
+
+## furgos-chapa.js
+
+LAS CARROCERÍAS DE LAS FURGONETAS DE SURF: de la clásica redonda a la camper moderna. Cada una es una pila de anillos con las esquinas, el morro y el techo curvos, y encima lleva pintados sus costados (el dibujo lo hace APARCA.hoja). Inventadas, sin marcas.…
+
+- Ofrece: `FURGOCHAPA` (1)
+- Lo usan: furgos.js
+- Depende de: aparcamiento.js, escenario.js
+
+## furgos.js
+
+LAS FURGONETAS DE SURF: cinco, cada una de un tipo, en el aparcamiento de la travesía, junto a la del surfista (rotondas.js), y su gente preparando las tablas: encerándolas en los caballetes o de rodillas, y rascándoles la cera vieja. Nadie habla ni te mira:…
+
+- Ofrece: `FURGOS` (1)
+- Lo usan: juego.js
+- Depende de: aparcamiento.js, escenario.js, furgos-chapa.js, tierra.js, calles.js, postura.js, puesto.js, kiters.js, material.js, viaje.js
 
 ## arranque.js
 

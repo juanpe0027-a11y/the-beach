@@ -191,6 +191,6 @@ const KITERS = (() => {
     if (f.label) TR.rotulo(f, Y.x, f.inn.position.y + 2.1, Y.z, dt);
   }
   const dice = l => { if (Y.f) TR.habla(Y.f, l); }, senal = v => { Y.pul = v; };
-  return { G, ET, T0, P, OF, NAV, lista, lugar, vuelta, viento, cuerpo, EL, ELLA, GORDITO, ALTO, AMIGO, sitio, modelo, pose, pulgar, llama, listo, suelta, dice, senal, tick, Y, sitios: () => G.flatMap(g => g.K.map(([x, z]) => ({ x, z }))) };
+  return { G, barra, ET, T0, P, OF, NAV, lista, lugar, vuelta, viento, cuerpo, EL, ELLA, GORDITO, ALTO, AMIGO, sitio, modelo, pose, pulgar, llama, listo, suelta, dice, senal, tick, Y, sitios: () => G.flatMap(g => g.K.map(([x, z]) => ({ x, z }))) };
 })();
 window.__KTR = KITERS;

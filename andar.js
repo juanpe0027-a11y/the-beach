@@ -23,7 +23,7 @@ function canWalk(x, z, trepa) {
   return !(WK.ph === 'free' && (enAuto(x, z, 0.15) || psSolid(x, z) || window.__TR && TR.solido(x, z) || TERRAZA.solido(x, z)));
 }
 // un paso en la dirección a: si hay algo delante, resbala por el lado
-const escalon = (x, z) => (groundC(x, z) === G_.ROCK || ESPIGON.pasa(x, z)) && PISA(x, z) - R.y > (groundC(x, z) === G_.ROCK && ESPIGON.piedra(x, z) > -5 ? 1 : 0.66);   // demasiado alto para subirlo andando: hay que trepar (salto-pie.js)
+const escalon = (x, z) => window.__ROC && ROCAS.cerca(x, z) && groundH(x, z) - R.y > 0.75 || (groundC(x, z) === G_.ROCK || ESPIGON.pasa(x, z)) && PISA(x, z) - R.y > (groundC(x, z) === G_.ROCK && ESPIGON.piedra(x, z) > -5 ? 1 : 0.66);   // demasiado alto para subirlo andando: hay que trepar (salto-pie.js)
 function stepTo(a, d) {
   for (const k of [0, 0.5, -0.5, 1.0, -1.0, 1.45, -1.45]) { const x = R.x + Math.cos(a + k) * d, z = R.z + Math.sin(a + k) * d; if (canWalk(x, z, true) && !escalon(x, z) || !canWalk(R.x, R.z, true)) { R.x = x; R.z = z; WK.stuck = 0; return a + k; } }
   WK.stuck += 1; return a;
@@ -51,7 +51,7 @@ function beginBeach() {
   setPh('glide'); sfxSplash(0.35); say('A LA ARENA', 'info', 1.4);
 }
 // ---- volver al agua: ir hasta el material y recogerlo
-function beginBack() { if (WK.ph !== 'free') return; if (!SALIDA.hay()) SALIDA.guarda(); setPh('go'); WK.stuck = 0; say('A NAVEGAR', 'info', 1.2); }
+function beginBack() { if (WK.ph !== 'free') return; if (!SALIDA.hay()) SALIDA.guarda(); setPh('go'); WK.plazo = PRESTA.plazo(); WK.stuck = 0; say('A NAVEGAR', 'info', 1.2); }
 // dejarlo todo como navegando (al irse al menú, a las olas, mar adentro…)
 function walkOff() { if (!WK.ph && R.state !== 'walk') return; if (PL.on) pierQuit(); equip(); R.state = 'ride'; WK.ph = null; WK.kg = 0; WK.mix = 0; WK.bar = 'hand'; WK.grace = 0; boardGroup.position.set(0, 0, 0); boardGroup.quaternion.identity(); R.toShore = false; KITE.qSave = null; CAM.off = CAM.lookOff = null; carReset(); }
 
@@ -168,13 +168,13 @@ function updateWalk(dt, S) {
     if (m > 0.12) { dir = WK.cy + Math.atan2(ix, iy) + MAREO.gira * 0.85; const run = k.ShiftLeft || k.ShiftRight || IN.btn.corre || IN.btn.jump && !near && !item && !((col || WK.obj) && !WK.press) || m > 0.97 && IN.L.on && WK.push > 1.2; want = run ? 4.3 : 0.5 + 1.25 * m; WK.push = m > 0.97 ? (WK.push || 0) + dt : 0; if (WK.camT > 1.2) WK.cy += angDiff(WK.cy, dir) * clamp(dt * 0.9, 0, 1) * (Math.abs(angDiff(WK.cy, dir)) < 2.2 ? smooth(0.22, 0.6, Math.abs(ix)) : 0); }
     const deep = PISA(R.x, R.z); if (deep < -0.15) want *= 0.62;   // por el agua se anda más despacio
     if (want > 0.3 && deep < -0.55 && !marAt(R.x, R.z)) { const x = R.x + Math.cos(dir) * 0.7, z = R.z + Math.sin(dir) * 0.7; if (PISA(x, z) < -0.78 && NAD.agua(x, z)) { NAD.entra(R.x, R.z, dir, 'A NADAR', 0); return; } }   // donde cubre, nada
-    const sube = !!(IN.btn.exit || k.Enter), se = sube && !WK.pe && WK.t > 0.25; WK.pe = sube; if (se) { if (WK.ps) { SH.empieza(WK.ps); return; } if (WK.ns) { beginSled(WK.ns); return; } if (WK.ky) { KAY.coge(WK.ky); return; } if (car) { beginCar(); WK.press = true; return; } if (window.__VAL && VALLAS.salta()) return; if (window.__CUC && CUCANA.pulsa() || window.__MUR && MURO.pulsa()) return; if (window.__BRI && BRINCO.pulsa()) return; }   // el botón naranja: subir, o saltar la valla
+    const sube = !!(IN.btn.exit || k.Enter), se = sube && !WK.pe && WK.t > 0.25; WK.pe = sube; if (se) { if (WK.ps) { SH.empieza(WK.ps); return; } if (WK.ns) { beginSled(WK.ns); return; } if (WK.ky) { KAY.coge(WK.ky); return; } if (car) { beginCar(); WK.press = true; return; } if (window.__VAL && VALLAS.salta()) return; if (window.__CUC && CUCANA.pulsa() || window.__MUR && MURO.pulsa() || window.__PTI && PESTI.coge()) return; if (window.__BRI && BRINCO.pulsa()) return; }   // el botón naranja: subir, o saltar la valla
     const act = IN.btn.jump || k.Enter; if (act && !WK.press) { if (near) { beginBack(); fija(null); WK.pe = true; } else if (item) takeItem(item); else if (col) VID.actua(col); else if (WK.obj) VID.coge(WK.obj); } WK.press = act; if (WK.sl > 0) want = 0; if (WK.gp > 0.5) want = Math.min(want, 0.6);
   } else if (WK.ph === 'go') {
     if (kite && t <= dt * 1.5 && window.__KTR) KITERS.llama(WK.ks.p);
     const G = WK.gear, c = Math.cos(G.a - 0.5), s = Math.sin(G.a - 0.5), gx = G.x - c * 0.55 - s * 0.35, gz = G.z - s * 0.55 + c * 0.35, d = Math.hypot(gx - R.x, gz - R.z);
-    if (d < 0.2 || t > 4) WK.arr = true;
-    if (WK.arr) { dir = Math.atan2(G.z - R.z, G.x - R.x); if (Math.abs(angDiff(R.h, dir)) < 0.25 || t > 9) { WK.arr = false; setPh('pick'); } }
+    if (d < 0.2 || t > (WK.plazo || 4)) WK.arr = true;
+    if (WK.arr) { dir = Math.atan2(G.z - R.z, G.x - R.x); if (Math.abs(angDiff(R.h, dir)) < 0.25 || t > 5 + (WK.plazo || 4)) { WK.arr = false; setPh('pick'); } }
     else { dir = Math.atan2(gz - R.z, gx - R.x); want = Math.min(3.4, d * 2.5 + 0.25); turn = 9; }
   } else if (WK.ph === 'pick') {
     WK.cr = Math.sin(Math.PI * clamp(t / 1.6, 0, 1)); if (t > 0.6 && WK.bar === 'ground') { if (!kite) { moveGear('bd', boardGroup, 'hand', 0.7); moveGear('wg', handObj(), 'hand', 0.8); } WK.bar = 'hand'; }   // con la cometa, primero la barra
@@ -316,9 +316,9 @@ function camWalk(dt) {
   const tx = R.x, ty = F && F.ojos ? F.ojos() : R.y + (kp ? 2 : 1.42) - WK.cr * 0.4, tz = R.z, c = Math.cos(WK.cp), dx = -Math.cos(WK.cy) * c, dy = Math.sin(WK.cp), dz = -Math.sin(WK.cy) * c;
   let L = WK.cd; for (let s = 0.6; s < L; s += 0.25) if (groundC(tx + dx * s, tz + dz * s) === G_.BUILD && !(F && F.sobre && F.sobre()) || window.__DRF && DRPISTA.corta(tx, tz, tx + dx * s, tz + dz * s)) { L = Math.max(1, s - 0.6); break; }   // no se mete en los edificios
   if (!(WK.cl > 0) || !WK.look) WK.cl = L; L = WK.cl = Math.min(WK.cd, lerp(WK.cl, L, amort(dt, L < WK.cl ? 11 : 2.2)));   // se acerca deprisa y se separa despacio, sin saltos
-  const px = tx + dx * L, pz = tz + dz * L, py = Math.max(ty + dy * L, Math.max(groundH(px, pz), F && actTexto(F.camAgua) ? surfaceH(px, pz, GAME.t) + 0.35 : 0) + 0.45, PL.on ? pierCamMin(px, pz) : -9), kc = auto ? 3 : WK.t < 1.2 ? 4 : 14; WK.ck = kc < (WK.ck || 14) ? kc : lerp(WK.ck || kc, kc, amort(dt, 2.5)); const k = amort(dt, WK.ck);
+  const px = tx + dx * L, pz = tz + dz * L, py = Math.max(ty + dy * L, Math.max(groundH(px, pz), F && actTexto(F.camAgua) ? surfaceH(px, pz, GAME.t) + 0.35 : 0) + 0.45, PL.on ? pierCamMin(px, pz) : -9), M_ = window.__TRE && inCar() && CAR.K.roca ? TREPA.mira(tx, ty, tz, px, py, pz) : null, pt = window.__DRF ? DRPISTA.techo(px, pz, py) : py, kc = auto ? 3 : WK.t < 1.2 ? 4 : 14; WK.ck = kc < (WK.ck || 14) ? kc : lerp(WK.ck || kc, kc, amort(dt, 2.5)); const k = amort(dt, WK.ck);
   engancha(R.x, R.z, camera.position, WK.look);
-  CAM.pos.copy(camera.position).lerp(wkT.a.set(px, py, pz), k); WK.look = (WK.look || V3(tx, ty, tz)).lerp(wkT.b.set(tx, ty, tz), amort(dt, auto ? 5 : 16));
+  CAM.pos.copy(camera.position).lerp(M_ ? wkT.a.set(...M_) : wkT.a.set(px, pt, pz), k); WK.look = (WK.look || V3(tx, ty, tz)).lerp(wkT.b.set(tx, ty, tz), amort(dt, auto ? 5 : 16));
   if (WK.look.distanceTo(wkT.b) > 30) { WK.look.copy(wkT.b); CAM.pos.set(px, py, pz); }
   camera.position.copy(CAM.pos); camera.lookAt(WK.look);
 }
