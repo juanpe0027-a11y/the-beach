@@ -1,6 +1,6 @@
 'use strict';
 // =====================================================================================
-//  LA CARRERA DE MINIMOTOS: ocho minimotos junto al furgón. Te subes, sales a la calle cortada y te coloca en la parrilla. Si hay más gente por
+//  LA CARRERA DE MINIMOTOS: las minimotos junto al furgón. Te subes, sales a la calle cortada y te coloca en la parrilla. Si hay más gente por
 //  allí, la salida espera un poco para que se apunten; luego el semáforo y tres vueltas, todos a la vez. El recorrido está en minimotos-trazado.js.
 //  Se puede correr también contra los que lleva el juego (rivales.js): salen delante, y los elige quien abre la carrera.
 //  En la sala: st.mr = [fase, número de carrera, metros recorridos, décimas, hueco de la parrilla, mejor vuelta, cuántos rivales]. En la parrilla (fase 1) las
@@ -24,16 +24,22 @@ const MINI = (() => {
   const COL = [0xd8261c, 0x1f55d6, 0xf2c21a, 0x2a8f5a, 0xe0e2e4, 0x23262a, 0xe4571b, 0x7a3fb0];
   const DIB = [0xf6f5f0, 0xf2c21a, 0x17191b, 0xf6f5f0, 0xd8261c, 0xe4571b, 0x17191b, 0xf6f5f0], NUM = [27, 7, 10, 46, 21, 13, 5, 33];
     // sus dibujos y sus dorsales
-  const L = COL.map((col, i) => {
-    const [x, z] = PQ.en(0.9 + i * 1.12, 5.9), home = { x, z, h: PQ.h + Math.PI * 0.72 }, c = mkCar({ ...home }, K);
-    Object.assign(c, { home, m: MINIMOD.haz(col, DIB[i], NUM[i]), lean: -0.13, y: groundH(x, z), sola: 0, hv: home.h });
+  // los sitios del parque, en el orden de L: las ocho de siempre y, detrás, las de motillo.js. Así quedan mezcladas las dos clases
+  const PARQUE = [[0.3, 6], [1.5, 6], [3.9, 6], [5.1, 6], [7.5, 6], [8.7, 6], [-8.4, 6.2], [-5.6, 6.2], [2.7, 6.1], [6.3, 6.1], [-9.8, 6.4], [-7, 6.4],
+    [5.4, 8.2], [6.6, 8.2], [7.8, 8.2], [9, 8.2]];
+  const L = [];
+  function aparca(K_, m) {
+    const [x, z] = PQ.en(...PARQUE[L.length]), home = { x, z, h: PQ.h + Math.PI * 0.53 }, c = mkCar({ ...home }, K_);
+    Object.assign(c, { home, m, lean: -0.13, y: groundH(x, z), sola: 0, hv: home.h });
     CARS.push(c);
+    L.push(c);
     const C = CAR;
     CAR = c;
     settleCar(-1);
     CAR = C;
     return c;
-  });
+  }
+  COL.forEach((col, i) => aparca(K, MINIMOD.haz(col, DIB[i], NUM[i])));
   const furgon = (() => {   // el furgón que las trae, con las puertas de atrás hacia las motos. Lo que choca, en aparcamiento.js
     const m = COCHES.haz('quince', 0xf1f0ea), [x, z] = PQ.en(4.6, 11.6);
     m.g.position.set(x, groundH(x, z), z);
@@ -124,10 +130,12 @@ const MINI = (() => {
         S.n = suya(jefe)[1];
         if (Math.abs(falta(jefe) - S.q) > 0.35) S.q = falta(jefe);
       } else if (!jefe && S.q > 5 && E.length && !porAhi()) S.q = 5;   // ya están todos
-      const caben = 7 - E.length, dueño = jefe || E.find(id => id < NET.id);
-      if (RIVAL.elige('mini', caben, dueño ? suyos(dueño) : null)) S.q = Math.max(S.q, 5);
-      S.nb = dueño ? suyos(dueño) : RIVAL.cuantos('mini', caben);
-      if (hueco(E) !== S.h) coloca(hueco(E));
+      if (S.q > 0.3) {   // al final ya no se toca: quien arranca una pizca antes deja de contar como que espera, y le quitarías el hueco
+        const caben = 7 - E.length, dueño = jefe || E.find(id => id < NET.id);
+        if (RIVAL.elige('mini', caben, dueño ? suyos(dueño) : null)) S.q = Math.max(S.q, 5);
+        S.nb = dueño ? suyos(dueño) : RIVAL.cuantos('mini', caben);
+        if (hueco(E) !== S.h) coloca(hueco(E));
+      }
       Object.assign(CAR, { x: S.x, z: S.z, h: S.r, vh: S.r, v: 0 });
       const n = Math.floor(3.6 - S.q);
       if (S.q > 3.7) msg(E.length ? `SOIS ${E.length + 1} · SALIDA EN ${Math.ceil(S.q)}` : `SALIDA EN ${Math.ceil(S.q)}`, 0.5);
@@ -258,7 +266,7 @@ const MINI = (() => {
     c.reb = lerp(c.reb || 0, m, clamp(dt * (m > (c.reb || 0) ? 2.2 : 1.1), 0, 1));
   }
   function tope(c) {
-    const p = pista(c), vm = K.vm[0] * (1 + REBUFO * (c.reb || 0));
+    const p = pista(c), vm = c.K.vm[0] * (1 + REBUFO * (c.reb || 0));
     if (!p || Math.abs(p[2]) > 1.1) return vm;
     let v = vm;
     for (let m = 0; m < 26; m += 2) {
@@ -276,7 +284,7 @@ const MINI = (() => {
       const va = c.who || mia(c) && WK.ph === 'drive', g = dt > 0 ? angDiff(c.hv, c.h) / dt : 0;
       c.hv = c.h;
       c.gi = lerp(c.gi || 0, va ? clamp(g, -4, 4) : 0, clamp(dt * 9, 0, 1));
-      c.lean = lerp(c.lean, va ? clamp(Math.atan((Math.abs(c.v) * c.gi) / 9.8) * 1.05, -TUMBA, TUMBA) : -0.13, clamp(dt * 8, 0, 1));
+      c.lean = lerp(c.lean, va ? clamp(Math.atan((Math.abs(c.v) * c.gi) / 9.8) * 1.05, -(c.K.tumba || TUMBA), c.K.tumba || TUMBA) : -0.13, clamp(dt * 8, 0, 1));
       const d = Math.hypot(c.x - camera.position.x, c.z - camera.position.z);
       c.m.g.visible = d < (NM ? 150 : 260) || mia(c);
       if (mia(c) || c.who) {
@@ -308,7 +316,7 @@ const MINI = (() => {
   const net = () => (S.f ? [S.f, S.n, Math.round(S.pr), Math.round((S.f === 1 ? Math.max(0, S.q) : S.f === 3 ? S.tot : S.t) * 10), S.h,
     Math.round(MEJOR.vuelta * 10), S.nb] : null);
   const riv = () => (S.f ? [S.n, S.nb, S.f === 1 ? 0 : S.f === 2 ? S.t : S.tot + S.t] : null);   // para mover a los rivales
-  return { riv, S, K, L, tick, net, para, guia, giro, tope, rebufo, pista, mejor: () => MEJOR };
+  return { riv, S, K, L, aparca, tick, net, para, guia, giro, tope, rebufo, pista, mejor: () => MEJOR };
 })();
 window.__MIN = MINI;
 PLACES.push(['Carrera de minimotos', ...MCIR.PQ.en(3.4, 8.3), MCIR.PQ.h + Math.PI / 2]);

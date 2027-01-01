@@ -398,7 +398,7 @@ function rackTarget(P, Q) { const kite = GAME.mode !== 'wing'; P.set(GAME.mode =
 // la ficha de conducir (actividades.js): coches, quads y motos. Subirse, sentarse y bajarse siguen en updateJeep
 ACT.drive = {
   paso: updateJeep, pon: placeDriver,
-  cam: () => (CAR.K.para ? 8.5 + 8 * PARA.de(CAR).k - Math.abs(CAR.v) * 0.12 : CAR.K.ski ? 6.6 : CAR.K.mini ? 4.4 : CAR.K.quad ? 5.4 : 7.4) + (window.__REM && REM.lleva(CAR) ? 4.5 : 0) + Math.abs(CAR.v) * 0.12 + (CAR.K.cross && MOTOX.volando(CAR) ? 1.6 : 0),   // saltando, más lejos
+  cam: () => (CAR.K.para ? 8.5 + 8 * PARA.de(CAR).k - Math.abs(CAR.v) * 0.12 : CAR.K.ski ? 6.6 : CAR.K.mini ? CAR.K.cam || 4.4 : CAR.K.quad ? 5.4 : 7.4) + (window.__REM && REM.lleva(CAR) ? 4.5 : 0) + Math.abs(CAR.v) * 0.12 + (CAR.K.cross && MOTOX.volando(CAR) ? 1.6 : 0),   // saltando, más lejos
   ojos: () => R.y + 1.85 - WK.cr * 0.4,
   sobre: () => PARA.enAire(CAR),   // volando, la cámara puede estar encima de un edificio
   camAgua: () => CAR.K.ski, mando: 'GIRAR', bajar: () => (CAR.K.para && PARA.enAire(CAR) ? '' : 'BAJAR'), musica: () => PL.on && PL.moto ? 'moto' : musCoche(),

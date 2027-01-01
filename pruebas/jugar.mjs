@@ -520,6 +520,36 @@ async function motos() {
   await salta(true, 0.95); await hasta(`WK.ph==='free'`, 3000);
   await espera(1800); await js(`CAR=MOTOX.L[0];landAt(...nearestSpot(CAR.x+1.6,CAR.z+1,canWalk,9));beginCar()`); di(await hasta(`WK.ph==='drive'&&!CAR.mx.tum`, 15000), 'la levanta y vuelve a subirse'); await js(`CAR.v=0;setPh('free')`);
 }
+// la moto negra: se coge en el parque con el botón y sirve para correr; los rivales van mezclados; por la calle se coge la aparcada y la que va circulando
+async function negras() {
+  const boton = async () => { await js('IN.btn.exit=true'); await espera(160); await js('IN.btn.exit=false'); };
+  const junto = q => js(`setPh('free');R.state='walk';{const c=${q};CAR=c;const [x,z]=carPt(-.2,.8);landAt(x,z,c.h-Math.PI/2)}`), sube = 'WK.ph==="drive"&&CAR.K===MOTILLO.K';
+  di(await js('return MOTILLO.L.length===4&&MINI.L.length===16&&MINI.L.every(c=>(CAR=c,[-1,1].some(s=>canWalk(...carPt(-.1,s*.62)))))'), 'cuatro motos negras entre doce minimotos, y se llega a todas');
+  await junto('MOTILLO.L[2]'); await espera(2500); await boton();
+  di(await hasta(sube + '&&CAR===MOTILLO.L[2]', 9000), 'se coge una negra del parque', await js('return [WK.ph,CAR.K.n].join()'));
+  await js(`{const p=MCIR.punto(6);Object.assign(CAR,{x:p[0],z:p[1],h:p[2],vh:p[2],v:0})}MINI.S.fresco=true`);
+  di(await hasta('MINI.S.f===1', 3000), 'con ella, a la parrilla'); await js('MINI.S.q=Math.min(MINI.S.q,4)');
+  di(await hasta('MINI.S.f===2', 9000), 'y corre'); await js(PILOTO); await juega(5000);
+  di(await js(`const B=RIVAL.mini.S.B;return CAR.v>7&&B.some(b=>b.c&&b.c.K===MOTILLO.K)&&B.some(b=>b.c&&b.c.K===MINI.K)&&B.every(b=>b.c!==CAR)`),
+    'los rivales llevan de las dos clases', await js('return [CAR.v.toFixed(1),RIVAL.mini.S.B.map(b=>b.c&&b.c.K.n)].join()'));
+  await js('clearInterval(__pil);IN.btn.gas=IN.btn.jump=false;IN.L.x=0;CAR.v=0;MINI.para()');
+  for (const [q, n] of [[5, 'aparcada'], [0, 'que va circulando']]) {
+    if (q) await junto(`MOTILLO.CALLE[${q}]`);
+    else await js(`setPh('free');R.state='walk';{const c=MOTILLO.CALLE[0],r=c.ruta,p=TR.en(r,Date.now()/1000+c.fase*r.T+4);landAt(p[0]-Math.sin(p[2])*1.6,p[1]+Math.cos(p[2])*1.6,p[2])}`);
+    if (!q) await hasta('Math.hypot(MOTILLO.CALLE[0].x-R.x,MOTILLO.CALLE[0].z-R.z)<2.6', 9000);
+    if (q) await espera(500);
+    for (let i = 0; !q && i < 3; i++) {   // te pones en su camino, para al verte y se la quitas
+      await js(`{const c=MOTILLO.CALLE[0],p=TR.en(c.ruta,c.tt+1.4);R.x=p[0];R.z=p[1]}`);
+      if (await hasta('MOTILLO.CALLE[0].v<.3&&Math.hypot(MOTILLO.CALLE[0].x-R.x,MOTILLO.CALLE[0].z-R.z)<4', 4000)) break;
+    }
+    if (!q) await js('{const c=CAR=MOTILLO.CALLE[0],[x,z]=carPt(-.2,-.9);R.x=x;R.z=z}');
+    await boton();
+    di(await hasta(sube + `&&CAR===MOTILLO.CALLE[${q}]`, 11000), 'se coge la ' + n, await js(`const c=MOTILLO.CALLE[${q}];return [WK.ph,CARS.indexOf(CAR),c.onT,c.v,c.x-R.x,c.z-R.z,R.state].join()`));
+    await js('IN.btn.gas=true;window.__p=[CAR.x,CAR.z]'); await juega(2000);
+    di(await js('IN.btn.gas=false;return Math.hypot(CAR.x-__p[0],CAR.z-__p[1])>3'), 'y anda', await js('return CAR.v.toFixed(1)'));
+    await js('CAR.v=0');
+  }
+}
 // las minimotos: la parrilla, el semáforo, un trozo de carrera conduciendo solo, la rodilla, la meta, las calles cortadas y el caballito con el dedo
 const enMini = (i, s, v = 0) => `setPh('free');R.state='walk';{const c=MINI.L[${i}],p=MCIR.punto(${s});
   Object.assign(c,{x:p[0],z:p[1],h:p[2],vh:p[2],v:${v},used:true,seat:1,off:false,hb:0,sal:null,ap:null,rx:0,rzz:0});CAR=c;settleCar(-1);setPh('drive')}`;
@@ -547,7 +577,7 @@ async function minis() {
   await js(`clearInterval(__pil);IN.btn.gas=IN.btn.jump=false;IN.L.x=0;MINI.para()`);
   await juega(400); di(await js(`return !RIVAL.mini.S.on&&MINI.L.slice(1).every(c=>Math.hypot(c.m.g.position.x-c.x,c.m.g.position.z-c.z)<.2)`), 'al acabar, sus motos vuelven al parque');
   // el rebufo: detrás de otra moto corre un poco más que sola; al lado, no
-  await js(`window.__rb=l=>{const c={x:0,z:0,h:0,v:14,reb:0},o=MINI.L[5],g={x:o.x,z:o.z,v:o.v,who:o.who},f=WK.ph;WK.ph='drive';
+  await js(`window.__rb=l=>{const c={K:MINI.K,x:0,z:0,h:0,v:14,reb:0},o=MINI.L[5],g={x:o.x,z:o.z,v:o.v,who:o.who},f=WK.ph;WK.ph='drive';
     Object.assign(o,{x:4,z:l,v:14,who:'yo'});for(let i=0;i<120;i++)MINI.rebufo(c,1/60);Object.assign(o,g);WK.ph=f;return[c.reb,MINI.tope(c)]}`);
   const [r1, r2] = await js('return[__rb(0),__rb(3)]');
   di(r1[0] > 0.9 && r2[0] < 0.05 && r1[1] > r2[1] + 1 && r1[1] < r2[1] + 1.8, 'el rebufo da un poco más de velocidad', JSON.stringify([r1, r2]));
@@ -914,7 +944,7 @@ async function escuela() {
     await js(`CAR.v=0;setPh('free')`); await espera(300);
   }
 }
-const TROZOS = { escuela, drift, nave, espigon, paramotor, muelle, mandos, minis, buggys, motos, padel, pico, vuelve, puerto };
+const TROZOS = { escuela, drift, nave, espigon, paramotor, muelle, mandos, minis, negras, buggys, motos, padel, pico, vuelve, puerto };
 return empieza();
 }
 async function mitades() {

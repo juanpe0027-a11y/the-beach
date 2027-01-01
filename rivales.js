@@ -90,14 +90,14 @@ const RIVAL = (() => {
     const ocupada = c => !!c.who || CAR === c && (inCar() || /pass|steal|geton/.test(WK.ph)) || !!(c.used && Math.abs(c.v) > 0.3);
     function reparte() {
       for (const b of S.B) if (b.c && ocupada(b.c)) b.c = null;
-      for (const b of S.B) if (!b.c) b.c = [...o.L].reverse().find(c => !ocupada(c) && !S.B.some(q => q.c === c)) || null;
+      for (const b of S.B) if (!b.c) b.c = (o.orden ? o.orden(o.L) : [...o.L].reverse()).find(c => !ocupada(c) && !S.B.some(q => q.c === c)) || null;
     }
     const X = V3(), Y = V3(), Z = V3(), yo = { s: 0, d: 0, va: false };
     function pon(t, dt, gt) {   // t: segundos desde el semáforo
       S.t = t;
       if (!S.on) return;
       reparte();
-      const { ax, tk } = o.K, p0 = CAR.K && (CAR.K === o.K || o.L.includes(CAR)) && WK.ph === 'drive' ? C.donde(CAR.x, CAR.z) : null;
+      const p0 = CAR.K && (CAR.K === o.K || o.L.includes(CAR)) && WK.ph === 'drive' ? C.donde(CAR.x, CAR.z) : null;
       S.B.forEach((b, i) => {
         const [s, d0, v, vd] = lee(b, t), c = b.c, f = figura(o, i);
         if (!c) {
@@ -119,6 +119,7 @@ const RIVAL = (() => {
           [x, z, h] = o.golpea ? o.golpea(b, x0, z0, h0, hr, v, d, dt) : [x0, z0, h0],
           D = Math.hypot(x - camera.position.x, z - camera.position.z);
         const ve = D < (FLOJO ? 90 : NM ? 150 : 280), g = c.m.g;
+        const { ax, tk } = c.K;   // en las minimotos hay de dos clases (motillo.js)
         g.visible = ve;
         Object.assign(b, { x, z, h, v, s, cz });
         if (o.humo && ve) o.humo(b, x, z, dt);
@@ -149,7 +150,7 @@ const RIVAL = (() => {
         Y.crossVectors(Z, X).normalize();
         Z.crossVectors(X, Y);
         b.q.slerp(basisQ(X, Y, Z), dt > 0 ? clamp(dt * 13, 0, 1) : 1);
-        b.spin += v * dt / o.K.r;
+        b.spin += v * dt / c.K.r;
         g.position.set(x, b.y, z);
         g.quaternion.copy(b.q);
         const st = clamp(k * (o.K.bike ? 0.7 : 2.4) - cz * 0.95, cz ? -0.6 : -0.4, cz ? 0.6 : 0.4);
@@ -185,15 +186,15 @@ const RIVAL = (() => {
     return L[i] = f;
   }
   function monta(o, f, b, st, t, D) {
-    f.inn.position.set(...o.K.seat).applyQuaternion(b.q).add(b.c.m.g.position);
+    f.inn.position.set(...b.c.K.seat).applyQuaternion(b.q).add(b.c.m.g.position);
     f.inn.quaternion.copy(b.q);
     f.salto = (f.salto || 0) + 1;
     if (D > 30 && f.salto % 3) return;   // de lejos, la postura se rehace menos veces
     f.inn.updateMatrixWorld(true);
     const C = CAR;
-    CAR = Object.assign(falso, { v: b.v, st, q: b.q, K: o.K, lean: b.lean });
+    CAR = Object.assign(falso, { v: b.v, st, q: b.q, K: b.c.K, lean: b.lean });
     try {
-      poseSeat(st, t, o.K.quad, falso);
+      poseSeat(st, t, b.c.K.quad, falso);
     } finally {
       CAR = C;
     }
@@ -256,6 +257,10 @@ const RIVAL = (() => {
   //  LAS DOS CARRERAS. fuente(): la mía o, si no corro, la de quien esté corriendo por allí
   // =====================================================================================
   const mini = carrera({ k: 'mini', C: MCIR, L: MINI.L, K: MINI.K, vueltas: 3, vm: 17, ag: 13 * 0.7, ac: 5.4, fr: 6, largo: 1.5, ancho: 0.85,
+    orden: L => {   // una moto negra, una minimoto, y así, para que corran mezcladas
+      const A = L.filter(c => c.K !== MINI.K).reverse(), B = L.filter(c => c.K === MINI.K).reverse();
+      return B.flatMap((c, i) => (A[i] ? [A[i], c] : [c]));
+    },
     sale: i => [-(2.3 + i * 2.2), i % 2 ? 1.2 : -1.2] });
   const bug = carrera({ k: 'bug', C: TRAZO, L: BUGGYS.L, K: BUGGYS.L[0].K, vueltas: 3, vm: 16.5, ag: 9, ac: 7, fr: 7, largo: 3.6, ancho: 2, salta: true,
     sale: i => [[9, -2.2], [9, 2.2], [15, -2.2]][i],
