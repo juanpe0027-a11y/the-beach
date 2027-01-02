@@ -43,6 +43,23 @@ const CASAS = (() => {
     tapa(P);
   }
   const O = { B, TV, TI, dentro, tapa };
+  O.cuantos = () => { let n = 0; for (let q = 0; q < O.B.length; n++) q += 2 + O.B[q] * 2; return n; };
+  O.une = (E, n0) => {   // más casas con sus tejados, desde el número n0 (casas-puerto.js)
+    const M = i16(E.b), r = u32(E.tq), iv = O.TV.length / 3, it = O.TI.length;
+    O.B = junta(Int16Array, O.B, M);
+    O.TV = junta(Int16Array, O.TV, i16(E.tv));
+    O.TI = junta(Uint32Array, O.TI, u32(E.ti).map(i => i + iv));
+    for (let i = 0, a = 0; i < r.length; i += 4) {
+      URB.roof.set(n0 + r[i], { a: it + a * 3, b: it + r[i + 1] * 3, c: [r[i + 2] & 255, r[i + 2] >> 8 & 255, r[i + 3]].map(v => v / 255) });
+      a = r[i + 1];
+    }
+    for (let k = 0; k < M.length;) {
+      const n = M[k], P = [];
+      k += 2;
+      for (let i = 0; i < n; i++) P.push([M[k++] / 10, M[k++] / 10]);
+      tapa(P);
+    }
+  };
   O.mas = L => {   // más casas, sin tejado de teja: [contorno, plantas, color] (muelle-plano.js)
     O.B = junta(Int16Array, O.B, Int16Array.from(L.flatMap(([P, pl, sd]) => [P.length, pl | sd << 8, ...P.flat().map(v => Math.round(v * 10))])));
     for (const [P] of L) tapa(P);

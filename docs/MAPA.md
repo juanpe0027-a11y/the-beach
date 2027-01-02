@@ -44,8 +44,8 @@ EL CIRCUITO DE MINIMOTOS, por las calles cortadas del Puerto (la plaza de los fi
 
 ESCENARIO: cielo, luz, agua y piezas básicas. La tierra (playas, edificios, puertos) está en tierra.js, hecha con el mapa real (mapa.js). Todo en metros, a escala 1:1: la costa corre a lo largo de X, el mar está en -Z y la tierra en +Z. +X = sur (Pantalán), -X…
 
-- Ofrece: `clamp` (187), `T` (176), `lerp` (156), `V3` (142), `TAU` (141), `MAT` (122), `groundH` (113), `camera` (110), `smooth` (106), `IS_MOBILE` (104), `scene` (93), `canvasTex` (87), `$` (64), `G_` (52), `UP` (46), `groundC` (43), `surfaceH` (34), `FLOJO` (25), `TERR` (21), `marAt` (18), `renderer` (18), `shoreZ` (17), `U` (14), `MAR` (11), `rnd` (11) y 27 más
-- Lo usan: faro.js, vias.js, vias-dibujo.js, calles.js, casas.js, club.js, paseo.js, aparcamiento.js, canet.js, minigolf-campo.js, minigolf-dibujo.js, finca.js, complejo.js, rotondas.js, centro.js, esquina.js, minimotos-calles.js, plazas.js, avenida.js, espigon.js, escolleras.js, acequia.js, tierra.js, espigon-dibujo.js, borde.js, nautico.js, club-dibujo.js, humano.js, pelo.js, actividades.js, mareo.js, andar.js, vuelco.js, toque.js, jeep.js, calleja.js, moto.js, surf.js, efoil.js, estela.js, olas.js, surfeo.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, formas.js, cupe.js, control.js, trafico.js, malabares.js, plataformas.js, acuaticas.js, bar.js, nado.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, publico.js, acequia-dibujo.js, barcos.js, papel.js, pelea.js, chicas.js, viento.js, material.js, cometas.js, arnes.js, estado.js, pico.js, controles.js, saltos.js, trucos.js, rueda.js, circulo.js, tabla-fuera.js, desenganchado.js, impulso.js, rumbo.js, fisica.js, postura.js, mortales.js, camara.js, minimapa.js, sonido.js, inicio.js, sala.js, notas.js, juego.js, mapa-lejos.js, viaje.js, wake-agua.js, wake-tabla.js, wake-postura.js, wake-efectos.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, pesca-tierra.js, fondo.js, buceo.js, kiters.js, coge-cometa.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol-campo.js, futbol.js, futbol-figuras.js, futbol-sala.js, futbol-mando.js, tenis.js, perros.js, manada.js, escuela.js, voley.js, minigolf.js, basquet.js, pista.js, camiseta.js, buggys-modelo.js, buggys.js, crono.js, camion-modelo.js, muelle.js, astillero.js, practicos.js, carpas.js, gruas-modelo.js, carga.js, gruas.js, carretillas-modelo.js, carretillas.js, carretillas-aparca.js, nave-modelo.js, nave.js, varadero-modelo.js, varadero.js, skate-figura.js, skate-fisica.js, skate.js, paseantes.js, estibadores.js, venta.js, pareja.js, apnea.js, fusil.js, fusil-captura.js, ancla.js, tubos.js, electrico-modelo.js, electrico.js, puertas.js, equipo.js, anfora.js, avioneta.js, bots.js, rescate-partida.js, rescate-luz.js, partida.js, tren-modelo.js, horno-modelo.js, muelle-nuevo.js, horno-gente.js, horno-oficio.js, muelle-puerta.js, muelle-tren.js, horno.js, zodiac.js, remolques.js, arrastre.js, motocross-modelo.js, motocross.js, rampa.js, aparcados.js, minimotos-modelo.js, minimotos-carrera.js, alturas.js, paramotor-modelo.js, paramotor.js, cetaceos-modelo.js, cetaceos.js, rivales.js, salida.js, pasa.js, destinos.js, aprender.js, drift-humo.js, drift-modelo.js, drift-pista.js, drift-choque.js, drift.js, motillo-modelo.js, rocas.js, trepador-modelo.js, escarabajo-modelo.js, trepador.js, bajar.js, cacos-rutas.js, cacos-gente.js, cacos.js, cacos-cine.js, cacos-choque.js, cacos-bots.js, rescate-motos.js, mercante-barco.js, mercante.js, mercante-cine.js, mercante-bots.js, mejoras/graficos.js, mejoras/coches.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/agua.js, mejoras/personas.js, mejoras/pasos.js, mejoras/plantas.js, mejoras/rejas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, mejoras/memoria.js, mejoras/lejanos.js, mejoras/ligero.js, furgos-chapa.js, furgos.js, arranque.js
+- Ofrece: `clamp` (187), `T` (177), `lerp` (156), `V3` (142), `TAU` (141), `MAT` (122), `groundH` (113), `camera` (110), `smooth` (106), `IS_MOBILE` (104), `scene` (93), `canvasTex` (87), `$` (64), `G_` (52), `UP` (46), `groundC` (43), `surfaceH` (34), `FLOJO` (26), `TERR` (21), `marAt` (18), `renderer` (18), `shoreZ` (17), `U` (14), `MAR` (11), `rnd` (11) y 27 más
+- Lo usan: faro.js, vias.js, vias-dibujo.js, calles.js, casas.js, club.js, paseo.js, aparcamiento.js, canet.js, minigolf-campo.js, minigolf-dibujo.js, finca.js, complejo.js, rotondas.js, centro.js, esquina.js, minimotos-calles.js, plazas.js, avenida.js, fachadas.js, espigon.js, escolleras.js, acequia.js, tierra.js, espigon-dibujo.js, borde.js, nautico.js, club-dibujo.js, humano.js, pelo.js, actividades.js, mareo.js, andar.js, vuelco.js, toque.js, jeep.js, calleja.js, moto.js, surf.js, efoil.js, estela.js, olas.js, surfeo.js, base.js, rescate.js, voces.js, motores.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, formas.js, cupe.js, control.js, trafico.js, malabares.js, plataformas.js, acuaticas.js, bar.js, nado.js, sentarse.js, vallas.js, salto-pie.js, cucana.js, publico.js, acequia-dibujo.js, barcos.js, papel.js, pelea.js, chicas.js, viento.js, material.js, cometas.js, arnes.js, estado.js, pico.js, controles.js, saltos.js, trucos.js, rueda.js, circulo.js, tabla-fuera.js, desenganchado.js, impulso.js, rumbo.js, fisica.js, postura.js, mortales.js, camara.js, minimapa.js, sonido.js, inicio.js, sala.js, notas.js, juego.js, mapa-lejos.js, viaje.js, wake-agua.js, wake-tabla.js, wake-postura.js, wake-efectos.js, wake-mandos.js, wake.js, kayak.js, velero.js, fiesta.js, pesca.js, pesca-tierra.js, fondo.js, buceo.js, kiters.js, coge-cometa.js, gente.js, compartir.js, recoge.js, musica.js, menus.js, mandos.js, futbol-campo.js, futbol.js, futbol-figuras.js, futbol-sala.js, futbol-mando.js, tenis.js, perros.js, manada.js, escuela.js, voley.js, minigolf.js, basquet.js, pista.js, camiseta.js, buggys-modelo.js, buggys.js, crono.js, camion-modelo.js, muelle.js, astillero.js, practicos.js, carpas.js, gruas-modelo.js, carga.js, gruas.js, carretillas-modelo.js, carretillas.js, carretillas-aparca.js, nave-modelo.js, nave.js, varadero-modelo.js, varadero.js, skate-figura.js, skate-fisica.js, skate.js, paseantes.js, estibadores.js, venta.js, pareja.js, apnea.js, fusil.js, fusil-captura.js, ancla.js, tubos.js, electrico-modelo.js, electrico.js, puertas.js, equipo.js, anfora.js, avioneta.js, bots.js, rescate-partida.js, rescate-luz.js, partida.js, tren-modelo.js, horno-modelo.js, muelle-nuevo.js, horno-gente.js, horno-oficio.js, muelle-puerta.js, muelle-tren.js, horno.js, zodiac.js, remolques.js, arrastre.js, motocross-modelo.js, motocross.js, rampa.js, aparcados.js, minimotos-modelo.js, minimotos-carrera.js, alturas.js, paramotor-modelo.js, paramotor.js, cetaceos-modelo.js, cetaceos.js, rivales.js, salida.js, pasa.js, destinos.js, aprender.js, drift-humo.js, drift-modelo.js, drift-pista.js, drift-choque.js, drift.js, motillo-modelo.js, rocas.js, trepador-modelo.js, escarabajo-modelo.js, trepador.js, bajar.js, cacos-rutas.js, cacos-gente.js, cacos.js, cacos-cine.js, cacos-choque.js, cacos-bots.js, rescate-motos.js, mercante-barco.js, mercante.js, mercante-cine.js, mercante-bots.js, mejoras/graficos.js, mejoras/coches.js, mejoras/vehiculos.js, mejoras/todoterreno.js, mejoras/agua.js, mejoras/personas.js, mejoras/pasos.js, mejoras/plantas.js, mejoras/rejas.js, mejoras/fluidez.js, mejoras/nitidez.js, mejoras/mapa.js, mejoras/previa.js, mejoras/memoria.js, mejoras/lejanos.js, mejoras/ligero.js, furgos-chapa.js, furgos.js, arranque.js
 - Depende de: estado.js, mapa.js, siles.js, pista-trazado.js
 
 ## urbe.js (datos generados: no leer ni editar)
@@ -102,8 +102,8 @@ LA CALLE: calzadas, aceras, los dos paseos marítimos, tapias, piscinas, coches 
 
 LAS CASAS DEL INTERIOR DE CANET: en mapa.js solo estaban los edificios altos y los de cerca de la playa. Aquí se suman las casas, los adosados y los bajos que faltaban (casas-datos.js), con su contorno, sus plantas y su tejado de verdad. tierra.js las levanta…
 
-- Ofrece: `CASAS` (7)
-- Lo usan: centro.js, esquina.js, minimotos-calles.js, muelle-plano.js, tierra.js, borde.js, alturas.js
+- Ofrece: `CASAS` (9)
+- Lo usan: centro.js, esquina.js, minimotos-calles.js, muelle-plano.js, casas-puerto.js, fachadas.js, tierra.js, borde.js, alturas.js
 - Depende de: casas-datos.js, calles.js, escenario.js
 
 ## club.js
@@ -210,6 +210,22 @@ EL MUELLE DE TIERRA ADENTRO, el plano: el trozo de puerto que hay detrás de la 
 - Lo usan: tierra.js, borde.js, muelle.js, muelle-nuevo.js, muelle-puerta.js, muelle-tren.js
 - Depende de: casas.js
 
+## casas-puerto-datos.js
+
+Los edificios que faltaban en el Puerto y en Canet, con sus tejados. Generado con trabajo/mapa/casas214.py: no se edita a mano. Fuentes: Dirección General del Catastro; color de las tejas, ortofoto PNOA © IGN.
+
+- Ofrece: `CASASP_DATA` (1)
+- Lo usan: casas-puerto.js
+- Depende de: nada
+
+## casas-puerto.js
+
+LOS EDIFICIOS QUE FALTABAN: las casas de pueblo del Puerto tierra adentro, las del lado de Almardà, las dos fincas curvas de Canet y las naves sueltas (casas-puerto-datos.js, del Catastro y de la foto aérea). Van detrás de todos los demás, para que ninguno…
+
+- Ofrece: `CASASP` (1)
+- Lo usan: fachadas.js
+- Depende de: casas.js, casas-puerto-datos.js
+
 ## plazas.js
 
 LA AVENIDA DEL PUERTO, de las fincas del complejo al parque: los bares de los bajos con sus terrazas, el restaurante rojo, la plaza de las velas con sus juegos, los quioscos del paseo, el restaurante de las carpas y las calles de alrededor del complejo. Ningún…
@@ -238,9 +254,17 @@ EL CAMPO DE ROCAS, donde trepan los todoterrenos: dónde está, por dónde va el
 
 LA AVENIDA y lo que rodea a los dos parkings: el bar azul de la esquina, la casa salmón con su tapia, el edificio blanco, las casas bajas, el mural, el parque de la fuente, las vallas del tenis y cómo es cada finca (FIN, por su número en tierra.js). Todo hecho…
 
-- Ofrece: `AVENIDA` (2)
-- Lo usan: tierra.js, tenis.js
+- Ofrece: `AVENIDA` (3)
+- Lo usan: fachadas.js, tierra.js, tenis.js
 - Depende de: finca.js, plazas.js, escenario.js, calles.js, complejo.js, tierra.js, aparcamiento.js
+
+## fachadas.js
+
+LA FACHADA DE CADA EDIFICIO: de qué color es y qué lleva, mirando la calle. FIN (avenida.js) dice el tipo de pared (kind, los de tierra.js), las barandillas y los toldos; aquí se añade col, el color de verdad de esa finca, que tiñe la pared. · VISTAS: las…
+
+- Ofrece: nada
+- Lo usan: nadie
+- Depende de: avenida.js, casas.js, escenario.js, casas-puerto.js
 
 ## espigon.js
 
