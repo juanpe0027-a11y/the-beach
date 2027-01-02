@@ -26,7 +26,7 @@ const ALTURAS = (() => {
       const n = B[q++], ESQ = bi === 236 || bi === 237, pl = ESQ ? (bi === 236 ? 8 : 7) : B[q] & 255, sd = (B[q++] >> 8) & 63, P = [];
       let x = 0, z = 0;
       for (let i = 0; i < n; i++) { const p = [B[q++] / 10, B[q++] / 10]; P.push(p); x += p[0] / n; z += p[1] / n; }
-      if (bi === PLAZAS.FALSO || CANET.suyo(x, z) || CENTRO.suyo(x, z)) continue;
+      if (bi === PLAZAS.FALSO || CANET.suyo(x, z) || CENTRO.suyo(x, z) || FINCAS.suyo(x, z)) continue;
       const nave = sd === 39 && x > 1500;
       pinta(P, Math.max(0.4, groundH(x, z)) + (nave ? 9 : pl * PISO + (pl >= 4 && (x > 300 || z < 135) ? 1.15 : 0)) + 0.5);
     }

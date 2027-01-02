@@ -104,14 +104,27 @@ const LEJOS_T = texLoader.load('lejos.jpg?v=3'); LEJOS_T.colorSpace = T.SRGBColo
 function landMat(map) {
   const m = new T.MeshStandardMaterial({ map, roughness: 0.96, envMapIntensity: 0.55 });
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uTime: U.uTime, tNrm: U.tNrm, tNoise: U.tNoise });
+    Object.assign(sh.uniforms, { uTime: U.uTime, tNrm: U.tNrm, tNoise: U.tNoise }, FINCAS.U);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vG;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vG = position;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vG; uniform float uTime; uniform sampler2D tNrm; uniform sampler2D tNoise; float gWet;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vG; uniform float uTime; uniform sampler2D tNrm; uniform sampler2D tNoise, tFinca; uniform vec4 uFinca; float gWet, gFin;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         float gd = length(vG - cameraPosition), gk = 1.0 - smoothstep(20.0, 150.0, gd);
         float g1 = texture2D(tNoise, vG.xz * 0.043).r, g2 = texture2D(tNoise, vG.xz * 0.37).r, g3 = texture2D(tNoise, vG.xz * 2.9).r;
-        diffuseColor.rgb *= 1.0 + gk * ((g2 - 0.5) * 0.24 + (g3 - 0.5) * 0.36);
+        // dentro de las fincas (fincas.js), césped o baldosa: el tono sale de la foto muy suavizada; el dibujo se hace aquí
+        vec2 fu = (vG.xz - uFinca.xy) / uFinca.zw; gFin = 0.0;
+        if (fu.x > 0.0 && fu.x < 1.0 && fu.y > 0.0 && fu.y < 1.0) {
+          float fm = texture2D(tFinca, fu).r, cesped = 1.0 - smoothstep(0.24, 0.34, fm), losa = smoothstep(0.62, 0.72, fm);
+          vec3 fo = textureLod(map, vMapUv, 3.5).rgb; float fl = max(dot(fo, vec3(0.3, 0.59, 0.11)), 0.02);
+          vec3 tinte = clamp(mix(vec3(1.06, 1.0, 0.88), fo / fl, 0.75), 0.6, 1.5);
+          vec2 b = vG.xz / 0.6, e = abs(fract(b) - 0.5), ce = floor(b); float df = max(fwidth(b.x), fwidth(b.y));
+          float junta = smoothstep(0.47 - df, 0.49, max(e.x, e.y)) * (1.0 - smoothstep(0.15, 0.6, df));
+          float pieza = (fract(sin(dot(ce, vec2(12.99, 78.23))) * 43758.5) - 0.5) * (1.0 - smoothstep(0.3, 1.0, df));
+          vec3 cb = tinte * clamp(0.27 + fl * 0.45, 0.28, 0.52) * (1.0 + pieza * 0.16 - junta * 0.24 + (g1 - 0.5) * 0.16);
+          vec3 cc = mix(vec3(0.075, 0.135, 0.030), vec3(0.135, 0.195, 0.050), g1) * (1.0 + gk * (g3 - 0.5) * 1.1 + (g2 - 0.5) * 0.35);
+          diffuseColor.rgb = mix(mix(diffuseColor.rgb, cb, losa), cc, cesped); gFin = max(losa, cesped * 0.35);
+        }
+        diffuseColor.rgb *= 1.0 + gk * (1.0 - 0.8 * gFin) * ((g2 - 0.5) * 0.24 + (g3 - 0.5) * 0.36);
         // la lengua de agua sube y baja por la arena
         float sw = 0.13 + 0.09 * sin(uTime * 0.7 + vG.x * 0.05 + texture2D(tNoise, vG.xz * 0.012).r * 7.0);
         gWet = 1.0 - smoothstep(0.24, 0.52, vG.y + (g1 - 0.5) * 0.22);
@@ -123,7 +136,7 @@ function landMat(map) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.16, gWet);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 a = texture2D(tNrm, vG.xz * 0.33).xyz * 2.0 - 1.0, b = texture2D(tNrm, vG.xz * vec2(1.9, 1.3)).xyz * 2.0 - 1.0;
-          normal = normalize(normal + (viewMatrix * vec4(vec3(a.x * 0.20 + b.x * 0.17, 0.0, a.y * 0.20 + b.y * 0.17) * gk * (1.0 - 0.8 * gWet), 0.0)).xyz); }`);
+          normal = normalize(normal + (viewMatrix * vec4(vec3(a.x * 0.20 + b.x * 0.17, 0.0, a.y * 0.20 + b.y * 0.17) * gk * (1.0 - 0.8 * gWet) * (1.0 - 0.85 * gFin), 0.0)).xyz); }`);
   };
   return m;
 }
@@ -360,7 +373,7 @@ function landMat(map) {
     bi++; const n = B[q++], ESQ = bi === 236 || bi === 237, fl = ESQ ? bi === 236 ? 8 : 7 : B[q] & 255, sd = (B[q++] >> 8) & 63, P = []; for (let i = 0; i < n; i++) P.push([B[q++] / 10, B[q++] / 10]);
     if (bi === PLAZAS.FALSO) continue;
     let ax = 0, zc = 0; for (const [x, z] of P) { ax += x / n; zc += z / n; }
-    if (CANET.suyo(ax, zc) || CENTRO.suyo(ax, zc)) continue;   // los de la plaza de Canet, en canet.js
+    if (CANET.suyo(ax, zc) || CENTRO.suyo(ax, zc) || FINCAS.suyo(ax, zc)) continue;   // los de la plaza de Canet, en canet.js
     const AV = AVENIDA.FIN[bi], nave = sd === 39 && ax > 1500 || !!(AV && AV.kind === 'nave'), t = tileOf(ax), y0 = Math.max(0.4, groundH(ax, zc)) - 0.5, seaD = zc - Math.min(shoreZ(ax), 300);
     const sh = AV && AV.sh, kind = AV && !(FLOJO && /lad[CO]|kios|atico|arena|hormigon|granate|pilastra|gresite/.test(AV.kind)) ? AV.kind : ESQ ? 'rosa' : nave ? 'nave' : fl >= 11 ? 'torre' : fl <= 2 ? 'villa' : kinds[sd % (ax < -400 ? 7 : 6)], tej = URB.roof.get(bi), hb = fl >= 4 && !nave && !(AV && AV.sinBajos) && (ax > 300 || zc < 135) ? 4.2 : 0, hf = nave ? AV && AV.baja ? ax > 1700 ? 6.5 : 3 : 9 : fl * 3.05, top = y0 + 0.5 + hb + (hb ? (fl - 1) * 3.05 : hf);
     const k0 = 0.74 + (sd % 9) * 0.02, warm = 1 - ((sd >> 2) % 5) * 0.012, G = grp(kind, t), Gb = hb ? grp(kind === 'finca' ? 'bajoF' : AV && AV.pers ? 'bajoP' : 'bajo', t) : null, GL = grp('liso', t), floors = hb ? fl - 1 : fl;
