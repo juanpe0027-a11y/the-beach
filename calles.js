@@ -182,7 +182,7 @@ function buildCalles() {
     else { const h = [1.0, 0.8, 1.15, 0.9, 1.7][k]; slab(M, a, b, c, d, y, h, 0.12, col); if (k === 0 || k === 1 || k === 3) slab(part('seto', a), a, b, c, d, y + h - 0.12, 2.0 - h + (i % 3) * 0.14, 0.3, [1, 1, 1], 1.6, 1.6); else if (k === 2) slab(part('verja', a), a, b, c, d, y + h, 0.85, 0.02, [0.95, 0.95, 0.95], 1, 0.85); }
   }
   // ---- piscinas: borde de piedra y agua
-  const B3 = i16(D.pis);
+  const B3 = [...i16(D.pis), ...CAMINOS.PIS.flatMap(P => [P.length, ...P.flat().map(v => Math.round(v * 10))])];
   for (let q = 0; q < B3.length;) {
     const n = B3[q++], P = []; for (let i = 0; i < n; i++) P.push(new T.Vector2(B3[q++] / 10, B3[q++] / 10)); if (P[0].x > 478 && P[0].x < 510 && P[0].y > 235 && P[0].y < 260) continue;   // la del complejo la hace complejo.js
     if (T.ShapeUtils.area(P) < 0) P.reverse(); const y = gH0(P[0].x, P[0].y), cx = P[0].x;

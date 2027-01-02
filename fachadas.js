@@ -8,9 +8,9 @@
 // =====================================================================================
 const FACHADAS = (() => {
   const FIN = AVENIDA.FIN, B = CASAS.B;
-  const rgb = c => {   // algo más apagado: con el sol del juego los colores de la foto suben
+  const rgb = c => {   // algo más cálido: la sombra del juego es azulada y los enfriaba
     const k = new T.Color(c), g = k.r * 0.3 + k.g * 0.59 + k.b * 0.11;
-    return [k.r, k.g, k.b].map(v => v + (g - v) * 0.2);
+    return [k.r * 1.04, k.g, k.b * 0.9].map(v => v + (g - v) * 0.07);
   };
   // los colores de las casas del Puerto: el ladrillo claro sobre todo, y enlucidos crema, blanco, ocre, salmón…
   const PUEBLO = ['#c49a72', '#ead9b4', '#c98f6a', '#f2eee4', '#d8b98a', '#b98560', '#e2a98a', '#efe3c8', '#cfa77c', '#f4f1ea', '#d9c7a4', '#b5674a', '#e8c9a0', '#dcd6ca'];
@@ -71,8 +71,10 @@ const FACHADAS = (() => {
     [[[827.2, 425.4], [843, 377]], 38.5, 50, 'BAR · CAFETERÍA', [0x2b2c2e, 0x17181a, 0x17181a, '#17181a', '#f2f0ea'], 'blanca', 4.1],
     [[[929, 498.2], [932.9, 486.5]], 0.6, 11.6, 'TAPAS', [0xe6e1d8, 0x9a8f84, 0x8e2b25, '#8e2b25', '#fbf2dc'], 'sombrillas', 5.4],
     [[[937, 474.7], [941.2, 463.1]], 0.6, 11.6, 'RESTAURANTE', [0x2f3236, 0x17181a, 0x1d4f8f, '#b3302a', '#f7f3ea'], 'madera', 4.6],
+    ...BARESC,   // los demás, en bares-calle.js
   ];
-  const aparca = (x, z) => BARES.some(([[p, q], a, b, , , , o]) => {   // ¿aparcaría encima de una terraza?
+  const aparca = (x, z) => BARES.some(([[p, q], a, b, , , t, o]) => {   // ¿aparcaría encima de una terraza?
+    if (!t) return false;
     const L = Math.hypot(q[0] - p[0], q[1] - p[1]), tx = (q[0] - p[0]) / L, tz = (q[1] - p[1]) / L, dx = x - p[0], dz = z - p[1], u = dx * tx + dz * tz, v = dz * tx - dx * tz;
     return u > a - 2.6 && u < b + 2.6 && v > 0 && v < o + 1.3;
   });
@@ -99,6 +101,23 @@ const FACHADAS = (() => {
     for (let i = a; i <= b; i++) {
       if (FIN[i]) continue;   // las de la avenida y las plazas ya tienen lo suyo
       FIN[i] = { kind, col: rgb(col), bal: true, ...deCalle(EDI[i].c), ...(rail && { rail: rgb(rail) }), ...(aw && { aw: aw.map(rgb), ad }) };
+    }
+  }
+  // todas las demás, con el color mirado en su calle (fachadas-datos.js); el tipo de pared sale del color: ladrillo, blanco o enlucido
+  const tipoDe = (c, f, s, pueblo) => {
+    const k = new T.Color(c).getHSL({}, T.SRGBColorSpace), lad = k.h < 0.09 && k.s > 0.3 && k.l < 0.64;
+    if (pueblo) return lad && !FLOJO ? 'casaL' : 'casa';
+    return f < 3 ? 'villa' : f > 10 ? 'torre' : lad ? 'caravista' : k.l > 0.84 ? 'blanco' : s % 2 ? 'crema' : 'gris';
+  };
+  for (const [l, col, rail, aw, ad = 2] of COLORES) for (const r of l.split(' ')) {
+    const [a, b = a] = r.split('-').map(Number);
+    for (let i = a; i <= b; i++) {
+      const { f, s, c } = EDI[i], ya = FIN[i], x = (c[0] + c[1]) / 2;
+      if (ya && MIRADAS.has(i) && !ya.col && !CALLEMOTO.LOC[i] && /^(ocre|crema|gris|blanco|ladrillo|salmon)$/.test(ya.kind))
+        Object.assign(ya, { kind: tipoDe(col, Math.max(3, f), s), col: rgb(col) }, rail && { rail: rgb(rail) });
+      if (ya && !/^casaL?$/.test(ya.kind) || s === 39 && x > 1500) continue;   // las de VISTAS y la avenida, y las naves, se quedan como están
+      FIN[i] = { ...ya, kind: tipoDe(col, f, s, !!ya), col: rgb(col), ...(f > 2 && !ya && { bal: true, ...deCalle(c) }),
+        ...(rail && { rail: rgb(rail) }), ...(aw && { aw: aw.map(rgb), ad }) };
     }
   }
   const TIPOS = ['crema', 'gris', 'caravista', 'blanco', 'caravista'];

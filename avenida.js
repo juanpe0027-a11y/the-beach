@@ -52,6 +52,7 @@ const AVENIDA = (() => {
     FINCA.pon();
     COMPLEJO.pon();
     PLAZAS.pon();
+    CAMINOS.pon();
     OBST.push([...FU, 3.1]);
     const G = new Geo(), GV = new Geo(), GM = new Geo(), M = [], adel = [], y0 = (x, z) => Math.max(0.4, gH0(x, z)), V = { vertexColors: true };
     const quad = (g, p, n, c, uv) => { const s = g.p.length / 3; p.forEach((e, i) => g.v(...e, ...n, ...(uv ? uv[i] : [0, 0]), ...c)); g.quad(s, s + 1, s + 2, s + 3); };

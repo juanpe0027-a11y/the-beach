@@ -204,9 +204,9 @@ const PLAZAS = (() => {
     [A10, 0.7, 15.2, 'BAR · CAFETERÍA', [0xe5dcc8, 0x7f6a55, 0x4a3324, '#4a3324', '#f1e6cc'], 'blanca'], [A11, 0.6, 14.8, 'RESTAURANTE', [0xdfe6e0, 0x3f5a50, 0x24382f, '#24382f', '#e9e2c4'], 'sombrillas'],
   ];
   const BAJA = [A1, A2];   // fincas de pocas plantas, con el bajo más bajo
-  function local(Z, e, a, b, txt, [pared, zoc, mar, fondo, letra], y) {   // el bajo, por delante de la pintura
+  function local(Z, e, a, b, txt, [pared, zoc, mar, fondo, letra], y, alto) {   // el bajo, por delante de la pintura
     const l = b - a, u = (a + b) / 2, n = Math.max(3, Math.round(l / 2.5)), w = l / n, p = n >> 1;
-    Z.caja(e, u, 0.02, y - 0.2, l, BAJA.includes(e) ? 3.95 : 4.62, 0.1, pared);
+    Z.caja(e, u, 0.02, y - 0.2, l, alto || (BAJA.includes(e) ? 3.95 : 4.62), 0.1, pared);
     Z.caja(e, u, 0.05, y - 0.2, l, 0.85, 0.12, zoc);
     Z.caja(e, u, 0.09, y + 2.9, l, 0.74, 0.16, mar);
     letrero(e, u, y + 2.96, Math.min(l * 0.7, 5.4), 0.6, txt, fondo, letra);
@@ -420,10 +420,10 @@ const PLAZAS = (() => {
 
   function pon() {
     const MOTO = CALLEMOTO.BARES.map(([[a, b], ...r]) => [marco(a, b), ...r]);
-    for (const [e, a, b, txt, col, tipo, tope] of [...BARES, ...MOTO, ...FACHADAS.BARES.map(([[a, b], ...r]) => [marco(a, b), ...r])]) {
+    for (const [e, a, b, txt, col, tipo, tope, alto] of [...BARES, ...MOTO, ...FACHADAS.BARES.map(([[a, b], ...r]) => [marco(a, b), ...r])]) {
       const [x, z] = sitio(e, (a + b) / 2, 2), Z = zona(x, z), y = Math.max(y0(...sitio(e, a, 1.5)), y0(...sitio(e, b, 1.5))) + 0.06;
-      local(Z, e, a, b, txt, col, y);
-      terraza(Z, e, a, b, tipo, y, tope);
+      local(Z, e, a, b, txt, col, y, alto);
+      if (tipo) terraza(Z, e, a, b, tipo, y, tope);
     }
     ROTONDAS.pon(zona);
     CENTRO.pon(zona);
