@@ -172,8 +172,10 @@ async function empieza() {
     // detrás de otro kayak más lento: se tiene que apartar, sin frenazo
     ['kayak detrás de otro', `const o=KAY.S.k.o,b=PIR.L[1];o.x=b.x-Math.sin(b.a)*8;o.z=b.z-Math.cos(b.a)*8;R.h=Math.PI/2-b.a;KAY.S.v=3;window.__mn=9;
       window.__va=setInterval(()=>{R.h=Math.atan2(b.z-o.z,b.x-o.x);__mn=Math.min(__mn,KAY.S.v)},20)`, 5000, `(clearInterval(__va),__mn>2)`],
-    ['por una calle con coches a los dos lados, el jeep pasa sin tocar el volante', `CAR=JEEP;Object.assign(JEEP,{x:-1057.2,z:229,h:1.51,vh:1.51,v:4,st:0,rx:0,rzz:0,used:true,seat:1,sal:null,ap:null,off:false});
-      Object.assign(R,{state:'walk',x:-1058,z:229});setPh('drive');IN.kb.KeyW=true`, 5000, `(IN.kb.KeyW=false,JEEP.z>253)`],
+    ['entre coches aparcados, el volante no se mueve solo', `CAR=JEEP;Object.assign(JEEP,{x:-1057.2,z:229,h:1.51,vh:1.51,v:4,st:0,rx:0,rzz:0,used:true,seat:1,sal:null,ap:null,off:false});
+      Object.assign(R,{state:'walk',x:-1058,z:229});setPh('drive');IN.kb.KeyW=true;window.__gi=0;
+      window.__ve=setInterval(()=>{__gi=Math.max(__gi,Math.abs(angDiff(1.51,JEEP.h)),Math.abs(JEEP.st))},20)`, 1300,
+      `(clearInterval(__ve),IN.kb.KeyW=false,JEEP.z>233&&__gi<.01)`],
     ['los kayaks de la arena están en seco y se puede andar a su lado', `R.x=911;R.z=140`, 900,
       `PIR.L.filter(k=>k.solo).length===8&&PIR.L.filter(k=>k.playa).every(k=>groundH(k.playa[0],k.playa[1])>.3&&canWalk(k.playa[0],k.playa[1]))`],
     ['de la arena al agua en kayak', `KAY.suelta();const k=PIR.L.find(k=>k.solo&&k.cx===911);R.state='walk';R.x=k.playa[0]+1;R.z=k.playa[1]+1.5;setPh('free');window.__ky=0;const e=setInterval(()=>{if(WK.ky!==k)return;clearInterval(e);window.__ky=1;KAY.coge(k)},50)`, 11000,

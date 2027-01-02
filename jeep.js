@@ -288,7 +288,7 @@ function updateJeep(dt) {
     else if (CAR.K.dft) say(`AL VOLANTE<small>${DRPISTA.dentro(CAR.x, CAR.z) ? 'va recto; gira con gas y se cruza hacia donde mandes' : 'girando con el FRENO DE MANO, se cruza'}</small>`, 'clean', 2.6);
     else say((CAR.K.bike ? 'EN MARCHA' : 'AL VOLANTE') + '<small>derecha: pulsa para acelerar y ' + (CAR.K.bike ? 'arrastra el dedo hacia abajo, caballito' : 'arrastra para mirar') + ' · izquierda: gira</small>', 'clean', 3.2); }
   } else if (WK.ph === 'drive') {
-    const P = pedals(CAR, dt), ix = CAR.K.mini ? MINI.guia(CAR, P.ix, dt) : CALLEJA.ayuda(CAR, P.ix, dt); let iy = P.iy, bk = P.brake;
+    const P = pedals(CAR, dt), ix = CAR.K.mini ? MINI.guia(CAR, P.ix) : P.ix; let iy = P.iy, bk = P.brake;
     const [cx, cy] = carLook(dt); WK.cy += cx * 1.25 * dt; WK.cp = clamp(WK.cp - cy * 0.6 * dt, -0.02, 1.1); WK.camT = Math.abs(cx) + Math.abs(cy) > 0.05 ? 0 : WK.camT + dt;
     const lado = CAR.K.cross && MOTOX.volando(CAR) ? 0.45 : 0;   // saltando en moto, la cámara se abre a un lado: se ve mejor cómo va girando
     if (WK.camT > 1.2) { WK.cy += angDiff(WK.cy, CAR.h + lado - (CAR.dz ? CAR.slip * 0.6 * CAR.dz : 0)) * clamp(dt * Math.min(1, WK.camT - 1.2) * (0.8 + Math.min(2.2, Math.abs(CAR.v) * 0.4)), 0, 1); WK.cp = lerp(WK.cp, 0.2, clamp(dt * 0.8, 0, 1)); }
