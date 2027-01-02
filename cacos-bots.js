@@ -52,7 +52,7 @@ const CACOBOT = (() => {
   // =====================================================================================
   function guia(b, x, z, vT, dt, caza) {
     const c = b.c, co = Math.cos(c.h), si = Math.sin(c.h);
-    let pega = false, q = 0;
+    let pega = false, q = 0, va = 99;
     if (TOQUE.on(c)) {   // le han dado: va cruzado y no manda él
       TOQUE.lleva(c, dt);
       b.aton -= dt; b.gol -= dt;
@@ -63,19 +63,22 @@ const CACOBOT = (() => {
       return 0;
     }
     for (const o of CARS) {
-      if (o === c || o === caza || o.K.ski || o.K.para) continue;
+      if (o === c || o === caza || o.K.ski || o.K.para || o.apa && !o.pk) continue;
+      const suyo = CACHOQ.es(o) && (o.npc || o.who || o === CAR);   // a los de la persecución no los rodea: frena un poco, y si se tocan, se empujan
       const dx = o.x - c.x, dz = o.z - c.z;
       if (Math.abs(dx) > 26 || Math.abs(dz) > 26) continue;
       const a = co * dx + si * dz, l = -si * dx + co * dz, hueco = o.K.w + c.K.w + 0.55;
       if (a < 0 || a > c.K.l + 4 + Math.abs(c.v) * 0.9 || Math.abs(l) > hueco + 0.5) continue;
       if (Math.abs(l) < hueco && a < c.K.l + o.K.l + 1.2) pega = true;
+      if (suyo && (c.cac === o.cac || Math.cos(o.h - c.h) * o.v > 3)) { if (a < c.K.l + o.K.l + 2.5) va = Math.min(va, Math.abs(o.v)); continue; }
       const s = b.lado || (l > 0 ? -1 : 1), e = (s > 0 ? l + hueco + 0.7 : l - hueco - 0.7);
       if (Math.abs(e) > Math.abs(q)) q = e;
     }
     for (const a of [1.5, 4]) for (const l of [1.25, -1.25]) {   // un poco más lejos de la pared que tenga al lado
       if (!q && solido(c.x + co * a - si * l, c.z + si * a + co * l) && !solido(c.x + co * a + si * l, c.z + si * a - co * l)) q = -Math.sign(l) * 0.9;
     }
-    b.des = lerp(b.des, clamp(q, -4.2, 4.2), clamp(dt * 3.2, 0, 1));
+    // se aparta deprisa y vuelve despacio: si no, iba dando volantazos contra cada pared y cada coche aparcado
+    b.des = lerp(b.des, clamp(q, -4.2, 4.2), clamp(dt * (Math.abs(q) > Math.abs(b.des) ? 3.2 : 0.9), 0, 1));
     b.aton -= dt; b.gol -= dt;
     if (b.atras > 0) {   // marcha atrás, para salir de donde se ha quedado
       b.atras -= dt;
@@ -83,10 +86,11 @@ const CACOBOT = (() => {
       avanza(b, dt, 0.5 * (b.lado || 1));
       return 0;
     }
-    const X = x - si * b.des, Z = z + co * b.des, an = angDiff(c.h, Math.atan2(Z - c.z, X - c.x)), v = Math.max(1.5, Math.abs(c.v));
+    const cer = clamp(Math.hypot(x - c.x, z - c.z) / 12, 0.25, 1);   // apuntando cerca, el mismo metro gira mucho más
+    const X = x - si * b.des * cer, Z = z + co * b.des * cer, an = angDiff(c.h, Math.atan2(Z - c.z, X - c.x)), v = Math.max(1.5, Math.abs(c.v));
     let w = clamp(an * 3.4, -11 / v, 11 / v);
-    w = clamp(w, -2.1, 2.1);
-    const quiere = b.aton > 0 ? 0 : pega ? 0 : Math.min(vT, 5 + 17 * smooth(1.25, 0.1, Math.abs(an)));
+    w = b.w = lerp(b.w || 0, clamp(w, -2.1, 2.1), clamp(dt * 11, 0, 1));   // el volante no salta de un lado a otro
+    const quiere = b.aton > 0 ? 0 : pega ? 0 : Math.min(vT, va, 5 + 17 * smooth(1.25, 0.1, Math.abs(an)));
     c.v += clamp(quiere - c.v, -(b.aton > 0 || pega ? 15 : 9) * dt, (c.K.ac || 6) * 1.05 * dt);
     avanza(b, dt, w);
     // lleva un rato sin moverse y nadie lo ha cogido: sale hacia atrás y prueba por el otro lado
@@ -171,7 +175,7 @@ const CACOBOT = (() => {
       b.mira = 0.35 + n * 0.1;
       b.ve = d < 48 && libre(c.x, c.z, R.x, R.z, c.K.w * 0.8);
       if (!b.ve) for (let k = tr.length - 1; k > b.i; k -= 3) if (Math.hypot(tr[k][0] - c.x, tr[k][1] - c.z) < 42 &&
-        libre(c.x, c.z, ...tr[k], c.K.w * 0.8)) { b.i = k; break; }
+        libre(c.x, c.z, ...tr[k], c.K.w + 0.45)) { b.i = k; break; }
     }
     while (b.i < tr.length - 1 && Math.hypot(tr[b.i][0] - c.x, tr[b.i][1] - c.z) < 5.5) b.i++;
     b.lej = d > 210 ? (b.lej || 0) + dt : 0;
@@ -189,11 +193,7 @@ const CACOBOT = (() => {
     const vm = b.ve ? Math.min(21.5, mv + 3.5 + d * 0.16) : 18.5 + goma;
     guia(b, x, z, d < 6.5 && mv < 1.5 ? 0 : b.ve ? vm : curva(tr, b.i, Math.abs(c.v), vm), dt, b.aton > 0 ? null : CAR);
     if (inCar() && b.gol <= 0 && CACOS.toca(c, CAR, 0.25)) {   // te da y se queda un momento atontado: ahí te puedes escapar
-      if (CACOS.choque(c, CAR) > 2.5) { CACOS.dado(c); const mas = CAR.tq && CAR.tq.n < 3 && Math.random() < 0.5; b.gol = mas ? 0.7 : 3.4; b.aton = mas ? 0 : 1.2; c.v *= mas ? 0.85 : 0.6; } else if (mv > 2) c.v = Math.min(c.v, mv * 0.8);
-    }
-    if (inCar() && CACOS.toca(c, CAR, -0.1)) {   // que no se meta dentro
-      const k = Math.hypot(c.x - CAR.x, c.z - CAR.z) || 1, X = c.x + (c.x - CAR.x) / k * 3 * dt, Z = c.z + (c.z - CAR.z) / k * 3 * dt;
-      if (!solido(X, Z)) { c.x = X; c.z = Z; }
+      if (CACOS.choque(c, CAR) > 2.5) { CACOS.dado(c); const mas = CAR.tq && CAR.tq.n < 3 && Math.random() < 0.5; b.gol = mas ? 0.7 : 3.4; b.aton = mas ? 0 : 1.2; c.v *= mas ? 0.85 : 0.6; } else if (mv > 2) c.v = Math.min(c.v, mv);
     }
   }
 
@@ -222,6 +222,6 @@ const CACOBOT = (() => {
     }
   }
   const de = e => L.filter(b => b.e === e).map(b => ({ x: b.c.x, z: b.c.z, v: Math.abs(b.c.v), c: b.c, id: 'bot', nm: 'El caco', pr: b.pr }));
-  return { empieza, acaba, curva, libre, quita, tick, pinta, golpe, de, get L() { return L; }, get tr() { return tr; } };
+  return { empieza, acaba, curva, libre, pasa: (x, z) => !solido(x, z), quita, tick, pinta, golpe, de, get L() { return L; }, get tr() { return tr; } };
 })();
 window.__CAC = CACOS;   // ya está todo lo de polis y cacos

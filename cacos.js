@@ -201,6 +201,7 @@ const CACOS = (() => {
     CACOBOT.tick(dt, t, yo.t);
     if (!on) return;
     if (D.mio) huye(dt); else persigue(dt);
+    CACHOQ.paso(dt);   // los últimos: ya se han movido todos y se ha mirado quién da a quién
     if (on) brujula();
   }
   function quieta() {   // hasta la salida, cada uno en su sitio con el motor en marcha

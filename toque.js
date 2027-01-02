@@ -14,7 +14,8 @@ const TOQUE = (() => {
   const punto = (c, a, b) => [c.x + Math.cos(c.h) * a - Math.sin(c.h) * b, c.z + Math.sin(c.h) * a + Math.cos(c.h) * b];
   const puede = c => !!c.tq || !c.K.bike && !c.K.mini && !c.K.pie && (!c.K.ski || c.K.cruza) && !c.K.para && c.v > MIN;   // una moto no se cruza así; las de agua del mercante, sí
   // ¿por qué lado viene? El que lleve, y si viene justo por detrás, el que le toque
-  const lado = (p, c, l) => { const b = local(c, p.x, p.z)[1]; return Math.abs(b) > 0.5 ? Math.sign(b) : l || 1; };
+  // y cuando ya ha elegido lado, no cambia por un bandazo
+  const lado = (p, c, l) => { const b = local(c, p.x, p.z)[1]; return Math.abs(b) > (l ? 1.3 : 0.5) ? Math.sign(b) : l || 1; };
   function cola(p, c, l) {   // primero se abre para meter el morro a su lado, y entonces le cierra contra la rueda de atrás
     const a = local(c, p.x, p.z)[0], detras = a < -(c.K.l + p.K.l * 0.8), q = Math.abs(c.v) * (detras ? 0.3 : 0.15);
     return detras ? punto(c, q - c.K.l * 0.7, l * (c.K.w + p.K.w * 0.75)) : punto(c, q + p.K.l - c.K.l * 0.4, 0);

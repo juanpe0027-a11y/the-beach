@@ -44,6 +44,7 @@ const CALLEJA = (() => {
   }
   // ix, lo que gira el jugador; devuelve lo que gira el coche
   function ayuda(C, ix, dt) {
+    if (window.__CAC && CACOS.on) return ix;   // en la persecución manda solo el jugador: si no, el coche esquivaba él solo al que persigue
     const via = URB.cls(C.x, C.z);
     if (C.v < 0.8 || C.off || C.K.cross || C.dz > 0.3 || via !== 1 && via !== 6 && via !== 2) { giro = 0; return ix; }
     if (de !== C || n++ % 3 === 0) {
