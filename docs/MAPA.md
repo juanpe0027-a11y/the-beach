@@ -28,16 +28,16 @@ LOS ICONOS: un solo juego de dibujos, todos con el mismo trazo, en lugar de emoj
 
 EL TRAZADO DEL CIRCUITO DE BUGGYS (39.669390, -0.206728, en el claro de la desembocadura): por dónde va y qué relieve tiene. Se carga antes que escenario.js porque groundH le suma TRAZO.alto: así saltan por él todos los vehículos y se anda por encima. Lo que…
 
-- Ofrece: `TRAZO` (11)
-- Lo usan: escenario.js, calles.js, tierra.js, jeep.js, estado.js, pista.js, buggys.js, crono.js, motocross.js, rivales.js, aprender.js
+- Ofrece: `TRAZO` (12)
+- Lo usan: escenario.js, calles.js, casas-puerto.js, tierra.js, jeep.js, estado.js, pista.js, buggys.js, crono.js, motocross.js, rivales.js, aprender.js
 - Depende de: nada
 
 ## minimotos-trazado.js
 
 EL CIRCUITO DE MINIMOTOS, por las calles cortadas del Puerto (la plaza de los ficus y las cuatro calles de alrededor): por dónde va, qué altura tiene, dónde están las vallas y por dónde se puede cruzar. Va antes que calles.js, que le pide el suelo (alto) y las…
 
-- Ofrece: `MCIR` (9)
-- Lo usan: calles.js, aparcamiento.js, minimotos-calles.js, tierra.js, andar.js, calleja.js, estado.js, minimotos-carrera.js, rivales.js
+- Ofrece: `MCIR` (10)
+- Lo usan: calles.js, aparcamiento.js, minimotos-calles.js, casas-puerto.js, tierra.js, andar.js, calleja.js, estado.js, minimotos-carrera.js, rivales.js
 - Depende de: nada
 
 ## escenario.js
@@ -222,9 +222,9 @@ Los edificios que faltaban en el Puerto y en Canet, con sus tejados. Generado co
 
 LOS EDIFICIOS QUE FALTABAN: las casas de pueblo del Puerto tierra adentro, las del lado de Almardà, las dos fincas curvas de Canet y las naves sueltas (casas-puerto-datos.js, del Catastro y de la foto aérea). Van detrás de todos los demás, para que ninguno…
 
-- Ofrece: `CASASP` (1)
-- Lo usan: fachadas.js
-- Depende de: casas.js, casas-puerto-datos.js
+- Ofrece: `CASASP` (4)
+- Lo usan: fachadas.js, tierra.js, alturas.js, drift-pista.js
+- Depende de: casas.js, minimotos-trazado.js, pista-trazado.js, casas-puerto-datos.js
 
 ## plazas.js
 
@@ -336,7 +336,7 @@ LA TIERRA: el Puerto de Sagunto y Canet d'En Berenguer con sus datos reales (map
 
 - Ofrece: `mergeParts` (104), `OBST` (70), `world` (49), `Geo` (28), `inst` (16), `Obj` (6), `PIER` (6), `TILES` (6), `instChunks` (5), `along` (4), `GENTE` (3), `JEEP_HOME` (3), `MOTO2_HOME` (3), `MOTO_HOME` (3), `MUEB` (3), `QUAD_HOME` (3), `SOLAR` (3), `TOWERS` (3), `TILE` (2), `enCampo` (2), `suelto` (2), `BASE2_AT` (1), `BASE_AT` (1), `LEJOS_T` (1), `TOWER1` (1) y 3 más
 - Lo usan: faro.js, vias-dibujo.js, calles.js, paseo.js, aparcamiento.js, canet.js, minigolf-dibujo.js, finca.js, complejo.js, rotondas.js, centro.js, esquina.js, minimotos-calles.js, plazas.js, avenida.js, caminos.js, fincas.js, espigon-dibujo.js, borde.js, nautico.js, club-dibujo.js, andar.js, vuelco.js, jeep.js, moto.js, efoil.js, base.js, torre.js, puesto.js, socorro.js, ambulancia.js, salvamento.js, pantalan.js, policia.js, quad.js, apoyo.js, coches.js, cupe.js, control.js, trafico.js, malabares.js, plataformas.js, acuaticas.js, bar.js, sentarse.js, vallas.js, cucana.js, publico.js, acequia-dibujo.js, papel.js, pelea.js, chicas.js, material.js, cometas.js, arnes.js, estado.js, minimapa.js, mapa-lejos.js, viaje.js, velero.js, fiesta.js, pesca.js, pesca-tierra.js, buceo.js, kiters.js, gente.js, recoge.js, futbol-campo.js, futbol-sala.js, futbol-mando.js, tenis.js, perros.js, manada.js, escuela.js, voley.js, minigolf.js, pista.js, buggys-modelo.js, crono.js, camion-modelo.js, muelle.js, astillero.js, practicos.js, carpas.js, gruas-modelo.js, carga.js, carretillas-modelo.js, carretillas.js, nave-modelo.js, nave.js, varadero-modelo.js, varadero.js, skate-fisica.js, paseantes.js, estibadores.js, venta.js, pareja.js, apnea.js, fusil.js, ancla.js, tubos.js, electrico-modelo.js, electrico.js, puertas.js, avioneta.js, tren-modelo.js, horno-modelo.js, muelle-nuevo.js, horno-gente.js, muelle-puerta.js, muelle-tren.js, zodiac.js, remolques.js, motocross-modelo.js, motocross.js, rampa.js, minimotos-modelo.js, paramotor-modelo.js, paramotor.js, drift-modelo.js, drift-pista.js, motillo-modelo.js, rocas.js, trepador-modelo.js, escarabajo-modelo.js, cacos-gente.js, cacos-cine.js, mercante-barco.js, mejoras/graficos.js, mejoras/coches.js, mejoras/plantas.js, mejoras/fluidez.js, mejoras/memoria.js, furgos.js
-- Depende de: escenario.js, fincas.js, finca.js, casas.js, calles.js, plazas.js, canet.js, centro.js, avenida.js, caminos.js, club.js, paramotor-campo.js, rocas-campo.js, minimotos-trazado.js, vias.js, pista-trazado.js, minimotos-calles.js, muelle-plano.js, paseo.js, minigolf-dibujo.js, faro.js
+- Depende de: escenario.js, fincas.js, finca.js, casas.js, calles.js, plazas.js, casas-puerto.js, canet.js, centro.js, avenida.js, caminos.js, club.js, paramotor-campo.js, rocas-campo.js, minimotos-trazado.js, vias.js, pista-trazado.js, minimotos-calles.js, muelle-plano.js, paseo.js, minigolf-dibujo.js, faro.js
 
 ## espigon-dibujo.js
 
@@ -1768,7 +1768,7 @@ LO ALTO QUE ES CADA EDIFICIO, para quien pasa por encima volando (paramotor.js).
 
 - Ofrece: `ALTURAS` (1)
 - Lo usan: paramotor.js
-- Depende de: escenario.js, casas.js, plazas.js, canet.js, centro.js, fincas.js
+- Depende de: escenario.js, casas.js, plazas.js, casas-puerto.js, canet.js, centro.js, fincas.js
 
 ## paramotor-modelo.js
 
@@ -1872,7 +1872,7 @@ EL CIRCUITO DE DERRAPES, escondido en el solar entre la calle estrecha y la carr
 
 - Ofrece: `DRPISTA` (4)
 - Lo usan: andar.js, jeep.js, rivales.js, drift.js
-- Depende de: escenario.js, estado.js, tierra.js, jeep.js, andar.js, sonido.js
+- Depende de: casas-puerto.js, escenario.js, estado.js, tierra.js, jeep.js, andar.js, sonido.js
 
 ## drift-choque.js
 

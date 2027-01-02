@@ -371,7 +371,7 @@ function landMat(map) {
   const RAIL = [null, [0.66, 0.2, 0.15], [0.95, 0.94, 0.91], [0.8, 0.62, 0.45], null, [0.9, 0.87, 0.8]], AWN = [[0.1, 0.42, 0.27], [0.12, 0.45, 0.3], [0.15, 0.3, 0.5], [0.85, 0.8, 0.68], [0.7, 0.32, 0.15]];
   for (let q = 0; q < B.length;) {
     bi++; const n = B[q++], ESQ = bi === 236 || bi === 237, fl = ESQ ? bi === 236 ? 8 : 7 : B[q] & 255, sd = (B[q++] >> 8) & 63, P = []; for (let i = 0; i < n; i++) P.push([B[q++] / 10, B[q++] / 10]);
-    if (bi === PLAZAS.FALSO) continue;
+    if (bi === PLAZAS.FALSO || CASASP.SOBRAN.has(bi)) continue;
     let ax = 0, zc = 0; for (const [x, z] of P) { ax += x / n; zc += z / n; }
     if (CANET.suyo(ax, zc) || CENTRO.suyo(ax, zc) || FINCAS.suyo(ax, zc)) continue;   // los de la plaza de Canet, en canet.js
     const AV = AVENIDA.FIN[bi], nave = sd === 39 && ax > 1500 || !!(AV && AV.kind === 'nave'), t = tileOf(ax), y0 = Math.max(0.4, groundH(ax, zc)) - 0.5, seaD = zc - Math.min(shoreZ(ax), 300);
