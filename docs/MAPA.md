@@ -1736,7 +1736,7 @@ DELFINES Y RORCUAL COMÚN en la superficie: los que se ven navegando, en moto de
 
 - Ofrece: `CETA` (1)
 - Lo usan: juego.js
-- Depende de: escenario.js, cetaceos-modelo.js, humano.js, sonido.js, estado.js, viento.js, jeep.js, andar.js, velero.js, pesca.js
+- Depende de: escenario.js, cetaceos-modelo.js, humano.js, sonido.js, estado.js, viento.js, jeep.js, andar.js, velero.js, pesca.js, cacos.js
 
 ## rivales.js
 
@@ -1902,8 +1902,8 @@ LA GENTE Y LAS COSAS DE POLIS Y CACOS (cacos.js): el caco, con pasamontañas, su
 
 POLIS Y CACOS, como partida entre dos equipos (partida.js). Atracan la gasolinera de Canet (cacos-cine.js) y el caco tiene que llevar el botín a un escondite de Puerto City, que le cambian de sitio cuando ya está llegando. Los polis lo paran: si su coche se…
 
-- Ofrece: `CACOS` (11)
-- Lo usan: jeep.js, calleja.js, apoyo.js, papel.js, juego.js, rescate-luz.js, partida.js, cacos-cine.js, cacos-bots.js, mercante.js, mercante-bots.js
+- Ofrece: `CACOS` (12)
+- Lo usan: jeep.js, calleja.js, apoyo.js, papel.js, juego.js, rescate-luz.js, partida.js, cetaceos.js, cacos-cine.js, cacos-bots.js, mercante.js, mercante-bots.js
 - Depende de: mercante.js, material.js, cacos-gente.js, escenario.js, sala.js, jeep.js, calles.js, viaje.js, cacos-bots.js, papel.js, inicio.js, policia.js, estado.js, andar.js, cacos-rutas.js, cacos-cine.js, sonido.js, humano.js, mercante-cine.js, cacos-choque.js, voces.js, toque.js, salvamento.js
 
 ## cacos-cine.js

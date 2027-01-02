@@ -38,9 +38,10 @@ const CETA = (() => {
   }
   const pon = (o, x, y, z, h, p, r = 0) => { o.position.set(x, y, z); o.rotation.set(-p, Math.PI / 2 - h, r, 'YXZ'); };
 
-  // un delfín que avanza a v: cada T segundos salta (dura DS y sube A); entre salto y salto, asoma el lomo. Devuelve [altura, cabeceo, en el aire]
-  function porpoise(t, T0, v, A) {
-    const DS = 1.35, u = ((t % T0) + T0) % T0, ma = surfaceH;
+  // un delfín que avanza a v: cada T0 segundos sale a respirar y asoma el lomo, y si ese turno toca (salta), da un salto: dura DS y sube A.
+  // Devuelve [altura, cabeceo, en el aire]
+  function porpoise(t, T0, v, A, salta) {
+    const u = ((t % T0) + T0) % T0, DS = salta ? 1.35 : 0;
     if (u < DS) { const k = u / DS, y = -0.75 + (A + 0.75) * 4 * k * (1 - k), vy = (A + 0.75) * 4 * (1 - 2 * k) / DS; return [y, Math.atan2(vy,
       Math.max(v, 5)), y > 0.1]; }
     const w = (u - DS) / (T0 - DS), b = Math.sin(w * Math.PI * 2 - 0.6), y = -0.95 + 0.85 * Math.max(0, b);
@@ -52,15 +53,20 @@ const CETA = (() => {
     o.aire = aire;
   }
 
+  // no se pasan el rato saltando: la manada juega unos segundos y luego nada tranquila casi un minuto. Se mira cuando empieza el turno, para no cortar
+  // un salto por la mitad. t, la hora; o, lo que va adelantado ese delfín
+  const JUEGA = 8, CALMA = 55, mod = (a, n) => ((a % n) + n) % n, turno = (t, o, T0) => Math.floor((t + o) / T0) * T0 - o;
+  const juega = (t, o, T0, k) => mod(turno(t, o, T0) + k * 23, CALMA) < JUEGA;
   const SITIO = [[0, 0], [-2.6, 3.4], [-3.4, -3.1], [-6.4, 0.8], [-6.9, 2], [-9.5, -3.6]];
-  function manada(t, D, [x, z, h], m) {
+  function manada(t, D, [x, z, h, , k], m) {
     const ve = lejos(x, z) < m && camera.position.y > -0.5;
     D.forEach((o, i) => {
       o.visible = ve;
       if (!ve) return;
       const [a, b] = SITIO[i], w = 1.2 * Math.sin(t * 0.21 + i * 2), X = x + Math.cos(h) * (a + w) - Math.sin(h) * (b + w),
         Z = z + Math.sin(h) * (a + w) + Math.cos(h) * (b + w);
-      const [y, p, aire] = porpoise(i === 4 ? t - 0.35 : t + i * 2.37, i === 4 ? 3.9 + 3 * 0.5 : 3.9 + i * 0.5, 5, i % 3 === 0 ? 2.9 : 2);
+      const o2 = i === 4 ? -0.35 : i * 2.37, T0 = i === 4 ? 5.4 : 3.9 + i * 0.5;
+      const [y, p, aire] = porpoise(t + o2, T0, 5, i % 3 === 0 ? 2.9 : 2, juega(t, o2, T0, k));
       pon(o, X, y + surfaceH(X, Z, GAME.t), Z, h, p, 0.15 * Math.sin(t * 0.7 + i)); agua(o, aire, X, Z, h, 5);
     });
   }
@@ -136,7 +142,8 @@ const CETA = (() => {
   const hondo = b => groundH(b.x, b.z) < -2.4 && b.z < shoreZ(clamp(b.x, -2500, 1650)) - 55 && groundC(b.x, b.z) === G_.SEA;
   function visita(t, dt) {
     let V = null, d0 = 260;
-    for (const b of barcos()) { if (b.v < 3.2 || !hondo(b) || !(toca(b.id, t) || S.fuerza)) continue; const d = lejos(b.x, b.z) - (b.yo ? 200 : 0);
+    const caza = window.__CAC && CACOS.on;   // en mitad de una persecución no se arriman: tapan y despistan
+    if (!caza) for (const b of barcos()) { if (b.v < 3.2 || !hondo(b) || !(toca(b.id, t) || S.fuerza)) continue; const d = lejos(b.x, b.z) - (b.yo ? 200 : 0);
       if (d < d0) { d0 = d; V = b; } }
     if (V) { if (!S.V || S.V.id !== V.id) { S.V = { id: V.id, q: 0, h: V.h, s: 0 }; } Object.assign(S.V, { b: V, va: true }); } else if (S.V) S.V.va = false;
     const A = S.V;
@@ -151,7 +158,8 @@ const CETA = (() => {
       const l = s * cr * (b.w + 1.7 + 0.8 * Math.sin(t * 0.6 + i * 2)) + s * (1 - k) * 9, a = b.l + [2.6, 1.2,
         6.5][i] + 1.4 * Math.sin(t * 0.43 + i) - (1 - k) * 14;
       const x = b.x + Math.cos(A.h) * a - Math.sin(A.h) * l, z = b.z + Math.sin(A.h) * a + Math.cos(A.h) * l;
-      const [y, p, aire] = porpoise(t + i * 1.55, 2.9 + i * 0.35, v, 1.5 + 0.35 * i);
+      const [y, p, aire] = porpoise(t + i * 1.55, 2.9 + i * 0.35, v, 1.5 + 0.35 * i,
+        mod(Math.floor((t + i * 1.55) / (2.9 + i * 0.35)) + i * 2, 6) === 0);   // van a tu lado, y cada uno salta una vez de cada seis
       o.visible = groundH(x, z) < -1.5;
       pon(o, x, y - (1 - k) * 1.5 + surfaceH(x, z, GAME.t), z, A.h + 0.12 * Math.sin(t * 0.6 + i * 2), p, 0.2 * s * Math.sin(t * 0.9 + i)); agua(o,
         aire && k > 0.5, x, z, A.h, v);
