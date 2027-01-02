@@ -90,7 +90,7 @@ LA CALLE: calzadas, aceras, los dos paseos marítimos, tapias, piscinas, coches 
 
 - Ofrece: `URB` (31), `gH0` (14), `enAuto` (6), `urbSolid` (6), `nearAcc` (2), `buildCalles` (1), `updateCalles` (1)
 - Lo usan: vias-dibujo.js, casas.js, club.js, paseo.js, aparcamiento.js, canet.js, minigolf-dibujo.js, finca.js, complejo.js, rotondas.js, centro.js, minimotos-calles.js, plazas.js, avenida.js, tierra.js, borde.js, nautico.js, club-dibujo.js, andar.js, vuelco.js, jeep.js, calleja.js, motores.js, salvamento.js, trafico.js, vallas.js, juego.js, recoge.js, tenis.js, voley.js, buggys.js, skate-fisica.js, paseantes.js, motocross.js, aparcados.js, cacos.js, cacos-bots.js, mejoras/coches.js, furgos.js
-- Depende de: urbe.js, escenario.js, vias.js, minimotos-trazado.js, pista-trazado.js, aparcamiento.js, paseo.js, tierra.js, canet.js, vias-dibujo.js, centro.js, faro.js, rutas.js, minimotos-calles.js
+- Depende de: urbe.js, escenario.js, vias.js, minimotos-trazado.js, pista-trazado.js, aparcamiento.js, paseo.js, tierra.js, canet.js, vias-dibujo.js, centro.js, faro.js, rutas.js, minimotos-calles.js, fachadas.js
 
 ## casas-datos.js (datos generados: no leer ni editar)
 
@@ -232,7 +232,7 @@ LA AVENIDA DEL PUERTO, de las fincas del complejo al parque: los bares de los ba
 
 - Ofrece: `PLAZAS` (4)
 - Lo usan: aparcamiento.js, avenida.js, tierra.js, alturas.js
-- Depende de: minimotos-calles.js, escenario.js, calles.js, aparcamiento.js, tierra.js, rotondas.js, centro.js, esquina.js
+- Depende de: minimotos-calles.js, escenario.js, calles.js, aparcamiento.js, tierra.js, fachadas.js, rotondas.js, centro.js, esquina.js
 
 ## paramotor-campo.js
 
@@ -262,8 +262,8 @@ LA AVENIDA y lo que rodea a los dos parkings: el bar azul de la esquina, la casa
 
 LA FACHADA DE CADA EDIFICIO: de qué color es y qué lleva, mirando la calle. FIN (avenida.js) dice el tipo de pared (kind, los de tierra.js), las barandillas y los toldos; aquí se añade col, el color de verdad de esa finca, que tiñe la pared. · VISTAS: las…
 
-- Ofrece: nada
-- Lo usan: nadie
+- Ofrece: `FACHADAS` (2)
+- Lo usan: calles.js, plazas.js
 - Depende de: avenida.js, casas.js, escenario.js, casas-puerto.js
 
 ## espigon.js

@@ -251,7 +251,7 @@ function buildCalles() {
   };
   for (const o of [...APARCA.AUTOS, ...CANET.AUTOS]) {
     if (CANET.salida(o.x, o.z) || o.k in cl && falta()) continue;
-    if (enMedio(o.x, o.z) || o.k !== 'furgo' && CALLEMOTO.aparca(o.x, o.z)) continue;
+    if (enMedio(o.x, o.z) || o.k !== 'furgo' && CALLEMOTO.aparca(o.x, o.z) || FACHADAS.aparca(o.x, o.z)) continue;
     const sitio = aparcado(o.x, o.z, o.h, o.l, o.w);
     if (!(o.k in cl)) continue;
     cl[o.k].push({ x: o.x, y: gH0(o.x, o.z) + 0.05, z: o.z, ry: -o.h, c: PC[o.c] });
@@ -259,7 +259,7 @@ function buildCalles() {
   }
   for (let i = 0; i < B4.length; i += 5) {
     const x = B4[i] / 10, z = B4[i + 1] / 10, a = B4[i + 2] / 1000; if (estorba(x, z, a) || anteEntrada(x, z) || deCupe(x, z) || APARCA.dentro(x, z) || CANET.dentro(x, z) || CANET.salida(x, z)) continue; { const [q, d] = BARF.inv(x, z); if (d > 0 && d < 11.5 && q > 0.5 && q < 18.5) continue; }
-    if (falta() || enMedio(x, z) || CALLEMOTO.aparca(x, z)) continue;   // en las calles de la carrera no aparca nadie
+    if (falta() || enMedio(x, z) || CALLEMOTO.aparca(x, z) || FACHADAS.aparca(x, z)) continue;   // en las calles de la carrera no aparca nadie
     cl[B4[i + 3]].push({ x, y: gH0(x, z) + 0.04, z, ry: -a, c: PC[B4[i + 4]] });
     libre({ x, z }, B4[i + 3], a, B4[i + 4], aparcado(x, z, a));
   }

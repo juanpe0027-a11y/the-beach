@@ -382,18 +382,23 @@ function landMat(map) {
       }
       // balcones de verdad en las fachadas que miran al mar, en las primeras líneas
       if (fl >= 3 && !nave && !ESQ && L > (IS_MOBILE ? 8 : 5) && (seaD < (IS_MOBILE ? 200 : 330) || AV && AV.bal && !FLOJO) && (nz < -0.5 || street((ax_ + bx) / 2, (az + bz) / 2, nx, nz))) {
-        const m = 0.7, e = 1.25, tx = dx / L, tz = dz / L, a = [ax_ + tx * m, az + tz * m], b = [bx - tx * m, bz - tz * m], solid = AV && AV.rail || RAIL[(sd + (ax > 300 ? 1 : 0)) % 6], RG = clear && !solid ? grp('vidrio', t) : GL, rc = solid || (clear ? [0.45, 0.6, 0.62] : wc.map(v => Math.min(1, v * 1.02))), aw0 = AWN[sd % 5];
+        const m = 0.7, e = 1.25, tx = dx / L, tz = dz / L, solid = AV && AV.rail || RAIL[(sd + (ax > 300 ? 1 : 0)) % 6], RG = clear && !solid ? grp('vidrio', t) : GL, rc = solid || (clear ? [0.45, 0.6, 0.62] : wc.map(v => Math.min(1, v * 1.02))), aw0 = AWN[sd % 5];
+        // corrido de lado a lado o, donde son sueltos (fachadas.js), uno por vivienda
+        const su = AV && AV.sueltos && L > 9 ? Math.round(L / AV.sueltos) : 1, w = L / su, mg = su > 1 ? w * 0.19 : m;
+        for (let j = 0; j < su; j++) {
+        const m0 = j * w + mg, m1 = (j + 1) * w - mg, a = [ax_ + tx * m0, az + tz * m0], b = [ax_ + tx * m1, az + tz * m1];
         const A = [a[0] + nx * e, a[1] + nz * e], C = [b[0] + nx * e, b[1] + nz * e];
         for (let f = hb ? 0 : 1; f < floors; f++) {
           const y = y0 + 0.5 + hb + f * 3.05;
           for (const [p, sg, cc] of [[y + 0.08, 1, 0.8], [y - 0.12, -1, 0.45]]) { const s = GL.p.length / 3; for (const r of [a, b, C, A]) GL.v(r[0], p, r[1], 0, sg, 0, 0, 0, cc, cc, cc * 0.97); if (sg > 0) GL.i.push(s, s + 1, s + 2, s, s + 2, s + 3); else GL.i.push(s, s + 2, s + 1, s, s + 3, s + 2); }
           face(GL, A, C, y - 0.12, y + 0.08, nx, nz, WHITE); face(GL, a, A, y - 0.12, y + 0.08, -tx, -tz, WHITE); face(GL, C, b, y - 0.12, y + 0.08, tx, tz, WHITE);
           face(RG, A, C, y + 0.14, y + 1.05, nx, nz, rc); face(RG, a, A, y + 0.14, y + 1.05, -tx, -tz, rc); face(RG, C, b, y + 0.14, y + 1.05, tx, tz, rc);
-          if (!IS_MOBILE || seaD < 130) for (let u = m, k = 0; u < L - m - 2.6; u += 3.9, k++) if ((sd * 7 + f * 5 + k * 3) % 7 < (AV && AV.ad || 2)) { const aw = AV && AV.aw ? AV.aw[(k + f) % 2] : aw0;   // algún toldo echado
+          if (!IS_MOBILE || seaD < 130) for (let u = m0, k = j; u < m1 - 2.6; u += 3.9, k++) if ((sd * 7 + f * 5 + k * 3) % 7 < (AV && AV.ad || 2)) { const aw = AV && AV.aw ? AV.aw[(k + f) % 2] : aw0;   // algún toldo echado
             const p1 = [ax_ + tx * u, az + tz * u], p2 = [p1[0] + tx * 2.7, p1[1] + tz * 2.7], yo = y + 1.75 + ((k + f) % 3) * 0.18, s = GL.p.length / 3;
             for (const sg of [1, -1]) for (const [r, o, h] of [[p2, 0.05, y + 2.65], [p1, 0.05, y + 2.65], [p1, e + 0.12, yo], [p2, e + 0.12, yo]]) GL.v(r[0] + nx * o, h, r[1] + nz * o, nx * 0.6 * sg, 0.8 * sg, nz * 0.6 * sg, 0, 0, ...aw.map(v => v * (sg > 0 ? 1 : 0.6)));
             GL.quad(s + 3, s + 2, s + 1, s); GL.quad(s + 4, s + 5, s + 6, s + 7);
           }
+        }
         }
       }
     }

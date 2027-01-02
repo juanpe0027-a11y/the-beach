@@ -47,7 +47,10 @@ const PLAZAS = (() => {
   };
   const OE = eje([474.6, 220], [454.4, 286]), ES = eje([546.4, 238.5], [529.8, 303]), SU = eje([449, 281.5], [531, 309.5]);
   const CALLES = [[OE.W(-7, -4), OE.W(-7, 4), OE.W(1, 7.4), OE.W(67, 7.4), OE.W(67, -7.6), OE.W(1, -7.6)], [ES.W(-7, -4), ES.W(-7, 4), ES.W(3, 6.6), ES.W(66, 6.6), ES.W(66, -7.4), ES.W(1, -7.4)],
-    [SU.W(0, -4), SU.W(86, -4), SU.W(86, 4), SU.W(0, 4)]];
+    [SU.W(0, -4), SU.W(86, -4), SU.W(86, 4), SU.W(0, 4)],
+    // las calles de dentro de la urbanización de los tejados rojos, al final de Canet, y la que la une con la de arriba
+    [[-2520.3, 475.4], [-2515.4, 475.4], [-2517, 532], [-2522, 532]], [[-2460.6, 478], [-2455, 478], [-2457.6, 533], [-2463, 533]],
+    [[-2487.5, 446], [-2481.5, 446], [-2482, 476], [-2487.5, 476]], [[-2532, 471.5], [-2441, 477.5], [-2441, 480.6], [-2532, 475.6]]];
   for (const P of CALLES) {
     const xs = P.map(p => p[0]), zs = P.map(p => p[1]);
     for (let x = Math.floor(Math.min(...xs)) + 0.5; x < Math.max(...xs); x++) for (let z = Math.floor(Math.min(...zs)) + 0.5; z < Math.max(...zs); z++) {
@@ -417,7 +420,7 @@ const PLAZAS = (() => {
 
   function pon() {
     const MOTO = CALLEMOTO.BARES.map(([[a, b], ...r]) => [marco(a, b), ...r]);
-    for (const [e, a, b, txt, col, tipo, tope] of [...BARES, ...MOTO]) {
+    for (const [e, a, b, txt, col, tipo, tope] of [...BARES, ...MOTO, ...FACHADAS.BARES.map(([[a, b], ...r]) => [marco(a, b), ...r])]) {
       const [x, z] = sitio(e, (a + b) / 2, 2), Z = zona(x, z), y = Math.max(y0(...sitio(e, a, 1.5)), y0(...sitio(e, b, 1.5))) + 0.06;
       local(Z, e, a, b, txt, col, y);
       terraza(Z, e, a, b, tipo, y, tope);
