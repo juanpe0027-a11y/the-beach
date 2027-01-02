@@ -28,6 +28,12 @@ const CASAS = (() => {
     }
     return d;
   };
+  // El Catastro apunta también garajes bajo tierra, aparcamientos, piscinas y pistas como si fueran casas de una planta. Estas se han visto una a una en la
+  // foto aérea y no son casas: ni se levantan ni ocupan suelo. Siguen en la lista, para que las demás no cambien de número (casas-puerto.js añade las suyas).
+  const SOBRAN = new Set([1310, 1311, 1312, 1313, 1314, 1315, 1602, 1791, 2753, 2754, 2756, 2758, 2759, 2760, 2761, 2762, 2863, 3710,   // calles y aparcamientos
+    1224, 1247, 1535, 1536, 1574, 2363, 1172, 1823, 2401, 2806]);   // piscinas, pistas y un jardín
+  let num = 0;
+  for (let q = 0; q < TERR.B.length; num++) q += 2 + TERR.B[q] * 2;
   // el suelo va en casillas de 2 m; la calzada y la acera se quedan como estaban
   function tapa(P) {
     const [x0, x1, z0, z1] = cajaDe(P).map((v, i) => Math.floor((v - (i < 2 ? TERR.x0 : TERR.z0)) / 2));
@@ -36,13 +42,13 @@ const CASAS = (() => {
       if (j >= 0 && j < TERR.CZ && i >= 0 && i < TERR.CX && c !== 1 && c !== 2 && dentro(P, x, z)) TERR.C[j * TERR.CX + i] = G_.BUILD;
     }
   }
-  for (let k = 0; k < N.length;) {
+  for (let k = 0; k < N.length; num++) {
     const n = N[k], P = [];
     k += 2;
     for (let i = 0; i < n; i++) P.push([N[k++] / 10, N[k++] / 10]);
-    tapa(P);
+    if (!SOBRAN.has(num)) tapa(P);
   }
-  const O = { B, TV, TI, dentro, tapa };
+  const O = { B, TV, TI, dentro, tapa, SOBRAN };
   O.cuantos = () => { let n = 0; for (let q = 0; q < O.B.length; n++) q += 2 + O.B[q] * 2; return n; };
   O.une = (E, n0, sobra) => {   // más casas con sus tejados, desde el número n0 (casas-puerto.js); las que sobran no ocupan suelo
     const M = i16(E.b), r = u32(E.tq), iv = O.TV.length / 3, it = O.TI.length;
