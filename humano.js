@@ -74,11 +74,15 @@ sprayGeo.setAttribute('aLife', new T.BufferAttribute(spLife, 1));
 sprayGeo.setAttribute('aSize', new T.BufferAttribute(spSize, 1));
 const sprayMat = new T.ShaderMaterial({
   uniforms: { uScale: { value: innerHeight * 0.5 } },
-  vertexShader: `attribute float aLife; attribute float aSize; uniform float uScale; varying float vL;
-    void main(){ vL = aLife; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mv;
+  vertexShader: `attribute float aLife; attribute float aSize; uniform float uScale; varying float vL; varying float vS;
+    void main(){ vL = aLife; vS = fract(float(gl_VertexID) * 0.6180); vec4 mv = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mv;
       gl_PointSize = aLife > 0.0 ? aSize * uScale / -mv.z * (1.4 - aLife * 0.4) : 0.0; }`,
-  fragmentShader: `varying float vL; void main(){ vec2 p = gl_PointCoord - 0.5; float r = length(p); if (r > 0.5) discard;
-    float a = smoothstep(0.5, 0.1, r) * clamp(vL, 0.0, 1.0) * 0.85; gl_FragColor = vec4(vec3(0.95,0.97,1.0), a); }`,
+  fragmentShader: `varying float vL; varying float vS; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+    void main(){ vec2 p = gl_PointCoord - 0.5; float r = length(p); if (r > 0.5) discard;   // un puñado de gotas, no una bola lisa
+    float a = smoothstep(0.0, 0.34, (0.5 - r) * 1.7 + (n(p * 11.0 + vS * 60.0) * 0.6 + n(p * 25.0 + vS * 90.0) * 0.4 - 0.72) * 1.1) * clamp(vL * 1.4, 0.0, 1.0) * 0.85;
+    if (a < 0.01) discard; gl_FragColor = vec4(vec3(0.95,0.97,1.0), a); }`,
   transparent: true, depthWrite: false
 });
 const spray = new T.Points(sprayGeo, sprayMat); spray.frustumCulled = false; spray.renderOrder = 3; scene.add(spray);
@@ -112,13 +116,15 @@ trailGeo.setAttribute('aA', new T.BufferAttribute(trA, 1));
 trailGeo.setAttribute('aU', new T.BufferAttribute(trU, 1));
 { const idx = []; for (let i = 0; i < TRAIL_N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } trailGeo.setIndex(idx); }
 const trailMat = new T.ShaderMaterial({
-  uniforms: { tNoise: U.tNoise, uTime: U.uTime },
+  uniforms: { tNoise: U.tNoise, tFoam: U.tFoam, uTime: U.uTime },
   vertexShader: `attribute float aA; attribute float aU; varying float vA; varying float vU; varying vec2 vW;
     void main(){ vA = aA; vU = aU; vW = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-  fragmentShader: `uniform sampler2D tNoise; uniform float uTime; varying float vA; varying float vU; varying vec2 vW;
-    void main(){ float edge = 1.0 - abs(vU * 2.0 - 1.0); float n = texture2D(tNoise, vW * 0.35 + uTime * 0.02).r;
-      float a = vA * smoothstep(0.0, 0.6, edge) * (0.55 + 0.7 * n); if (a < 0.02) discard;
-      gl_FragColor = vec4(vec3(0.94, 0.97, 0.98), clamp(a, 0.0, 0.9)); }`,
+  fragmentShader: `uniform sampler2D tNoise, tFoam; uniform float uTime; varying float vA; varying float vU; varying vec2 vW;
+    void main(){ float edge = 1.0 - abs(vU * 2.0 - 1.0); float n = texture2D(tNoise, vW * 0.9 + uTime * 0.02).r;
+      vec2 f = texture2D(tFoam, vW * 0.42 + n * 0.1).rg; float k = f.r * 0.6 + f.g * 0.35 + texture2D(tFoam, vW.yx * 1.3).r * 0.45;
+      // recién hecha es maciza; al envejecer se abre en hilos y se deshace
+      float a = smoothstep(0.0, 0.3, vA * 1.5 * smoothstep(0.0, 0.55, edge) + (k * 0.9 + n * 0.5 - 0.72) * 0.8) * smoothstep(0.0, 0.16, vA);
+      if (a < 0.02) discard; gl_FragColor = vec4(vec3(0.80, 0.90, 0.94) + 0.2 * n, a * 0.9); }`,
   transparent: true, depthWrite: false, side: T.DoubleSide,
 });
 const trailMesh = new T.Mesh(trailGeo, trailMat); trailMesh.frustumCulled = false; trailMesh.renderOrder = 2; scene.add(trailMesh);
@@ -130,7 +136,7 @@ function updateTrail(dt, t) {
     trail.acc = 0;
     // el punto sale de la cola de la tabla (lo que va detrás según hacia dónde se mueve)
     const v = R.vel, sp = Math.hypot(v.x, v.z) || 1;
-    trail.pts.unshift({ x: R.pos.x - v.x / sp * 0.55, z: R.pos.z - v.z / sp * 0.55, age: 0, on: riding, k: clamp(Math.abs(R.edge) * 2.2 + 0.35, 0.35, 1) });
+    trail.pts.unshift({ x: R.pos.x - v.x / sp * 0.55, z: R.pos.z - v.z / sp * 0.55, age: 0, on: riding, k: clamp(Math.abs(R.edge) * 2.2 + 0.55, 0.55, 1) });
     if (trail.pts.length > TRAIL_N) trail.pts.length = TRAIL_N;
   }
   const P = trail.pts;
@@ -140,7 +146,7 @@ function updateTrail(dt, t) {
     const q2 = P[Math.min(i + 1, P.length - 1)], q0 = P[Math.min(Math.max(i - 1, 0), P.length - 1)];
     let dx = q0.x - q2.x, dz = q0.z - q2.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
     const life = clamp(1 - q.age / TRAIL_LIFE, 0, 1), w = (0.16 + 0.75 * (1 - life)) * q.k;
-    const y = surfaceH(q.x, q.z, t) + 0.04;
+    const y = surfaceH(q.x, q.z, t) + 0.06;
     trPos.set([q.x - dz * w, y, q.z + dx * w, q.x + dz * w, y, q.z - dx * w], i * 6);
     const a = i < P.length && q.on ? life * life * 0.85 * q.k : 0;
     trA[i * 2] = trA[i * 2 + 1] = a; trU[i * 2] = 0; trU[i * 2 + 1] = 1;

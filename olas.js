@@ -34,28 +34,42 @@ function wallAt(A, S, W, p) {
   const a = secR[j * 2 + 1], b = secR[j * 2 + 3], f = clamp((Y - a) / Math.max(1e-4, b - a), 0, 1); return [lerp(secR[j * 2], secR[j * 2 + 2], f), Y];
 }
 const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = ss(x - i), g = ss(y - j), h = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); }; return lerp(lerp(h(i, j), h(i + 1, j), f), lerp(h(i, j + 1), h(i + 1, j + 1), f), g); };   // ruido suave para los bultos de la espuma
+// la pared, el labio y el lomo. El dibujo viene de la prueba de surf: agua honda abajo, verde encendida donde es fina, encaje de espuma y cortina de chorros
 const TUBE = (() => {
-  const NC = IS_MOBILE ? 58 : 88, NI = IS_MOBILE ? 14 : 20, NO = 10, NP = NI + NO, S = 4, n = S * NC * NP, g = new T.BufferGeometry(), pos = new Float32Array(n * 3), col = new Float32Array(n * 3), fo = new Float32Array(n), fa = new Float32Array(n), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), idx = [];
+  const NC = IS_MOBILE ? 66 : 92, NI = IS_MOBILE ? 20 : 24, NO = 10, NP = NI + NO, S = 4, n = S * NC * NP, g = new T.BufferGeometry(), pos = new Float32Array(n * 3), col = new Float32Array(n * 3), fo = new Float32Array(n), fa = new Float32Array(n), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), idx = [];
   for (let s = 0; s < S; s++) for (let c = 0; c < NC - 1; c++) for (let j = 0; j < NP - 1; j++) { const a = (s * NC + c) * NP + j, b = a + NP; idx.push(a, b, a + 1, a + 1, b, b + 1); }
   for (const [k, a, i] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['aFo', fo, 1], ['aFa', fa, 1], ['uv', uv, 2]]) { const q = new T.BufferAttribute(a, i); q.setUsage(T.DynamicDrawUsage); g.setAttribute(k, q); } g.setIndex(idx);
   const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.2, metalness: 0, envMapIntensity: 1, side: T.DoubleSide, transparent: true, alphaTest: 0.02, forceSinglePass: true });
   m.onBeforeCompile = sh => {
-    sh.uniforms.tNoise = U.tNoise; sh.uniforms.uTime = U.uTime; sh.uniforms.tNrm = U.tNrm;
+    sh.uniforms.tNoise = U.tNoise; sh.uniforms.uTime = U.uTime; sh.uniforms.tNrm = U.tNrm; sh.uniforms.tBed = U.tBed; sh.uniforms.tFoam = U.tFoam; sh.uniforms.uSol = { value: SUN_DIR };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aFo; attribute float aFa; varying vec3 vWp; varying float vFa; varying float vFo; varying vec2 vQ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = position; vFo = aFo; vFa = aFa; vQ = uv;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tNoise; uniform sampler2D tNrm; uniform float uTime; varying vec3 vWp; varying float vFa; varying float vFo; varying vec2 vQ; float qF;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tNoise, tNrm, tBed, tFoam; uniform vec3 uSol; uniform float uTime; varying vec3 vWp; varying float vFa; varying float vFo; varying vec2 vQ; float qF; vec3 qL;\n' + AGUA_GLSL)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        // vetas de espuma que suben por la pared, y el blanco del labio
-        float s1 = texture2D(tNoise, vec2(vQ.x * 0.16, vQ.y * 0.030 - uTime * 0.055)).r, s2 = texture2D(tNoise, vec2(vQ.x * 0.6, vQ.y * 0.16 - uTime * 0.21)).r;
-        qF = clamp(smoothstep(0.64, 0.84, s1 * 0.65 + s2 * 0.4) * 0.42 + smoothstep(0.35, 0.8, vFo + (s2 - 0.5) * 0.9) * step(0.02, vFo), 0.0, 1.0);
-        diffuseColor.rgb = mix(diffuseColor.rgb * (0.82 + 0.4 * s2), vec3(0.93, 0.97, 0.98), qF); diffuseColor.a = vFa;`)
+        // vColor no es un color: altura de 0 a 1, cuánto pasa la luz y cercanía de la rotura. vQ: metros a lo largo y metros pared arriba, quietos en el agua
+        float h = vColor.r, n3 = texture2D(tNoise, vQ * 0.26).r, c1 = texture2D(tNoise, vec2(vQ.x * 0.09, vQ.y * 0.05 - uTime * 0.05)).r;
+        float c2 = texture2D(tNoise, vec2(vQ.x * 0.42, vQ.y * 0.075 - uTime * 0.16)).r, c3 = texture2D(tNoise, vec2(vQ.x * 1.3, vQ.y * 0.21 - uTime * 0.34)).r;
+        float vetas = encaje(tFoam, tNoise, vQ * vec2(1.15, 0.55)) * (0.12 + 0.46 * vColor.b) * smoothstep(0.06, 0.45, h);
+        float cerq = smoothstep(9.0, 2.5, length(vWp - cameraPosition)); if (cerq > 0.01) vetas = max(vetas, encaje(tFoam, tNoise, vQ * vec2(3.1, 1.7) + 7.0) * 0.36 * cerq * smoothstep(0.2, 0.55, h));
+        float cae = smoothstep(0.36, 0.78, vFo + (c2 * 0.55 + c3 * 0.55 - 0.52) * 1.5) * step(0.02, vFo);   // la cortina: chorros finos que caen
+        qF = clamp(max(vetas, cae) * (0.74 + 0.5 * n3), 0.0, 1.0);
+        vec2 bu = (vWp.xz - vec2(-2562.0, -386.0)) / vec2(5124.0, 1028.0); float fondo = 3.0 - texture2D(tBed, bu).r * 10.2;
+        float alto = smoothstep(0.04, 0.4, h), contra = 0.55 + 0.75 * pow(clamp(dot(normalize(vWp - cameraPosition), uSol) * 0.5 + 0.5, 0.0, 1.0), 2.0);
+        vec3 agua = mix(vec3(0.006, 0.078, 0.100), vec3(0.022, 0.285, 0.255), clamp(vColor.g * 0.9, 0.0, 1.0)) * (0.84 + 0.32 * n3);
+        vec3 blanco = vec3(0.84, 0.91, 0.94) * (0.66 + 0.42 * c2 + 0.14 * c3);
+        diffuseColor.rgb = mix(mix(aguaC(fondo, 0.5), agua * 0.6, alto), blanco, qF); diffuseColor.a = vFa;
+        qL = mix(agua * contra * alto * 0.85, blanco * vec3(0.17, 0.21, 0.23), qF);   // la luz que atraviesa la ola: más cuanto más fina`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.85, qF);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         {   // el mismo rizo que el agua de alrededor, para que el lomo se funda con ella
           vec3 a = texture2D(tNrm, vWp.xz * 0.075 + uTime * vec2(0.020, 0.008)).xyz * 2.0 - 1.0, b = texture2D(tNrm, vWp.xz * 0.29 - uTime * vec2(0.025, 0.045)).xyz * 2.0 - 1.0, c = texture2D(tNrm, vWp.xz * 1.1 + uTime * vec2(0.06, -0.05)).xyz * 2.0 - 1.0;
           vec3 up = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz; float k = 0.12 + 0.36 * smoothstep(0.55, 0.95, abs(dot(normal, up)));
+          {   // dentro del tubo la pared está de pie: el rizo va por ella, no por el suelo
+            vec3 la = normalize(dFdx(vWp) * dFdy(vQ.y) - dFdy(vWp) * dFdx(vQ.y) + 1e-6), d1 = texture2D(tNrm, vQ * vec2(0.55, 0.3) + uTime * 0.02).xyz * 2.0 - 1.0, d2 = texture2D(tNrm, vQ * vec2(1.7, 1.0)).xyz * 2.0 - 1.0;
+            vec3 lv = (viewMatrix * vec4(la, 0.0)).xyz, su = normalize(cross(normal, lv)); normal = normalize(normal + (lv * (d1.x * 0.5 + d2.x * 0.3) + su * (d1.y * 0.5 + d2.y * 0.3)) * 0.55 * smoothstep(0.15, 0.5, vColor.r));
+          }
           normal = normalize(normal + (viewMatrix * vec4((a.x * 0.55 + b.x * 0.35 + c.x * 0.22) * k, 0.0, (a.y * 0.55 + b.y * 0.35 + c.y * 0.22) * k, 0.0)).xyz);
         }`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * mix(0.24 * smoothstep(0.06, 0.4, diffuseColor.g), 0.12, qF);');   // la luz atraviesa el agua fina
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += qL;');
   };
   const o = new T.Mesh(g, m); o.frustumCulled = false; o.visible = false; o.renderOrder = 1; scene.add(o); return { NC, NI, NO, NP, S, g, o, pos, nor, col, fo, fa, uv, sec: new Float32Array(NP * 2) };
 })();
@@ -94,9 +108,9 @@ function updateTubes(dt, t) {
       const fe = (1 - smooth(32.5, 37.5, e)) * smooth(-83, -62, e);
       for (let j = 0; j < NP; j++) {
         const i = o0 + c * NP + j, d = sec[j * 2], y = sec[j * 2 + 1], wob = j > NI - 5 && j < NP - 3 ? thr * 0.09 * A * Math.sin(L * 1.7 + t * 5) * Math.sin(L * 0.63 - t * 3) : 0; if (j) run += Math.hypot(d - sec[j * 2 - 2], y - sec[j * 2 - 1]);
-        const lump = rough && cerca && j >= NI - 4 && j < NP - 1 ? rough * A * 0.5 * (vn(L * 0.55 + t * 0.5, j * 0.6 - t * 2.2) + 0.5 * vn(L * 1.3, j * 1.1 - t * 3.4) - 0.6) : 0;   // la espuma, a bultos que ruedan
-        pos[i * 3] = bx + P.dx * (d + wob + lump); pos[i * 3 + 1] = y0 + (y + lump * 0.6) * dk; pos[i * 3 + 2] = bz + P.dz * (d + wob); uv[i * 2] = L; uv[i * 2 + 1] = run * 3;
-        const h = clamp(y / Math.max(A, 0.3), 0, 1), back = clamp((j - NI - 3) / 4, 0, 1), lite = h * h * lerp(1, 0.42, back) * lerp(0.75, 1, 1 - smooth(8, 36, e)), tip = Math.max(0, 1 - Math.abs(j - NI + 0.5) / 3.2) * thr; col[i * 3] = lerp(0.008, 0.10, lite); col[i * 3 + 1] = lerp(0.105, 0.46, lite); col[i * 3 + 2] = lerp(0.11, 0.38, lite);
+        const lump = rough && cerca && j >= NI && j < NP - 1 ? rough * A * 0.5 * (vn(L * 0.38 + t * 0.4, j * 0.6 - t * 2.2) + 0.4 * vn(L * 0.8, j * 1.1 - t * 3.4) - 0.6) : 0;   // la espuma, a bultos que ruedan
+        pos[i * 3] = bx + P.dx * (d + wob + lump); pos[i * 3 + 1] = y0 + (y + lump * 0.6) * dk; pos[i * 3 + 2] = bz + P.dz * (d + wob); uv[i * 2] = L; uv[i * 2 + 1] = w.s + sec[0] - run;
+        const h = clamp(y / Math.max(A, 0.3), 0, 1), back = clamp((j - NI - 3) / 4, 0, 1), lite = h * h * lerp(1, 0.42, back) * lerp(0.75, 1, 1 - smooth(8, 36, e)) * (j < NI ? lerp(0.45, 1, smooth(-14, 4, e)) : 1), tip = Math.max(0, 1 - Math.abs(j - NI + 0.5) / 3.2) * thr; col[i * 3] = h; col[i * 3 + 1] = lite; col[i * 3 + 2] = 1 - smooth(-4, 34, e);
         fa[i] = fe * (j < NI ? 1 - smooth(1.7, 2.15, d / S.wf) : 1) * smooth(0.05, 0.4, dk) * (j === NP - 1 ? 0 : 1);   // se funde con el agua por los bordes
         fo[i] = clamp(Math.max(tip * 0.95, j >= NI - 3 ? fm * 1.9 - h * 0.9 : (1 - smooth(-30, -12, e)) * 0.9) * (dk > 0.1 ? 1 : 0), 0, 1);   // el blanco sube por la cortina poco a poco
       }

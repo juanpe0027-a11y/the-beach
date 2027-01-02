@@ -62,24 +62,20 @@
         mqR = 0.5; mqF = 0.0; mqD = dep;
         if (uMq > 0.5) {
           mqR = smoothstep(0.3, 0.7, texture2D(tNoise, vW.xz * 0.0031 + uTime * vec2(0.0016, 0.0009)).r);   // rachas: manchas de agua más rizada y más oscura
-          vec3 q = mix(vec3(0.085, 0.33, 0.29), vec3(0.014, 0.150, 0.180), smoothstep(0.3, 2.0, dep + (n1 - 0.5) * 0.5));
-          q = mix(q, mix(vec3(0.006, 0.066, 0.108), vec3(0.004, 0.040, 0.078), mqR), smoothstep(1.7, 6.2, dep + (n3 - 0.5) * 2.2));
-          q = mix(q, mix(vec3(0.010, 0.15, 0.14), vec3(0.040, 0.34, 0.27), clamp(vSw * 0.45, 0.0, 1.0)), clamp(vSw * 0.8, 0.0, 0.88));
+          vec3 q = aguaC(dep + (n1 - 0.5) * 0.5 + (n3 - 0.5) * 0.6, mqR) * (0.85 + 0.3 * n2);
+          q = mix(q, mix(vec3(0.008, 0.10, 0.11), vec3(0.030, 0.30, 0.26), clamp(vSw * 0.45, 0.0, 1.0)), clamp(vSw * 0.8, 0.0, 0.88));
           base = mix(q, base, clamp(vWk * 1.3, 0.0, 1.0));
           #ifndef WATER_FAR
-          if (dep < 2.6) {   // la red de luz que hace el sol en el fondo
+          if (dep < 1.5) {   // la red de luz que hace el sol en el fondo
             float c1 = texture2D(tNoise, vW.xz * 0.31 + uTime * vec2(0.021, 0.013)).r, c2 = texture2D(tNoise, vW.zx * 0.37 - uTime * vec2(0.017, 0.023)).r;
-            float red = pow(1.0 - clamp(abs(c1 + c2 - 1.0) * 3.2, 0.0, 1.0), 3.0); base += vec3(0.20, 0.30, 0.24) * red * smoothstep(0.05, 0.5, dep) * smoothstep(2.6, 0.7, dep) * (1.0 - fo);
+            float red = pow(1.0 - clamp(abs(c1 + c2 - 1.0) * 3.2, 0.0, 1.0), 3.0); base += vec3(0.20, 0.30, 0.24) * red * smoothstep(0.05, 0.5, dep) * smoothstep(1.5, 0.4, dep) * (1.0 - fo);
           }
           #endif
           // la espuma deja de ser una mancha lisa: encaje de hilos y burbujas
-          vec2 e1 = texture2D(tFoam, vW.xz * 0.21 + (n2 - 0.5) * 0.12 + uTime * 0.004).rg; float en = e1.r * 0.75 + e1.g * 0.45;
-          #ifndef MQ_MOVIL
-          en = en * 0.6 + texture2D(tFoam, vW.zx * 0.67 - uTime * 0.006).r * 0.45;
-          #endif
+          float en = fo > 0.01 ? encaje(tFoam, tNoise, vW.xz + uTime * vec2(0.05, 0.03)) : 0.0;   // solo donde la hay: son tres consultas
           fo = mix(fo * smoothstep(0.12, 0.62, en + fo * 0.55), fo, max(smoothstep(0.75, 1.0, fo) * 0.6, clamp(vWk, 0.0, 1.0)));
         }
-        mqF = fo; diffuseColor.rgb = mix(base, vec3(0.93, 0.96, 0.97), fo);`);
+        mqF = fo; diffuseColor.rgb = mix(base, vec3(0.90, 0.95, 0.97) * (uMq > 0.5 ? 0.72 + 0.34 * n4 : 1.0), fo);`);
       f = cambia(f, 'fo * 0.95);', 'fo * 0.95);\n      if (uMq > 0.5) diffuseColor.a = max(1.0 - 0.94 * exp(-max(dep, 0.0) * 1.75), fo * 0.95);');
       f = cambia(f, 'normal = normalize(normal + (viewMatrix * vec4(pert, 0.0)).xyz);', `
         mqC = c;
@@ -91,8 +87,9 @@
       f = cambia(f, '#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n      if (uMq > 0.5) roughnessFactor = max(mix(0.09, 0.30, smoothstep(25.0, 700.0, length(vW - cameraPosition))), mqF * 0.85);');
       f = cambia(f, '#include <lights_fragment_end>', `#include <lights_fragment_end>
         if (uMq > 0.5) {
+          reflectedLight.indirectSpecular *= 0.66;   // el cielo reflejado, sin dejar el agua lechosa
           vec3 vi = normalize(vW - cameraPosition), sv = normalize((viewMatrix * vec4(uSol, 0.0)).xyz); float di = length(vW - cameraPosition), contra = pow(max(dot(normalize(vi.xz), normalize(uSol.xz)), 0.0), 3.0);
-          reflectedLight.directDiffuse += uLuz * vec3(0.004, 0.042, 0.036) * smoothstep(0.12, 0.9, vW.y) * (0.2 + contra) * (1.0 - mqF);   // la cresta, que deja pasar la luz
+          reflectedLight.directDiffuse += uLuz * vec3(0.005, 0.062, 0.054) * smoothstep(0.06, 0.8, vW.y) * (0.25 + contra) * (1.0 - mqF);   // la cresta, que deja pasar la luz
           vec3 nc = normalize(normal + (viewMatrix * vec4(mqC.x, 0.0, mqC.y, 0.0)).xyz * 0.30); float ch = pow(max(dot(reflect(-normalize(vViewPosition), nc), sv), 0.0), 520.0);
           reflectedLight.directSpecular += uLuz * ch * 2.2 * smoothstep(420.0, 30.0, di) * (1.0 - mqF);   // chispas de sol
         }`);

@@ -10,7 +10,7 @@ T.ColorManagement.enabled = true;   // vendor.js lo apaga para el juego de surf;
 const $ = id => document.getElementById(id);
 // versión: si el móvil tiene guardado un index.html viejo (de otra versión que juego.js), se recarga sin caché
 // (como mucho dos veces seguidas, para no entrar en bucle si la web aún no se ha actualizado)
-const KITE_VER = '220';
+const KITE_VER = '221';
 (() => {
   const m = document.querySelector('meta[name="kite-ver"]');
   try {
@@ -310,7 +310,18 @@ const U = { uTime: { value: 0 }, uChop: { value: 1 }, uCaps: { value: 0.2 }, tNr
   uPath: { value: Array.from({ length: 40 }, () => new T.Vector3()) }, uAmp: { value: 0 }, uRoll: { value: new T.Vector4(-99, -99, -99, 0) }, uWk: { value: new T.Vector4(0, 0, 118, 0) }, tFoam: { value: NOISE.noise },
   // la ola grande (mar de fondo, sin romper): dirección (x, z), posición de la cresta y altura · centro, ancho y largo de la cresta
   uSwA: { value: [0, 1, 2, 3].map(() => new T.Vector4(0, 1, -9999, 0)) }, uSwB: { value: [0, 1, 2, 3].map(() => new T.Vector4(0, 8, 1, -99)) } };   // hasta 3 olas a la vez
-const WATER_GLSL = /* glsl */`
+// el color del agua y el encaje de la espuma: los comparten el mar y la ola que rompe (olas.js), para que no se note dónde acaba uno y empieza la otra
+const AGUA_GLSL = /* glsl */`
+  float encaje(sampler2D f, sampler2D t, vec2 p){   // hilos blancos que se cruzan, como los que deja una ola al pasar: a ratos muchos y a ratos nada
+    vec2 w = (texture2D(t, p * 0.09).rg - 0.5) * vec2(0.22, 0.3); float a = texture2D(t, p * 0.05).r;
+    vec2 g = texture2D(f, p * 0.17 + w).rg; float k = texture2D(f, p.yx * 0.53 - w * 1.6).r;
+    return smoothstep(0.30, 0.95, g.r * 0.72 + k * 0.5 + g.g * 0.2) * smoothstep(0.34, 0.60, a + k * 0.06);
+  }
+  vec3 aguaC(float dep, float racha){   // según el fondo (3 m como mucho): arena clara, verde y azul hondo
+    vec3 q = mix(vec3(0.085, 0.33, 0.29), vec3(0.016, 0.150, 0.165), smoothstep(0.2, 1.3, dep));
+    return mix(q, mix(vec3(0.006, 0.074, 0.104), vec3(0.004, 0.046, 0.078), racha), smoothstep(1.0, 2.7, dep));
+  }`;
+const WATER_GLSL = AGUA_GLSL + /* glsl */`
   uniform float uTime; uniform float uChop; uniform vec4 uSwA[4]; uniform vec4 uSwB[4];
   uniform sampler2D tBed; uniform vec2 uNear;
   float bedDepth(vec2 p){   // profundidad: 3 m como mucho; negativa en tierra

@@ -196,6 +196,14 @@ function updateRider(dt, S) {
     const sx = -H.z * R.s * -0.25, sz = H.x * R.s * -0.25;   // del canto de barlovento
     emit(R.x - H.x * 0.6 + sx, surf + 0.05, R.z - H.z * 0.6 + sz, -D.x * 1 + (Math.random() - 0.5), 1 + Math.random() * 1.5, -D.z * 1 + (Math.random() - 0.5), 0.3, 0.9);   // espuma blanca abundante, como en el vídeo
   }
+  if (R.state === 'ride' && R.v > 4 && !R.foilOn && GAME.mode !== 'sup') {   // el abanico que abre el canto: más alto cuanto más deprisa y más se aprieta
+    const f = clamp((R.v - 4) / 9, 0.15, 1), g = clamp(Math.abs(R.turn), 0, 1), n = dt * (IS_MOBILE ? 60 : 100) * (0.5 + f);
+    for (let i = Math.floor(n + Math.random()); i > 0; i--) {
+      const u = Math.random(), a = 0.2 - u * 0.9, k = (1.2 + 2.6 * Math.random()) * (0.5 + 0.6 * f + 0.5 * g);   // sale a sotavento de la tabla, hacia fuera y hacia atrás
+      ESTELA.pon(R.x + H.x * a + D.x * 0.2, surf + 0.08, R.z + H.z * a + D.z * 0.2, H.x * R.v * 0.35 + D.x * k, (0.7 + 1.9 * Math.random()) * (0.6 + 0.7 * f + 0.5 * g),
+        H.z * R.v * 0.35 + D.z * k, 0.26 + 0.5 * f * Math.random(), 0.5 + 0.4 * f, 7, 0.7);
+    }
+  }
   R.top = Math.max(R.top || 0, R.v);
 }
 function startAir(vy, lift) {
